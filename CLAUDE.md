@@ -38,6 +38,7 @@
 | [`docs/decisions.md`](docs/decisions.md) | Entscheidungsprotokoll: Entscheidung, Verworfenes, Grund | wächst nur zeilenweise |
 | [`docs/temp_todo.md`](docs/temp_todo.md) | Einstieg jeder Sitzung: Stand, offene Fragen, worauf gewartet wird, Aufgabentabelle | 10 000 ohne die erzeugte Tabelle |
 | [`docs/todo/`](docs/todo/) | Eine Datei je Aufgabe, in Ordnern nach Status und Epic; der Ordner ist der Status | 6 000 je Aufgabe |
+| [`docs/concept_art/`](docs/concept_art/README.md) | Prompts für Bild- und 3D-Generatoren je Asset (2D oder 3D, Dreiecksbudget); Entwurf, keine Regeln | — |
 | [`docs/prompts.md`](docs/prompts.md) | Wiederverwendbare Arbeitsaufträge (deutsch) | — |
 | [`docs/simulation_log.md`](docs/simulation_log.md) | Messreihen, nur anhängen | — |
 

@@ -17,7 +17,7 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-Handover of 2026-11-26.
+Handover of 2026-12-02.
 
 - **Read first:** [vision.md](vision.md), the frame of the game. It holds over the rule files.
 - **The frame:** the battle is the game, a roguelike; three Ways that shut each other out (board, tamer, monsters); the lifespan is the one clock and every deed costs a year; the wild shows battles to pick from; monsters rise by battles won; parts and pills drop, nothing is made; won by defeating the Sovereign beast. No story and no dialogue.
@@ -26,6 +26,7 @@ Handover of 2026-11-26.
 - **The target structure:** [architecture.md](architecture.md) describes a rebuild from scratch; the build is not moved onto it.
 - **Two battles on one core** ([battle_ingame.md](battle_ingame.md)): every measurement so far is multiplayer ([simulation_log.md](simulation_log.md), S040–S046). The multiplayer battle is settled for now and all its content is temporary.
 - **The task folder was restructured on 2026-11-26:** no status lines, `waiting/`, `archive/` merged into `done/`, the table written by `godot/tools/tasks.gd`. Structure only: the open points of the task files were not rewritten.
+- **Concept art (2026-12-02):** [concept_art/](concept_art/README.md) holds draft prompts for an image and 3D generator, one per asset, with 2D or 3D and a triangle budget. Nothing generated is in the game yet; bringing assets in has no task.
 - **Next, in this order:**
   1. **User:** plays a game of each Way on the phone (“Waiting for the User” below).
   2. **User:** answers the open questions below, by rank.
