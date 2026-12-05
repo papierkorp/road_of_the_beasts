@@ -12,3 +12,4 @@ damage = 1
 push = 0
 shape = &"front"
 reach = 0
+upgrades = Array[Dictionary]([{"name": "Fierce Bite", "effect": "damage", "value": 1}, {"name": "Wide Bite", "effect": "shape", "value": "arc"}, {"name": "Forceful Bite", "effect": "push", "value": 1}])

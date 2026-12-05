@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1")
-id = &"updraft"
-display_name = "Updraft"
+id = &"riptide"
+display_name = "Riptide"
 kind = &"terrain"
 cost = 1
 damage = 0
@@ -13,3 +13,4 @@ push = 0
 shape = &"line2"
 reach = 0
 lays = &"current"
+upgrades = Array[Dictionary]([{"name": "Wide Riptide", "effect": "shape", "value": "line3"}, {"name": "Fierce Riptide", "effect": "damage", "value": 1}, {"name": "Savage Riptide", "effect": "damage", "value": 1}])

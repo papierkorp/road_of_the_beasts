@@ -2,7 +2,7 @@
 
 **Announce and push:** turn-based and deterministic, with nothing hidden.
 
-- **This file owns** the rules of the battle: turn, board, skills, auras and what makes a monster its own. The tamer: [tamer.md](tamer.md).
+- **This file owns** the rules of the battle: turn, board, skills and how auras act. The monsters: [monsters.md](monsters.md). The tamer: [tamer.md](tamer.md).
 - **Status: working values.** Every rule and number is built ([godot/README.md](../godot/README.md)) and waits for play; what is open stands in T66.
 
 ## 1. The Idea
@@ -21,14 +21,14 @@
 | AP | 3–5, rarely 6 | what a turn may spend on steps and skills |
 | Tempo | 1 to about 10 | the higher Tempo acts earlier in the round; it is also a store of free steps for the battle ([§3](#3-round-and-turn)) |
 
-A monster also has **one aura** ([§6](#6-auras)) and the skills it carries ([§7](#7-what-makes-a-monster-its-own)).
+A monster also has **one aura** ([§6](#6-auras)), its own skill and the skills it carries ([monsters.md](monsters.md)).
 
 ## 3. Round and Turn
 
 - **A round:** every living monster has one turn, in the order of Tempo. On a tie the sides take turns to go first, side one in round 1; inside a side, the earlier start slot.
 - **The start of a turn, in this order:** the monster's announced attack acts · a Bolt of its tamer strikes ([§8](#8-the-tamer)) · a Current under it carries it · a Spring under it heals 1 HP · it gets its AP.
 - **In a turn,** in any order and as often as the AP allow:
-  - **Step:** onto a free neighbouring square, paid with **1 Tempo while the monster has any left, then with 1 AP.** Tempo spent does not come back in the battle, and the order of the round stays that of the Tempo a monster started with. The player chooses every step, so the way is theirs.
+  - **Step:** onto a free neighbouring square, paid with **1 Tempo while the monster has any left, then with 1 AP;** a side may choose to pay its steps with AP and keep the Tempo. Tempo spent does not come back in the battle, and the order of the round stays that of the Tempo a monster started with. The player chooses every step, so the way is theirs.
   - **Skill:** the AP on its card; each skill once per turn.
   - **End the turn.** AP left over are lost.
 - **Four directions only:** steps, skills, pushes and pulls go north, east, south or west. There is no diagonal.
@@ -83,61 +83,18 @@ A skill faces one of the four directions and takes the squares of its shape.
 
 ## 6. Auras
 
-Every species has one aura. It lies on the 4 squares around the monster (on all 8 by the tree), is drawn on the board and moves with the monster.
+Every monster has one aura, from its Element ([monsters.md §3](monsters.md#3-elements)). It lies on the 4 squares around the monster, is drawn on the board and moves with the monster.
 
-| Aura | What it does |
-|---|---|
-| Thorn Hide | an enemy that enters the aura takes 1 damage; moving the aura onto an enemy does nothing |
-| Mire | an enemy pays 1 AP on top for a step that starts in the aura |
-| Ward | allies in the aura take 1 less damage, from every source |
-| Tailwind | an ally that starts its turn in the aura has 1 AP more in that turn |
-| Dread | enemies in the aura deal 1 less damage with their skills |
-| Deep Roots | the monster and the allies in the aura are not pushed or pulled |
-| Chill | an enemy that starts its turn in the aura has 1 AP less in that turn |
-| Frenzy | allies in the aura deal 1 more damage with skills that act at once |
-
-An aura never helps its own monster, except Deep Roots.
+- **An aura acts on others:** on allies or on enemies standing in it, never on its own monster (Deep Roots holds its own monster too).
+- **Two nodes of the Element branch change it:** the wider aura lies on all 8 squares around; the stronger aura counts twice (2 where it counted 1), or adds what its row says.
+- **Moving an aura onto a monster does nothing** where the aura asks for entering it.
 
 ## 7. What Makes a Monster Its Own
 
-Three levels, each with one job:
+A monster is a member of a Kin and of an Element, has a skill of its own and grows through five branches: [monsters.md](monsters.md).
 
-| Level | What it sets | What follows |
-|---|---|---|
-| **Kin** | a branch of the tree that all its species share: a passive and the skills of the Kin, which are of one family of effect | what stands in no branch of a monster it never learns; there is no rule of exclusion beside the tree |
-| **Species** | its aura, its body, its own branches and **one skill no other species learns** | the reason to catch this species |
-| **The single monster** | its stat branch, its special branch and its stat blueprint, all drawn once when it spawns, the nodes it took and the skills it carries | two monsters of one species differ from the start and end up further apart |
-
-**A monster grows as the tamer does:** four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each.
-
-- **A step between two stages gives 1 rise,** 12 in all. Each rise takes one node of the tree: the tree has this one currency. Stats, skills, passives and the aura stand in the same tree, so every rise is a choice between them.
-- **A stage opens the next tier of the tree** and adds the stats of the monster's blueprint.
-- **A node opens** when the node it hangs on is taken and its tier is open. A monster has more than 20 nodes.
-- **What a node gives:** +2 HP · +1 AP · +1 Tempo · a new skill · a change to one skill (damage, push, shape, cost, range) · a passive · the wider aura.
-- **Every monster has four branches:** that of its species · that of its Kin · a stat branch drawn from four when it spawns (Bulwark, Runner, Striker, Balanced) · a special branch of 6 nodes drawn from a pool; a node of the pool may shut out a Kin. Only the two drawn branches differ between monsters of one species.
-- **A monster carries fewer skills than it knows:** 2 at Qi Gathering and Foundation, 3 at Core and Immortal, one more by a node of its Kin branch and one by the pool. Which ones is chosen before the battle.
-
-**The pool of the special branch:** passives (Long Stride: a paid step carries one square further · Surefooted: a Current does not carry it · Eager: 1 AP more in round 1 · Regrowth: heals 1 HP at the start of its turn below half its HP), one more skill carried, +3 Tempo, +1 damage for skills at once or announced, and skills: Tackle, Thornspit, Pounce, Rend, **Gather** (1 AP: 2 AP more in its next turn) and **Overdrive** (3 AP, ends the turn: two turns in the next round, the second after every monster has had one; Immortal).
-
-**The stat blueprint** belongs to the single monster and is drawn when it spawns, more often the one its Kin leans to. It sets what each stage adds; a species sets the stats a monster starts with.
-
-| Blueprint | Foundation | Core | Immortal | Kins that lean to it |
-|---|---|---|---|---|
-| Sturdy | +2 HP | +2 HP | +2 HP | Scaled, Stone |
-| Swift | +1 Tempo | +1 HP, +1 Tempo | +1 Tempo | Winged, Swarm |
-| Tireless | +1 HP | +1 AP | +1 HP | Spirit |
-| Even | +1 HP, +1 Tempo | +1 HP | +1 HP, +1 Tempo | Flora |
-
-**The Kin branch** holds a passive, shown on the monster's card, and the skills of the Kin's family:
-
-| Kin | Passive | Family and its skills |
-|---|---|---|
-| Scaled | Armoured: takes no collision damage when it is the one moved | weight: Charge (a rush) |
-| Winged | Aloft: Thorns on the ground do not hurt it | movement: Swoop (a long rush), Updraft (lays a Current) |
-| Stone | Heavy: is never moved more than 1 square | building: Slam, Wall (lays a Rock) |
-| Flora | Barbed: a monster pushed into it takes 1 more damage | growth: Thornseed (lays Thorns), Wellspring (lays a Spring) |
-| Spirit | Bodiless: takes no damage when a monster is pushed into it | changing place: Shift (a swap) |
-| Swarm | Skitter: its first step of a turn costs nothing | many small things: Scurry (a short, cheap rush) |
+- **In a battle it has** its stats, its aura, the passives it took, its own skill and the skills it carries beside it.
+- **A passive** changes one rule for its monster and is shown on its card.
 
 ## 8. The Tamer
 
@@ -149,15 +106,4 @@ The tamer reaches into the battle with tamer skills and has a progression of its
 
 ## 9. Content
 
-| Species | Kin | Aura | Its own skill |
-|---|---|---|---|
-| Thornback | Scaled | Thorn Hide | Quake: announced, the squares around, pushes outward |
-| Mirefang | Scaled | Mire | Maw: announced, the heaviest blow, three squares ahead |
-| Galewing | Winged | Tailwind | Dive: an announced rush |
-| Emberspit | Winged | Dread | Firestorm: announced, a cross at a distance |
-| Stoneward | Stone | Ward | Boulder: announced, a line of 3, pushes |
-| Hookvine | Flora | Deep Roots | Hook: pulls at once from a distance |
-| Driftwisp | Spirit | Chill | Recall: the marker |
-| Hivemite | Swarm | Frenzy | Brood: the Sprite |
-
-Numbers, skills and trees are the files under `godot/data`; the overview of the game shows them.
+The monsters, their Kins and Elements: [monsters.md](monsters.md). Every skill, node and number is a file under `godot/data`; the overview of the game shows them all.

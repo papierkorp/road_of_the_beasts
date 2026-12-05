@@ -26,7 +26,8 @@
 | Datei | Zuständig für | Richtwert (Zeichen) |
 |---|---|---|
 | [`docs/vision.md`](docs/vision.md) | Rahmen des Spiels; geht den Regeldateien vor | 15 000 |
-| [`docs/battle.md`](docs/battle.md) | Regeln des Kampfs: Zug, Brett, Skills, Auren, Tree of Life, was ein Monster eigen macht (Äste, Blueprint, Wachstum) | 12 000 |
+| [`docs/battle.md`](docs/battle.md) | Regeln des Kampfs: Zug, Brett, Skills, wie Auren wirken, Tree of Life | 12 000 |
+| [`docs/monsters.md`](docs/monsters.md) | Die Monster: Kin und Element, die Regel der Äste, drei Upgrades je Skill, Wachstum, Talent, Blueprint, Special-Pool | 12 000 |
 | [`docs/tamer.md`](docs/tamer.md) | Der Tamer: Tamer-Skills, ihre Upgrades, Passive, Stufen | 8 000 |
 | [`docs/overworld.md`](docs/overworld.md) | Das Spiel um den Kampf; bisher nur, was gesetzt ist | 25 000 |
 | [`docs/decisions.md`](docs/decisions.md) | Entscheidungsprotokoll: Entscheidung, Verworfenes, Grund | wächst nur zeilenweise |

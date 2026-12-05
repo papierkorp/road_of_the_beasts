@@ -12,3 +12,4 @@ damage = 0
 push = 0
 shape = &"front"
 reach = 0
+upgrades = Array[Dictionary]([{"name": "Forceful Recall", "effect": "push", "value": 1}, {"name": "Crushing Recall", "effect": "push", "value": 1}, {"name": "Fierce Recall", "effect": "damage", "value": 1}])

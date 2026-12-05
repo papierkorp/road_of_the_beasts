@@ -1,7 +1,8 @@
 class_name NxSpecies
 extends Resource
-## A species of the battle (docs/battle.md §6): a small body, an aura, two skills from the start
-## and a tree of its own. The trees named in `trees` (data/trees) are shared between species.
+## A monster of the battle (docs/monsters.md): a member of one Kin and of one Element, with stats to start with,
+## one aura of its Element, a skill of its own and one skill of its Kin or Element it knows from the start. Its
+## branches are those of its Kin and its Element and the small one of its own skill.
 
 @export var id: StringName
 @export var display_name := ""
@@ -12,11 +13,29 @@ extends Resource
 @export var hp := 5
 @export var ap := 3
 @export var tempo := 3
-## An aura of `NxContent.AURAS`.
+## An aura of `NxContent.AURAS`: one of the two of its Element.
 @export var aura: StringName
-@export var skills: Array[StringName] = []
-## The skill no other species learns: one of `skills`, or learned by a node of its own.
+## Its Kin branch and its Element branch (`data/trees/kin_*`, `elem_*`).
+@export var kin: StringName
+@export var element: StringName
+## The skill no other monster has: it knows it from the start and always carries it.
 @export var signature: StringName
-@export var trees: Array[StringName] = []
-## The nodes of its own tree: {id, name, needs, effect, target, value}.
-@export var nodes: Array[Dictionary] = []
+## The first skill of its Kin or of its Element, known from the start.
+@export var start_skill: StringName
+## What it alone gets at Immortal, a change to its own skill: {name, effect, value}.
+@export var mastery: Dictionary = {}
+
+
+## The skills it knows from the start: its own first.
+var skills: Array[StringName]:
+	get:
+		var out: Array[StringName] = [signature]
+		if start_skill != &"":
+			out.append(start_skill)
+		return out
+
+
+## Its Kin branch and its Element branch.
+var trees: Array[StringName]:
+	get:
+		return [kin, element]

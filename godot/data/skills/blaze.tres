@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"blaze"
+display_name = "Blaze"
+kind = &"surge"
+cost = 2
+damage = 5
+push = 0
+shape = &"wide"
+reach = 0
+upgrades = Array[Dictionary]([{"name": "Fierce Blaze", "effect": "damage", "value": 2}, {"name": "Forceful Blaze", "effect": "push", "value": 1}, {"name": "Quick Blaze", "effect": "cost", "value": 1}])

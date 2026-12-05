@@ -18,6 +18,9 @@ extends Resource
 @export var reach := 0
 ## Tamer skills (docs/battle.md §8) have kinds of their own: terrain, nudge, mend, rally, now, break, bolt;
 ## `damage` is then also what a Mend heals, a Rally gives and a collision of a Nudge adds.
+## The three upgrades every skill has, the same for every monster that can learn it: {name, effect, value}, in the
+## order stronger, wider, twist. The first opens with the skill, the next a stage later, the last two stages later.
+@export var upgrades: Array[Dictionary] = []
 ## A tamer skill: the stage of the tamer from which it can be learned.
 @export var tier := 1
 ## What a terrain skill lays: thorns, rock, spring or current (a Current carries the way the skill faces).

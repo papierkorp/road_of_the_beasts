@@ -1,7 +1,7 @@
 # Vision: the Frame of the Game
 
 - **This file owns** the frame of the game: what kind of game it is, its goal and the world around the battle. Read it first.
-- **Elsewhere:** the rules ([battle.md](battle.md), [tamer.md](tamer.md), [overworld.md](overworld.md)). Where a rule file contradicts this frame, the frame holds.
+- **Elsewhere:** the rules ([battle.md](battle.md), [monsters.md](monsters.md), [tamer.md](tamer.md), [overworld.md](overworld.md)). Where a rule file contradicts this frame, the frame holds.
 - **Status:** what stands here was stated or decided by the user. What is “not defined” waits in task [T67](todo/waiting/overworld/T67-the-frame-of-a-collection-that-lasts.md).
 
 ---
@@ -37,7 +37,7 @@ flowchart LR
 
 ## 3. Monsters
 
-- **Three levels make a monster its own:** its Kin, its species and the single monster with what it drew and what the player made of it ([battle.md §7](battle.md#7-what-makes-a-monster-its-own)).
+- **A monster is a member of a Kin and of an Element,** has a skill of its own, and the single monster differs by what it drew and what the player made of it ([monsters.md](monsters.md)). About 100 monsters are the aim.
 - **The collection has no limit:** the player keeps every monster caught.
 - **The start:** the player finds a nest with three eggs and chooses one; the first monster hatches from it.
 

@@ -12,3 +12,4 @@ damage = 4
 push = 1
 shape = &"ring"
 reach = 0
+upgrades = Array[Dictionary]([{"name": "Fierce Quake", "effect": "damage", "value": 2}, {"name": "Wide Quake", "effect": "shape", "value": "ring2"}, {"name": "Quick Quake", "effect": "cost", "value": 1}])

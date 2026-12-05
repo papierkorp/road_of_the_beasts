@@ -13,3 +13,4 @@ push = 0
 shape = &"front"
 reach = 0
 lays = &"spring"
+upgrades = Array[Dictionary]([{"name": "Wide Wellspring", "effect": "shape", "value": "arc"}, {"name": "Vast Wellspring", "effect": "shape", "value": "wide"}, {"name": "Quick Wellspring", "effect": "cost", "value": 1}])

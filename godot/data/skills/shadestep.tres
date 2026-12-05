@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shadestep"
+display_name = "Shade Step"
+kind = &"dash"
+cost = 1
+damage = 1
+push = 0
+shape = &"front"
+reach = 3
+upgrades = Array[Dictionary]([{"name": "Fierce Shade Step", "effect": "damage", "value": 1}, {"name": "Long Shade Step", "effect": "reach", "value": 1}, {"name": "Forceful Shade Step", "effect": "push", "value": 1}])

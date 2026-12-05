@@ -81,7 +81,7 @@ func test_thorns_hurt_who_enters_walking_or_pushed() -> void:
 
 
 func test_an_announced_attack_ends_the_turn_and_acts_at_the_start_of_the_next_one() -> void:
-	var x := _battle([_unit("A", 5, 3, [&"talon"])], [_unit("B", 5, 1)], [Vector2i(3, 4), Vector2i(3, 2)])
+	var x := _battle([_unit("A", 5, 3, [&"windblade"])], [_unit("B", 5, 1)], [Vector2i(3, 4), Vector2i(3, 2)])
 	x.use_skill(0, 0)
 	assert_int(x.active().index).is_equal(1)           # the turn is over
 	assert_int(x.units[1].hp).is_equal(5)              # nothing has happened yet
@@ -93,7 +93,7 @@ func test_an_announced_attack_ends_the_turn_and_acts_at_the_start_of_the_next_on
 
 
 func test_who_leaves_the_squares_is_not_hit() -> void:
-	var x := _battle([_unit("A", 5, 3, [&"talon"])], [_unit("B", 5, 1)], [Vector2i(3, 4), Vector2i(3, 2)])
+	var x := _battle([_unit("A", 5, 3, [&"windblade"])], [_unit("B", 5, 1)], [Vector2i(3, 4), Vector2i(3, 2)])
 	x.use_skill(0, 0)
 	x.step(1)
 	x.end_turn()
@@ -101,7 +101,7 @@ func test_who_leaves_the_squares_is_not_hit() -> void:
 
 
 func test_an_announced_attack_moves_with_its_monster() -> void:
-	var a := _unit("A", 5, 3, [&"talon"])
+	var a := _unit("A", 5, 3, [&"windblade"])
 	var x := _battle([a], [_unit("B", 5, 1, [&"shove"]), _unit("C", 5, 1)], [Vector2i(3, 4), Vector2i(2, 4), Vector2i(5, 2)])
 	x.use_skill(0, 0)                                  # A announces north: column 3
 	x.use_skill(0, 1)                                  # B shoves A two squares east: the attack now takes column 5
@@ -112,7 +112,7 @@ func test_an_announced_attack_moves_with_its_monster() -> void:
 
 
 func test_an_announced_attack_lapses_when_its_monster_falls() -> void:
-	var x := _battle([_unit("A", 1, 3, [&"talon"])], [_unit("B", 5, 1, [&"ram"]), _unit("C", 5, 1)],
+	var x := _battle([_unit("A", 1, 3, [&"windblade"])], [_unit("B", 5, 1, [&"ram"]), _unit("C", 5, 1)],
 		[Vector2i(3, 4), Vector2i(3, 5), Vector2i(3, 2)])
 	x.use_skill(0, 0)
 	x.use_skill(0, 0)                                  # B strikes A down
@@ -122,7 +122,7 @@ func test_an_announced_attack_lapses_when_its_monster_falls() -> void:
 
 
 func test_an_announced_attack_hits_allies_too() -> void:
-	var x := _battle([_unit("A", 5, 3, [&"talon"]), _unit("D", 5, 1)], [_unit("B", 5, 2)],
+	var x := _battle([_unit("A", 5, 3, [&"windblade"]), _unit("D", 5, 1)], [_unit("B", 5, 2)],
 		[Vector2i(3, 4), Vector2i(3, 3), Vector2i(0, 0)])
 	x.use_skill(0, 0)
 	x.end_turn()
@@ -253,21 +253,15 @@ func test_barbed_hurts_what_is_pushed_into_it() -> void:
 	assert_int(c.hp).is_equal(4)
 
 
-func test_every_species_has_a_skill_no_other_learns() -> void:
+func test_every_monster_has_a_skill_no_other_has() -> void:
 	var owners := {}
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		assert_bool(sp.signature != &"").is_true()
-		var all: Array = []                    # a copy: Array(typed) is the same array
-		all.append_array(sp.skills)
-		for n in NxContent.nodes(sp):
-			if n.effect == "learn":
-				all.append(StringName(n.target))
-		assert_bool(all.has(sp.signature)).is_true()
-		for k in all:
-			owners[k] = owners.get(k, []) + [id]
-	for id in NxContent.species_ids():
-		assert_array(owners[NxContent.species(id).signature]).has_size(1)
+		assert_bool(owners.has(sp.signature)).is_false()
+		owners[sp.signature] = id
+	for id in NxContent.kin_ids() + NxContent.element_ids():           # and no branch teaches it
+		for n in NxContent.tree_nodes(id):
+			assert_bool(n.effect == "learn" and owners.has(StringName(n.target))).is_false()
 
 
 func test_a_current_carries_who_enters_it_one_square_on() -> void:
@@ -368,7 +362,7 @@ func test_shift_changes_places() -> void:
 
 
 func test_a_skill_lays_a_rock_a_spring_or_a_current() -> void:
-	var x := _battle([_unit("A", 5, 5, [&"wall", &"wellspring", &"updraft"])], [_unit("B", 5, 1)], [Vector2i(3, 5), Vector2i(0, 0)])
+	var x := _battle([_unit("A", 5, 5, [&"wall", &"wellspring", &"riptide"])], [_unit("B", 5, 1)], [Vector2i(3, 5), Vector2i(0, 0)])
 	x.units[0].ap = 5
 	x.use_skill(0, 0)
 	x.use_skill(1, 1)
@@ -378,14 +372,15 @@ func test_a_skill_lays_a_rock_a_spring_or_a_current() -> void:
 	assert_int(x.ground(Vector2i(2, 5))).is_equal(NxBattle.CURRENT_W)
 
 
-func test_the_third_branch_is_one_of_the_drawn_ones_and_changes_the_tree() -> void:
+func test_the_stat_branch_is_one_of_the_drawn_ones_and_changes_the_tree() -> void:
 	var sp := NxContent.species(&"thornback")
 	assert_int(NxContent.natures().size()).is_greater_equal(3)
 	var a := NxContent.nodes(sp, &"nature_bulwark").map(func(n): return n.id)
 	var c := NxContent.nodes(sp, &"nature_runner").map(func(n): return n.id)
 	assert_bool(a.has("tough") and not c.has("tough")).is_true()
 	assert_bool(c.has("quick") and not a.has("quick")).is_true()
-	assert_int(NxBuild.unit(sp, ["fierce"], &"nature_striker").skills[0].damage).is_equal(NxContent.skill(&"ram").damage + 1)
+	var ram: Dictionary = NxBuild.unit(sp, ["fierce"], &"nature_striker").skills[1]
+	assert_int(ram.damage).is_equal(NxContent.skill(&"ram").damage + 1)
 
 
 func test_chill_frenzy_and_skitter() -> void:
@@ -494,7 +489,7 @@ func test_a_nudge_moves_any_monster_and_a_hard_landing_hurts() -> void:
 
 
 func test_now_and_break_change_an_announced_attack() -> void:
-	var x := _battle([_unit("A", 5, 4, [&"talon"]), _unit("D", 5, 3)], [_unit("B", 9, 2, [&"talon"])], [Vector2i(3, 4), Vector2i(0, 6), Vector2i(3, 2)])
+	var x := _battle([_unit("A", 5, 4, [&"windblade"]), _unit("D", 5, 3)], [_unit("B", 9, 2, [&"windblade"])], [Vector2i(3, 4), Vector2i(0, 6), Vector2i(3, 2)])
 	_tamer(x, [&"now", &"break_off"], ["break_lash"])
 	x.use_skill(0, 0)                                  # A announces; D is next
 	assert_int(x.active().index).is_equal(1)
@@ -687,14 +682,16 @@ func test_the_battle_ends_when_a_side_has_no_monster_left() -> void:
 
 
 func test_the_tree_changes_the_monster() -> void:
-	var sp := NxContent.species(&"thornback")
+	var sp := NxContent.species(&"thornback")           # Scaled, Wood: it starts with Quake (its own) and Ram
 	var plain := NxBuild.unit(sp, [], &"nature_bulwark")
-	var grown := NxBuild.unit(sp, ["tough", "quake_big", "learn_charge", "aura_wide"], &"nature_bulwark")
+	assert_array(plain.skills.map(func(c): return c.id)).is_equal([&"quake", &"ram"])
+	var grown := NxBuild.unit(sp, ["tough", "quake_up1", "learn_charge", "aura_wide", "aura_strong", "kin_passive"], &"nature_bulwark")
 	assert_int(grown.max_hp).is_equal(plain.max_hp + 2)
 	assert_int(grown.skills.size()).is_equal(plain.skills.size() + 1)
-	assert_int(grown.skills[1].damage).is_equal(plain.skills[1].damage + 2)
-	assert_bool(grown.aura_wide).is_true()
-	assert_int(NxContent.skill(&"quake").damage).is_equal(plain.skills[1].damage)      # the data stays as it is
+	assert_int(grown.skills[0].damage).is_equal(plain.skills[0].damage + 2)
+	assert_bool(grown.aura_wide and grown.aura_strong).is_true()
+	assert_bool(grown.traits.has(&"armoured")).is_true()
+	assert_int(NxContent.skill(&"quake").damage).is_equal(plain.skills[0].damage)      # the data stays as it is
 
 
 func test_a_node_opens_only_after_the_node_it_needs() -> void:
@@ -702,13 +699,46 @@ func test_a_node_opens_only_after_the_node_it_needs() -> void:
 	var ids := NxBuild.open_nodes(sp, [], &"nature_bulwark").map(func(n): return n.id)
 	assert_bool(ids.has("tough")).is_true()
 	assert_bool(ids.has("tougher")).is_false()
+	assert_bool(ids.has("ram_up1")).is_true()                          # Ram is known from the start
+	assert_bool(ids.has("charge_up1")).is_false()                      # Charge must be learned first
 	var taken := ["tough", "tougher", "vigor"]
 	NxBuild.drop(sp, taken, "tough", &"nature_bulwark")
 	assert_array(taken).is_empty()
 
 
+func test_every_skill_has_three_upgrades_a_stage_apart() -> void:
+	for id in NxContent.skill_ids():
+		assert_int(NxContent.skill(id).upgrades.size()).is_equal(3)
+	var made := NxContent.skill_nodes(&"charge", 2, false)             # a skill of Foundation
+	assert_array(made.map(func(n): return int(n.tier))).is_equal([2, 2, 3, 4])
+	assert_str(made[1].needs).is_equal("learn_charge")
+	assert_array(NxContent.skill_nodes(&"blaze", 3, false).map(func(n): return int(n.tier))).is_equal([3, 3, 4, 4])
+
+
+func test_a_kin_and_an_element_branch_follow_their_rule() -> void:
+	for id in NxContent.kin_ids():
+		var nodes := NxContent.tree_nodes(id)
+		assert_int(nodes.size()).is_equal(13)                          # passive, 2 skills with 3 upgrades, slot, 3 masteries
+		assert_int(nodes.filter(func(n): return n.has("group")).size()).is_equal(3)
+		assert_bool(nodes.any(func(n): return n.effect in ["hp", "ap", "tempo"])).is_false()
+	for id in NxContent.element_ids():
+		var nodes := NxContent.tree_nodes(id)
+		assert_int(nodes.size()).is_equal(10)                          # 2 skills with 3 upgrades, 2 aura nodes
+		for tier in [1, 2, 3, 4]:
+			assert_bool(nodes.any(func(n): return int(n.tier) == tier)).is_true()
+
+
+func test_a_monster_takes_one_mastery_of_its_kin() -> void:
+	var sp := NxContent.species(&"thornback")
+	var open := NxBuild.open_nodes(sp, [], &"nature_bulwark", 4).map(func(n): return n.id)
+	assert_bool(open.has("mastery_juggernaut") and open.has("mastery_unyielding") and open.has("own_mastery")).is_true()
+	open = NxBuild.open_nodes(sp, ["mastery_juggernaut"], &"nature_bulwark", 4).map(func(n): return n.id)
+	assert_bool(open.has("mastery_unyielding") or open.has("mastery_bulwark")).is_false()
+	assert_bool(open.has("own_mastery")).is_true()
+
+
 func test_only_an_announced_attack_hurts_a_tree_of_life_and_its_fall_hurts_its_side() -> void:
-	var x := NxBattle.create([_unit("A", 9, 3, [&"ram", &"talon"])], [_unit("B", 9, 1), _unit("C", 9, 1)], 1)
+	var x := NxBattle.create([_unit("A", 9, 3, [&"ram", &"windblade"])], [_unit("B", 9, 1), _unit("C", 9, 1)], 1)
 	x.terrain.fill(NxBattle.PLAIN)
 	for u in x.units:
 		u.pace = 0
@@ -770,6 +800,19 @@ func test_a_step_is_paid_with_tempo_while_there_is_any_then_with_ap() -> void:
 	assert_int(x.active().index).is_equal(0)           # and the order of the round stays
 
 
+func test_a_side_may_pay_its_steps_with_ap_and_keep_its_tempo() -> void:
+	var x := _battle([_unit("A", 9, 2)], [_unit("B", 9, 1)], [Vector2i(3, 6), Vector2i(0, 0)])
+	x.units[0].pace = 2
+	x.steps_with_ap[0] = true
+	x.step(0)
+	assert_int(x.units[0].ap).is_equal(2)
+	assert_int(x.units[0].pace).is_equal(2)
+	x.steps_with_ap[0] = false
+	x.step(0)
+	assert_int(x.units[0].ap).is_equal(2)
+	assert_int(x.units[0].pace).is_equal(1)
+
+
 func test_a_long_stride_carries_a_paid_step_one_square_further() -> void:
 	var x := _battle([_unit("A", 9, 2)], [_unit("B", 9, 1)], [Vector2i(3, 6), Vector2i(0, 0)])
 	x.units[0].traits.append(&"stride")
@@ -797,35 +840,42 @@ func test_gather_gives_ap_in_the_next_turn_and_overdrive_a_second_turn_in_the_ne
 	assert_int(x.round_no).is_equal(3)
 
 
-func test_a_monster_carries_fewer_skills_than_it_knows() -> void:
-	var m := {species = &"hivemite", nature = &"nature_striker", blueprint = &"sturdy", specials = ["sp_slot", "sp_gather"], nodes = ["learn_scurry"], carried = []}
-	assert_int(NxBuild.monster(m, 1, true).skills.size()).is_equal(4)
-	assert_int(NxBuild.monster(m, 1).skills.size()).is_equal(2)
+func test_a_monster_carries_fewer_skills_than_it_knows_and_its_own_takes_no_place() -> void:
+	var m := {species = &"hivemite", talent = 1, nature = &"nature_striker", blueprint = &"sturdy", specials = ["sp_slot", "sp_gather"], nodes = ["learn_scurry", "learn_slash", "learn_needles"], carried = []}
+	assert_int(NxBuild.monster(m, 3, true).skills.size()).is_equal(5)          # Brood, Bite, Scurry, Slash, Needle Rain
+	assert_int(NxBuild.monster(m, 1).skills.size()).is_equal(3)                # its own and two
 	m.carried = []                                     # what it chose stays; with nothing chosen the first it knows
-	assert_int(NxBuild.monster(m, 3).skills.size()).is_equal(3)
+	assert_int(NxBuild.monster(m, 3).skills.size()).is_equal(4)
 	m.nodes.append("sp_slot")
 	assert_int(NxBuild.skill_slots(m, 3)).is_equal(4)
-	m.carried = [&"brood", &"scurry"]
+	m.carried = [&"scurry", &"slash"]
 	var ids := NxBuild.monster(m, 1).skills.map(func(c): return c.id)
-	assert_array(ids).contains_exactly_in_any_order([&"brood", &"scurry"])
+	assert_array(ids).contains_exactly_in_any_order([&"brood", &"scurry", &"slash"])
 
 
-func test_the_special_branch_is_drawn_from_a_pool_that_shuts_out_kins() -> void:
+func test_the_special_branch_opens_at_core_and_talent_sets_how_much_it_draws() -> void:
 	var rng := RandomNumberGenerator.new()
 	var stone := NxContent.species(&"stoneward")
 	for k in 20:
-		var drawn := NxBuild.random_specials(stone, rng)
-		assert_int(drawn.size()).is_equal(NxContent.SPECIAL_COUNT)
-		assert_bool(drawn.has("sp_stride")).is_false()
+		var drawn := NxBuild.random_specials(stone, rng, 1)
+		assert_int(drawn.size()).is_equal(NxContent.TALENT_NODES[0])
+		assert_bool(drawn.has("sp_stride") or drawn.has("sp_pounce")).is_false()      # the pool shuts Stone out of them
+	assert_int(NxBuild.random_specials(stone, rng, 3).size()).is_equal(NxContent.TALENT_NODES[2])
+	for n in NxContent.tree_nodes(NxContent.SPECIAL_POOL):
+		assert_int(int(n.tier)).is_greater_equal(NxContent.SPECIAL_STAGE)
+	assert_int(NxBuild.rises(7, 3)).is_equal(NxBuild.rises(7, 1))                  # Foundation: no rises on top yet
+	assert_int(NxBuild.rises(8, 3)).is_equal(NxBuild.rises(8, 1) + 2)              # Core
+	var made := NxContent.special_nodes(["sp_gather"])                            # a skill of the pool brings its upgrades
+	assert_int(made.size()).is_equal(4)
+	assert_str(made[1].needs).is_equal("sp_gather")
 	var m := NxBuild.random_monster(stone, 15, rng)
-	assert_int(NxContent.nodes(stone, m.nature, m.specials).size()).is_greater_equal(28)
-	assert_int(NxBuild.monster(m, 4).skills.size()).is_less_equal(NxBuild.skill_slots(m, 4))
+	assert_int(NxBuild.monster(m, 4).skills.size()).is_less_equal(NxBuild.skill_slots(m, 4) + 1)
 
 
 func test_a_stage_opens_a_tier_of_the_tree_and_adds_the_stats_of_the_blueprint() -> void:
 	var sp := NxContent.species(&"thornback")
 	var early := NxBuild.open_nodes(sp, [], &"nature_bulwark", 1).map(func(n): return n.id)
-	assert_bool(early.has("ram_hard")).is_true()
+	assert_bool(early.has("quake_up1")).is_true()
 	assert_bool(early.has("aura_wide")).is_false()                  # tier 2
 	assert_bool(NxBuild.open_nodes(sp, [], &"nature_bulwark", 2).map(func(n): return n.id).has("aura_wide")).is_true()
 	var young := NxBuild.unit(sp, [], &"nature_bulwark", &"sturdy", 1)
@@ -834,8 +884,11 @@ func test_a_stage_opens_a_tier_of_the_tree_and_adds_the_stats_of_the_blueprint()
 	assert_int(old.max_hp).is_equal(sp.hp + 6)
 	assert_int(NxBuild.unit(sp, [], &"nature_bulwark", &"tireless", 3).max_ap).is_equal(sp.ap + 1)
 	assert_int(NxBuild.rises(15)).is_equal(12)
-	for id: StringName in NxContent.species_ids():                  # every monster has more nodes than rises
-		assert_int(NxContent.nodes(NxContent.species(id), &"nature_runner").size()).is_greater_equal(20)
+	for id: StringName in NxContent.species_ids():                  # every monster has far more nodes than rises
+		var all := NxContent.nodes(NxContent.species(id), &"nature_runner")
+		assert_int(all.size()).is_greater_equal(30)
+		for tier in [1, 2, 3, 4]:
+			assert_int(all.filter(func(n): return int(n.tier) == tier).size()).is_greater_equal(5)
 
 
 func test_the_ai_plays_a_battle_to_its_end() -> void:
@@ -890,10 +943,61 @@ func test_everything_can_be_drawn_at_random() -> void:
 		for m in NxSession.team:
 			var u := NxBuild.monster(m, stage)
 			assert_int(u.skills.size()).is_greater(0)
-			assert_int(m.nodes.size()).is_less_equal(NxBuild.rises(NxSession.monster_rank))
+			assert_int(m.nodes.size()).is_less_equal(NxBuild.rises(NxSession.monster_rank, m.talent))
 		assert_int(NxSession.tamer_carried.size()).is_less_equal(NxBuild.tamer_slots(NxSession.tamer_rank, NxSession.tamer_nodes))
 		assert_int(NxSession.tamer_nodes.size()).is_less_equal(NxBuild.tamer_points(NxSession.tamer_rank))
 	NxSession.team.clear()
 	NxSession.tamer_skills = []
 	NxSession.tamer_carried = []
 	NxSession.tamer_nodes = []
+
+
+func test_a_stronger_aura_counts_twice_and_the_second_auras_act() -> void:
+	# Thorn Hide, stronger: 2 damage on entering
+	var x := _battle([_unit("A", 9, 3)], [_unit("B", 9, 1, [], &"thorns")], [Vector2i(3, 4), Vector2i(3, 2)])
+	x.units[1].aura_strong = true
+	x.step(0)
+	assert_int(x.units[0].hp).is_equal(7)
+	# Scorch: an enemy that starts its turn in the aura takes 1
+	var y := _battle([_unit("A", 9, 3, [], &"scorch")], [_unit("B", 9, 1)], [Vector2i(3, 3), Vector2i(3, 2)])
+	y.end_turn()
+	assert_int(y.units[1].hp).is_equal(8)
+	# Slick: an enemy pushed while it stands in the aura slides 1 further
+	var z := _battle([_unit("A", 9, 3, [&"ram"], &"slick")], [_unit("B", 9, 1)], [Vector2i(3, 4), Vector2i(3, 3)])
+	z.use_skill(0, 0)
+	assert_that(z.units[1].pos).is_equal(Vector2i(3, 1))
+	# Gloom: an enemy in the aura pushes 1 less; Bastion: an ally in the aura takes no collision damage
+	var w := _battle([_unit("A", 9, 3, [&"ram"])], [_unit("B", 9, 1, [], &"gloom")], [Vector2i(3, 4), Vector2i(3, 3)])
+	w.use_skill(0, 0)
+	assert_that(w.units[1].pos).is_equal(Vector2i(3, 3))
+	var v := _battle([_unit("A", 9, 3, [&"shove"])], [_unit("B", 9, 1), _unit("C", 9, 1, [], &"bastion")], [Vector2i(3, 2), Vector2i(3, 1), Vector2i(4, 0)])
+	v.use_skill(0, 0)                                  # B is shoved into the edge beside C's Bastion
+	assert_int(v.units[1].hp).is_equal(9)
+
+
+func test_the_masteries_of_the_kins() -> void:
+	var x := _battle([_unit("A", 9, 3, [&"ram", &"bite"])], [_unit("B", 9, 1)], [Vector2i(3, 5), Vector2i(3, 4)])
+	x.units[0].traits.append(&"juggernaut")
+	x.units[0].traits.append(&"relentless")
+	x.units[0].max_ap = 9
+	x.units[0].ap = 9
+	x.use_skill(0, 0)                                  # Ram pushes 1, Juggernaut 1 more
+	assert_that(x.units[1].pos).is_equal(Vector2i(3, 2))
+	assert_bool(x.can_use(0)).is_true()                # Relentless: once more in this turn
+	x.use_skill(0, 0)
+	assert_bool(x.can_use(0)).is_false()
+	var y := _battle([_unit("A", 9, 3, [&"ram", &"windblade"])], [_unit("B", 9, 1)], [Vector2i(3, 5), Vector2i(3, 4)])
+	y.units[1].traits.append(&"unyielding")
+	y.units[1].traits.append(&"evasive")
+	y.units[1].traits.append(&"steadfast")
+	y.units[0].ap = 9
+	y.use_skill(0, 0)                                  # Ram 1 at once: Evasive takes 1; it is not moved
+	assert_int(y.units[1].hp).is_equal(9)
+	assert_that(y.units[1].pos).is_equal(Vector2i(3, 4))
+	y.use_skill(1, 0)                                  # Wind Blade 4, announced
+	y.end_turn()
+	assert_int(y.units[1].hp).is_equal(6)              # Steadfast takes 1
+	var z := _battle([_unit("A", 9, 3, [&"ram"])], [_unit("B", 9, 1), _unit("C", 9, 1)], [Vector2i(3, 5), Vector2i(3, 4), Vector2i(3, 3)])
+	z.units[2].traits.append(&"crushing")
+	z.use_skill(0, 0)                                  # Ram 1, then B is pushed into C: 1 and 2 more
+	assert_int(z.units[1].hp).is_equal(5)

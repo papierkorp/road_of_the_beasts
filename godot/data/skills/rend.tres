@@ -12,3 +12,4 @@ damage = 7
 push = 0
 shape = &"front"
 reach = 0
+upgrades = Array[Dictionary]([{"name": "Fierce Rend", "effect": "damage", "value": 2}, {"name": "Wide Rend", "effect": "shape", "value": "arc"}, {"name": "Quick Rend", "effect": "cost", "value": 1}])

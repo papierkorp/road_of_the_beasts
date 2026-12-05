@@ -12,3 +12,4 @@ damage = 4
 push = 1
 shape = &"arc"
 reach = 0
+upgrades = Array[Dictionary]([{"name": "Fierce Slam", "effect": "damage", "value": 2}, {"name": "Wide Slam", "effect": "shape", "value": "wide"}, {"name": "Quick Slam", "effect": "cost", "value": 1}])

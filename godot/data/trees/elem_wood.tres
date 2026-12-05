@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="NxTree" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_tree.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"elem_wood"
+display_name = "Wood"
+skills = Array[StringName]([&"thornseed", &"wellspring"])
+auras = Array[StringName]([&"thorns", &"anchor"])

@@ -27,6 +27,7 @@ var _aim_dir := -1
 var _aim_tamer := -1
 var _aim_cells: Array[Vector2i] = []
 var _tamer_box: VBoxContainer
+var _pay: CheckButton
 var _foe: RichTextLabel
 var _busy := false
 var _human := [true, false]
@@ -193,6 +194,14 @@ func _build_ui() -> void:
 	_skills = VBoxContainer.new()
 	_skills.add_theme_constant_override("separation", 6)
 	right.add_child(_skills)
+	_pay = CheckButton.new()
+	_pay.text = "Steps cost AP (save Tempo)"
+	_pay.tooltip_text = "Off: a step takes 1 Tempo while the monster has any, then 1 AP. On: every step takes 1 AP and the Tempo stays. The choice holds until you change it."
+	_pay.toggled.connect(func(on: bool):
+		if _my_turn():
+			b.steps_with_ap[b.active().side] = on
+			_refresh())
+	right.add_child(_pay)
 	_tamer_box = VBoxContainer.new()
 	_tamer_box.add_theme_constant_override("separation", 4)
 	right.add_child(_tamer_box)
@@ -653,6 +662,8 @@ func _refresh() -> void:
 	_confirm.disabled = not ((_aim_skill >= 0 and _aim_dir >= 0) or _tamer_ready())
 	_cancel.visible = _aim_skill >= 0 or _aim_tamer >= 0
 	_end.disabled = not _my_turn()
+	_pay.disabled = not _my_turn()
+	_pay.set_pressed_no_signal(b.steps_with_ap[own])
 	# the board
 	_view.steps = {}
 	_view.aim = {}
@@ -732,7 +743,7 @@ func _card_text(u: NxUnit) -> String:
 		t += "[b]HP[/b] %d/%d\nCalled by %s. It has no turn; it can be struck and moved, and fades when its caller falls.\n\n" % [u.hp, u.max_hp, b.units[u.owner].name]
 	else:
 		t += "[b]HP[/b] %d/%d   [b]AP[/b] %d/%d   [b]Tempo[/b] %d/%d\n\n" % [u.hp, u.max_hp, u.ap, u.max_ap, u.pace, u.tempo]
-	t += "[b]Aura · %s[/b] (%s)\n%s\n\n" % [aura[0], "the 8 squares around" if u.aura_wide else "the 4 squares around", aura[1]]
+	t += "[b]Aura · %s[/b] (%s%s)\n%s\n\n" % [aura[0], "the 8 squares around" if u.aura_wide else "the 4 squares around", ", stronger" if u.aura_strong else "", aura[1] + ((" Stronger: " + aura[2]) if u.aura_strong else "")]
 	for id in u.traits:
 		t += "[b]Passive · %s[/b]: %s\n" % [NxContent.TRAITS[id][0], NxContent.TRAITS[id][1]]
 	if not u.traits.is_empty():

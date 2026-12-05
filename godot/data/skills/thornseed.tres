@@ -12,3 +12,5 @@ damage = 0
 push = 0
 shape = &"arc"
 reach = 0
+lays = &"thorns"
+upgrades = Array[Dictionary]([{"name": "Wide Thornseed", "effect": "shape", "value": "wide"}, {"name": "Fierce Thornseed", "effect": "damage", "value": 1}, {"name": "Quick Thornseed", "effect": "cost", "value": 1}])

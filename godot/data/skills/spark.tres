@@ -12,3 +12,4 @@ damage = 1
 push = 0
 shape = &"far"
 reach = 0
+upgrades = Array[Dictionary]([{"name": "Fierce Spark", "effect": "damage", "value": 1}, {"name": "Wide Spark", "effect": "shape", "value": "reach23"}, {"name": "Quick Spark", "effect": "cost", "value": 1}])

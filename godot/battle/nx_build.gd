@@ -6,9 +6,13 @@ extends RefCounted
 ## The nodes that can be taken next: not taken yet, the node they need is taken, and their tier is open at `stage`.
 static func open_nodes(sp: NxSpecies, taken: Array, nature: StringName = &"", stage := 4, specials: Array = []) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for n in NxContent.nodes(sp, nature, specials):
-		if not taken.has(n.id) and (String(n.needs) == "" or taken.has(n.needs)) and int(n.get("tier", 1)) <= stage:
-			out.append(n)
+	var all := NxContent.nodes(sp, nature, specials)
+	for n in all:
+		if taken.has(n.id) or int(n.get("tier", 1)) > stage or (String(n.needs) != "" and not taken.has(n.needs)):
+			continue
+		if n.has("group") and all.any(func(o: Dictionary) -> bool: return o.get("group", "") == n.group and taken.has(o.id)):
+			continue                              # a mastery of the Kin is taken: the others are gone
+		out.append(n)
 	return out
 
 
@@ -48,23 +52,35 @@ static func random_blueprint(sp: NxSpecies, rng: RandomNumberGenerator) -> Strin
 
 
 ## A monster grows as the tamer does: a step between two stages is a rise, a stage opens the next tier of its tree
-## and adds the stats of its blueprint.
-static func rises(rank: int) -> int:
-	return tamer_points(rank)
+## and adds the stats of its blueprint. When the special branch opens (Core), its talent adds rises once.
+static func rises(rank: int, talent := 1) -> int:
+	return tamer_points(rank) + (NxContent.TALENT_RISES[clampi(talent, 1, 3) - 1] if tamer_stage(rank) >= NxContent.SPECIAL_STAGE else 0)
 
 
-## The special branch of a new monster: nodes of the pool its Kin may have, drawn at random.
-static func random_specials(sp: NxSpecies, rng: RandomNumberGenerator) -> Array:
+## The talent of a new monster: 1 to 3, the higher the rarer.
+static func random_talent(rng: RandomNumberGenerator) -> int:
+	var roll := rng.randi_range(1, 100)
+	for k in 3:
+		roll -= NxContent.TALENT_ODDS[k]
+		if roll <= 0:
+			return k + 1
+	return 1
+
+
+## The special branch of a new monster: nodes of the pool its Kin and Element may have, drawn at random; the
+## higher its talent, the more.
+static func random_specials(sp: NxSpecies, rng: RandomNumberGenerator, talent := 1) -> Array:
 	var pool := NxContent.special_pool(sp)
 	var out := []
-	while out.size() < NxContent.SPECIAL_COUNT and not pool.is_empty():
+	while out.size() < NxContent.TALENT_NODES[clampi(talent, 1, 3) - 1] and not pool.is_empty():
 		var k := rng.randi_range(0, pool.size() - 1)
 		out.append(pool[k].id)
 		pool.remove_at(k)
 	return out
 
 
-## Skills a monster carries into a battle, by stage; a node may add one.
+## Skills a monster carries into a battle beside its own, by stage; a node may add one. Its own skill is always
+## with it and takes no place.
 const SKILL_SLOTS: Array[int] = [2, 2, 3, 3]
 
 
@@ -76,15 +92,14 @@ static func skill_slots(m: Dictionary, stage: int) -> int:
 	return slots
 
 
-## A new monster as a wild one is: stat branch, blueprint and special branch drawn, nodes taken at random, and
-## carrying its own skill first and others at random.
+## A new monster as a wild one is: talent, stat branch, blueprint and special branch drawn, nodes taken at random,
+## and carrying skills at random beside its own.
 static func random_monster(sp: NxSpecies, rank: int, rng: RandomNumberGenerator) -> Dictionary:
-	var m := {species = sp.id, nature = random_nature(rng), blueprint = random_blueprint(sp, rng), specials = random_specials(sp, rng), nodes = [], carried = []}
-	m.nodes = random_nodes(sp, rises(rank), rng, m.nature, tamer_stage(rank), m.specials)
+	var talent := random_talent(rng)
+	var m := {species = sp.id, talent = talent, nature = random_nature(rng), blueprint = random_blueprint(sp, rng), specials = random_specials(sp, rng, talent), nodes = [], carried = []}
+	m.nodes = random_nodes(sp, rises(rank, talent), rng, m.nature, tamer_stage(rank), m.specials)
 	var known: Array = monster(m, tamer_stage(rank), true).skills.map(func(c: Dictionary) -> StringName: return c.id)
-	if known.has(sp.signature):
-		m.carried.append(sp.signature)
-		known.erase(sp.signature)
+	known.erase(sp.signature)
 	while m.carried.size() < skill_slots(m, tamer_stage(rank)) and not known.is_empty():
 		var k := rng.randi_range(0, known.size() - 1)
 		m.carried.append(known[k])
@@ -92,10 +107,12 @@ static func random_monster(sp: NxSpecies, rank: int, rng: RandomNumberGenerator)
 	return m
 
 
-## The skills a monster carries: what it chose, as far as it still knows them and has room; with nothing chosen,
-## the first it knows. Written back into `m.carried`.
+## The skills a monster carries beside its own: what it chose, as far as it still knows them and has room; with
+## nothing chosen, the first it knows. Written back into `m.carried`.
 static func loadout(m: Dictionary, stage: int) -> Array:
+	var own := NxContent.species(m.species).signature
 	var known: Array = monster(m, stage, true).skills.map(func(c: Dictionary) -> StringName: return c.id)
+	known.erase(own)
 	var slots := skill_slots(m, stage)
 	var out: Array = []
 	for id in m.get("carried", []):
@@ -107,7 +124,7 @@ static func loadout(m: Dictionary, stage: int) -> Array:
 	return out
 
 
-## The monster of a team entry {species, nature, blueprint, specials, nodes, carried} as it fights at `stage`;
+## The monster of a team entry {species, talent, nature, blueprint, specials, nodes, carried} as it fights at `stage`;
 ## with `all`, with every skill it knows instead of those it carries.
 static func monster(m: Dictionary, stage: int, all := false) -> NxUnit:
 	var carried: Variant = null if all else loadout(m, stage)
@@ -142,6 +159,7 @@ static func unit(sp: NxSpecies, taken: Array, nature: StringName = &"", blueprin
 			"ap": u.max_ap += int(n.value)
 			"tempo": u.tempo += int(n.value)
 			"aura_wide": u.aura_wide = true
+			"aura_strong": u.aura_strong = true
 			"trait": u.traits.append(StringName(n.target))
 			"all_instant", "all_announced":
 				for c in u.skills:
@@ -163,7 +181,7 @@ static func unit(sp: NxSpecies, taken: Array, nature: StringName = &"", blueprin
 	u.hp = u.max_hp
 	u.pace = u.tempo
 	if carried != null:                   # it knows more than it carries
-		u.skills = u.skills.filter(func(c: Dictionary) -> bool: return (carried as Array).has(c.id))
+		u.skills = u.skills.filter(func(c: Dictionary) -> bool: return c.id == sp.signature or (carried as Array).has(c.id))
 	return u
 
 

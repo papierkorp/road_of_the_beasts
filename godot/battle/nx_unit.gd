@@ -24,6 +24,10 @@ var pos := Vector2i.ZERO
 var alive := true
 var aura: StringName
 var aura_wide := false
+## The stronger aura of its Element branch: what the aura does counts twice (`NxContent.AURAS`).
+var aura_strong := false
+## Steps of this turn that cost nothing yet (Skitter, a Slipstream it started its turn in).
+var free_steps := 0
 ## Passives taken in the tree (`NxContent.TRAITS`).
 var traits: Array[StringName] = []
 ## Each {id, name, kind, cost, damage, push, shape, reach}.
@@ -70,6 +74,8 @@ func clone() -> NxUnit:
 	u.alive = alive
 	u.aura = aura
 	u.aura_wide = aura_wide
+	u.aura_strong = aura_strong
+	u.free_steps = free_steps
 	u.traits = traits            # never changed during a battle
 	u.skills = skills          # never changed during a battle
 	u.used = used.duplicate()

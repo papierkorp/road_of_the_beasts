@@ -12,3 +12,4 @@ damage = 0
 push = 1
 shape = &"ring"
 reach = 0
+upgrades = Array[Dictionary]([{"name": "Forceful Flare", "effect": "push", "value": 1}, {"name": "Wide Flare", "effect": "shape", "value": "ring2"}, {"name": "Fierce Flare", "effect": "damage", "value": 1}])

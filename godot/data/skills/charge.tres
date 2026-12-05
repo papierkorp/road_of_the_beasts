@@ -12,3 +12,4 @@ damage = 1
 push = 1
 shape = &"front"
 reach = 3
+upgrades = Array[Dictionary]([{"name": "Fierce Charge", "effect": "damage", "value": 1}, {"name": "Long Charge", "effect": "reach", "value": 1}, {"name": "Quick Charge", "effect": "cost", "value": 1}])

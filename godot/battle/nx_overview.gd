@@ -61,9 +61,10 @@ func _ready() -> void:
 ## Every page as [title, text in BBCode]; the tests read them too.
 static func pages() -> Array:
 	return [
-		["Species", _species()],
-		["Kin branches", _branches(NxContent.kin_ids(), "A species has the branch of its Kin: a passive, the skills of the Kin's family, a slot and a few stats.")],
-		["Stat branches", _branches(NxContent.natures(), "A monster draws one of these when it spawns.")],
+		["Monsters", _species()],
+		["Kins", _kins()],
+		["Elements", _elements()],
+		["Stat branches", _branches(NxContent.natures(), "A monster draws one of these when it spawns. Stats stand here and nowhere else in the fixed branches.")],
 		["Special pool", _pool()],
 		["Growth", _growth()],
 		["Skills", _skills()],
@@ -105,34 +106,79 @@ static func _nodes(nodes: Array, sp: NxSpecies = null) -> String:
 
 
 static func _species() -> String:
-	var t := "Every monster has four branches: that of its species (below), that of its Kin, a stat branch and a special branch drawn from the pool. ★ marks the skill no other species learns.\n"
+	var t := "A monster is a member of one Kin (its body) and one Element (its power). It has five branches: its own skill, its Kin, its Element, a stat branch and a special branch, the last two drawn when it spawns. Its own skill ★ is always with it and takes no place.\n"
+	# the grid: Kins down, Elements across
+	var grid: Array = []
+	var heads: Array = [""]
+	for e in NxContent.element_ids():
+		heads.append(NxContent.tree_name(e))
+	for k in NxContent.kin_ids():
+		var row: Array = ["[b]%s[/b]" % NxContent.tree_name(k)]
+		for e in NxContent.element_ids():
+			var here: Array[String] = []
+			for id in NxContent.species_ids():
+				var sp := NxContent.species(id)
+				if sp.kin == k and sp.element == e:
+					here.append(sp.display_name)
+			row.append(", ".join(here) if not here.is_empty() else "·")
+		grid.append(row)
+	t += _head("The grid") + _table(heads, grid)
 	var rows: Array = []
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		var aura: Array = NxContent.AURAS[sp.aura]
-		var own := NxContent.skill(sp.signature)
-		rows.append(["[b]%s[/b]" % sp.display_name, ", ".join(sp.trees.map(func(k: StringName) -> String: return NxContent.tree_name(k))), sp.hp, sp.ap, sp.tempo, "%s: %s" % [aura[0], aura[1]],
-			", ".join(sp.skills.map(func(s: StringName) -> String: return NxContent.skill(s).display_name)), own.display_name if own != null else ""])
-	t += _table(["Species", "Kin", "HP", "AP", "Tempo", "Aura", "Starts with", "Own skill ★"], rows)
+		rows.append(["[b]%s[/b]" % sp.display_name, NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element), sp.hp, sp.ap, sp.tempo, "%s: %s" % [aura[0], aura[1]],
+			NxContent.skill(sp.signature).display_name, NxContent.skill(sp.start_skill).display_name])
+	t += _head("The monsters") + _table(["Monster", "Kin", "Element", "HP", "AP", "Tempo", "Aura", "Own skill ★", "Also knows"], rows)
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		t += _head(sp.display_name) + _nodes(sp.nodes, sp)
+		t += _head("%s  ·  %s, %s" % [sp.display_name, NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element)])
+		t += "%s ★: %s\n" % [NxContent.skill(sp.signature).display_name, NxContent.card_text(NxContent.card(sp.signature), true)]
+		t += _nodes(NxContent.own_nodes(sp), sp)
+	return t
+
+
+static func _members(branch: StringName) -> String:
+	var who: Array[String] = []
+	for s in NxContent.species_ids():
+		if NxContent.species(s).trees.has(branch):
+			who.append(NxContent.species(s).display_name)
+	return ", ".join(who) if not who.is_empty() else "no monster yet"
+
+
+static func _kins() -> String:
+	var t := "The Kin is the body. Its branch: the passive every member can take, two skills (one from Qi Gathering, one from Foundation) with their three upgrades each, one skill slot, and at Immortal three masteries of which a monster takes one.\n"
+	for id in NxContent.kin_ids():
+		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)]) + _nodes(NxContent.tree_nodes(id))
+	return t
+
+
+static func _elements() -> String:
+	var t := "The Element is the power. Its branch: two skills (one from Qi Gathering, one from Core) with their three upgrades each, and the wider and the stronger aura. Every Element has two auras; a monster has one of them.\n"
+	for id in NxContent.element_ids():
+		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)])
+		var rows: Array = []
+		for a: StringName in (NxContent._trees[id] as NxTree).auras:
+			var who: Array[String] = []
+			for s in NxContent.species_ids():
+				if NxContent.species(s).aura == a:
+					who.append(NxContent.species(s).display_name)
+			rows.append(["[b]%s[/b]" % NxContent.AURAS[a][0], NxContent.AURAS[a][1], NxContent.AURAS[a][2], ", ".join(who)])
+		t += _table(["Aura", "What it does", "Stronger", "Who has it"], rows)
+		t += _nodes(NxContent.tree_nodes(id))
 	return t
 
 
 static func _branches(ids: Array, intro: String) -> String:
 	var t := intro + "\n"
 	for id: StringName in ids:
-		var who: Array[String] = []
-		for s in NxContent.species_ids():
-			if NxContent.species(s).trees.has(id):
-				who.append(NxContent.species(s).display_name)
-		t += _head(NxContent.tree_name(id) + ("  ·  " + ", ".join(who) if not who.is_empty() else "")) + _nodes(NxContent.tree_nodes(id))
+		t += _head(NxContent.tree_name(id)) + _nodes(NxContent.tree_nodes(id))
 	return t
 
 
 static func _pool() -> String:
-	var t := "The special branch of a monster: %d nodes drawn from this pool when it spawns. A node may shut out a Kin.\n\n" % NxContent.SPECIAL_COUNT
+	var t := "The special branch of a monster opens at %s. When a monster spawns it draws nodes from this pool, as many as its talent says (%s: %d · %s: %d · %s: %d), from all of it. A node may shut out a Kin or an Element. A skill of the pool brings its three upgrades.\n\n" % [
+		NxContent.TAMER_STAGES[NxContent.SPECIAL_STAGE - 1], NxContent.TALENT_NAMES[0], NxContent.TALENT_NODES[0], NxContent.TALENT_NAMES[1], NxContent.TALENT_NODES[1], NxContent.TALENT_NAMES[2], NxContent.TALENT_NODES[2]]
 	var rows: Array = []
 	var nodes := NxContent.tree_nodes(NxContent.SPECIAL_POOL)
 	nodes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("tier", 1)) < int(b.get("tier", 1)))
@@ -149,6 +195,10 @@ static func _growth() -> String:
 		var rank := s * NxContent.TAMER_STEPS + NxContent.TAMER_STEPS - 1
 		rows.append(["[b]%s[/b]" % NxContent.TAMER_STAGES[s], NxBuild.rises(rank), NxBuild.SKILL_SLOTS[s], NxBuild.TAMER_PICKS[s], NxBuild.TAMER_SLOTS[s], NxBuild.TAMER_ACTIONS[s]])
 	t += _head("Stages") + _table(["Stage", "Points at its last step", "Monster: skills carried", "Tamer: skills learned", "Tamer: skills carried", "Tamer: skills used per battle"], rows)
+	rows = []
+	for k in 3:
+		rows.append(["[b]%s[/b]" % NxContent.TALENT_NAMES[k], NxContent.TALENT_NODES[k], "+%d" % NxContent.TALENT_RISES[k], "%d of 100" % NxContent.TALENT_ODDS[k]])
+	t += _head("Talent") + "Drawn per monster when it spawns and seen when it is caught.\n" + _table(["Talent", "Nodes drawn from the special pool", "Rises on top when the special branch opens", "How often"], rows)
 	rows = []
 	for id: StringName in NxContent.BLUEPRINTS:
 		var bp: Dictionary = NxContent.BLUEPRINTS[id]
@@ -169,15 +219,12 @@ static func _skills() -> String:
 	var where := {}
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		for s in sp.skills:
-			where[s] = where.get(s, []) + [sp.display_name]
-		for n in sp.nodes:
-			if n.effect == "learn":
-				where[StringName(n.target)] = where.get(StringName(n.target), []) + [sp.display_name + " (node)"]
-	for id in NxContent.kin_ids():
-		for n in NxContent.tree_nodes(id):
-			if n.effect == "learn":
-				where[StringName(n.target)] = where.get(StringName(n.target), []) + [NxContent.tree_name(id)]
+		where[sp.signature] = ["%s ★" % sp.display_name]
+	for id in NxContent.kin_ids() + NxContent.element_ids():
+		var tree: NxTree = NxContent._trees[id]
+		for k in tree.skills.size():
+			var from := 1 + k if String(id).begins_with("kin_") else 1 + 2 * k
+			where[tree.skills[k]] = where.get(tree.skills[k], []) + ["%s (%s)" % [tree.display_name, _stage(from)]]
 	for n in NxContent.tree_nodes(NxContent.SPECIAL_POOL):
 		if n.effect == "learn":
 			where[StringName(n.target)] = where.get(StringName(n.target), []) + ["Special pool"]
@@ -185,8 +232,11 @@ static func _skills() -> String:
 	for id in NxContent.skill_ids():
 		var c := NxContent.card(id)
 		var kind: String = {&"strike": "at once", &"surge": "announced", &"dash": "rush", &"leap": "announced rush", &"terrain": "terrain", &"marker": "marker", &"summon": "Sprite", &"swap": "swap", &"gather": "self", &"overdrive": "self"}.get(c.kind, String(c.kind))
-		rows.append(["[b]%s[/b]" % c.name, kind, NxContent.card_text(c, true), ", ".join(where.get(id, ["—"]))])
-	return "Every skill of a monster as its card reads before any node changes it.\n\n" + _table(["Skill", "Kind", "Card", "Who has it"], rows)
+		var ups: Array[String] = []
+		for n in NxContent.skill_nodes(id, 1, true):
+			ups.append("[b]%s[/b]: %s" % [n.name, NxContent.node_text(n).trim_prefix(c.name + ": ")])
+		rows.append(["[b]%s[/b]" % c.name, kind, NxContent.card_text(c, true), ups[0], ups[1], ups[2], ", ".join(where.get(id, ["—"]))])
+	return "Every skill has three upgrades, the same for every monster that can learn it: the first opens with the skill, the second a stage later, the third two stages later.\n\n" + _table(["Skill", "Kind", "Card", "Upgrade 1", "Upgrade 2", "Upgrade 3", "Who has it"], rows)
 
 
 static func _rules() -> String:
@@ -197,8 +247,8 @@ static func _rules() -> String:
 		for s in NxContent.species_ids():
 			if NxContent.species(s).aura == id:
 				who.append(NxContent.species(s).display_name)
-		rows.append(["[b]%s[/b]" % NxContent.AURAS[id][0], NxContent.AURAS[id][1], ", ".join(who)])
-	t += _table(["Aura", "What it does", "Species"], rows)
+		rows.append(["[b]%s[/b]" % NxContent.AURAS[id][0], NxContent.AURAS[id][1], NxContent.AURAS[id][2], ", ".join(who)])
+	t += _table(["Aura", "What it does", "Stronger", "Monsters"], rows)
 	rows = []
 	for id: StringName in NxContent.TRAITS:
 		rows.append(["[b]%s[/b]" % NxContent.TRAITS[id][0], NxContent.TRAITS[id][1]])

@@ -5,5 +5,7 @@
 [resource]
 script = ExtResource("1")
 id = &"kin_spirit"
-display_name = "Kin: Spirit"
-nodes = Array[Dictionary]([{"id": "bodiless", "name": "Bodiless", "needs": "", "effect": "trait", "target": "bodiless", "value": 0, "tier": 1}, {"id": "learn_shift", "name": "Shift", "needs": "", "effect": "learn", "target": "shift", "value": 0, "tier": 1}, {"id": "shift_far", "name": "Long Shift", "needs": "learn_shift", "effect": "shape", "target": "shift", "value": "line3", "tier": 2}, {"id": "essence", "name": "Essence", "needs": "", "effect": "hp", "target": "", "value": 2, "tier": 2}, {"id": "flicker", "name": "Flicker", "needs": "", "effect": "tempo", "target": "", "value": 1, "tier": 2}, {"id": "flit", "name": "Flit", "needs": "flicker", "effect": "tempo", "target": "", "value": 1, "tier": 4}, {"id": "spirit_will", "name": "Unbound", "needs": "", "effect": "ap", "target": "", "value": 1, "tier": 3}, {"id": "repertoire", "name": "Repertoire", "needs": "", "effect": "slot", "target": "", "value": 1, "tier": 2}])
+display_name = "Spirit"
+passive = &"bodiless"
+skills = Array[StringName]([&"flare", &"shift"])
+masteries = Array[StringName]([&"evasive", &"steadfast", &"untouchable"])

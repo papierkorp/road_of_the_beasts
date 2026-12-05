@@ -22,9 +22,9 @@ func _initialize() -> void:
 				var u := NxBuild.monster(m, stage)
 				teams[side].append(u)
 				info.species.append(String(sp.id)); info.blueprint.append(String(m.blueprint)); info.nature.append(String(m.nature))
-				var own := sp.nodes.map(func(x): return x.id)
 				for id in m.nodes:
-					info.nodes.append((String(sp.id) + ":" + id) if own.has(id) else String(id))
+					info.nodes.append((String(sp.id) + ":" + id) if id == "own_mastery" else String(id))
+				info["talent"] = info.get("talent", []) + [m.talent]
 				for c in u.skills:
 					info.skills.append(String(c.id))
 				info.tempo += u.tempo; info.hp += u.max_hp; info.ap += u.max_ap

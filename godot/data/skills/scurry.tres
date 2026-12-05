@@ -12,3 +12,4 @@ damage = 1
 push = 1
 shape = &"front"
 reach = 2
+upgrades = Array[Dictionary]([{"name": "Fierce Scurry", "effect": "damage", "value": 1}, {"name": "Long Scurry", "effect": "reach", "value": 1}, {"name": "Forceful Scurry", "effect": "push", "value": 1}])

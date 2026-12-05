@@ -1,6 +1,6 @@
 # Road of the Beasts — Godot project
 
-The build holds the battle alone: rules in [docs/battle.md](../docs/battle.md) and [docs/tamer.md](../docs/tamer.md), the frame of the game in [docs/vision.md](../docs/vision.md). Godot 4.7, GDScript.
+The build holds the battle alone: rules in [docs/battle.md](../docs/battle.md), [docs/monsters.md](../docs/monsters.md) and [docs/tamer.md](../docs/tamer.md), the frame of the game in [docs/vision.md](../docs/vision.md). Godot 4.7, GDScript.
 
 ```
 battle/      the battle
@@ -24,14 +24,14 @@ tools/       headless tools (tools/README.md): tasks.gd (the task table), sim.gd
 
 | Entry | What it opens |
 |---|---|
-| Battle | the setup: the tamer (rank, passives, skills learned and carried, upgrades) and four monsters (species, stat branch, blueprint, special branch, skills carried, nodes), then the battle. “Random” draws all of it anew at the rank set |
+| Battle | the setup: the tamer (rank, passives, skills learned and carried, upgrades) and four monsters (which monster, stat branch, talent, blueprint, special branch, skills carried, nodes), then the battle. “Random” draws all of it anew at the rank set |
 | Random Battle | everything drawn at random, the rank too; the player plays at once |
 | Auto Battle | everything drawn at random and the AI plays both sides |
-| Overview | tables of all content, read from `data/`: species and their branches, Kin branches, stat branches, the special pool, growth and blueprints, every skill, auras, passives and terrain, the tamer |
+| Overview | tables of all content, read from `data/`: the monsters in their grid of Kin and Element, the Kins, the Elements, stat branches, the special pool, growth with talent and blueprints, every skill with its three upgrades, auras, passives and terrain, the tamer |
 
 ## The battle screens
 
-- **Setup:** “Monsters: …” with − and + sets the rank of all monsters of both sides: its steps are the rises, its stage opens the tiers of the trees and adds the stats of the blueprint. A node says what it is first (`NEW SKILL`, `PASSIVE`, `STAT`, `AURA`, `SKILL CHANGE`, `SKILL SLOT`, `ALL SKILLS`) and the stage that opens it. The fourth monster is the Reserve and shown with that passive. “Two players at this device” plays both sides by hand; “Wild monsters (to catch)” gives the opponents no tamer and lets the Seal catch.
+- **Setup:** “Monsters: …” with − and + sets the rank of all monsters of both sides: its steps are the rises, its stage opens the tiers of the trees and adds the stats of the blueprint. A node says what it is first (`NEW SKILL`, `PASSIVE`, `STAT`, `AURA`, `SKILL CHANGE`, `SKILL SLOT`, `ALL SKILLS`, `MASTERY`) and the stage that opens it; of the three masteries of a Kin one can be taken. “Steps cost AP” in the battle keeps the Tempo. The fourth monster is the Reserve and shown with that passive. “Two players at this device” plays both sides by hand; “Wild monsters (to catch)” gives the opponents no tamer and lets the Seal catch.
 - **Battle:** tap a neighbouring square to step; choose a skill, tap a square on the side it shall face (the preview appears), tap again or “Confirm”. A tamer skill is aimed at a square. `battle_cancel` drops the aim, `battle_confirm` confirms it. The pointer on a square (or a tap that does nothing else) shows the monster there, the terrain, the auras over the square and the announced attacks that will take it.
 - **Placement** opens the battle with “Begin the battle”; **Quick Hand** stops before an enemy's turn until a skill is used or “Let it act”; the **Reserve** has a button of its own.
 - **Switch:** “Flat board, seen from above” turns the camera straight down.
@@ -43,13 +43,16 @@ Everything under `data/` is loaded by folder; a new file is picked up by itself,
 
 | To add | Do this |
 |---|---|
-| **Skill** | an `NxSkill` in `data/skills/`: `kind` (strike, surge, dash, leap, terrain, marker, summon, swap, gather, overdrive), cost, damage, push, shape (one of `NxContent.SHAPES`), reach, lays |
-| **Species** | an `NxSpecies` in `data/species/`: stats, aura, the skills it starts with, its `signature` (the skill no other species learns), its Kin branch in `trees`, its own `nodes`, and its look (`look_kin`, `look_body`, `look_color`) |
-| **Node** | a dictionary `{id, name, needs, effect, target, value, tier}` in a species file or a tree of `data/trees/`; `tier` is the stage that opens it. Effects: hp, ap, tempo, learn, damage, push, cost, reach, shape, limit, aura_wide, trait, slot, all_instant, all_announced |
-| **Kin branch, stat branch** | an `NxTree` in `data/trees/` named `kin_*` or `nature_*` |
-| **Node of the special pool** | a node in `data/trees/special_pool.tres`; `not_for` names the Kin branches it shuts out |
+| **Skill** | an `NxSkill` in `data/skills/`: `kind` (strike, surge, dash, leap, terrain, marker, summon, swap, gather, overdrive), cost, damage, push, shape (one of `NxContent.SHAPES`), reach, lays, and its three `upgrades` `{name, effect, value}` in the order stronger, wider, twist |
+| **Monster** | an `NxSpecies` in `data/species/`: stats, `kin` and `element` (a `kin_*` and an `elem_*` branch), `aura` (one of the two of its Element), `signature` (its own skill), `start_skill` (the first skill of its Kin or Element), `mastery` `{name, effect, value}` (a change to its own skill at Immortal), and its look (`look_kin`, `look_body`, `look_color`) |
+| **Kin** | an `NxTree` in `data/trees/` named `kin_*`: `passive`, two `skills`, three `masteries` (traits of `NxContent.TRAITS`) |
+| **Element** | an `NxTree` named `elem_*`: two `skills`, two `auras` (of `NxContent.AURAS`) |
+| **Stat branch** | an `NxTree` named `nature_*` with its `nodes` `{id, name, needs, effect, target, value, tier}` |
+| **Node of the special pool** | a node in `data/trees/special_pool.tres`; `not_for` names the Kin and Element branches it shuts out |
 | **Tamer skill** | an `NxSkill` in `data/tamer_skills/` (`tier`: the stage from which it is learned); its upgrades are nodes of `data/trees/tamer.tres` with the skill as `target`, a passive of the tamer has the effect `passive` |
 | **A new kind of skill, effect, aura or passive** | needs code: the rule in `nx_battle.gd`, its text in `nx_content.gd` |
+
+The nodes of a Kin, an Element and a monster are not written down: `NxContent.tree_nodes` and `own_nodes` make them from the fields above, by the rule of [docs/monsters.md §4](../docs/monsters.md#4-the-rule-of-the-branches). Effects of a node: hp, ap, tempo, learn, damage, push, cost, reach, shape, limit, aura_wide, aura_strong, trait, slot, all_instant, all_announced.
 
 **Exported fields of a packed array type** (`PackedStringArray`, `PackedInt32Array`, …) never take an array literal as default (`= []`, `= ["x"]`): the export of Godot 4.7 then drops the value stored in the `.tres` or `.tscn`, and the exported game runs with the default, while the editor and the tests still read the right value. Declare such a field as a typed array (`Array[String] = []`), without a default, or with a constructor (`= PackedStringArray()`). `tests/shared/test_export_fields.gd` fails on the lossy spelling.
 

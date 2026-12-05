@@ -28,8 +28,10 @@ func _ready() -> void:
 			m["nature"] = NxBuild.random_nature(rng)
 		if not NxContent.BLUEPRINTS.has(m.get("blueprint", &"")):
 			m["blueprint"] = NxBuild.random_blueprint(NxContent.species(m.species), rng)
+		if not m.has("talent"):
+			m["talent"] = NxBuild.random_talent(rng)
 		if not m.has("specials"):
-			m["specials"] = NxBuild.random_specials(NxContent.species(m.species), rng)
+			m["specials"] = NxBuild.random_specials(NxContent.species(m.species), rng, m.talent)
 		if not m.has("carried"):
 			m["carried"] = []
 
@@ -99,13 +101,16 @@ func _change_rises(by: int) -> void:
 		for n in NxContent.nodes(sp, m.nature, m.get("specials", [])):
 			if m.nodes.has(n.id) and int(n.get("tier", 1)) > stage:
 				NxBuild.drop(sp, m.nodes, n.id, m.nature, m.get("specials", []))
-		while m.nodes.size() > NxBuild.rises(NxSession.monster_rank):
+		while m.nodes.size() > NxBuild.rises(NxSession.monster_rank, m.get("talent", 1)):
 			NxBuild.drop(sp, m.nodes, m.nodes[-1], m.nature, m.get("specials", []))
 	_rebuild()
 
 
 func _rebuild() -> void:
 	_rises.text = "Monsters: %s · %d rises" % [NxBuild.tamer_rank_name(NxSession.monster_rank), NxBuild.rises(NxSession.monster_rank)]
+	for m in NxSession.team:                      # a talent set lower, a mastery chosen anew: what no longer fits goes
+		while m.nodes.size() > NxBuild.rises(NxSession.monster_rank, m.get("talent", 1)):
+			NxBuild.drop(NxContent.species(m.species), m.nodes, m.nodes[-1], m.nature, m.get("specials", []))
 	for c in _columns.get_children():
 		c.queue_free()
 	_columns.add_child(_tamer_column())
@@ -141,7 +146,8 @@ func _column(i: int) -> Control:
 		rng.randomize()
 		m.nature = NxBuild.random_nature(rng)
 		m.blueprint = NxBuild.random_blueprint(NxContent.species(m.species), rng)
-		m.specials = NxBuild.random_specials(NxContent.species(m.species), rng)
+		m.talent = NxBuild.random_talent(rng)
+		m.specials = NxBuild.random_specials(NxContent.species(m.species), rng, m.talent)
 		m.carried = []
 		_rebuild())
 	col.add_child(pick)
@@ -163,6 +169,30 @@ func _column(i: int) -> Control:
 		_rebuild())
 	col.add_child(third)
 
+	var what := Label.new()
+	what.text = "%s · %s" % [NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element)]
+	what.add_theme_color_override("font_color", UiTheme.ACCENT)
+	col.add_child(what)
+	var gift := OptionButton.new()
+	for k in 3:
+		gift.add_item("Talent: %s" % NxContent.TALENT_NAMES[k])
+	gift.select(clampi(m.talent, 1, 3) - 1)
+	gift.custom_minimum_size.y = 44
+	gift.clip_text = true
+	gift.tooltip_text = "Drawn once when a monster spawns: how many nodes it draws from the special pool and how many rises it gets on top when that branch opens. Set here to try each; the special branch is drawn anew."
+	gift.item_selected.connect(func(k: int):
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		m.talent = k + 1
+		m.nodes = m.nodes.filter(func(id): return not NxContent.special_nodes(m.specials).any(func(n): return n.id == id))
+		m.specials = NxBuild.random_specials(sp, rng, m.talent)
+		_rebuild())
+	col.add_child(gift)
+	var gives := Label.new()
+	gives.text = "%d special nodes, +%d rises at %s" % [NxContent.TALENT_NODES[m.talent - 1], NxContent.TALENT_RISES[m.talent - 1], NxContent.TAMER_STAGES[NxContent.SPECIAL_STAGE - 1]]
+	gives.add_theme_font_size_override("font_size", 14)
+	gives.add_theme_color_override("font_color", UiTheme.DIM)
+	col.add_child(gives)
 	var prints: Array = NxContent.BLUEPRINTS.keys()
 	var stats := OptionButton.new()
 	for id: StringName in prints:
@@ -192,19 +222,22 @@ func _column(i: int) -> Control:
 	card.add_theme_font_size_override("normal_font_size", 16)
 	card.add_theme_font_size_override("bold_font_size", 16)
 	var t := "[b]HP[/b] %d   [b]AP[/b] %d   [b]Tempo[/b] %d\n" % [u.max_hp, u.max_ap, u.tempo]
-	t += "[b]Aura · %s[/b] (%s): %s\n" % [aura[0], "8 squares" if u.aura_wide else "4 squares", aura[1]]
+	t += "[b]Aura · %s[/b] (%s%s): %s\n" % [aura[0], "8 squares" if u.aura_wide else "4 squares", ", stronger" if u.aura_strong else "", aura[1] + ((" Stronger: " + aura[2]) if u.aura_strong else "")]
 	for id in u.traits:
 		t += "[b]Passive · %s[/b]: %s\n" % [NxContent.TRAITS[id][0], NxContent.TRAITS[id][1]]
-	t += "[b]Skills · carries %d of %d[/b] (it knows %d)\n" % [carried.size(), slots, u.skills.size()]
+	t += "[b]Skills · its own, and %d of %d carried[/b] (it knows %d more)\n" % [carried.size(), slots, u.skills.size() - 1]
 	for c in u.skills:
-		var line := "[b]%s[/b]%s: %s" % [c.name, " ★" if NxContent.is_signature(sp.id, c.id) else "", NxContent.card_text(c)]
-		t += ("● %s\n" % line) if carried.has(c.id) else "[color=#%s]○ %s[/color]\n" % [UiTheme.DIM.to_html(false), line]
+		var own: bool = c.id == sp.signature
+		var line := "[b]%s[/b]%s: %s" % [c.name, " ★ its own, always with it" if own else "", NxContent.card_text(c)]
+		t += ("● %s\n" % line) if own or carried.has(c.id) else "[color=#%s]○ %s[/color]\n" % [UiTheme.DIM.to_html(false), line]
 	card.text = t.strip_edges()
 	col.add_child(card)
 	var carry := HFlowContainer.new()
 	col.add_child(carry)
 	for c in u.skills:
 		var id: StringName = c.id
+		if id == sp.signature:
+			continue                              # its own skill takes no place
 		var on: bool = carried.has(id)
 		var x := _toggle(carry, c.name, on, not on and carried.size() >= slots)
 		x.custom_minimum_size = Vector2(0, 36)
@@ -216,7 +249,7 @@ func _column(i: int) -> Control:
 				m.carried.append(id)
 			_rebuild())
 
-	var rises := NxBuild.rises(NxSession.monster_rank)
+	var rises := NxBuild.rises(NxSession.monster_rank, m.talent)
 	var left: int = rises - m.nodes.size()
 	var head := Label.new()
 	head.text = "Tree · %d of %d rises left" % [left, rises]
@@ -231,11 +264,11 @@ func _column(i: int) -> Control:
 	tree.add_theme_constant_override("separation", 4)
 	scroll.add_child(tree)
 	var nodes := NxContent.nodes(sp, m.nature, m.specials)
-	var parts: Array = [[sp.display_name, sp.nodes]]
-	for id in sp.trees:
-		parts.append([NxContent.tree_name(id), NxContent.tree_nodes(id)])
+	var parts: Array = [["%s · its own skill" % sp.display_name, NxContent.own_nodes(sp)]]
+	parts.append(["Kin: " + NxContent.tree_name(sp.kin), NxContent.tree_nodes(sp.kin, sp.skills)])
+	parts.append(["Element: " + NxContent.tree_name(sp.element), NxContent.tree_nodes(sp.element, sp.skills)])
 	parts.append([NxContent.tree_name(m.nature), NxContent.tree_nodes(m.nature)])
-	parts.append(["Special (drawn from a pool)", NxContent.special_nodes(m.specials)])
+	parts.append(["Special (drawn from a pool, opens at %s)" % NxContent.TAMER_STAGES[NxContent.SPECIAL_STAGE - 1], NxContent.special_nodes(m.specials)])
 	for part: Array in parts:
 		var name := Label.new()
 		name.text = part[0]
@@ -248,11 +281,19 @@ func _column(i: int) -> Control:
 			again.pressed.connect(func():
 				var rng := RandomNumberGenerator.new()
 				rng.randomize()
-				m.nodes = m.nodes.filter(func(id): return not m.specials.has(id))
-				m.specials = NxBuild.random_specials(sp, rng)
+				m.nodes = m.nodes.filter(func(id): return not NxContent.special_nodes(m.specials).any(func(n): return n.id == id))
+				m.specials = NxBuild.random_specials(sp, rng, m.talent)
 				_rebuild())
 			tree.add_child(again)
+		var said := false
 		for n: Dictionary in part[1]:
+			if n.has("group") and not said:           # of the masteries of a Kin a monster takes one
+				said = true
+				var one := Label.new()
+				one.text = "Mastery: choose one of these"
+				one.add_theme_font_size_override("font_size", 14)
+				one.add_theme_color_override("font_color", UiTheme.ACCENT)
+				tree.add_child(one)
 			if String(n.needs) == "":
 				_branch(tree, sp, m, nodes, n, 0, left)
 	return panel
@@ -269,7 +310,7 @@ func _branch(parent: Control, sp: NxSpecies, m: Dictionary, nodes: Array[Diction
 	var x := Button.new()
 	var tier := int(n.get("tier", 1))
 	var stage := NxBuild.tamer_stage(NxSession.monster_rank)
-	x.text = "%s%s · %s%s — %s%s" % ["↳ " if depth > 0 else "", NxContent.node_kind(n), n.name, " ★" if n.effect == "learn" and NxContent.is_signature(sp.id, StringName(n.target)) else "", NxContent.node_text(n), "" if tier <= stage else "  (from %s)" % NxContent.TAMER_STAGES[tier - 1]]
+	x.text = "%s%s · %s%s — %s%s" % ["↳ " if depth > 0 else "", NxContent.node_kind(n), n.name, "", NxContent.node_text(n, sp.aura), "" if tier <= stage else "  (from %s)" % NxContent.TAMER_STAGES[tier - 1]]
 	x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	x.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	x.add_theme_font_size_override("font_size", 15)
@@ -277,7 +318,8 @@ func _branch(parent: Control, sp: NxSpecies, m: Dictionary, nodes: Array[Diction
 	x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	x.toggle_mode = true
 	x.button_pressed = taken
-	x.disabled = not taken and (not open or left <= 0 or tier > stage)
+	var other: bool = n.has("group") and nodes.any(func(o: Dictionary) -> bool: return o.get("group", "") == n.group and o.id != n.id and m.nodes.has(o.id))
+	x.disabled = not taken and (not open or left <= 0 or tier > stage or other)
 	x.pressed.connect(func():
 		if taken:
 			NxBuild.drop(sp, m.nodes, n.id, m.nature, m.specials)

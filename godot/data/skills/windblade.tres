@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"windblade"
+display_name = "Wind Blade"
+kind = &"surge"
+cost = 2
+damage = 4
+push = 0
+shape = &"line3"
+reach = 0
+upgrades = Array[Dictionary]([{"name": "Fierce Wind Blade", "effect": "damage", "value": 2}, {"name": "Forceful Wind Blade", "effect": "push", "value": 1}, {"name": "Quick Wind Blade", "effect": "cost", "value": 1}])

@@ -10,43 +10,34 @@
 After playing:
 
 - The Tree of Life: do its numbers hold (8 HP, 3 damage, back after 3 rounds), and is 7 × 7 still the right board with two more things on it? In S049 2 % of the battles still did not end.
-- Which strong things move to a later tier (S049: Armoured, Thick Scales, Tackle, Charge; the tamer's Again!), and what lifts the weak ones (Tempo and Swift, the Bolt, Stingers, Brood)?
-- The special branch: which nodes of the pool stay, how many a monster draws (built: 6 of 14), which Kins a node shuts out.
-- Skills carried (2/2/3/3): right, or 4 at Immortal?
-- Are 12 rises right for the about 30 nodes of a monster, and do the tiers open the right nodes at each stage?
-- Is the blueprint what the user meant: a fixed table of what each stage adds, drawn per monster, with the species setting the start?
-- Do the test numbers hold (HP up to 20, announced 4–8, at once 1–2)? Collisions, Thorns, Thorn Hide, Ward and Dread still count 1 and weigh less beside them.
+- The grid of Kin and Element: do the branches read well, and do monsters of one Kin or one Element still feel different? Nothing was measured since it was built.
+- The numbers of the branches (Kin 11 nodes, Element 10, the monster 4, three upgrades per skill) and of talent (3 / 4 / 6 nodes, 0 / 1 / 2 rises).
+- Which strong things move to a later tier, and what lifts the weak ones? S049 named Armoured, Tackle and Charge as strong and Tempo, the Bolt, Needle Rain and Brood as weak.
+- Skills carried beside the own one (2 / 2 / 3 / 3): right, or more at Immortal?
+- Do the numbers of damage hold (announced 4–8, at once 1–2)?
 - The Current, the Sprite and the marker: keep, change or drop each.
-- Own skills not built yet: turning an enemy's announced attack, a skill that works with the own aura.
+- The switch “Steps cost AP”: is it used, and is it enough?
 
 ## To confirm (chosen without the user)
 
-Every rule of the sheet is a draft. Chosen while writing and building, each to be kept, changed or dropped:
+Every rule is a working value. Chosen while writing and building:
 
-- **The player walks step by step** and chooses the way.
-- **Announcing ends the turn,** and a monster holds one announced attack at a time.
-- **An announced attack moves with its monster** and keeps its direction; it hits allies; it lapses when its monster falls.
-- **Thorns stay** for the whole battle, also those a skill lays.
-- **Springs** as the square worth holding; no Reach, no Wait, no Heal action, no zones, no props, no round-end events.
-- **Ties in Tempo:** the sides take turns to go first.
-- **Six Kins** for eight species (Scaled and Winged with two each, Stone, Flora, Spirit and Swarm with one), the family and the passive of each: Armoured and Aloft as the old traits had them in essence; Heavy, Barbed, Bodiless (new meaning) and Skitter new.
-- **The Current:** once per action instead of once per turn of a monster, and carried again at the start of the own turn instead of the round (the user's rule had both the other way); one pair on every board.
-- **The marker lies on the square the monster stands on,** not on a square chosen freely: skills are aimed by direction only. The user asked for a marker placed anywhere.
-- **The Sprite stands still,** has 2 HP and the aura Thorn Hide; one per caller.
-- **Four blueprints** (Sturdy, Swift, Tireless, Even), their numbers and the Kins that lean to each (3 to 1); the start HP of the species were lowered by 2 to 4 so that a grown monster stays near 20.
-- **Every node added to the trees and every tier;** the stat ranges now reach HP about 24, AP 6 and Tempo above 10 at the far end.
-- **Every node of the special pool** beside the four the user named, their numbers, tiers and exclusions; Overdrive costs 3 AP and gives its second turn at the end of the round.
-- **A Long Stride** makes the square after a paid step free; **Skitter** and it cost neither Tempo nor AP; Mire and a Binding Seal add their AP also to a step paid with Tempo.
-- **A slot node** stands in every Kin branch (tier 2) and in the pool.
-- **A wild monster** carries its own skill first, the others at random; the AI values Tempo left a little.
-- **The tree stands** in front of the middle start square and comes back on the free square nearest to it; Ward lowers what it takes; wild monsters have one too.
-- **Scurry pushes 1,** so that Swarm has a push at once.
-- **Pushing stays in the four directions;** a thing standing diagonally is reached by a step, by a shape of three squares ahead or by the tamer's Nudge.
-- **The AI** never sets a marker.
-- **Which skill is the own one of each species.**
-- **The six auras and their effects;** Ward lowers damage from every source; an aura does not help its own monster (Deep Roots does).
-- **All species, skills and trees** are test content with invented names and numbers.
-- **The opponent:** three random species with random nodes and blueprints; all monsters of both sides have one rank, set in the setup screen.
+- **The player walks step by step** and chooses the way; **announcing ends the turn,** and a monster holds one announced attack at a time, which moves with it, hits allies and lapses when it falls.
+- **Thorns stay** for the whole battle; **Springs** as the square worth holding; no Wait, no Heal action, no zones, no props, no round-end events.
+- **Ties in Tempo:** the sides take turns to go first. **The Current** carries once per action and again at the start of the own turn.
+- **The marker lies on the square the monster stands on,** not on a square chosen freely. **The Sprite stands still,** has 2 HP and the aura Thorn Hide.
+- **The tree stands** in front of the middle start square and comes back on the free square nearest to it; wild monsters have one too.
+- **Pushing stays in the four directions.**
+- **Which Kin and Element each of the eight monsters has,** its aura, its start skill and its mastery; Beast, Aquatic and Thunder have no branch yet.
+- **Every skill of the Kins and Elements, the seven new ones** (Thrash, Blaze, Riptide as the laid Current, Tidal Wave, Landslide, Slash, Squall, Shade Step) and all their numbers.
+- **The three upgrades of a skill are made by one rule** from its kind (more damage or push, a wider shape or longer reach, cheaper or a third thing); terrain, swap, marker, Gather and Overdrive got effects of their own for it.
+- **The 15 masteries,** which three each Kin offers (two Kins share Unyielding, Evasive and Steadfast), and the six new auras with what their stronger form does.
+- **A stronger aura** counts 2 where it counted 1.
+- **The four blueprints** and their numbers; the start HP of the monsters (6 to 10).
+- **The pool** has 16 nodes, all from Core on; it has to grow much for 100 monsters.
+- **Talent is drawn** at 60 / 30 / 10 of 100.
+- **A wild monster** carries skills at random beside its own; the AI values Tempo left a little and does not use the switch for steps.
+- **All monsters, skills and numbers** are test content with invented names.
 
 ## To do
 
