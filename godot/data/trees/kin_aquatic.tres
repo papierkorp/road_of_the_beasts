@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="NxTree" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_tree.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kin_aquatic"
+display_name = "Aquatic"
+passive = &"grip"
+skills = Array[StringName]([&"clawgrip", &"whirlpool"])
+masteries = Array[StringName]([&"sure", &"springfed", &"juggernaut"])

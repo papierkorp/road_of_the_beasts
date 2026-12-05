@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"roar"
+display_name = "Searing Roar"
+kind = &"strike"
+cost = 2
+damage = 1
+push = 2
+shape = &"arc"
+reach = 0
+upgrades = Array[Dictionary]([{"name": "Fierce Searing Roar", "effect": "damage", "value": 1}, {"name": "Wide Searing Roar", "effect": "shape", "value": "wide"}, {"name": "Quick Searing Roar", "effect": "cost", "value": 1}])

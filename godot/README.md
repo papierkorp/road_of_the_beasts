@@ -27,7 +27,7 @@ tools/       headless tools (tools/README.md): tasks.gd (the task table), sim.gd
 | Battle | the setup: the tamer (rank, passives, skills learned and carried, upgrades) and four monsters (which monster, stat branch, talent, blueprint, special branch, skills carried, nodes), then the battle. “Random” draws all of it anew at the rank set |
 | Random Battle | everything drawn at random, the rank too; the player plays at once |
 | Auto Battle | everything drawn at random and the AI plays both sides |
-| Overview | tables of all content, read from `data/`: the monsters in their grid of Kin and Element, the Kins, the Elements, stat branches, the special pool, growth with talent and blueprints, every skill with its three upgrades, auras, passives and terrain, the tamer |
+| Overview | tables of all content, read from `data/`, with a filter (a word chosen from a list or typed: only the rows and sections that hold it are shown): the monsters in their grid of Kin and Element, the Kins, the Elements, stat branches, the special pool, growth with talent and blueprints, every skill with its three upgrades, auras, passives and terrain, the tamer |
 
 ## The battle screens
 

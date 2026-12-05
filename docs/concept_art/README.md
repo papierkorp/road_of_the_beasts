@@ -8,7 +8,7 @@ Prompts for an image generator, **one 2D prompt per thing of the battle**, each 
 
 | File | What |
 |---|---|
-| [monsters.md](monsters.md) | the eight species, the Tree of Life and the Sprite |
+| [monsters.md](monsters.md) | 64 monsters, one for every square of the grid of Kin and Element (11 of them built), the Tree of Life and the Sprite |
 | [board.md](board.md) | the terrain of a square, the Rock and the board plate |
 
 Only the battle so far: the overworld, screens and effects have no prompts.

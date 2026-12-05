@@ -859,7 +859,7 @@ func test_the_special_branch_opens_at_core_and_talent_sets_how_much_it_draws() -
 	for k in 20:
 		var drawn := NxBuild.random_specials(stone, rng, 1)
 		assert_int(drawn.size()).is_equal(NxContent.TALENT_NODES[0])
-		assert_bool(drawn.has("sp_stride") or drawn.has("sp_pounce")).is_false()      # the pool shuts Stone out of them
+		assert_bool(drawn.has("sp_stride")).is_false()                              # the pool shuts Stone out of it
 	assert_int(NxBuild.random_specials(stone, rng, 3).size()).is_equal(NxContent.TALENT_NODES[2])
 	for n in NxContent.tree_nodes(NxContent.SPECIAL_POOL):
 		assert_int(int(n.tier)).is_greater_equal(NxContent.SPECIAL_STAGE)
@@ -1001,3 +1001,40 @@ func test_the_masteries_of_the_kins() -> void:
 	z.units[2].traits.append(&"crushing")
 	z.use_skill(0, 0)                                  # Ram 1, then B is pushed into C: 1 and 2 more
 	assert_int(z.units[1].hp).is_equal(5)
+
+
+func test_every_kin_and_every_element_has_a_monster() -> void:
+	assert_int(NxContent.kin_ids().size()).is_equal(8)
+	assert_int(NxContent.element_ids().size()).is_equal(8)
+	for id in NxContent.kin_ids():
+		assert_bool(NxContent.species_ids().any(func(m): return NxContent.species(m).kin == id)).is_true()
+	for id in NxContent.element_ids():
+		assert_bool(NxContent.species_ids().any(func(m): return NxContent.species(m).element == id)).is_true()
+
+
+func test_the_overview_can_be_filtered() -> void:
+	var view := preload("res://battle/nx_overview.gd")
+	var kins: String = view.pages("Scaled")[1][1]
+	assert_str(kins).contains("Juggernaut")            # the whole section of the Kin
+	assert_str(kins).not_contains("Aloft")
+	var pool: String = view.pages("Gather")[4][1]
+	assert_str(pool).contains("Gather")
+	assert_str(pool).not_contains("Overdrive")
+	assert_str(view.pages("no such word")[0][1]).contains("Nothing here")
+	assert_str(view.pages()[1][1]).contains("Aloft")
+
+
+func test_blood_scent_barbed_grip_and_static() -> void:
+	var x := _battle([_unit("A", 9, 3, [&"bite"])], [_unit("B", 9, 1)], [Vector2i(3, 4), Vector2i(3, 3)])
+	x.units[0].traits.append(&"bloodscent")
+	x.units[1].hp = 4
+	x.use_skill(0, 0)
+	assert_int(x.units[1].hp).is_equal(2)              # Bite 1, and 1 more below half
+	var y := _battle([_unit("A", 9, 3, [&"hook"])], [_unit("B", 9, 1)], [Vector2i(3, 5), Vector2i(3, 3)])
+	y.units[0].traits.append(&"grip")
+	y.use_skill(0, 0)
+	assert_int(y.units[1].hp).is_equal(8)
+	assert_that(y.units[1].pos).is_equal(Vector2i(3, 4))
+	var z := _battle([_unit("A", 9, 3, [&"windblade"])], [_unit("B", 9, 1, [], &"static")], [Vector2i(3, 4), Vector2i(3, 3)])
+	z.use_skill(0, 0)
+	assert_int(z.units[0].hp).is_equal(8)

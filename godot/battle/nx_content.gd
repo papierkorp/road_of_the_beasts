@@ -15,9 +15,9 @@ const SEAL := &"seal"
 ## stats, as [HP, AP, Tempo] for Foundation, Core and Immortal. `lean`: the Kin branches that draw it more often.
 const BLUEPRINTS := {
 	&"sturdy": {name = "Sturdy", growth = [[2, 0, 0], [2, 0, 0], [2, 0, 0]], lean = [&"kin_scaled", &"kin_stone"]},
-	&"swift": {name = "Swift", growth = [[0, 0, 1], [1, 0, 1], [0, 0, 1]], lean = [&"kin_winged", &"kin_swarm"]},
+	&"swift": {name = "Swift", growth = [[0, 0, 1], [1, 0, 1], [0, 0, 1]], lean = [&"kin_winged", &"kin_swarm", &"kin_beast"]},
 	&"tireless": {name = "Tireless", growth = [[1, 0, 0], [0, 1, 0], [1, 0, 0]], lean = [&"kin_spirit"]},
-	&"even": {name = "Even", growth = [[1, 0, 1], [1, 0, 0], [1, 0, 1]], lean = [&"kin_flora"]},
+	&"even": {name = "Even", growth = [[1, 0, 1], [1, 0, 0], [1, 0, 1]], lean = [&"kin_flora", &"kin_aquatic"]},
 }
 ## The stages of the tamer and of a monster, and the steps of each. A stage gives a skill, a slot and the next tier of upgrades; a
 ## step between two stages gives a point for one upgrade.
@@ -90,6 +90,8 @@ const AURAS := {
 	&"plating": ["Plating", "Allies in the aura take no damage from Thorns and Thorn Hide.", "Nor collision damage."],
 	&"gale": ["Tailwind", "An ally that starts its turn in the aura has 1 AP more in that turn.", "2 AP more."],
 	&"slipstream": ["Slipstream", "An ally that starts its turn in the aura takes its first step of that turn for nothing.", "Its first 2 steps."],
+	&"static": ["Static", "An enemy that announces an attack while it stands in the aura takes 1 damage.", "2 damage."],
+	&"stormcall": ["Storm Call", "Allies in the aura deal 1 more damage with announced attacks.", "2 more damage."],
 	&"chill": ["Chill", "An enemy that starts its turn in the aura has 1 AP less in that turn.", "2 AP less."],
 	&"gloom": ["Gloom", "Enemies in the aura push and pull 1 square less with their skills.", "2 squares less."],
 }
@@ -101,6 +103,9 @@ const TRAITS := {
 	&"barbed": ["Barbed", "a monster pushed into it takes 1 more damage"],
 	&"bodiless": ["Bodiless", "takes no damage when a monster is pushed into it"],
 	&"skitter": ["Skitter", "its first step of a turn costs nothing"],
+	&"bloodscent": ["Blood Scent", "its skills deal 1 more damage to a monster below half its HP"],
+	&"grip": ["Barbed Grip", "an enemy it pulls with a skill at once takes 1 damage"],
+	&"packleader": ["Pack Leader", "allies on the 4 squares around it deal 1 more damage with skills that act at once"],
 	&"juggernaut": ["Juggernaut", "its skills push and pull 1 square further"],
 	&"unyielding": ["Unyielding", "is not pushed or pulled"],
 	&"bulwark": ["Bulwark", "allies on the 4 squares around it take no collision damage"],

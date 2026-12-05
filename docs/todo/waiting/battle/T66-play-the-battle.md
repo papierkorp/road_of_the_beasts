@@ -28,13 +28,13 @@ Every rule is a working value. Chosen while writing and building:
 - **The marker lies on the square the monster stands on,** not on a square chosen freely. **The Sprite stands still,** has 2 HP and the aura Thorn Hide.
 - **The tree stands** in front of the middle start square and comes back on the free square nearest to it; wild monsters have one too.
 - **Pushing stays in the four directions.**
-- **Which Kin and Element each of the eight monsters has,** its aura, its start skill and its mastery; Beast, Aquatic and Thunder have no branch yet.
+- **Which Kin and Element each of the eleven monsters has,** its aura, its start skill and its mastery. Emberfang, Stormhorn and Brinemaw were added so that every Kin and Element has a monster; the Kins Beast and Aquatic and the Element Thunder with all they hold were made for them.
 - **Every skill of the Kins and Elements, the seven new ones** (Thrash, Blaze, Riptide as the laid Current, Tidal Wave, Landslide, Slash, Squall, Shade Step) and all their numbers.
 - **The three upgrades of a skill are made by one rule** from its kind (more damage or push, a wider shape or longer reach, cheaper or a third thing); terrain, swap, marker, Gather and Overdrive got effects of their own for it.
 - **The 15 masteries,** which three each Kin offers (two Kins share Unyielding, Evasive and Steadfast), and the six new auras with what their stronger form does.
 - **A stronger aura** counts 2 where it counted 1.
 - **The four blueprints** and their numbers; the start HP of the monsters (6 to 10).
-- **The pool** has 16 nodes, all from Core on; it has to grow much for 100 monsters.
+- **The pool** has 15 nodes, all from Core on; it has to grow much for 100 monsters.
 - **Talent is drawn** at 60 / 30 / 10 of 100.
 - **A wild monster** carries skills at random beside its own; the AI values Tempo left a little and does not use the switch for steps.
 - **All monsters, skills and numbers** are test content with invented names.

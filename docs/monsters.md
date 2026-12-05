@@ -15,7 +15,7 @@ What a monster is made of and how it grows. The battle itself: [battle.md](battl
 | **Start stats, one aura, look** | HP, AP, Tempo; one of the two auras of its Element | the monster |
 | **Talent, stat branch, blueprint, special branch** | what differs between two monsters of one kind | drawn when the single monster spawns, and seen when it is caught |
 
-- **About 100 monsters** are the aim: 8 Kins by 8 Elements, with two monsters in some squares of that grid and none in others.
+- **About 100 monsters** are the aim: 8 Kins by 8 Elements, with two monsters in some squares of that grid and none in others. Every Kin and every Element has at least one.
 - **A monster starts with two skills:** its own, and the first skill of its Kin or of its Element.
 
 ## 2. Kins
@@ -30,10 +30,10 @@ The Kin gives **what the body does for itself:** a passive, body skills and the 
 | Flora | Barbed: a monster pushed into it takes 1 more | Thrash, Lash | Regrowth · Springfed · Bark |
 | Spirit | Bodiless: no damage when a monster is pushed into it | Flare, Shift | Evasive · Steadfast · Untouchable |
 | Swarm | Skitter: its first step of a turn costs nothing | Bite, Scurry | Fierce · Relentless · Long Stride |
-| Beast | not built | | |
-| Aquatic | not built | | |
+| Beast | Blood Scent: 1 more damage to a monster below half its HP | Maul, Pounce | Raptor · Fierce · Pack Leader |
+| Aquatic | Barbed Grip: an enemy it pulls at once takes 1 | Claw Grip, Whirlpool | Surefooted · Springfed · Juggernaut |
 
-**The masteries:** Juggernaut: its skills push and pull 1 further · Unyielding: is not pushed or pulled · Bulwark: allies on the 4 squares around it take no collision damage · Raptor: its rushes deal 2 more · High Flight: no collision damage at all · Evasive: 1 less damage from skills at once · Steadfast: 1 less from announced attacks · Crushing: a monster pushed into it takes 2 more · Regrowth: heals 1 HP at the start of its turn below half its HP · Springfed: a Spring heals it 3 · Bark: 1 less from collisions and Thorns · Untouchable: Thorns do not hurt it, a Current does not carry it · Fierce: 1 more damage at once · Relentless: each skill twice in a turn · Long Stride: a paid step carries one square further.
+**The masteries:** Juggernaut: its skills push and pull 1 further · Unyielding: is not pushed or pulled · Bulwark: allies on the 4 squares around it take no collision damage · Raptor: its rushes deal 2 more · High Flight: no collision damage at all · Evasive: 1 less damage from skills at once · Steadfast: 1 less from announced attacks · Crushing: a monster pushed into it takes 2 more · Regrowth: heals 1 HP at the start of its turn below half its HP · Springfed: a Spring heals it 3 · Bark: 1 less from collisions and Thorns · Untouchable: Thorns do not hurt it, a Current does not carry it · Fierce: 1 more damage at once · Relentless: each skill twice in a turn · Long Stride: a paid step carries one square further · Pack Leader: allies on the 4 squares around it deal 1 more at once · Surefooted: a Current does not carry it.
 
 ## 3. Elements
 
@@ -48,7 +48,7 @@ The Element gives **what the monster radiates:** its aura, and the skills of tha
 | Metal | Slash, Needle Rain | Dread: enemies deal 1 less with their skills | Plating: allies take no damage from Thorns and Thorn Hide |
 | Wind | Squall, Wind Blade | Tailwind: an ally that starts its turn in it has 1 AP more | Slipstream: an ally that starts its turn in it takes its first step for nothing |
 | Shadow | Shade Step, Wail | Chill: an enemy that starts its turn in it has 1 AP less | Gloom: enemies push and pull 1 less |
-| Thunder | not built | | |
+| Thunder | Jolt, Thunderstrike | Static: an enemy that announces an attack in it takes 1 | Storm Call: allies deal 1 more with announced attacks |
 
 **The stronger aura** counts 2 where the row says 1. Deep Roots: the allies in it take no collision damage either · Bastion: nor damage from Thorns and Thorn Hide · Plating: nor collision damage.
 
@@ -81,9 +81,9 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 | Blueprint | Foundation | Core | Immortal | Kins that lean to it |
 |---|---|---|---|---|
 | Sturdy | +2 HP | +2 HP | +2 HP | Scaled, Stone |
-| Swift | +1 Tempo | +1 HP, +1 Tempo | +1 Tempo | Winged, Swarm |
+| Swift | +1 Tempo | +1 HP, +1 Tempo | +1 Tempo | Winged, Swarm, Beast |
 | Tireless | +1 HP | +1 AP | +1 HP | Spirit |
-| Even | +1 HP, +1 Tempo | +1 HP | +1 HP, +1 Tempo | Flora |
+| Even | +1 HP, +1 Tempo | +1 HP | +1 HP, +1 Tempo | Flora, Aquatic |
 
 ## 6. Talent and the Special Pool
 
@@ -97,7 +97,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 
 - **The special branch opens at Core.** Its nodes are drawn at spawn from the whole pool and are seen from then on.
 - **A node of the pool may shut out a Kin or an Element.** A skill of the pool brings its three upgrades.
-- **The pool** holds passives (Long Stride, Surefooted, Eager, Regrowth), a skill slot, stats (HP, AP, Tempo, damage) and skills: Tackle, Thornspit, Pounce, Rend, Gather (AP now for more in the next turn) and Overdrive (two turns in the next round; Immortal).
+- **The pool** holds passives (Long Stride, Surefooted, Eager, Regrowth), a skill slot, stats (HP, AP, Tempo, damage) and skills: Tackle, Thornspit, Rend, Gather (AP now for more in the next turn) and Overdrive (two turns in the next round; Immortal).
 
 ## 7. The Monsters
 
@@ -111,5 +111,10 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 | Hookvine | Flora | Wood | Deep Roots | Hook: pulls at once from a distance | Barbed Hook |
 | Driftwisp | Spirit | Shadow | Chill | Recall: the marker | Bursting Return |
 | Hivemite | Swarm | Metal | Dread | Brood: the Sprite | Teeming Brood |
+| Emberfang | Beast | Fire | Frenzy | Searing Roar: at once, the 3 squares ahead, pushes 2 | Deafening Roar |
+| Stormhorn | Beast | Thunder | Static | Stampede: a long rush that pushes 2 | Thunder Hooves |
+| Brinemaw | Aquatic | Water | Slick | Tail Sweep: at once, the squares around, pushes outward | Tidal Sweep |
+
+Names and looks for the other squares of the grid stand with the picture prompts ([concept_art/monsters.md](concept_art/monsters.md)); they are no rule.
 
 Every skill, upgrade, node and number is a file under `godot/data`; the overview of the game shows them all.

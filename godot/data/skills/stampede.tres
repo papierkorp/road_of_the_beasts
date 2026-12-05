@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stampede"
+display_name = "Stampede"
+kind = &"dash"
+cost = 3
+damage = 2
+push = 2
+shape = &"front"
+reach = 4
+upgrades = Array[Dictionary]([{"name": "Fierce Stampede", "effect": "damage", "value": 1}, {"name": "Long Stampede", "effect": "reach", "value": 1}, {"name": "Quick Stampede", "effect": "cost", "value": 1}])

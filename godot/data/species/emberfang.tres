@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"emberfang"
+display_name = "Emberfang"
+look_kin = 0
+look_body = "tiger"
+look_color = Color(0.8, 0.4, 0.2, 1)
+hp = 9
+ap = 3
+tempo = 4
+aura = &"frenzy"
+kin = &"kin_beast"
+element = &"elem_fire"
+signature = &"roar"
+start_skill = &"maul"
+mastery = {"name": "Deafening Roar", "effect": "damage", "value": 2}

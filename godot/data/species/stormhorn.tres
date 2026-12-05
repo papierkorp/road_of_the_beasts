@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stormhorn"
+display_name = "Stormhorn"
+look_kin = 0
+look_body = "bear"
+look_color = Color(0.45, 0.5, 0.65, 1)
+hp = 10
+ap = 3
+tempo = 2
+aura = &"static"
+kin = &"kin_beast"
+element = &"elem_thunder"
+signature = &"stampede"
+start_skill = &"jolt"
+mastery = {"name": "Thunder Hooves", "effect": "damage", "value": 3}

@@ -526,6 +526,11 @@ func use_skill(i: int, dir: int) -> bool:
 	if card.kind == &"surge" or card.kind == &"leap":
 		u.pending = {skill = i, dir = dir}
 		_log("announce", u, "%s announces %s" % [u.name, card.name], 0, u.pos, u.pos + DIRS[dir])
+		var static_field := _aura_power(u.pos, &"static", u.side, true)
+		if static_field > 0:                    # Static: announcing in the aura hurts
+			_damage(u, static_field, "Static")
+			if _check_over():
+				return true
 		_advance()
 		return true
 	_log("use", u, "%s uses %s" % [u.name, card.name], 0, u.pos, u.pos + DIRS[dir])
@@ -896,9 +901,20 @@ func skill_damage(u: NxUnit, card: Dictionary) -> int:
 	var instant: bool = card.kind == &"strike" or card.kind == &"dash" or card.kind == &"swap"
 	if instant:
 		d += _aura_power(u.pos, &"frenzy", u.side, false, u) + (1 if u.traits.has(&"fierce") else 0)
+		for o in units:                         # Pack Leader: allies on the 4 squares around it
+			if o.alive and o != u and o.side == u.side and o.traits.has(&"packleader") and absi(o.pos.x - u.pos.x) + absi(o.pos.y - u.pos.y) == 1:
+				d += 1
+				break
+	else:
+		d += _aura_power(u.pos, &"stormcall", u.side, false, u)
 	if (card.kind == &"dash" or card.kind == &"leap") and u.traits.has(&"raptor"):
 		d += 2
 	return maxi(0, d - _aura_power(u.pos, &"dread", u.side, true))
+
+
+## What a skill of `u` deals to `t`: Blood Scent adds 1 against a monster below half its HP.
+func _damage_to(u: NxUnit, card: Dictionary, t: NxUnit) -> int:
+	return skill_damage(u, card) + (1 if u.traits.has(&"bloodscent") and t.hp * 2 < t.max_hp else 0)
 
 
 ## The squares a skill of `u` moves a monster: Juggernaut adds 1, a hostile Gloom takes from it.
@@ -948,10 +964,13 @@ func _strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 		var t := unit_at(c)
 		if t != null and t != u:
 			targets.append(t)
-	var dmg := skill_damage(u, card)
 	if int(card.damage) > 0:
 		for t in targets:
-			_damage(t, dmg, _cause(u, card), &"skill")
+			_damage(t, _damage_to(u, card, t), _cause(u, card), &"skill")
+	if int(card.push) < 0 and u.traits.has(&"grip"):       # Barbed Grip: what it pulls is hurt
+		for t in targets:
+			if t.alive and t.side != u.side:
+				_damage(t, 1, "Barbed Grip of %s" % u.name, &"skill")
 	var push := int(card.push)
 	if push == 0 or skill_push(u, card) == 0:
 		return
@@ -1065,7 +1084,7 @@ func _dash(u: NxUnit, card: Dictionary, dir: int) -> void:
 		var t := unit_at(c)
 		if t != null:
 			if int(card.damage) > 0:
-				_damage(t, skill_damage(u, card), _cause(u, card), &"skill")
+				_damage(t, _damage_to(u, card, t), _cause(u, card), &"skill")
 			if t.alive and skill_push(u, card) > 0:
 				_push(t, DIRS[dir], skill_push(u, card))
 			return

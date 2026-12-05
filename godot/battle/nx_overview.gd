@@ -14,6 +14,16 @@ const TERRAIN := [
 ]
 
 
+## What the filter can be set to with one tap, beside typing.
+const KINDS: Array[String] = ["NEW SKILL", "SKILL CHANGE", "PASSIVE", "MASTERY", "AURA", "STAT", "SKILL SLOT"]
+
+var _texts: Array[RichTextLabel] = []
+var _field: LineEdit
+## The text a row or the title of its section must hold to be shown; empty: everything.
+static var _needle := ""
+static var _title := ""
+
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.create()
@@ -38,7 +48,37 @@ func _ready() -> void:
 	title.text = "Overview"
 	title.add_theme_font_size_override("font_size", 30)
 	title.add_theme_color_override("font_color", UiTheme.ACCENT)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(title)
+	# the filter: a button with what there is to filter by, a field to type, a button to clear
+	var pick := MenuButton.new()
+	pick.text = "Filter ▾"
+	pick.flat = false
+	pick.custom_minimum_size = Vector2(120, 48)
+	pick.tooltip_text = "Shows only the rows that hold the chosen word, and whole sections whose title holds it."
+	var menu := pick.get_popup()
+	var words: Array[String] = []
+	for group: Array in [["Kins", NxContent.kin_ids().map(func(k: StringName) -> String: return NxContent.tree_name(k))],
+			["Elements", NxContent.element_ids().map(func(k: StringName) -> String: return NxContent.tree_name(k))],
+			["Monsters", NxContent.species_ids().map(func(k: StringName) -> String: return NxContent.species(k).display_name)],
+			["Stages", NxContent.TAMER_STAGES], ["Kinds of node", KINDS]]:
+		menu.add_separator(group[0])
+		words.append("")
+		for w: String in group[1]:
+			menu.add_item(w)
+			words.append(w)
+	menu.index_pressed.connect(func(i: int): _set_filter(words[i]))
+	bar.add_child(pick)
+	_field = LineEdit.new()
+	_field.placeholder_text = "or type a word"
+	_field.custom_minimum_size = Vector2(260, 48)
+	_field.text_changed.connect(func(t: String): _apply(t))
+	bar.add_child(_field)
+	var clear := Button.new()
+	clear.text = "Show all"
+	clear.custom_minimum_size = Vector2(110, 48)
+	clear.pressed.connect(func(): _set_filter(""))
+	bar.add_child(clear)
 	var tabs := TabContainer.new()
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tabs.add_theme_stylebox_override("panel", StyleBoxEmpty.new())      # the pages lie on the paper
@@ -56,32 +96,73 @@ func _ready() -> void:
 		text.add_theme_font_size_override("bold_font_size", 17)
 		text.text = page[1]
 		scroll.add_child(text)
+		_texts.append(text)
 
 
-## Every page as [title, text in BBCode]; the tests read them too.
-static func pages() -> Array:
-	return [
-		["Monsters", _species()],
-		["Kins", _kins()],
-		["Elements", _elements()],
-		["Stat branches", _branches(NxContent.natures(), "A monster draws one of these when it spawns. Stats stand here and nowhere else in the fixed branches.")],
-		["Special pool", _pool()],
-		["Growth", _growth()],
-		["Skills", _skills()],
-		["Auras and board", _rules()],
-		["Tamer", _tamer()],
+func _set_filter(word: String) -> void:
+	_field.text = word
+	_apply(word)
+
+
+func _apply(word: String) -> void:
+	var made := pages(word)
+	for i in _texts.size():
+		_texts[i].text = made[i][1]
+
+
+## Every page as [title, text in BBCode]; the tests read them too. With a `filter`, only the rows that hold it and
+## the sections whose title holds it.
+static func pages(filter := "") -> Array:
+	_needle = filter.strip_edges().to_lower()
+	var made: Array = [
+		["Monsters", func() -> String: return _species()],
+		["Kins", func() -> String: return _kins()],
+		["Elements", func() -> String: return _elements()],
+		["Stat branches", func() -> String: return _branches(NxContent.natures(), "A monster draws one of these when it spawns. Stats stand here and nowhere else in the fixed branches.")],
+		["Special pool", func() -> String: return _pool()],
+		["Growth", func() -> String: return _growth()],
+		["Skills", func() -> String: return _skills()],
+		["Auras and board", func() -> String: return _rules()],
+		["Tamer", func() -> String: return _tamer()],
 	]
+	var out := []
+	for page: Array in made:
+		_title = ""
+		out.append([page[0], _finish((page[1] as Callable).call())])
+	_needle = ""
+	return out
 
 
+## Drops the sections a filter left without a row.
+static func _finish(text: String) -> String:
+	var parts := text.split(char(1))
+	var out := parts[0] if _needle == "" or parts[0].contains("[table") else ""
+	for k in range(1, parts.size()):
+		var title := parts[k].get_slice(char(2), 0)
+		var body := parts[k].get_slice(char(2), 1)
+		if _needle == "" or body.contains("[table") or title.to_lower().contains(_needle):
+			out += "\n[font_size=22][color=#%s][b]%s[/b][/color][/font_size]\n%s" % [UiTheme.ACCENT.to_html(false), title, body]
+	if out.strip_edges() == "":
+		out = "Nothing here holds “%s”." % _needle
+	return out
+
+
+## The title of a section; `_finish` gives it its look.
 static func _head(text: String) -> String:
-	return "\n[font_size=22][color=#%s][b]%s[/b][/color][/font_size]\n" % [UiTheme.ACCENT.to_html(false), text]
+	_title = text
+	return char(1) + text + char(2)
 
 
 static func _table(heads: Array, rows: Array) -> String:
+	var shown: Array = rows
+	if _needle != "" and not _title.to_lower().contains(_needle):
+		shown = rows.filter(func(row: Array) -> bool: return " ".join(row.map(func(c) -> String: return str(c))).to_lower().contains(_needle))
+		if shown.is_empty():
+			return ""
 	var t := "[table=%d]" % heads.size()
 	for h in heads:
 		t += "[cell][color=#%s][b]%s[/b]   [/color][/cell]" % [UiTheme.ACCENT.to_html(false), h]
-	for row: Array in rows:
+	for row: Array in shown:
 		for c in row:
 			t += "[cell]%s   [/cell]" % str(c)
 	return t + "[/table]\n"
