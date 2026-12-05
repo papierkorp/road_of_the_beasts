@@ -4,7 +4,7 @@ The game around the battle.
 
 - **This file owns** the rules of the overworld: what the player does there, how monsters are obtained, what a battle gives, how the player gets on.
 - **The frame** stands in [vision.md §2](vision.md#2-the-overworld) and holds over this file.
-- **Status:** the rules of the overworld are not defined. What is to be decided stands in task [T67](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md).
+- **Status:** the rules of the overworld are not defined. What is to be decided stands in task [T67](todo/waiting/overworld/T67-the-frame-of-a-collection-that-lasts.md).
 
 ## 1. What Is Set
 
@@ -21,5 +21,5 @@ The game around the battle.
 - The map: its form, its regions and what opens the way from one to the next.
 - How a monster is caught, beyond a ground on which it must fall to 0 HP.
 - What a battle gives, and what a rise of a monster costs.
-- What the progression of the tamer holds.
+- What lifts a monster and the tamer a step and a stage, and whether more points come from the overworld.
 - Items.

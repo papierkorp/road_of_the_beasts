@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"scurry"
+display_name = "Scurry"
+kind = &"dash"
+cost = 1
+damage = 1
+push = 1
+shape = &"front"
+reach = 2

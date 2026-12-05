@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hivemite"
+display_name = "Hivemite"
+look_kin = 3
+look_body = "mites"
+look_color = Color(0.6, 0.5, 0.2, 1)
+hp = 8
+ap = 3
+tempo = 3
+aura = &"frenzy"
+skills = Array[StringName]([&"bite", &"stingers", &"brood"])
+signature = &"brood"
+trees = Array[StringName]([&"kin_swarm"])
+nodes = Array[Dictionary]([{"id": "brood_far", "name": "Far Brood", "needs": "", "effect": "shape", "target": "brood", "value": "far", "tier": 1}, {"id": "brood_tough", "name": "Hardy Brood", "needs": "", "effect": "reach", "target": "brood", "value": 2, "tier": 1}, {"id": "brood_great", "name": "Great Brood", "needs": "brood_tough", "effect": "reach", "target": "brood", "value": 2, "tier": 3}, {"id": "stingers_big", "name": "Barbed Stingers", "needs": "", "effect": "damage", "target": "stingers", "value": 2, "tier": 1}, {"id": "stingers_great", "name": "Venom Stingers", "needs": "stingers_big", "effect": "damage", "target": "stingers", "value": 2, "tier": 4}, {"id": "stingers_wide", "name": "Spray of Stingers", "needs": "", "effect": "shape", "target": "stingers", "value": "wide", "tier": 3}, {"id": "bite_deep", "name": "Deep Bite", "needs": "", "effect": "damage", "target": "bite", "value": 1, "tier": 2}, {"id": "aura_wide", "name": "Wide Frenzy", "needs": "", "effect": "aura_wide", "target": "", "value": 0, "tier": 2}, {"id": "brood_two", "name": "Second Brood", "needs": "", "effect": "limit", "target": "brood", "value": 1, "tier": 2}, {"id": "brood_three", "name": "Teeming Brood", "needs": "brood_two", "effect": "limit", "target": "brood", "value": 1, "tier": 4}])

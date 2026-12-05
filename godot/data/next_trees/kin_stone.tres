@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="NxTree" load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://battle_next/nx_tree.gd" id="1"]
-
-[resource]
-script = ExtResource("1")
-id = &"kin_stone"
-display_name = "Kin: Stone"
-nodes = Array[Dictionary]([{"id": "heavy", "name": "Heavy", "needs": "", "effect": "trait", "target": "heavy", "value": 0, "tier": 1}, {"id": "learn_slam", "name": "Slam", "needs": "", "effect": "learn", "target": "slam", "value": 0, "tier": 1}, {"id": "slam_big", "name": "Crushing Slam", "needs": "learn_slam", "effect": "damage", "target": "slam", "value": 2, "tier": 2}, {"id": "slam_push", "name": "Heaving Slam", "needs": "learn_slam", "effect": "push", "target": "slam", "value": 1, "tier": 3}, {"id": "learn_wall", "name": "Wall", "needs": "", "effect": "learn", "target": "wall", "value": 0, "tier": 1}, {"id": "wall_wide", "name": "Rampart", "needs": "learn_wall", "effect": "shape", "target": "wall", "value": "arc", "tier": 3}, {"id": "dense", "name": "Dense", "needs": "", "effect": "hp", "target": "", "value": 2, "tier": 2}, {"id": "denser", "name": "Bedrock", "needs": "dense", "effect": "hp", "target": "", "value": 2, "tier": 4}, {"id": "repertoire", "name": "Repertoire", "needs": "", "effect": "slot", "target": "", "value": 1, "tier": 2}])

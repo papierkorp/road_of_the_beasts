@@ -15,7 +15,10 @@ signal fell
 
 const TURN_SPEED := 14.0
 
-var kin: MonsterDef.Kin
+## The Kins a body can be of. Look only: the Kin of a species in the battle is its Kin branch.
+enum Kin { BEAST, WINGED, SCALED, SWARM, SPIRIT, STONE, FLORA, VOID }
+
+var kin: Kin
 ## True while the body falls and after it: the view hides it when `fell` is emitted.
 var down := false
 
@@ -42,22 +45,22 @@ var _act_tween: Tween
 var _walk_tween: Tween
 
 
-## The bodies of each Kin, by name (`MonsterDef.body`); the first of a Kin is what `auto` builds.
+## The bodies of each Kin, by name (`NxSpecies.look_body`); the first of a Kin is what `auto` builds.
 const BODIES := {
-	MonsterDef.Kin.BEAST: ["tiger", "wolf", "bear"],
-	MonsterDef.Kin.WINGED: ["hawk", "moth"],
-	MonsterDef.Kin.SCALED: ["lizard", "turtle", "serpent"],
-	MonsterDef.Kin.SWARM: ["wasps", "mites"],
-	MonsterDef.Kin.SPIRIT: ["ghost", "wisp", "shade"],
-	MonsterDef.Kin.STONE: ["golem", "colossus"],
-	MonsterDef.Kin.FLORA: ["treant", "mushroom"],
-	MonsterDef.Kin.VOID: ["eye", "stalker", "maw"],
+	Kin.BEAST: ["tiger", "wolf", "bear"],
+	Kin.WINGED: ["hawk", "moth"],
+	Kin.SCALED: ["lizard", "turtle", "serpent"],
+	Kin.SWARM: ["wasps", "mites"],
+	Kin.SPIRIT: ["ghost", "wisp", "shade"],
+	Kin.STONE: ["golem", "colossus"],
+	Kin.FLORA: ["treant", "mushroom"],
+	Kin.VOID: ["eye", "stalker", "maw"],
 }
 
 
 ## A body of `p_kin` in `color`. `body` names one of the bodies of the Kin (`BODIES`); any other name builds the
 ## first of the Kin.
-static func create(p_kin: MonsterDef.Kin, color: Color, body: String = "auto") -> MonsterBody:
+static func create(p_kin: Kin, color: Color, body: String = "auto") -> MonsterBody:
 	var b := MonsterBody.new()
 	b.kin = p_kin
 	b._build(color, body if body in BODIES[p_kin] else String(BODIES[p_kin][0]))

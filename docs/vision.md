@@ -1,8 +1,8 @@
 # Vision: the Frame of the Game
 
 - **This file owns** the frame of the game: what kind of game it is, its goal and the world around the battle. Read it first.
-- **Elsewhere:** the rules ([battle.md](battle.md), [battle_next.md](battle_next.md), [skills.md](skills.md), [monsters.md](monsters.md), [overworld.md](overworld.md)). Where a rule file contradicts this frame, the frame holds.
-- **Status:** what stands here was stated or decided by the user. What is “not defined” waits in task [T67](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md).
+- **Elsewhere:** the rules ([battle.md](battle.md), [tamer.md](tamer.md), [overworld.md](overworld.md)). Where a rule file contradicts this frame, the frame holds.
+- **Status:** what stands here was stated or decided by the user. What is “not defined” waits in task [T67](todo/waiting/overworld/T67-the-frame-of-a-collection-that-lasts.md).
 
 ---
 
@@ -32,12 +32,12 @@ flowchart LR
 - **No clock:** no years, no days, no points per turn, and nothing happens by itself over night.
 - **Every species is caught in the wild.** Wild monsters are seen on the map; the player walks into the one they want.
 - **A strong opponent stands at the end of each region** and opens the way onward: a monster or another tamer. The Sovereign beast is the last.
-- **Two progressions:** the monsters grow ([§3](#3-monsters)), and the tamer grows. The tamer acts in the battle with tamer skills, catching among them. What the tamer's progression holds is not defined.
-- How the overworld looks and is built and what a battle gives are not defined.
+- **Two progressions:** the monsters grow ([§3](#3-monsters)), and the tamer grows. The tamer acts in the battle with tamer skills, catching among them ([tamer.md](tamer.md)).
+- **The battle and the two progressions are settled first;** the overworld follows them. How it looks and is built and what a battle gives are not defined.
 
 ## 3. Monsters
 
-- **Three levels make a monster its own:** its Kin, its species and what the player made of the single monster. The draft of the three levels stands in [battle_next.md §7](battle_next.md#7-what-makes-a-monster-its-own).
+- **Three levels make a monster its own:** its Kin, its species and the single monster with what it drew and what the player made of it ([battle.md §7](battle.md#7-what-makes-a-monster-its-own)).
 - **The collection has no limit:** the player keeps every monster caught.
 - **The start:** the player finds a nest with three eggs and chooses one; the first monster hatches from it.
 

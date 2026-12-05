@@ -1,7 +1,7 @@
 # T68 · The Progression of the Tamer
 
-**Decided:** tamer skills in the single-player battle, used in the turn of an own monster, free of AP; rare interventions meant to change the battle: strong, with damage allowed, once per battle and twice by an upgrade; the Seal is always with the tamer, nothing is rolled; another tamer has skills too; four stages (Qi Gathering, Foundation, Core, Immortal): a stage gives a skill, a slot and a tier of upgrades, a step between gives a point; every skill has a branch of upgrades of its own; each stage opens certain skills, and only upgrades make a skill stronger; carried and used per battle are two numbers; passives beside the skills ([decisions.md](../../../decisions.md), Battle; [battle_next.md §8](../../../battle_next.md#8-the-tamer)).
-**Built/Measured:** in the prototype ([battle_next_tamer.md](../../../battle_next_tamer.md)): the tamer's rank, 14 skills with 52 upgrades and 7 passives in the setup screen; skills carried and skills used per battle as two numbers; Placement, Quick Hand and the Reserve in the battle screen; Seal Ground and catching (switch “Wild monsters”); a tamer of the same rank for the opponent, drawn at random. Checked by rule tests and screenshots; not played, nothing measured.
+**Decided:** tamer skills, used in the turn of an own monster, free of AP; rare interventions meant to change the battle: strong, with damage allowed, once per battle and twice by an upgrade; the Seal is always with the tamer, nothing is rolled; another tamer has skills too; four stages (Qi Gathering, Foundation, Core, Immortal): a stage gives a skill, a slot and a tier of upgrades, a step between gives a point; every skill has a branch of upgrades of its own; each stage opens certain skills, and only upgrades make a skill stronger; carried and used per battle are two numbers; passives beside the skills ([decisions.md](../../../decisions.md), Battle; [battle.md §8](../../../battle.md#8-the-tamer)).
+**Built/Measured:** in the game ([tamer.md](../../../tamer.md)): the tamer's rank, 14 skills with 52 upgrades and 7 passives in the setup screen; skills carried and skills used per battle as two numbers; Placement, Quick Hand and the Reserve in the battle screen; Seal Ground and catching (switch “Wild monsters”); a tamer of the same rank for the opponent, drawn at random. Checked by rule tests and screenshots; not played, nothing measured.
 **Waiting for:** the user clicking through the tamer's skills and playing with them.
 **Prerequisites:** T66.
 
@@ -31,4 +31,4 @@ After trying:
 - **The other tamer** has the rank of the player's and no Placement, Quick Hand, Reserve or Extra Slot. The AI lays no terrain with tamer skills and aims a Bolt only at an enemy.
 - **Where the stages come from** in the overworld is not defined (T67).
 
-**Done when:** the user has played with the tamer and decided which skills and upgrades stay; [battle_next.md §8](../../../battle_next.md#8-the-tamer) follows.
+**Done when:** the user has played with the tamer and decided which skills and upgrades stay; [battle.md §8](../../../battle.md#8-the-tamer) follows.

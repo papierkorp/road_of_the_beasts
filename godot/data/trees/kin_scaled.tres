@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="NxTree" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_tree.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kin_scaled"
+display_name = "Kin: Scaled"
+nodes = Array[Dictionary]([{"id": "armoured", "name": "Armoured", "needs": "", "effect": "trait", "target": "armoured", "value": 0, "tier": 1}, {"id": "learn_charge", "name": "Charge", "needs": "", "effect": "learn", "target": "charge", "value": 0, "tier": 1}, {"id": "charge_hard", "name": "Goring Charge", "needs": "learn_charge", "effect": "damage", "target": "charge", "value": 1, "tier": 2}, {"id": "charge_far", "name": "Long Charge", "needs": "learn_charge", "effect": "reach", "target": "charge", "value": 1, "tier": 2}, {"id": "charge_push", "name": "Trampling Charge", "needs": "learn_charge", "effect": "push", "target": "charge", "value": 1, "tier": 3}, {"id": "thick", "name": "Thick Scales", "needs": "", "effect": "hp", "target": "", "value": 2, "tier": 2}, {"id": "thicker", "name": "Iron Scales", "needs": "thick", "effect": "hp", "target": "", "value": 2, "tier": 4}, {"id": "repertoire", "name": "Repertoire", "needs": "", "effect": "slot", "target": "", "value": 1, "tier": 2}])

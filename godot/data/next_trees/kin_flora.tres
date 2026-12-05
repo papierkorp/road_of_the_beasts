@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="NxTree" load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://battle_next/nx_tree.gd" id="1"]
-
-[resource]
-script = ExtResource("1")
-id = &"kin_flora"
-display_name = "Kin: Flora"
-nodes = Array[Dictionary]([{"id": "barbed", "name": "Barbed", "needs": "", "effect": "trait", "target": "barbed", "value": 0, "tier": 1}, {"id": "learn_seed", "name": "Thornseed", "needs": "", "effect": "learn", "target": "thornseed", "value": 0, "tier": 1}, {"id": "seed_wide", "name": "Thicket", "needs": "learn_seed", "effect": "shape", "target": "thornseed", "value": "wide", "tier": 2}, {"id": "seed_cheap", "name": "Quick Thornseed", "needs": "learn_seed", "effect": "cost", "target": "thornseed", "value": 1, "tier": 3}, {"id": "learn_well", "name": "Wellspring", "needs": "", "effect": "learn", "target": "wellspring", "value": 0, "tier": 1}, {"id": "well_cheap", "name": "Quick Wellspring", "needs": "learn_well", "effect": "cost", "target": "wellspring", "value": 1, "tier": 2}, {"id": "sap", "name": "Sap", "needs": "", "effect": "hp", "target": "", "value": 2, "tier": 2}, {"id": "deep_sap", "name": "Heartwood", "needs": "sap", "effect": "hp", "target": "", "value": 2, "tier": 4}, {"id": "repertoire", "name": "Repertoire", "needs": "", "effect": "slot", "target": "", "value": 1, "tier": 2}])

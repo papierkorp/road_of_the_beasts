@@ -105,7 +105,7 @@ func _table(tasks: Array[Dictionary]) -> String:
 		lines.append("| %s | [%s](%s) | %s | %s |" % [t["id"], t["title"], t["rel"], t["status"], t["epic"]])
 	closed.sort()
 	lines.append("")
-	lines.append("Closed: %s ([todo/done/](todo/done/))." % (_ranges(closed) if not closed.is_empty() else "none"))
+	lines.append(("Closed: %s ([todo/done/](todo/done/))." % _ranges(closed)) if not closed.is_empty() else "Closed: none.")
 	return "\n".join(lines)
 
 

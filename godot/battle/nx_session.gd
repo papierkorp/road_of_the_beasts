@@ -1,0 +1,43 @@
+class_name NxSession
+extends RefCounted
+## What the setup screen of the battle hands to its battle screen.
+
+## The player's team: {species: StringName, nature: StringName (its stat branch), blueprint: StringName (its stat
+## blueprint), specials: Array of node ids of the pool (its special branch), nodes: Array of node ids taken,
+## carried: Array of skill ids it takes into a battle}.
+static var team: Array[Dictionary] = []
+## The rank of every monster of both sides (stage and step, `NxBuild.tamer_stage`): its rises and its stage.
+static var monster_rank := 5
+## Both sides are played at this device.
+static var hotseat := false
+## The AI plays both sides: a battle to watch.
+static var auto := false
+## The board is seen flat from above instead of at an angle.
+static var flat := false
+## The player's tamer: its rank (stage and step, `NxBuild.tamer_stage`), the skills it learned, which of them it
+## carries, and the upgrades taken.
+static var tamer_rank := 5
+static var tamer_skills: Array = []
+static var tamer_carried: Array = []
+static var tamer_nodes: Array = []
+## The opponents are wild monsters without a tamer: they can be caught on Seal Ground.
+static var wild := false
+
+
+## Draws everything a battle needs at random, at `rank` for monsters and tamer (a rank at random with -1): four
+## monsters with their branches, nodes and carried skills, and a tamer with skills, upgrades and passives.
+static func randomize_all(rank := -1) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	if rank < 0:
+		rank = rng.randi_range(0, NxBuild.tamer_max_rank())
+	monster_rank = rank
+	tamer_rank = rank
+	var ids := NxContent.species_ids()
+	team.clear()
+	for i in 4:
+		team.append(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), rank, rng))
+	var t := NxBuild.random_tamer_choice(rank, rng, true)
+	tamer_skills = t.skills
+	tamer_carried = t.carried
+	tamer_nodes = t.nodes

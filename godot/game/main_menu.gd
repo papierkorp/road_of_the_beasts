@@ -1,10 +1,10 @@
 extends Control
-## Start menu: a new game or the saved one (the hub game), the battle menu (ingame prototype and multiplayer battle), overview (debug tables of skills and monsters), settings, quit.
+## Start menu: the battle with its setup, a battle with everything drawn at random, a battle the AI plays alone,
+## the overview of the content, settings, quit.
 
-const BATTLE_MENU_SCENE := "res://battle/battle_menu.tscn"
-const NEW_GAME_SCENE := "res://overworld/new_game.tscn"
-const HUB_SCENE := "res://overworld/hub.tscn"
-const OVERVIEW_SCENE := "res://game/overview.tscn"
+const SETUP_SCENE := "res://battle/nx_setup.tscn"
+const BATTLE_SCENE := "res://battle/nx_battle.tscn"
+const OVERVIEW_SCENE := "res://battle/nx_overview.tscn"
 
 var _buttons: VBoxContainer
 var _settings: SettingsPanel
@@ -42,7 +42,7 @@ func _ready() -> void:
 	head.add_child(title)
 	head.add_child(UiTheme.icon_rect("seal", 78, UiTheme.CINNABAR))
 	var sub := Label.new()
-	sub.text = "Phase 1 prototype"
+	sub.text = "Battle prototype"
 	sub.add_theme_color_override("font_color", UiTheme.DIM)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(sub)
@@ -51,10 +51,9 @@ func _ready() -> void:
 	_buttons = VBoxContainer.new()
 	_buttons.add_theme_constant_override("separation", 10)
 	col.add_child(_buttons)
-	_add_button("New Game", func(): get_tree().change_scene_to_file(NEW_GAME_SCENE))
-	var cont := _add_button("Continue", _continue_game)
-	cont.disabled = not SaveGame.exists()
-	_add_button("Battle", func(): get_tree().change_scene_to_file(BATTLE_MENU_SCENE))
+	_add_button("Battle", func(): get_tree().change_scene_to_file(SETUP_SCENE)).tooltip_text = "Choose the monsters, their trees and the tamer, then fight."
+	_add_button("Random Battle", _random_battle.bind(false)).tooltip_text = "Monsters, trees, skills, tamer and rank are drawn at random; you play at once."
+	_add_button("Auto Battle", _random_battle.bind(true)).tooltip_text = "Everything is drawn at random and the AI plays both sides: a battle to watch."
 	_add_button("Overview", func(): get_tree().change_scene_to_file(OVERVIEW_SCENE))
 	_add_button("Settings", _show_settings)
 	_add_button("Quit", func(): get_tree().quit())
@@ -74,14 +73,12 @@ func _add_button(text: String, action: Callable) -> Button:
 	return b
 
 
-func _continue_game() -> void:
-	var g := SaveGame.load_game()
-	if g == null:
-		return
-	GameSession.game = g
-	GameSession.fight = null
-	GameSession.hub_panel = &""
-	get_tree().change_scene_to_file(HUB_SCENE)
+func _random_battle(auto: bool) -> void:
+	NxSession.randomize_all()
+	NxSession.hotseat = false
+	NxSession.wild = false
+	NxSession.auto = auto
+	get_tree().change_scene_to_file(BATTLE_SCENE)
 
 
 func _show_settings() -> void:

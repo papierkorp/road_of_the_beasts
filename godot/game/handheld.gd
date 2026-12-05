@@ -7,7 +7,7 @@ extends Node
 ## A screen is a Control that fills the window (the scene itself, or the first Control under a CanvasLayer); it is
 ## moved in from the left and right edge by the cutout, its paper ground stays under the whole display.
 ## Lists are scrolled by dragging their content. The back button of the device does what the action `battle_cancel`
-## does (in a battle: cancel the chosen action, else the pause menu); it never closes the game.
+## does (in a battle: cancel the chosen action); it never closes the game.
 
 const SCALE := 1.5
 
@@ -75,8 +75,6 @@ func _on_node_added(node: Node) -> void:
 func _fit(screen: Control) -> void:
 	if not is_instance_valid(screen) or screen.anchor_left != 0.0 or screen.anchor_right != 1.0 or _is_paper(screen):
 		return
-	if screen.get_parent() == get_node_or_null("/root/CheatMenu"):
-		return      # its opener sits in the bottom corner beside the screens, where it covers none of their buttons
 	screen.offset_left = _inset
 	screen.offset_right = -_inset
 	for child in screen.get_children():

@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="NxTree" load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://battle_next/nx_tree.gd" id="1"]
-
-[resource]
-script = ExtResource("1")
-id = &"nature_striker"
-display_name = "Stat branch: Striker"
-nodes = Array[Dictionary]([{"id": "fierce", "name": "Fierce", "needs": "", "effect": "all_instant", "target": "", "value": 1, "tier": 1}, {"id": "brutal", "name": "Brutal", "needs": "fierce", "effect": "all_instant", "target": "", "value": 1, "tier": 3}, {"id": "savage", "name": "Savage", "needs": "fierce", "effect": "all_announced", "target": "", "value": 2, "tier": 2}, {"id": "ruthless", "name": "Ruthless", "needs": "savage", "effect": "all_announced", "target": "", "value": 2, "tier": 4}, {"id": "surge_of_will", "name": "Will", "needs": "savage", "effect": "ap", "target": "", "value": 1, "tier": 3}, {"id": "keen", "name": "Keen", "needs": "", "effect": "tempo", "target": "", "value": 1, "tier": 1}, {"id": "grit", "name": "Grit", "needs": "", "effect": "hp", "target": "", "value": 2, "tier": 2}])
