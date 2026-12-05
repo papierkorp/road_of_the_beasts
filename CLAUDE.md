@@ -4,7 +4,7 @@
 - **Designziel:** „Easy to learn, hard to master“: wenige, einheitliche und gut lesbare Regeln; Tiefe entsteht aus Kombinationen und Entscheidungen, nicht aus Sonderregeln. Vorschläge daran messen, Ausnahmen begründen.
 - **Battle-Ziele:** stehen in [docs/battle.md §1](docs/battle.md#1-goals-and-pillars); Regel-, Inhalts- und Preisvorschläge daran messen.
 - **Rahmen:** [docs/vision.md](docs/vision.md) beschreibt das Spiel im Ganzen und geht den Regeldateien vor; Vorschläge für Hub und Ingame-Kampf daran messen.
-- **Fokus:** Der Battle-Kern steht. Zuerst wird der Rahmen fertig geklärt (Säulen, ihre Ressourcen und Quellen), dann werden die Regeldateien und Aufgaben daran angeglichen. Der Multiplayer-Kampf ist kein Arbeitsziel; der Rahmen darf Entscheidungen des Ingame-Kampfs begründen, nie die des Multiplayer-Kampfs.
+- **Fokus:** Priorität hat der Einzelspieler-Kampf mit den beiden Progressionen (Monster, Tamer): alles, was in den Kampf eingreifen kann. Entscheidungen dazu fallen ohne Rücksicht auf die Overworld; wie sie dort eingebaut werden, wird erst entschieden, wenn Kampf und Progressionen stehen. Der Multiplayer-Kampf ist kein Arbeitsziel.
 - **Zwei Kämpfe, strikt getrennt:** Der „Multiplayer-Kampf“ (Multiplayer-Modus: Draft-Sandbox im Godot-Build, gleiche Punkte für alle) und der „Ingame-Kampf“ (gewachsene Monster, eigene Battlegrounds, Board-Events) teilen nur die Kernregeln aus `docs/battle.md`. Regeln, Inhalte, Messungen und Balance des einen sind kein Grund für Entscheidungen im anderen; bei jedem Vorschlag und jedem Lauf den Kampf nennen.
 - **Begriffe:** „das Spiel“ meint das Spiel mit Hub und Fortschritt.
 
@@ -27,6 +27,8 @@
 | Datei | Zuständig für | Richtwert (Zeichen) |
 |---|---|---|
 | [`docs/battle.md`](docs/battle.md) | Kernregeln beider Kämpfe (Multiplayer-Eigenes dort gekennzeichnet): Ablauf, Zeitpunkte, Brett, Rollen von Boden/Zone/Prop, Schaden, Verschiebung | 30 000 |
+| [`docs/battle_next.md`](docs/battle_next.md) | Regelblatt des neuen Kampfs (Entwurf, als Prototyp gebaut); steht neben `battle.md` und ersetzt dort nichts, bis der Nutzer entschieden hat | 12 000 |
+| [`docs/battle_next_tamer.md`](docs/battle_next_tamer.md) | Der Tamer im neuen Kampf (Entwurf): Tamer-Skills, ihre Upgrades, Passive, Stufen | 8 000 |
 | [`docs/battle_ingame.md`](docs/battle_ingame.md) | Regeln, die nur der Ingame-Kampf hat: Battlegrounds, Board-Events, eigene Skills und Funktionen | 15 000 |
 | [`docs/skills.md`](docs/skills.md) | Regeln der Skills: Kit, Skill-Karte, Formen, Bewegungsarten, Passives, Slots | 20 000 |
 | [`docs/monsters.md`](docs/monsters.md) | Regeln der Monster: Stats, Kalkulation, Kins, Seltenheit, Wachstum | 15 000 |

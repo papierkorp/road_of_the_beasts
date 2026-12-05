@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="NxTree" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle_next/nx_tree.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kin_winged"
+display_name = "Kin: Winged"
+nodes = Array[Dictionary]([{"id": "aloft", "name": "Aloft", "needs": "", "effect": "trait", "target": "aloft", "value": 0, "tier": 1}, {"id": "learn_swoop", "name": "Swoop", "needs": "", "effect": "learn", "target": "swoop", "value": 0, "tier": 1}, {"id": "swoop_hard", "name": "Striking Swoop", "needs": "learn_swoop", "effect": "damage", "target": "swoop", "value": 1, "tier": 2}, {"id": "swoop_push", "name": "Buffeting Swoop", "needs": "learn_swoop", "effect": "push", "target": "swoop", "value": 1, "tier": 3}, {"id": "learn_draft", "name": "Updraft", "needs": "", "effect": "learn", "target": "updraft", "value": 0, "tier": 1}, {"id": "draft_long", "name": "Long Updraft", "needs": "learn_draft", "effect": "shape", "target": "updraft", "value": "line3", "tier": 2}, {"id": "light", "name": "Light Bones", "needs": "", "effect": "tempo", "target": "", "value": 1, "tier": 2}, {"id": "lighter", "name": "Hollow Bones", "needs": "light", "effect": "tempo", "target": "", "value": 1, "tier": 4}, {"id": "repertoire", "name": "Repertoire", "needs": "", "effect": "slot", "target": "", "value": 1, "tier": 2}])

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle_next/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"raise_rock"
+display_name = "Raise Rock"
+kind = &"terrain"
+cost = 0
+damage = 0
+push = 0
+shape = &"single"
+reach = 0
+lays = &"rock"
+tier = 1

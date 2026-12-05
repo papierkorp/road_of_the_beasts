@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="NxTree" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle_next/nx_tree.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"nature_balanced"
+display_name = "Stat branch: Balanced"
+nodes = Array[Dictionary]([{"id": "hale", "name": "Hale", "needs": "", "effect": "hp", "target": "", "value": 2, "tier": 1}, {"id": "hardy", "name": "Hardy", "needs": "hale", "effect": "hp", "target": "", "value": 2, "tier": 2}, {"id": "whole", "name": "Whole", "needs": "hardy", "effect": "hp", "target": "", "value": 2, "tier": 4}, {"id": "poise", "name": "Poise", "needs": "hardy", "effect": "ap", "target": "", "value": 1, "tier": 3}, {"id": "nimble", "name": "Nimble", "needs": "", "effect": "tempo", "target": "", "value": 1, "tier": 1}, {"id": "agile", "name": "Agile", "needs": "nimble", "effect": "tempo", "target": "", "value": 1, "tier": 2}, {"id": "sharp", "name": "Sharp", "needs": "", "effect": "all_instant", "target": "", "value": 1, "tier": 3}])

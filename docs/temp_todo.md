@@ -20,6 +20,7 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 Handover of 2026-12-02.
 
 - **Read first:** [vision.md](vision.md), the frame of the game. It holds over the rule files.
+- **Since the handover (2026-12-05):** the user chose a monster collector with a save that lasts and an overworld to walk as in Pokémon; nothing of the roguelike stays (no lifespan, no Ways). [vision.md](vision.md) and [overworld.md](overworld.md) are cut to what is set; the other rule files and the built hub game still describe the old frame (T67). The user settles the battle and the progression of monsters and tamer first (T66, T68), then the overworld and asked for a new battle from nothing, built as a prototype with a 3D board (T66, [battle_next.md](battle_next.md)). The lines below still describe the roguelike and the old battle.
 - **The frame:** the battle is the game, a roguelike; three Ways that shut each other out (board, tamer, monsters); the lifespan is the one clock and every deed costs a year; the wild shows battles to pick from; monsters rise by battles won; parts and pills drop, nothing is made; won by defeating the Sovereign beast. No story and no dialogue.
 - **Rules and build agree:** [implementation.md](todo/implementation.md) lists only what is not built, what is left over in the code and what waits for a check; nothing in it needs a decision.
 - **The build** is a prototype to play: the hub game with the three Ways, generated battlegrounds, catching, stat shapes as weights, the options of Seal. Test values in `godot/data/game/values.tres`; switches and the Android build: [godot/README.md](../godot/README.md). The debug APK of commit 02990db is installed on the user's phone.
@@ -50,13 +51,12 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | 6 | What Insight buys beyond the trees: awakenings (a passive for an own monster), levels for tamer skills, both or neither? | Awakenings first; levels for tamer skills only if Insight is still left over in play | T65 |
 | 7 | Does the growth table of [monsters.md §5](monsters.md#5-growth) end at step 15, now that no monster reaches the Sovereign stage? | Yes | T03 |
 | 8 | Does the board stay 3D? | Yes: it is built and runs on the phone; open it again only if a 12×12 board cannot be read there | T60 |
-| 9 | Does the kit rule of the nine monsters also bind kits a player composes? | Yes: one rule for every kit | T11 |
-| 10 | Skill prices: is “10 points = 1 AP” the form? | Yes, as a working value until play says otherwise | T02 |
 
 ## Waiting for the User
 
 | Event | What to watch | Tasks |
 |---|---|---|
+| Battles in the new battle draft (Battle → “New Battle (draft)”) | The Current, the third branch, the Sprite, the marker; the test numbers (HP to 20); the tamer: its stages, the 14 skills, their upgrades and the passives, how many are carried and used, how strong they are, catching on Seal Ground (switch “Wild monsters”); what ends a battle nobody can decide | T66, T68 |
 | A game of each Way on the phone | Wild monsters of the first step (about four in ten have AP 1, more than half HP 1–2); years per stage and the drop; the options of Seal and Qi Suppression; the working values of the board generator, the void and the pool of eggs; the two-tap scheme and the two-finger gestures | T03, T49, T54, T55, T56, T59, T61, T65 |
 | Battles in the multiplayer build | Whether the means of square control suffice; which props of the catalogue stay; Shifting Sand, Springwater and Deep Breath; ground and zone values; the skill list | T07, T10, T13, T39, T40, T41, T43 |
 | A look through the screens, PC and phone | The bodies and prop figures at board size, the ground patterns, the screens not looked at yet | T63 |
@@ -84,6 +84,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T59 | [Roster, Eggs and the Start](todo/to-clarify/overworld/T59-roster-eggs-and-the-start.md) | to-clarify | overworld |
 | T60 | [Hub and Platform](todo/to-clarify/overworld/T60-hub-and-platform.md) | to-clarify | overworld |
 | T65 | [The Wild, the One Clock and Drops Instead of Crafting](todo/to-clarify/overworld/T65-the-wild-and-the-one-clock.md) | to-clarify | overworld |
+| T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
 | T02 | [Find Skill Prices](todo/to-clarify/skills/T02-find-skill-prices.md) | to-clarify | skills |
 | T05 | [Complete Skill Improvements](todo/to-clarify/skills/T05-complete-skill-improvements.md) | to-clarify | skills |
 | T06 | [Complete the Shapes](todo/to-clarify/skills/T06-complete-strike-shapes-and-kin-effects.md) | to-clarify | skills |
@@ -92,6 +93,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T39 | [Dragon Veins: Square Control as the Way to Win by Defeat](todo/waiting/battle/T39-dragon-veins-square-control-as-the-way-to-win-by.md) | waiting | battle |
 | T40 | [Reshape the Square and the Skills](todo/waiting/battle/T40-reshape-the-square-and-the-skills.md) | waiting | battle |
 | T43 | [Try the Ideas of 2026-11-16](todo/waiting/battle/T43-try-the-ideas-of-2026-11-16.md) | waiting | battle |
+| T66 | [Play the New Battle Draft](todo/waiting/battle/T66-play-the-new-battle-draft.md) | waiting | battle |
+| T68 | [The Progression of the Tamer](todo/waiting/battle/T68-the-progression-of-the-tamer.md) | waiting | battle |
 | T49 | [Catching on the Board](todo/waiting/overworld/T49-catching-on-the-board.md) | waiting | overworld |
 | T42 | [Rebuild the Game Cleanly on the Target Architecture](todo/waiting/project/T42-rebuild-the-game-cleanly-on-the-target-architect.md) | waiting | project |
 | T63 | [The Look: Ink on Paper](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |

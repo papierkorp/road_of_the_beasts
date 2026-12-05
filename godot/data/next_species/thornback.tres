@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle_next/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"thornback"
+display_name = "Thornback"
+look_kin = 2
+look_body = "turtle"
+look_color = Color(0.45, 0.5, 0.3, 1)
+hp = 10
+ap = 3
+tempo = 2
+aura = &"thorns"
+skills = Array[StringName]([&"ram", &"quake"])
+signature = &"quake"
+trees = Array[StringName]([&"kin_scaled"])
+nodes = Array[Dictionary]([{"id": "ram_hard", "name": "Heavy Ram", "needs": "", "effect": "push", "target": "ram", "value": 1, "tier": 1}, {"id": "ram_wide", "name": "Sweeping Ram", "needs": "ram_hard", "effect": "shape", "target": "ram", "value": "arc", "tier": 2}, {"id": "ram_hit", "name": "Spiked Ram", "needs": "", "effect": "damage", "target": "ram", "value": 1, "tier": 2}, {"id": "ram_cheap", "name": "Quick Ram", "needs": "", "effect": "cost", "target": "ram", "value": 1, "tier": 4}, {"id": "quake_big", "name": "Deep Quake", "needs": "", "effect": "damage", "target": "quake", "value": 2, "tier": 1}, {"id": "quake_far", "name": "Wide Quake", "needs": "quake_big", "effect": "shape", "target": "quake", "value": "ring2", "tier": 3}, {"id": "quake_push", "name": "Heaving Quake", "needs": "", "effect": "push", "target": "quake", "value": 1, "tier": 3}, {"id": "aura_wide", "name": "Bristling Hide", "needs": "", "effect": "aura_wide", "target": "", "value": 0, "tier": 2}])

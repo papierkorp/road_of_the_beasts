@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle_next/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"galewing"
+display_name = "Galewing"
+look_kin = 1
+look_body = "hawk"
+look_color = Color(0.55, 0.6, 0.7, 1)
+hp = 8
+ap = 3
+tempo = 5
+aura = &"gale"
+skills = Array[StringName]([&"gust", &"talon"])
+signature = &"dive"
+trees = Array[StringName]([&"kin_winged"])
+nodes = Array[Dictionary]([{"id": "learn_dive", "name": "Dive", "needs": "", "effect": "learn", "target": "dive", "value": 0, "tier": 1}, {"id": "dive_big", "name": "Killing Dive", "needs": "learn_dive", "effect": "damage", "target": "dive", "value": 2, "tier": 2}, {"id": "dive_far", "name": "Long Dive", "needs": "learn_dive", "effect": "reach", "target": "dive", "value": 1, "tier": 3}, {"id": "gust_hard", "name": "Strong Gust", "needs": "", "effect": "push", "target": "gust", "value": 1, "tier": 1}, {"id": "gust_far", "name": "Long Gust", "needs": "gust_hard", "effect": "shape", "target": "gust", "value": "line3", "tier": 2}, {"id": "talon_big", "name": "Rending Talon", "needs": "", "effect": "damage", "target": "talon", "value": 2, "tier": 1}, {"id": "talon_cheap", "name": "Swift Talon", "needs": "", "effect": "cost", "target": "talon", "value": 1, "tier": 4}, {"id": "aura_wide", "name": "Wide Tailwind", "needs": "", "effect": "aura_wide", "target": "", "value": 0, "tier": 2}])

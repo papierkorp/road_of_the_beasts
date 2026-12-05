@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle_next/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"updraft"
+display_name = "Updraft"
+kind = &"terrain"
+cost = 1
+damage = 0
+push = 0
+shape = &"line2"
+reach = 0
+lays = &"current"

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="NxTree" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle_next/nx_tree.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kin_swarm"
+display_name = "Kin: Swarm"
+nodes = Array[Dictionary]([{"id": "skitter", "name": "Skitter", "needs": "", "effect": "trait", "target": "skitter", "value": 0, "tier": 1}, {"id": "learn_scurry", "name": "Scurry", "needs": "", "effect": "learn", "target": "scurry", "value": 0, "tier": 1}, {"id": "scurry_hard", "name": "Biting Scurry", "needs": "learn_scurry", "effect": "damage", "target": "scurry", "value": 1, "tier": 2}, {"id": "scurry_far", "name": "Long Scurry", "needs": "learn_scurry", "effect": "reach", "target": "scurry", "value": 1, "tier": 2}, {"id": "scurry_push", "name": "Shoving Scurry", "needs": "learn_scurry", "effect": "push", "target": "scurry", "value": 1, "tier": 3}, {"id": "teeming", "name": "Teeming", "needs": "", "effect": "hp", "target": "", "value": 2, "tier": 2}, {"id": "restless", "name": "Restless", "needs": "", "effect": "tempo", "target": "", "value": 1, "tier": 3}, {"id": "tireless", "name": "Tireless", "needs": "restless", "effect": "ap", "target": "", "value": 1, "tier": 4}, {"id": "repertoire", "name": "Repertoire", "needs": "", "effect": "slot", "target": "", "value": 1, "tier": 2}])

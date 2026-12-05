@@ -3,6 +3,7 @@ extends Control
 
 const INGAME_SCENE := "res://battle/ingame/ingame_prototype.tscn"
 const MULTIPLAYER_SCENE := "res://battle/draft.tscn"
+const NEXT_SCENE := "res://battle_next/nx_setup.tscn"
 const MENU_SCENE := "res://game/menu.tscn"
 const BATTLE_SCENE := "res://battle/battle.tscn"
 const SELF_SCENE := "res://battle/battle_menu.tscn"
@@ -34,6 +35,7 @@ func _ready() -> void:
 	_button(col, "Multiplayer", "The fair battle: every monster has the same points. Draft, builders and test switches.", MULTIPLAYER_SCENE)
 	var auto := _button(col, "Auto Battle", "Watch a battle: two AIs play a 3v3 of the multiplayer battle with random monsters and random skills on a random board. The test switches of the Multiplayer screen apply. When it is over, Continue leads back here.", "")
 	auto.pressed.connect(_auto_battle)
+	_button(col, "New Battle (draft)", "A new battle built from nothing: attacks are announced and act at the start of the next turn, a push acts at once, every monster has an aura and a tree. Rules: docs/battle_next.md.", NEXT_SCENE)
 	_button(col, "Back", "", MENU_SCENE)
 
 
