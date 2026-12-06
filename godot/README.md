@@ -93,4 +93,5 @@ With a phone connected (USB debugging on), the Android button of the editor buil
 - *Lists:* a finger scrolls a ScrollContainer by dragging anything in it; a button in it is still pressed by a tap.
 - *Window:* always fullscreen (`GameSettings.apply`); the settings leave out the two window rows. The back button of the device presses the action `battle_cancel` and never closes the game (`config/quit_on_go_back`).
 - *Battle:* a tap does what a click does; one finger turns the camera, two fingers zoom and shift it. There are no tooltips on a touch screen.
-- **Not checked on a phone** since the battle was rebuilt.
+- *Setup:* the bar wraps, and the columns scroll as a whole in both directions; the lists inside them do not scroll on their own there.
+- **Checked on a phone:** the main menu and the setup (the bar, scrolling by a drag). Not checked there: the battle, the board of 5 × 5, the gestures of the board.

@@ -45,15 +45,16 @@ func _ready() -> void:
 	col.add_theme_constant_override("separation", 10)
 	margin.add_child(col)
 
-	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override("separation", 12)
+	var bar := HFlowContainer.new()                # it wraps where the screen is narrow, as on a phone
+	bar.add_theme_constant_override("h_separation", 12)
+	bar.add_theme_constant_override("v_separation", 8)
 	col.add_child(bar)
 	_bar_button(bar, "Back", func(): get_tree().change_scene_to_file(MENU_SCENE))
 	var title := Label.new()
 	title.text = "Battle"
 	title.add_theme_font_size_override("font_size", 30)
 	title.add_theme_color_override("font_color", UiTheme.ACCENT)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.custom_minimum_size.x = 140
 	bar.add_child(title)
 	var dice := _bar_button(bar, "Random", func():
 		NxSession.randomize_all(NxSession.monster_rank)
@@ -88,11 +89,32 @@ func _ready() -> void:
 	var start := _bar_button(bar, "Start the battle", func(): get_tree().change_scene_to_file(BATTLE_SCENE))
 	start.custom_minimum_size.x = 240
 
+	# the columns scroll sideways where they do not fit; on a handheld the whole of them scrolls both ways and the
+	# lists inside them do not scroll on their own
+	var around := ScrollContainer.new()
+	around.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if not UiTheme.handheld():
+		around.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(around)
 	_columns = HBoxContainer.new()
 	_columns.add_theme_constant_override("separation", 12)
+	_columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(_columns)
+	around.add_child(_columns)
 	_rebuild()
+
+
+## What holds a long list of a column: it scrolls on its own, but not on a handheld, where the screen scrolls as a
+## whole and a list in it shows all it has.
+func _list_box(col: Control) -> Control:
+	var box: Control = MarginContainer.new()
+	if not UiTheme.handheld():
+		var scroll := ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		box = scroll
+	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(box)
+	return box
 
 
 func _bar_button(parent: Control, text: String, action: Callable) -> Button:
@@ -146,6 +168,7 @@ func _column(i: int) -> Control:
 	var sp := NxContent.species(m.species)
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.custom_minimum_size.x = 400
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	panel.add_child(col)
@@ -277,10 +300,7 @@ func _column(i: int) -> Control:
 	head.text = "Tree · %d of %d rises left" % [left, rises]
 	head.add_theme_color_override("font_color", UiTheme.ACCENT)
 	col.add_child(head)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(scroll)
+	var scroll := _list_box(col)
 	var tree := VBoxContainer.new()
 	tree.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tree.add_theme_constant_override("separation", 4)
@@ -366,6 +386,7 @@ func _tamer_column() -> Control:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.size_flags_stretch_ratio = 1.25
+	panel.custom_minimum_size.x = 480
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	panel.add_child(col)
@@ -375,7 +396,7 @@ func _tamer_column() -> Control:
 	title.text = "Tamer"
 	title.add_theme_font_size_override("font_size", 24)
 	title.add_theme_color_override("font_color", UiTheme.ACCENT)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.custom_minimum_size.x = 140
 	bar.add_child(title)
 	_bar_button(bar, "−", _change_tamer_rank.bind(-1))
 	var name := Label.new()
@@ -397,10 +418,7 @@ func _tamer_column() -> Control:
 	info.text = "A stage opens skills and the next tier of upgrades; a step between gives 1 point.\n[b]Learned %d of %d · carried %d of %d · used per battle %d (the Seal is free) · points left %d of %d[/b]" % [learned.size(), picks, NxSession.tamer_carried.size(), slots, NxBuild.tamer_actions(rank), left, points]
 	col.add_child(info)
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(scroll)
+	var scroll := _list_box(col)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 4)
