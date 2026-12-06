@@ -38,8 +38,8 @@ Every rule is a working value. Chosen while writing and building:
 - **The small board** holds a pair of Rocks, two of Thorns and the Thornbushes, no Spring and no Current; trees stand on it too.
 - **The Thornbush:** 4 HP, one pair, drawn by the seed of the board; the AI leaves it alone.
 - **The cup** stands around the second square ahead and is the third upgrade of Wall and of Riptide; it took the place of Vast Wall and Savage Riptide. A cup of Rocks with the user in its mouth is still a full cage.
-- **Which thing is at home where,** and that an own skill may borrow (Hook, Undertow pull outside Aquatic). Emberfang, Stormhorn and Brinemaw were added so that every Kin and Element has a monster; the Kins Beast and Aquatic and the Element Thunder with all they hold were made for them.
-- **Every skill of the Kins and Elements, the seven new ones** (Thrash, Blaze, Riptide as the laid Current, Tidal Wave, Landslide, Slash, Squall, Shade Step) and all their numbers.
+- **Which thing is at home where,** and that an own skill may borrow (Hook, Undertow pull outside Aquatic).
+- **Every skill of the Kins and Elements** and all their numbers.
 - **The three upgrades of a skill are made by one rule** from its kind (more damage or push, a wider shape or longer reach, cheaper or a third thing); terrain, swap, marker, Gather and Overdrive got effects of their own for it.
 - **The 15 masteries,** which three each Kin offers (two Kins share Unyielding, Evasive and Steadfast), and the six new auras with what their stronger form does.
 - **A stronger aura** counts 2 where it counted 1.
