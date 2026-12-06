@@ -41,13 +41,13 @@ A monster also has **one aura** ([§6](#6-auras)), its own skill and the skills 
 | Terrain | What it does |
 |---|---|
 | Plain | nothing |
-| Rock | blocks steps and pushes; skills pass over it |
+| Rock | blocks steps and pushes; skills pass over it. An announced attack breaks every Rock in its squares, before anyone is moved |
 | Thorns | 1 damage to a monster that enters, by a step, a push or a pull |
 | Spring | heals 1 HP at the start of the turn of the monster standing on it |
 | Seal Ground | laid by the tamer only ([§8](#8-the-tamer)); gone after its rounds, at the start of a round |
 | Current | has a direction. A monster that enters is carried 1 square that way, at once; **a Current carries a monster once per action.** A monster still standing on it at the start of its own turn is carried again. A blocked way is a collision |
 
-**What lies on a board:** three pairs of Rocks, three of Thorns, a pair of Springs, a pair of Currents and a pair of Thornbushes, between the start rows. Rocks and Thorns laid in a battle stay.
+**What lies on a board:** three pairs of Rocks, three of Thorns, a pair of Springs, a pair of Currents and a pair of Thornbushes, between the start rows. Thorns laid in a battle stay; a Rock stays until an announced attack breaks it.
 
 **The Thornbush** belongs to no side and has no turn. It has 4 HP and the aura Thorn Hide ([§6](#6-auras)), which hurts the monsters of both sides; it can be struck and moved by both.
 

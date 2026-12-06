@@ -32,7 +32,7 @@ Handover of 2026-12-06.
   2. **User:** decides the open points of T66 and T68 after playing.
   3. **Agent:** nothing without the user; a new measuring series only when asked.
 - **Not checked by anyone:** the battle on a phone (the installed build is older and holds the old game), the two-finger gestures of the board, Placement, Quick Hand and the Reserve by hand. Agent checks were rule tests and screenshots.
-- **Tests:** 94 cases, 0 failures (full run of `res://tests`).
+- **Tests:** 95 cases, 0 failures (full run of `res://tests`).
 
 ## Open Questions for the User
 

@@ -1140,3 +1140,14 @@ func test_a_skill_is_marked_by_when_what_and_where() -> void:
 	var skills: String = view.pages("PULL")[6][1]
 	assert_str(skills).contains("Hook")
 	assert_str(skills).not_contains("Ram")
+
+
+func test_an_announced_attack_breaks_the_rocks_in_its_squares_and_a_strike_does_not() -> void:
+	var x := _battle([_unit("A", 9, 3, [&"boulder", &"gust"])], [_unit("B", 9, 1)], [Vector2i(3, 5), Vector2i(0, 0)])
+	x.terrain[4 * 7 + 3] = NxBattle.ROCK
+	x.use_skill(1, 0)                                  # Gust: at once, over the Rock
+	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.ROCK)
+	x.use_skill(0, 0)                                  # Boulder: announced, a line of 3
+	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.ROCK)
+	x.end_turn()
+	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.PLAIN)      # it acted at the start of A's next turn

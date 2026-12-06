@@ -6,7 +6,7 @@ extends Control
 const MENU_SCENE := "res://game/menu.tscn"
 const TERRAIN := [
 	["Plain", "nothing"],
-	["Rock", "blocks steps and pushes; skills pass over it"],
+	["Rock", "blocks steps and pushes; skills pass over it; an announced attack breaks every Rock in its squares"],
 	["Thorns", "1 damage to a monster that enters"],
 	["Spring", "heals 1 HP at the start of the turn of the monster standing on it"],
 	["Current", "carries a monster that enters 1 square its way, once per action, and again at the start of its turn"],

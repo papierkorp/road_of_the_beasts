@@ -976,6 +976,11 @@ func _cause(u: NxUnit, card: Dictionary) -> String:
 
 
 func _apply(u: NxUnit, card: Dictionary, dir: int) -> void:
+	if card.kind == &"surge":                 # an announced attack breaks every Rock in its squares, before anyone moves
+		for c in area(u, card, dir):
+			if ground(c) == ROCK:
+				terrain[_at(c)] = PLAIN
+				_log("terrain", null, "%s breaks a Rock" % card.name, 0, c, c)
 	match card.kind:
 		&"dash", &"leap":
 			_dash(u, card, dir)

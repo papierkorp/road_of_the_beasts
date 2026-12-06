@@ -31,6 +31,7 @@ Every rule is a working value. Chosen while writing and building:
 - **The tree stands** in front of the middle start square and comes back on the free square nearest to it; wild monsters have one too.
 - **Pushing stays in the four directions.**
 - **Which Kin and Element each of the eleven monsters has,** its aura, its own skill and its mastery; the seven own skills made new as pushes and pulls (Shell Spin, Undertow, Wingbeat, Fire Spit, Heave, Ghost Wind, Burrow Charge), and which monster got a skill, a passive or a change as its mastery. A skill won as mastery brings no upgrades and takes a place among the carried skills.
+- **Breaking Rocks:** an announced rush (Dive) stops before a Rock and does not break it; the Bolt of the tamer breaks none; the AI does not aim at Rocks.
 - **The Thornbush:** 4 HP, one pair, drawn by the seed of the board; the AI leaves it alone.
 - **The cup** stands around the second square ahead and is the third upgrade of Wall and of Riptide; it took the place of Vast Wall and Savage Riptide. A cup of Rocks with the user in its mouth is still a full cage.
 - **Which thing is at home where,** and that an own skill may borrow (Hook, Undertow pull outside Aquatic). Emberfang, Stormhorn and Brinemaw were added so that every Kin and Element has a monster; the Kins Beast and Aquatic and the Element Thunder with all they hold were made for them.
