@@ -6,5 +6,5 @@
 script = ExtResource("1")
 id = &"elem_metal"
 display_name = "Metal"
-skills = Array[StringName]([&"slash", &"needles"])
+skills = Array[StringName]([&"needles", &"slash"])
 auras = Array[StringName]([&"dread", &"plating"])

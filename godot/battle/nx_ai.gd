@@ -219,7 +219,7 @@ static func score(b: NxBattle, side: int) -> float:
 static func _way(b: NxBattle, side: int) -> PackedInt32Array:
 	var key := "%d|%d" % [side, hash(b.terrain)]
 	for u in b.units:
-		if u.alive and u.side != side and (not u.sprite or u.tree):
+		if u.alive and (u.side != side or u.tree) and (not u.sprite or u.tree or u.side == NxBattle.NEUTRAL):
 			key += "|%d,%d" % [u.pos.x, u.pos.y]
 	if _ways.has(key):
 		return _ways[key]
@@ -232,12 +232,16 @@ static func _way(b: NxBattle, side: int) -> PackedInt32Array:
 		if u.alive and u.side != side and (not u.sprite or u.tree):
 			d[u.pos.y * n + u.pos.x] = 0
 			open.append(u.pos.y * n + u.pos.x)
+	var shut := {}                               # what stands and does not walk: the own Tree of Life, a Thornbush
+	for u in b.units:
+		if u.alive and ((u.tree and u.side == side) or u.side == NxBattle.NEUTRAL):
+			shut[u.pos] = true
 	while not open.is_empty():
 		var at: int = open.pop_front()
 		var c := Vector2i(at % n, at / n)
 		for dir in NxBattle.DIRS:
 			var to := c + dir
-			if not b.inside(to) or b.ground(to) == NxBattle.ROCK:
+			if not b.inside(to) or b.ground(to) == NxBattle.ROCK or shut.has(to):
 				continue
 			var cost := d[at] + (3 if b.ground(to) == NxBattle.THORNS else 1)
 			if cost < d[to.y * n + to.x]:

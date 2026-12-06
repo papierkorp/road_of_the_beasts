@@ -31,11 +31,11 @@ tools/       headless tools (tools/README.md): tasks.gd (the task table), sim.gd
 
 ## The battle screens
 
-- **Setup:** “Monsters: …” with − and + sets the rank of all monsters of both sides: its steps are the rises, its stage opens the tiers of the trees and adds the stats of the blueprint. A node says what it is first (`NEW SKILL`, `PASSIVE`, `STAT`, `AURA`, `SKILL CHANGE`, `SKILL SLOT`, `ALL SKILLS`, `MASTERY`) and the stage that opens it; of the three masteries of a Kin one can be taken. “Steps cost AP” in the battle keeps the Tempo. “1 against 1” to “3 against 3” with − and + sets how many monsters fight on each side; one against one takes the board of 5 × 5. The fourth monster is the Reserve and shown with that passive. “Two players at this device” plays both sides by hand; “Wild monsters (to catch)” gives the opponents no tamer and lets the Seal catch.
+- **Setup:** “Monsters: …” with − and + sets the rank of all monsters of both sides: its steps are the rises, its stage opens the tiers of the trees and adds the stats of the blueprint. A node says what it is first (`NEW SKILL`, `PASSIVE`, `STAT`, `AURA`, `SKILL CHANGE`, `SKILL SLOT`, `ALL SKILLS`, `MASTERY`) and the stage that opens it; of the three masteries of a Kin one can be taken. “Steps cost AP” in the battle keeps the Tempo. “1 against 1” to “3 against 3” with − and + set how many monsters fight on each side (also 3 against 1); one against one takes the board of 5 × 5. “Home field” (0 to 2) is the home advantage of wild monsters, who are met on the board of their Element. The fourth monster is the Reserve and shown with that passive. “Two players at this device” plays both sides by hand; “Wild monsters (to catch)” gives the opponents no tamer and lets the Seal catch.
 - **Battle:** tap a neighbouring square to step; choose a skill, tap a square on the side it shall face (the preview appears), tap again or “Confirm”. A tamer skill is aimed at a square. `battle_cancel` drops the aim, `battle_confirm` confirms it. The pointer on a square (or a tap that does nothing else) shows the monster there, the terrain, the auras over the square and the announced attacks that will take it.
 - **Placement** opens the battle with “Begin the battle”; **Quick Hand** stops before an enemy's turn until a skill is used or “Let it act”; the **Reserve** has a button of its own.
 - **Switch:** “Flat board, seen from above” turns the camera straight down.
-- **The opponent** has as many monsters as the player and a tamer of the player's ranks, drawn at random.
+- **The opponent** has the monsters set and a tamer of the player's ranks, drawn at random.
 
 ## Adding content
 

@@ -23,7 +23,7 @@ Handover of 2026-12-06.
 - **Monsters on a grid (2026-12-06):** a monster is a member of a Kin and of an Element ([monsters.md](monsters.md)); their branches are built by one rule, every skill has three upgrades, a Kin ends in a mastery chosen from three, talent sets how much a monster draws from the special pool. About 100 monsters are the aim; eleven exist, at least one for each of the 8 Kins and 8 Elements. A monster starts with its own skill alone, a push or a pull at once; each special thing has one home among the Kins and Elements. Nothing of it is played or measured.
 - **The priority:** the battle and the two progressions, everything that can reach into the battle. Decisions about them are made without regard to the overworld; the overworld follows when they stand.
 - **The build** holds the battle alone: the setup (monsters, branches, tamer), a battle drawn at random, a battle the AI plays alone, the overview of the content ([godot/README.md](../godot/README.md)). All content is test content with invented names and numbers.
-- **Measured after the change of this day** ([S050](simulation_log.md)): with the own skill alone battles at the first ranks often do not end (about half without rises, a quarter with three), collisions are most of the damage, and bots catch 2 to 8 of 100 wild monsters; the wider Seal changed nothing. The setup now takes 1 to 3 monsters a side, one against one on 5 × 5.
+- **Measured on this day** ([S050, S051](simulation_log.md)): one against one works on 5 × 5 (nine of ten battles end, 6 to 9 rounds); three against three is long at the first ranks (12 to 16 rounds, a fifth does not end); bots catch about 1 of 10 wild monsters in an even battle and 4 to 5 of 10 at three against one. Built after the last series and not measured: boards by Element with a home advantage, the announced attack of an Element at Qi Gathering, 3 rises at the start. The setup takes 1 to 3 monsters on each side.
 - **Measured before it** with bots only ([simulation_log.md](simulation_log.md), S047–S049): announced attacks seldom hit; what pushes at once and stands firm leads; Tempo and the Bolt are weak; with the Tree of Life 2 % of the battles still do not end. Nobody has played the battle since the first try of the user.
 - **The board** holds more Rocks and Thorns and a pair of Thornbushes that belong to no side; Wall and Riptide can lay a cup.
 - **Grown in one day:** the Tempo store, the Tree of Life, four branches, the special pool, blueprints, skills carried, 14 tamer skills and 7 passives. Nothing more should be added before the user has played.
@@ -33,7 +33,7 @@ Handover of 2026-12-06.
   2. **User:** decides the open points of T66 and T68 after playing.
   3. **Agent:** nothing without the user; a new measuring series only when asked.
 - **Not checked by anyone:** the battle on a phone (the installed build is older and holds the old game), the two-finger gestures of the board, Placement, Quick Hand and the Reserve by hand. Agent checks were rule tests and screenshots.
-- **Tests:** 96 cases, 0 failures (full run of `res://tests`).
+- **Tests:** 98 cases, 0 failures (full run of `res://tests`).
 
 ## Open Questions for the User
 

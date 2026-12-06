@@ -63,10 +63,12 @@ func _ready() -> void:
 	_rises = Label.new()
 	bar.add_child(_rises)
 	_bar_button(bar, "+", _change_rises.bind(1))
-	_bar_button(bar, "−", _change_size.bind(-1))
+	_bar_button(bar, "−", _change_size.bind(-1, false)).tooltip_text = "One monster less on your side."
+	_bar_button(bar, "+", _change_size.bind(1, false)).tooltip_text = "One monster more on your side."
 	_size = Label.new()
 	bar.add_child(_size)
-	_bar_button(bar, "+", _change_size.bind(1))
+	_bar_button(bar, "−", _change_size.bind(-1, true)).tooltip_text = "One monster less on the other side."
+	_bar_button(bar, "+", _change_size.bind(1, true)).tooltip_text = "One monster more on the other side."
 	var two := CheckBox.new()
 	two.text = "Two players at this device"
 	two.button_pressed = NxSession.hotseat
@@ -78,6 +80,11 @@ func _ready() -> void:
 	wild.button_pressed = NxSession.wild
 	wild.toggled.connect(func(on: bool): NxSession.wild = on)
 	bar.add_child(wild)
+	var home := _bar_button(bar, "Home field %d" % NxSession.home, func(): pass)
+	home.tooltip_text = "Wild monsters only: so many Thorns and Thornbushes more in your half of their board (0 to 2)."
+	home.pressed.connect(func():
+		NxSession.home = (NxSession.home + 1) % 3
+		home.text = "Home field %d" % NxSession.home)
 	var start := _bar_button(bar, "Start the battle", func(): get_tree().change_scene_to_file(BATTLE_SCENE))
 	start.custom_minimum_size.x = 240
 
@@ -97,8 +104,11 @@ func _bar_button(parent: Control, text: String, action: Callable) -> Button:
 	return x
 
 
-func _change_size(by: int) -> void:
-	NxSession.team_size = clampi(NxSession.team_size + by, 1, TEAM - 1)
+func _change_size(by: int, foe: bool) -> void:
+	if foe:
+		NxSession.foe_size = clampi(NxSession.foe_size + by, 1, TEAM - 1)
+	else:
+		NxSession.team_size = clampi(NxSession.team_size + by, 1, TEAM - 1)
 	_rebuild()
 
 
@@ -125,7 +135,7 @@ func _rebuild() -> void:
 		c.queue_free()
 	_columns.add_child(_tamer_column())
 	var bench := NxBuild.tamer_passives(NxSession.tamer_nodes).has(&"reserve")
-	_size.text = "%d against %d" % [NxSession.team_size, NxSession.team_size]
+	_size.text = "%d against %d" % [NxSession.team_size, NxSession.foe_size]
 	for i in TEAM:                                # the monsters that fight, then the Reserve
 		if i < NxSession.team_size or (bench and i == TEAM - 1):
 			_columns.add_child(_column(i))

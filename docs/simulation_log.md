@@ -121,3 +121,47 @@ Damage by cause over all battles: skills 576 (64 %), collisions 226 (25 %), Thor
 - *Three rises do not mend it:* at Foundation 1 a quarter of the three against three battles still does not end (150 of 200); S049 had 379 of 400 at Qi Gathering 4, when monsters started with two skills and the great attacks were own skills.
 - *Catching is rare:* 2 to 8 of 100 wild monsters are caught. The wider and longer Seal changes nothing that can be read; the bot seldom brings the last damage onto it in time.
 - *The small board helps a little:* more battles end in two against two (153 against 97 without rises), and one against one is no shorter on it.
+
+## S051 · 2026-12-06 · the start again: own skills with damage, rises at the start, three against one
+
+**Battle:** announce and push, single player. **Asked by the user** after S050: build the damage of the own skills in and test it; with it the rises of the start (1 to 3) and three against one. Changed since S050: every own skill deals at least 1 damage, and **the AI walks around its own Tree of Life and the Thornbushes.** In S050 it took them for squares it could cross and stood still for whole battles: most of the battles “without any damage” there, and many of those that did not end in one against one, were this fault and not the content. `godot/tools/sim.gd`; 200 battles per row (8 seeds of 25), 40 rounds at most. The catching side is side 1 of the table and plays as in S050; “skills first”: the rises of every monster learn skills as far as one is open.
+
+| Rises | Spent | Team | Board | Ended | Mean rounds | Under 3 | Over 5 | Catcher wins | Wild win | Battles with a catch | Caught of wild |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | — | 1 against 1 | 5 | 181 | 9.0 | 7 | 109 | 78 | 101 | 17 | 17 / 200 |
+| 1 | skills first | 1 against 1 | 5 | 189 | 6.9 | 9 | 73 | 97 | 90 | 27 | 27 / 200 |
+| 2 | skills first | 1 against 1 | 5 | 187 | 7.0 | 15 | 67 | 95 | 92 | 18 | 18 / 200 |
+| 3 | at random | 1 against 1 | 5 | 192 | 6.0 | 15 | 63 | 100 | 90 | 22 | 22 / 200 |
+| 3 | skills first | 1 against 1 | 5 | 191 | 6.1 | 16 | 59 | 95 | 96 | 21 | 21 / 200 |
+| 0 | — | 2 against 2 | 5 | 190 | 7.8 | 0 | 113 | 91 | 98 | 40 | 41 / 400 |
+| 3 | skills first | 2 against 2 | 5 | 192 | 6.3 | 8 | 56 | 97 | 94 | 51 | 55 / 400 |
+| 3 | skills first | 2 against 1 | 5 | 188 | 6.4 | 33 | 42 | 170 | 17 | 76 | 76 / 200 |
+| 0 | — | 3 against 3 | 7 | 156 | 16.0 | 0 | 176 | 70 | 86 | 55 | 59 / 600 |
+| 3 | at random | 3 against 3 | 7 | 176 | 11.8 | 0 | 152 | 75 | 101 | 55 | 58 / 600 |
+| 3 | skills first | 3 against 3 | 7 | 162 | 13.1 | 0 | 139 | 67 | 95 | 57 | 58 / 600 |
+| 3 | skills first | 3 against 1 | 5 | 197 | 4.6 | 50 | 31 | 190 | 7 | 95 | 95 / 200 |
+| 3 | skills first | 3 against 1 | 7 | 183 | 7.9 | 30 | 71 | 180 | 3 | 73 | 73 / 200 |
+
+**Two tamers, nobody catches:**
+
+| Rises | Spent | Team | Board | Ended | Mean rounds | Under 3 | Over 5 | Side 1 wins | Side 2 wins |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | — | 1 against 1 | 5 | 183 | 8.2 | 7 | 85 | 86 | 96 |
+| 3 | skills first | 1 against 1 | 5 | 189 | 5.7 | 36 | 27 | 93 | 95 |
+| 0 | — | 3 against 3 | 7 | 156 | 15.8 | 0 | 175 | 76 | 80 |
+| 3 | skills first | 3 against 3 | 7 | 175 | 10.7 | 0 | 117 | 77 | 98 |
+
+- **Damage by cause:** collisions are 28–38 % of all damage in every row. No Tree of Life fell in any of the 3 400 battles.
+- **A first run of the same rows with the faulty AI** was thrown away.
+
+**Not in this series,** built after it: the board of a wild monster by its Element with a way without damage, the announced attack of an Element at Qi Gathering, three rises at the start of every monster.
+
+**Limits** as in S050; the bot plans one turn, as many players do.
+
+**Observations** (indications):
+
+- *One against one works on 5 × 5:* nine of ten battles end, in 6 to 9 rounds. Rises at the start shorten it (9.0 rounds without, 6.1 with three); whether they go to skills first makes little difference there.
+- *Three against three on 7 × 7 is the long battle now:* 16 rounds without rises and 12 to 13 with three, and a fifth does not end. No Tree of Life falls, because hardly a monster has an announced attack at these ranks.
+- *Catching follows the numbers of the catcher:* about 1 of 10 wild monsters in an even battle, 4 of 10 at two against one, 4 to 5 of 10 at three against one. One against one is the hardest catch.
+- *Three against one is short and one-sided,* above all on 5 × 5 (4.6 rounds, 50 battles under 3 rounds): a single wild monster needs more than the same rank to stand.
+- *The second side wins a little more often* in nearly every even row (for example 98 against 77).

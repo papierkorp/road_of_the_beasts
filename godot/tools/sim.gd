@@ -1,8 +1,9 @@
 extends SceneTree
 ## Measuring tool: the AI plays both sides of battles with monsters and tamers drawn at random at one rank, and
 ## writes one JSON line per battle (who had what, who won, rounds, uses and damage by cause). See tools/README.md.
-# -- <rank> <battles> <seed> <outfile> [<team> [<catch> [<size>]]]
-# <team>: monsters per side, 1 to 3 (3 without it). <catch>: `new` or `old`: side 1 are wild monsters without a tamer
+# -- <rank> <battles> <seed> <outfile> [<team> [<catch> [<size> [<skills first>]]]]
+# <team>: monsters per side, 1 to 3 (3 without it), or `3:1` for three against one. <skills first>: so many of
+# the first rises of every monster learn a skill. <catch>: `new` or `old`: side 1 are wild monsters without a tamer
 # and side 0 tries to catch with the Seal; `old` plays the Seal as one square for 2 rounds, `none` is a battle of two
 # tamers. <size>: the side of the board, 5 or 7 (without it the one the game takes for that team).
 
@@ -10,7 +11,11 @@ func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	var rank := int(a[0]); var count := int(a[1]); var seed := int(a[2])
 	var f := FileAccess.open(a[3], FileAccess.WRITE)
-	var team := int(a[4]) if a.size() > 4 else 3
+	var sizes: Array = [3, 3]
+	if a.size() > 4:
+		sizes = [int(a[4].get_slice(":", 0)), int(a[4].get_slice(":", 1)) if ":" in a[4] else int(a[4])]
+	var team: int = maxi(sizes[0], sizes[1])
+	var skills_first := int(a[7]) if a.size() > 7 else 0
 	var catching: String = a[5] if a.size() > 5 and a[5] != "none" else ""
 	NxBattle.SIZE = int(a[6]) if a.size() > 6 else NxBattle.board_size(team)
 	var rng := RandomNumberGenerator.new()
@@ -22,9 +27,9 @@ func _initialize() -> void:
 		var teams := [[], []]
 		for side in 2:
 			var info := {species = [], blueprint = [], nature = [], nodes = [], skills = [], tempo = 0, hp = 0, ap = 0}
-			for i in team:
+			for i in sizes[side]:
 				var sp := NxContent.species(ids[rng.randi_range(0, ids.size() - 1)])
-				var m := NxBuild.random_monster(sp, rank, rng)
+				var m := NxBuild.random_monster(sp, rank, rng, skills_first)
 				var u := NxBuild.monster(m, stage)
 				teams[side].append(u)
 				info.species.append(String(sp.id)); info.blueprint.append(String(m.blueprint)); info.nature.append(String(m.nature))
@@ -37,7 +42,7 @@ func _initialize() -> void:
 			rec.sides.append(info)
 		var ta: Array[NxUnit] = []; ta.assign(teams[0])
 		var tb: Array[NxUnit] = []; tb.assign(teams[1])
-		var b := NxBattle.create(ta, tb, rng.randi())
+		var b := NxBattle.create(ta, tb, rng.randi(), true, NxContent.species(tb[0].species).element if catching != "" else &"")
 		b.wild = catching != ""
 		for side in 2:
 			if b.wild and side == 1:
@@ -92,7 +97,7 @@ func _initialize() -> void:
 						else:
 							fell_by[last_cause] = fell_by.get(last_cause, 0) + 1
 		rec["caught"] = b.caught.size()
-		rec["team"] = team
+		rec["team"] = sizes
 		rec["size"] = NxBattle.SIZE
 		rec["rounds"] = b.round_no
 		rec["ended"] = b.over

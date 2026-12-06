@@ -888,7 +888,8 @@ func test_a_stage_opens_a_tier_of_the_tree_and_adds_the_stats_of_the_blueprint()
 	assert_int(young.max_hp).is_equal(sp.hp)
 	assert_int(old.max_hp).is_equal(sp.hp + 6)
 	assert_int(NxBuild.unit(sp, [], &"nature_bulwark", &"tireless", 3).max_ap).is_equal(sp.ap + 1)
-	assert_int(NxBuild.rises(15)).is_equal(12)
+	assert_int(NxBuild.rises(0)).is_equal(3)                             # the rises of the start
+	assert_int(NxBuild.rises(15)).is_equal(15)
 	for id: StringName in NxContent.species_ids():                  # every monster has far more nodes than rises
 		var all := NxContent.nodes(NxContent.species(id), &"nature_runner")
 		assert_int(all.size()).is_greater_equal(30)
@@ -1036,9 +1037,9 @@ func test_blood_scent_barbed_grip_and_static() -> void:
 	x.use_skill(0, 0)
 	assert_int(x.units[1].hp).is_equal(2)              # Bite 1, and 1 more below half
 	var y := _battle([_unit("A", 9, 3, [&"hook"])], [_unit("B", 9, 1)], [Vector2i(3, 5), Vector2i(3, 3)])
-	y.units[0].traits.append(&"grip")
+	y.units[0].traits.append(&"grip")              # Hook 1, and 1 for the pull
 	y.use_skill(0, 0)
-	assert_int(y.units[1].hp).is_equal(8)
+	assert_int(y.units[1].hp).is_equal(7)
 	assert_that(y.units[1].pos).is_equal(Vector2i(3, 4))
 	var z := _battle([_unit("A", 9, 3, [&"windblade"])], [_unit("B", 9, 1, [], &"static")], [Vector2i(3, 4), Vector2i(3, 3)])
 	z.use_skill(0, 0)
@@ -1171,3 +1172,34 @@ func test_one_against_one_is_fought_on_a_board_of_five() -> void:
 	assert_int(x.units.filter(func(u): return u.side == NxBattle.NEUTRAL).size()).is_equal(2)
 	for u in x.units:
 		assert_bool(u.pos.x >= 0 and u.pos.x < 5 and u.pos.y >= 0 and u.pos.y < 5).is_true()
+
+
+func test_every_board_holds_what_hurts_and_rocks_and_a_way_without_damage() -> void:
+	for size: int in [7, 5]:
+		NxBattle.SIZE = size
+		for el: StringName in NxBattle.BOARD_THEMES:
+			for seed in range(1, 9):
+				var x := NxBattle.create([_unit("A", 9, 3)], [_unit("B", 9, 1)], seed, true, el)
+				var rocks := 0
+				var hurts := x.units.filter(func(u): return u.side == NxBattle.NEUTRAL).size()
+				for k in x.terrain.size():
+					rocks += int(x.terrain[k] == NxBattle.ROCK)
+					hurts += int(x.terrain[k] == NxBattle.THORNS)
+				assert_int(rocks).is_greater_equal(2)
+				assert_int(hurts).is_greater_equal(2)
+				assert_bool(x.open_way()).is_true()
+	NxBattle.SIZE = 7
+
+
+func test_a_home_advantage_lays_thorns_and_thornbushes_in_the_half_of_side_one() -> void:
+	var even := NxBattle.create([_unit("A", 9, 3)], [_unit("B", 9, 1)], 4, true, &"elem_earth")
+	var home := NxBattle.create([_unit("A", 9, 3)], [_unit("B", 9, 1)], 4, true, &"elem_earth", 2)
+	var count := func(x: NxBattle) -> int:
+		var n := 0
+		for u in x.units:
+			n += int(u.side == NxBattle.NEUTRAL and u.pos.y > 3)
+		for y in range(4, 7):
+			for c in 7:
+				n += int(x.ground(Vector2i(c, y)) == NxBattle.THORNS)
+		return n
+	assert_int(count.call(home)).is_greater(count.call(even))

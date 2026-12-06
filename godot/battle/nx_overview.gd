@@ -245,7 +245,7 @@ static func _kins() -> String:
 
 
 static func _elements() -> String:
-	var t := "The Element is the power. Its branch: two skills (one from Qi Gathering, one from Core) with their three upgrades each, and the wider and the stronger aura. Every Element has two auras; a monster has one of them.\n"
+	var t := "The Element is the power. Its branch: two skills (its announced attack from Qi Gathering, the other from Foundation) with their three upgrades each, and the wider and the stronger aura. Every Element has two auras; a monster has one of them.\n"
 	for id in NxContent.element_ids():
 		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)])
 		var rows: Array = []
@@ -348,6 +348,12 @@ static func _rules() -> String:
 	for r: Array in TERRAIN:
 		rows.append(["[b]%s[/b]" % r[0], r[1]])
 	t += _head("Terrain") + _table(["Terrain", "What it does"], rows)
+	var kinds := {NxBattle.ROCK: "Rocks", NxBattle.THORNS: "Thorns", NxBattle.SPRING: "Springs", NxBattle.CURRENT_N: "Currents", NxBattle.BUSH: "Thornbushes"}
+	var boards: Array = []
+	for el: StringName in NxBattle.BOARD_THEMES:
+		var theme: Array = NxBattle.BOARD_THEMES[el]
+		boards.append([NxContent.tree_name(el) if el != &"" else "none (against a tamer)", ", ".join(theme.map(func(k: int) -> String: return kinds[k])), kinds[theme[0]]])
+	t += _head("What lies on a board") + "Every board holds 2 pairs of Rocks, 2 pairs of Thorns and a pair of Thornbushes (the small board of 5 × 5: a pair of Rocks and the Thornbushes), then the pairs of its Element. Wild monsters are met on the board of their Element. A way without damage always leads from one side to the other.\n" + _table(["Board of", "4 pairs on 7 × 7", "1 pair on 5 × 5"], boards)
 	t += _head("Thornbush") + "A pair stands between the start rows. A Thornbush belongs to no side and has no turn; it has %d HP and the aura Thorn Hide, which hurts the monsters of both sides. It can be struck and moved.\n" % NxBattle.BUSH_HP
 	t += _head("Tree of Life") + "Every side has one, with %d HP and no turn. Only announced attacks hurt it; it can be pushed and pulled. When it falls, every monster of its side takes %d damage; it stands again %d rounds later.\n" % [NxBattle.TREE_HP, NxBattle.TREE_HARM, NxBattle.TREE_ROUNDS]
 	return t

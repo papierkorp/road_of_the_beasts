@@ -69,11 +69,13 @@ func _new_battle() -> void:
 		elif k == 3:
 			bench = NxBuild.monster(NxSession.team[k], stage)
 	var foes: Array[NxUnit] = []
-	for i in mine.size():
-		foes.append(NxBuild.monster(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), rank, rng), stage))
-	NxBattle.SIZE = NxBattle.board_size(mine.size())
-	b = NxBattle.create(mine, foes, rng.randi())
-	b.wild = NxSession.wild and not NxSession.hotseat and not NxSession.auto
+	for i in NxSession.foe_size:                  # the first rises of a monster met in the wild or drawn for a tamer learn skills
+		foes.append(NxBuild.monster(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), rank, rng, NxBuild.SKILLS_FIRST), stage))
+	NxBattle.SIZE = NxBattle.board_size(maxi(mine.size(), foes.size()))
+	var wild := NxSession.wild and not NxSession.hotseat and not NxSession.auto
+	# wild monsters are met on their own ground: the board of the first one's Element, with its home advantage
+	b = NxBattle.create(mine, foes, rng.randi(), true, NxContent.species(foes[0].species).element if wild else &"", NxSession.home if wild else 0)
+	b.wild = wild
 	b.tamers[0] = NxBuild.tamer(NxSession.tamer_nodes, NxSession.tamer_carried, b.wild, NxSession.tamer_rank)
 	if b.tamers[0].passives.has(&"reserve"):
 		b.tamers[0].reserve = bench

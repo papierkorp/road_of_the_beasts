@@ -47,7 +47,13 @@ A monster also has **one aura** ([§6](#6-auras)), its own skill and the skills 
 | Seal Ground | laid by the tamer only ([§8](#8-the-tamer)); gone after its rounds, at the start of a round |
 | Current | has a direction. A monster that enters is carried 1 square that way, at once; **a Current carries a monster once per action.** A monster still standing on it at the start of its own turn is carried again. A blocked way is a collision |
 
-**What lies on a board:** three pairs of Rocks, three of Thorns, a pair of Springs, a pair of Currents and a pair of Thornbushes, between the start rows; on 5 × 5 a pair of Rocks, two of Thorns and the Thornbushes. Thorns laid in a battle stay; a Rock stays until an announced attack breaks it.
+**What lies on a board,** in pairs mirrored through the centre, between the start rows:
+
+- **Every board:** 2 pairs of Rocks, 2 pairs of Thorns and a pair of Thornbushes; the board of 5 × 5 a pair of Rocks and the Thornbushes. So there is always something to be pushed against and something that hurts.
+- **Its Element adds** 4 pairs (1 on 5 × 5): wild monsters are met on the board of their Element (Wood and Shadow more Thorns and Thornbushes, Earth and Metal more Rocks, Water and Wind Currents). Without an Element the board is even: Thorns, a Rock, a Spring, a Current.
+- **A home advantage** of a wild monster (0 to 2) adds, in the half of the challenger only, one square of Thorns and one Thornbush per point.
+- **A way without damage** always leads from one side to the other: no Rock, no Thorns and no square next to a Thornbush on it.
+- Thorns laid in a battle stay; a Rock stays until an announced attack breaks it.
 
 **The Thornbush** belongs to no side and has no turn. It has 4 HP and the aura Thorn Hide ([§6](#6-auras)), which hurts the monsters of both sides; it can be struck and moved by both.
 

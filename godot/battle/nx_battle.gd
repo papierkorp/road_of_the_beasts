@@ -88,10 +88,13 @@ const TREE_HARM := 3
 const TREE_ROUNDS := 3
 
 
-## `trees`: every side has a Tree of Life in front of its middle start square.
-static func create(team_a: Array[NxUnit], team_b: Array[NxUnit], seed: int, trees := true) -> NxBattle:
+## `trees`: every side has a Tree of Life in front of its middle start square, and Thornbushes grow. `element`: the
+## Element whose board it is (that of a wild monster; none: the even board). `home`: the home advantage of side 1,
+## 0 to 2: so many Thorns and Thornbushes more in the half of side 0. A board is drawn anew until a way without
+## damage leads from one side to the other.
+static func create(team_a: Array[NxUnit], team_b: Array[NxUnit], seed: int, trees := true, element: StringName = &"", home := 0) -> NxBattle:
 	var b := NxBattle.new()
-	b.terrain = make_board(seed)
+	b.terrain = make_board(seed, element)
 	var mid := SIZE / 2
 	var xs := [mid, mid - 2, mid + 2]
 	for side in 2:
@@ -106,13 +109,24 @@ static func create(team_a: Array[NxUnit], team_b: Array[NxUnit], seed: int, tree
 			u.pace = u.tempo
 			b.units.append(u)
 			b.terrain[b._at(u.pos)] = PLAIN
-	if trees:
+	if not trees:
+		return b
+	var monsters := b.units.size()
+	for k in 80:
+		if k > 0:                                # no way without damage: another board
+			b.units.resize(monsters)
+			b.terrain = make_board(seed + k * 7919, element)
+			for u in b.units:
+				b.terrain[b._at(u.pos)] = PLAIN
 		for side in 2:
-			var home := Vector2i(mid, SIZE - 2) if side == 0 else Vector2i(SIZE - 1 - mid, 1)
-			b.terrain[b._at(home)] = PLAIN
-			b.tree_home[side] = home
-			b._plant(side, home)
-		b._grow_bushes(seed)
+			var at := Vector2i(mid, SIZE - 2) if side == 0 else Vector2i(SIZE - 1 - mid, 1)
+			b.terrain[b._at(at)] = PLAIN
+			b.tree_home[side] = at
+			b._plant(side, at)
+		b._grow_bushes(seed + k * 7919, 1 + (board_list(element).count(BUSH) if k < 40 else 0))      # after many tries: the one pair only
+		b._home_field(seed + k * 7919, home)
+		if b.open_way():
+			break
 	return b
 
 
@@ -122,34 +136,87 @@ const NEUTRAL := 2
 const BUSH_HP := 4
 
 
-## One pair of Thornbushes, mirrored through the centre, on free Plain squares between the start rows.
-func _grow_bushes(seed: int) -> void:
+## Pairs of Thornbushes, mirrored through the centre, on free Plain squares between the start rows.
+func _grow_bushes(seed: int, pairs := 1) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed + 7919
-	var free: Array[Vector2i] = []
 	var mid := SIZE / 2
-	for y in range(mini(2, mid), mid + 1):
-		for x in SIZE:
-			var c := Vector2i(x, y)
-			var twin := Vector2i(SIZE - 1 - x, SIZE - 1 - y)
-			if (y < mid or x < mid) and ground(c) == PLAIN and ground(twin) == PLAIN and unit_at(c) == null and unit_at(twin) == null:
-				free.append(c)
-	if free.is_empty():
-		return
-	var at: Vector2i = free[rng.randi_range(0, free.size() - 1)]
-	for c: Vector2i in [at, Vector2i(SIZE - 1 - at.x, SIZE - 1 - at.y)]:
-		var s := NxUnit.new()
-		s.index = units.size()
-		s.side = NEUTRAL
-		s.slot = 97
-		s.sprite = true
-		s.species = &"bush"
-		s.name = "Thornbush"
-		s.max_hp = BUSH_HP
-		s.hp = BUSH_HP
-		s.aura = &"thorns"
-		s.pos = c
-		units.append(s)
+	for p in pairs:
+		var free: Array[Vector2i] = []
+		for y in range(1 if SIZE < 7 else 2, mid + 1):
+			for x in SIZE:
+				var c := Vector2i(x, y)
+				var twin := Vector2i(SIZE - 1 - x, SIZE - 1 - y)
+				if (y < mid or x < mid) and ground(c) == PLAIN and ground(twin) == PLAIN and unit_at(c) == null and unit_at(twin) == null:
+					free.append(c)
+		if free.is_empty():
+			return
+		var at: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+		_bush(at)
+		_bush(Vector2i(SIZE - 1 - at.x, SIZE - 1 - at.y))
+
+
+func _bush(c: Vector2i) -> void:
+	var s := NxUnit.new()
+	s.index = units.size()
+	s.side = NEUTRAL
+	s.slot = 97
+	s.sprite = true
+	s.species = &"bush"
+	s.name = "Thornbush"
+	s.max_hp = BUSH_HP
+	s.hp = BUSH_HP
+	s.aura = &"thorns"
+	s.pos = c
+	units.append(s)
+
+
+## The home advantage of side 1: for every point one square of Thorns and one Thornbush more in the half of side 0,
+## between its start row and the middle.
+func _home_field(seed: int, home: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed + 104729
+	for k in home * 2:
+		var free: Array[Vector2i] = []
+		for y in range(SIZE / 2 + 1, SIZE - 1):
+			for x in SIZE:
+				if ground(Vector2i(x, y)) == PLAIN and unit_at(Vector2i(x, y)) == null:
+					free.append(Vector2i(x, y))
+		if free.is_empty():
+			return
+		var at: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+		if k % 2 == 0:
+			terrain[_at(at)] = THORNS
+		else:
+			_bush(at)
+
+
+## A way leads from a monster of side 0 to the start row of side 1 on which nothing hurts: no Rock, no Thorns, no
+## Tree of Life or Thornbush in the way and no square next to a Thornbush.
+func open_way() -> bool:
+	var shut := {}
+	for u in units:
+		if u.alive and u.sprite:
+			shut[u.pos] = true
+			if u.side == NEUTRAL:
+				for d in DIRS:
+					shut[u.pos + d] = true
+	var seen := {}
+	var open: Array[Vector2i] = []
+	for u in units:
+		if u.alive and u.side == 0 and not u.sprite:
+			open.append(u.pos)
+			seen[u.pos] = true
+	while not open.is_empty():
+		var c: Vector2i = open.pop_front()
+		if c.y == 0:
+			return true
+		for d in DIRS:
+			var to := c + d
+			if inside(to) and not seen.has(to) and not shut.has(to) and ground(to) != ROCK and ground(to) != THORNS:
+				seen[to] = true
+				open.append(to)
+	return false
 
 
 func _plant(side: int, at: Vector2i) -> void:
@@ -168,8 +235,37 @@ func _plant(side: int, at: Vector2i) -> void:
 	tree_back[side] = 0
 
 
-## A board mirrored through its centre: three pairs of rocks, three pairs of Thorns, a pair of Springs and a pair of Currents (fewer on the small board); the start rows stay empty.
-static func make_board(seed: int) -> PackedByteArray:
+## A Thornbush in a list of what lies on a board.
+const BUSH := -1
+## What every board holds, in pairs, beside its pair of Thornbushes: the least to be pushed against and the least
+## that hurts. The small board takes the first only; its Thornbushes are what hurts there.
+const BOARD_CORE: Array[int] = [ROCK, THORNS, ROCK, THORNS]
+## What the Element of a board adds, in pairs; the small board takes the first only. Without an Element: the even
+## board.
+const BOARD_THEMES := {
+	&"": [THORNS, ROCK, SPRING, CURRENT_N],
+	&"elem_fire": [THORNS, THORNS, ROCK, CURRENT_N],
+	&"elem_water": [CURRENT_N, SPRING, CURRENT_N, THORNS],
+	&"elem_wood": [THORNS, BUSH, SPRING, THORNS],
+	&"elem_earth": [ROCK, ROCK, THORNS, SPRING],
+	&"elem_metal": [THORNS, ROCK, THORNS, ROCK],
+	&"elem_wind": [CURRENT_N, CURRENT_N, ROCK, THORNS],
+	&"elem_shadow": [THORNS, BUSH, THORNS, ROCK],
+	&"elem_thunder": [ROCK, THORNS, CURRENT_N, THORNS],
+}
+
+
+## The pairs that lie on a board of `element` at the size set.
+static func board_list(element: StringName = &"") -> Array[int]:
+	var theme: Array = BOARD_THEMES.get(element, BOARD_THEMES[&""])
+	var out: Array[int] = []
+	out.append_array(BOARD_CORE.slice(0, 1 if SIZE < 7 else 4))
+	out.append_array(theme.slice(0, 1 if SIZE < 7 else 4))
+	return out
+
+
+## A board mirrored through its centre: the pairs of `board_list`; the start rows stay empty.
+static func make_board(seed: int, element: StringName = &"") -> PackedByteArray:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
 	var t := PackedByteArray()
@@ -180,13 +276,14 @@ static func make_board(seed: int) -> PackedByteArray:
 	var mid := SIZE / 2
 	for y in range(1, mid + 1):
 		for x in SIZE:
-			if y < mid or x < mid:
+			if (y < mid or x < mid) and not (y == 1 and x == mid):      # not where a Tree of Life stands
 				free.append(Vector2i(x, y))
-	var lies: Array[int] = [ROCK, ROCK, ROCK, THORNS, THORNS, THORNS, SPRING, CURRENT_N]
-	if SIZE < 7:                              # the small board: a pair of Rocks and two of Thorns, nothing that heals
-		lies = [ROCK, THORNS, THORNS]
+	var lies := board_list(element).filter(func(k: int) -> bool: return k != BUSH)
+	lies.sort_custom(func(a: int, b: int) -> bool: return a == ROCK and b != ROCK)      # Rocks first: they have the fewest places
 	for kind: int in lies:
-		var pool := free.filter(func(c: Vector2i) -> bool: return kind != ROCK or c.y > 1)
+		var pool := free.filter(func(c: Vector2i) -> bool: return kind != ROCK or c.y > 1 or SIZE < 7)
+		if pool.is_empty():
+			continue
 		var c: Vector2i = pool[rng.randi_range(0, pool.size() - 1)]
 		free.erase(c)
 		var twin := kind

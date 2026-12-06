@@ -9,8 +9,9 @@
 
 After playing:
 
-- The start: with the own skill alone the first battles lack damage ([S050](../../../simulation_log.md)): should every own skill deal damage, should a monster start with more than one skill, or should the first rises be set?
-- Catching: bots catch 2 to 8 of 100 wild monsters. Does a person do better, or must the catch come earlier (for example at low HP on Seal Ground, not only at 0)?
+- The start: 3 rises and an announced attack at Qi Gathering; are the first battles lively now? Three against three ran 12 to 16 rounds at the first ranks ([S051](../../../simulation_log.md)).
+- Catching: bots catch about 1 of 10 wild monsters in an even battle. Should the catch come earlier (at low HP on Seal Ground, not only at 0)?
+- Three against one is short and one-sided: what makes a single wild monster stand (rank, HP)?
 - The board of 5 × 5 for one against one, and which board two against two takes.
 - The board: is it dangerous enough with three pairs of Rocks, three of Thorns and the pair of Thornbushes, or too full? Should the Tree of Life get an aura?
 - The homes of the special things ([monsters.md §4](../../../monsters.md#4-the-rule-of-the-branches)): do Kins and Elements feel different by them?
@@ -28,14 +29,13 @@ After playing:
 Every rule is a working value. Chosen while writing and building:
 
 - **The player walks step by step** and chooses the way; **announcing ends the turn,** and a monster holds one announced attack at a time, which moves with it, hits allies and lapses when it falls.
-- **Thorns stay** for the whole battle; **Springs** as the square worth holding; no Wait, no Heal action, no zones, no props, no round-end events.
 - **Ties in Tempo:** the sides take turns to go first. **The Current** carries once per action and again at the start of the own turn.
 - **The marker lies on the square the monster stands on,** not on a square chosen freely. **The Sprite stands still,** has 2 HP and the aura Thorn Hide.
 - **The tree stands** in front of the middle start square and comes back on the free square nearest to it; wild monsters have one too.
 - **Pushing stays in the four directions.**
 - **Which Kin and Element each of the eleven monsters has,** its aura, its own skill and its mastery; the seven own skills made new as pushes and pulls (Shell Spin, Undertow, Wingbeat, Fire Spit, Heave, Ghost Wind, Burrow Charge), and which monster got a skill, a passive or a change as its mastery. A skill won as mastery brings no upgrades and takes a place among the carried skills.
 - **Breaking Rocks:** an announced rush (Dive) stops before a Rock and does not break it; the Bolt of the tamer breaks none; the AI does not aim at Rocks.
-- **The small board** holds a pair of Rocks, two of Thorns and the Thornbushes, no Spring and no Current; trees stand on it too.
+- **What each Element lays on its board,** the numbers of the least every board holds, and that a home advantage is one square of Thorns and one Thornbush per point; the setup sets it by hand (0 to 2). Three rises of a wild monster go to skills first.
 - **The Thornbush:** 4 HP, one pair, drawn by the seed of the board; the AI leaves it alone.
 - **The cup** stands around the second square ahead and is the third upgrade of Wall and of Riptide; it took the place of Vast Wall and Savage Riptide. A cup of Rocks with the user in its mouth is still a full cage.
 - **Which thing is at home where,** and that an own skill may borrow (Hook, Undertow pull outside Aquatic).

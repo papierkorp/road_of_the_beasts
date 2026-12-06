@@ -6,8 +6,11 @@ extends RefCounted
 ## blueprint), specials: Array of node ids of the pool (its special branch), nodes: Array of node ids taken,
 ## carried: Array of skill ids it takes into a battle}.
 static var team: Array[Dictionary] = []
-## Monsters of each side in a battle: 1 to 3.
+## Monsters of the player in a battle, 1 to 3, and of the other side.
 static var team_size := 3
+static var foe_size := 3
+## The home advantage of wild monsters, 0 to 2: so many Thorns and Thornbushes more in the player's half.
+static var home := 0
 ## The rank of every monster of both sides (stage and step, `NxBuild.tamer_stage`): its rises and its stage.
 static var monster_rank := 5
 ## Both sides are played at this device.

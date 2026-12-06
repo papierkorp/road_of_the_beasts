@@ -281,7 +281,7 @@ static func own_nodes(sp: NxSpecies) -> Array[Dictionary]:
 
 
 ## The nodes of a branch. A Kin: its passive, its two skills (Qi Gathering, Foundation) with their upgrades, a skill
-## slot and three masteries of which one is taken. An Element: its two skills (Qi Gathering, Core) with their
+## slot and three masteries of which one is taken. An Element: its two skills (Qi Gathering: its announced attack; Foundation) with their
 ## upgrades, the wider and the stronger aura. `known`: skills the monster has from the start.
 static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 	_ensure()
@@ -298,7 +298,7 @@ static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 			out.append({id = "mastery_%s" % m, name = TRAITS[m][0], needs = "", effect = "trait", target = String(m), value = 0, tier = 4, group = "kin_mastery", mastery = true})
 	elif String(id).begins_with("elem_"):
 		for k in t.skills.size():
-			out.append_array(skill_nodes(t.skills[k], 1 + 2 * k, known.has(t.skills[k])))
+			out.append_array(skill_nodes(t.skills[k], 1 + k, known.has(t.skills[k])))
 		out.append({id = "aura_wide", name = "Wider Aura", needs = "", effect = "aura_wide", target = "", value = 0, tier = 2})
 		out.append({id = "aura_strong", name = "Stronger Aura", needs = "", effect = "aura_strong", target = "", value = 0, tier = 4})
 	else:
@@ -397,6 +397,8 @@ static func problems() -> Array[String]:
 			for sk in t.skills:
 				if not _skills.has(sk):
 					out.append("branch %s: unknown skill %s" % [id, sk])
+		if not kin and String(id).begins_with("elem_") and t.skills.size() == 2 and _skills.has(t.skills[0]) and (_skills[t.skills[0]] as NxSkill).kind != &"surge":
+			out.append("Element %s: its first skill %s is no announced attack" % [id, t.skills[0]])
 		if kin and (not TRAITS.has(t.passive) or t.masteries.size() != 3 or t.masteries.any(func(m: StringName) -> bool: return not TRAITS.has(m))):
 			out.append("Kin %s: its passive or its three masteries are not known" % id)
 		if String(id).begins_with("elem_") and (t.auras.size() != 2 or t.auras.any(func(x: StringName) -> bool: return not AURAS.has(x))):
@@ -416,6 +418,8 @@ static func problems() -> Array[String]:
 			out.append("monster %s: unknown own skill %s" % [id, sp.signature])
 		elif not (_skills[sp.signature] as NxSkill).kind in [&"strike", &"dash"] or (_skills[sp.signature] as NxSkill).push == 0:
 			out.append("monster %s: its own skill %s is no push or pull at once" % [id, sp.signature])
+		elif (_skills[sp.signature] as NxSkill).damage < 1:
+			out.append("monster %s: its own skill %s deals no damage" % [id, sp.signature])
 		if sp.mastery.get("effect", "") == "learn" and not _skills.has(StringName(sp.mastery.value)):
 			out.append("monster %s: its mastery teaches an unknown skill %s" % [id, sp.mastery.value])
 		if sp.mastery.get("effect", "") == "trait" and not TRAITS.has(StringName(sp.mastery.value)):

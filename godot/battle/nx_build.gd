@@ -17,10 +17,14 @@ static func open_nodes(sp: NxSpecies, taken: Array, nature: StringName = &"", st
 
 
 ## Takes `count` nodes at random, each from what is open at that moment.
-static func random_nodes(sp: NxSpecies, count: int, rng: RandomNumberGenerator, nature: StringName = &"", stage := 4, specials: Array = []) -> Array:
+static func random_nodes(sp: NxSpecies, count: int, rng: RandomNumberGenerator, nature: StringName = &"", stage := 4, specials: Array = [], skills_first := 0) -> Array:
 	var taken := []
 	for i in count:
 		var open := open_nodes(sp, taken, nature, stage, specials)
+		if i < skills_first:                      # its first rises learn skills, as far as one is open
+			var learn := open.filter(func(n: Dictionary) -> bool: return n.effect == "learn")
+			if not learn.is_empty():
+				open = learn
 		if open.is_empty():
 			break
 		taken.append(open[rng.randi_range(0, open.size() - 1)].id)
@@ -54,7 +58,7 @@ static func random_blueprint(sp: NxSpecies, rng: RandomNumberGenerator) -> Strin
 ## A monster grows as the tamer does: a step between two stages is a rise, a stage opens the next tier of its tree
 ## and adds the stats of its blueprint. When the special branch opens (Core), its talent adds rises once.
 static func rises(rank: int, talent := 1) -> int:
-	return tamer_points(rank) + (NxContent.TALENT_RISES[clampi(talent, 1, 3) - 1] if tamer_stage(rank) >= NxContent.SPECIAL_STAGE else 0)
+	return START_RISES + tamer_points(rank) + (NxContent.TALENT_RISES[clampi(talent, 1, 3) - 1] if tamer_stage(rank) >= NxContent.SPECIAL_STAGE else 0)
 
 
 ## The talent of a new monster: 1 to 3, the higher the rarer.
@@ -92,12 +96,18 @@ static func skill_slots(m: Dictionary, stage: int) -> int:
 	return slots
 
 
+## Rises a monster has from the start: it has begun to cultivate.
+const START_RISES := 3
+## So many of the first rises of a monster that was not built by a player learn skills, as far as one is open.
+const SKILLS_FIRST := 3
+
+
 ## A new monster as a wild one is: talent, stat branch, blueprint and special branch drawn, nodes taken at random,
 ## and carrying skills at random beside its own.
-static func random_monster(sp: NxSpecies, rank: int, rng: RandomNumberGenerator) -> Dictionary:
+static func random_monster(sp: NxSpecies, rank: int, rng: RandomNumberGenerator, skills_first := 0) -> Dictionary:
 	var talent := random_talent(rng)
 	var m := {species = sp.id, talent = talent, nature = random_nature(rng), blueprint = random_blueprint(sp, rng), specials = random_specials(sp, rng, talent), nodes = [], carried = []}
-	m.nodes = random_nodes(sp, rises(rank, talent), rng, m.nature, tamer_stage(rank), m.specials)
+	m.nodes = random_nodes(sp, rises(rank, talent), rng, m.nature, tamer_stage(rank), m.specials, skills_first)
 	var known: Array = monster(m, tamer_stage(rank), true).skills.map(func(c: Dictionary) -> StringName: return c.id)
 	known.erase(sp.signature)
 	while m.carried.size() < skill_slots(m, tamer_stage(rank)) and not known.is_empty():

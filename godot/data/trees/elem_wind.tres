@@ -6,5 +6,5 @@
 script = ExtResource("1")
 id = &"elem_wind"
 display_name = "Wind"
-skills = Array[StringName]([&"squall", &"windblade"])
+skills = Array[StringName]([&"windblade", &"squall"])
 auras = Array[StringName]([&"gale", &"slipstream"])

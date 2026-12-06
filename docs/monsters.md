@@ -39,16 +39,16 @@ The Kin gives **what the body does for itself:** a passive, body skills and the 
 
 The Element gives **what the monster radiates:** its aura, and the skills of that power.
 
-| Element | Skills (Qi Gathering, Core) | Aura one | Aura two |
+| Element | Skills (Qi Gathering: its announced attack; Foundation) | Aura one | Aura two |
 |---|---|---|---|
-| Fire | Spark, Blaze | Frenzy: allies deal 1 more with skills at once | Scorch: an enemy that starts its turn in it takes 1 |
-| Water | Riptide, Tidal Wave | Mire: an enemy pays 1 AP on top for a step that starts in it | Slick: an enemy pushed or pulled in it moves 1 further |
-| Wood | Thornseed, Wellspring | Thorn Hide: an enemy that enters it takes 1 | Deep Roots: it and the allies in it are not pushed or pulled |
-| Earth | Wall, Landslide | Ward: allies take 1 less damage | Bastion: allies take no collision damage |
-| Metal | Slash, Needle Rain | Dread: enemies deal 1 less with their skills | Plating: allies take no damage from Thorns and Thorn Hide |
-| Wind | Squall, Wind Blade | Tailwind: an ally that starts its turn in it has 1 AP more | Slipstream: an ally that starts its turn in it takes its first step for nothing |
-| Shadow | Feint, Wail | Chill: an enemy that starts its turn in it has 1 AP less | Gloom: enemies push and pull 1 less |
-| Thunder | Jolt, Thunderstrike | Static: an enemy that announces an attack in it takes 1 | Storm Call: allies deal 1 more with announced attacks |
+| Fire | Blaze, Spark | Frenzy: allies deal 1 more with skills at once | Scorch: an enemy that starts its turn in it takes 1 |
+| Water | Tidal Wave, Riptide | Mire: an enemy pays 1 AP on top for a step that starts in it | Slick: an enemy pushed or pulled in it moves 1 further |
+| Wood | Lash, Thornseed | Thorn Hide: an enemy that enters it takes 1 | Deep Roots: it and the allies in it are not pushed or pulled |
+| Earth | Landslide, Wall | Ward: allies take 1 less damage | Bastion: allies take no collision damage |
+| Metal | Needle Rain, Slash | Dread: enemies deal 1 less with their skills | Plating: allies take no damage from Thorns and Thorn Hide |
+| Wind | Wind Blade, Squall | Tailwind: an ally that starts its turn in it has 1 AP more | Slipstream: an ally that starts its turn in it takes its first step for nothing |
+| Shadow | Wail, Feint | Chill: an enemy that starts its turn in it has 1 AP less | Gloom: enemies push and pull 1 less |
+| Thunder | Thunderstrike, Jolt | Static: an enemy that announces an attack in it takes 1 | Storm Call: allies deal 1 more with announced attacks |
 
 **The stronger aura** counts 2 where the row says 1. Deep Roots: the allies in it take no collision damage either · Bastion: nor damage from Thorns and Thorn Hide · Plating: nor collision damage.
 
@@ -59,7 +59,7 @@ The Element gives **what the monster radiates:** its aura, and the skills of tha
 | Branch | Nodes | What stands in it |
 |---|---|---|
 | **Kin** | 11 | its passive (Qi Gathering) · 2 skills with 3 upgrades each · 1 skill slot (Foundation) · at Immortal a mastery: **one of three,** the other two are gone for this monster |
-| **Element** | 10 | 2 skills with 3 upgrades each · the wider aura (Foundation) · the stronger aura (Immortal) |
+| **Element** | 10 | 2 skills with 3 upgrades each, the first its announced attack, so that a monster can announce from the start · the wider aura (Foundation) · the stronger aura (Immortal) |
 | **The monster itself** | 4 | the 3 upgrades of its own skill · its own mastery (Immortal): a strong skill of its own, a passive, or a change to its own skill |
 | **Stat branch** | 8 | HP, AP, Tempo and damage for all skills; one of four (Bulwark, Runner, Striker, Balanced), drawn |
 | **Special branch** | 3 to 6 and the upgrades of its skills | drawn from the pool ([§6](#6-talent-and-the-special-pool)); opens at Core |
@@ -68,13 +68,13 @@ The Element gives **what the monster radiates:** its aura, and the skills of tha
 - **One home for every special thing;** every other monster gets it from the pool only. Scaled: the rush · Winged: the leap over · Stone: the heaviest push · Flora: holding · Spirit: marker and swap · Swarm: Sprites · Beast: damage near, with a leap · Aquatic: pulling · Wood: Thorns and Springs · Earth: Rocks · Water: Currents · Shadow: turning an announced attack · Fire: the widest announced area · Thunder: announced at a distance · Wind: long pushes · Metal: damage near, in a line. An own skill may borrow from a foreign home. The pool has no limit.
 - **Stats stand in the stat branch only** (and a few in the pool): Kin and Element give no stat node.
 - **A skill a monster knows from the start** needs no node; its upgrades are open from the start.
-- **More nodes than rises** is meant: about 36 to 39 nodes stand against 12 to 14 rises, and the overworld may give more rises.
+- **More nodes than rises** is meant: about 36 to 39 nodes stand against 15 to 17 rises, and the overworld may give more rises. The branches are working material and change with play and measurement.
 
 ## 5. Growth
 
 Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for the tamer.
 
-- **A step between two stages gives 1 rise,** 12 in all. A rise takes one node.
+- **A monster starts with 3 rises:** it has begun to cultivate. **A step between two stages gives 1 rise,** 15 in all. A rise takes one node. A monster met in the wild has spent its first 3 rises on skills, as far as one was open; a tamer spends the rises of an own monster freely.
 - **A stage opens the next tier of every branch** and adds the stats of the blueprint.
 - **Skills carried beside its own:** 2 at Qi Gathering and Foundation, 3 at Core and Immortal; one more by the slot of its Kin, one more by the slot of the pool. **Its own skill is always with it and takes no place.** Which skills it carries is chosen before the battle.
 
@@ -99,7 +99,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 
 - **The special branch opens at Core.** Its nodes are drawn at spawn from the whole pool and are seen from then on.
 - **A node of the pool may shut out a Kin or an Element.** A skill of the pool brings its three upgrades.
-- **The pool** holds passives (Long Stride, Surefooted, Eager, Regrowth), a skill slot, stats (HP, AP, Tempo, damage), skills of its own (Tackle, Thornspit, Rend, Lash, Scurry, Swoop, Flare, Shade Step, Gather: AP now for more in the next turn, Overdrive: two turns in the next round, Immortal) and the things that have a home, shut for the members of that home: Feint, Vault, Brood, Recall, Shift, Snare, Wall, Riptide.
+- **The pool** holds passives (Long Stride, Surefooted, Eager, Regrowth), a skill slot, stats (HP, AP, Tempo, damage), skills of its own (Tackle, Thornspit, Rend, Wellspring, Scurry, Swoop, Flare, Shade Step, Gather: AP now for more in the next turn, Overdrive: two turns in the next round, Immortal) and the things that have a home, shut for the members of that home: Feint, Vault, Brood, Recall, Shift, Snare, Wall, Riptide.
 
 ## 7. The Monsters
 
