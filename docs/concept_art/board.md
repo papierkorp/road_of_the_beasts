@@ -1,8 +1,10 @@
 # The Board
 
-What a square shows, as one 2D picture each. Rules: [docs/battle.md §4](../battle.md#4-the-board). In the game a square is painted by a shader today (`godot/assets/shaders/tile.gdshader`); auras, announced attacks and markers are laid over the squares by the game and need no picture.
+What a square shows, as one 2D picture each. Rules: [docs/battle.md §4](../battle.md#4-the-board). The grounds are flat textures (2 triangles, no model); what stands needs a model. Auras, announced attacks and markers are laid over the squares by the game and need no picture.
 
 ## Plain
+
+**Done:** in the game as `godot/assets/board/plain.png`; no picture needed any more.
 
 Nothing happens here; it must stay quiet so the other squares stand out.
 
@@ -12,6 +14,8 @@ Seamless tileable top-down texture, 1024x1024, for one square of a board in a tu
 
 ## Thorns
 
+**Done:** in the game as `godot/assets/board/thorns.png`; no picture needed any more.
+
 1 damage to a monster that enters.
 
 ```text
@@ -19,6 +23,8 @@ Seamless tileable top-down texture, 1024x1024, for one square of a board in a tu
 ```
 
 ## Spring
+
+**Done:** in the game as `godot/assets/board/spring.png`; no picture needed any more.
 
 Heals the monster standing on it at the start of its turn.
 
@@ -28,6 +34,8 @@ Seamless tileable top-down texture, 1024x1024, for one square of a board in a tu
 
 ## Current
 
+**Done:** in the game as `godot/assets/board/current.png`; no picture needed any more.
+
 Carries a monster that enters one square on. The game lays its own arrow over it, so the flow must run from the bottom edge to the top edge.
 
 ```text
@@ -35,6 +43,8 @@ Seamless tileable top-down texture, 1024x1024, for one square of a board in a tu
 ```
 
 ## Seal Ground
+
+**Done:** in the game as `godot/assets/board/seal.png`; no picture needed any more.
 
 Laid by the tamer: a wild monster that falls here is caught.
 
@@ -44,7 +54,11 @@ Seamless tileable top-down texture, 1024x1024, for one square of a board in a tu
 
 ## Rock
 
+**Done:** in the game as the model `godot/assets/board/rock2.glb`; no picture and no model needed any more.
+
 Blocks steps and pushes; it stands on its square as a block. A picture first, the 3D model from it.
+
+**3D model:** about 800 triangles, 512² texture.
 
 ```text
 Square illustration, 1024x1024, of a single standing rock for the board of a turn-based tactics game in a dark xuanhuan / hard wuxia fantasy world. A squat, weathered boulder about as wide as it is tall, with a flat base so it can stand on one square: dark grey-brown stone split by deep cracks, moss in the hollows, old chisel marks on one face, a ring of small rubble at its foot. Style: ink on paper: sumi-e brush lines and ink washes on warm rice paper (#EFE6D2), deep ink black (#1F1C19), faint traces of ochre (#8F6319) and jade green (#33806B); weathered, hard and quiet, no glow. Three-quarter view from slightly above, the whole rock in frame with nothing cropped, centred, on bare paper with only a light wash under it, no scenery and no figures. No text, no frame, no signature, no seal stamp, no watermark.
@@ -52,7 +66,9 @@ Square illustration, 1024x1024, of a single standing rock for the board of a tur
 
 ## Thornbush
 
-Stands on a square, belongs to no side; whoever comes next to it is hurt. A picture first, the 3D model from it.
+**Done:** in the game as `godot/assets/board/thornbush.png`, the picture with the paper cut away on one card that faces the viewer; no picture and no model needed any more. A generated model failed: thin branches do not survive.
+
+Stands on a square, belongs to no side; whoever comes next to it is hurt.
 
 ```text
 Square illustration, 1024x1024, of a single thornbush for the board of a turn-based tactics game in a dark xuanhuan / hard wuxia fantasy world. A low, dense bramble about knee-high and as wide as it is tall, with a compact root clump so it can stand on one square: black twisted branches wound into a tight dome, long curved thorns pointing outward on all sides, a few withered leaves, three small cinnabar-red berries deep inside, old bones of a small animal caught in the branches. Style: ink on paper: sumi-e brush lines and ink washes on warm rice paper (#EFE6D2), deep ink black (#1F1C19), accents in cinnabar red (#B4352B) and moss green (#5C6B3D); hostile, dry and quiet, no glow. Three-quarter view from slightly above, the whole bush in frame with nothing cropped, centred, on bare paper with only a light wash under it, no scenery and no figures. No text, no frame, no signature, no seal stamp, no watermark.
@@ -60,8 +76,12 @@ Square illustration, 1024x1024, of a single thornbush for the board of a turn-ba
 
 ## Board plate
 
+**Done:** in the game as the model `godot/assets/board/board.glb`; no picture and no model needed any more.
+
 The slab the squares lie on.
 
+**3D model:** about 600 triangles, 1024² texture; the slab only, its top left plain: the game lays the squares, and the board has more than one size.
+
 ```text
-Square illustration, 1024x1024, of the playing board of a turn-based tactics game in a dark xuanhuan / hard wuxia fantasy world, seen from a high three-quarter angle: a thick square slab like an old stone altar, its top an empty grid of seven by seven square fields, the fields plain and pale, the rim carved with a meander band, cracked corners, moss and ink-dark stains on the sides. Style: ink on paper: sumi-e brush lines and ink washes on warm rice paper (#EFE6D2), deep ink black (#1F1C19), faint traces of ochre (#8F6319) and jade green (#33806B); weathered, hard and quiet, no glow. The whole slab in frame with nothing cropped, centred, on bare paper, nothing standing on the board, no figures. No text, no frame, no signature, no seal stamp, no watermark.
+Square illustration, 1024x1024, of the playing board of a turn-based tactics game in a dark xuanhuan / hard wuxia fantasy world, seen from a high three-quarter angle: a thick square slab like an old stone altar, its top one plain, pale, empty surface without a grid or lines, the rim carved with a meander band, cracked corners, moss and ink-dark stains on the sides. Style: ink on paper: sumi-e brush lines and ink washes on warm rice paper (#EFE6D2), deep ink black (#1F1C19), faint traces of ochre (#8F6319) and jade green (#33806B); weathered, hard and quiet, no glow. The whole slab in frame with nothing cropped, centred, on bare paper, nothing standing on the board, no figures. No text, no frame, no signature, no seal stamp, no watermark.
 ```

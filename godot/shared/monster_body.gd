@@ -35,6 +35,8 @@ var _strikers: Array = []      # [joint, rotation at the height of an attack]
 var _pulses: Array = []        # [joint, amount, speed, phase]: qi that swells and sinks
 var _hover := 0.0              # how far a floating body rises and sinks
 var _breath := 0.02
+var _waddle := 0.0             # how far a body without legs rocks from side to side as it walks
+var _lit: Array[BaseMaterial3D] = []      # the materials of a model: a flash lights them
 var _hops := false             # a body without legs hops when it walks
 var _wing_rest := 0.15
 var _time := 0.0
@@ -46,6 +48,10 @@ var _walk_tween: Tween
 
 
 ## The bodies of each Kin, by name (`NxSpecies.look_body`); the first of a Kin is what `auto` builds.
+const THORNBUSH := "res://assets/board/thornbush.png"
+## Models of species, one file per species id; a species without one is built from code.
+const MODELS := "res://assets/monster/"
+const MODEL_SIZE := 1.15
 const BODIES := {
 	Kin.BEAST: ["tiger", "wolf", "bear"],
 	Kin.WINGED: ["hawk", "moth"],
@@ -53,7 +59,7 @@ const BODIES := {
 	Kin.SWARM: ["wasps", "mites"],
 	Kin.SPIRIT: ["ghost", "wisp", "shade"],
 	Kin.STONE: ["golem", "colossus"],
-	Kin.FLORA: ["treant", "mushroom"],
+	Kin.FLORA: ["treant", "mushroom", "thornbush"],
 	Kin.VOID: ["eye", "stalker", "maw"],
 }
 
@@ -65,6 +71,40 @@ static func create(p_kin: Kin, color: Color, body: String = "auto") -> MonsterBo
 	b.kin = p_kin
 	b._build(color, body if body in BODIES[p_kin] else String(BODIES[p_kin][0]))
 	return b
+
+
+## The body of a species: its model if `MODELS` holds one under its id, else the body built from code.
+static func of_species(id: StringName, p_kin: Kin, color: Color, body: String = "auto") -> MonsterBody:
+	var path := MODELS + String(id) + ".glb"
+	if not ResourceLoader.exists(path):
+		return create(p_kin, color, body)
+	var b := MonsterBody.new()
+	b.kin = p_kin
+	b._build(color, "")
+	b._build_model(load(path))
+	return b
+
+
+## A body from a model without bones (1 unit long, its foot at 0, its head toward +z): it moves as a whole, with
+## the same movements as every body, and rocks from side to side as it walks. A hit lights it up instead of
+## tinting it, since its colours come from a texture.
+func _build_model(scene: PackedScene) -> void:
+	var model: Node3D = scene.instantiate()
+	model.scale = Vector3.ONE * MODEL_SIZE
+	_core.add_child(model)
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var mat := mi.get_active_material(0).duplicate() as BaseMaterial3D
+		mat.emission_enabled = true
+		mat.emission_energy_multiplier = 0.0
+		mi.material_override = mat
+		_lit.append(mat)
+		var line := MeshInstance3D.new()
+		line.mesh = mi.mesh
+		line.material_override = _outline_material(0)
+		line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.add_child(line)
+	_waddle = 0.07
+	_rest[_core] = [_core.position, _core.rotation]
 
 
 func _build(color: Color, body: String) -> void:
@@ -105,6 +145,8 @@ func _build(color: Color, body: String) -> void:
 			_build_flora()
 		"mushroom":
 			_build_mushroom()
+		"thornbush":
+			_build_thornbush()
 		"eye":
 			_build_void()
 		"stalker":
@@ -272,6 +314,9 @@ func _process(delta: float) -> void:
 	_time += delta * (1.0 + 1.4 * _walk)
 	rotation.y = lerp_angle(rotation.y, _yaw_target, 1.0 - exp(-TURN_SPEED * delta))
 	_show_flash()
+	for m in _lit:
+		m.emission = _flash_color
+		m.emission_energy_multiplier = _flash * 0.7
 	if down:
 		return
 	for j in _rest:
@@ -282,6 +327,9 @@ func _process(delta: float) -> void:
 	_core.scale = Vector3(1.0 - 0.5 * _breath * sin(_time * 2.2), 1.0 + _breath * sin(_time * 2.2), 1.0)
 	_core.rotation.x += 0.12 * _walk
 	_core.position.y += (0.09 if _hops else 0.03) * absf(sin(_time * 9.0)) * _walk
+	_core.rotation.z += _waddle * sin(_time * 9.0) * _walk
+	if _waddle > 0.0:
+		_core.position.y += 0.06 * _walk      # the lean of a walk must not push its head into the ground
 	for e in _legs:
 		(e[0] as Node3D).rotation.x += float(e[2]) * sin(_time * 9.0 + float(e[1])) * _walk
 	for e in _wings:
@@ -722,6 +770,31 @@ func _build_flora() -> void:
 	_sways.append([crown, Vector3.FORWARD, 0.07, 1.2, 0.0])
 	_sways.append([crown, Vector3.RIGHT, 0.05, 0.9, 1.0])
 	_strikers.append([crown, Vector3(0.35, 0, 0)])
+
+
+## A thornbush as its painted picture (`THORNBUSH`, the paper cut away, the root at the bottom centre): one card
+## that always faces the viewer. Its thin branches do not survive as a model, and a round bush looks the same from
+## every side. The card turns about the middle of the dome, so the bush stays on its square seen from above.
+func _build_thornbush() -> void:
+	_breath = 0.01
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load(THORNBUSH)
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.billboard_keep_scale = true
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	_mats[&"bush"] = m
+	_tints[&"bush"] = Color.WHITE
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.1, 1.1)
+	quad.center_offset = Vector3(0, 0.16, 0)
+	var card := MeshInstance3D.new()
+	card.mesh = quad
+	card.material_override = m
+	card.position = Vector3(0, 0.36, 0)
+	card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_core.add_child(card)
 
 
 ## An eye of the void: a dark core with a slit pupil in a ring of thorns, two crossed rings of bronze and gold,

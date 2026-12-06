@@ -11,6 +11,10 @@
 - The bodies of the monsters and their movements: the shapes, which body each species has, the pale flash of a hit, the speed of the movements; whether a body still reads at board size and whether the many small parts cost too much on a phone.
 - The Tree of Life is drawn with a body of the Flora Kin and the Sprite with a small wisp, both in the colour of their side.
 - The colours of terrain, auras and announced attacks on the board.
+- The grounds from pictures: how dark they are laid (a grey tint so the paper does not burn out), Plain over 3 squares and Thorns over 2, no glow on Thorns any more, the arrow kept over the picture of a Current.
+- The models of the Rock and the plate: both laid darker than their texture so they stand out from the paper, the Rock narrower than its square and turned by quarter turns, the plate stretched flat to the size of the board.
+- The Thornbush as a flat picture that always faces the viewer instead of a model, without a shadow; seen from above it shows its side.
+- Models of monsters (the Emberfang is the first): without bones, so the legs do not move and the body moves as a whole; its size (1.15 squares long); the ink line around it.
 
 ## Open
 

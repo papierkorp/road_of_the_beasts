@@ -14,14 +14,31 @@ signal cell_hovered(cell: Vector2i)
 
 const TILE := 0.92
 const FLAT_H := 0.12
-const ROCK_H := 0.62
+const ROCK_W := 0.84          # the model of a Rock is 1 wide and 0.8 high
+const ROCK_H := 0.68
+## How dark a model is laid: its stone is paler than the ink of the board and would not stand out.
+const ROCK_TONE := 0.55
+const PLATE_TONE := 0.6
+const PLATE_RIM := 0.45
+const PLATE_H := 0.6
+const PLATE_MODEL_H := 0.347
 const PITCH := 40.0
 const ZOOM_MIN := 5.0
 const ZOOM_MAX := 20.0
 const TOUCH_SLACK := 16.0
 const STEP_TIME := 0.2
 const TILE_SHADER := "res://assets/shaders/tile.gdshader"
-const TILE_PAPER := Color(0.80, 0.75, 0.64)
+## The painted ground of a square: the picture and over how many squares it is laid (0: one picture per square).
+const ART_TINT := Color(0.76, 0.76, 0.76)
+const ART_DIR := "res://assets/board/"
+const ART := {
+	NxBattle.PLAIN: ["plain", 3.0],
+	NxBattle.ROCK: ["plain", 3.0],
+	NxBattle.THORNS: ["thorns", 2.0],
+	NxBattle.SPRING: ["spring", 0.0],
+	NxBattle.CURRENT_N: ["current", 0.0],
+	NxBattle.SEAL: ["seal", 0.0],
+}
 const MUTE := Color(0.5, 0.45, 0.38)
 ## What lies on a square, drawn on one flat sheet: 0 a wash · 1 a dashed frame · 2 hatching with a frame.
 const SHEET_SHADER := "
@@ -83,15 +100,9 @@ func build(p_battle: NxBattle) -> void:
 	_zoom = clampf(10.6 * view.y / maxf(200.0, view.x - side_room.x - side_room.y), 8.6, ZOOM_MAX)
 	_zoom_target = _zoom
 	_build_environment()
-	var plate := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(NxBattle.SIZE + 0.45, 0.4, NxBattle.SIZE + 0.45)
-	plate.mesh = box
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = UiTheme.INK
-	mat.roughness = 1.0
-	plate.material_override = mat
-	plate.position.y = -0.2
+	var plate := _model("board", PLATE_TONE)      # 1 wide, its foot at 0
+	plate.scale = Vector3(NxBattle.SIZE + PLATE_RIM, PLATE_H / PLATE_MODEL_H, NxBattle.SIZE + PLATE_RIM)
+	plate.position.y = -PLATE_H
 	add_child(plate)
 	for y in NxBattle.SIZE:
 		for x in NxBattle.SIZE:
@@ -272,6 +283,16 @@ func _flat(color: Color) -> StandardMaterial3D:
 
 
 ## A flat sheet on a square, `inset` in from its edge and `lift` above it.
+## A model of the board, its texture darkened by `tone`.
+func _model(file: String, tone: float) -> Node3D:
+	var model: Node3D = (load(ART_DIR + file + ".glb") as PackedScene).instantiate()
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		var mat := mi.get_active_material(0).duplicate() as BaseMaterial3D
+		mat.albedo_color = Color(tone, tone, tone)
+		mi.material_override = mat
+	return model
+
+
 func _make_sheet(parent: Node3D, mode: int, inset: float, lift: float) -> Dictionary:
 	var mi := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
@@ -318,7 +339,9 @@ func _make_tile(p: Vector2i) -> Dictionary:
 	add_child(root)
 	var body := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
+	mesh.size = Vector3(TILE, FLAT_H, TILE)
 	body.mesh = mesh
+	body.position.y = FLAT_H / 2.0
 	var mat := ShaderMaterial.new()
 	mat.shader = load(TILE_SHADER)
 	mat.set_shader_parameter("tile", TILE)
@@ -357,6 +380,7 @@ func _make_tile(p: Vector2i) -> Dictionary:
 	mark.visible = false
 	root.add_child(mark)
 	return {
+		rock = null,
 		root = root, body = body, mesh = mesh, mat = mat, dot = dot, note = note, arrow = arrow, mark = mark,
 		hl = _make_sheet(root, 0, 0.04, 0.012),
 		aura = [_make_sheet(root, 1, 0.06, 0.016), _make_sheet(root, 1, 0.2, 0.02), _make_sheet(root, 1, 0.13, 0.018)],
@@ -375,14 +399,13 @@ func _make_monster(u: NxUnit) -> Node3D:
 	if u.tree:                                # a plant in the colour of its side
 		body = MonsterBody.create(MonsterBody.Kin.FLORA, UiTheme.SIDE[u.side].lerp(UiTheme.JADE, 0.5), "auto")
 		body.scale = Vector3.ONE * 0.8
-	elif u.side == NxBattle.NEUTRAL:          # a low bush in moss
-		body = MonsterBody.create(MonsterBody.Kin.FLORA, UiTheme.SIDE[u.side], "auto")
-		body.scale = Vector3.ONE * 0.55
+	elif u.side == NxBattle.NEUTRAL:          # a Thornbush
+		body = MonsterBody.create(MonsterBody.Kin.FLORA, UiTheme.SIDE[u.side], "thornbush")
 	elif u.sprite:                            # a small wisp in the colour of its side
 		body = MonsterBody.create(MonsterBody.Kin.SPIRIT, UiTheme.SIDE[u.side].lerp(UiTheme.PAPER_LIGHT, 0.35), "wisp")
 		body.scale = Vector3.ONE * 0.6
 	else:
-		body = MonsterBody.create(kin, color, sp.look_body if sp != null else "auto")
+		body = MonsterBody.of_species(u.species, kin, color, sp.look_body if sp != null else "auto")
 	body.name = "Body"
 	body.face(Vector2(0, -1) if u.side == 0 else Vector2(0, 1), true)
 	body.fell.connect(func() -> void: root.visible = false)
@@ -551,37 +574,28 @@ func refresh() -> void:
 		var t: Dictionary = _tiles[p]
 		(t.root as Node3D).visible = battle.inside(p)      # a ring that fell is gone
 		var ground := battle.ground(p)
-		var h := ROCK_H if ground == NxBattle.ROCK else FLAT_H
-		(t.mesh as BoxMesh).size = Vector3(TILE, h, TILE)
-		(t.body as MeshInstance3D).position.y = h / 2.0
+		var h := FLAT_H
+		if ground == NxBattle.ROCK and t.rock == null:
+			var rock := _model("rock2", ROCK_TONE)
+			rock.scale = Vector3.ONE * ROCK_W
+			rock.position.y = FLAT_H
+			rock.rotation.y = PI / 2.0 * ((p.x * 3 + p.y * 5) % 4)      # no two neighbours stand alike
+			(t.root as Node3D).add_child(rock)
+			t.rock = rock
+		if t.rock != null:
+			(t.rock as Node3D).visible = ground == NxBattle.ROCK
 		var mat: ShaderMaterial = t.mat
-		var wash := TILE_PAPER
-		var pattern := 0
-		var ink := UiTheme.INK
-		var glow := 0.0
-		match ground:
-			NxBattle.ROCK:
-				wash = Color(0.42, 0.39, 0.35)
-				pattern = 6
-			NxBattle.THORNS:
-				wash = TILE_PAPER.lerp(UiTheme.CINNABAR, 0.22)
-				pattern = 2
-				ink = UiTheme.CINNABAR
-				glow = 0.6
-			NxBattle.SPRING:
-				wash = TILE_PAPER.lerp(UiTheme.JADE, 0.45)
-				pattern = 4
-				ink = UiTheme.JADE.darkened(0.3)
-			NxBattle.CURRENT_N, NxBattle.CURRENT_E, NxBattle.CURRENT_S, NxBattle.CURRENT_W:
-				wash = TILE_PAPER.lerp(Color(0.45, 0.62, 0.78), 0.5)
-			NxBattle.SEAL:
-				wash = TILE_PAPER.lerp(UiTheme.OCHRE, 0.4)
-				pattern = 9
-				ink = UiTheme.CINNABAR.darkened(0.2)
+		var wash := ART_TINT
+		var current := ground >= NxBattle.CURRENT_N and ground <= NxBattle.CURRENT_W
+		var art: Array = ART[NxBattle.CURRENT_N if current else ground]
+		mat.set_shader_parameter("art_mode", 1 if art[1] == 0.0 else 2)
+		mat.set_shader_parameter("art", load(ART_DIR + art[0] + ".png"))
+		mat.set_shader_parameter("art_span", art[1])
+		mat.set_shader_parameter("art_turn", ground - NxBattle.CURRENT_N if current else 0)
 		if battle.edge_round() > 0 and battle.edge_round() - battle.round_no <= 1 and battle.on_edge(p):
 			wash = wash.lerp(UiTheme.INK, 0.3)       # the ring that falls at the start of the next round
 		var arrow: MeshInstance3D = t.arrow
-		arrow.visible = ground >= NxBattle.CURRENT_N and ground <= NxBattle.CURRENT_W
+		arrow.visible = current
 		if arrow.visible:                        # the prism points up: laid flat it points north, then turned
 			arrow.rotation = Vector3(-PI / 2.0, -PI / 2.0 * (ground - NxBattle.CURRENT_N), 0)
 		var mark: MeshInstance3D = t.mark
@@ -589,10 +603,6 @@ func refresh() -> void:
 		if mark.visible:
 			(mark.material_override as StandardMaterial3D).albedo_color = markers[p]
 		mat.set_shader_parameter("wash", wash)
-		mat.set_shader_parameter("pattern", pattern)
-		mat.set_shader_parameter("pattern_color", ink)
-		mat.set_shader_parameter("pattern_strength", 0.8)
-		mat.set_shader_parameter("glow", glow)
 		_show_sheet(t.hl, aimed.get(p), h)
 		var note := ""
 		var note_color: Color = UiTheme.INK
@@ -625,7 +635,7 @@ func refresh() -> void:
 		var label: Label3D = t.note
 		label.text = note
 		label.modulate = note_color
-		label.position.y = h + 0.3
+		label.position.y = (ROCK_H if ground == NxBattle.ROCK else h) + 0.3
 	# monsters
 	var hits: Dictionary = aim.get("hits", {})
 	for u in battle.units:

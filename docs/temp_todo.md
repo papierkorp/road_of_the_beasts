@@ -28,14 +28,14 @@ Handover of 2026-12-06.
 - **Nothing stands against a push:** no aura or passive makes immune; Lifesap, Ramming and Stubborn took the places. Second Wind fills the Tempo. Not measured.
 - **The board** holds more Rocks and Thorns and a pair of Thornbushes that belong to no side; Wall and Riptide can lay a cup.
 - **Grown in one day:** the Tempo store, the Tree of Life, four branches, the special pool, blueprints, skills carried, 14 tamer skills and 7 passives. Nothing more should be added before the user has played.
-- **Concept art:** [concept_art/](concept_art/README.md) holds one 2D prompt per thing of the battle, in the style the user chose from generated examples: 64 monsters, one for every square of the grid (53 of them names and looks only, written ahead for pictures), the Tree of Life, the Sprite and the board. Nothing generated is in the game.
+- **Concept art:** [concept_art/](concept_art/README.md) holds one 2D prompt per thing of the battle, in the style the user chose from generated examples: 64 monsters, one for every square of the grid (53 of them names and looks only, written ahead for pictures), the Tree of Life, the Sprite and the board. Of the generated things the five grounds of a square, the Rock, the board plate, the Thornbush (as its picture on a card) and the Emberfang (a model without bones, moved as a whole like every body) are in the game, marked Done above their prompts.
 - **Next, in this order:**
   1. **User:** plays the battle (“Waiting for the User” below).
   2. **User:** decides the open points of T66 and T68 after playing.
   3. **Agent:** nothing without the user; a new measuring series only when asked.
 - **Not checked by anyone:** the battle on a phone (the installed build is older and holds the old game), the two-finger gestures of the board, Placement, Quick Hand and the Reserve by hand. Agent checks were rule tests and screenshots.
 - **The edge falls** from round 10 on, so that every battle ends by round 20; not measured.
-- **Tests:** 100 cases, 0 failures (full run of `res://tests`).
+- **Tests:** 102 cases, 0 failures (full run of `res://tests`).
 
 ## Open Questions for the User
 

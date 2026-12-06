@@ -58,11 +58,14 @@ The nodes of a Kin, an Element and a monster are not written down: `NxContent.tr
 
 **Keys:** every key and mouse button is an action of the Input Map (`project.godot`); code asks for actions, and key names in texts come from `UiTheme.key_text(action)`.
 
+**Large files:** pictures, models and sounds under `assets/` (`png`, `jpg`, `glb`, `ogg`, `wav`, `mp3`) lie in Git LFS (`assets/.gitattributes`). A fresh clone needs `git lfs install` once; without it the files are small text pointers and Godot cannot import them. Fonts and SVG signs stay in plain Git.
+
 ## Look: ink on paper
 
 - **Theme:** `shared/ui_theme.gd` holds the palette (paper, ink, ochre accent, cinnabar, jade, the two side colours `UiTheme.SIDE`), the theme of every control and the fonts (`assets/fonts`: Shippori Mincho for titles, Source Sans 3 for text, both under the SIL Open Font License). No colour of the look is written anywhere else.
 - **Paper:** `assets/shaders/paper.gdshader` paints the ground of every screen.
-- **Board:** `assets/shaders/tile.gdshader` paints a square; auras, announced attacks and marked squares lie as sheets over it; a Current has an arrow.
+- **Board:** `assets/shaders/tile.gdshader` paints a square from the picture of its ground in `assets/board/` (`plain`, `thorns`, `spring`, `current`, `seal`; table `ART` in `battle/nx_board_3d.gd`). A Rock (`rock2.glb`) stands on a plain square, and the squares lie on the plate (`board.glb`, stretched to the size of the board); both models are laid darker than their texture. A Thornbush is the body `thornbush` of `shared/monster_body.gd`: its picture (`thornbush.png`, the paper cut away) on one card that faces the viewer. Plain and Thorns are laid over several squares so neighbours differ, the others once per square, a Current turned the way it carries. The pictures are imported with mipmaps. Auras, announced attacks and marked squares lie as sheets over it; a Current has an arrow.
+- **Models of monsters:** a species with a file `assets/monster/<species id>.glb` (1 unit long, its foot at 0, its head toward +z, no bones) is shown as that model, every other one as its body from code (`MonsterBody.of_species`). `shared/monster_body.gd` is the one place of all movements, the same for every body: standing (breathing or floating), walking, attack, cast, hit, pushed, healed, defeated. A model moves as a whole and gets the ink line; a hit lights it up.
 - **Bodies:** `shared/monster_body.gd` builds a body from code, two or three per Kin (`MonsterBody.BODIES`), with an ink line and movements for walking, attacking, casting, being hit, pushed, healed and defeated. A species names its body in `look_body`. The Tree of Life and the Sprite are bodies too.
 - Open points: T63. Prompts for pictures: [docs/concept_art/](../docs/concept_art/README.md).
 

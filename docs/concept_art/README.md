@@ -2,14 +2,14 @@
 
 Prompts for an image generator, **one 2D prompt per thing of the battle**, each a complete code block to copy: it carries the shared style, so nothing has to be pasted together.
 
-**Status: draft.** Nothing here is a rule, and no generated picture is in the game. What the game shows today is built in code ([godot/README.md](../../godot/README.md#look-ink-on-paper)).
+**Status: draft.** Nothing here is a rule, and what is in the game carries a line **Done** above its prompt and needs nothing more: so far the five grounds of a square, the Rock, the Thornbush and the board plate (`godot/assets/board/`) and the Emberfang (`godot/assets/monster/`). Everything else the game shows is built in code ([godot/README.md](../../godot/README.md#look-ink-on-paper)).
 
 ## Files
 
 | File | What |
 |---|---|
 | [monsters.md](monsters.md) | 64 monsters, one for every square of the grid of Kin and Element (11 of them built), the Tree of Life and the Sprite |
-| [board.md](board.md) | the terrain of a square, the Rock and the board plate |
+| [board.md](board.md) | the terrain of a square, the Rock, the Thornbush and the board plate |
 
 Only the battle so far: the overworld, screens and effects have no prompts.
 
@@ -36,5 +36,5 @@ The battle is a 3D board the player turns all the way round, so everything that 
 
 - **That is why every prompt asks for** the whole figure in frame with nothing cropped, a three-quarter view, one figure only and no scenery behind it: a picture like that can be turned into a model.
 - **Pick the picture with the clearest outline,** not the one with the richest background.
-- **For the model** (phone first; one square is 1 × 1 unit): a monster 4 000 to 6 000 triangles with a 1024² texture, a swarm the same for the whole group, the Rock and the Tree of Life 800 to 1 500 with 512². Delivered as glTF binary (`.glb`), origin at the bottom centre, no ground plane, no baked light.
+- **For the model** (phone first; one square is 1 × 1 unit): the line above each prompt gives the triangles and the texture size of its model, between 600 and 6 000 triangles. Delivered as glTF binary (`.glb`), origin at the bottom centre, no ground plane, no baked light. A monster is 1 unit long, looks toward +z and is saved as `godot/assets/monster/<species id>.glb`: the game then takes it by itself. It needs no bones and no animation of its own ([godot/README.md](../../godot/README.md#look-ink-on-paper)).
 - **The squares stay flat:** the terrain pictures are textures seen from above and need no model.
