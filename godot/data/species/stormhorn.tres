@@ -16,5 +16,4 @@ aura = &"static"
 kin = &"kin_beast"
 element = &"elem_thunder"
 signature = &"stampede"
-start_skill = &"jolt"
 mastery = {"name": "Thunder Hooves", "effect": "damage", "value": 3}

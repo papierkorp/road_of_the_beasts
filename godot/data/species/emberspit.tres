@@ -16,5 +16,4 @@ aura = &"scorch"
 kin = &"kin_winged"
 element = &"elem_fire"
 signature = &"firestorm"
-start_skill = &"spark"
 mastery = {"name": "Inferno", "effect": "damage", "value": 3}

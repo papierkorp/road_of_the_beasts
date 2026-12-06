@@ -16,5 +16,4 @@ aura = &"ward"
 kin = &"kin_stone"
 element = &"elem_earth"
 signature = &"boulder"
-start_skill = &"shove"
 mastery = {"name": "Avalanche", "effect": "push", "value": 2}

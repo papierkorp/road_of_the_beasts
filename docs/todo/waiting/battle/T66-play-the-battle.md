@@ -34,7 +34,8 @@ Every rule is a working value. Chosen while writing and building:
 - **The 15 masteries,** which three each Kin offers (two Kins share Unyielding, Evasive and Steadfast), and the six new auras with what their stronger form does.
 - **A stronger aura** counts 2 where it counted 1.
 - **The four blueprints** and their numbers; the start HP of the monsters (6 to 10).
-- **The pool** has 15 nodes, all from Core on; it has to grow much for 100 monsters.
+- **The three new kinds of skill** as built: Feint turns every announced attack in its squares to face the way it faces; Snare holds enemies only; Vault lands on the furthest free square. Snare took the place of Lash in the Flora branch, Scurry comes before Bite for Swarm.
+- **The pool** has 18 nodes, all from Core on; it has to grow much for 100 monsters.
 - **Talent is drawn** at 60 / 30 / 10 of 100.
 - **A wild monster** carries skills at random beside its own; the AI values Tempo left a little and does not use the switch for steps.
 - **All monsters, skills and numbers** are test content with invented names.

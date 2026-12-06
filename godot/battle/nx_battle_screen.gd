@@ -585,6 +585,8 @@ func _refresh() -> void:
 		l.text = "%s%s · T%d · %d HP" % [state, q.name, q.tempo, q.hp]
 		if q.boost > 0:
 			l.text += "  +%d AP" % q.boost
+		if q.held > 0:
+			l.text += "  held"
 		if q.twice:
 			l.text += "  ×2 next round"
 		if not q.pending.is_empty():
@@ -743,6 +745,8 @@ func _card_text(u: NxUnit) -> String:
 		t += "[b]HP[/b] %d/%d\nCalled by %s. It has no turn; it can be struck and moved, and fades when its caller falls.\n\n" % [u.hp, u.max_hp, b.units[u.owner].name]
 	else:
 		t += "[b]HP[/b] %d/%d   [b]AP[/b] %d/%d   [b]Tempo[/b] %d/%d\n\n" % [u.hp, u.max_hp, u.ap, u.max_ap, u.pace, u.tempo]
+		if u.held > 0:
+			t += "[color=#%s]Held: it cannot step %s.[/color]\n\n" % [UiTheme.CINNABAR.to_html(false), "in this turn" if u.held == 2 else "in its next turn"]
 	t += "[b]Aura · %s[/b] (%s%s)\n%s\n\n" % [aura[0], "the 8 squares around" if u.aura_wide else "the 4 squares around", ", stronger" if u.aura_strong else "", aura[1] + ((" Stronger: " + aura[2]) if u.aura_strong else "")]
 	for id in u.traits:
 		t += "[b]Passive · %s[/b]: %s\n" % [NxContent.TRAITS[id][0], NxContent.TRAITS[id][1]]

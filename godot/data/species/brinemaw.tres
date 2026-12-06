@@ -16,5 +16,4 @@ aura = &"slick"
 kin = &"kin_aquatic"
 element = &"elem_water"
 signature = &"tailsweep"
-start_skill = &"clawgrip"
 mastery = {"name": "Tidal Sweep", "effect": "push", "value": 2}

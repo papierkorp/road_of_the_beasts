@@ -841,8 +841,8 @@ func test_gather_gives_ap_in_the_next_turn_and_overdrive_a_second_turn_in_the_ne
 
 
 func test_a_monster_carries_fewer_skills_than_it_knows_and_its_own_takes_no_place() -> void:
-	var m := {species = &"hivemite", talent = 1, nature = &"nature_striker", blueprint = &"sturdy", specials = ["sp_slot", "sp_gather"], nodes = ["learn_scurry", "learn_slash", "learn_needles"], carried = []}
-	assert_int(NxBuild.monster(m, 3, true).skills.size()).is_equal(5)          # Brood, Bite, Scurry, Slash, Needle Rain
+	var m := {species = &"hivemite", talent = 1, nature = &"nature_striker", blueprint = &"sturdy", specials = ["sp_slot", "sp_gather"], nodes = ["learn_bite", "learn_slash", "learn_needles"], carried = []}
+	assert_int(NxBuild.monster(m, 3, true).skills.size()).is_equal(5)          # Brood, Scurry, Bite, Slash, Needle Rain
 	assert_int(NxBuild.monster(m, 1).skills.size()).is_equal(3)                # its own and two
 	m.carried = []                                     # what it chose stays; with nothing chosen the first it knows
 	assert_int(NxBuild.monster(m, 3).skills.size()).is_equal(4)
@@ -1038,3 +1038,50 @@ func test_blood_scent_barbed_grip_and_static() -> void:
 	var z := _battle([_unit("A", 9, 3, [&"windblade"])], [_unit("B", 9, 1, [], &"static")], [Vector2i(3, 4), Vector2i(3, 3)])
 	z.use_skill(0, 0)
 	assert_int(z.units[0].hp).is_equal(8)
+
+
+func test_every_monster_starts_with_a_push_or_pull_at_once() -> void:
+	for id in NxContent.species_ids():
+		var sp := NxContent.species(id)
+		var first := NxContent.skill(sp.skills[1])
+		assert_bool(first.id == NxContent.kin_start(sp.kin)).is_true()
+		assert_bool(first.kind in [&"strike", &"dash"] and first.push != 0).is_true()
+
+
+func test_a_skill_turns_an_announced_attack_holds_a_monster_or_leaps_over_one() -> void:
+	# Feint: the announced attack of a monster in its squares now faces the way the Feint faces
+	var x := _battle([_unit("A", 9, 1, [&"feint"])], [_unit("B", 9, 3, [&"windblade"])], [Vector2i(3, 5), Vector2i(3, 4)])
+	x.use_skill(0, 2)                                  # B announces Wind Blade south, at A
+	assert_int(x.active().index).is_equal(0)
+	x.use_skill(0, 0)                                  # A feints north: the attack faces north now
+	assert_int(x.units[1].pending.dir).is_equal(0)
+	x.end_turn()
+	assert_int(x.units[0].hp).is_equal(9)
+	# Snare: the held monster cannot step in its next turn, and can afterwards
+	var y := _battle([_unit("A", 9, 3, [&"snare"])], [_unit("B", 9, 1)], [Vector2i(3, 5), Vector2i(3, 3)])
+	y.use_skill(0, 0)
+	y.end_turn()
+	assert_int(y.active().index).is_equal(1)
+	assert_bool(y.can_step(0)).is_false()
+	y.end_turn()
+	y.end_turn()
+	assert_bool(y.can_step(0)).is_true()
+	# Vault: over a monster onto the furthest free square within its reach
+	var z := _battle([_unit("A", 9, 3, [&"vault"])], [_unit("B", 9, 1)], [Vector2i(3, 5), Vector2i(3, 4)])
+	z.use_skill(0, 0)
+	assert_that(z.units[0].pos).is_equal(Vector2i(3, 3))
+
+
+func test_a_skill_is_marked_by_when_what_and_where() -> void:
+	var ram := NxContent.skill_tags(NxContent.card(&"ram"))
+	assert_str(ram.when).is_equal("AT ONCE")
+	assert_array(ram.what).contains_exactly_in_any_order(["DAMAGE", "PUSH"])
+	assert_str(ram.where).is_equal("NEAR")
+	var lash := NxContent.skill_tags(NxContent.card(&"lash"))
+	assert_str(lash.when).is_equal("ANNOUNCED")
+	assert_bool(lash.what.has("PULL") and lash.where == "FAR").is_true()
+	assert_str(NxContent.skill_tags(NxContent.card(&"quake")).where).is_equal("AROUND")
+	var view := preload("res://battle/nx_overview.gd")
+	var skills: String = view.pages("PULL")[6][1]
+	assert_str(skills).contains("Hook")
+	assert_str(skills).not_contains("Ram")

@@ -103,15 +103,17 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 	var squares := b.area(u, card, dir)
 	if squares.is_empty():
 		return false
-	if card.kind == &"dash":
+	if card.kind == &"dash" or card.kind == &"jump":
 		return true
+	if card.kind == &"turn":                  # only where an announced attack stands
+		return squares.any(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c) != u and not b.unit_at(c).pending.is_empty())
 	if card.kind == &"marker":
 		return u.marker.x >= 0
 	if card.kind == &"summon":
 		return b.unit_at(squares[0]) == null and b.ground(squares[0]) != NxBattle.ROCK
 	for c in squares:
 		var t := b.unit_at(c)
-		if card.kind == &"strike" or card.kind == &"swap":
+		if card.kind == &"strike" or card.kind == &"swap" or card.kind == &"hold":
 			if t != null and t != u:
 				return true
 			continue
@@ -126,7 +128,7 @@ static func _key(b: NxBattle) -> String:
 	var key := "%d|%d|%s|%d|%s|%s|%d|%d" % [u.index, u.ap, str(u.used), hash(b.terrain), u.marker, str(b.tamer().used), b.bolts.size(), b.again]
 	key += "|%d" % b.units.size()
 	for x in b.units:
-		key += "|%d,%d,%d,%d,%d,%d,%d,%d" % [x.pos.x, x.pos.y, x.hp, x.guard, x.still, x.pace, x.boost, int(x.twice) + 2 * int(x.stride)]
+		key += "|%d,%d,%d,%d,%d,%d,%d,%d" % [x.pos.x, x.pos.y, x.hp, x.guard, x.still, x.pace, x.boost, int(x.twice) + 2 * int(x.stride) + 4 * x.held]
 	return key
 
 
@@ -157,6 +159,8 @@ static func score(b: NxBattle, side: int) -> float:
 		total += (0.3 * u.pace + 1.2 * u.boost + (6.0 if u.twice else 0.0)) * (1.0 if mine else -1.0)
 		if u.still > 0:
 			total -= 5.0 if mine else -5.0
+		if u.held > 0:
+			total -= 2.0 if mine else -2.0
 		if u.guard > 0:
 			total += 3.0 if mine else -3.0
 		if b.ground(u.pos) == NxBattle.SPRING and u.hp < u.max_hp:

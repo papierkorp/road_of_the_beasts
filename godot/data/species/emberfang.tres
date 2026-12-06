@@ -16,5 +16,4 @@ aura = &"frenzy"
 kin = &"kin_beast"
 element = &"elem_fire"
 signature = &"roar"
-start_skill = &"maul"
 mastery = {"name": "Deafening Roar", "effect": "damage", "value": 2}

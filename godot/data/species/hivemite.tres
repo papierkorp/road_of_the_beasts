@@ -16,5 +16,4 @@ aura = &"dread"
 kin = &"kin_swarm"
 element = &"elem_metal"
 signature = &"brood"
-start_skill = &"bite"
 mastery = {"name": "Teeming Brood", "effect": "limit", "value": 1}

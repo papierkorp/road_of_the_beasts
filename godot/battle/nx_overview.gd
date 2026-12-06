@@ -22,6 +22,8 @@ var _field: LineEdit
 ## The text a row or the title of its section must hold to be shown; empty: everything.
 static var _needle := ""
 static var _title := ""
+## A word in capitals, as the list gives the kinds and the marks of a skill, must stand as written.
+static var _exact := false
 
 
 func _ready() -> void:
@@ -61,7 +63,8 @@ func _ready() -> void:
 	for group: Array in [["Kins", NxContent.kin_ids().map(func(k: StringName) -> String: return NxContent.tree_name(k))],
 			["Elements", NxContent.element_ids().map(func(k: StringName) -> String: return NxContent.tree_name(k))],
 			["Monsters", NxContent.species_ids().map(func(k: StringName) -> String: return NxContent.species(k).display_name)],
-			["Stages", NxContent.TAMER_STAGES], ["Kinds of node", KINDS]]:
+			["Stages", NxContent.TAMER_STAGES], ["Kinds of node", KINDS],
+			["Skill: when", ["AT ONCE", "ANNOUNCED"]], ["Skill: what", ["DAMAGE", "PUSH", "PULL", "MOVE", "TERRAIN", "SUMMON", "SELF", "TURN", "HOLD"]], ["Skill: where", ["NEAR", "FAR", "AROUND"]]]:
 		menu.add_separator(group[0])
 		words.append("")
 		for w: String in group[1]:
@@ -113,7 +116,10 @@ func _apply(word: String) -> void:
 ## Every page as [title, text in BBCode]; the tests read them too. With a `filter`, only the rows that hold it and
 ## the sections whose title holds it.
 static func pages(filter := "") -> Array:
-	_needle = filter.strip_edges().to_lower()
+	_needle = filter.strip_edges()
+	_exact = _needle != "" and _needle == _needle.to_upper() and _needle != _needle.to_lower()
+	if not _exact:
+		_needle = _needle.to_lower()
 	var made: Array = [
 		["Monsters", func() -> String: return _species()],
 		["Kins", func() -> String: return _kins()],
@@ -140,11 +146,15 @@ static func _finish(text: String) -> String:
 	for k in range(1, parts.size()):
 		var title := parts[k].get_slice(char(2), 0)
 		var body := parts[k].get_slice(char(2), 1)
-		if _needle == "" or body.contains("[table") or title.to_lower().contains(_needle):
+		if _needle == "" or body.contains("[table") or _holds(title):
 			out += "\n[font_size=22][color=#%s][b]%s[/b][/color][/font_size]\n%s" % [UiTheme.ACCENT.to_html(false), title, body]
 	if out.strip_edges() == "":
 		out = "Nothing here holds “%s”." % _needle
 	return out
+
+
+static func _holds(text: String) -> bool:
+	return text.contains(_needle) if _exact else text.to_lower().contains(_needle)
 
 
 ## The title of a section; `_finish` gives it its look.
@@ -155,8 +165,8 @@ static func _head(text: String) -> String:
 
 static func _table(heads: Array, rows: Array) -> String:
 	var shown: Array = rows
-	if _needle != "" and not _title.to_lower().contains(_needle):
-		shown = rows.filter(func(row: Array) -> bool: return " ".join(row.map(func(c) -> String: return str(c))).to_lower().contains(_needle))
+	if _needle != "" and not _holds(_title):
+		shown = rows.filter(func(row: Array) -> bool: return _holds(" ".join(row.map(func(c) -> String: return str(c)))))
 		if shown.is_empty():
 			return ""
 	var t := "[table=%d]" % heads.size()
@@ -209,7 +219,7 @@ static func _species() -> String:
 		var sp := NxContent.species(id)
 		var aura: Array = NxContent.AURAS[sp.aura]
 		rows.append(["[b]%s[/b]" % sp.display_name, NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element), sp.hp, sp.ap, sp.tempo, "%s: %s" % [aura[0], aura[1]],
-			NxContent.skill(sp.signature).display_name, NxContent.skill(sp.start_skill).display_name])
+			NxContent.skill(sp.signature).display_name, NxContent.skill(NxContent.kin_start(sp.kin)).display_name])
 	t += _head("The monsters") + _table(["Monster", "Kin", "Element", "HP", "AP", "Tempo", "Aura", "Own skill ★", "Also knows"], rows)
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
@@ -312,12 +322,12 @@ static func _skills() -> String:
 	var rows: Array = []
 	for id in NxContent.skill_ids():
 		var c := NxContent.card(id)
-		var kind: String = {&"strike": "at once", &"surge": "announced", &"dash": "rush", &"leap": "announced rush", &"terrain": "terrain", &"marker": "marker", &"summon": "Sprite", &"swap": "swap", &"gather": "self", &"overdrive": "self"}.get(c.kind, String(c.kind))
+		var tags := NxContent.skill_tags(c)
 		var ups: Array[String] = []
 		for n in NxContent.skill_nodes(id, 1, true):
 			ups.append("[b]%s[/b]: %s" % [n.name, NxContent.node_text(n).trim_prefix(c.name + ": ")])
-		rows.append(["[b]%s[/b]" % c.name, kind, NxContent.card_text(c, true), ups[0], ups[1], ups[2], ", ".join(where.get(id, ["—"]))])
-	return "Every skill has three upgrades, the same for every monster that can learn it: the first opens with the skill, the second a stage later, the third two stages later.\n\n" + _table(["Skill", "Kind", "Card", "Upgrade 1", "Upgrade 2", "Upgrade 3", "Who has it"], rows)
+		rows.append(["[b]%s[/b]" % c.name, tags.when, " · ".join(tags.what), tags.where, NxContent.card_text(c, true), ups[0], ups[1], ups[2], ", ".join(where.get(id, ["—"]))])
+	return "Every skill has three upgrades, the same for every monster that can learn it: the first opens with the skill, the second a stage later, the third two stages later. When, what and where are read from the card; the filter knows them.\n\n" + _table(["Skill", "When", "What", "Where", "Card", "Upgrade 1", "Upgrade 2", "Upgrade 3", "Who has it"], rows)
 
 
 static func _rules() -> String:

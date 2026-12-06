@@ -16,5 +16,4 @@ aura = &"chill"
 kin = &"kin_spirit"
 element = &"elem_shadow"
 signature = &"recall"
-start_skill = &"flare"
 mastery = {"name": "Bursting Return", "effect": "push", "value": 2}

@@ -16,7 +16,7 @@ What a monster is made of and how it grows. The battle itself: [battle.md](battl
 | **Talent, stat branch, blueprint, special branch** | what differs between two monsters of one kind | drawn when the single monster spawns, and seen when it is caught |
 
 - **About 100 monsters** are the aim: 8 Kins by 8 Elements, with two monsters in some squares of that grid and none in others. Every Kin and every Element has at least one.
-- **A monster starts with two skills:** its own, and the first skill of its Kin or of its Element.
+- **A monster starts with two skills:** its own, and the first skill of its Kin. **The first skill of every Kin is a push or a pull at once,** so every monster can do from its first battle what the battle turns on.
 
 ## 2. Kins
 
@@ -27,9 +27,9 @@ The Kin gives **what the body does for itself:** a passive, body skills and the 
 | Scaled | Armoured: no collision damage when it is the one moved | Ram, Charge | Juggernaut · Unyielding · Bulwark |
 | Winged | Aloft: Thorns do not hurt it | Gust, Swoop | Raptor · High Flight · Evasive |
 | Stone | Heavy: never moved more than 1 square | Shove, Slam | Unyielding · Crushing · Steadfast |
-| Flora | Barbed: a monster pushed into it takes 1 more | Thrash, Lash | Regrowth · Springfed · Bark |
+| Flora | Barbed: a monster pushed into it takes 1 more | Thrash, Snare | Regrowth · Springfed · Bark |
 | Spirit | Bodiless: no damage when a monster is pushed into it | Flare, Shift | Evasive · Steadfast · Untouchable |
-| Swarm | Skitter: its first step of a turn costs nothing | Bite, Scurry | Fierce · Relentless · Long Stride |
+| Swarm | Skitter: its first step of a turn costs nothing | Scurry, Bite | Fierce · Relentless · Long Stride |
 | Beast | Blood Scent: 1 more damage to a monster below half its HP | Maul, Pounce | Raptor · Fierce · Pack Leader |
 | Aquatic | Barbed Grip: an enemy it pulls at once takes 1 | Claw Grip, Whirlpool | Surefooted · Springfed · Juggernaut |
 
@@ -64,6 +64,7 @@ The Element gives **what the monster radiates:** its aura, and the skills of tha
 | **Stat branch** | 8 | HP, AP, Tempo and damage for all skills; one of four (Bulwark, Runner, Striker, Balanced), drawn |
 | **Special branch** | 3 to 6 and the upgrades of its skills | drawn from the pool ([§6](#6-talent-and-the-special-pool)); opens at Core |
 
+- **Where a skill belongs:** the Kin holds what a body does, near and at once (ramming, pushing, pulling, rushes); the Element what its power lays on the board (announced areas, terrain, what reaches far); the monster the one skill that breaks the pattern; the pool what any monster might have. The pool has no limit.
 - **Stats stand in the stat branch only** (and a few in the pool): Kin and Element give no stat node.
 - **A skill a monster knows from the start** needs no node; its upgrades are open from the start.
 - **More nodes than rises** is meant: about 36 to 39 nodes stand against 12 to 14 rises, and the overworld may give more rises.
@@ -97,7 +98,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 
 - **The special branch opens at Core.** Its nodes are drawn at spawn from the whole pool and are seen from then on.
 - **A node of the pool may shut out a Kin or an Element.** A skill of the pool brings its three upgrades.
-- **The pool** holds passives (Long Stride, Surefooted, Eager, Regrowth), a skill slot, stats (HP, AP, Tempo, damage) and skills: Tackle, Thornspit, Rend, Gather (AP now for more in the next turn) and Overdrive (two turns in the next round; Immortal).
+- **The pool** holds passives (Long Stride, Surefooted, Eager, Regrowth), a skill slot, stats (HP, AP, Tempo, damage) and skills: Tackle, Thornspit, Rend, Lash, Feint (turns an announced attack), Vault (a leap over), Gather (AP now for more in the next turn) and Overdrive (two turns in the next round; Immortal).
 
 ## 7. The Monsters
 

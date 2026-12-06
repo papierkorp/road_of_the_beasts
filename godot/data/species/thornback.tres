@@ -16,5 +16,4 @@ aura = &"thorns"
 kin = &"kin_scaled"
 element = &"elem_wood"
 signature = &"quake"
-start_skill = &"ram"
 mastery = {"name": "Cataclysm", "effect": "damage", "value": 3}

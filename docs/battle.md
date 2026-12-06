@@ -54,7 +54,7 @@ A monster also has **one aura** ([§6](#6-auras)), its own skill and the skills 
 
 ## 5. Skills
 
-A skill faces one of the four directions and takes the squares of its shape.
+A skill faces one of the four directions and takes the squares of its shape. Whatever its kind, a skill is read by three marks: **when** it acts (at once, announced), **what** it does (damage, push, pull, move, terrain, summon, self, turn, hold) and **where** (near, far, around).
 
 | Kind | When it acts | What it does |
 |---|---|---|
@@ -66,6 +66,9 @@ A skill faces one of the four directions and takes the squares of its shape.
 | **Marker** | at once | the first use marks the square the monster stands on; the next use brings it back there, once, if the square is free. Returning is entering |
 | **Sprite** | at once | calls a Sprite onto a free square: it has HP and the aura Thorn Hide and **no turn**; it can be struck and moved like a monster. One per caller, more by its tree; the oldest fades for a new one, all when the caller falls. A side with only Sprites left has lost |
 | **Swap** | at once | changes places with the first monster in its shape; both enter their new squares |
+| **Leap over** | at once | the monster lands on the furthest free square within its range, over monsters and Rocks; landing is entering |
+| **Turn** | at once | the announced attack of every monster in its shape now faces the way this skill faces; an ally's too |
+| **Hold** | at once | an enemy in its shape cannot step in its next turn; it can still be pushed, pulled and use skills |
 
 **The announced attack:**
 

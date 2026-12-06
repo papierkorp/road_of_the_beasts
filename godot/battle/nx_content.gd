@@ -176,6 +176,42 @@ static func species(id: StringName) -> NxSpecies:
 	return _species.get(id)
 
 
+## The skill every monster of a Kin knows from the start: the first of its branch.
+static func kin_start(kin: StringName) -> StringName:
+	_ensure()
+	return (_trees[kin] as NxTree).skills[0] if _trees.has(kin) and not (_trees[kin] as NxTree).skills.is_empty() else &""
+
+
+## What a skill is, for reading and for filtering: when it acts (AT ONCE, ANNOUNCED), what it does (DAMAGE, PUSH,
+## PULL, MOVE, TERRAIN, SUMMON, SELF, TURN, HOLD; several may hold) and where (NEAR: the squares next to it, FAR,
+## AROUND, SELF). Made from the fields of the card; nothing is written down for it.
+static func skill_tags(c: Dictionary) -> Dictionary:
+	var what: Array[String] = []
+	if int(c.damage) > 0 and not c.kind in [&"gather", &"overdrive"]:
+		what.append("DAMAGE")
+	if int(c.push) > 0:
+		what.append("PUSH")
+	elif int(c.push) < 0:
+		what.append("PULL")
+	match c.kind:
+		&"dash", &"leap", &"marker", &"swap", &"jump": what.append("MOVE")
+		&"terrain": what.append("TERRAIN")
+		&"summon": what.append("SUMMON")
+		&"gather", &"overdrive": what.append("SELF")
+		&"turn": what.append("TURN")
+		&"hold": what.append("HOLD")
+	var where := "FAR"
+	if c.kind in [&"gather", &"overdrive", &"marker"]:
+		where = "SELF"
+	elif c.kind in [&"dash", &"leap", &"jump"]:
+		where = "FAR"
+	elif c.shape in [&"front", &"arc"]:
+		where = "NEAR"
+	elif c.shape in OUTWARD:
+		where = "AROUND"
+	return {when = "ANNOUNCED" if c.kind in [&"surge", &"leap", &"overdrive"] else "AT ONCE", what = what, where = where}
+
+
 static func skill_ids() -> Array[StringName]:
 	_ensure()
 	var ids: Array[StringName] = []
@@ -339,7 +375,7 @@ static func problems() -> Array[String]:
 		var s: NxSkill = _skills[id]
 		if not SHAPES.has(s.shape) and not s.kind in [&"dash", &"leap", &"marker"]:
 			out.append("skill %s: unknown shape %s" % [id, s.shape])
-		if not s.kind in [&"strike", &"surge", &"dash", &"leap", &"terrain", &"marker", &"summon", &"swap", &"gather", &"overdrive"]:
+		if not s.kind in [&"strike", &"surge", &"dash", &"leap", &"terrain", &"marker", &"summon", &"swap", &"gather", &"overdrive", &"turn", &"hold", &"jump"]:
 			out.append("skill %s: unknown kind %s" % [id, s.kind])
 	for n in tamer_nodes():
 		if n.effect == "passive" and not TAMER_PASSIVES.has(StringName(n.value)):
@@ -360,6 +396,10 @@ static func problems() -> Array[String]:
 			for sk in t.skills:
 				if not _skills.has(sk):
 					out.append("branch %s: unknown skill %s" % [id, sk])
+		if kin and t.skills.size() == 2 and _skills.has(t.skills[0]):
+			var first: NxSkill = _skills[t.skills[0]]
+			if not first.kind in [&"strike", &"dash"] or first.push == 0:
+				out.append("Kin %s: its first skill %s is no push or pull at once" % [id, first.id])
 		if kin and (not TRAITS.has(t.passive) or t.masteries.size() != 3 or t.masteries.any(func(m: StringName) -> bool: return not TRAITS.has(m))):
 			out.append("Kin %s: its passive or its three masteries are not known" % id)
 		if String(id).begins_with("elem_") and (t.auras.size() != 2 or t.auras.any(func(x: StringName) -> bool: return not AURAS.has(x))):
@@ -380,8 +420,6 @@ static func problems() -> Array[String]:
 		if owners.has(sp.signature):
 			out.append("monster %s: its own skill %s is that of %s too" % [id, sp.signature, owners[sp.signature]])
 		owners[sp.signature] = id
-		if sp.start_skill != (_trees[sp.kin] as NxTree).skills[0] and sp.start_skill != (_trees[sp.element] as NxTree).skills[0]:
-			out.append("monster %s: its start skill %s is not the first of its Kin or Element" % [id, sp.start_skill])
 		var all := nodes(sp, &"", tree_nodes(SPECIAL_POOL).map(func(n: Dictionary) -> String: return n.id))
 		for nature in natures():
 			all.append_array(_trees[nature].nodes)
@@ -444,6 +482,23 @@ static func card_text(c: Dictionary, brief := false) -> String:
 			if c.push > 0:
 				parts.append("then pushes it %d" % c.push)
 			return " · ".join(parts)
+		&"jump":
+			parts.append("at once · leaps over everything onto the furthest free square within %d ahead" % c.reach)
+			if c.push > 0:
+				parts.append("pushes %d all around where it lands" % c.push)
+			return " · ".join(parts)
+		&"turn":
+			parts.append("at once · an announced attack of a monster on %s now faces the way this skill faces" % shape)
+			if c.damage > 0:
+				parts.append("%d damage" % c.damage)
+			if c.push > 0:
+				parts.append("pushes %d" % c.push)
+			return " · ".join(parts)
+		&"hold":
+			parts.append("at once · an enemy on %s cannot step in its next turn; it can still be moved" % shape)
+			if c.damage > 0:
+				parts.append("%d damage" % c.damage)
+			return " · ".join(parts)
 		&"gather":
 			parts.append("at once · %d AP more in its next turn" % c.damage)
 			if c.reach > 0:
@@ -503,6 +558,7 @@ static func node_text(n: Dictionary, aura: StringName = &"") -> String:
 			match kind:
 				&"marker": return "%s: pushes %d all around on arrival" % [target, n.value]
 				&"swap": return "%s: then pushes the monster it changed with %d" % [target, n.value]
+				&"jump": return "%s: pushes %d all around where it lands" % [target, n.value]
 			return "%s: moves %d further" % [target, n.value]
 		"cost": return "%s: costs %d AP less" % [target, n.value]
 		"reach":

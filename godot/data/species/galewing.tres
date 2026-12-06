@@ -16,5 +16,4 @@ aura = &"gale"
 kin = &"kin_winged"
 element = &"elem_wind"
 signature = &"dive"
-start_skill = &"gust"
 mastery = {"name": "Stoop", "effect": "reach", "value": 2}

@@ -338,6 +338,7 @@ func _begin_turn() -> void:
 	u.used.clear()
 	u.stepped = false
 	u.stride = false
+	u.held = 2 if u.held == 1 else 0
 	u.free_steps = (1 if u.traits.has(&"skitter") else 0) + _aura_power(u.pos, &"slipstream", u.side, false, u)
 	u.guard = 0
 	_carried.clear()
@@ -460,7 +461,7 @@ func step_tempo() -> int:
 func can_step(dir: int) -> bool:
 	var u := active()
 	var c := u.pos + DIRS[dir]
-	return not over and u.ap >= step_cost() and inside(c) and ground(c) != ROCK and unit_at(c) == null
+	return not over and u.held != 2 and u.ap >= step_cost() and inside(c) and ground(c) != ROCK and unit_at(c) == null
 
 
 func step(dir: int) -> bool:
@@ -859,6 +860,12 @@ func area(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if card.kind == &"marker":
 		return [u.pos if u.marker.x < 0 else u.marker]
+	if card.kind == &"jump":
+		for k in range(int(card.reach), 0, -1):
+			var c := u.pos + DIRS[dir] * k
+			if inside(c) and ground(c) != ROCK and unit_at(c) == null:
+				return [c]
+		return out
 	if card.kind == &"dash" or card.kind == &"leap":
 		for k in range(1, int(card.reach) + 1):
 			var c := u.pos + DIRS[dir] * k
@@ -953,6 +960,31 @@ func _apply(u: NxUnit, card: Dictionary, dir: int) -> void:
 			_summon(u, card, dir)
 		&"swap":
 			_swap(u, card, dir)
+		&"jump":
+			var land := area(u, card, dir)
+			if land.is_empty():
+				_log("fail", u, "%s: no room to land" % card.name)
+			else:
+				_enter(u, land[0], "teleport")
+				if u.alive and skill_push(u, card) > 0:
+					for d in DIRS:
+						var t := unit_at(u.pos + d)
+						if t != null:
+							_push(t, d, skill_push(u, card))
+		&"turn":
+			for c in area(u, card, dir):      # an announced attack in its squares now faces the way this skill faces
+				var t := unit_at(c)
+				if t != null and t != u and not t.pending.is_empty():
+					t.pending.dir = dir
+					_log("hold", t, "%s: %s is turned" % [t.name, t.skills[t.pending.skill].name], 0, t.pos, t.pos + DIRS[dir])
+			_strike(u, card, dir)
+		&"hold":
+			for c in area(u, card, dir):
+				var t := unit_at(c)
+				if t != null and t != u and not t.sprite and t.side != u.side:
+					t.held = 1
+					_log("hold", t, "%s is held: it cannot step in its next turn" % t.name)
+			_strike(u, card, dir)
 		_:
 			_strike(u, card, dir)
 
