@@ -45,7 +45,6 @@ Every rule is a working value. Chosen while writing and building:
 - **The 15 masteries,** which three each Kin offers (two Kins share Unyielding, Evasive and Steadfast), and the six new auras with what their stronger form does.
 - **The three new kinds of skill** as built: Feint turns every announced attack in its squares to face the way it faces; Snare holds enemies only; Vault lands on the furthest free square. Snare took the place of Lash in the Flora branch.
 - **The pool** has 28 nodes, all from Core on; it has to grow much for 100 monsters.
-- **A wild monster** carries skills at random beside its own; the AI values Tempo left a little and does not use the switch for steps.
 
 ## To do
 
