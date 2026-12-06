@@ -18,7 +18,7 @@ var _log: RichTextLabel
 var _card: RichTextLabel
 ## While it is pressed a tap only looks at a square: what a pointer does by resting on it.
 var _look_only: Button
-var _skills: VBoxContainer
+var _skills: GridContainer
 var _hint: Label
 var _confirm: Button
 var _cancel: Button
@@ -216,11 +216,13 @@ func _build_ui() -> void:
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.add_theme_color_override("font_color", UiTheme.DIM)
 	right.add_child(_hint)
-	_skills = VBoxContainer.new()
-	_skills.add_theme_constant_override("separation", 6)
+	_skills = GridContainer.new()                 # name and AP only; the card above and the hint say what a skill does
+	_skills.columns = 2
+	_skills.add_theme_constant_override("h_separation", 6)
+	_skills.add_theme_constant_override("v_separation", 6)
 	right.add_child(_skills)
 	_pay = CheckButton.new()
-	_pay.text = "Steps cost AP (save Tempo)"
+	_pay.text = "Save Tempo"
 	_pay.tooltip_text = "Off: a step takes 1 Tempo while the monster has any, then 1 AP. On: every step takes 1 AP and the Tempo stays. The choice holds until you change it."
 	_pay.toggled.connect(func(on: bool):
 		if _my_turn():
@@ -633,11 +635,10 @@ func _refresh() -> void:
 	for i in u.skills.size():
 		var card: Dictionary = u.skills[i]
 		var x := Button.new()
-		x.text = "%s\n%s" % [card.name, NxContent.card_text(card, true)]
-		x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		x.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		x.add_theme_font_size_override("font_size", 16)
-		x.custom_minimum_size = Vector2(0, 64)
+		x.text = "%s · %d AP" % [card.name, int(card.cost)]
+		x.clip_text = true
+		x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		x.custom_minimum_size = Vector2(0, 52)
 		x.toggle_mode = true
 		x.button_pressed = i == _aim_skill
 		x.tooltip_text = NxContent.card_text(card)
@@ -662,7 +663,7 @@ func _refresh() -> void:
 		call.disabled = not _my_turn() or not b.can_reserve()
 	if not tamer.skills.is_empty():
 		var left_now := b.tamer_actions(own)
-		_tamer_box.add_child(_title("Tamer · no AP · %s" % ("no limit" if left_now > 50 else "%d more in this battle (the Seal is free)" % left_now)))
+		_tamer_box.add_child(_title("Tamer" if left_now > 50 else "Tamer · %d more" % left_now))
 		var row := HFlowContainer.new()
 		_tamer_box.add_child(row)
 		for i in tamer.skills.size():
@@ -681,12 +682,12 @@ func _refresh() -> void:
 	var lines: Array[String] = []
 	for i in other.skills.size():
 		var card: Dictionary = other.skills[i]
-		var text := "[b]%s[/b]: %s" % [card.name, NxContent.tamer_card_text(card)]
 		var left := b.tamer_left(1 - own, i)
-		lines.append("[color=#%s]%s (used)[/color]" % [UiTheme.DIM.to_html(false), card.name] if left <= 0 else text + (" [b]×%d[/b]" % left if left > 1 else ""))
-	_foe.text = "" if b.wild else "[color=#%s]The other tamer[/color]\n%s" % [UiTheme.SIDE[1].to_html(false), "\n".join(lines) if not lines.is_empty() else "no skills"]
+		var text := "[hint=%s]%s ×%d[/hint]" % [NxContent.tamer_card_text(card).replace("[", "(").replace("]", ")"), card.name, left]
+		lines.append("[color=#%s]%s[/color]" % [UiTheme.DIM.to_html(false), text] if left <= 0 else text)
+	_foe.text = "" if b.wild else "[color=#%s]The other tamer[/color]: %s" % [UiTheme.SIDE[1].to_html(false), " · ".join(lines) if not lines.is_empty() else "no skills"]
 	if b.wild:
-		_foe.text = "[color=#%s]Wild monsters[/color]: one that falls on Seal Ground is caught." % UiTheme.SIDE[1].to_html(false)
+		_foe.text = "[color=#%s]Wild monsters[/color]" % UiTheme.SIDE[1].to_html(false)
 	_confirm.visible = _aim_skill >= 0 or _aim_tamer >= 0
 	_confirm.disabled = not ((_aim_skill >= 0 and _aim_dir >= 0) or _tamer_ready())
 	_cancel.visible = _aim_skill >= 0 or _aim_tamer >= 0
@@ -740,13 +741,10 @@ func _refresh() -> void:
 		else:
 			_hint.text = "Tap the square beside it where the monster shall go."
 	elif _aim_skill < 0:
-		_hint.text = "%s: %d AP, %d Tempo left. Tap a neighbouring square to step (1 Tempo, then 1 AP), or choose a skill." % [u.name, u.ap, u.pace]
-	elif _aim_dir < 0:
-		_hint.text = "Tap a square on the side the skill shall face."
-	elif u.skills[_aim_skill].kind in [&"surge", &"leap"]:
-		_hint.text = "Shown as if nobody moved. It acts at the start of %s's next turn and ends this one. Tap again or confirm." % u.name
+		_hint.text = "%d AP · %d Tempo" % [u.ap, u.pace]
 	else:
-		_hint.text = "Tap again or confirm."
+		var picked: Dictionary = u.skills[_aim_skill]
+		_hint.text = "%s: %s\n%s" % [picked.name, NxContent.card_text(picked, true), "Tap the side it shall face." if _aim_dir < 0 else "Tap again or confirm."]
 	_view.refresh()
 
 

@@ -43,7 +43,7 @@ Everything under `data/` is loaded by folder; a new file is picked up by itself,
 
 | To add | Do this |
 |---|---|
-| **Skill** | an `NxSkill` in `data/skills/`: `kind` (strike, surge, dash, leap, terrain, marker, summon, swap, jump, turn, hold, gather, overdrive), cost, damage, push, shape (one of `NxContent.SHAPES`), reach, lays, and its three `upgrades` `{name, effect, value}` in the order stronger, wider, twist |
+| **Skill** | an `NxSkill` in `data/skills/`: `kind` (strike, surge, dash, leap, terrain, marker, summon, swap, jump, turn, hold, gather, overdrive, wind), cost, damage, push, shape (one of `NxContent.SHAPES`), reach, lays, and its three `upgrades` `{name, effect, value}` in the order stronger, wider, twist |
 | **Monster** | an `NxSpecies` in `data/species/`: stats, `kin` and `element` (a `kin_*` and an `elem_*` branch), `aura` (one of the two of its Element), `signature` (its own skill, the only one it starts with: a strike or a rush that pushes or pulls), `mastery` `{name, effect, value}` (at Immortal: `learn` with a skill id, `trait` with a passive, or a change to its own skill), and its look (`look_kin`, `look_body`, `look_color`) |
 | **Kin** | an `NxTree` in `data/trees/` named `kin_*`: `passive`, two `skills`, three `masteries` (traits of `NxContent.TRAITS`) |
 | **Element** | an `NxTree` named `elem_*`: two `skills`, two `auras` (of `NxContent.AURAS`) |
@@ -92,6 +92,6 @@ With a phone connected (USB debugging on), the Android button of the editor buil
 - *Size and cutout* (autoload `Handheld`, `game/handheld.gd`): every screen keeps its layout for 1920 × 1080 and is drawn 1.5 times as large. A screen (a Control that fills the window) is moved in from the left and right edge by the camera cutout.
 - *Lists:* a finger scrolls a ScrollContainer by dragging anything in it; a button in it is still pressed by a tap.
 - *Window:* always fullscreen (`GameSettings.apply`); the settings leave out the two window rows. The back button of the device presses the action `battle_cancel` and never closes the game (`config/quit_on_go_back`).
-- *Battle:* “Info” beside the left panel puts it away and brings it back; while “Look” is on, a tap on a square only shows what is there (what a pointer does by resting on it). A tap does what a click does; one finger turns the camera, two fingers zoom and shift it. There are no tooltips on a touch screen.
+- *Battle:* a skill button shows name and AP only; the card and, once picked, the hint say what it does. “Info” beside the left panel puts it away and brings it back; while “Look” is on, a tap on a square only shows what is there (what a pointer does by resting on it). A tap does what a click does; one finger turns the camera, two fingers zoom and shift it. There are no tooltips on a touch screen.
 - *Setup:* the bar wraps, and the columns scroll as a whole in both directions; the lists inside them do not scroll on their own there.
 - **Checked on a phone:** the main menu and the setup (the bar, scrolling by a drag). Not checked there: the battle, the board of 5 × 5, the gestures of the board.
