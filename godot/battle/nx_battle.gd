@@ -69,6 +69,12 @@ var tree_home: Array[Vector2i] = [Vector2i(-1, -1), Vector2i(-1, -1)]
 var tree_back: Array[int] = [0, 0]
 ## A side pays its steps with AP and keeps its Tempo; it chooses, and the choice stays until it is changed.
 var steps_with_ap: Array[bool] = [false, false]
+## The edge falls: at the start of round `EDGE_FIRST` and of every `EDGE_EVERY`-th round after it the outermost
+## ring of the board falls with all that stands on it, until one square is left. `rings`: how many fell.
+const EDGE_FIRST := 10
+const EDGE_EVERY := 5
+var edge_falls := false
+var rings := 0
 ## An announced attack is acting: only then a Tree of Life takes damage.
 var _announced := false
 ## The monsters that fell, in order.
@@ -111,6 +117,7 @@ static func create(team_a: Array[NxUnit], team_b: Array[NxUnit], seed: int, tree
 			b.terrain[b._at(u.pos)] = PLAIN
 	if not trees:
 		return b
+	b.edge_falls = true
 	var monsters := b.units.size()
 	for k in 80:
 		if k > 0:                                # no way without damage: another board
@@ -320,6 +327,8 @@ func clone() -> NxBattle:
 	b.caught = caught.duplicate()
 	b.seal_until = seal_until
 	b.seal_walls = seal_walls.duplicate()
+	b.edge_falls = edge_falls
+	b.rings = rings
 	b.seal_bind = seal_bind
 	b.bolts = bolts.duplicate()
 	b.again = again
@@ -336,8 +345,43 @@ func active() -> NxUnit:
 	return units[queue[turn]]
 
 
+## On the board as it still stands: the rings that fell are gone.
 func inside(c: Vector2i) -> bool:
-	return c.x >= 0 and c.y >= 0 and c.x < SIZE and c.y < SIZE
+	return c.x >= rings and c.y >= rings and c.x < SIZE - rings and c.y < SIZE - rings
+
+
+## On the outermost ring that still stands.
+func on_edge(c: Vector2i) -> bool:
+	return inside(c) and (c.x == rings or c.y == rings or c.x == SIZE - 1 - rings or c.y == SIZE - 1 - rings)
+
+
+## The round at whose start the edge falls next; 0 when it does not fall (any more).
+func edge_round() -> int:
+	if not edge_falls or SIZE - 2 * rings <= 1:
+		return 0
+	if round_no < EDGE_FIRST:
+		return EDGE_FIRST
+	return round_no + EDGE_EVERY - (round_no - EDGE_FIRST) % EDGE_EVERY
+
+
+## The outermost ring falls: what stands on it falls with it, whatever guards it, and nothing on it is caught.
+func _fall_edge() -> void:
+	var gone: Array[NxUnit] = []
+	for u in units:
+		if u.alive and on_edge(u.pos):
+			gone.append(u)
+	for y in SIZE:
+		for x in SIZE:
+			if on_edge(Vector2i(x, y)):
+				terrain[_at(Vector2i(x, y))] = PLAIN
+				seal_walls.erase(Vector2i(x, y))
+	rings += 1
+	_log("round", null, "The edge of the board falls")
+	for u in units:
+		if u.marker.x >= 0 and not inside(u.marker):
+			u.marker = Vector2i(-1, -1)
+	for u in gone:
+		_damage(u, u.hp, "the edge fell", &"edge")
 
 
 func _at(c: Vector2i) -> int:
@@ -431,6 +475,10 @@ func _spared(u: NxUnit, kind: StringName) -> bool:
 
 func _next_round() -> void:
 	round_no += 1
+	if edge_falls and round_no >= EDGE_FIRST and (round_no - EDGE_FIRST) % EDGE_EVERY == 0 and SIZE - 2 * rings > 1:
+		_fall_edge()
+		if _check_over():
+			return
 	for side in 2:                            # a fallen Tree of Life stands again, on the free square nearest its own
 		if tree_back[side] > 0 and round_no >= tree_back[side]:
 			var best := Vector2i(-1, -1)
@@ -438,7 +486,7 @@ func _next_round() -> void:
 				for x in SIZE:
 					var c := Vector2i(x, y)
 					var d := absi(c.x - tree_home[side].x) + absi(c.y - tree_home[side].y)
-					if ground(c) != ROCK and unit_at(c) == null and (best.x < 0 or d < absi(best.x - tree_home[side].x) + absi(best.y - tree_home[side].y)):
+					if inside(c) and ground(c) != ROCK and unit_at(c) == null and (best.x < 0 or d < absi(best.x - tree_home[side].x) + absi(best.y - tree_home[side].y)):
 						best = c
 			if best.x >= 0:
 				_plant(side, best)
@@ -474,6 +522,8 @@ func _next_round() -> void:
 			queue.append(u.index)
 	turn = 0
 	_log("round", null, "Round %d" % round_no)
+	if edge_round() == round_no + 1:
+		_log("round", null, "The edge of the board falls at the start of the next round")
 	_begin_turn()
 
 
@@ -776,6 +826,8 @@ func tamer_targets(i: int) -> Array[Vector2i]:
 	for y in SIZE:
 		for x in SIZE:
 			var c := Vector2i(x, y)
+			if not inside(c):
+				continue
 			var u := unit_at(c)
 			var ok := false
 			match card.kind:
@@ -1345,14 +1397,15 @@ func _carry(u: NxUnit) -> void:
 func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> void:
 	if not t.alive:
 		return
-	if t.tree and not _announced:               # only what is announced hurts a Tree of Life
+	var sure := kind == &"edge"                 # what falls with the edge falls
+	if t.tree and not _announced and not sure:  # only what is announced hurts a Tree of Life
 		return
-	if t.guard > 0 and amount > 0:
+	if t.guard > 0 and amount > 0 and not sure:
 		_log("damage", t, "%s: no damage (%s, Guard)" % [t.name, cause], 0, t.pos, t.pos)
 		return
 	var ward := _aura_power(t.pos, &"ward", t.side, false, t)
 	var note := ""
-	if ward > 0 and amount > 0:
+	if ward > 0 and amount > 0 and not sure:
 		amount = maxi(0, amount - ward)
 		note = ", %d less by Ward" % ward
 	var less := 0

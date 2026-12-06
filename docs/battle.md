@@ -32,7 +32,7 @@ A monster also has **one aura** ([§6](#6-auras)), its own skill and the skills 
   - **Skill:** the AP on its card; each skill once per turn.
   - **End the turn.** AP left over are lost.
 - **Four directions only:** steps, skills, pushes and pulls go north, east, south or west. There is no diagonal.
-- Nothing happens at the end of a turn or of a round.
+- Nothing happens at the end of a turn or of a round. At the start of a round Seal Ground may end, a Tree of Life may stand again and the edge may fall ([§4](#4-the-board)).
 
 ## 4. The Board
 
@@ -54,6 +54,8 @@ A monster also has **one aura** ([§6](#6-auras)), its own skill and the skills 
 - **A home advantage** of a wild monster (0 to 2) adds, in the half of the challenger only, one square of Thorns and one Thornbush per point.
 - **A way without damage** always leads from one side to the other: no Rock, no Thorns and no square next to a Thornbush on it.
 - Thorns laid in a battle stay; a Rock stays until an announced attack breaks it.
+
+**The edge falls:** at the start of round 10 and of every fifth round after it the outermost ring of the board falls, with all that stands on it, whatever guards it: 7 × 7 becomes 5 × 5, then 3 × 3, then one square; 5 × 5 becomes 3 × 3, then one square. The ring is marked in the round before. The new edge blocks like the old one; a Tree of Life that fell with a ring stands again inside. So no battle outlasts round 20.
 
 **The Thornbush** belongs to no side and has no turn. It has 4 HP and the aura Thorn Hide ([§6](#6-auras)), which hurts the monsters of both sides; it can be struck and moved by both.
 

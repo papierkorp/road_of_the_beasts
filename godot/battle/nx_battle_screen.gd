@@ -342,6 +342,8 @@ func _square_text(c: Vector2i) -> String:
 	match b.ground(c):
 		NxBattle.CURRENT_N, NxBattle.CURRENT_E, NxBattle.CURRENT_S, NxBattle.CURRENT_W:
 			lines.append("[b]Current[/b], %s: carries a monster that enters 1 square on, once per action; at the start of its turn a monster still standing here is carried again. A blocked way is a collision." % NxBattle.DIR_NAMES[b.ground(c) - NxBattle.CURRENT_N])
+	if b.edge_round() > 0 and b.on_edge(c):
+		lines.append("[color=#%s][b]The edge[/b]: it falls at the start of round %d, with all that stands on it.[/color]" % [UiTheme.CINNABAR.to_html(false), b.edge_round()])
 	for u in b.units:
 		if not u.alive:
 			continue

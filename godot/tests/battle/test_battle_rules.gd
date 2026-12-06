@@ -1203,3 +1203,27 @@ func test_a_home_advantage_lays_thorns_and_thornbushes_in_the_half_of_side_one()
 				n += int(x.ground(Vector2i(c, y)) == NxBattle.THORNS)
 		return n
 	assert_int(count.call(home)).is_greater(count.call(even))
+
+
+func test_the_edge_falls_at_round_ten_with_all_that_stands_on_it() -> void:
+	var x := _battle([_unit("A", 9, 3, [&"shove"]), _unit("C", 9, 3)], [_unit("B", 9, 1)], [Vector2i(2, 2), Vector2i(0, 3), Vector2i(3, 2)])
+	x.edge_falls = true
+	x.units[1].guard = 1                               # nothing guards against the fall
+	assert_int(x.edge_round()).is_equal(10)
+	while x.round_no < 10:
+		x.end_turn()
+	assert_bool(x.units[1].alive).is_false()
+	assert_bool(x.units[0].alive and x.units[2].alive).is_true()
+	assert_bool(x.inside(Vector2i(0, 3))).is_false()
+	assert_bool(x.inside(Vector2i(1, 1))).is_true()
+	assert_int(x.edge_round()).is_equal(15)
+	while x.active() != x.units[0]:
+		x.end_turn()
+	x.units[0].pos = Vector2i(3, 2)                    # B is pushed 2 west from (2, 2): (1, 2) is the edge now
+	x.units[2].pos = Vector2i(2, 2)
+	x.use_skill(0, 3)
+	assert_that(x.units[2].pos).is_equal(Vector2i(1, 2))
+	assert_int(x.units[2].hp).is_equal(8)              # the collision with the new edge
+	while not x.over and x.round_no < 21:
+		x.end_turn()
+	assert_bool(x.over).is_true()                      # no battle outlasts the board

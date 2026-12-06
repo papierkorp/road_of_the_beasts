@@ -549,6 +549,7 @@ func refresh() -> void:
 		aimed[c] = Color(0.93, 0.68, 0.16, 0.7)
 	for p: Vector2i in _tiles:
 		var t: Dictionary = _tiles[p]
+		(t.root as Node3D).visible = battle.inside(p)      # a ring that fell is gone
 		var ground := battle.ground(p)
 		var h := ROCK_H if ground == NxBattle.ROCK else FLAT_H
 		(t.mesh as BoxMesh).size = Vector3(TILE, h, TILE)
@@ -577,6 +578,8 @@ func refresh() -> void:
 				wash = TILE_PAPER.lerp(UiTheme.OCHRE, 0.4)
 				pattern = 9
 				ink = UiTheme.CINNABAR.darkened(0.2)
+		if battle.edge_round() > 0 and battle.edge_round() - battle.round_no <= 1 and battle.on_edge(p):
+			wash = wash.lerp(UiTheme.INK, 0.3)       # the ring that falls at the start of the next round
 		var arrow: MeshInstance3D = t.arrow
 		arrow.visible = ground >= NxBattle.CURRENT_N and ground <= NxBattle.CURRENT_W
 		if arrow.visible:                        # the prism points up: laid flat it points north, then turned
