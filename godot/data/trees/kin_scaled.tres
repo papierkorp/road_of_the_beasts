@@ -8,4 +8,4 @@ id = &"kin_scaled"
 display_name = "Scaled"
 passive = &"armoured"
 skills = Array[StringName]([&"ram", &"charge"])
-masteries = Array[StringName]([&"juggernaut", &"unyielding", &"bulwark"])
+masteries = Array[StringName]([&"juggernaut", &"ramming", &"bulwark"])

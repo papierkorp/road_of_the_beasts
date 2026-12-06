@@ -35,11 +35,12 @@ Every rule is a working value. Chosen while writing and building:
 - **Breaking Rocks:** an announced rush (Dive) stops before a Rock and does not break it; the Bolt of the tamer breaks none; the AI does not aim at Rocks.
 - **What each Element lays on its board,** the numbers of the least every board holds, and that a home advantage is one square of Thorns and one Thornbush per point; the setup sets it by hand (0 to 2). Three rises of a wild monster go to skills first.
 - **The Thornbush:** 4 HP, one pair, drawn by the seed of the board; the AI leaves it alone.
+- **Second Wind** (pool): 1 AP, ends the turn, Tempo full again; upgrades heal and give AP.
 - **The cup** stands around the second square ahead and is the third upgrade of Wall and of Riptide; it took the place of Vast Wall and Savage Riptide. A cup of Rocks with the user in its mouth is still a full cage.
 - **Which thing is at home where,** and that an own skill may borrow (Hook, Undertow pull outside Aquatic).
 - **Every skill of the Kins and Elements** and all their numbers.
 - **The three upgrades of a skill are made by one rule** from its kind (more damage or push, a wider shape or longer reach, cheaper or a third thing); terrain, swap, marker, Gather and Overdrive got effects of their own for it.
-- **The 15 masteries,** which three each Kin offers (two Kins share Unyielding, Evasive and Steadfast), and the six new auras with what their stronger form does.
+- **The 15 masteries,** which three each Kin offers (two Kins share Evasive and Steadfast; Ramming, Stubborn and the aura Lifesap took the place of what could not be pushed), and the six new auras with what their stronger form does.
 - **The three new kinds of skill** as built: Feint turns every announced attack in its squares to face the way it faces; Snare holds enemies only; Vault lands on the furthest free square. Snare took the place of Lash in the Flora branch.
 - **The pool** has 28 nodes, all from Core on; it has to grow much for 100 monsters.
 

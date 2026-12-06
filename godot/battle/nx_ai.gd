@@ -106,7 +106,7 @@ static func _consider(b: NxBattle, side: int, path: Array[Dictionary], ctx: Dict
 
 ## Skips what can do nothing: a strike with nobody in it, an announcement or Thorns nobody stands near.
 static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
-	if card.kind == &"gather" or card.kind == &"overdrive":
+	if card.kind == &"gather" or card.kind == &"overdrive" or card.kind == &"wind":
 		return dir == 0                       # they face nowhere
 	var squares := b.area(u, card, dir)
 	if squares.is_empty():

@@ -87,7 +87,7 @@ const AURAS := {
 	&"mire": ["Mire", "An enemy pays 1 AP on top for a step that starts in the aura.", "2 AP on top."],
 	&"slick": ["Slick", "An enemy pushed or pulled while it stands in the aura moves 1 square further.", "2 squares further."],
 	&"thorns": ["Thorn Hide", "An enemy that enters the aura takes 1 damage.", "2 damage."],
-	&"anchor": ["Deep Roots", "It and the allies in the aura are not pushed or pulled.", "The allies in the aura take no collision damage either."],
+	&"lifesap": ["Lifesap", "An ally that starts its turn in the aura heals 1 HP.", "2 HP."],
 	&"ward": ["Ward", "Allies in the aura take 1 less damage.", "2 less damage."],
 	&"bastion": ["Bastion", "Allies in the aura take no collision damage.", "Nor damage from Thorns and Thorn Hide."],
 	&"dread": ["Dread", "Enemies in the aura deal 1 less damage with their skills.", "2 less damage."],
@@ -111,7 +111,8 @@ const TRAITS := {
 	&"grip": ["Barbed Grip", "an enemy it pulls with a skill at once takes 1 damage"],
 	&"packleader": ["Pack Leader", "allies on the 4 squares around it deal 1 more damage with skills that act at once"],
 	&"juggernaut": ["Juggernaut", "its skills push and pull 1 square further"],
-	&"unyielding": ["Unyielding", "is not pushed or pulled"],
+	&"ramming": ["Ramming", "a monster its skills move into something takes 1 more collision damage"],
+	&"stubborn": ["Stubborn", "after it was pushed, pulled or carried, its first step of its next turn costs nothing"],
 	&"bulwark": ["Bulwark", "allies on the 4 squares around it take no collision damage"],
 	&"raptor": ["Raptor", "its rushes deal 2 more damage"],
 	&"highflight": ["High Flight", "takes no collision damage at all"],
@@ -185,7 +186,7 @@ static func species(id: StringName) -> NxSpecies:
 ## AROUND, SELF). Made from the fields of the card; nothing is written down for it.
 static func skill_tags(c: Dictionary) -> Dictionary:
 	var what: Array[String] = []
-	if int(c.damage) > 0 and not c.kind in [&"gather", &"overdrive"]:
+	if int(c.damage) > 0 and not c.kind in [&"gather", &"overdrive", &"wind"]:
 		what.append("DAMAGE")
 	if int(c.push) > 0:
 		what.append("PUSH")
@@ -195,11 +196,11 @@ static func skill_tags(c: Dictionary) -> Dictionary:
 		&"dash", &"leap", &"marker", &"swap", &"jump": what.append("MOVE")
 		&"terrain": what.append("TERRAIN")
 		&"summon": what.append("SUMMON")
-		&"gather", &"overdrive": what.append("SELF")
+		&"gather", &"overdrive", &"wind": what.append("SELF")
 		&"turn": what.append("TURN")
 		&"hold": what.append("HOLD")
 	var where := "FAR"
-	if c.kind in [&"gather", &"overdrive", &"marker"]:
+	if c.kind in [&"gather", &"overdrive", &"wind", &"marker"]:
 		where = "SELF"
 	elif c.kind in [&"dash", &"leap", &"jump"]:
 		where = "FAR"
@@ -376,7 +377,7 @@ static func problems() -> Array[String]:
 		var s: NxSkill = _skills[id]
 		if not SHAPES.has(s.shape) and not s.kind in [&"dash", &"leap", &"marker"]:
 			out.append("skill %s: unknown shape %s" % [id, s.shape])
-		if not s.kind in [&"strike", &"surge", &"dash", &"leap", &"terrain", &"marker", &"summon", &"swap", &"gather", &"overdrive", &"turn", &"hold", &"jump"]:
+		if not s.kind in [&"strike", &"surge", &"dash", &"leap", &"terrain", &"marker", &"summon", &"swap", &"gather", &"overdrive", &"wind", &"turn", &"hold", &"jump"]:
 			out.append("skill %s: unknown kind %s" % [id, s.kind])
 	for n in tamer_nodes():
 		if n.effect == "passive" and not TAMER_PASSIVES.has(StringName(n.value)):
@@ -511,6 +512,13 @@ static func card_text(c: Dictionary, brief := false) -> String:
 			if c.reach > 0:
 				parts.append("heals itself %d HP" % c.reach)
 			return " · ".join(parts)
+		&"wind":
+			parts.append("ends the turn · its Tempo is full again")
+			if c.damage > 0:
+				parts.append("%d AP more in its next turn" % c.damage)
+			if c.reach > 0:
+				parts.append("heals itself %d HP" % c.reach)
+			return " · ".join(parts)
 		&"overdrive":
 			parts.append("ends the turn · two turns in the next round, the second after every monster has had one")
 			if c.damage > 0:
@@ -556,6 +564,7 @@ static func node_text(n: Dictionary, aura: StringName = &"") -> String:
 		"damage":
 			match kind:
 				&"gather": return "%s: %d AP more" % [target, n.value]
+				&"wind": return "%s: %d AP more in its next turn" % [target, n.value]
 				&"overdrive": return "%s: %d AP more in the first of the two turns" % [target, n.value]
 				&"terrain": return "%s: %d damage to an enemy standing on what it lays" % [target, n.value]
 				&"marker": return "%s: %d damage to the enemies it pushes on arrival" % [target, n.value]
@@ -571,7 +580,7 @@ static func node_text(n: Dictionary, aura: StringName = &"") -> String:
 		"reach":
 			match kind:
 				&"summon": return "%s: the Sprite has %d more HP" % [target, n.value]
-				&"gather": return "%s: also heals itself %d HP" % [target, n.value]
+				&"gather", &"wind": return "%s: also heals itself %d HP" % [target, n.value]
 			return "%s: +%d squares" % [target, n.value]
 		"all_instant": return "Skills that act at once: +%d damage" % n.value
 		"all_announced": return "Announced skills: +%d damage" % n.value

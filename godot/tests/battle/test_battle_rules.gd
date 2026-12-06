@@ -177,13 +177,45 @@ func test_dread_takes_one_from_the_damage_of_an_enemy_in_the_aura() -> void:
 	assert_that(x.units[1].pos).is_equal(Vector2i(3, 2))
 
 
-func test_deep_roots_holds_its_monster_and_the_ally_beside_it() -> void:
-	var x := _battle([_unit("A", 5, 3, [&"gust"])], [_unit("B", 5, 1), _unit("R", 5, 1, [], &"anchor")],
-		[Vector2i(3, 5), Vector2i(3, 4), Vector2i(3, 3)])
+func test_nothing_makes_a_monster_stand_against_a_push_and_lifesap_heals_an_ally() -> void:
+	var x := _battle([_unit("A", 5, 3, [&"gust"])], [_unit("B", 5, 1), _unit("R", 5, 1, [], &"lifesap")],
+		[Vector2i(3, 5), Vector2i(3, 4), Vector2i(2, 4)])
+	x.units[1].hp = 3
+	x.units[2].hp = 3
 	x.use_skill(0, 0)
-	assert_that(x.units[1].pos).is_equal(Vector2i(3, 4))
-	assert_that(x.units[2].pos).is_equal(Vector2i(3, 3))
-	assert_int(x.units[1].hp).is_equal(5)
+	assert_that(x.units[1].pos).is_not_equal(Vector2i(3, 4))           # no aura holds it
+	var y := _battle([_unit("A", 5, 3)], [_unit("B", 5, 1), _unit("R", 5, 1, [], &"lifesap")],
+		[Vector2i(3, 5), Vector2i(3, 2), Vector2i(2, 2)])
+	y.units[1].hp = 3
+	y.units[2].hp = 3
+	y.end_turn()
+	assert_int(y.units[1].hp).is_equal(4)                              # the ally in the aura
+	y.end_turn()
+	assert_int(y.units[2].hp).is_equal(3)                              # not its own monster
+
+
+func test_ramming_adds_to_the_collision_and_stubborn_steps_back_for_nothing() -> void:
+	var x := _battle([_unit("A", 9, 3, [&"ram"])], [_unit("B", 9, 1)], [Vector2i(3, 1), Vector2i(3, 0)])
+	x.units[0].traits.append(&"ramming")
+	var hp_before := x.units[1].hp
+	x.use_skill(0, 0)
+	var plain := _battle([_unit("A", 9, 3, [&"ram"])], [_unit("B", 9, 1)], [Vector2i(3, 1), Vector2i(3, 0)])
+	plain.use_skill(0, 0)
+	assert_int(hp_before - x.units[1].hp).is_equal(9 - plain.units[1].hp + 1)
+	var y := _battle([_unit("A", 9, 3, [&"ram"])], [_unit("B", 9, 1)], [Vector2i(3, 5), Vector2i(3, 4)])
+	y.units[1].traits.append(&"stubborn")
+	y.use_skill(0, 0)
+	y.end_turn()
+	assert_int(y.step_cost()).is_equal(0)
+	assert_int(y.step_tempo()).is_equal(0)
+
+
+func test_second_wind_fills_the_tempo_and_ends_the_turn() -> void:
+	var x := _battle([_unit("A", 9, 3, [&"secondwind"])], [_unit("B", 9, 1)], [Vector2i(3, 5), Vector2i(3, 1)])
+	x.units[0].pace = 0
+	x.use_skill(0, 0)
+	assert_int(x.units[0].pace).is_equal(x.units[0].tempo)
+	assert_that(x.active()).is_equal(x.units[1])
 
 
 func test_a_rush_stops_at_a_monster_and_strikes_it() -> void:
@@ -736,9 +768,9 @@ func test_a_kin_and_an_element_branch_follow_their_rule() -> void:
 func test_a_monster_takes_one_mastery_of_its_kin() -> void:
 	var sp := NxContent.species(&"thornback")
 	var open := NxBuild.open_nodes(sp, [], &"nature_bulwark", 4).map(func(n): return n.id)
-	assert_bool(open.has("mastery_juggernaut") and open.has("mastery_unyielding") and open.has("own_mastery")).is_true()
+	assert_bool(open.has("mastery_juggernaut") and open.has("mastery_ramming") and open.has("own_mastery")).is_true()
 	open = NxBuild.open_nodes(sp, ["mastery_juggernaut"], &"nature_bulwark", 4).map(func(n): return n.id)
-	assert_bool(open.has("mastery_unyielding") or open.has("mastery_bulwark")).is_false()
+	assert_bool(open.has("mastery_ramming") or open.has("mastery_bulwark")).is_false()
 	assert_bool(open.has("own_mastery")).is_true()
 
 
@@ -993,13 +1025,12 @@ func test_the_masteries_of_the_kins() -> void:
 	x.use_skill(0, 0)
 	assert_bool(x.can_use(0)).is_false()
 	var y := _battle([_unit("A", 9, 3, [&"ram", &"windblade"])], [_unit("B", 9, 1)], [Vector2i(3, 5), Vector2i(3, 4)])
-	y.units[1].traits.append(&"unyielding")
 	y.units[1].traits.append(&"evasive")
 	y.units[1].traits.append(&"steadfast")
 	y.units[0].ap = 9
-	y.use_skill(0, 0)                                  # Ram 1 at once: Evasive takes 1; it is not moved
+	y.use_skill(0, 0)                                  # Ram 1 at once: Evasive takes 1
 	assert_int(y.units[1].hp).is_equal(9)
-	assert_that(y.units[1].pos).is_equal(Vector2i(3, 4))
+	assert_that(y.units[1].pos).is_equal(Vector2i(3, 3))
 	y.use_skill(1, 0)                                  # Wind Blade 4, announced
 	y.end_turn()
 	assert_int(y.units[1].hp).is_equal(6)              # Steadfast takes 1

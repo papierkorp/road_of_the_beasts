@@ -93,6 +93,7 @@ A skill faces one of the four directions and takes the squares of its shape. Wha
 
 - A struck monster moves away from the user, the way the skill faces; a skill that takes the squares around its user pushes outward. A pull moves toward the user.
 - It moves square by square and enters each square ([§4](#4-the-board), [§6](#6-auras)).
+- **Nothing makes a monster stand against a push or a pull;** only the Guard of the tamer holds one, for a turn ([tamer.md](tamer.md)).
 - **A blocked square is a collision:** the move ends, the moved monster takes 1 damage, and a monster in the way takes 1 too. The edge of the board and a Rock block.
 - **Order inside a skill:** damage first, the fallen leave, then the others move, the one furthest along first.
 
@@ -100,7 +101,7 @@ A skill faces one of the four directions and takes the squares of its shape. Wha
 
 Every monster has one aura, from its Element ([monsters.md §3](monsters.md#3-elements)). It lies on the 4 squares around the monster, is drawn on the board and moves with the monster.
 
-- **An aura acts on others:** on allies or on enemies standing in it, never on its own monster (Deep Roots holds its own monster too).
+- **An aura acts on others:** on allies or on enemies standing in it, never on its own monster.
 - **Two nodes of the Element branch change it:** the wider aura lies on all 8 squares around; the stronger aura counts twice (2 where it counted 1), or adds what its row says.
 - **Moving an aura onto a monster does nothing** where the aura asks for entering it.
 

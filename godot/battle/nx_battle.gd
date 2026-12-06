@@ -80,6 +80,8 @@ var _announced := false
 ## The monsters that fell, in order.
 var _fell: Array[int] = []
 var _carried := {}
+## The monster whose skill is acting, for what its passives add to the moves of that skill.
+var _by: NxUnit = null
 
 
 ## A battle of two teams on a board drawn from `seed`. Side 0 starts on the bottom row, side 1 on the top row.
@@ -448,19 +450,13 @@ func _aura_power(c: Vector2i, kind: StringName, side: int, hostile: bool, except
 	return power
 
 
-## Deep Roots: the owner itself and the allies in its aura. Unyielding: the monster itself.
-func anchored(u: NxUnit) -> bool:
-	return u.aura == &"anchor" or u.traits.has(&"unyielding") or _aura_over(u.pos, &"anchor", u.side, false, u) != null
-
-
 ## Whether `u` takes no damage of `kind` (&"collision" or &"thorns") at all: by its own passives, by a Bastion
-## (collisions; Thorns too when stronger), a Plating (Thorns; collisions too when stronger), a stronger Deep Roots
-## (collisions) or a Bulwark beside it (collisions).
+## (collisions; Thorns too when stronger), a Plating (Thorns; collisions too when stronger) or a Bulwark beside it (collisions).
 func _spared(u: NxUnit, kind: StringName) -> bool:
 	if kind == &"collision":
 		if u.traits.has(&"highflight"):
 			return true
-		if _aura_power(u.pos, &"bastion", u.side, false, u) >= 1 or _aura_power(u.pos, &"plating", u.side, false, u) >= 2 or _aura_power(u.pos, &"anchor", u.side, false, u) >= 2:
+		if _aura_power(u.pos, &"bastion", u.side, false, u) >= 1 or _aura_power(u.pos, &"plating", u.side, false, u) >= 2:
 			return true
 		for o in units:
 			if o.alive and o != u and o.side == u.side and o.traits.has(&"bulwark") and absi(o.pos.x - u.pos.x) + absi(o.pos.y - u.pos.y) == 1:
@@ -536,6 +532,9 @@ func _begin_turn() -> void:
 	u.stride = false
 	u.held = [0, 2, 3, 0][u.held]             # held for this turn; after it one turn in which nothing can hold it
 	u.free_steps = (1 if u.traits.has(&"skitter") else 0) + _aura_power(u.pos, &"slipstream", u.side, false, u)
+	if u.shoved and u.traits.has(&"stubborn"):          # Stubborn: moved since its last turn began
+		u.free_steps += 1
+	u.shoved = false
 	u.guard = 0
 	_carried.clear()
 	var still := u.still
@@ -579,6 +578,10 @@ func _begin_turn() -> void:
 		var healed := mini(3 if u.traits.has(&"springfed") else 1, u.max_hp - u.hp)
 		u.hp += healed
 		_log("heal", u, "%s: +%d HP (Spring)" % [u.name, healed], healed)
+	var sap := mini(_aura_power(u.pos, &"lifesap", u.side, false, u), u.max_hp - u.hp)
+	if sap > 0:
+		u.hp += sap
+		_log("heal", u, "%s: +%d HP (Lifesap)" % [u.name, sap], sap)
 	u.ap = u.max_ap
 	if u.boost > 0:
 		u.ap += u.boost
@@ -713,6 +716,16 @@ func use_skill(i: int, dir: int) -> bool:
 		u.boost += int(card.damage)
 		_log("use", u, "%s uses %s: +%d AP in its next turn" % [u.name, card.name, int(card.damage)], 0, u.pos, u.pos)
 		_after_action()
+		return true
+	if card.kind == &"wind":
+		u.pace = u.tempo
+		if int(card.reach) > 0 and u.hp < u.max_hp:
+			var mended := mini(int(card.reach), u.max_hp - u.hp)
+			u.hp += mended
+			_log("heal", u, "%s: +%d HP (%s)" % [u.name, mended, card.name], mended)
+		u.boost += int(card.damage)
+		_log("announce", u, "%s uses %s: its Tempo is full again" % [u.name, card.name], 0, u.pos, u.pos)
+		_advance()
 		return true
 	if card.kind == &"overdrive":
 		u.twice = true
@@ -1138,6 +1151,13 @@ func _cause(u: NxUnit, card: Dictionary) -> String:
 
 
 func _apply(u: NxUnit, card: Dictionary, dir: int) -> void:
+	var before := _by
+	_by = u
+	_apply_skill(u, card, dir)
+	_by = before
+
+
+func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 	if card.kind == &"surge":                 # an announced attack breaks every Rock in its squares, before anyone moves
 		for c in area(u, card, dir):
 			if ground(c) == ROCK:
@@ -1294,9 +1314,6 @@ func _swap(u: NxUnit, card: Dictionary, dir: int) -> void:
 		var t := unit_at(c)
 		if t == null or t == u:
 			continue
-		if anchored(t):
-			_log("hold", t, "%s holds (Deep Roots)" % t.name)
-			return
 		var a := u.pos
 		var b := t.pos
 		u.pos = b
@@ -1341,28 +1358,27 @@ func _push(t: NxUnit, d: Vector2i, squares: int, extra := 0) -> void:
 	if t.guard == 2:
 		_log("hold", t, "%s holds (Guard)" % t.name)
 		return
-	if anchored(t):
-		_log("hold", t, "%s holds (Deep Roots)" % t.name)
-		return
 	squares += _aura_power(t.pos, &"slick", t.side, true)      # on a hostile Slick it slides further
 	if t.traits.has(&"heavy"):
 		squares = mini(squares, 1)
+	var ram := 1 if _by != null and _by != t and _by.traits.has(&"ramming") else 0      # Ramming of the one whose skill moves it
 	for k in squares:
 		if not t.alive:
 			return
 		var c := t.pos + d
 		if not inside(c) or ground(c) == ROCK:
 			if not t.traits.has(&"armoured") and not _spared(t, &"collision"):
-				_damage(t, 1 + extra, "collision with %s" % ("the edge" if not inside(c) else "a rock"), &"collision")
+				_damage(t, 1 + extra + ram, "collision with %s" % ("the edge" if not inside(c) else "a rock"), &"collision")
 			return
 		var other := unit_at(c)
 		if other != null:
 			if not t.traits.has(&"armoured") and not _spared(t, &"collision"):
 				var more := (1 if other.traits.has(&"barbed") else 0) + (2 if other.traits.has(&"crushing") else 0)
-				_damage(t, 1 + more + extra, "collision with %s" % other.name, &"collision")
+				_damage(t, 1 + more + extra + ram, "collision with %s" % other.name, &"collision")
 			if not other.traits.has(&"bodiless") and not _spared(other, &"collision"):
 				_damage(other, 1 + extra, "collision with %s" % t.name, &"collision")
 			return
+		t.shoved = true
 		_enter(t, c, "push")
 
 

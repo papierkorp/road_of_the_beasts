@@ -31,6 +31,8 @@ var aura_strong := false
 var held := 0
 ## Steps of this turn that cost nothing yet (Skitter, a Slipstream it started its turn in).
 var free_steps := 0
+## Moved by a push, a pull or a Current since its last turn began.
+var shoved := false
 ## Passives taken in the tree (`NxContent.TRAITS`).
 var traits: Array[StringName] = []
 ## Each {id, name, kind, cost, damage, push, shape, reach}.
