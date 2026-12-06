@@ -165,3 +165,39 @@ Damage by cause over all battles: skills 576 (64 %), collisions 226 (25 %), Thor
 - *Catching follows the numbers of the catcher:* about 1 of 10 wild monsters in an even battle, 4 of 10 at two against one, 4 to 5 of 10 at three against one. One against one is the hardest catch.
 - *Three against one is short and one-sided,* above all on 5 × 5 (4.6 rounds, 50 battles under 3 rounds): a single wild monster needs more than the same rank to stand.
 - *The second side wins a little more often* in nearly every even row (for example 98 against 77).
+
+## S052 · 2026-12-06 · the start after the change of the branches
+
+**Battle:** announce and push, single player. **Asked by the user:** the rows of S051 again on the state built after it: every monster starts with 3 rises, the first skill of every Element is its announced attack (Qi Gathering), wild monsters are met on the board of their Element, a way without damage on every board. The first 3 rises of every monster of both sides learn skills. The falling edge was built after this series and is not in it. `godot/tools/sim.gd`; 200 battles per row (8 seeds of 25), 40 rounds at most; the catching side plays as in S050.
+
+| Rank | Team | Board | Ended | Mean rounds | Under 3 | Over 5 | Catcher wins | Wild win | Battles with a catch | Caught of wild | Trees fallen |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Qi Gathering 1 | 1 against 1 | 5 | 199 | 4.6 | 37 | 50 | 102 | 96 | 41 | 41 / 200 | 87 |
+| Qi Gathering 1 | 2 against 2 | 5 | 200 | 4.8 | 13 | 57 | 85 | 114 | 57 | 61 / 400 | 132 |
+| Qi Gathering 1 | 2 against 2 | 7 | 198 | 6.0 | 6 | 81 | 88 | 110 | 52 | 55 / 400 | 84 |
+| Qi Gathering 1 | 2 against 1 | 5 | 200 | 4.0 | 38 | 34 | 174 | 25 | 98 | 98 / 200 | 107 |
+| Qi Gathering 1 | 3 against 3 | 7 | 199 | 6.4 | 4 | 116 | 66 | 133 | 59 | 64 / 600 | 96 |
+| Foundation 1 | 3 against 3 | 7 | 197 | 6.9 | 0 | 120 | 88 | 108 | 47 | 52 / 600 | 63 |
+| Qi Gathering 1 | 3 against 1 | 5 | 200 | 3.4 | 52 | 11 | 196 | 4 | 119 | 119 / 200 | 115 |
+| Qi Gathering 1 | 3 against 1 | 7 | 198 | 4.2 | 29 | 26 | 196 | 2 | 107 | 107 / 200 | 81 |
+
+**Two tamers, nobody catches:**
+
+| Rank | Team | Board | Ended | Mean rounds | Under 3 | Over 5 | Side 1 wins | Side 2 wins | Trees fallen |
+|---|---|---|---|---|---|---|---|---|---|
+| Qi Gathering 1 | 1 against 1 | 5 | 199 | 4.6 | 42 | 53 | 88 | 111 | 70 |
+| Qi Gathering 1 | 3 against 3 | 7 | 200 | 6.3 | 1 | 120 | 85 | 115 | 111 |
+| Foundation 1 | 3 against 3 | 7 | 196 | 7.1 | 1 | 109 | 102 | 93 | 73 |
+
+- **Damage by cause,** three against three at Qi Gathering 1: collisions 20 %, Blaze 10 %, Thorns 7 %, Tidal Wave 6 %, Lash and Landslide 5 % each, the fall of the own tree 5 %, Thorn Hide 4 %. Collisions are 16–24 % in every row (28–38 % in S051).
+- **Length:** of the 200 battles of three against three at Qi Gathering 1, 16 to 18 reached round 10 and 3 to 5 round 15.
+
+**Limits** as in S050.
+
+**Observations** (indications):
+
+- *The start works now:* nearly every battle ends (15 of 2 200 did not), three against three takes 6 to 7 rounds instead of 12 to 16, and trees fall in about half of the battles. The change is the announced attack at Qi Gathering together with the rises of the start; this series does not separate the two.
+- *One against one and three against one are short:* about a fifth and a quarter of them end before round 3.
+- *Catching is easier:* 1 of 5 wild monsters in one against one, 1 of 2 at two or three against one, about 1 of 10 in an even battle of three.
+- *The second side wins more often* in the even rows at Qi Gathering 1 (111 against 88, 115 against 85); not at Foundation 1.
+- *The falling edge would touch few battles:* fewer than 1 of 10 reach round 10.

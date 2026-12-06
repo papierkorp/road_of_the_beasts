@@ -9,8 +9,9 @@
 
 After playing:
 
-- The start: 3 rises and an announced attack at Qi Gathering; are the first battles lively now? Three against three ran 12 to 16 rounds at the first ranks ([S051](../../../simulation_log.md)).
-- Catching: bots catch about 1 of 10 wild monsters in an even battle. Should the catch come earlier (at low HP on Seal Ground, not only at 0)?
+- The start: 3 rises and an announced attack at Qi Gathering; in [S052](../../../simulation_log.md) the first battles end in 5 to 7 rounds, a fifth of one against one before round 3. Too short?
+- The second side won more often at Qi Gathering 1 (115 against 85): does going first cost too much?
+- Catching: bots catch 1 of 5 wild monsters in one against one and 1 of 10 in an even battle of three. Enough, or should the catch come earlier (at low HP on Seal Ground)?
 - Three against one is short and one-sided: what makes a single wild monster stand (rank, HP)?
 - The falling edge: are rounds 10, 15 and 20 right, and is it fair that a monster on the ring falls outright?
 - The board of 5 × 5 for one against one, and which board two against two takes.
