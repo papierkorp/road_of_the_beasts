@@ -534,7 +534,7 @@ func _begin_turn() -> void:
 	u.used.clear()
 	u.stepped = false
 	u.stride = false
-	u.held = 2 if u.held == 1 else 0
+	u.held = [0, 2, 3, 0][u.held]             # held for this turn; after it one turn in which nothing can hold it
 	u.free_steps = (1 if u.traits.has(&"skitter") else 0) + _aura_power(u.pos, &"slipstream", u.side, false, u)
 	u.guard = 0
 	_carried.clear()
@@ -1188,8 +1188,11 @@ func _apply(u: NxUnit, card: Dictionary, dir: int) -> void:
 			for c in area(u, card, dir):
 				var t := unit_at(c)
 				if t != null and t != u and not t.sprite and t.side != u.side:
-					t.held = 1
-					_log("hold", t, "%s is held: it cannot step in its next turn" % t.name)
+					if t.held == 0:
+						t.held = 1
+						_log("hold", t, "%s is held: it cannot step in its next turn" % t.name)
+					else:
+						_log("hold", t, "%s cannot be held again so soon" % t.name)
 			_strike(u, card, dir)
 		_:
 			_strike(u, card, dir)

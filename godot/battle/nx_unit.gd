@@ -26,7 +26,8 @@ var aura: StringName
 var aura_wide := false
 ## The stronger aura of its Element branch: what the aura does counts twice (`NxContent.AURAS`).
 var aura_strong := false
-## Held: 1 from the moment a skill holds it, 2 during its next turn, in which it cannot step; then free again.
+## Held: 1 from the moment a skill holds it, 2 during its next turn, in which it cannot step, 3 from then until
+## its turn after that has begun: nothing can hold it again so soon.
 var held := 0
 ## Steps of this turn that cost nothing yet (Skitter, a Slipstream it started its turn in).
 var free_steps := 0

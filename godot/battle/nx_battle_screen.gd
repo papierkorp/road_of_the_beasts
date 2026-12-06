@@ -16,6 +16,8 @@ var _look := Vector2i(-1, -1)
 var _queue: VBoxContainer
 var _log: RichTextLabel
 var _card: RichTextLabel
+## While it is pressed a tap only looks at a square: what a pointer does by resting on it.
+var _look_only: Button
 var _skills: VBoxContainer
 var _hint: Label
 var _confirm: Button
@@ -176,6 +178,27 @@ func _build_ui() -> void:
 	_log.add_theme_font_size_override("normal_font_size", 16)
 	left.add_child(_log)
 
+	# beside the left panel: put it away for more of the board, and look at squares without acting
+	var tools := HBoxContainer.new()
+	tools.add_theme_constant_override("separation", 8)
+	tools.position = Vector2(_room.x + 10, 10)
+	add_child(tools)
+	var fold := Button.new()
+	fold.text = "◀ Info"
+	fold.custom_minimum_size = Vector2(96, 48)
+	fold.pressed.connect(func() -> void:
+		left_panel.visible = not left_panel.visible
+		fold.text = "◀ Info" if left_panel.visible else "Info ▶"
+		tools.position.x = (_room.x if left_panel.visible else 0.0) + 10
+		_view.side_room = Vector2(_room.x if left_panel.visible else 0.0, _room.y))
+	tools.add_child(fold)
+	_look_only = Button.new()
+	_look_only.text = "Look"
+	_look_only.toggle_mode = true
+	_look_only.custom_minimum_size = Vector2(96, 48)
+	_look_only.tooltip_text = "While it is on, a tap on a square only shows what is there."
+	tools.add_child(_look_only)
+
 	var right_panel := PanelContainer.new()
 	right_panel.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 	right_panel.offset_left = -_room.y
@@ -259,7 +282,7 @@ func _on_cell(c: Vector2i) -> void:
 	if _placing:
 		_place_tap(c)
 		return
-	if not _my_turn() and not (_quick_open and _aim_tamer >= 0):
+	if _look_only.button_pressed or (not _my_turn() and not (_quick_open and _aim_tamer >= 0)):
 		_inspect(c)
 		return
 	var u := b.active()
@@ -589,7 +612,7 @@ func _refresh() -> void:
 		l.text = "%s%s · T%d · %d HP" % [state, q.name, q.tempo, q.hp]
 		if q.boost > 0:
 			l.text += "  +%d AP" % q.boost
-		if q.held > 0:
+		if q.held == 1 or q.held == 2:
 			l.text += "  held"
 		if q.twice:
 			l.text += "  ×2 next round"
@@ -751,7 +774,9 @@ func _card_text(u: NxUnit) -> String:
 		t += "[b]HP[/b] %d/%d\nCalled by %s. It has no turn; it can be struck and moved, and fades when its caller falls.\n\n" % [u.hp, u.max_hp, b.units[u.owner].name]
 	else:
 		t += "[b]HP[/b] %d/%d   [b]AP[/b] %d/%d   [b]Tempo[/b] %d/%d\n\n" % [u.hp, u.max_hp, u.ap, u.max_ap, u.pace, u.tempo]
-		if u.held > 0:
+		if u.held == 3:
+			t += "It was held: nothing can hold it again until its next turn has passed.\n\n"
+		elif u.held > 0:
 			t += "[color=#%s]Held: it cannot step %s.[/color]\n\n" % [UiTheme.CINNABAR.to_html(false), "in this turn" if u.held == 2 else "in its next turn"]
 	t += "[b]Aura · %s[/b] (%s%s)\n%s\n\n" % [aura[0], "the 8 squares around" if u.aura_wide else "the 4 squares around", ", stronger" if u.aura_strong else "", aura[1] + ((" Stronger: " + aura[2]) if u.aura_strong else "")]
 	for id in u.traits:

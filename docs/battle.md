@@ -80,7 +80,7 @@ A skill faces one of the four directions and takes the squares of its shape. Wha
 | **Swap** | at once | changes places with the first monster in its shape; both enter their new squares |
 | **Leap over** | at once | the monster lands on the furthest free square within its range, over monsters and Rocks; landing is entering |
 | **Turn** | at once | the announced attack of every monster in its shape now faces the way this skill faces; an ally's too |
-| **Hold** | at once | an enemy in its shape cannot step in its next turn; it can still be pushed, pulled and use skills |
+| **Hold** | at once | an enemy in its shape cannot step in its next turn; it can still be pushed, pulled and use skills. After that turn nothing can hold it again until its turn after has begun: of three turns at most one is held |
 
 **The announced attack:**
 

@@ -34,7 +34,7 @@ Handover of 2026-12-06.
   3. **Agent:** nothing without the user; a new measuring series only when asked.
 - **Not checked by anyone:** the battle on a phone (the installed build is older and holds the old game), the two-finger gestures of the board, Placement, Quick Hand and the Reserve by hand. Agent checks were rule tests and screenshots.
 - **The edge falls** from round 10 on, so that every battle ends by round 20; not measured.
-- **Tests:** 99 cases, 0 failures (full run of `res://tests`).
+- **Tests:** 100 cases, 0 failures (full run of `res://tests`).
 
 ## Open Questions for the User
 

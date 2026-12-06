@@ -1227,3 +1227,22 @@ func test_the_edge_falls_at_round_ten_with_all_that_stands_on_it() -> void:
 	while not x.over and x.round_no < 21:
 		x.end_turn()
 	assert_bool(x.over).is_true()                      # no battle outlasts the board
+
+
+func test_a_monster_that_was_held_cannot_be_held_again_at_once() -> void:
+	var x := _battle([_unit("A", 9, 3, [&"snare"])], [_unit("B", 9, 1)], [Vector2i(3, 5), Vector2i(3, 3)])
+	x.use_skill(0, 0)
+	x.end_turn()                                       # B: held, it cannot step
+	assert_bool(x.can_step(1)).is_false()
+	x.end_turn()
+	x.use_skill(0, 0)                                  # A tries again: too soon
+	x.end_turn()
+	assert_bool(x.can_step(1)).is_true()
+	x.end_turn()
+	x.use_skill(0, 0)                                  # and again, while B's free turn has only just passed
+	x.end_turn()
+	assert_bool(x.can_step(1)).is_true()
+	x.end_turn()
+	x.use_skill(0, 0)                                  # now it holds again
+	x.end_turn()
+	assert_bool(x.can_step(1)).is_false()

@@ -196,7 +196,7 @@ static func score(b: NxBattle, side: int) -> float:
 		total += (0.3 * u.pace + 1.2 * u.boost + (6.0 if u.twice else 0.0)) * (1.0 if mine else -1.0)
 		if u.still > 0:
 			total -= 5.0 if mine else -5.0
-		if u.held > 0:
+		if u.held == 1 or u.held == 2:
 			total -= 2.0 if mine else -2.0
 		if u.guard > 0:
 			total += 3.0 if mine else -3.0
