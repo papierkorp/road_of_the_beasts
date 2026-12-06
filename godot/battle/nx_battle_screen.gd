@@ -243,6 +243,38 @@ func _build_ui() -> void:
 	right.add_child(foot)
 
 
+## What a skill button shows: a small tag of its kind (announced in red, else what it does), its name and its AP.
+func _skill_face(card: Dictionary, faded: bool) -> Control:
+	var tags := NxContent.skill_tags(card)
+	var announced: bool = tags.when == "ANNOUNCED"
+	var what: String = "ANN" if announced else {"DAMAGE": "DMG", "TERRAIN": "LAND", "SUMMON": "CALL"}.get(tags.what[-1] if not tags.what.is_empty() else "SELF", tags.what[-1] if not tags.what.is_empty() else "SELF")
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 8)
+	row.modulate.a = 0.45 if faded else 1.0
+	var tag := Label.new()
+	tag.text = what
+	tag.custom_minimum_size = Vector2(44, 0)
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tag.add_theme_font_size_override("font_size", 13)
+	tag.add_theme_color_override("font_color", UiTheme.PAPER_LIGHT)
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = UiTheme.CINNABAR if announced else UiTheme.INK_SOFT
+	plate.set_corner_radius_all(4)
+	plate.set_content_margin_all(3)
+	tag.add_theme_stylebox_override("normal", plate)
+	row.add_child(tag)
+	var name := Label.new()
+	name.text = "%s · %d AP" % [card.name, int(card.cost)]
+	name.clip_text = true
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(name)
+	return row
+
+
 func _title(text: String) -> Label:
 	var l := Label.new()
 	l.text = text
@@ -635,8 +667,7 @@ func _refresh() -> void:
 	for i in u.skills.size():
 		var card: Dictionary = u.skills[i]
 		var x := Button.new()
-		x.text = "%s · %d AP" % [card.name, int(card.cost)]
-		x.clip_text = true
+		x.add_child(_skill_face(card, not mine or not b.can_use(i)))
 		x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		x.custom_minimum_size = Vector2(0, 52)
 		x.toggle_mode = true
