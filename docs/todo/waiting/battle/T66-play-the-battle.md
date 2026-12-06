@@ -48,7 +48,6 @@ Every rule is a working value. Chosen while writing and building:
 - **The pool** has 28 nodes, all from Core on; it has to grow much for 100 monsters.
 - **Talent is drawn** at 60 / 30 / 10 of 100.
 - **A wild monster** carries skills at random beside its own; the AI values Tempo left a little and does not use the switch for steps.
-- **All monsters, skills and numbers** are test content with invented names.
 
 ## To do
 
