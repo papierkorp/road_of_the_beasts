@@ -42,7 +42,6 @@ Every rule is a working value. Chosen while writing and building:
 - **Every skill of the Kins and Elements** and all their numbers.
 - **The three upgrades of a skill are made by one rule** from its kind (more damage or push, a wider shape or longer reach, cheaper or a third thing); terrain, swap, marker, Gather and Overdrive got effects of their own for it.
 - **The 15 masteries,** which three each Kin offers (two Kins share Unyielding, Evasive and Steadfast), and the six new auras with what their stronger form does.
-- **The four blueprints** and their numbers; the start HP of the monsters (6 to 10).
 - **The three new kinds of skill** as built: Feint turns every announced attack in its squares to face the way it faces; Snare holds enemies only; Vault lands on the furthest free square. Snare took the place of Lash in the Flora branch.
 - **The pool** has 28 nodes, all from Core on; it has to grow much for 100 monsters.
 - **A wild monster** carries skills at random beside its own; the AI values Tempo left a little and does not use the switch for steps.
