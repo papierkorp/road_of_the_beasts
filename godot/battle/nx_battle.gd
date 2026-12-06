@@ -3,7 +3,14 @@ extends RefCounted
 ## The rules of the battle (docs/battle.md): the whole state of a battle and every way to change it.
 ## No view, no input: the screen and the AI call `step`, `use_skill` and `end_turn` and read `events`.
 
-const SIZE := 7
+## The side of the board in squares, odd: 7, or 5 for one monster against one. Whoever starts a battle sets it
+## first (`board_size`); all battles alive at one time share it.
+static var SIZE := 7
+
+
+## The board a battle of `team` monsters a side is fought on.
+static func board_size(team: int) -> int:
+	return 5 if team <= 1 else 7
 ## A Current carries north, east, south or west: `CURRENT_N + direction`.
 enum {PLAIN, ROCK, THORNS, SPRING, CURRENT_N, CURRENT_E, CURRENT_S, CURRENT_W, SEAL}
 const TERRAIN_NAMES: Array[String] = ["Plain", "Rock", "Thorns", "Spring", "Current north", "Current east", "Current south", "Current west", "Seal Ground"]
@@ -85,7 +92,8 @@ const TREE_ROUNDS := 3
 static func create(team_a: Array[NxUnit], team_b: Array[NxUnit], seed: int, trees := true) -> NxBattle:
 	var b := NxBattle.new()
 	b.terrain = make_board(seed)
-	var xs := [3, 1, 5]
+	var mid := SIZE / 2
+	var xs := [mid, mid - 2, mid + 2]
 	for side in 2:
 		var team := team_a if side == 0 else team_b
 		for i in team.size():
@@ -100,7 +108,7 @@ static func create(team_a: Array[NxUnit], team_b: Array[NxUnit], seed: int, tree
 			b.terrain[b._at(u.pos)] = PLAIN
 	if trees:
 		for side in 2:
-			var home := Vector2i(3, SIZE - 2) if side == 0 else Vector2i(SIZE - 4, 1)
+			var home := Vector2i(mid, SIZE - 2) if side == 0 else Vector2i(SIZE - 1 - mid, 1)
 			b.terrain[b._at(home)] = PLAIN
 			b.tree_home[side] = home
 			b._plant(side, home)
@@ -119,11 +127,12 @@ func _grow_bushes(seed: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed + 7919
 	var free: Array[Vector2i] = []
-	for y in range(2, 4):
+	var mid := SIZE / 2
+	for y in range(mini(2, mid), mid + 1):
 		for x in SIZE:
 			var c := Vector2i(x, y)
 			var twin := Vector2i(SIZE - 1 - x, SIZE - 1 - y)
-			if (y < 3 or x < 3) and ground(c) == PLAIN and ground(twin) == PLAIN and unit_at(c) == null and unit_at(twin) == null:
+			if (y < mid or x < mid) and ground(c) == PLAIN and ground(twin) == PLAIN and unit_at(c) == null and unit_at(twin) == null:
 				free.append(c)
 	if free.is_empty():
 		return
@@ -159,7 +168,7 @@ func _plant(side: int, at: Vector2i) -> void:
 	tree_back[side] = 0
 
 
-## A board mirrored through its centre: three pairs of rocks, three pairs of Thorns, a pair of Springs and a pair of Currents; the start rows stay empty.
+## A board mirrored through its centre: three pairs of rocks, three pairs of Thorns, a pair of Springs and a pair of Currents (fewer on the small board); the start rows stay empty.
 static func make_board(seed: int) -> PackedByteArray:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
@@ -168,11 +177,15 @@ static func make_board(seed: int) -> PackedByteArray:
 	# the upper half and the left of the middle row; the other half mirrors it. Rocks keep off the row in front of
 	# the start squares, so that no monster starts walled in.
 	var free: Array[Vector2i] = []
-	for y in range(1, 4):
+	var mid := SIZE / 2
+	for y in range(1, mid + 1):
 		for x in SIZE:
-			if y < 3 or x < 3:
+			if y < mid or x < mid:
 				free.append(Vector2i(x, y))
-	for kind: int in [ROCK, ROCK, ROCK, THORNS, THORNS, THORNS, SPRING, CURRENT_N]:
+	var lies: Array[int] = [ROCK, ROCK, ROCK, THORNS, THORNS, THORNS, SPRING, CURRENT_N]
+	if SIZE < 7:                              # the small board: a pair of Rocks and two of Thorns, nothing that heals
+		lies = [ROCK, THORNS, THORNS]
+	for kind: int in lies:
 		var pool := free.filter(func(c: Vector2i) -> bool: return kind != ROCK or c.y > 1)
 		var c: Vector2i = pool[rng.randi_range(0, pool.size() - 1)]
 		free.erase(c)

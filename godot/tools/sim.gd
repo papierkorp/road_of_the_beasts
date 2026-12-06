@@ -1,12 +1,18 @@
 extends SceneTree
 ## Measuring tool: the AI plays both sides of battles with monsters and tamers drawn at random at one rank, and
 ## writes one JSON line per battle (who had what, who won, rounds, uses and damage by cause). See tools/README.md.
-# -- <rank> <battles> <seed> <outfile>
+# -- <rank> <battles> <seed> <outfile> [<team> [<catch> [<size>]]]
+# <team>: monsters per side, 1 to 3 (3 without it). <catch>: `new` or `old`: side 1 are wild monsters without a tamer
+# and side 0 tries to catch with the Seal; `old` plays the Seal as one square for 2 rounds, `none` is a battle of two
+# tamers. <size>: the side of the board, 5 or 7 (without it the one the game takes for that team).
 
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	var rank := int(a[0]); var count := int(a[1]); var seed := int(a[2])
 	var f := FileAccess.open(a[3], FileAccess.WRITE)
+	var team := int(a[4]) if a.size() > 4 else 3
+	var catching: String = a[5] if a.size() > 5 and a[5] != "none" else ""
+	NxBattle.SIZE = int(a[6]) if a.size() > 6 else NxBattle.board_size(team)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
 	var ids := NxContent.species_ids()
@@ -16,7 +22,7 @@ func _initialize() -> void:
 		var teams := [[], []]
 		for side in 2:
 			var info := {species = [], blueprint = [], nature = [], nodes = [], skills = [], tempo = 0, hp = 0, ap = 0}
-			for i in 3:
+			for i in team:
 				var sp := NxContent.species(ids[rng.randi_range(0, ids.size() - 1)])
 				var m := NxBuild.random_monster(sp, rank, rng)
 				var u := NxBuild.monster(m, stage)
@@ -32,8 +38,15 @@ func _initialize() -> void:
 		var ta: Array[NxUnit] = []; ta.assign(teams[0])
 		var tb: Array[NxUnit] = []; tb.assign(teams[1])
 		var b := NxBattle.create(ta, tb, rng.randi())
+		b.wild = catching != ""
 		for side in 2:
-			b.tamers[side] = NxBuild.random_tamer(rank, rng)
+			if b.wild and side == 1:
+				rec.sides[side]["tamer_skills"] = []; rec.sides[side]["tamer_nodes"] = []
+				continue
+			b.tamers[side] = NxBuild.random_tamer(rank, rng, b.wild)
+			if catching == "old":
+				b.tamers[side].skills[0].shape = &"single"
+				b.tamers[side].skills[0].reach = 2
 			rec.sides[side]["tamer_skills"] = b.tamers[side].skills.map(func(c): return String(c.id))
 			rec.sides[side]["tamer_nodes"] = b.tamers[side].nodes.map(func(x): return String(x))
 		b.start()
@@ -78,6 +91,9 @@ func _initialize() -> void:
 							fell_by["TREE"] = fell_by.get("TREE", 0) + 1
 						else:
 							fell_by[last_cause] = fell_by.get(last_cause, 0) + 1
+		rec["caught"] = b.caught.size()
+		rec["team"] = team
+		rec["size"] = NxBattle.SIZE
 		rec["rounds"] = b.round_no
 		rec["ended"] = b.over
 		rec["winner"] = b.winner if b.over else 2

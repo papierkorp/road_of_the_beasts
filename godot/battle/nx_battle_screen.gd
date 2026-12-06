@@ -63,15 +63,15 @@ func _new_battle() -> void:
 			NxSession.team.append(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), rank, rng))
 	var mine: Array[NxUnit] = []
 	var bench: NxUnit = null                  # the fourth monster waits outside
-	for m in NxSession.team:
-		var made := NxBuild.monster(m, stage)
-		if mine.size() < 3:
-			mine.append(made)
-		elif bench == null:
-			bench = made
+	for k in NxSession.team.size():
+		if k < NxSession.team_size:
+			mine.append(NxBuild.monster(NxSession.team[k], stage))
+		elif k == 3:
+			bench = NxBuild.monster(NxSession.team[k], stage)
 	var foes: Array[NxUnit] = []
 	for i in mine.size():
 		foes.append(NxBuild.monster(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), rank, rng), stage))
+	NxBattle.SIZE = NxBattle.board_size(mine.size())
 	b = NxBattle.create(mine, foes, rng.randi())
 	b.wild = NxSession.wild and not NxSession.hotseat and not NxSession.auto
 	b.tamers[0] = NxBuild.tamer(NxSession.tamer_nodes, NxSession.tamer_carried, b.wild, NxSession.tamer_rank)

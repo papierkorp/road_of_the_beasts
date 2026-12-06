@@ -9,6 +9,7 @@ const TEAM := 4
 
 var _columns: HBoxContainer
 var _rises: Label
+var _size: Label
 
 
 func _ready() -> void:
@@ -62,6 +63,10 @@ func _ready() -> void:
 	_rises = Label.new()
 	bar.add_child(_rises)
 	_bar_button(bar, "+", _change_rises.bind(1))
+	_bar_button(bar, "−", _change_size.bind(-1))
+	_size = Label.new()
+	bar.add_child(_size)
+	_bar_button(bar, "+", _change_size.bind(1))
 	var two := CheckBox.new()
 	two.text = "Two players at this device"
 	two.button_pressed = NxSession.hotseat
@@ -92,6 +97,11 @@ func _bar_button(parent: Control, text: String, action: Callable) -> Button:
 	return x
 
 
+func _change_size(by: int) -> void:
+	NxSession.team_size = clampi(NxSession.team_size + by, 1, TEAM - 1)
+	_rebuild()
+
+
 ## A lower rank takes back what it no longer gives: nodes above its tier, then the last ones taken.
 func _change_rises(by: int) -> void:
 	NxSession.monster_rank = clampi(NxSession.monster_rank + by, 0, NxBuild.tamer_max_rank())
@@ -115,8 +125,10 @@ func _rebuild() -> void:
 		c.queue_free()
 	_columns.add_child(_tamer_column())
 	var bench := NxBuild.tamer_passives(NxSession.tamer_nodes).has(&"reserve")
-	for i in (TEAM if bench else TEAM - 1):
-		_columns.add_child(_column(i))
+	_size.text = "%d against %d" % [NxSession.team_size, NxSession.team_size]
+	for i in TEAM:                                # the monsters that fight, then the Reserve
+		if i < NxSession.team_size or (bench and i == TEAM - 1):
+			_columns.add_child(_column(i))
 
 
 func _column(i: int) -> Control:

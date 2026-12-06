@@ -9,6 +9,9 @@
 
 After playing:
 
+- The start: with the own skill alone the first battles lack damage ([S050](../../../simulation_log.md)): should every own skill deal damage, should a monster start with more than one skill, or should the first rises be set?
+- Catching: bots catch 2 to 8 of 100 wild monsters. Does a person do better, or must the catch come earlier (for example at low HP on Seal Ground, not only at 0)?
+- The board of 5 × 5 for one against one, and which board two against two takes.
 - The board: is it dangerous enough with three pairs of Rocks, three of Thorns and the pair of Thornbushes, or too full? Should the Tree of Life get an aura?
 - The homes of the special things ([monsters.md §4](../../../monsters.md#4-the-rule-of-the-branches)): do Kins and Elements feel different by them?
 - The Tree of Life: do its numbers hold (8 HP, 3 damage, back after 3 rounds), and is 7 × 7 still the right board with two more things on it? In S049 2 % of the battles still did not end.
@@ -32,6 +35,7 @@ Every rule is a working value. Chosen while writing and building:
 - **Pushing stays in the four directions.**
 - **Which Kin and Element each of the eleven monsters has,** its aura, its own skill and its mastery; the seven own skills made new as pushes and pulls (Shell Spin, Undertow, Wingbeat, Fire Spit, Heave, Ghost Wind, Burrow Charge), and which monster got a skill, a passive or a change as its mastery. A skill won as mastery brings no upgrades and takes a place among the carried skills.
 - **Breaking Rocks:** an announced rush (Dive) stops before a Rock and does not break it; the Bolt of the tamer breaks none; the AI does not aim at Rocks.
+- **The small board** holds a pair of Rocks, two of Thorns and the Thornbushes, no Spring and no Current; trees stand on it too.
 - **The Thornbush:** 4 HP, one pair, drawn by the seed of the board; the AI leaves it alone.
 - **The cup** stands around the second square ahead and is the third upgrade of Wall and of Riptide; it took the place of Vast Wall and Savage Riptide. A cup of Rocks with the user in its mouth is still a full cage.
 - **Which thing is at home where,** and that an own skill may borrow (Hook, Undertow pull outside Aquatic). Emberfang, Stormhorn and Brinemaw were added so that every Kin and Element has a monster; the Kins Beast and Aquatic and the Element Thunder with all they hold were made for them.

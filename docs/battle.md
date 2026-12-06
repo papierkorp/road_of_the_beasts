@@ -36,7 +36,7 @@ A monster also has **one aura** ([§6](#6-auras)), its own skill and the skills 
 
 ## 4. The Board
 
-7 × 7 squares, mirrored through its centre. A square has **one terrain** and at most **one occupant**: a monster, a Sprite ([§5](#5-skills)), a Thornbush or a Tree of Life. Auras, announced attacks and markers are not part of the square: they belong to their monster.
+7 × 7 squares, mirrored through its centre; **one monster against one fights on 5 × 5.** A square has **one terrain** and at most **one occupant**: a monster, a Sprite ([§5](#5-skills)), a Thornbush or a Tree of Life. Auras, announced attacks and markers are not part of the square: they belong to their monster.
 
 | Terrain | What it does |
 |---|---|
@@ -47,7 +47,7 @@ A monster also has **one aura** ([§6](#6-auras)), its own skill and the skills 
 | Seal Ground | laid by the tamer only ([§8](#8-the-tamer)); gone after its rounds, at the start of a round |
 | Current | has a direction. A monster that enters is carried 1 square that way, at once; **a Current carries a monster once per action.** A monster still standing on it at the start of its own turn is carried again. A blocked way is a collision |
 
-**What lies on a board:** three pairs of Rocks, three of Thorns, a pair of Springs, a pair of Currents and a pair of Thornbushes, between the start rows. Thorns laid in a battle stay; a Rock stays until an announced attack breaks it.
+**What lies on a board:** three pairs of Rocks, three of Thorns, a pair of Springs, a pair of Currents and a pair of Thornbushes, between the start rows; on 5 × 5 a pair of Rocks, two of Thorns and the Thornbushes. Thorns laid in a battle stay; a Rock stays until an announced attack breaks it.
 
 **The Thornbush** belongs to no side and has no turn. It has 4 HP and the aura Thorn Hide ([§6](#6-auras)), which hurts the monsters of both sides; it can be struck and moved by both.
 

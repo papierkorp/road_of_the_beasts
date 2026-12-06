@@ -4,6 +4,8 @@ extends RefCounted
 ## plays the one whose end it likes best. It knows nothing the player cannot see.
 
 const BUDGET := 2500
+## The round after which a tamer who wants to catch fights to win instead.
+const GIVE_UP := 15
 
 ## Ways to the nearest enemy, by the squares the enemies stand on: they rarely move during one turn.
 static var _ways := {}
@@ -27,11 +29,17 @@ static func _search(b: NxBattle, me: int, side: int, path: Array[Dictionary], ct
 	if ctx.left <= 0:
 		return
 	var u := b.active()
-	# the tamer: what moves, heals or changes an announced attack; it lays no terrain
+	# the tamer: what moves, heals or changes an announced attack; of terrain it lays the Seal only, against wild
+	# monsters, on or next to one that is hurt
 	for i in b.tamer().skills.size():
-		if not b.can_tamer(i) or b.tamer().skills[i].kind == &"terrain":
+		var seal: bool = b.wild and side == 0 and b.tamer().skills[i].id == NxContent.SEAL
+		if not b.can_tamer(i) or (b.tamer().skills[i].kind == &"terrain" and not seal):
 			continue
 		var targets := b.tamer_targets(i)
+		if seal:
+			targets = targets.filter(func(c: Vector2i) -> bool:
+				return b.units.any(func(w: NxUnit) -> bool:
+					return w.alive and w.side == 1 and not w.sprite and w.hp < w.max_hp and absi(w.pos.x - c.x) + absi(w.pos.y - c.y) <= 1))
 		if b.tamer().skills[i].kind == &"revive":
 			targets = targets.slice(0, 3)            # where it returns matters little to the plan
 		for c in targets:
@@ -134,9 +142,33 @@ static func _key(b: NxBattle) -> String:
 
 ## How good a position is for `side`.
 static func score(b: NxBattle, side: int) -> float:
+	# against wild monsters side 0 wants to catch: a caught one counts, one felled beside the Seal is a loss while a
+	# catch is still possible, and a win without a catch is put off as long as one is
+	var can_catch := false
+	var held_seal := false
+	if b.wild:
+		can_catch = b.terrain.has(NxBattle.SEAL)
+		for i in b.tamers[0].skills.size():
+			if b.tamers[0].skills[i].id == NxContent.SEAL and b.tamer_left(0, i) > 0:
+				can_catch = true
+				held_seal = true
 	if b.over:
+		if b.wild and side == 0 and b.winner == 0:
+			return 5.0 if b.caught.is_empty() and can_catch and b.round_no <= GIVE_UP else 1000.0 + 60.0 * b.caught.size()
 		return 0.0 if b.winner == 2 else (1000.0 if b.winner == side else -1000.0)
 	var total := 0.0
+	if b.wild:
+		var sign := 1.0 if side == 0 else -1.0
+		total += 60.0 * b.caught.size() * sign
+		if held_seal:                                # a Seal not yet laid is worth keeping until a monster is half down
+			total += 6.0 * sign
+		for u in b.units:
+			if u.side != 1 or u.sprite:
+				continue
+			if u.alive and b.ground(u.pos) == NxBattle.SEAL:       # the more it is hurt, the nearer the catch
+				total += 12.0 * (1.0 - float(u.hp) / u.max_hp) * sign
+			elif not u.alive and not b.caught.has(u.index) and can_catch and side == 0 and b.round_no <= GIVE_UP:
+				total -= 14.0
 	var way := _way(b, side)
 	for bolt in b.bolts:                        # counted like an announced attack: who stands in it may still leave
 		for c: Vector2i in bolt.cells:

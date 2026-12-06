@@ -435,21 +435,26 @@ func test_a_wild_monster_that_falls_on_seal_ground_is_caught() -> void:
 	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.PLAIN)
 
 
-func test_seal_ground_lies_two_rounds_and_longer_and_wider_by_the_tree() -> void:
+func test_seal_ground_lies_three_rounds_on_five_squares_and_longer_and_wider_by_the_tree() -> void:
 	var x := _battle([_unit("A", 5, 3)], [_unit("B", 5, 1)], [Vector2i(3, 4), Vector2i(0, 0)])
 	_tamer(x, [])
 	x.use_tamer(0, Vector2i(3, 2))
+	assert_int(x.ground(Vector2i(4, 2))).is_equal(NxBattle.SEAL)       # the square and the 4 around it
+	assert_int(x.ground(Vector2i(4, 3))).is_equal(NxBattle.PLAIN)
 	for k in 4:
 		x.end_turn()                                   # into round 3
-	assert_int(x.round_no).is_equal(3)
+	assert_int(x.ground(Vector2i(3, 2))).is_equal(NxBattle.SEAL)
+	for k in 2:
+		x.end_turn()                                   # into round 4
+	assert_int(x.round_no).is_equal(4)
 	assert_int(x.ground(Vector2i(3, 2))).is_equal(NxBattle.PLAIN)
 	var y := _battle([_unit("A", 5, 3)], [_unit("B", 5, 1)], [Vector2i(3, 4), Vector2i(0, 0)])
-	_tamer(y, [], ["seal_wide", "seal_long", "seal_great"])
+	_tamer(y, [], ["seal_wide", "seal_long"])
 	y.use_tamer(0, Vector2i(3, 2))
 	assert_int(y.ground(Vector2i(4, 2))).is_equal(NxBattle.SEAL)
 	assert_int(y.ground(Vector2i(4, 3))).is_equal(NxBattle.SEAL)
-	for k in 4:
-		y.end_turn()
+	for k in 6:
+		y.end_turn()                                   # into round 4
 	assert_int(y.ground(Vector2i(3, 2))).is_equal(NxBattle.SEAL)
 
 
@@ -458,12 +463,12 @@ func test_a_drawing_seal_pulls_and_a_walled_seal_raises_rocks_that_go_with_it() 
 	_tamer(x, [], ["seal_pull", "seal_walls"])
 	x.use_tamer(0, Vector2i(3, 2))
 	assert_that(x.units[1].pos).is_equal(Vector2i(3, 1))            # pulled 1 toward the centre
-	assert_int(x.ground(Vector2i(2, 2))).is_equal(NxBattle.ROCK)
-	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.ROCK)
-	assert_int(x.ground(Vector2i(3, 1))).is_equal(NxBattle.PLAIN)   # a monster stands there: no Rock
-	for k in 4:
-		x.end_turn()
-	assert_int(x.ground(Vector2i(2, 2))).is_equal(NxBattle.PLAIN)
+	assert_int(x.ground(Vector2i(3, 1))).is_equal(NxBattle.SEAL)    # it stands on the Seal Ground now
+	assert_int(x.ground(Vector2i(2, 1))).is_equal(NxBattle.ROCK)    # Rocks around the five squares
+	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.ROCK)
+	for k in 6:
+		x.end_turn()                                   # into round 4
+	assert_int(x.ground(Vector2i(2, 1))).is_equal(NxBattle.PLAIN)
 
 
 func test_a_binding_seal_makes_an_enemy_pay_for_leaving() -> void:
@@ -665,7 +670,7 @@ func test_a_stage_gives_a_skill_a_slot_and_a_tier_and_a_step_gives_a_point() -> 
 	assert_bool(ids.has("mend_big")).is_true()
 	assert_bool(ids.has("mend_twice")).is_false()                   # tier 2
 	assert_bool(ids.has("nudge_far")).is_false()                    # not learned
-	assert_bool(ids.has("seal_wide")).is_true()
+	assert_bool(ids.has("seal_firm")).is_false()                    # tier 3
 	assert_int(NxBuild.tamer([], [&"mend"], false).skills.size()).is_equal(1)
 	assert_int(NxContent.tamer_skill(&"bolt").tier).is_equal(4)     # a skill is learned from its stage on
 	var rng := RandomNumberGenerator.new()
@@ -1151,3 +1156,18 @@ func test_an_announced_attack_breaks_the_rocks_in_its_squares_and_a_strike_does_
 	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.ROCK)
 	x.end_turn()
 	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.PLAIN)      # it acted at the start of A's next turn
+
+
+func test_one_against_one_is_fought_on_a_board_of_five() -> void:
+	assert_int(NxBattle.board_size(1)).is_equal(5)
+	assert_int(NxBattle.board_size(3)).is_equal(7)
+	NxBattle.SIZE = 5
+	var x := NxBattle.create([_unit("A", 9, 3)], [_unit("B", 9, 1)], 3)
+	NxBattle.SIZE = 7                                  # the tests that follow take the large board
+	assert_int(x.terrain.size()).is_equal(25)
+	assert_that(x.units[0].pos).is_equal(Vector2i(2, 4))
+	assert_that(x.units[1].pos).is_equal(Vector2i(2, 0))
+	assert_that(x.tree_home[0]).is_equal(Vector2i(2, 3))
+	assert_int(x.units.filter(func(u): return u.side == NxBattle.NEUTRAL).size()).is_equal(2)
+	for u in x.units:
+		assert_bool(u.pos.x >= 0 and u.pos.x < 5 and u.pos.y >= 0 and u.pos.y < 5).is_true()

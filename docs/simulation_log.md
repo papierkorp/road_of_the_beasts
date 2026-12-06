@@ -79,3 +79,45 @@ Damage by cause over all battles: skills 576 (64 %), collisions 226 (25 %), Thor
 - *More battles end* (28 of 1 200 did not, against 61), and they are a little shorter; at Qi Gathering 21 of 400 still run into round 40.
 - *Announced attacks deal about half as much again per use,* and the two species that live from wide announced attacks (Galewing, Emberspit) come closer to even. Hivemite falls further behind.
 - *The order at the top is unchanged:* what pushes at once and stands firm still leads; Tempo and the Bolt stay weak.
+
+## S050 · 2026-12-06 · catching with few skills, one against one, the small board
+
+**Battle:** announce and push, single player. **Asked by the user:** does one against one work, and how hard is catching now that a monster starts with its own skill alone? Content of this day: own skills are pushes and pulls, a fuller board with Thornbushes, announced attacks break Rocks, the Seal on five squares for 3 rounds (`new`) against one square for 2 rounds (`old`). `godot/tools/sim.gd` with team, catch and size; 200 battles per row (8 seeds of 25), 40 rounds at most.
+
+**The catching side** (side 1 in the table, the player) has a tamer with the Seal and skills drawn at random; the wild monsters have none. Its bot lays the Seal on or next to a hurt monster, puts off felling one beside it and fights to win after round 15. Monsters of both sides have the same rank and spend their rises at random.
+
+| Rank (rises) | Team | Board | Seal | Ended | Mean rounds | Under 3 | Over 5 | Catcher wins | Wild win | Battles with a catch | Caught of wild | No damage at all |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Qi Gathering 1 (0) | 1 | 5 | old | 117 | 22.1 | 0 | 184 | 42 | 73 | 3 | 3 / 200 | 45 |
+| Qi Gathering 1 (0) | 1 | 5 | new | 117 | 22.2 | 0 | 186 | 42 | 74 | 4 | 4 / 200 | 45 |
+| Qi Gathering 1 (0) | 2 | 5 | new | 153 | 17.8 | 0 | 182 | 70 | 80 | 22 | 24 / 400 | 8 |
+| Qi Gathering 1 (0) | 2 | 7 | new | 97 | 26.1 | 0 | 193 | 46 | 51 | 26 | 26 / 400 | 17 |
+| Qi Gathering 1 (0) | 3 | 7 | new | 104 | 26.0 | 0 | 193 | 36 | 68 | 38 | 39 / 600 | 13 |
+| Qi Gathering 3 (2) | 1 | 5 | new | 138 | 17.5 | 4 | 148 | 68 | 70 | 6 | 6 / 200 | 33 |
+| Foundation 1 (3) | 1 | 5 | new | 155 | 14.6 | 1 | 130 | 82 | 72 | 12 | 12 / 200 | 22 |
+| Foundation 1 (3) | 1 | 7 | new | 155 | 14.1 | 6 | 124 | 85 | 69 | 16 | 16 / 200 | 20 |
+| Foundation 1 (3) | 2 | 5 | new | 170 | 12.4 | 0 | 143 | 83 | 87 | 33 | 34 / 400 | 5 |
+| Foundation 1 (3) | 2 | 7 | new | 156 | 15.6 | 0 | 163 | 67 | 89 | 33 | 33 / 400 | 5 |
+| Foundation 1 (3) | 3 | 7 | new | 150 | 18.0 | 0 | 187 | 90 | 59 | 40 | 41 / 600 | 1 |
+
+**For comparison, two tamers, nobody catches:**
+
+| Rank (rises) | Team | Board | Ended | Mean rounds | Under 3 | Over 5 | Side 1 wins | Side 2 wins | No damage at all |
+|---|---|---|---|---|---|---|---|---|---|
+| Qi Gathering 1 (0) | 1 | 5 | 137 | 18.0 | 2 | 156 | 62 | 71 | 43 |
+| Qi Gathering 1 (0) | 3 | 7 | 101 | 26.1 | 0 | 193 | 45 | 56 | 6 |
+| Foundation 1 (3) | 1 | 5 | 182 | 9.4 | 10 | 108 | 81 | 98 | 7 |
+| Foundation 1 (3) | 3 | 7 | 150 | 17.9 | 0 | 173 | 78 | 72 | 0 |
+
+- **A first run on 7 × 7,** stopped when the user asked for a small board: one against one at Qi Gathering 1, 200 battles each: 103 ended with either Seal, 23.7 rounds, 1 and 2 under 3, 164 over 5, 8 and 7 battles with a catch, 35 without any damage.
+- **Damage by cause:** collisions are 82–86 % of all damage in one against one without rises and 43–61 % elsewhere; Thorns 4–9 %, Thorn Hide (Thornbushes and auras) 1–9 %. The Tree of Life fell 0 times without rises and 4–7 times in 200 battles at Foundation 1.
+- **Battles that did not end** have Thornback, Mirefang, Brinemaw, Hookvine, Hivemite and Driftwisp among the wild monsters most often.
+
+**Limits:** the bot plans one turn; a person who catches plans the Seal and the last blow together. Its wish to catch costs it battles (compare the wins with the rows of two tamers). The AI does not aim at Rocks, lays no other terrain with the tamer and does not place.
+
+**Observations** (indications):
+
+- *Without rises a battle often does not end,* with or without catching: about half of them on 7 × 7 and four of ten in one against one on 5 × 5; in a fifth of the one against one battles no damage fell at all. Five of the eleven own skills deal no damage, and what is left are collisions.
+- *Three rises do not mend it:* at Foundation 1 a quarter of the three against three battles still does not end (150 of 200); S049 had 379 of 400 at Qi Gathering 4, when monsters started with two skills and the great attacks were own skills.
+- *Catching is rare:* 2 to 8 of 100 wild monsters are caught. The wider and longer Seal changes nothing that can be read; the bot seldom brings the last damage onto it in time.
+- *The small board helps a little:* more battles end in two against two (153 against 97 without rises), and one against one is no shorter on it.

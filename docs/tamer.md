@@ -35,7 +35,7 @@ The number after a name is the stage that opens the skill, the number after an u
 
 | Tamer skill | What it does | Its upgrades |
 |---|---|---|
-| Seal | lays Seal Ground on a Plain square for 2 rounds | Wide: with the 4 around (1), then Great: the 8 around (3) · Lasting: 2 rounds longer (1) · Drawing: pulls monsters up to 2 squares away in a straight line 1 square toward its centre (2) · Walled: Rocks rise on the free Plain squares around it and go with it (2) · Binding: an enemy pays 1 AP more for a step that starts on it (3) · Firm: a wild monster on it is caught at 2 HP or less (3) · a second use (4) |
+| Seal | lays Seal Ground on a Plain square and the 4 around it for 3 rounds | Wide: the 8 around (2) · Lasting: 2 rounds longer (2) · Drawing: pulls monsters up to 2 squares away in a straight line 1 square toward its centre (2) · Walled: Rocks rise on the free Plain squares around it and go with it (2) · Binding: an enemy pays 1 AP more for a step that starts on it (3) · Firm: a wild monster on it is caught at 2 HP or less (3) · a second use (4) |
 | Mend (1) | heals an own monster 3 HP | 6 HP (1), then fully (3) · also the own monsters around it (2) · a second use (2) |
 | Nudge (1) | moves any monster 1 square the way the tamer chooses; a blocked way is a collision | 2 squares (1), then 3 (3) · Hard Landing: its collision deals 2 more, to both (2) · a second use (2) |
 | Raise Rock (1) | lays a Rock on a free Plain square | a second use (1) · Rockfall: 2 damage to every monster next to it (2), then 4 (4) · Outcrop: with the 4 around (3) |
