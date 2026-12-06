@@ -15,5 +15,5 @@ tempo = 4
 aura = &"chill"
 kin = &"kin_spirit"
 element = &"elem_shadow"
-signature = &"recall"
-mastery = {"name": "Bursting Return", "effect": "push", "value": 2}
+signature = &"ghostwind"
+mastery = {"name": "Restless Spirit", "effect": "trait", "value": "relentless"}

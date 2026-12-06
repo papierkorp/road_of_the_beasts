@@ -15,5 +15,5 @@ tempo = 3
 aura = &"mire"
 kin = &"kin_scaled"
 element = &"elem_water"
-signature = &"maw"
-mastery = {"name": "Devour", "effect": "damage", "value": 3}
+signature = &"undertow"
+mastery = {"name": "Maw", "effect": "learn", "value": "maw"}

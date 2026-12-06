@@ -13,8 +13,8 @@ const INK_SOFT := Color(0.40, 0.365, 0.32)
 const CINNABAR := Color(0.706, 0.208, 0.169)
 const JADE := Color(0.20, 0.50, 0.42)
 const OCHRE := Color(0.56, 0.39, 0.10)
-## The two sides of a battle: ink blue for the player, cinnabar for the opponent.
-const SIDE := [Color(0.20, 0.36, 0.56), Color(0.706, 0.208, 0.169)]
+## The two sides of a battle: ink blue for the player, cinnabar for the opponent; then moss for what belongs to no side.
+const SIDE := [Color(0.20, 0.36, 0.56), Color(0.706, 0.208, 0.169), Color(0.36, 0.42, 0.24)]
 
 const TEXT := INK
 const DIM := INK_SOFT

@@ -741,7 +741,9 @@ func _card_text(u: NxUnit) -> String:
 	if u.tree:
 		return t + "[b]HP[/b] %d/%d\nThe Tree of Life of its side. Only announced attacks hurt it; it can be pushed and pulled. When it falls, every monster of its side takes %d damage, and it stands again %d rounds later." % [u.hp, u.max_hp, NxBattle.TREE_HARM, NxBattle.TREE_ROUNDS]
 	var aura: Array = NxContent.AURAS[u.aura]
-	if u.sprite:
+	if u.side == NxBattle.NEUTRAL:
+		t += "[b]HP[/b] %d/%d\nIt belongs to no side and has no turn; it can be struck and moved by both.\n\n" % [u.hp, u.max_hp]
+	elif u.sprite:
 		t += "[b]HP[/b] %d/%d\nCalled by %s. It has no turn; it can be struck and moved, and fades when its caller falls.\n\n" % [u.hp, u.max_hp, b.units[u.owner].name]
 	else:
 		t += "[b]HP[/b] %d/%d   [b]AP[/b] %d/%d   [b]Tempo[/b] %d/%d\n\n" % [u.hp, u.max_hp, u.ap, u.max_ap, u.pace, u.tempo]

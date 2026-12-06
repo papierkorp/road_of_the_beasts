@@ -15,5 +15,5 @@ tempo = 1
 aura = &"ward"
 kin = &"kin_stone"
 element = &"elem_earth"
-signature = &"boulder"
-mastery = {"name": "Avalanche", "effect": "push", "value": 2}
+signature = &"heave"
+mastery = {"name": "Boulder", "effect": "learn", "value": "boulder"}

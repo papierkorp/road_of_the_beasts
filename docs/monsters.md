@@ -11,12 +11,12 @@ What a monster is made of and how it grows. The battle itself: [battle.md](battl
 |---|---|---|
 | **Kin** | the body: Scaled, Winged, Stone … | fixed for the monster; shared with every monster of that Kin |
 | **Element** | the power: Fire, Water, Wood … | fixed for the monster; shared with every monster of that Element |
-| **Its own skill** | a skill no other monster has | the monster |
+| **Its own skill** | a skill no other monster has: a push or a pull at once, with one thing of its own | the monster |
 | **Start stats, one aura, look** | HP, AP, Tempo; one of the two auras of its Element | the monster |
 | **Talent, stat branch, blueprint, special branch** | what differs between two monsters of one kind | drawn when the single monster spawns, and seen when it is caught |
 
 - **About 100 monsters** are the aim: 8 Kins by 8 Elements, with two monsters in some squares of that grid and none in others. Every Kin and every Element has at least one.
-- **A monster starts with two skills:** its own, and the first skill of its Kin. **The first skill of every Kin is a push or a pull at once,** so every monster can do from its first battle what the battle turns on.
+- **A monster starts with its own skill alone;** every other skill is taken with a rise. **Every own skill is a push or a pull at once** with one thing of its own (its shape, its reach, a rush, some damage), so every monster can do from its first battle what the battle turns on.
 
 ## 2. Kins
 
@@ -25,11 +25,11 @@ The Kin gives **what the body does for itself:** a passive, body skills and the 
 | Kin | Passive | Skills (Qi Gathering, Foundation) | Masteries (one of three) |
 |---|---|---|---|
 | Scaled | Armoured: no collision damage when it is the one moved | Ram, Charge | Juggernaut · Unyielding · Bulwark |
-| Winged | Aloft: Thorns do not hurt it | Gust, Swoop | Raptor · High Flight · Evasive |
+| Winged | Aloft: Thorns do not hurt it | Gust, Vault | Raptor · High Flight · Evasive |
 | Stone | Heavy: never moved more than 1 square | Shove, Slam | Unyielding · Crushing · Steadfast |
 | Flora | Barbed: a monster pushed into it takes 1 more | Thrash, Snare | Regrowth · Springfed · Bark |
-| Spirit | Bodiless: no damage when a monster is pushed into it | Flare, Shift | Evasive · Steadfast · Untouchable |
-| Swarm | Skitter: its first step of a turn costs nothing | Scurry, Bite | Fierce · Relentless · Long Stride |
+| Spirit | Bodiless: no damage when a monster is pushed into it | Shift, Recall | Evasive · Steadfast · Untouchable |
+| Swarm | Skitter: its first step of a turn costs nothing | Bite, Brood | Fierce · Relentless · Long Stride |
 | Beast | Blood Scent: 1 more damage to a monster below half its HP | Maul, Pounce | Raptor · Fierce · Pack Leader |
 | Aquatic | Barbed Grip: an enemy it pulls at once takes 1 | Claw Grip, Whirlpool | Surefooted · Springfed · Juggernaut |
 
@@ -47,7 +47,7 @@ The Element gives **what the monster radiates:** its aura, and the skills of tha
 | Earth | Wall, Landslide | Ward: allies take 1 less damage | Bastion: allies take no collision damage |
 | Metal | Slash, Needle Rain | Dread: enemies deal 1 less with their skills | Plating: allies take no damage from Thorns and Thorn Hide |
 | Wind | Squall, Wind Blade | Tailwind: an ally that starts its turn in it has 1 AP more | Slipstream: an ally that starts its turn in it takes its first step for nothing |
-| Shadow | Shade Step, Wail | Chill: an enemy that starts its turn in it has 1 AP less | Gloom: enemies push and pull 1 less |
+| Shadow | Feint, Wail | Chill: an enemy that starts its turn in it has 1 AP less | Gloom: enemies push and pull 1 less |
 | Thunder | Jolt, Thunderstrike | Static: an enemy that announces an attack in it takes 1 | Storm Call: allies deal 1 more with announced attacks |
 
 **The stronger aura** counts 2 where the row says 1. Deep Roots: the allies in it take no collision damage either · Bastion: nor damage from Thorns and Thorn Hide · Plating: nor collision damage.
@@ -60,11 +60,12 @@ The Element gives **what the monster radiates:** its aura, and the skills of tha
 |---|---|---|
 | **Kin** | 11 | its passive (Qi Gathering) · 2 skills with 3 upgrades each · 1 skill slot (Foundation) · at Immortal a mastery: **one of three,** the other two are gone for this monster |
 | **Element** | 10 | 2 skills with 3 upgrades each · the wider aura (Foundation) · the stronger aura (Immortal) |
-| **The monster itself** | 4 | the 3 upgrades of its own skill · its own mastery (Immortal), a change to that skill only it has |
+| **The monster itself** | 4 | the 3 upgrades of its own skill · its own mastery (Immortal): a strong skill of its own, a passive, or a change to its own skill |
 | **Stat branch** | 8 | HP, AP, Tempo and damage for all skills; one of four (Bulwark, Runner, Striker, Balanced), drawn |
 | **Special branch** | 3 to 6 and the upgrades of its skills | drawn from the pool ([§6](#6-talent-and-the-special-pool)); opens at Core |
 
-- **Where a skill belongs:** the Kin holds what a body does, near and at once (ramming, pushing, pulling, rushes); the Element what its power lays on the board (announced areas, terrain, what reaches far); the monster the one skill that breaks the pattern; the pool what any monster might have. The pool has no limit.
+- **Where a skill belongs:** the Kin holds how a body moves and pushes; the Element what its power leaves on the board and how it strikes when announced. Each of the two skills of a branch is a plain one or one that is at home there.
+- **One home for every special thing;** every other monster gets it from the pool only. Scaled: the rush · Winged: the leap over · Stone: the heaviest push · Flora: holding · Spirit: marker and swap · Swarm: Sprites · Beast: damage near, with a leap · Aquatic: pulling · Wood: Thorns and Springs · Earth: Rocks · Water: Currents · Shadow: turning an announced attack · Fire: the widest announced area · Thunder: announced at a distance · Wind: long pushes · Metal: damage near, in a line. An own skill may borrow from a foreign home. The pool has no limit.
 - **Stats stand in the stat branch only** (and a few in the pool): Kin and Element give no stat node.
 - **A skill a monster knows from the start** needs no node; its upgrades are open from the start.
 - **More nodes than rises** is meant: about 36 to 39 nodes stand against 12 to 14 rises, and the overworld may give more rises.
@@ -98,23 +99,23 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 
 - **The special branch opens at Core.** Its nodes are drawn at spawn from the whole pool and are seen from then on.
 - **A node of the pool may shut out a Kin or an Element.** A skill of the pool brings its three upgrades.
-- **The pool** holds passives (Long Stride, Surefooted, Eager, Regrowth), a skill slot, stats (HP, AP, Tempo, damage) and skills: Tackle, Thornspit, Rend, Lash, Feint (turns an announced attack), Vault (a leap over), Gather (AP now for more in the next turn) and Overdrive (two turns in the next round; Immortal).
+- **The pool** holds passives (Long Stride, Surefooted, Eager, Regrowth), a skill slot, stats (HP, AP, Tempo, damage), skills of its own (Tackle, Thornspit, Rend, Lash, Scurry, Swoop, Flare, Shade Step, Gather: AP now for more in the next turn, Overdrive: two turns in the next round, Immortal) and the things that have a home, shut for the members of that home: Feint, Vault, Brood, Recall, Shift, Snare, Wall, Riptide.
 
 ## 7. The Monsters
 
-| Monster | Kin | Element | Aura | Its own skill | Its mastery |
+| Monster | Kin | Element | Aura | Its own skill (at once) | Its mastery |
 |---|---|---|---|---|---|
-| Thornback | Scaled | Wood | Thorn Hide | Quake: announced, the squares around, pushes outward | Cataclysm |
-| Mirefang | Scaled | Water | Mire | Maw: announced, the heaviest blow, three squares ahead | Devour |
-| Galewing | Winged | Wind | Tailwind | Dive: an announced rush | Stoop |
-| Emberspit | Winged | Fire | Scorch | Firestorm: announced, a cross at a distance | Inferno |
-| Stoneward | Stone | Earth | Ward | Boulder: announced, a line of 3, pushes | Avalanche |
-| Hookvine | Flora | Wood | Deep Roots | Hook: pulls at once from a distance | Barbed Hook |
-| Driftwisp | Spirit | Shadow | Chill | Recall: the marker | Bursting Return |
-| Hivemite | Swarm | Metal | Dread | Brood: the Sprite | Teeming Brood |
-| Emberfang | Beast | Fire | Frenzy | Searing Roar: at once, the 3 squares ahead, pushes 2 | Deafening Roar |
-| Stormhorn | Beast | Thunder | Static | Stampede: a long rush that pushes 2 | Thunder Hooves |
-| Brinemaw | Aquatic | Water | Slick | Tail Sweep: at once, the squares around, pushes outward | Tidal Sweep |
+| Thornback | Scaled | Wood | Thorn Hide | Shell Spin: the squares around, pushes 2 outward | skill: Quake, announced, the squares around |
+| Mirefang | Scaled | Water | Mire | Undertow: a line of 2, pulls | skill: Maw, announced, the heaviest blow |
+| Galewing | Winged | Wind | Tailwind | Wingbeat: a block of 3 × 2, pushes | skill: Dive, an announced rush |
+| Emberspit | Winged | Fire | Scorch | Fire Spit: the second square ahead, pushes | skill: Firestorm, announced, a cross at a distance |
+| Stoneward | Stone | Earth | Ward | Heave: a line of 2, pushes 2 | skill: Boulder, announced, a line of 3 |
+| Hookvine | Flora | Wood | Deep Roots | Hook: pulls from a distance | passive: Barbed Grip |
+| Driftwisp | Spirit | Shadow | Chill | Ghost Wind: pushes from a distance, for 1 AP | passive: Relentless |
+| Hivemite | Swarm | Metal | Dread | Burrow Charge: a rush that pushes 2 | change: the rush reaches 2 further |
+| Emberfang | Beast | Fire | Frenzy | Searing Roar: the 3 squares ahead, pushes 2 | change: 2 more damage |
+| Stormhorn | Beast | Thunder | Static | Stampede: a long rush that pushes 2 | change: 3 more damage |
+| Brinemaw | Aquatic | Water | Slick | Tail Sweep: the squares around, pushes outward | change: pushes 2 further |
 
 Names and looks for the other squares of the grid stand with the picture prompts ([concept_art/monsters.md](concept_art/monsters.md)); they are no rule.
 

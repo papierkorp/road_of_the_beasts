@@ -148,6 +148,8 @@ static func score(b: NxBattle, side: int) -> float:
 	for u in b.units:
 		if not u.alive:
 			continue
+		if u.side == NxBattle.NEUTRAL:
+			continue
 		var mine := u.side == side
 		if u.tree:                               # its fall hurts every monster of its side
 			total += (10.0 + 2.5 * u.hp) * (1.0 if mine else -1.0)
@@ -170,7 +172,7 @@ static func score(b: NxBattle, side: int) -> float:
 			var dmg := b.skill_damage(u, u.skills[u.pending.skill])
 			for c in b.pending_area(u):
 				var t := b.unit_at(c)
-				if t == null or t == u:
+				if t == null or t == u or t.side == NxBattle.NEUTRAL:
 					continue
 				var worth := minf(dmg, t.hp) * 1.8 + (4.0 if dmg >= t.hp else 0.0)
 				if t.tree:

@@ -50,6 +50,14 @@ Blocks steps and pushes; it stands on its square as a block. A picture first, th
 Square illustration, 1024x1024, of a single standing rock for the board of a turn-based tactics game in a dark xuanhuan / hard wuxia fantasy world. A squat, weathered boulder about as wide as it is tall, with a flat base so it can stand on one square: dark grey-brown stone split by deep cracks, moss in the hollows, old chisel marks on one face, a ring of small rubble at its foot. Style: ink on paper: sumi-e brush lines and ink washes on warm rice paper (#EFE6D2), deep ink black (#1F1C19), faint traces of ochre (#8F6319) and jade green (#33806B); weathered, hard and quiet, no glow. Three-quarter view from slightly above, the whole rock in frame with nothing cropped, centred, on bare paper with only a light wash under it, no scenery and no figures. No text, no frame, no signature, no seal stamp, no watermark.
 ```
 
+## Thornbush
+
+Stands on a square, belongs to no side; whoever comes next to it is hurt. A picture first, the 3D model from it.
+
+```text
+Square illustration, 1024x1024, of a single thornbush for the board of a turn-based tactics game in a dark xuanhuan / hard wuxia fantasy world. A low, dense bramble about knee-high and as wide as it is tall, with a compact root clump so it can stand on one square: black twisted branches wound into a tight dome, long curved thorns pointing outward on all sides, a few withered leaves, three small cinnabar-red berries deep inside, old bones of a small animal caught in the branches. Style: ink on paper: sumi-e brush lines and ink washes on warm rice paper (#EFE6D2), deep ink black (#1F1C19), accents in cinnabar red (#B4352B) and moss green (#5C6B3D); hostile, dry and quiet, no glow. Three-quarter view from slightly above, the whole bush in frame with nothing cropped, centred, on bare paper with only a light wash under it, no scenery and no figures. No text, no frame, no signature, no seal stamp, no watermark.
+```
+
 ## Board plate
 
 The slab the squares lie on.

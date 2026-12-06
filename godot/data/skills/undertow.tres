@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"undertow"
+display_name = "Undertow"
+kind = &"strike"
+cost = 2
+damage = 1
+push = -1
+shape = &"line2"
+reach = 0
+upgrades = Array[Dictionary]([{"name": "Fierce Undertow", "effect": "damage", "value": 1}, {"name": "Wide Undertow", "effect": "shape", "value": "line3"}, {"name": "Forceful Undertow", "effect": "push", "value": 1}])

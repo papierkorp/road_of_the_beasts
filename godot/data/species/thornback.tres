@@ -15,5 +15,5 @@ tempo = 2
 aura = &"thorns"
 kin = &"kin_scaled"
 element = &"elem_wood"
-signature = &"quake"
-mastery = {"name": "Cataclysm", "effect": "damage", "value": 3}
+signature = &"shellspin"
+mastery = {"name": "Quake", "effect": "learn", "value": "quake"}

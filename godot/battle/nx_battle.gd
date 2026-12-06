@@ -104,7 +104,43 @@ static func create(team_a: Array[NxUnit], team_b: Array[NxUnit], seed: int, tree
 			b.terrain[b._at(home)] = PLAIN
 			b.tree_home[side] = home
 			b._plant(side, home)
+		b._grow_bushes(seed)
 	return b
+
+
+## A Thornbush: it belongs to no side (`NEUTRAL`) and has no turn; it has HP and the aura Thorn Hide, which hurts
+## the monsters of both sides, and can be struck and moved like a Sprite.
+const NEUTRAL := 2
+const BUSH_HP := 4
+
+
+## One pair of Thornbushes, mirrored through the centre, on free Plain squares between the start rows.
+func _grow_bushes(seed: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed + 7919
+	var free: Array[Vector2i] = []
+	for y in range(2, 4):
+		for x in SIZE:
+			var c := Vector2i(x, y)
+			var twin := Vector2i(SIZE - 1 - x, SIZE - 1 - y)
+			if (y < 3 or x < 3) and ground(c) == PLAIN and ground(twin) == PLAIN and unit_at(c) == null and unit_at(twin) == null:
+				free.append(c)
+	if free.is_empty():
+		return
+	var at: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+	for c: Vector2i in [at, Vector2i(SIZE - 1 - at.x, SIZE - 1 - at.y)]:
+		var s := NxUnit.new()
+		s.index = units.size()
+		s.side = NEUTRAL
+		s.slot = 97
+		s.sprite = true
+		s.species = &"bush"
+		s.name = "Thornbush"
+		s.max_hp = BUSH_HP
+		s.hp = BUSH_HP
+		s.aura = &"thorns"
+		s.pos = c
+		units.append(s)
 
 
 func _plant(side: int, at: Vector2i) -> void:
@@ -123,7 +159,7 @@ func _plant(side: int, at: Vector2i) -> void:
 	tree_back[side] = 0
 
 
-## A board mirrored through its centre: two pairs of rocks, two pairs of Thorns, a pair of Springs and a pair of Currents; the start rows stay empty.
+## A board mirrored through its centre: three pairs of rocks, three pairs of Thorns, a pair of Springs and a pair of Currents; the start rows stay empty.
 static func make_board(seed: int) -> PackedByteArray:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
@@ -136,7 +172,7 @@ static func make_board(seed: int) -> PackedByteArray:
 		for x in SIZE:
 			if y < 3 or x < 3:
 				free.append(Vector2i(x, y))
-	for kind: int in [ROCK, ROCK, THORNS, THORNS, SPRING, CURRENT_N]:
+	for kind: int in [ROCK, ROCK, ROCK, THORNS, THORNS, THORNS, SPRING, CURRENT_N]:
 		var pool := free.filter(func(c: Vector2i) -> bool: return kind != ROCK or c.y > 1)
 		var c: Vector2i = pool[rng.randi_range(0, pool.size() - 1)]
 		free.erase(c)
@@ -946,9 +982,12 @@ func _apply(u: NxUnit, card: Dictionary, dir: int) -> void:
 		&"terrain":
 			var lays: StringName = card.get("lays", &"thorns")
 			var kind: int = {&"thorns": THORNS, &"rock": ROCK, &"spring": SPRING}.get(lays, CURRENT_N + dir)
+			var centre := u.pos + DIRS[dir] * NxContent.CUP_CENTRE.x
 			for c in area(u, card, dir):
 				if ground(c) != PLAIN or (kind == ROCK and unit_at(c) != null):
 					continue
+				if lays == &"current" and card.shape == &"cup":       # a cup of Currents carries toward the square it stands around
+					kind = CURRENT_N + DIRS.find(centre - c)
 				terrain[_at(c)] = kind
 				_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[kind]], 0, c, c)
 				var on := unit_at(c)

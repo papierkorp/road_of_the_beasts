@@ -197,7 +197,7 @@ static func _nodes(nodes: Array, sp: NxSpecies = null) -> String:
 
 
 static func _species() -> String:
-	var t := "A monster is a member of one Kin (its body) and one Element (its power). It has five branches: its own skill, its Kin, its Element, a stat branch and a special branch, the last two drawn when it spawns. Its own skill ★ is always with it and takes no place.\n"
+	var t := "A monster is a member of one Kin (its body) and one Element (its power). It has five branches: its own skill, its Kin, its Element, a stat branch and a special branch, the last two drawn when it spawns. Its own skill ★ is the only skill it starts with: a push or a pull at once, with one thing of its own. It is always with it and takes no place. Its own mastery, at Immortal, is a strong skill of its own, a passive or a change to its own skill.\n"
 	# the grid: Kins down, Elements across
 	var grid: Array = []
 	var heads: Array = [""]
@@ -219,8 +219,8 @@ static func _species() -> String:
 		var sp := NxContent.species(id)
 		var aura: Array = NxContent.AURAS[sp.aura]
 		rows.append(["[b]%s[/b]" % sp.display_name, NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element), sp.hp, sp.ap, sp.tempo, "%s: %s" % [aura[0], aura[1]],
-			NxContent.skill(sp.signature).display_name, NxContent.skill(NxContent.kin_start(sp.kin)).display_name])
-	t += _head("The monsters") + _table(["Monster", "Kin", "Element", "HP", "AP", "Tempo", "Aura", "Own skill ★", "Also knows"], rows)
+			NxContent.skill(sp.signature).display_name, "%s (%s)" % [sp.mastery.get("name", "·"), {"learn": "skill", "trait": "passive"}.get(sp.mastery.get("effect", ""), "its own skill changed")]])
+	t += _head("The monsters") + _table(["Monster", "Kin", "Element", "HP", "AP", "Tempo", "Aura", "Own skill ★", "Own mastery"], rows)
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		t += _head("%s  ·  %s, %s" % [sp.display_name, NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element)])
@@ -348,6 +348,7 @@ static func _rules() -> String:
 	for r: Array in TERRAIN:
 		rows.append(["[b]%s[/b]" % r[0], r[1]])
 	t += _head("Terrain") + _table(["Terrain", "What it does"], rows)
+	t += _head("Thornbush") + "A pair stands between the start rows. A Thornbush belongs to no side and has no turn; it has %d HP and the aura Thorn Hide, which hurts the monsters of both sides. It can be struck and moved.\n" % NxBattle.BUSH_HP
 	t += _head("Tree of Life") + "Every side has one, with %d HP and no turn. Only announced attacks hurt it; it can be pushed and pulled. When it falls, every monster of its side takes %d damage; it stands again %d rounds later.\n" % [NxBattle.TREE_HP, NxBattle.TREE_HARM, NxBattle.TREE_ROUNDS]
 	return t
 

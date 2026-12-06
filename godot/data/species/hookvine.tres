@@ -16,4 +16,4 @@ aura = &"anchor"
 kin = &"kin_flora"
 element = &"elem_wood"
 signature = &"hook"
-mastery = {"name": "Barbed Hook", "effect": "damage", "value": 2}
+mastery = {"name": "Barbed Hook", "effect": "trait", "value": "grip"}

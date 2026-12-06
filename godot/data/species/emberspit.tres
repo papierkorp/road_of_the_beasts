@@ -15,5 +15,5 @@ tempo = 4
 aura = &"scorch"
 kin = &"kin_winged"
 element = &"elem_fire"
-signature = &"firestorm"
-mastery = {"name": "Inferno", "effect": "damage", "value": 3}
+signature = &"firespit"
+mastery = {"name": "Firestorm", "effect": "learn", "value": "firestorm"}

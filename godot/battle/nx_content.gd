@@ -66,12 +66,16 @@ const SHAPES := {
 	&"ring": [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)],
 	&"ring2": [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 		Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)],
+	&"cup": [Vector2i(3, 0), Vector2i(2, -1), Vector2i(2, 1)],
 }
+## The square a cup stands around: a Current laid in a cup carries toward it.
+const CUP_CENTRE := Vector2i(2, 0)
 const SHAPE_NAMES := {
 	&"front": "the square ahead", &"line2": "a line of 2", &"line3": "a line of 3", &"far": "the second square ahead",
 	&"reach23": "the second and third square ahead", &"arc": "the 3 squares ahead", &"wide": "a block of 3 × 2 ahead",
 	&"cross": "a cross, two squares ahead", &"blast": "a block of 3 × 3, from two squares ahead",
 	&"ring": "the 4 squares around", &"ring2": "2 squares in all 4 directions",
+	&"cup": "3 sides of the second square ahead, open toward the user",
 }
 ## Shapes that push away from the user in every direction; all others push the way the skill faces.
 const OUTWARD: Array[StringName] = [&"ring", &"ring2"]
@@ -176,12 +180,6 @@ static func species(id: StringName) -> NxSpecies:
 	return _species.get(id)
 
 
-## The skill every monster of a Kin knows from the start: the first of its branch.
-static func kin_start(kin: StringName) -> StringName:
-	_ensure()
-	return (_trees[kin] as NxTree).skills[0] if _trees.has(kin) and not (_trees[kin] as NxTree).skills.is_empty() else &""
-
-
 ## What a skill is, for reading and for filtering: when it acts (AT ONCE, ANNOUNCED), what it does (DAMAGE, PUSH,
 ## PULL, MOVE, TERRAIN, SUMMON, SELF, TURN, HOLD; several may hold) and where (NEAR: the squares next to it, FAR,
 ## AROUND, SELF). Made from the fields of the card; nothing is written down for it.
@@ -271,11 +269,14 @@ static func skill_nodes(id: StringName, tier: int, known: bool) -> Array[Diction
 	return out
 
 
-## The small branch of a monster itself: the three upgrades of its own skill and, at Immortal, its mastery.
+## The small branch of a monster itself: the three upgrades of its own skill and, at Immortal, its mastery: a strong
+## skill of its own, a passive or a change to its own skill.
 static func own_nodes(sp: NxSpecies) -> Array[Dictionary]:
 	var out := skill_nodes(sp.signature, 1, true)
 	if not sp.mastery.is_empty():
-		out.append({id = "own_mastery", name = sp.mastery.name, needs = "", effect = sp.mastery.effect, target = String(sp.signature), value = sp.mastery.value, tier = 4, mastery = true})
+		var given: bool = sp.mastery.effect in ["learn", "trait"]          # a skill or a passive of its own; else a change to its own skill
+		out.append({id = "own_mastery", name = sp.mastery.name, needs = "", effect = sp.mastery.effect, target = String(sp.mastery.value) if given else String(sp.signature),
+			value = 0 if given else sp.mastery.value, tier = 4, mastery = true})
 	return out
 
 
@@ -396,10 +397,6 @@ static func problems() -> Array[String]:
 			for sk in t.skills:
 				if not _skills.has(sk):
 					out.append("branch %s: unknown skill %s" % [id, sk])
-		if kin and t.skills.size() == 2 and _skills.has(t.skills[0]):
-			var first: NxSkill = _skills[t.skills[0]]
-			if not first.kind in [&"strike", &"dash"] or first.push == 0:
-				out.append("Kin %s: its first skill %s is no push or pull at once" % [id, first.id])
 		if kin and (not TRAITS.has(t.passive) or t.masteries.size() != 3 or t.masteries.any(func(m: StringName) -> bool: return not TRAITS.has(m))):
 			out.append("Kin %s: its passive or its three masteries are not known" % id)
 		if String(id).begins_with("elem_") and (t.auras.size() != 2 or t.auras.any(func(x: StringName) -> bool: return not AURAS.has(x))):
@@ -417,10 +414,16 @@ static func problems() -> Array[String]:
 			out.append("monster %s: the aura %s is none of its Element" % [id, sp.aura])
 		if not _skills.has(sp.signature):
 			out.append("monster %s: unknown own skill %s" % [id, sp.signature])
+		elif not (_skills[sp.signature] as NxSkill).kind in [&"strike", &"dash"] or (_skills[sp.signature] as NxSkill).push == 0:
+			out.append("monster %s: its own skill %s is no push or pull at once" % [id, sp.signature])
+		if sp.mastery.get("effect", "") == "learn" and not _skills.has(StringName(sp.mastery.value)):
+			out.append("monster %s: its mastery teaches an unknown skill %s" % [id, sp.mastery.value])
+		if sp.mastery.get("effect", "") == "trait" and not TRAITS.has(StringName(sp.mastery.value)):
+			out.append("monster %s: its mastery gives an unknown passive %s" % [id, sp.mastery.value])
 		if owners.has(sp.signature):
 			out.append("monster %s: its own skill %s is that of %s too" % [id, sp.signature, owners[sp.signature]])
 		owners[sp.signature] = id
-		var all := nodes(sp, &"", tree_nodes(SPECIAL_POOL).map(func(n: Dictionary) -> String: return n.id))
+		var all := nodes(sp, &"", special_pool(sp).map(func(n: Dictionary) -> String: return n.id))
 		for nature in natures():
 			all.append_array(_trees[nature].nodes)
 		var ids := {}

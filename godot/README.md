@@ -44,8 +44,8 @@ Everything under `data/` is loaded by folder; a new file is picked up by itself,
 | To add | Do this |
 |---|---|
 | **Skill** | an `NxSkill` in `data/skills/`: `kind` (strike, surge, dash, leap, terrain, marker, summon, swap, jump, turn, hold, gather, overdrive), cost, damage, push, shape (one of `NxContent.SHAPES`), reach, lays, and its three `upgrades` `{name, effect, value}` in the order stronger, wider, twist |
-| **Monster** | an `NxSpecies` in `data/species/`: stats, `kin` and `element` (a `kin_*` and an `elem_*` branch), `aura` (one of the two of its Element), `signature` (its own skill; it also starts with the first skill of its Kin), `mastery` `{name, effect, value}` (a change to its own skill at Immortal), and its look (`look_kin`, `look_body`, `look_color`) |
-| **Kin** | an `NxTree` in `data/trees/` named `kin_*`: `passive`, two `skills` (the first a push or pull at once: every member starts with it), three `masteries` (traits of `NxContent.TRAITS`) |
+| **Monster** | an `NxSpecies` in `data/species/`: stats, `kin` and `element` (a `kin_*` and an `elem_*` branch), `aura` (one of the two of its Element), `signature` (its own skill, the only one it starts with: a strike or a rush that pushes or pulls), `mastery` `{name, effect, value}` (at Immortal: `learn` with a skill id, `trait` with a passive, or a change to its own skill), and its look (`look_kin`, `look_body`, `look_color`) |
+| **Kin** | an `NxTree` in `data/trees/` named `kin_*`: `passive`, two `skills`, three `masteries` (traits of `NxContent.TRAITS`) |
 | **Element** | an `NxTree` named `elem_*`: two `skills`, two `auras` (of `NxContent.AURAS`) |
 | **Stat branch** | an `NxTree` named `nature_*` with its `nodes` `{id, name, needs, effect, target, value, tier}` |
 | **Node of the special pool** | a node in `data/trees/special_pool.tres`; `not_for` names the Kin and Element branches it shuts out |

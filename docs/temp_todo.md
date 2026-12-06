@@ -20,10 +20,11 @@ Handover of 2026-12-06.
 
 - **Read first:** [vision.md](vision.md), the frame of the game: a monster collector with a save that lasts, an overworld to walk as in Pokémon, the Sovereign beast as the goal.
 - **One battle:** announce and push ([battle.md](battle.md)), with a progression of the monsters (four branches, a stat blueprint, skills carried) and of the tamer ([tamer.md](tamer.md)). The old battle, the multiplayer battle and everything of the roguelike (hub, Ways, lifespan, void) were removed from the build and from the documents on 2026-12-05; git holds them up to commit 6f45522, with their tasks, decisions and measurements.
-- **Monsters on a grid (2026-12-06):** a monster is a member of a Kin and of an Element ([monsters.md](monsters.md)); their branches are built by one rule, every skill has three upgrades, a Kin ends in a mastery chosen from three, talent sets how much a monster draws from the special pool. About 100 monsters are the aim; eleven exist, at least one for each of the 8 Kins and 8 Elements. Nothing of it is played or measured.
+- **Monsters on a grid (2026-12-06):** a monster is a member of a Kin and of an Element ([monsters.md](monsters.md)); their branches are built by one rule, every skill has three upgrades, a Kin ends in a mastery chosen from three, talent sets how much a monster draws from the special pool. About 100 monsters are the aim; eleven exist, at least one for each of the 8 Kins and 8 Elements. A monster starts with its own skill alone, a push or a pull at once; each special thing has one home among the Kins and Elements. Nothing of it is played or measured.
 - **The priority:** the battle and the two progressions, everything that can reach into the battle. Decisions about them are made without regard to the overworld; the overworld follows when they stand.
 - **The build** holds the battle alone: the setup (monsters, branches, tamer), a battle drawn at random, a battle the AI plays alone, the overview of the content ([godot/README.md](../godot/README.md)). All content is test content with invented names and numbers.
 - **Measured** with bots only ([simulation_log.md](simulation_log.md), S047–S049): announced attacks seldom hit; what pushes at once and stands firm leads; Tempo and the Bolt are weak; with the Tree of Life 2 % of the battles still do not end. Nobody has played the battle since the first try of the user.
+- **The board** holds more Rocks and Thorns and a pair of Thornbushes that belong to no side; Wall and Riptide can lay a cup.
 - **Grown in one day:** the Tempo store, the Tree of Life, four branches, the special pool, blueprints, skills carried, 14 tamer skills and 7 passives. Nothing more should be added before the user has played.
 - **Concept art:** [concept_art/](concept_art/README.md) holds one 2D prompt per thing of the battle, in the style the user chose from generated examples: 64 monsters, one for every square of the grid (53 of them names and looks only, written ahead for pictures), the Tree of Life, the Sprite and the board. Nothing generated is in the game.
 - **Next, in this order:**
@@ -31,7 +32,7 @@ Handover of 2026-12-06.
   2. **User:** decides the open points of T66 and T68 after playing.
   3. **Agent:** nothing without the user; a new measuring series only when asked.
 - **Not checked by anyone:** the battle on a phone (the installed build is older and holds the old game), the two-finger gestures of the board, Placement, Quick Hand and the Reserve by hand. Agent checks were rule tests and screenshots.
-- **Tests:** 90 cases, 0 failures (full run of `res://tests`).
+- **Tests:** 94 cases, 0 failures (full run of `res://tests`).
 
 ## Open Questions for the User
 
@@ -45,7 +46,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| Battles (Battle, Random Battle, Auto Battle) | Whether announced attacks hit when a person sets them; the Tree of Life and the board size; Tempo as a store of steps; the branches of Kin and Element, the masteries, talent and the special pool, the skills carried beside the own one; the strong things (Armoured, Tackle, Charge) and the weak (Swift, Needle Rain, Brood); the Current, the Sprite, the marker | T66 |
+| Battles (Battle, Random Battle, Auto Battle) | Whether announced attacks hit when a person sets them; whether the fuller board with its Thornbushes is dangerous enough; starting with the own skill alone; the Tree of Life and the board size; Tempo as a store of steps; the branches of Kin and Element, the masteries, talent and the special pool, the skills carried beside the own one; the strong things (Armoured, Tackle, Charge) and the weak (Swift, Needle Rain, Brood); the Current, the Sprite, the marker | T66 |
 | Battles with the tamer | Its stages, the 14 skills, their upgrades and the passives; how many are carried and used; Again!, Stillness and the Bolt; Placement, Quick Hand, the Reserve; catching on Seal Ground (switch “Wild monsters”) | T68 |
 | A look through the screens, PC and phone | The bodies at board size, the colours of the board, the overview | T63 |
 

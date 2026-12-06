@@ -379,7 +379,7 @@ func test_the_stat_branch_is_one_of_the_drawn_ones_and_changes_the_tree() -> voi
 	var c := NxContent.nodes(sp, &"nature_runner").map(func(n): return n.id)
 	assert_bool(a.has("tough") and not c.has("tough")).is_true()
 	assert_bool(c.has("quick") and not a.has("quick")).is_true()
-	var ram: Dictionary = NxBuild.unit(sp, ["fierce"], &"nature_striker").skills[1]
+	var ram: Dictionary = NxBuild.unit(sp, ["learn_ram", "fierce"], &"nature_striker").skills[1]
 	assert_int(ram.damage).is_equal(NxContent.skill(&"ram").damage + 1)
 
 
@@ -682,16 +682,16 @@ func test_the_battle_ends_when_a_side_has_no_monster_left() -> void:
 
 
 func test_the_tree_changes_the_monster() -> void:
-	var sp := NxContent.species(&"thornback")           # Scaled, Wood: it starts with Quake (its own) and Ram
+	var sp := NxContent.species(&"thornback")           # Scaled, Wood: it starts with Shell Spin, its own, alone
 	var plain := NxBuild.unit(sp, [], &"nature_bulwark")
-	assert_array(plain.skills.map(func(c): return c.id)).is_equal([&"quake", &"ram"])
-	var grown := NxBuild.unit(sp, ["tough", "quake_up1", "learn_charge", "aura_wide", "aura_strong", "kin_passive"], &"nature_bulwark")
+	assert_array(plain.skills.map(func(c): return c.id)).is_equal([&"shellspin"])
+	var grown := NxBuild.unit(sp, ["tough", "shellspin_up1", "learn_charge", "aura_wide", "aura_strong", "kin_passive"], &"nature_bulwark")
 	assert_int(grown.max_hp).is_equal(plain.max_hp + 2)
 	assert_int(grown.skills.size()).is_equal(plain.skills.size() + 1)
-	assert_int(grown.skills[0].damage).is_equal(plain.skills[0].damage + 2)
+	assert_int(grown.skills[0].damage).is_equal(plain.skills[0].damage + 1)
 	assert_bool(grown.aura_wide and grown.aura_strong).is_true()
 	assert_bool(grown.traits.has(&"armoured")).is_true()
-	assert_int(NxContent.skill(&"quake").damage).is_equal(plain.skills[0].damage)      # the data stays as it is
+	assert_int(NxContent.skill(&"shellspin").damage).is_equal(plain.skills[0].damage)      # the data stays as it is
 
 
 func test_a_node_opens_only_after_the_node_it_needs() -> void:
@@ -699,8 +699,8 @@ func test_a_node_opens_only_after_the_node_it_needs() -> void:
 	var ids := NxBuild.open_nodes(sp, [], &"nature_bulwark").map(func(n): return n.id)
 	assert_bool(ids.has("tough")).is_true()
 	assert_bool(ids.has("tougher")).is_false()
-	assert_bool(ids.has("ram_up1")).is_true()                          # Ram is known from the start
-	assert_bool(ids.has("charge_up1")).is_false()                      # Charge must be learned first
+	assert_bool(ids.has("shellspin_up1")).is_true()                    # its own skill is known from the start
+	assert_bool(ids.has("ram_up1")).is_false()                         # Ram must be learned first
 	var taken := ["tough", "tougher", "vigor"]
 	NxBuild.drop(sp, taken, "tough", &"nature_bulwark")
 	assert_array(taken).is_empty()
@@ -841,16 +841,16 @@ func test_gather_gives_ap_in_the_next_turn_and_overdrive_a_second_turn_in_the_ne
 
 
 func test_a_monster_carries_fewer_skills_than_it_knows_and_its_own_takes_no_place() -> void:
-	var m := {species = &"hivemite", talent = 1, nature = &"nature_striker", blueprint = &"sturdy", specials = ["sp_slot", "sp_gather"], nodes = ["learn_bite", "learn_slash", "learn_needles"], carried = []}
-	assert_int(NxBuild.monster(m, 3, true).skills.size()).is_equal(5)          # Brood, Scurry, Bite, Slash, Needle Rain
+	var m := {species = &"hivemite", talent = 1, nature = &"nature_striker", blueprint = &"sturdy", specials = ["sp_slot", "sp_gather"], nodes = ["learn_bite", "learn_brood", "learn_slash", "learn_needles"], carried = []}
+	assert_int(NxBuild.monster(m, 3, true).skills.size()).is_equal(5)          # Burrow Charge, Bite, Brood, Slash, Needle Rain
 	assert_int(NxBuild.monster(m, 1).skills.size()).is_equal(3)                # its own and two
 	m.carried = []                                     # what it chose stays; with nothing chosen the first it knows
 	assert_int(NxBuild.monster(m, 3).skills.size()).is_equal(4)
 	m.nodes.append("sp_slot")
 	assert_int(NxBuild.skill_slots(m, 3)).is_equal(4)
-	m.carried = [&"scurry", &"slash"]
+	m.carried = [&"brood", &"slash"]
 	var ids := NxBuild.monster(m, 1).skills.map(func(c): return c.id)
-	assert_array(ids).contains_exactly_in_any_order([&"brood", &"scurry", &"slash"])
+	assert_array(ids).contains_exactly_in_any_order([&"burrow", &"brood", &"slash"])
 
 
 func test_the_special_branch_opens_at_core_and_talent_sets_how_much_it_draws() -> void:
@@ -875,7 +875,7 @@ func test_the_special_branch_opens_at_core_and_talent_sets_how_much_it_draws() -
 func test_a_stage_opens_a_tier_of_the_tree_and_adds_the_stats_of_the_blueprint() -> void:
 	var sp := NxContent.species(&"thornback")
 	var early := NxBuild.open_nodes(sp, [], &"nature_bulwark", 1).map(func(n): return n.id)
-	assert_bool(early.has("quake_up1")).is_true()
+	assert_bool(early.has("shellspin_up1")).is_true()
 	assert_bool(early.has("aura_wide")).is_false()                  # tier 2
 	assert_bool(NxBuild.open_nodes(sp, [], &"nature_bulwark", 2).map(func(n): return n.id).has("aura_wide")).is_true()
 	var young := NxBuild.unit(sp, [], &"nature_bulwark", &"sturdy", 1)
@@ -1040,12 +1040,67 @@ func test_blood_scent_barbed_grip_and_static() -> void:
 	assert_int(z.units[0].hp).is_equal(8)
 
 
-func test_every_monster_starts_with_a_push_or_pull_at_once() -> void:
+func test_every_monster_starts_with_its_own_skill_alone_a_push_or_pull_at_once() -> void:
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		var first := NxContent.skill(sp.skills[1])
-		assert_bool(first.id == NxContent.kin_start(sp.kin)).is_true()
-		assert_bool(first.kind in [&"strike", &"dash"] and first.push != 0).is_true()
+		assert_int(sp.skills.size()).is_equal(1)
+		var own := NxContent.skill(sp.skills[0])
+		assert_bool(own.kind in [&"strike", &"dash"] and own.push != 0).is_true()
+		assert_int(NxBuild.unit(sp, [], &"nature_balanced").skills.size()).is_equal(1)
+
+
+func test_an_own_mastery_is_a_skill_a_passive_or_a_change_to_the_own_skill() -> void:
+	var quake := NxBuild.unit(NxContent.species(&"thornback"), ["own_mastery"], &"nature_bulwark", &"", 4)
+	assert_bool(quake.skills.any(func(c): return c.id == &"quake")).is_true()
+	var grip := NxBuild.unit(NxContent.species(&"hookvine"), ["own_mastery"], &"nature_bulwark", &"", 4)
+	assert_bool(grip.traits.has(&"grip")).is_true()
+	var sp := NxContent.species(&"emberfang")
+	var roar := NxBuild.unit(sp, ["own_mastery"], &"nature_bulwark", &"", 4)
+	assert_int(roar.skills[0].damage).is_equal(NxContent.skill(sp.signature).damage + 2)
+
+
+func test_a_cupped_wall_shuts_three_sides_of_the_second_square_ahead() -> void:
+	var a := _unit("A", 9, 3, [&"wall"])
+	a.skills[0].shape = &"cup"
+	var x := _battle([a], [_unit("B", 9, 1)], [Vector2i(3, 5), Vector2i(3, 3)])
+	x.use_skill(0, 0)
+	for c: Vector2i in [Vector2i(3, 2), Vector2i(2, 3), Vector2i(4, 3)]:
+		assert_int(x.ground(c)).is_equal(NxBattle.ROCK)
+	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.PLAIN)      # the side toward the user stays open
+
+
+func test_a_cup_of_currents_carries_back_to_the_square_it_stands_around() -> void:
+	var a := _unit("A", 9, 3, [&"riptide"])
+	a.skills[0].shape = &"cup"
+	var x := _battle([a], [_unit("B", 9, 1)], [Vector2i(3, 5), Vector2i(3, 3)])
+	x.use_skill(0, 0)
+	x.end_turn()
+	x.step(0)                                          # north, onto a Current that carries south
+	assert_that(x.units[1].pos).is_equal(Vector2i(3, 3))
+	x.step(2)                                          # the open side
+	assert_that(x.units[1].pos).is_equal(Vector2i(3, 4))
+
+
+func test_a_pair_of_thornbushes_belongs_to_no_side_and_hurts_both() -> void:
+	var x := NxBattle.create([_unit("A", 9, 3)], [_unit("B", 9, 1)], 5)
+	var bushes := x.units.filter(func(u): return u.side == NxBattle.NEUTRAL)
+	assert_int(bushes.size()).is_equal(2)
+	assert_that(bushes[1].pos).is_equal(Vector2i(6, 6) - bushes[0].pos)
+	x.terrain.fill(NxBattle.PLAIN)
+	x.start()
+	for u in x.units:
+		u.pace = 0
+	var bush: NxUnit = bushes[0]
+	bush.pos = Vector2i(0, 3)
+	bushes[1].pos = Vector2i(6, 3)
+	for i in 2:                                        # each side steps next to the bush
+		x.units[i].pos = Vector2i(1, 4)
+		while x.active() != x.units[i]:
+			x.end_turn()
+		x.step(0)
+		assert_int(x.units[i].hp).is_equal(8)
+		x.units[i].pos = Vector2i(5, 0 if i == 0 else 6)
+	assert_bool(x.over).is_false()
 
 
 func test_a_skill_turns_an_announced_attack_holds_a_monster_or_leaps_over_one() -> void:

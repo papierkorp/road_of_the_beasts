@@ -13,4 +13,4 @@ push = 0
 shape = &"line2"
 reach = 0
 lays = &"current"
-upgrades = Array[Dictionary]([{"name": "Wide Riptide", "effect": "shape", "value": "line3"}, {"name": "Fierce Riptide", "effect": "damage", "value": 1}, {"name": "Savage Riptide", "effect": "damage", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Fierce Riptide", "effect": "damage", "value": 1}, {"name": "Wide Riptide", "effect": "shape", "value": "line3"}, {"name": "Whirling Riptide", "effect": "shape", "value": "cup"}])

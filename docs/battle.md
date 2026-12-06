@@ -36,7 +36,7 @@ A monster also has **one aura** ([§6](#6-auras)), its own skill and the skills 
 
 ## 4. The Board
 
-7 × 7 squares, mirrored through its centre. A square has **one terrain** and at most **one occupant**: a monster, a Sprite ([§5](#5-skills)) or a Tree of Life. Auras, announced attacks and markers are not part of the square: they belong to their monster.
+7 × 7 squares, mirrored through its centre. A square has **one terrain** and at most **one occupant**: a monster, a Sprite ([§5](#5-skills)), a Thornbush or a Tree of Life. Auras, announced attacks and markers are not part of the square: they belong to their monster.
 
 | Terrain | What it does |
 |---|---|
@@ -46,6 +46,10 @@ A monster also has **one aura** ([§6](#6-auras)), its own skill and the skills 
 | Spring | heals 1 HP at the start of the turn of the monster standing on it |
 | Seal Ground | laid by the tamer only ([§8](#8-the-tamer)); gone after its rounds, at the start of a round |
 | Current | has a direction. A monster that enters is carried 1 square that way, at once; **a Current carries a monster once per action.** A monster still standing on it at the start of its own turn is carried again. A blocked way is a collision |
+
+**What lies on a board:** three pairs of Rocks, three of Thorns, a pair of Springs, a pair of Currents and a pair of Thornbushes, between the start rows. Rocks and Thorns laid in a battle stay.
+
+**The Thornbush** belongs to no side and has no turn. It has 4 HP and the aura Thorn Hide ([§6](#6-auras)), which hurts the monsters of both sides; it can be struck and moved by both.
 
 **The Tree of Life:** every side has one, in front of its middle start square.
 
@@ -62,7 +66,7 @@ A skill faces one of the four directions and takes the squares of its shape. Wha
 | **Announced attack** | at the start of its monster's next turn | damage (4–8) and perhaps a push or pull; **announcing it ends the turn** |
 | **Rush** | at once | the monster runs straight up to its range and enters every square on the way; the first monster in the way is struck (1–2) and pushed, and the rush stops |
 | **Announced rush** | at the start of its monster's next turn | a rush that strikes hard (5–7); announcing it ends the turn |
-| **Terrain** | at once | Plain squares of its shape become Thorns, a Rock, a Spring or a Current that carries the way the skill faces |
+| **Terrain** | at once | Plain squares of its shape become Thorns, a Rock, a Spring or a Current that carries the way the skill faces. Laid as a cup (3 sides of the second square ahead, open toward the user), Rocks shut that square in and Currents carry back onto it |
 | **Marker** | at once | the first use marks the square the monster stands on; the next use brings it back there, once, if the square is free. Returning is entering |
 | **Sprite** | at once | calls a Sprite onto a free square: it has HP and the aura Thorn Hide and **no turn**; it can be struck and moved like a monster. One per caller, more by its tree; the oldest fades for a new one, all when the caller falls. A side with only Sprites left has lost |
 | **Swap** | at once | changes places with the first monster in its shape; both enter their new squares |

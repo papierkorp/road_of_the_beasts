@@ -13,4 +13,4 @@ push = 0
 shape = &"front"
 reach = 0
 lays = &"rock"
-upgrades = Array[Dictionary]([{"name": "Wide Wall", "effect": "shape", "value": "arc"}, {"name": "Vast Wall", "effect": "shape", "value": "wide"}, {"name": "Quick Wall", "effect": "cost", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Quick Wall", "effect": "cost", "value": 1}, {"name": "Wide Wall", "effect": "shape", "value": "arc"}, {"name": "Cupped Wall", "effect": "shape", "value": "cup"}])

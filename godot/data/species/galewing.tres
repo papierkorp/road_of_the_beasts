@@ -15,5 +15,5 @@ tempo = 5
 aura = &"gale"
 kin = &"kin_winged"
 element = &"elem_wind"
-signature = &"dive"
-mastery = {"name": "Stoop", "effect": "reach", "value": 2}
+signature = &"wingbeat"
+mastery = {"name": "Dive", "effect": "learn", "value": "dive"}

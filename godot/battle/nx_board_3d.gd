@@ -359,7 +359,7 @@ func _make_tile(p: Vector2i) -> Dictionary:
 	return {
 		root = root, body = body, mesh = mesh, mat = mat, dot = dot, note = note, arrow = arrow, mark = mark,
 		hl = _make_sheet(root, 0, 0.04, 0.012),
-		aura = [_make_sheet(root, 1, 0.06, 0.016), _make_sheet(root, 1, 0.2, 0.02)],
+		aura = [_make_sheet(root, 1, 0.06, 0.016), _make_sheet(root, 1, 0.2, 0.02), _make_sheet(root, 1, 0.13, 0.018)],
 		threat = [_make_sheet(root, 2, 0.02, 0.024), _make_sheet(root, 2, 0.12, 0.028)],
 	}
 
@@ -375,6 +375,9 @@ func _make_monster(u: NxUnit) -> Node3D:
 	if u.tree:                                # a plant in the colour of its side
 		body = MonsterBody.create(MonsterBody.Kin.FLORA, UiTheme.SIDE[u.side].lerp(UiTheme.JADE, 0.5), "auto")
 		body.scale = Vector3.ONE * 0.8
+	elif u.side == NxBattle.NEUTRAL:          # a low bush in moss
+		body = MonsterBody.create(MonsterBody.Kin.FLORA, UiTheme.SIDE[u.side], "auto")
+		body.scale = Vector3.ONE * 0.55
 	elif u.sprite:                            # a small wisp in the colour of its side
 		body = MonsterBody.create(MonsterBody.Kin.SPIRIT, UiTheme.SIDE[u.side].lerp(UiTheme.PAPER_LIGHT, 0.35), "wisp")
 		body.scale = Vector3.ONE * 0.6
@@ -520,8 +523,8 @@ func refresh() -> void:
 		if u.alive and u.marker.x >= 0:
 			markers[u.marker] = UiTheme.SIDE[u.side]
 	# who covers which square
-	var auras := [{}, {}]
-	var threats := [{}, {}]
+	var auras := [{}, {}, {}]                  # the two sides, then what belongs to no side
+	var threats := [{}, {}, {}]
 	for u in battle.units:
 		if not u.alive:
 			continue
@@ -590,9 +593,11 @@ func refresh() -> void:
 		_show_sheet(t.hl, aimed.get(p), h)
 		var note := ""
 		var note_color: Color = UiTheme.INK
-		for side in 2:
+		for side in 3:
 			var col: Color = UiTheme.SIDE[side]
 			_show_sheet(t.aura[side], Color(col, auras[side][p]) if auras[side].has(p) else null, h)
+			if side == NxBattle.NEUTRAL:
+				continue
 			_show_sheet(t.threat[side], Color(col, 0.85) if threats[side].has(p) else null, h)
 			if threats[side].has(p) and threats[side][p] != "":
 				note += ("  " if note != "" else "") + threats[side][p]
