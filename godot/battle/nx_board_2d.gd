@@ -279,6 +279,8 @@ func _draw_plate(n: Node2D, u: NxUnit) -> void:
 	var seen := u.index == inspected
 	var fs := int(_t * (0.17 if seen else 0.15))
 	var text := u.name + (" ⚡" if not u.pending.is_empty() else "")
+	if battle.rounds_left(u) > 0:               # a called Sprite: the rounds it still stands
+		text += " (%d)" % battle.rounds_left(u)
 	var tw := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var top := -_t * (0.7 - 0.17)          # the feet stand 0.2 below the middle of the square
 	n.draw_string_outline(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 8, Color(UiTheme.PAPER_LIGHT, 0.95))

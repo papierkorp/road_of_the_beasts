@@ -863,7 +863,7 @@ func _card_text(u: NxUnit) -> String:
 	if u.side == NxBattle.NEUTRAL:
 		t += "[b]HP[/b] %d/%d\nIt belongs to no side and has no turn; it can be struck and moved by both.\n\n" % [u.hp, u.max_hp]
 	elif u.sprite:
-		t += "[b]HP[/b] %d/%d\nCalled by %s. It has no turn; it can be struck and moved, and fades when its caller falls.\n\n" % [u.hp, u.max_hp, b.units[u.owner].name]
+		t += "[b]HP[/b] %d/%d\nCalled by %s. It has no turn; it can be struck and moved, and fades when its caller falls.\n[b]Stands %s more:[/b] it fades at the start of round %d. The number beside its name counts the rounds.\n\n" % [u.hp, u.max_hp, b.units[u.owner].name, "1 round" if b.rounds_left(u) == 1 else "%d rounds" % b.rounds_left(u), u.fades]
 	else:
 		t += "[b]HP[/b] %d/%d   [b]AP[/b] %d/%d   [b]Tempo[/b] %d/%d\n\n" % [u.hp, u.max_hp, u.ap, u.max_ap, u.pace, u.tempo]
 		if u.held == 3:

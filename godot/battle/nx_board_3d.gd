@@ -631,7 +631,7 @@ func refresh() -> void:
 			continue
 		(piece.get_node("Ring") as Node3D).visible = not battle.over and battle.active() == u
 		var label: Label3D = piece.get_node("Label")
-		label.text = "%s  %d/%d%s" % [u.name, u.hp, u.max_hp, "  ⚡" if not u.pending.is_empty() else ""]
+		label.text = "%s  %d/%d%s" % [u.name + (" (%d)" % battle.rounds_left(u) if battle.rounds_left(u) > 0 else ""), u.hp, u.max_hp, "  ⚡" if not u.pending.is_empty() else ""]
 		label.position.y = 0.95 if u.sprite else 1.45
 		label.outline_modulate = Color(UiTheme.PAPER_LIGHT, 1.0 if u.index == inspected else 0.92)
 		label.font_size = 36 if u.index == inspected else 30

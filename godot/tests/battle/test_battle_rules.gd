@@ -345,6 +345,9 @@ func test_a_caller_has_any_number_of_sprites_and_each_fades_after_three_rounds()
 	x.end_turn()
 	x.end_turn()
 	x.use_skill(0, 1)                                  # round 2: a second one beside the first
+	assert_int(x.rounds_left(x.units[2])).is_equal(2)
+	assert_int(x.rounds_left(x.units[3])).is_equal(3)
+	assert_int(x.rounds_left(x.units[0])).is_equal(0)
 	assert_int(x.units.filter(func(u: NxUnit) -> bool: return u.sprite and u.alive).size()).is_equal(2)
 	for i in 4:
 		x.end_turn()                                   # round 4 begins: the first has stood rounds 1 to 3

@@ -404,7 +404,7 @@ static func rules() -> String:
 			"[b]Announced rush[/b] · a rush that strikes hard, a turn later",
 			"[b]Terrain[/b] · at once · Plain squares become Thorns, a Rock, a Spring or a Current",
 			"[b]Marker[/b] · first use marks the own square · next use returns there, once",
-			"[b]Sprite[/b] · calls a Sprite: HP, Thorn Hide, no turn · any number · fades after %d rounds, and all with their caller" % NxBattle.SPRITE_ROUNDS,
+			"[b]Sprite[/b] · calls a Sprite: HP, Thorn Hide, no turn · any number · fades after %d rounds (the number beside its name), and all with their caller" % NxBattle.SPRITE_ROUNDS,
 			"[b]Swap[/b] · changes places with the first monster in its shape",
 			"[b]Leap over[/b] · lands on the furthest free square, over monsters and Rocks",
 			"[b]Turn[/b] · announced attacks in its shape now face its way, an ally's too",

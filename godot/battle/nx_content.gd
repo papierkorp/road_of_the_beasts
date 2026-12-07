@@ -86,7 +86,7 @@ const AURAS := {
 	&"scorch": ["Scorch", "An enemy that starts its turn in the aura takes 1 damage.", "2 damage."],
 	&"mire": ["Mire", "An enemy pays 1 AP on top for a step that starts in the aura.", "2 AP on top."],
 	&"slick": ["Slick", "An enemy pushed or pulled while it stands in the aura moves 1 square further.", "2 squares further."],
-	&"thorns": ["Thorn Hide", "An enemy that enters the aura takes 1 damage.", "2 damage."],
+	&"thorns": ["Thorn Hide", "An enemy that comes into the aura takes 1 damage, whoever is moved; only a step of its own monster brings none.", "2 damage."],
 	&"lifesap": ["Lifesap", "An ally that starts its turn in the aura heals 1 HP.", "2 HP."],
 	&"ward": ["Ward", "Allies in the aura take 1 less damage.", "2 less damage."],
 	&"bastion": ["Bastion", "Allies in the aura take no collision damage.", "Nor damage from Thorns and Thorn Hide."],

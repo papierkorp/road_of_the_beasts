@@ -1322,6 +1322,11 @@ func _summon(u: NxUnit, card: Dictionary, dir: int) -> void:
 	_touch(s, Vector2i(-9, -9))               # appearing beside an enemy is meeting it
 
 
+## The rounds a called Sprite still stands, this one counted; 0 for what does not fade.
+func rounds_left(u: NxUnit) -> int:
+	return maxi(1, u.fades - round_no) if u.fades > 0 else 0
+
+
 func _fade_sprites(owner: NxUnit) -> void:
 	for s in units:
 		if s.alive and s.sprite and s.owner == owner.index:
