@@ -92,8 +92,13 @@ func build(p_battle: NxBattle) -> void:
 	refresh()
 
 
+## The board is laid out in the room of the screen it stands in, which on a phone is narrower than the window
+## (the camera cutout), and follows it when that room changes.
 func _layout() -> void:
-	var view := get_viewport().get_visible_rect().size
+	var screen := get_parent() as Control
+	var view := screen.size if screen != null else get_viewport().get_visible_rect().size
+	if screen != null and not screen.resized.is_connected(_on_resized):
+		screen.resized.connect(_on_resized)
 	var room := Rect2(side_room.x + 30.0, 80.0, view.x - side_room.x - side_room.y - 60.0, view.y - 130.0)
 	_t = floorf(minf(room.size.x, room.size.y) / NxBattle.SIZE)
 	_origin = room.position + (room.size - Vector2.ONE * _t * NxBattle.SIZE) / 2.0
@@ -105,6 +110,13 @@ func _layout() -> void:
 			_place_sprite(piece, piece.get_meta(&"size"))
 		else:
 			(piece.get_meta(&"body") as SheetFigure).resize(_t)
+
+
+func _on_resized() -> void:
+	if battle != null:
+		_layout()
+		settle()
+		refresh()
 
 
 func _rect(p: Vector2i) -> Rect2:
@@ -120,6 +132,7 @@ func _stand(p: Vector2i) -> Vector2:
 	return _centre(p) + Vector2(0, 0.2 * _t)
 
 
+## The square under a point of the board's own room.
 func cell_at_screen(pos: Vector2) -> Vector2i:
 	var p := Vector2i(((pos - _origin) / _t).floor())
 	return p if battle.inside(p) else Vector2i(-1, -1)
@@ -128,20 +141,21 @@ func cell_at_screen(pos: Vector2) -> Vector2i:
 func _unhandled_input(event: InputEvent) -> void:
 	if battle == null:
 		return
+	# where the event lies on the board itself: the screen, and the board with it, may be moved in from the edge
 	if event is InputEventScreenTouch:
 		if not event.pressed:
-			var c := cell_at_screen(event.position)
+			var c := cell_at_screen(make_input_local(event).position)
 			if c.x >= 0:
 				cell_tapped.emit(c)
 	elif event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
 	elif event is InputEventMouseMotion:
-		var c := cell_at_screen(event.position)
+		var c := cell_at_screen(make_input_local(event).position)
 		if c != _hover:
 			_hover = c
 			cell_hovered.emit(c)
 	elif event.is_action_pressed(&"battle_select"):
-		var c := cell_at_screen(event.position)
+		var c := cell_at_screen(make_input_local(event).position)
 		if c.x >= 0:
 			cell_tapped.emit(c)
 
