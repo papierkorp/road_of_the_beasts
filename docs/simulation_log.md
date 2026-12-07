@@ -338,3 +338,41 @@ Damage of announced attacks counts what they deal to Trees of Life too.
 | 3 against 3, Qi Gathering 1 | 17.4 / 12.8 | 16.6 / 16.0 | 12.7 / 11.7 | 3.1 / 3.1 | 3.7 / 3.9 | 2.6 / 3.7 | — | 1.6 / 0.6 | 57.8 / 51.8 | 0.59 / 1.05 |
 | 3 against 3, Foundation 1 | 12.2 / 7.7 | 23.5 / 23.6 | 15.8 / 15.4 | 4.1 / 4.0 | 4.3 / 4.2 | 2.0 / 3.0 | — | 1.8 / 0.7 | 63.8 / 58.7 | 0.47 / 0.60 |
 | 3 against 3, Immortal 1 | 12.6 / 7.8 | 37.2 / 33.7 | 17.3 / 15.4 | 4.6 / 6.1 | 4.8 / 4.6 | 2.2 / 5.4 | 1.3 / 1.0 | 0.3 / 0.1 | 80.3 / 74.2 | 0.39 / 0.51 |
+
+## S056 · 2026-12-07 · shapes on ladders, two steps of shape for announced attacks
+
+**Battle:** announce and push, single player. **Asked by the user:** the rows of S055 again after the shapes stand on ladders and an announced attack has two steps of shape as its second and third upgrade (commit `d9c2ffd`). “S055” is the state of S055, “now” the new one; the same seeds. `godot/tools/sim.gd`; two tamers, nobody catches; 200 battles per row (8 seeds of 25), 40 rounds at most; the first 3 rises of every monster learn skills.
+
+| State | Rank | Team | Board | Battles | Ended | Mean rounds | Under 3 | Over 5 | Side 1 wins | Side 2 wins | Trees fallen |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| S055 | Qi Gathering 1 | 1 against 1 | 5 | 200 | 200 | 4.3 | 46 | 46 | 95 | 104 | 219 |
+| now | Qi Gathering 1 | 1 against 1 | 5 | 200 | 200 | 4.3 | 46 | 46 | 95 | 104 | 219 |
+| S055 | Foundation 1 | 1 against 1 | 5 | 200 | 200 | 3.9 | 43 | 24 | 103 | 95 | 104 |
+| now | Foundation 1 | 1 against 1 | 5 | 200 | 200 | 3.8 | 43 | 21 | 102 | 96 | 106 |
+| S055 | Immortal 1 | 1 against 1 | 5 | 200 | 200 | 3.2 | 72 | 11 | 103 | 96 | 95 |
+| now | Immortal 1 | 1 against 1 | 5 | 200 | 200 | 3.2 | 73 | 15 | 101 | 98 | 92 |
+| S055 | Qi Gathering 1 | 3 against 3 | 7 | 200 | 200 | 6.3 | 1 | 116 | 90 | 110 | 211 |
+| now | Qi Gathering 1 | 3 against 3 | 7 | 200 | 200 | 6.3 | 1 | 116 | 90 | 110 | 211 |
+| S055 | Foundation 1 | 3 against 3 | 7 | 200 | 200 | 5.9 | 4 | 107 | 92 | 106 | 120 |
+| now | Foundation 1 | 3 against 3 | 7 | 200 | 200 | 5.9 | 4 | 110 | 98 | 101 | 131 |
+| S055 | Immortal 1 | 3 against 3 | 7 | 200 | 200 | 4.3 | 21 | 44 | 96 | 104 | 101 |
+| now | Immortal 1 | 3 against 3 | 7 | 200 | 200 | 4.6 | 20 | 43 | 97 | 103 | 101 |
+
+**Damage per battle by source,** S055 / now:
+
+| Row | Announced | At once | Collision | Thorn Hide | Thorns | Fall of a tree | Bolt | All | Announced: uses per battle | Second and third upgrades of announced attacks taken, per battle |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 against 1, Qi Gathering 1 | 4.9 / 4.9 | 5.0 / 5.0 | 3.5 / 3.5 | 1.5 / 1.5 | 0.6 / 0.6 | 2.2 / 2.2 | — | 18.1 / 18.1 | 3.3 / 3.3 | 0.00 |
+| 1 against 1, Foundation 1 | 2.8 / 3.0 | 7.5 / 7.4 | 5.0 / 5.0 | 1.9 / 1.9 | 0.8 / 0.9 | 1.5 / 1.6 | — | 19.7 / 19.7 | 2.1 / 2.1 | 0.39 |
+| 1 against 1, Immortal 1 | 4.3 / 4.5 | 7.9 / 8.0 | 4.2 / 4.0 | 2.9 / 2.9 | 0.6 / 0.5 | 2.3 / 2.2 | 1.6 / 1.5 | 23.8 / 23.8 | 2.1 / 2.0 | 0.84 |
+| 3 against 3, Qi Gathering 1 | 12.8 / 12.8 | 16.0 / 16.0 | 11.7 / 11.7 | 3.1 / 3.1 | 3.9 / 3.9 | 3.7 / 3.7 | — | 51.8 / 51.8 | 7.9 / 7.9 | 0.00 |
+| 3 against 3, Foundation 1 | 7.7 / 8.2 | 23.6 / 23.2 | 15.4 / 15.0 | 4.0 / 4.1 | 4.2 / 4.3 | 3.0 / 3.4 | — | 58.7 / 58.7 | 4.9 / 5.0 | 0.98 |
+| 3 against 3, Immortal 1 | 7.8 / 7.7 | 33.7 / 34.9 | 15.4 / 15.5 | 6.1 / 6.0 | 4.6 / 4.6 | 5.4 / 5.6 | 1.0 / 1.0 | 74.2 / 75.7 | 4.6 / 4.5 | 2.62 |
+
+**Limits** as in S053, and one that decides this series: the monsters draw their nodes at random, so the changed upgrades are seldom in a battle: none at Qi Gathering 1 (the two rows are the battles of S055 move for move), under one per battle up to Immortal 1 in one against one, 2.6 per battle among six monsters at Immortal 1 in three against three.
+
+**Observations** (indications):
+
+- *This series does not test the change.* Where the upgrades are in play the numbers move within the noise: announced attacks deal 0.2 to 0.5 more per battle in three rows and 0.1 less in one.
+- *Nothing broke:* every battle ends, lengths and wins are those of S055.
+- *What would test it:* rows in which every monster has an announced attack with both steps of shape, against the same rows without them. The tool cannot set that yet.
