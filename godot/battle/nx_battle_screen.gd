@@ -167,6 +167,14 @@ func _build_ui() -> void:
 		_show_board()
 		_refresh())
 	left.add_child(flat)
+	var painted := CheckButton.new()
+	painted.text = "Painted figures (2D)"
+	painted.button_pressed = NxSession.painted
+	painted.toggled.connect(func(on: bool) -> void:
+		NxSession.painted = on
+		_show_board()
+		_refresh())
+	left.add_child(painted)
 	left.add_child(_title("Order of the round"))
 	_queue = VBoxContainer.new()
 	_queue.add_theme_constant_override("separation", 2)

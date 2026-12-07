@@ -101,6 +101,11 @@ func _layout() -> void:
 	for p: Vector2i in _rocks:
 		_place_sprite(_rocks[p], 1.0)
 		(_rocks[p] as Node2D).position = _stand(p)
+	for piece in _pieces:
+		if piece.get_meta(&"size") > 0.0:
+			_place_sprite(piece, piece.get_meta(&"size"))
+		else:
+			(piece.get_meta(&"body") as SheetFigure).resize(_t)
 
 
 func _rect(p: Vector2i) -> Rect2:
@@ -196,38 +201,48 @@ func _place_sprite(holder: Node2D, size: float) -> void:
 func _make_monster(u: NxUnit) -> Node2D:
 	var root := Node2D.new()
 	root.position = _stand(u.pos)
-	var sp := NxContent.species(u.species)
-	var kin: MonsterBody.Kin = (sp.look_kin if sp != null else 0) as MonsterBody.Kin
-	var color: Color = (sp.look_color if sp != null else Color(0.6, 0.6, 0.6)).lerp(MUTE, 0.28)
-	var body: MonsterBody
-	var size := 1.0
-	if u.tree:
-		body = MonsterBody.create(MonsterBody.Kin.FLORA, UiTheme.SIDE[u.side].lerp(UiTheme.JADE, 0.5), "auto")
-		size = 0.8
-	elif u.side == NxBattle.NEUTRAL:
-		body = MonsterBody.create(MonsterBody.Kin.FLORA, UiTheme.SIDE[u.side], "thornbush")
-	elif u.sprite:
-		body = MonsterBody.create(MonsterBody.Kin.SPIRIT, UiTheme.SIDE[u.side].lerp(UiTheme.PAPER_LIGHT, 0.35), "wisp")
-		size = 0.6
-	else:
-		body = MonsterBody.of_species(u.species, kin, color, sp.look_body if sp != null else "auto")
-	body.face(Vector2(0, -1) if u.side == 0 else Vector2(0, 1), true)
-	body.fell.connect(func() -> void: root.visible = false)
-	var view := _figure_view()
-	view.add_child(body)
-	root.add_child(view)
-	root.set_meta(&"body", body)
-	root.set_meta(&"size", size)
 	var base := Node2D.new()
 	base.name = "Base"
 	base.draw.connect(_draw_base.bind(base, u))
 	root.add_child(base)
-	var s := Sprite2D.new()
-	s.name = "Sprite"
-	s.texture = view.get_texture()
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	root.add_child(s)
-	_place_sprite(root, size)
+	var facing := Vector2(0, -1) if u.side == 0 else Vector2(0, 1)
+	if NxSession.painted and not u.tree and not u.sprite and u.side != NxBattle.NEUTRAL and SheetFigure.has_sheet(u.species):
+		var figure := SheetFigure.create(u.species, _t)
+		figure.name = "Figure"
+		figure.face(facing, true)
+		figure.fell.connect(func() -> void: root.visible = false)
+		root.add_child(figure)
+		root.set_meta(&"body", figure)
+		root.set_meta(&"size", 0.0)
+	else:
+		var sp := NxContent.species(u.species)
+		var kin: MonsterBody.Kin = (sp.look_kin if sp != null else 0) as MonsterBody.Kin
+		var color: Color = (sp.look_color if sp != null else Color(0.6, 0.6, 0.6)).lerp(MUTE, 0.28)
+		var body: MonsterBody
+		var size := 1.0
+		if u.tree:
+			body = MonsterBody.create(MonsterBody.Kin.FLORA, UiTheme.SIDE[u.side].lerp(UiTheme.JADE, 0.5), "auto")
+			size = 0.8
+		elif u.side == NxBattle.NEUTRAL:
+			body = MonsterBody.create(MonsterBody.Kin.FLORA, UiTheme.SIDE[u.side], "thornbush")
+		elif u.sprite:
+			body = MonsterBody.create(MonsterBody.Kin.SPIRIT, UiTheme.SIDE[u.side].lerp(UiTheme.PAPER_LIGHT, 0.35), "wisp")
+			size = 0.6
+		else:
+			body = MonsterBody.of_species(u.species, kin, color, sp.look_body if sp != null else "auto")
+		body.face(facing, true)
+		body.fell.connect(func() -> void: root.visible = false)
+		var view := _figure_view()
+		view.add_child(body)
+		root.add_child(view)
+		root.set_meta(&"body", body)
+		root.set_meta(&"size", size)
+		var s := Sprite2D.new()
+		s.name = "Sprite"
+		s.texture = view.get_texture()
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		root.add_child(s)
+		_place_sprite(root, size)
 	var plate := Node2D.new()
 	plate.name = "Plate"
 	plate.z_index = 20
@@ -237,7 +252,8 @@ func _make_monster(u: NxUnit) -> Node2D:
 	return root
 
 
-func _body(i: int) -> MonsterBody:
+## The figure of a monster: a `MonsterBody` or a `SheetFigure`, which move under the same names.
+func _body(i: int) -> Node:
 	return _pieces[i].get_meta(&"body")
 
 

@@ -19,7 +19,7 @@ One 2D portrait per monster: a name for every square of the grid of 8 Kins by 8 
 
 ### Emberfang · Beast, Fire · built
 
-**Done:** in the game as the model `godot/assets/monster/emberfang.glb`; no picture and no model needed any more.
+**Done:** in the game as the model `godot/assets/monster/emberfang.glb` and as a painted sheet of nine poses (`emberfang_sheet.png`); no picture and no model needed any more.
 
 **3D model:** about 5 000 triangles, 1024² texture.
 

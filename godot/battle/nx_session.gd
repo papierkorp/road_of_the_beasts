@@ -19,6 +19,8 @@ static var hotseat := false
 static var auto := false
 ## The board is shown in 2D (`NxBoard2D`) instead of 3D (`NxBoard3D`).
 static var flat := true
+## On the 2D board a monster with a painted sheet (`SheetFigure`) is shown from it instead of as its body.
+static var painted := true
 ## The player's tamer: its rank (stage and step, `NxBuild.tamer_stage`), the skills it learned, which of them it
 ## carries, and the upgrades taken.
 static var tamer_rank := 5

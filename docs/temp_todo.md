@@ -51,7 +51,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 |---|---|---|
 | Battles (Battle, Random Battle, Auto Battle) | Whether announced attacks hit when a person sets them; whether the fuller board with its Thornbushes is dangerous enough; starting with the own skill alone; the Tree of Life and the board size; Tempo as a store of steps; the branches of Kin and Element, the masteries, talent and the special pool, the skills carried beside the own one; the strong things (Armoured, Tackle, Charge) and the weak (Swift, Needle Rain, Brood); the Current, the Sprite, the marker | T66 |
 | Battles with the tamer | Its stages, the 14 skills, their upgrades and the passives; how many are carried and used; Again!, Stillness and the Bolt; Placement, Quick Hand, the Reserve; catching on Seal Ground (switch “Wild monsters”) | T68 |
-| A look through the screens, PC and phone | The battle on the 2D board and on the 3D board (switch “2D board”): which of the two it takes; the bodies at board size, the colours of the board, the overview | T63 |
+| A look through the screens, PC and phone | The battle on the 2D board and on the 3D board (switch “2D board”): which of the two it takes; the Emberfang painted or as a model (switch “Painted figures (2D)”); the bodies at board size, the colours of the board, the overview | T63 |
 
 ## Tasks
 
