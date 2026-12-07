@@ -208,6 +208,12 @@ func _build_ui() -> void:
 		_left_open = left_panel.visible
 		_view.side_room = _side_room())
 	tools.add_child(fold)
+	var help := Button.new()
+	help.text = "Rules"
+	help.custom_minimum_size = Vector2(96, 48)
+	help.tooltip_text = "Every rule of the battle in short points."
+	help.pressed.connect(_show_rules)
+	tools.add_child(help)
 	_look_only = Button.new()
 	_look_only.text = "Look"
 	_look_only.toggle_mode = true
@@ -296,6 +302,47 @@ func _title(text: String) -> Label:
 	l.text = text
 	l.add_theme_color_override("font_color", UiTheme.ACCENT)
 	return l
+
+
+## The rules of the battle over the board, until it is closed.
+func _show_rules() -> void:
+	if has_node(^"Rules"):
+		get_node(^"Rules").queue_free()
+		return
+	var layer := CanvasLayer.new()             # above the names and bars the board draws on top
+	layer.name = "Rules"
+	layer.layer = 10
+	add_child(layer)
+	var panel := PanelContainer.new()
+	panel.theme = theme
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
+	layer.add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 8)
+	panel.add_child(col)
+	var bar := HBoxContainer.new()
+	col.add_child(bar)
+	var title := _title("Battle rules")
+	title.add_theme_font_size_override("font_size", 26)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(title)
+	var close := Button.new()
+	close.text = "Close"
+	close.custom_minimum_size = Vector2(110, 48)
+	close.pressed.connect(layer.queue_free)
+	bar.add_child(close)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(scroll)
+	var text := RichTextLabel.new()
+	text.bbcode_enabled = true
+	text.fit_content = true
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_theme_font_size_override("normal_font_size", 18)
+	text.add_theme_font_size_override("bold_font_size", 18)
+	text.text = preload("res://battle/nx_overview.gd").pages()[0][1]
+	scroll.add_child(text)
 
 
 func _button(parent: Control, text: String, action: Callable) -> Button:

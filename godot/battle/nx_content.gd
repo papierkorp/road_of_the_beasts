@@ -108,6 +108,7 @@ const TRAITS := {
 	&"bodiless": ["Bodiless", "takes no damage when a monster is pushed into it"],
 	&"skitter": ["Skitter", "its first step of a turn costs nothing"],
 	&"bloodscent": ["Blood Scent", "its skills deal 1 more damage to a monster below half its HP"],
+	&"bristling": ["Bristling", "its Thorn Hide also hurts the enemies it steps to"],
 	&"grip": ["Barbed Grip", "an enemy it pulls with a skill at once takes 1 damage"],
 	&"packleader": ["Pack Leader", "allies on the 4 squares around it deal 1 more damage with skills that act at once"],
 	&"juggernaut": ["Juggernaut", "its skills push and pull 1 square further"],

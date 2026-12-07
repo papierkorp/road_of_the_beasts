@@ -653,13 +653,26 @@ func end_turn() -> void:
 
 ## What a step of the active monster costs in AP. A step is paid with 1 Tempo while the monster has any left, then
 ## with 1 AP, or with AP from the start when its side chose so (`steps_with_ap`); a hostile Mire and a Binding Seal add 1 AP each. The first step of a turn with Skitter and the second
-## square of a Long Stride are free.
+## square of a Long Stride are free. A step paid with AP that starts in a square of an announced attack takes all
+## the AP the monster has left.
 func step_cost() -> int:
 	var u := active()
 	if u.free_steps > 0 or u.stride:
 		return 0
 	var bound := 1 if seal_bind >= 0 and seal_bind != u.side and ground(u.pos) == SEAL else 0
-	return (0 if u.pace > 0 and not steps_with_ap[u.side] else 1) + bound + _aura_power(u.pos, &"mire", u.side, true)
+	var with_ap := u.pace <= 0 or steps_with_ap[u.side]
+	var cost := (1 if with_ap else 0) + bound + _aura_power(u.pos, &"mire", u.side, true)
+	if with_ap and marked(u.pos):             # out of an announced attack: all the AP it has left
+		return maxi(cost, u.ap)
+	return cost
+
+
+## Whether a square lies in an announced attack, whoever announced it.
+func marked(c: Vector2i) -> bool:
+	for o in units:
+		if o.alive and not o.pending.is_empty() and pending_area(o).has(c):
+			return true
+	return false
 
 
 ## The Tempo the next step takes: 1 while there is any left, and the step is not a free one.
@@ -688,7 +701,7 @@ func step(dir: int) -> bool:
 	u.stride = paid and u.traits.has(&"stride")       # Long Stride: one payment, two squares
 	u.stepped = true
 	_carried.clear()
-	_enter(u, u.pos + DIRS[dir], "move", true)
+	_enter(u, u.pos + DIRS[dir], "move", not u.traits.has(&"bristling"))
 	_after_action()
 	return true
 

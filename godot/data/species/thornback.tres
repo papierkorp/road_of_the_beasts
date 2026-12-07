@@ -16,4 +16,4 @@ aura = &"thorns"
 kin = &"kin_scaled"
 element = &"elem_wood"
 signature = &"shellspin"
-mastery = {"name": "Quake", "effect": "learn", "value": "quake"}
+mastery = {"name": "Bristling", "effect": "trait", "value": "bristling"}

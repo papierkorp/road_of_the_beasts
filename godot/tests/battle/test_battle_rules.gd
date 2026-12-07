@@ -1078,14 +1078,14 @@ func test_every_kin_and_every_element_has_a_monster() -> void:
 
 func test_the_overview_can_be_filtered() -> void:
 	var view := preload("res://battle/nx_overview.gd")
-	var kins: String = view.pages("Scaled")[1][1]
+	var kins: String = view.pages("Scaled")[2][1]
 	assert_str(kins).contains("Juggernaut")            # the whole section of the Kin
 	assert_str(kins).not_contains("Aloft")
-	var pool: String = view.pages("Gather")[4][1]
+	var pool: String = view.pages("Gather")[5][1]
 	assert_str(pool).contains("Gather")
 	assert_str(pool).not_contains("Overdrive")
 	assert_str(view.pages("no such word")[0][1]).contains("Nothing here")
-	assert_str(view.pages()[1][1]).contains("Aloft")
+	assert_str(view.pages()[2][1]).contains("Aloft")
 
 
 func test_blood_scent_barbed_grip_and_static() -> void:
@@ -1114,8 +1114,9 @@ func test_every_monster_starts_with_its_own_skill_alone_a_push_or_pull_at_once()
 
 
 func test_an_own_mastery_is_a_skill_a_passive_or_a_change_to_the_own_skill() -> void:
-	var quake := NxBuild.unit(NxContent.species(&"thornback"), ["own_mastery"], &"nature_bulwark", &"", 4)
-	assert_bool(quake.skills.any(func(c): return c.id == &"quake")).is_true()
+	var maw := NxBuild.unit(NxContent.species(&"mirefang"), ["own_mastery"], &"nature_bulwark", &"", 4)
+	assert_bool(maw.skills.any(func(c): return c.id == &"maw")).is_true()
+	assert_bool(NxBuild.unit(NxContent.species(&"thornback"), ["own_mastery"], &"nature_bulwark", &"", 4).traits.has(&"bristling")).is_true()
 	var grip := NxBuild.unit(NxContent.species(&"hookvine"), ["own_mastery"], &"nature_bulwark", &"", 4)
 	assert_bool(grip.traits.has(&"grip")).is_true()
 	var sp := NxContent.species(&"emberfang")
@@ -1199,9 +1200,9 @@ func test_a_skill_is_marked_by_when_what_and_where() -> void:
 	var lash := NxContent.skill_tags(NxContent.card(&"lash"))
 	assert_str(lash.when).is_equal("ANNOUNCED")
 	assert_bool(lash.what.has("PULL") and lash.where == "FAR").is_true()
-	assert_str(NxContent.skill_tags(NxContent.card(&"quake")).where).is_equal("AROUND")
+	assert_str(NxContent.skill_tags(NxContent.card(&"shellspin")).where).is_equal("AROUND")
 	var view := preload("res://battle/nx_overview.gd")
-	var skills: String = view.pages("PULL")[6][1]
+	var skills: String = view.pages("PULL")[7][1]
 	assert_str(skills).contains("Hook")
 	assert_str(skills).not_contains("Ram")
 
@@ -1304,3 +1305,31 @@ func test_a_monster_that_was_held_cannot_be_held_again_at_once() -> void:
 	x.use_skill(0, 0)                                  # now it holds again
 	x.end_turn()
 	assert_bool(x.can_step(1)).is_false()
+
+
+func test_a_step_out_of_an_announced_attack_takes_all_ap_and_a_step_with_tempo_does_not() -> void:
+	var x := _battle([_unit("A", 9, 5, [&"lash"])], [_unit("B", 9, 1), _unit("C", 9, 1)], [Vector2i(3, 5), Vector2i(3, 3), Vector2i(3, 2)])
+	x.use_skill(0, 0)                                  # A announces to the north; that ends its turn
+	var b := x.active()
+	assert_bool(x.marked(b.pos)).is_true()
+	assert_int(x.step_cost()).is_equal(b.ap)
+	x.step(1)
+	assert_int(b.ap).is_equal(0)
+	x.end_turn()
+	var c := x.active()
+	assert_bool(x.marked(c.pos)).is_true()
+	c.pace = 1                                         # with Tempo left the step costs as always
+	assert_int(x.step_cost()).is_equal(0)
+	x.step(1)
+	assert_int(c.ap).is_equal(3)
+
+
+func test_bristling_lets_a_thorn_hide_hurt_by_its_own_step_every_time() -> void:
+	var a := _unit("A", 5, 3, [], &"thorns")
+	a.traits = [&"bristling"]
+	var x := _battle([a], [_unit("B", 5, 1, [], &"ward")], [Vector2i(3, 4), Vector2i(3, 2)])
+	x.step(0)                                          # to (3, 3), beside B
+	assert_int(x.units[1].hp).is_equal(4)
+	x.step(2)
+	x.step(0)                                          # away and back again
+	assert_int(x.units[1].hp).is_equal(3)

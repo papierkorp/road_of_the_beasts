@@ -28,7 +28,7 @@ A monster also has **one aura** ([§6](#6-auras)), its own skill and the skills 
 - **A round:** every living monster has one turn, in the order of Tempo. On a tie the sides take turns to go first, side one in round 1; inside a side, the earlier start slot.
 - **The start of a turn, in this order:** the monster's announced attack acts · a Bolt of its tamer strikes ([§8](#8-the-tamer)) · a Current under it carries it · a Spring under it heals 1 HP · it gets its AP.
 - **In a turn,** in any order and as often as the AP allow:
-  - **Step:** onto a free neighbouring square, paid with **1 Tempo while the monster has any left, then with 1 AP;** a side may choose to pay its steps with AP and keep the Tempo. Tempo spent does not come back in the battle, and the order of the round stays that of the Tempo a monster started with. The player chooses every step, so the way is theirs.
+  - **Step:** onto a free neighbouring square, paid with **1 Tempo while the monster has any left, then with 1 AP;** a side may choose to pay its steps with AP and keep the Tempo. Tempo spent does not come back in the battle, and the order of the round stays that of the Tempo a monster started with. The player chooses every step, so the way is theirs. **A step out of an announced attack:** a step that starts in a marked square, whoever marked it, and is paid with AP takes all the AP the monster has left; paid with Tempo it costs as always.
   - **Skill:** the AP on its card; each skill once per turn.
   - **End the turn.** AP left over are lost.
 - **Four directions only:** steps, skills, pushes and pulls go north, east, south or west. There is no diagonal.
