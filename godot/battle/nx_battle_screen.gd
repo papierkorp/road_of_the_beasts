@@ -8,9 +8,12 @@ const SELF_SCENE := "res://battle/nx_battle.tscn"
 const PACE := 0.55
 
 var b: NxBattle
-var _view: NxBoard3D
+## `NxBoard2D` or `NxBoard3D`: both have the same interface.
+var _view: Node
 ## Width of the left and the right panel.
 var _room := Vector2.ZERO
+## The left panel is shown (it can be put away).
+var _left_open := true
 ## The square the pointer rests on or the last one tapped.
 var _look := Vector2i(-1, -1)
 var _queue: VBoxContainer
@@ -98,14 +101,17 @@ func _new_battle() -> void:
 func _show_board() -> void:
 	if _view != null:
 		_view.queue_free()
-	_view = NxBoard3D.new()
-	_view.side_room = _room
+	_view = NxBoard2D.new() if NxSession.flat else NxBoard3D.new()
+	_view.side_room = _side_room()
 	add_child(_view)
 	move_child(_view, 0)
 	_view.build(b)
-	_view.set_flat(NxSession.flat, true)
 	_view.cell_tapped.connect(_on_cell)
 	_view.cell_hovered.connect(_on_hover)
+
+
+func _side_room() -> Vector2:
+	return Vector2(_room.x if _left_open else 0.0, _room.y)
 
 
 ## Placement: a tap on an own monster picks it up, a tap on a free square of the two back rows sets it down.
@@ -154,11 +160,12 @@ func _build_ui() -> void:
 	back.pressed.connect(func(): get_tree().change_scene_to_file(MENU_SCENE if NxSession.auto else SETUP_SCENE))
 	left.add_child(back)
 	var flat := CheckButton.new()
-	flat.text = "Flat board, seen from above"
+	flat.text = "2D board"
 	flat.button_pressed = NxSession.flat
 	flat.toggled.connect(func(on: bool) -> void:
 		NxSession.flat = on
-		_view.set_flat(on))
+		_show_board()
+		_refresh())
 	left.add_child(flat)
 	left.add_child(_title("Order of the round"))
 	_queue = VBoxContainer.new()
@@ -190,7 +197,8 @@ func _build_ui() -> void:
 		left_panel.visible = not left_panel.visible
 		fold.text = "◀ Info" if left_panel.visible else "Info ▶"
 		tools.position.x = (_room.x if left_panel.visible else 0.0) + 10
-		_view.side_room = Vector2(_room.x if left_panel.visible else 0.0, _room.y))
+		_left_open = left_panel.visible
+		_view.side_room = _side_room())
 	tools.add_child(fold)
 	_look_only = Button.new()
 	_look_only.text = "Look"
@@ -379,7 +387,7 @@ func _look_at(c: Vector2i, unit := -1) -> void:
 
 
 func _show_card() -> void:
-	var seen := _view.inspected
+	var seen: int = _view.inspected
 	var shown := b.units[seen] if seen >= 0 and b.units[seen].alive else b.active()
 	_card.text = _card_text(shown) + _square_text(_look)
 
@@ -525,7 +533,7 @@ func _after() -> float:
 				"round", "over": colour = UiTheme.OCHRE
 				"announce", "resolve": colour = UiTheme.SIDE[b.units[e.unit].side]
 			_lines.append("[color=#%s]%s[/color]" % [colour.to_html(false), e.text])
-	var seconds := _view.play(b.events)
+	var seconds: float = _view.play(b.events)
 	b.events.clear()
 	_shown += 1
 	var shown := _shown

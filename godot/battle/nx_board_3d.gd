@@ -73,8 +73,6 @@ var inspected := -1
 var _tiles := {}               # Vector2i -> Dictionary of nodes
 var _pieces: Array[Node3D] = []
 var _ghosts: Array[Node3D] = []
-var _pitch := PITCH
-var _pitch_target := PITCH
 var _sheet: Shader
 var _pivot: Node3D
 var _yaw := 45.0
@@ -108,15 +106,6 @@ func build(p_battle: NxBattle) -> void:
 		for x in NxBattle.SIZE:
 			_tiles[Vector2i(x, y)] = _make_tile(Vector2i(x, y))
 	refresh()
-
-
-## The board flat from above, or at an angle as a 3D board.
-func set_flat(on: bool, at_once := false) -> void:
-	_pitch_target = 89.0 if on else PITCH
-	_yaw_target = 0.0 if on else 45.0
-	if at_once:
-		_pitch = _pitch_target
-		_yaw = _yaw_target
 
 
 func _build_environment() -> void:
@@ -248,7 +237,7 @@ func _touch_drag(event: InputEventScreenDrag) -> void:
 	var move := event.relative * 0.5
 	var right := _pivot.global_basis.x
 	var up := -_pivot.global_basis.z
-	_pan_target += -right * move.x * unit + up * move.y * unit / maxf(0.2, sin(deg_to_rad(_pitch)))
+	_pan_target += -right * move.x * unit + up * move.y * unit / sin(deg_to_rad(PITCH))
 	var limit := NxBattle.SIZE * 0.5
 	_pan_target.x = clampf(_pan_target.x, -limit, limit)
 	_pan_target.z = clampf(_pan_target.z, -limit, limit)
@@ -260,9 +249,6 @@ func _process(delta: float) -> void:
 		return
 	var k := 1.0 - exp(-10.0 * delta)
 	_yaw = lerpf(_yaw, _yaw_target, k)
-	_pitch = lerpf(_pitch, _pitch_target, k)
-	camera.position = Vector3(0, 34.0 * sin(deg_to_rad(_pitch)), 34.0 * cos(deg_to_rad(_pitch)))
-	camera.rotation_degrees = Vector3(-_pitch, 0, 0)
 	_zoom = lerpf(_zoom, _zoom_target, k)
 	_pan = _pan.lerp(_pan_target, k)
 	_pivot.rotation_degrees.y = _yaw

@@ -8,7 +8,7 @@ The game around the battle.
 
 ## 1. What Is Set
 
-- The player walks through an overworld; something happens only when the player acts on it.
+- The player walks through an overworld in 2D, as in Pokémon; something happens only when the player acts on it.
 - There is no clock: no years, no days, no points per turn, nothing that happens by itself.
 - Every species is caught in the wild: wild monsters are seen on the map and walked into. The collection has no limit.
 - A strong opponent at the end of each region, a monster or another tamer, opens the way onward.

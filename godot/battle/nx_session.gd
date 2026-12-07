@@ -17,8 +17,8 @@ static var monster_rank := 5
 static var hotseat := false
 ## The AI plays both sides: a battle to watch.
 static var auto := false
-## The board is seen flat from above instead of at an angle.
-static var flat := false
+## The board is shown in 2D (`NxBoard2D`) instead of 3D (`NxBoard3D`).
+static var flat := true
 ## The player's tamer: its rank (stage and step, `NxBuild.tamer_stage`), the skills it learned, which of them it
 ## carries, and the upgrades taken.
 static var tamer_rank := 5
