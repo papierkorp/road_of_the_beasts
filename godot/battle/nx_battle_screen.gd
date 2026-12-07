@@ -46,6 +46,10 @@ var _quick_asked := -1
 signal quick_closed
 ## Counts the calls of `_after`.
 var _shown := 0
+## The monster a tap chose to look at: the card comes back to it when the pointer leaves the board, and stays on
+## it while “Look” is on. -1: none. It is let go when another monster's turn begins, unless “Look” is on.
+var _pinned := -1
+var _pinned_turn := -1
 
 
 func _ready() -> void:
@@ -415,11 +419,16 @@ func _on_hover(c: Vector2i) -> void:
 			_look = c
 			_refresh()
 			return
-	_look_at(c)
+	if _pinned >= 0 and _look_only.button_pressed:
+		return                                  # the card stays on the monster that was tapped
+	_look_at(c, _pinned)
 
 
-## A tap that does nothing else looks at the square, as the pointer does.
+## A tap that does nothing else looks at the square and keeps the card on a monster standing there.
 func _inspect(c: Vector2i) -> void:
+	var t := b.unit_at(c) if c.x >= 0 else null
+	_pinned = t.index if t != null else -1
+	_pinned_turn = b.serial
 	_look_at(c)
 
 
@@ -444,32 +453,32 @@ func _square_text(c: Vector2i) -> String:
 		return ""
 	var lines: Array[String] = []
 	match b.ground(c):
-		NxBattle.ROCK: lines.append("[b]Rock[/b]: blocks steps and pushes; a monster pushed against it takes 1 damage.")
-		NxBattle.THORNS: lines.append("[b]Thorns[/b]: 1 damage to a monster that enters, by a step, a push or a pull.")
-		NxBattle.SPRING: lines.append("[b]Spring[/b]: heals 1 HP at the start of the turn of the monster standing on it.")
+		NxBattle.ROCK: lines.append("[b]Rock[/b] · blocks steps and pushes")
+		NxBattle.THORNS: lines.append("[b]Thorns[/b] · 1 damage on entering")
+		NxBattle.SPRING: lines.append("[b]Spring[/b] · heals 1 HP at the start of a turn")
 		NxBattle.CURRENT_N, NxBattle.CURRENT_E, NxBattle.CURRENT_S, NxBattle.CURRENT_W:
 			pass
-		NxBattle.SEAL: lines.append("[b]Seal Ground[/b] until the end of round %d: a wild monster that falls here is caught." % b.seal_until)
+		NxBattle.SEAL: lines.append("[b]Seal Ground[/b] · to the end of round %d · a wild monster that falls here is caught" % b.seal_until)
 	match b.ground(c):
 		NxBattle.CURRENT_N, NxBattle.CURRENT_E, NxBattle.CURRENT_S, NxBattle.CURRENT_W:
-			lines.append("[b]Current[/b], %s: carries a monster that enters 1 square on, once per action; at the start of its turn a monster still standing here is carried again. A blocked way is a collision." % NxBattle.DIR_NAMES[b.ground(c) - NxBattle.CURRENT_N])
+			lines.append("[b]Current[/b] · carries 1 square %s, on entering and at the start of a turn" % NxBattle.DIR_NAMES[b.ground(c) - NxBattle.CURRENT_N])
 	if b.edge_round() > 0 and b.on_edge(c):
-		lines.append("[color=#%s][b]The edge[/b]: it falls at the start of round %d, with all that stands on it.[/color]" % [UiTheme.CINNABAR.to_html(false), b.edge_round()])
+		lines.append("[color=#%s][b]The edge[/b] · falls at the start of round %d[/color]" % [UiTheme.CINNABAR.to_html(false), b.edge_round()])
 	for u in b.units:
 		if not u.alive:
 			continue
 		var col: String = UiTheme.SIDE[u.side].to_html(false)
 		if u.marker == c:
-			lines.append("[color=#%s][b]Marker[/b] of %s[/color]: it can return here once, if the square is free." % [col, u.name])
+			lines.append("[color=#%s][b]Marker[/b] of %s[/color]" % [col, u.name])
 		if b.in_aura(u, c):
 			var aura: Array = NxContent.AURAS[u.aura]
-			lines.append("[color=#%s][b]%s[/b] of %s[/color]: %s" % [col, aura[0], u.name, aura[1]])
+			lines.append("[color=#%s][b]%s[/b] of %s[/color]" % [col, aura[0], u.name])
 		if not u.pending.is_empty() and c in b.pending_area(u):
 			var card: Dictionary = u.skills[u.pending.skill]
 			var what := "%d damage" % b.skill_damage(u, card) if int(card.damage) > 0 else "no damage"
 			if int(card.push) != 0:
 				what += ", %s %d" % ["pushes" if int(card.push) > 0 else "pulls", absi(int(card.push))]
-			lines.append("[color=#%s][b]%s[/b] of %s[/color]: %s, at the start of its next turn, to everyone here." % [col, card.name, u.name, what])
+			lines.append("[color=#%s][b]%s[/b] of %s[/color] · %s" % [col, card.name, u.name, what])
 	if lines.is_empty():
 		return ""
 	return "\n\n[color=#%s]This square[/color]\n%s" % [UiTheme.ACCENT.to_html(false), "\n".join(lines)]
@@ -581,6 +590,9 @@ func _after() -> float:
 			_lines.append("[color=#%s]%s[/color]" % [colour.to_html(false), e.text])
 	var seconds: float = _view.play(b.events)
 	b.events.clear()
+	if _pinned >= 0 and not _look_only.button_pressed and b.serial != _pinned_turn:
+		_pinned = -1                            # another turn: the card follows the monster that acts
+		_view.inspected = -1
 	_shown += 1
 	var shown := _shown
 	var settle := create_tween()
@@ -849,26 +861,27 @@ func _card_text(u: NxUnit) -> String:
 	var col: String = UiTheme.SIDE[u.side].to_html(false)
 	var t := "[font_size=26][color=#%s][b]%s[/b][/color][/font_size]\n" % [col, u.name]
 	if u.tree:
-		return t + "[b]HP[/b] %d/%d\nThe Tree of Life of its side. Only announced attacks hurt it; it can be pushed and pulled. When it falls, every monster of its side takes %d damage, and it stands again %d rounds later." % [u.hp, u.max_hp, NxBattle.TREE_HARM, NxBattle.TREE_ROUNDS]
+		return t + "[b]HP[/b] %d/%d\nOnly announced attacks hurt it · falls: %d damage to its side · back after %d rounds" % [u.hp, u.max_hp, NxBattle.TREE_HARM, NxBattle.TREE_ROUNDS]
 	var aura: Array = NxContent.AURAS[u.aura]
 	if u.side == NxBattle.NEUTRAL:
-		t += "[b]HP[/b] %d/%d\nIt belongs to no side and has no turn; it can be struck and moved by both.\n\n" % [u.hp, u.max_hp]
+		t += "[b]HP[/b] %d/%d · no side · no turn\n" % [u.hp, u.max_hp]
 	elif u.sprite:
-		t += "[b]HP[/b] %d/%d\nCalled by %s. It has no turn; it can be struck and moved, and fades when its caller falls.\n[b]Stands %s more:[/b] it fades at the start of round %d. The number beside its name counts the rounds.\n\n" % [u.hp, u.max_hp, b.units[u.owner].name, "1 round" if b.rounds_left(u) == 1 else "%d rounds" % b.rounds_left(u), u.fades]
+		t += "[b]HP[/b] %d/%d · of %s · no turn\nFades at the start of round %d (%s)\n" % [u.hp, u.max_hp, b.units[u.owner].name, u.fades, "1 round left" if b.rounds_left(u) == 1 else "%d rounds left" % b.rounds_left(u)]
 	else:
-		t += "[b]HP[/b] %d/%d   [b]AP[/b] %d/%d   [b]Tempo[/b] %d/%d\n\n" % [u.hp, u.max_hp, u.ap, u.max_ap, u.pace, u.tempo]
+		t += "[b]HP[/b] %d/%d · [b]AP[/b] %d/%d · [b]Tempo[/b] %d/%d\n" % [u.hp, u.max_hp, u.ap, u.max_ap, u.pace, u.tempo]
 		if u.held == 3:
-			t += "It was held: nothing can hold it again until its next turn has passed.\n\n"
+			t += "Was held: cannot be held in its next turn\n"
 		elif u.held > 0:
-			t += "[color=#%s]Held: it cannot step %s.[/color]\n\n" % [UiTheme.CINNABAR.to_html(false), "in this turn" if u.held == 2 else "in its next turn"]
-	t += "[b]Aura · %s[/b] (%s%s)\n%s\n\n" % [aura[0], "the 8 squares around" if u.aura_wide else "the 4 squares around", ", stronger" if u.aura_strong else "", aura[1] + ((" Stronger: " + aura[2]) if u.aura_strong else "")]
+			t += "[color=#%s]Held: cannot step %s[/color]\n" % [UiTheme.CINNABAR.to_html(false), "in this turn" if u.held == 2 else "in its next turn"]
+	if not u.pending.is_empty():
+		t += "[color=#%s]Announced: %s, facing %s[/color]\n" % [col, u.skills[u.pending.skill].name, NxBattle.DIR_NAMES[u.pending.dir]]
+	var reach := ("8 squares" if u.aura_wide else "") + (", " if u.aura_wide and u.aura_strong else "") + ("stronger" if u.aura_strong else "")
+	var name := "[color=#%s][b]%%s[/b][/color]" % UiTheme.ACCENT.to_html(false)      # the names stand out from what they do
+	t += "\n" + name % aura[0] + "%s · %s\n" % [" (%s)" % reach if reach != "" else "", aura[1].trim_suffix(".") + ((" · stronger: " + aura[2].trim_suffix(".")) if u.aura_strong else "")]
 	for id in u.traits:
-		t += "[b]Passive · %s[/b]: %s\n" % [NxContent.TRAITS[id][0], NxContent.TRAITS[id][1]]
-	if not u.traits.is_empty():
+		t += name % NxContent.TRAITS[id][0] + " · %s\n" % NxContent.TRAITS[id][1]
+	if not u.skills.is_empty():
 		t += "\n"
 	for card in u.skills:
-		var own := "  ★ only %s" % u.name if NxContent.is_signature(u.species, card.id) else ""
-		t += "[b]%s[/b]%s\n%s\n" % [card.name, own, NxContent.card_text(card)]
-	if not u.pending.is_empty():
-		t += "\n[color=#%s]Announced: %s, facing %s[/color]" % [col, u.skills[u.pending.skill].name, NxBattle.DIR_NAMES[u.pending.dir]]
+		t += name % card.name + "%s · %s\n" % [" ★" if NxContent.is_signature(u.species, card.id) else "", NxContent.card_text(card, true)]
 	return t
