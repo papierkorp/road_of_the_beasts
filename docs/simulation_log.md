@@ -284,3 +284,46 @@ Damage of announced attacks counts what they deal to Trees of Life too.
 - *Collisions did not grow,* which was the worry with a Rock as a thing to throw.
 - *One against one is as short as before:* 39 to 78 of 200 battles end before round 3.
 - *Trees fell a little more often* in three of six rows (91 against 86, 68 against 58, 119 against 105); it may be noise.
+
+## S055 · 2026-12-07 · a Tree of Life without HP
+
+**Battle:** announce and push, single player. **Asked by the user:** the rows of S054 again after a Tree of Life has no HP and falls to one announced attack, its fall costs 2 / 3 / 4 / 5 damage by the stage of its side, and the tamer has four passives for it (commit `21bc07e`). “S054” is the state of S054, “now” the new one; the same seeds. `godot/tools/sim.gd`; two tamers, nobody catches; 200 battles per row (8 seeds of 25), 40 rounds at most; the first 3 rises of every monster learn skills.
+
+| State | Rank | Team | Board | Battles | Ended | Mean rounds | Under 3 | Over 5 | Side 1 wins | Side 2 wins | Trees fallen |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| S054 | Qi Gathering 1 | 1 against 1 | 5 | 200 | 200 | 4.6 | 41 | 61 | 85 | 115 | 91 |
+| now | Qi Gathering 1 | 1 against 1 | 5 | 200 | 200 | 4.3 | 46 | 46 | 95 | 104 | 219 |
+| S054 | Foundation 1 | 1 against 1 | 5 | 200 | 200 | 3.9 | 39 | 31 | 106 | 92 | 46 |
+| now | Foundation 1 | 1 against 1 | 5 | 200 | 200 | 3.9 | 43 | 24 | 103 | 95 | 104 |
+| S054 | Immortal 1 | 1 against 1 | 5 | 200 | 200 | 3.2 | 78 | 18 | 102 | 98 | 68 |
+| now | Immortal 1 | 1 against 1 | 5 | 200 | 200 | 3.2 | 72 | 11 | 103 | 96 | 95 |
+| S054 | Qi Gathering 1 | 3 against 3 | 7 | 200 | 200 | 6.5 | 2 | 118 | 94 | 104 | 119 |
+| now | Qi Gathering 1 | 3 against 3 | 7 | 200 | 200 | 6.3 | 1 | 116 | 90 | 110 | 211 |
+| S054 | Foundation 1 | 3 against 3 | 7 | 200 | 200 | 6.4 | 1 | 107 | 95 | 104 | 95 |
+| now | Foundation 1 | 3 against 3 | 7 | 200 | 200 | 5.9 | 4 | 107 | 92 | 106 | 120 |
+| S054 | Immortal 1 | 3 against 3 | 7 | 200 | 200 | 4.7 | 9 | 49 | 99 | 100 | 78 |
+| now | Immortal 1 | 3 against 3 | 7 | 200 | 200 | 4.3 | 21 | 44 | 96 | 104 | 101 |
+
+| Row, S054 / now | Trees fallen per battle | Share of the fall of a tree | Share of announced attacks | Share of Thorn Hide | Damage per battle | Announced: uses per battle |
+|---|---|---|---|---|---|---|
+| 1 against 1, Qi Gathering 1 | 0.46 / 1.09 | 6 % / 12 % | 44 % / 27 % | 6 % / 9 % | 23.8 / 18.1 | 3.6 / 3.3 |
+| 1 against 1, Foundation 1 | 0.23 / 0.52 | 3 % / 8 % | 25 % / 14 % | 8 % / 9 % | 22.6 / 19.7 | 2.0 / 2.1 |
+| 1 against 1, Immortal 1 | 0.34 / 0.47 | 3 % / 10 % | 26 % / 18 % | 7 % / 12 % | 28.1 / 23.8 | 2.1 / 2.1 |
+| 3 against 3, Qi Gathering 1 | 0.59 / 1.05 | 5 % / 7 % | 30 % / 25 % | 5 % / 6 % | 57.8 / 51.8 | 8.1 / 7.9 |
+| 3 against 3, Foundation 1 | 0.47 / 0.60 | 3 % / 5 % | 19 % / 13 % | 6 % / 7 % | 63.8 / 58.7 | 5.5 / 4.9 |
+| 3 against 3, Immortal 1 | 0.39 / 0.51 | 3 % / 7 % | 16 % / 10 % | 6 % / 8 % | 80.3 / 74.2 | 4.9 / 4.6 |
+
+**How to read the shares:** in S054 an announced attack dealt up to 8 damage to a tree with 8 HP, and that counted as its damage; now a strike on a tree counts 1. The lower share of announced attacks and the lower damage per battle are for the most part this change of counting, not weaker attacks. What an announced attack does to monsters alone the tool does not tell apart.
+
+**The passives drawn** by the random tamers (of 400 per row): none at Qi Gathering 1; at Foundation 1 Deep Roots about 145 and Living Tree about 140; at Immortal 1 Deep Roots about 240, Ancient Roots about 80, Living Tree and Thorned Tree about 235 each.
+
+**Limits** as in S053. The AI was changed in one point: it weighs a tree by what its fall would cost.
+
+**Observations** (indications):
+
+- *Trees fall about twice as often without the passives* (Qi Gathering 1: 1.05 to 1.09 per battle against 0.46 to 0.59) and a third more often where most tamers have Deep Roots.
+- *The fall of a tree weighs more:* 5 to 12 % of all damage against 3 to 6 %, and no longer less at the higher stages.
+- *The AI does not announce more often:* 2.1 to 7.9 announcements per battle, as before or a little fewer.
+- *The battles are no longer and a little shorter:* 0.0 to 0.5 rounds; three against three at Immortal 1 has 21 instead of 9 battles under 3 rounds. One against one has as many battles under 3 rounds as before (43 to 72 against 39 to 78).
+- *Thorn Hide deals more at Immortal 1* (12 % in one against one), where more than half of the tamers have the Thorned Tree.
+- *The second side still wins more often at Qi Gathering 1* in three against three (110 against 90).
