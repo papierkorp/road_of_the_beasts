@@ -48,6 +48,10 @@ const TAMER_PASSIVES := {
 	&"slot": ["Extra Slot", "You carry one more skill into a battle."],
 	&"bond": ["Bond", "When an own monster falls, you may use one more skill in this battle."],
 	&"quick": ["Quick Hand", "Once per battle you may use a tamer skill at the start of an enemy's turn."],
+	&"tree_life": ["Living Tree", "Your Tree of Life has the aura Lifesap: an own monster that starts its turn beside it heals 1 HP."],
+	&"roots2": ["Deep Roots", "Your Tree of Life stands one announced attack and falls to the second."],
+	&"tree_thorns": ["Thorned Tree", "Your Tree of Life has the aura Thorn Hide: an enemy that comes beside it takes 1 damage. It takes the place of Living Tree."],
+	&"roots3": ["Ancient Roots", "Your Tree of Life stands two announced attacks and falls to the third."],
 	&"reserve": ["Reserve", "A fourth monster waits outside: once per battle, in the turn of an own monster, it takes that monster's place and turn."],
 }
 

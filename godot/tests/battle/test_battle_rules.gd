@@ -821,16 +821,15 @@ func test_only_an_announced_attack_hurts_a_tree_of_life_and_its_fall_hurts_its_s
 	tree.pos = Vector2i(3, 2)
 	x.start()
 	x.use_skill(0, 0)                                  # Ram: at once, pushes 1, no damage to a tree
-	assert_int(tree.hp).is_equal(NxBattle.TREE_HP)
+	assert_bool(tree.alive).is_true()
 	assert_that(tree.pos).is_equal(Vector2i(3, 1))
-	tree.hp = 4
 	x.step(0)
 	x.use_skill(1, 0)                                  # Talon: announced, 4 on a line of 3
 	x.end_turn()
 	x.end_turn()                                       # round 2: it acts
 	assert_bool(tree.alive).is_false()
-	assert_int(x.units[1].hp).is_equal(9 - NxBattle.TREE_HARM)
-	assert_int(x.units[2].hp).is_equal(9 - NxBattle.TREE_HARM)
+	assert_int(x.units[1].hp).is_equal(9 - NxBattle.TREE_HARM[0])      # one announced attack felled it; stage 1
+	assert_int(x.units[2].hp).is_equal(9 - NxBattle.TREE_HARM[0])
 	assert_int(x.units[0].hp).is_equal(9)
 	for k in 30:
 		if x.round_no >= 2 + NxBattle.TREE_ROUNDS:
@@ -1361,3 +1360,51 @@ func test_a_current_carries_a_rock_one_square_on() -> void:
 	x._move_rock(Vector2i(3, 4), Vector2i(0, -1))
 	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.CURRENT_E)
 	assert_int(x.ground(Vector2i(4, 3))).is_equal(NxBattle.ROCK)
+
+
+## A tree of side 1 on (3, 1) and A on (3, 3) with Wind Blade, which reaches it; `passives` and `stage` of side 1.
+func _tree_battle(passives: Array, stage := 1) -> NxBattle:
+	var x := NxBattle.create([_unit("A", 9, 3, [&"windblade"])], [_unit("B", 9, 1, [], &"ward")], 1)
+	x.terrain.fill(NxBattle.PLAIN)
+	x.tamers[1].passives = passives
+	x.tamers[1].stage = stage
+	for u in x.units:
+		u.pace = 0
+	x.units[0].pos = Vector2i(3, 3)
+	x.units[1].pos = Vector2i(0, 0)
+	x.units[3].pos = Vector2i(3, 1)                    # A, B, the tree of side 1, the tree of side 2
+	x.units[2].pos = Vector2i(6, 6)
+	x.start()
+	return x
+
+
+func test_the_fall_of_a_tree_costs_more_at_a_higher_stage() -> void:
+	var x := _tree_battle([], 3)
+	x.use_skill(0, 0)
+	x.end_turn()
+	x.end_turn()
+	assert_bool(x.units[3].alive).is_false()
+	assert_int(x.units[1].hp).is_equal(9 - 4)
+
+
+func test_deep_roots_let_a_tree_stand_one_announced_attack_and_its_auras_come_from_the_tamer() -> void:
+	var x := _tree_battle([&"roots2", &"tree_life"])
+	var tree := x.units[3]
+	assert_int(tree.hp).is_equal(2)
+	assert_that(tree.aura).is_equal(&"lifesap")
+	x.use_skill(0, 0)
+	x.end_turn()
+	x.end_turn()                                       # the first one: it stands
+	assert_bool(tree.alive).is_true()
+	assert_int(tree.hp).is_equal(1)
+	assert_int(x.units[1].hp).is_equal(9)
+	while x.active() != x.units[0]:
+		x.end_turn()
+	x.use_skill(0, 0)
+	while x.active() != x.units[0] and not x.over:
+		x.end_turn()                                   # the second fells it
+	assert_bool(tree.alive).is_false()
+	assert_int(x.units[1].hp).is_equal(7)
+	var y := _tree_battle([&"roots2", &"roots3", &"tree_life", &"tree_thorns"])
+	assert_int(y.units[3].hp).is_equal(3)
+	assert_that(y.units[3].aura).is_equal(&"thorns")

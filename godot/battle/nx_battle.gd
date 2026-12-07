@@ -88,13 +88,13 @@ var _by: NxUnit = null
 
 ## A battle of two teams on a board drawn from `seed`. Side 0 starts on the bottom row, side 1 on the top row.
 static func new_tamer(skills: Array = []) -> Dictionary:
-	return {skills = skills, used = [], actions = 99, spent = 0, passives = [], quick_used = false, reserve = null, swapped = false}
+	return {skills = skills, used = [], actions = 99, spent = 0, passives = [], quick_used = false, reserve = null, swapped = false, stage = 1}
 
 
 ## The Tree of Life: its HP, the damage every monster of its side takes when it falls, the rounds until it stands
 ## again.
-const TREE_HP := 8
-const TREE_HARM := 3
+## The damage the fall of a Tree of Life deals to every monster of its side, by the stage of that side (1 to 4).
+const TREE_HARM: Array[int] = [2, 3, 4, 5]
 const TREE_ROUNDS := 3
 
 
@@ -241,11 +241,24 @@ func _plant(side: int, at: Vector2i) -> void:
 	t.tree = true
 	t.species = &"tree"
 	t.name = "Tree of Life"
-	t.max_hp = TREE_HP
-	t.hp = TREE_HP
 	t.pos = at
+	_dress_tree(t)
 	units.append(t)
 	tree_back[side] = 0
+
+
+## What the tamer of its side gives a Tree of Life: the announced attacks it stands (1; Deep Roots 2, Ancient
+## Roots 3; counted as its HP) and an aura (Living Tree: Lifesap; Thorned Tree: Thorn Hide, which goes first).
+func _dress_tree(t: NxUnit) -> void:
+	var p: Array = tamers[t.side].passives
+	t.max_hp = 3 if p.has(&"roots3") else (2 if p.has(&"roots2") else 1)
+	t.hp = t.max_hp
+	t.aura = &"thorns" if p.has(&"tree_thorns") else (&"lifesap" if p.has(&"tree_life") else &"")
+
+
+## The damage the fall of the tree of `side` deals to each of its monsters.
+func tree_harm(side: int) -> int:
+	return TREE_HARM[clampi(int(tamers[side].get("stage", 1)), 1, 4) - 1]
 
 
 ## A Thornbush in a list of what lies on a board.
@@ -345,6 +358,9 @@ func clone() -> NxBattle:
 
 
 func start() -> void:
+	for u in units:                           # the tamers are known only now
+		if u.tree:
+			_dress_tree(u)
 	_next_round()
 
 
@@ -1504,12 +1520,35 @@ func _carry(u: NxUnit) -> void:
 	_push(u, DIRS[g - CURRENT_N], 1)
 
 
+func _fall_tree(t: NxUnit) -> void:
+	t.hp = 0
+	t.alive = false
+	t.pending = {}
+	_log("fall", t, "The Tree of Life of side %d falls" % (t.side + 1))
+	tree_back[t.side] = round_no + TREE_ROUNDS
+	var was := _announced
+	_announced = false
+	for m in units:
+		if m.alive and m.side == t.side and not m.sprite:
+			_damage(m, tree_harm(t.side), "its Tree of Life fell")
+	_announced = was
+
+
 ## `kind`: &"skill", &"collision" or &"thorns" for what passives ask about; anything else leaves it empty.
 func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> void:
 	if not t.alive:
 		return
 	var sure := kind == &"edge"                 # what falls with the edge falls
-	if t.tree and not _announced and not sure:  # only what is announced hurts a Tree of Life
+	if t.tree and not sure:                     # only an announced attack hurts a Tree of Life, and each counts once
+		if not _announced or kind != &"skill" or amount <= 0:
+			return
+		if t.guard > 0:
+			_log("damage", t, "%s stands (%s, Guard)" % [t.name, cause], 0, t.pos, t.pos)
+			return
+		t.hp -= 1
+		_log("damage", t, "%s is struck (%s)%s" % [t.name, cause, "" if t.hp == 0 else ": it stands %d more" % t.hp], 1, t.pos, t.pos)
+		if t.hp == 0:
+			_fall_tree(t)
 		return
 	if t.guard > 0 and amount > 0 and not sure:
 		_log("damage", t, "%s: no damage (%s, Guard)" % [t.name, cause], 0, t.pos, t.pos)
@@ -1542,15 +1581,8 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 				_log("tamer", null, "Bond: the tamer of side %d may use one more skill" % (t.side + 1))
 		t.pending = {}
 		bolts = bolts.filter(func(x: Dictionary) -> bool: return x.unit != t.index)      # its tamer's Bolt lapses with it
-		if t.tree:
-			_log("fall", t, "The Tree of Life of side %d falls" % (t.side + 1))
-			tree_back[t.side] = round_no + TREE_ROUNDS
-			var was := _announced
-			_announced = false
-			for m in units:
-				if m.alive and m.side == t.side and not m.sprite:
-					_damage(m, TREE_HARM, "its Tree of Life fell")
-			_announced = was
+		if t.tree:                              # the edge took it
+			_fall_tree(t)
 			return
 		if wild and t.side == 1 and not t.sprite and ground(t.pos) == SEAL:
 			caught.append(t.index)

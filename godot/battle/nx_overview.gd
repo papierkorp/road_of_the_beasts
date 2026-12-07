@@ -357,7 +357,7 @@ static func _rules() -> String:
 	t += _head("What lies on a board") + "Every board holds 2 pairs of Rocks, 2 pairs of Thorns and a pair of Thornbushes (the small board of 5 × 5: a pair of Rocks and the Thornbushes), then the pairs of its Element. Wild monsters are met on the board of their Element. A way without damage always leads from one side to the other.\n" + _table(["Board of", "4 pairs on 7 × 7", "1 pair on 5 × 5"], boards)
 	t += _head("The edge falls") + "At the start of round %d and of every %dth round after it the outermost ring of the board falls, with all that stands on it: 7 × 7 becomes 5 × 5, then 3 × 3, then one square. A Tree of Life that fell with it stands again inside. No battle lasts longer than round %d.\n" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY, NxBattle.EDGE_FIRST + 2 * NxBattle.EDGE_EVERY]
 	t += _head("Thornbush") + "A pair stands between the start rows. A Thornbush belongs to no side and has no turn; it has %d HP and the aura Thorn Hide, which hurts the monsters of both sides. It can be struck and moved.\n" % NxBattle.BUSH_HP
-	t += _head("Tree of Life") + "Every side has one, with %d HP and no turn. Only announced attacks hurt it; it can be pushed and pulled. When it falls, every monster of its side takes %d damage; it stands again %d rounds later.\n" % [NxBattle.TREE_HP, NxBattle.TREE_HARM, NxBattle.TREE_ROUNDS]
+	t += _head("Tree of Life") + "Every side has one; it has no HP and no turn. Only an announced attack strikes it, and one fells it; it can be pushed and pulled. When it falls, every monster of its side takes damage by the stage of that side (%s), and it stands again %d rounds later. Passives of the tamer let it stand 2 or 3 announced attacks and give it an aura.\n" % [" / ".join(NxBattle.TREE_HARM.map(func(x: int) -> String: return str(x))), NxBattle.TREE_ROUNDS]
 	return t
 
 
@@ -393,7 +393,7 @@ static func rules() -> String:
 			"[b]Skill[/b]: at once 0 to 2 · announced 4 to 8",
 			"[b]Collision[/b]: 1 to the one moved · 1 to a monster in its way",
 			"[b]Thorns and Thorn Hide[/b]: 1",
-			"[b]Fall of the own Tree of Life[/b]: %d to every monster of its side" % NxBattle.TREE_HARM,
+			"[b]Fall of the own Tree of Life[/b]: 2 / 3 / 4 / 5 to every monster of its side, by the stage of that side",
 			"Three moments only: when you do it · when a square is entered · at the start of a turn",
 		]],
 		["Skills", [
@@ -418,7 +418,7 @@ static func rules() -> String:
 			"Hits everyone in its squares, allies too",
 			"Breaks every Rock in its squares, before anyone is moved",
 			"Lapses when its monster falls",
-			"The only thing that hurts a Tree of Life",
+			"The only thing that fells a Tree of Life",
 		]],
 		["Push and pull", [
 			"Push: away from the user · around the user: outward · pull: toward the user",
@@ -439,9 +439,10 @@ static func rules() -> String:
 			"Can be struck and moved by both",
 		]],
 		["Tree of Life", [
-			"One per side · %d HP · no turn" % NxBattle.TREE_HP,
-			"Only announced attacks hurt it · can be pushed and pulled by both",
-			"Falls: %d damage to every monster of its side · stands again %d rounds later" % [NxBattle.TREE_HARM, NxBattle.TREE_ROUNDS],
+			"One per side · no HP · no turn",
+			"One announced attack fells it, whatever its damage · nothing else hurts it · can be pushed and pulled by both",
+			"Falls: 2 / 3 / 4 / 5 damage to every monster of its side, by the stage of that side · stands again %d rounds later" % NxBattle.TREE_ROUNDS,
+			"Passives of the tamer: stands 2 or 3 announced attacks · an aura (Lifesap or Thorn Hide)",
 		]],
 		["The edge falls", [
 			"Start of round %d, then every %dth round: the outermost ring falls with all on it" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY],

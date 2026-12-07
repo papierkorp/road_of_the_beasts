@@ -89,6 +89,8 @@ func _new_battle() -> void:
 		b.tamers[0].reserve = bench
 	if not b.wild:                           # another tamer: as many nodes as the player's, drawn at random
 		b.tamers[1] = NxBuild.random_tamer(NxSession.tamer_rank, rng)
+	else:
+		b.tamers[1].stage = stage             # wild monsters: the fall of their tree follows their own stage
 	if b.tamers[0].passives.has(&"place") and not NxSession.hotseat and not NxSession.auto:
 		_plan = b                             # Placement: shown on a started copy, begun for real afterwards
 		_placing = true
@@ -861,7 +863,10 @@ func _card_text(u: NxUnit) -> String:
 	var col: String = UiTheme.SIDE[u.side].to_html(false)
 	var t := "[font_size=26][color=#%s][b]%s[/b][/color][/font_size]\n" % [col, u.name]
 	if u.tree:
-		return t + "[b]HP[/b] %d/%d\nOnly announced attacks hurt it · falls: %d damage to its side · back after %d rounds" % [u.hp, u.max_hp, NxBattle.TREE_HARM, NxBattle.TREE_ROUNDS]
+		var aura_line := ""
+		if u.aura != &"":
+			aura_line = "\n[color=#%s][b]%s[/b][/color] · %s" % [UiTheme.ACCENT.to_html(false), NxContent.AURAS[u.aura][0], NxContent.AURAS[u.aura][1].trim_suffix(".")]
+		return t + "Falls to %s · nothing else hurts it\nIts fall: %d damage to every monster of its side · back after %d rounds%s" % ["the next announced attack" if u.hp == 1 else "%d announced attacks" % u.hp, b.tree_harm(u.side), NxBattle.TREE_ROUNDS, aura_line]
 	var aura: Array = NxContent.AURAS[u.aura]
 	if u.side == NxBattle.NEUTRAL:
 		t += "[b]HP[/b] %d/%d · no side · no turn\n" % [u.hp, u.max_hp]

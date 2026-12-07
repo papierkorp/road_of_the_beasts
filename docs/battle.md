@@ -61,8 +61,9 @@ A monster also has **one aura** ([§6](#6-auras)), its own skill and the skills 
 
 **The Tree of Life:** every side has one, in front of its middle start square.
 
-- It has 8 HP and no turn. **Only announced attacks hurt it;** it can be pushed and pulled like a monster, by either side.
-- **When it falls, every monster of its side takes 3 damage.** It stands again 3 rounds later, on the free square nearest its own.
+- It has no HP and no turn. **One announced attack fells it,** whatever its damage; nothing else hurts it. It can be pushed and pulled like a monster, by either side.
+- **When it falls, every monster of its side takes damage** by the stage of that side: 2 at Qi Gathering, 3 at Foundation, 4 at Core, 5 at Immortal. It stands again 3 rounds later, on the free square nearest its own.
+- **Passives of the tamer** let it stand a second or a third announced attack and give it an aura ([tamer.md §4](tamer.md#4-passives)); the tree of wild monsters has none of them.
 
 ## 5. Skills
 

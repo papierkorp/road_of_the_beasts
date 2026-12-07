@@ -17,7 +17,8 @@ After trying:
 ## To confirm (chosen without the user)
 
 - **Skills learned at most: 2/4/5/7** by stage.
-- **4 steps per stage,** so 3 points per stage and 12 at the end, for 51 upgrades and 7 passives.
+- **4 steps per stage,** so 3 points per stage and 12 at the end, for 51 upgrades and 11 passives.
+- **The four passives of the Tree of Life:** their tiers (Living Tree 1, Deep Roots 2, Thorned Tree 3, Ancient Roots 4), that Thorned Tree takes the place of Living Tree, and that another tamer may draw them.
 - **Which stage opens which skill,** and all numbers and tiers of skills, upgrades and passives.
 - **The Seal is free:** no slot, no use counted; it is not carried against another tamer.
 - **The Bolt belongs to the monster in whose turn it is called** and lapses with it; with Quick Hand it belongs to the own monster that acts next. It hits everyone, allies too.

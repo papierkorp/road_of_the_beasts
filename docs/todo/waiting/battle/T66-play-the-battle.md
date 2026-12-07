@@ -16,9 +16,9 @@ After playing:
 - Three against one is short and one-sided: what makes a single wild monster stand (rank, HP)?
 - The falling edge: are rounds 10, 15 and 20 right, and is it fair that a monster on the ring falls outright?
 - The board of 5 × 5 for one against one, and which board two against two takes.
-- The board: is it dangerous enough with three pairs of Rocks, three of Thorns and the pair of Thornbushes, or too full? Should the Tree of Life get an aura?
+- The board: is it dangerous enough with three pairs of Rocks, three of Thorns and the pair of Thornbushes, or too full?
 - The homes of the special things ([monsters.md §4](../../../monsters.md#4-the-rule-of-the-branches)): do Kins and Elements feel different by them?
-- The Tree of Life: do its numbers hold (8 HP, 3 damage, back after 3 rounds), and is 7 × 7 still the right board with two more things on it? In S049 2 % of the battles still did not end.
+- The tree without HP: are announced attacks worth using now, does the battle turn too much around the trees, and do 2 / 3 / 4 / 5 damage and 3 rounds hold?
 - The grid of Kin and Element: do the branches read well, and do monsters of one Kin or one Element still feel different? Nothing was measured since it was built.
 - The numbers of the branches (Kin 11 nodes, Element 10, the monster 4, three upgrades per skill) and of talent (3 / 4 / 6 nodes, 0 / 1 / 2 rises).
 - Which strong things move to a later tier, and what lifts the weak ones? S049 named Armoured, Tackle and Charge as strong and Tempo, the Bolt, Needle Rain and Brood as weak.
@@ -33,9 +33,9 @@ Every rule is a working value. Chosen while writing and building:
 
 - **Announcing ends the turn,** and a monster holds one announced attack at a time.
 - **The marker lies on the square the monster stands on.** **The Sprite** has 2 HP and the aura Thorn Hide.
-- **The tree** comes back on the free square nearest to its own; wild monsters have one too.
+- **The tree** comes back on the free square nearest to its own; wild monsters have one too, with the stage of the monsters. Only the damage of an announced attack or a Bolt counts as a strike on it, not a collision during one; a Guard on it holds. The AI weighs a tree by what its fall would cost.
 - **Which Kin and Element each of the eleven monsters has,** its aura, its own skill and its mastery (a skill, a passive or a change). A skill won as mastery brings no upgrades and takes a place among the carried skills.
-- **The falling edge** as built: what stands on the ring falls whatever guards it, nothing on it is caught, a tree that fell with it stands again inside and its fall costs its side 3 HP.
+- **The falling edge** as built: what stands on the ring falls whatever guards it, nothing on it is caught, a tree that fell with it stands again inside and its fall costs its side the damage of its stage.
 - **Rocks:** an announced rush (Dive) stops before a Rock and does not break it; the Bolt breaks none. Moved: by every push and pull of a skill in whose squares it lies, also around a landing or a return; not by a rush, not by the Nudge of the tamer; what lies under a broken Rock shows again. On the board it jumps to its new square without a movement. The AI shoves one only with an enemy beside it.
 - **What each Element lays on its board,** the least every board holds, and a home advantage of one square of Thorns and one Thornbush per point. Three rises of a wild monster go to skills first.
 - **The Thornbush:** 4 HP, one pair, drawn by the seed of the board; the AI leaves it alone.

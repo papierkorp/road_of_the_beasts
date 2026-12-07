@@ -286,6 +286,7 @@ static func tamer(taken: Array, carried: Array, with_seal := true, rank := -1) -
 	t.passives = tamer_passives(taken)
 	if rank >= 0:
 		t.actions = tamer_actions(rank)
+		t.stage = tamer_stage(rank)
 	return t
 
 

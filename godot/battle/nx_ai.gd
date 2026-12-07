@@ -190,9 +190,13 @@ static func score(b: NxBattle, side: int) -> float:
 			continue
 		var mine := u.side == side
 		if edge_near and b.on_edge(u.pos):          # it falls with the edge at the start of the next round
-			total -= ((8.0 + 2.5 * u.hp) if not u.sprite or u.tree else 1.0) * (1.0 if mine else -1.0)
+			total -= ((8.0 + 2.5 * u.hp) if not u.sprite else (8.0 if u.tree else 1.0)) * (1.0 if mine else -1.0)
 		if u.tree:                               # its fall hurts every monster of its side
-			total += (10.0 + 2.5 * u.hp) * (1.0 if mine else -1.0)
+			var here := 0                         # what its fall would cost its side
+			for m in b.units:
+				if m.alive and m.side == u.side and not m.sprite:
+					here += b.tree_harm(u.side)
+			total += (2.0 + 2.5 * here + 3.0 * (u.hp - 1)) * (1.0 if mine else -1.0)
 			continue
 		if u.sprite:
 			total += (1.0 + u.hp) * (1.0 if mine else -1.0)

@@ -47,6 +47,7 @@ func _initialize() -> void:
 		for side in 2:
 			if b.wild and side == 1:
 				rec.sides[side]["tamer_skills"] = []; rec.sides[side]["tamer_nodes"] = []
+				b.tamers[side].stage = stage
 				continue
 			b.tamers[side] = NxBuild.random_tamer(rank, rng, b.wild)
 			if catching == "old":

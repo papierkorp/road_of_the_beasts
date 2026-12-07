@@ -24,6 +24,7 @@ Four stages, each with 4 steps.
 | Skills carried | 1 | 2 | 2 | 3 |
 | Skills used per battle | 1 | 1 | 2 | 2 |
 | Tier of upgrades opened | 1 | 2 | 3 | 4 |
+| Damage to each own monster when the own Tree of Life falls | 2 | 3 | 4 | 5 |
 
 - **A step between two stages gives 1 point.** A point buys one upgrade of a learned skill or one passive.
 - **Only upgrades make a skill stronger;** its base values do not rise with the stage.
@@ -58,6 +59,10 @@ Bought with the same points as the upgrades; the number is the tier.
 |---|---|
 | First Move (1) | on a tie in Tempo the own side always goes first |
 | Placement (1) | before the battle the tamer sets its monsters on free squares of its two back rows |
+| Living Tree (1) | the own Tree of Life has the aura Lifesap: an own monster that starts its turn beside it heals 1 HP |
+| Deep Roots (2) | the own Tree of Life stands one announced attack and falls to the second |
+| Thorned Tree (3) | the own Tree of Life has the aura Thorn Hide, in place of Living Tree |
+| Ancient Roots (4) | after Deep Roots: the tree falls to the third announced attack |
 | Head Start (2) | the own monsters have 1 AP more in round 1 |
 | Extra Slot (2) | one more skill is carried |
 | Bond (3) | when an own monster falls, the tamer may use one more skill in this battle |
