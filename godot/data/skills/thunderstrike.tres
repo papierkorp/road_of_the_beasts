@@ -12,4 +12,4 @@ damage = 5
 push = 0
 shape = &"reach23"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Thunderstrike", "effect": "damage", "value": 2}, {"name": "Wide Thunderstrike", "effect": "shape", "value": "line3"}, {"name": "Quick Thunderstrike", "effect": "cost", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Fierce Thunderstrike", "effect": "damage", "value": 2}, {"name": "Long Thunderstrike", "effect": "shape", "value": "line3"}, {"name": "Longest Thunderstrike", "effect": "shape", "value": "line4"}])

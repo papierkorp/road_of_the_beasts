@@ -129,6 +129,7 @@ static func pages(filter := "") -> Array:
 		["Special pool", func() -> String: return _pool()],
 		["Growth", func() -> String: return _growth()],
 		["Skills", func() -> String: return _skills()],
+		["Shapes", func() -> String: return _shapes()],
 		["Auras and board", func() -> String: return _rules()],
 		["Tamer", func() -> String: return _tamer()],
 	]
@@ -329,6 +330,61 @@ static func _skills() -> String:
 			ups.append("[b]%s[/b]: %s" % [n.name, NxContent.node_text(n).trim_prefix(c.name + ": ")])
 		rows.append(["[b]%s[/b]" % c.name, tags.when, " · ".join(tags.what), tags.where, NxContent.card_text(c, true), ups[0], ups[1], ups[2], ", ".join(where.get(id, ["—"]))])
 	return "Every skill has three upgrades, the same for every monster that can learn it: the first opens with the skill, the second a stage later, the third two stages later. When, what and where are read from the card; the filter knows them.\n\n" + _table(["Skill", "When", "What", "Where", "Card", "Upgrade 1", "Upgrade 2", "Upgrade 3", "Who has it"], rows)
+
+
+## A shape as a small picture: the user below, facing up; the squares it takes in cinnabar. Made of letters in
+## the colour of their ground, so it needs no sign of a font.
+static func shape_picture(shape: StringName) -> String:
+	var cells: Array = NxContent.SHAPES[shape]
+	var ahead := 1
+	var back := 0
+	var side := 1
+	for o: Vector2i in cells:
+		ahead = maxi(ahead, o.x)
+		back = maxi(back, -o.x)
+		side = maxi(side, absi(o.y))
+	var hit := UiTheme.CINNABAR.to_html(false)
+	var own := UiTheme.INK.to_html(false)
+	var empty := UiTheme.INK.lerp(UiTheme.PAPER_LIGHT, 0.86).to_html(false)
+	var t := ""
+	for x in range(ahead, -back - 1, -1):
+		for y in range(-side, side + 1):
+			var col := empty
+			if x == 0 and y == 0:
+				col = own
+			elif cells.has(Vector2i(x, y)):
+				col = hit
+			t += "[bgcolor=#%s][color=#%s]MM[/color][/bgcolor] " % [col, col]
+		t += "\n"
+	return t
+
+
+## Every shape on its ladder, with the skills that have it and those that reach it by an upgrade.
+static func _shapes() -> String:
+	var has := {}
+	var gets := {}
+	for id in NxContent.skill_ids():
+		var s := NxContent.skill(id)
+		if not NxContent.SHAPES.has(s.shape) or s.kind in [&"dash", &"leap", &"marker", &"jump", &"gather", &"overdrive", &"wind"]:
+			continue
+		has[s.shape] = has.get(s.shape, []) + [s.display_name]
+		for up: Dictionary in s.upgrades:
+			if up.effect == "shape":
+				gets[StringName(up.value)] = gets.get(StringName(up.value), []) + [s.display_name]
+	var t := "A skill faces one of the four directions and takes the squares of its shape. The dark square is the user, looking up; the red squares are taken. [b]A shape upgrade is always one step to the right on the ladder of its shape,[/b] and every step holds the squares of the one before. Announced attacks have two such steps, or one and a stronger push where the ladder ends.\n"
+	for ladder: Array in NxContent.SHAPE_LADDERS:
+		t += _head(ladder[0])
+		var heads: Array = []
+		var pictures: Array = []
+		var base: Array = []
+		var later: Array = []
+		for shape: StringName in ladder[1]:
+			heads.append(NxContent.SHAPE_NAMES[shape])
+			pictures.append(shape_picture(shape))
+			base.append("[b]Has it:[/b] " + (", ".join(has.get(shape, [])) if has.has(shape) else "—"))
+			later.append("[b]By an upgrade:[/b] " + (", ".join(gets.get(shape, [])) if gets.has(shape) else "—"))
+		t += _table(heads, [pictures, base, later])
+	return t
 
 
 static func _rules() -> String:

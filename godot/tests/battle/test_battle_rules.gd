@@ -1408,3 +1408,17 @@ func test_deep_roots_let_a_tree_stand_one_announced_attack_and_its_auras_come_fr
 	var y := _tree_battle([&"roots2", &"roots3", &"tree_life", &"tree_thorns"])
 	assert_int(y.units[3].hp).is_equal(3)
 	assert_that(y.units[3].aura).is_equal(&"thorns")
+
+
+func test_a_shape_upgrade_is_one_step_of_the_ladder_and_every_step_holds_the_one_before() -> void:
+	for from: StringName in NxContent.SHAPE_NEXT:
+		var to: StringName = NxContent.SHAPE_NEXT[from]
+		for c: Vector2i in NxContent.SHAPES[from]:
+			assert_bool(NxContent.SHAPES[to].has(c)).is_true()
+	assert_bool(NxContent.shape_reaches(&"front", &"block")).is_true()
+	assert_bool(NxContent.shape_reaches(&"block", &"arc")).is_false()
+	# an announced attack has two steps; taken in any order the wider one stays
+	var a := NxBuild.unit(NxContent.species(&"thornback"), ["learn_lash", "lash_up3", "lash_up2"], &"nature_bulwark", &"", 4)
+	var lash: Dictionary = a.skills.filter(func(c): return c.id == &"lash")[0]
+	assert_that(lash.shape).is_equal(&"line4")
+	assert_str(preload("res://battle/nx_overview.gd").pages()[8][0]).is_equal("Shapes")

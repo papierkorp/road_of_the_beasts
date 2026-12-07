@@ -12,4 +12,4 @@ damage = 4
 push = 0
 shape = &"wide"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Wail", "effect": "damage", "value": 2}, {"name": "Forceful Wail", "effect": "push", "value": 1}, {"name": "Quick Wail", "effect": "cost", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Fierce Wail", "effect": "damage", "value": 2}, {"name": "Wide Wail", "effect": "shape", "value": "block"}, {"name": "Forceful Wail", "effect": "push", "value": 1}])

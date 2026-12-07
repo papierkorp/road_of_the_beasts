@@ -56,6 +56,8 @@ The Element gives **what the monster radiates:** its aura, and the skills of tha
 
 **Every skill has exactly three upgrades,** the same for every monster that can learn it: one that makes it stronger, one that makes it wider or longer, and a twist (cheaper, or something of its own). The first opens with the skill, the second a stage later, the third two stages later.
 
+**Shapes stand on ladders,** the same for every skill: a wider shape is the next step and holds the squares of the one before. Breadth: the square ahead → the 3 ahead → a block of 3 × 2 → of 3 × 3 · Line: 2 → 3 → 4 · Distance: the second square → the second and third → a line of 3 → 4 · the cross → a block of 3 × 3 · Around: the 4 around → 2 in all 4 directions. **An announced attack has two steps of shape** in place of the twist; where its ladder ends it pushes further.
+
 | Branch | Nodes | What stands in it |
 |---|---|---|
 | **Kin** | 11 | its passive (Qi Gathering) · 2 skills with 3 upgrades each · 1 skill slot (Foundation) · at Immortal a mastery: **one of three,** the other two are gone for this monster |

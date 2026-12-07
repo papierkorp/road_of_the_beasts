@@ -187,7 +187,9 @@ static func unit(sp: NxSpecies, taken: Array, nature: StringName = &"", blueprin
 						"cost": c.cost = maxi(1, c.cost - int(n.value))
 						"reach": c.reach += int(n.value)
 						"lasts": c.lasts += int(n.value)
-						"shape": c.shape = StringName(n.value)
+						"shape":
+							if not NxContent.shape_reaches(StringName(n.value), c.shape):      # the wider step stays, whichever was taken first
+								c.shape = StringName(n.value)
 	u.hp = u.max_hp
 	u.pace = u.tempo
 	if carried != null:                   # it knows more than it carries

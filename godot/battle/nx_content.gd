@@ -60,13 +60,14 @@ const SHAPES := {
 	&"front": [Vector2i(1, 0)],
 	&"line2": [Vector2i(1, 0), Vector2i(2, 0)],
 	&"line3": [Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)],
+	&"line4": [Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0)],
 	&"far": [Vector2i(2, 0)],
 	&"reach23": [Vector2i(2, 0), Vector2i(3, 0)],
 	&"arc": [Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1)],
 	&"wide": [Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1), Vector2i(2, -1), Vector2i(2, 0), Vector2i(2, 1)],
 	&"cross": [Vector2i(2, 0), Vector2i(1, 0), Vector2i(3, 0), Vector2i(2, -1), Vector2i(2, 1)],
-	&"blast": [Vector2i(2, -1), Vector2i(2, 0), Vector2i(2, 1), Vector2i(3, -1), Vector2i(3, 0), Vector2i(3, 1),
-		Vector2i(4, -1), Vector2i(4, 0), Vector2i(4, 1)],
+	&"block": [Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1), Vector2i(2, -1), Vector2i(2, 0), Vector2i(2, 1),
+		Vector2i(3, -1), Vector2i(3, 0), Vector2i(3, 1)],
 	&"ring": [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)],
 	&"ring2": [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 		Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)],
@@ -75,12 +76,42 @@ const SHAPES := {
 ## The square a cup stands around: a Current laid in a cup carries toward it.
 const CUP_CENTRE := Vector2i(2, 0)
 const SHAPE_NAMES := {
-	&"front": "the square ahead", &"line2": "a line of 2", &"line3": "a line of 3", &"far": "the second square ahead",
+	&"front": "the square ahead", &"line2": "a line of 2", &"line3": "a line of 3", &"line4": "a line of 4", &"far": "the second square ahead",
 	&"reach23": "the second and third square ahead", &"arc": "the 3 squares ahead", &"wide": "a block of 3 × 2 ahead",
-	&"cross": "a cross, two squares ahead", &"blast": "a block of 3 × 3, from two squares ahead",
+	&"cross": "a cross, two squares ahead", &"block": "a block of 3 × 3 ahead",
 	&"ring": "the 4 squares around", &"ring2": "2 squares in all 4 directions",
 	&"cup": "3 sides of the second square ahead, open toward the user",
 }
+## The ladder of the shapes: the next wider shape of each, the same for every skill; a shape upgrade of a skill is
+## one step on it. Every step holds the squares of the one before. Shapes without an entry are the widest.
+const SHAPE_NEXT := {
+	&"front": &"arc", &"arc": &"wide", &"wide": &"block", &"cross": &"block",
+	&"far": &"reach23", &"reach23": &"line3", &"line2": &"line3", &"line3": &"line4",
+	&"ring": &"ring2",
+}
+## The ladders as they are shown: [name, the shapes from the smallest on].
+const SHAPE_LADDERS := [
+	["Breadth", [&"front", &"arc", &"wide", &"block"]],
+	["Line", [&"line2", &"line3", &"line4"]],
+	["Distance", [&"far", &"reach23", &"line3", &"line4"]],
+	["Cross", [&"cross", &"block"]],
+	["Around", [&"ring", &"ring2"]],
+	["Cup (terrain only)", [&"cup"]],
+]
+
+
+## Whether `to` is `from` or a wider step of its ladder.
+static func shape_reaches(from: StringName, to: StringName) -> bool:
+	var at := from
+	for k in 6:
+		if at == to:
+			return true
+		if not SHAPE_NEXT.has(at):
+			return false
+		at = SHAPE_NEXT[at]
+	return false
+
+
 ## Shapes that push away from the user in every direction; all others push the way the skill faces.
 const OUTWARD: Array[StringName] = [&"ring", &"ring2"]
 
@@ -382,6 +413,12 @@ static func problems() -> Array[String]:
 		var s: NxSkill = _skills[id]
 		if not SHAPES.has(s.shape) and not s.kind in [&"dash", &"leap", &"marker"]:
 			out.append("skill %s: unknown shape %s" % [id, s.shape])
+		var at: StringName = s.shape          # a shape upgrade is the next step of the ladder (a cup is a shape of its own)
+		for up: Dictionary in s.upgrades:
+			if up.effect == "shape" and StringName(up.value) != &"cup" and s.kind != &"summon":      # a Sprite is set on a square, not laid over a shape
+				if SHAPE_NEXT.get(at, &"") != StringName(up.value):
+					out.append("skill %s: %s is no step of the ladder from %s" % [id, up.value, at])
+				at = StringName(up.value)
 		if not s.kind in [&"strike", &"surge", &"dash", &"leap", &"terrain", &"marker", &"summon", &"swap", &"gather", &"overdrive", &"wind", &"turn", &"hold", &"jump"]:
 			out.append("skill %s: unknown kind %s" % [id, s.kind])
 	for n in tamer_nodes():

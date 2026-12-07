@@ -12,4 +12,4 @@ damage = 4
 push = 0
 shape = &"line3"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Wind Blade", "effect": "damage", "value": 2}, {"name": "Forceful Wind Blade", "effect": "push", "value": 1}, {"name": "Quick Wind Blade", "effect": "cost", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Fierce Wind Blade", "effect": "damage", "value": 2}, {"name": "Long Wind Blade", "effect": "shape", "value": "line4"}, {"name": "Forceful Wind Blade", "effect": "push", "value": 1}])

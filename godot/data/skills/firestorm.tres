@@ -12,4 +12,4 @@ damage = 4
 push = 0
 shape = &"cross"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Firestorm", "effect": "damage", "value": 2}, {"name": "Wide Firestorm", "effect": "shape", "value": "blast"}, {"name": "Quick Firestorm", "effect": "cost", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Fierce Firestorm", "effect": "damage", "value": 2}, {"name": "Wide Firestorm", "effect": "shape", "value": "block"}, {"name": "Forceful Firestorm", "effect": "push", "value": 1}])

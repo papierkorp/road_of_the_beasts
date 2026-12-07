@@ -12,4 +12,4 @@ damage = 4
 push = 0
 shape = &"arc"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Needle Rain", "effect": "damage", "value": 2}, {"name": "Wide Needle Rain", "effect": "shape", "value": "wide"}, {"name": "Quick Needle Rain", "effect": "cost", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Fierce Needle Rain", "effect": "damage", "value": 2}, {"name": "Wide Needle Rain", "effect": "shape", "value": "wide"}, {"name": "Vast Needle Rain", "effect": "shape", "value": "block"}])
