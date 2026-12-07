@@ -338,16 +338,46 @@ func test_a_sprite_has_no_turn_hurts_who_enters_its_aura_and_fades_with_its_call
 	assert_bool(sprite.alive).is_false()
 
 
-func test_a_new_sprite_replaces_the_old_one() -> void:
+func test_a_caller_has_any_number_of_sprites_and_each_fades_after_three_rounds() -> void:
 	var a := _unit("A", 5, 3, [&"brood"])
 	var x := _battle([a], [_unit("B", 5, 1)], [Vector2i(3, 4), Vector2i(0, 0)])
-	x.use_skill(0, 0)
+	x.use_skill(0, 0)                                  # round 1
 	x.end_turn()
 	x.end_turn()
-	x.use_skill(0, 1)
+	x.use_skill(0, 1)                                  # round 2: a second one beside the first
+	assert_int(x.units.filter(func(u: NxUnit) -> bool: return u.sprite and u.alive).size()).is_equal(2)
+	for i in 4:
+		x.end_turn()                                   # round 4 begins: the first has stood rounds 1 to 3
 	var sprites := x.units.filter(func(u: NxUnit) -> bool: return u.sprite and u.alive)
 	assert_array(sprites).has_size(1)
 	assert_that(sprites[0].pos).is_equal(Vector2i(4, 4))
+	x.end_turn()
+	x.end_turn()                                       # round 5: the second too
+	assert_array(x.units.filter(func(u: NxUnit) -> bool: return u.sprite and u.alive)).is_empty()
+
+
+func test_a_sprite_called_beside_an_enemy_hurts_it() -> void:
+	var x := _battle([_unit("A", 5, 3, [&"brood"])], [_unit("B", 5, 1)], [Vector2i(3, 4), Vector2i(3, 2)])
+	x.use_skill(0, 0)                                  # the Sprite stands on (3, 3), beside B
+	assert_int(x.units[1].hp).is_equal(4)
+
+
+func test_a_thorn_hide_pushed_onto_a_monster_hurts_it_and_one_that_steps_there_does_not() -> void:
+	var x := _battle([_unit("A", 5, 3, [&"ram"], &"thorns")], [_unit("B", 5, 1)], [Vector2i(3, 5), Vector2i(2, 2)])
+	x._bush(Vector2i(3, 4))
+	x.use_skill(0, 0)                                  # Ram pushes the Thornbush to (3, 3): not yet beside B
+	assert_int(x.units[1].hp).is_equal(5)
+	x.units[2].pos = Vector2i(2, 4)
+	x.units[1].pos = Vector2i(2, 2)
+	x._push(x.units[2], Vector2i(0, -1), 1)            # the Thornbush is moved to (2, 3), beside B
+	assert_int(x.units[1].hp).is_equal(4)
+	x.units[2].alive = false
+	x.units[0].pos = Vector2i(2, 4)
+	x.step(0)                                          # A, with a Thorn Hide of its own, walks to (2, 3)
+	assert_int(x.units[1].hp).is_equal(4)
+	x._push(x.units[0], Vector2i(1, 0), 1)             # moved away and back by others
+	x._push(x.units[0], Vector2i(-1, 0), 1)
+	assert_int(x.units[1].hp).is_equal(3)
 
 
 func test_the_side_without_monsters_loses_though_a_sprite_stands() -> void:
@@ -806,18 +836,15 @@ func test_only_an_announced_attack_hurts_a_tree_of_life_and_its_fall_hurts_its_s
 	assert_bool(x.units[-1].tree and x.units[-1].alive and x.units[-1].side == 1).is_true()      # it stands again
 
 
-func test_an_upgrade_lets_a_caller_hold_a_second_sprite() -> void:
+func test_an_upgrade_lets_a_sprite_stand_longer() -> void:
 	var x := _battle([_unit("A", 9, 3, [&"brood"])], [_unit("B", 9, 1)], [Vector2i(3, 4), Vector2i(0, 0)])
-	x.units[0].skills[0].limit = 2
+	x.units[0].skills[0].lasts = 5
 	x.use_skill(0, 0)
+	for i in 8:
+		x.end_turn()                                   # round 5 begins
+	assert_bool(x.units[2].alive).is_true()
 	x.end_turn()
-	x.end_turn()
-	x.use_skill(0, 1)
-	assert_int(x.units.filter(func(u): return u.sprite and u.alive).size()).is_equal(2)
-	x.end_turn()
-	x.end_turn()
-	x.use_skill(0, 3)                                  # a third: the oldest fades
-	assert_int(x.units.filter(func(u): return u.sprite and u.alive).size()).is_equal(2)
+	x.end_turn()                                       # round 6
 	assert_bool(x.units[2].alive).is_false()
 
 

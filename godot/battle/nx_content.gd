@@ -439,7 +439,7 @@ static func problems() -> Array[String]:
 		for n in all:
 			if String(n.needs) != "" and not ids.has(n.needs):
 				out.append("monster %s: node %s needs the unknown %s" % [id, n.id, n.needs])
-			if n.effect in ["learn", "damage", "push", "shape", "cost", "reach", "limit"] and not _skills.has(StringName(n.target)):
+			if n.effect in ["learn", "damage", "push", "shape", "cost", "reach", "lasts"] and not _skills.has(StringName(n.target)):
 				out.append("monster %s: node %s names the unknown skill %s" % [id, n.id, n.target])
 			if n.effect == "trait" and not TRAITS.has(StringName(n.target)):
 				out.append("monster %s: node %s names the unknown trait %s" % [id, n.id, n.target])
@@ -452,7 +452,7 @@ static func problems() -> Array[String]:
 static func card(id: StringName) -> Dictionary:
 	var s := skill(id)
 	return {id = s.id, name = s.display_name, kind = s.kind, cost = s.cost, damage = s.damage, push = s.push,
-		shape = s.shape, reach = s.reach, lays = s.lays, limit = 1}
+		shape = s.shape, reach = s.reach, lays = s.lays, lasts = NxBattle.SPRITE_ROUNDS}
 
 
 ## One line that says everything a skill does.
@@ -481,7 +481,7 @@ static func card_text(c: Dictionary, brief := false) -> String:
 			parts.append("marks its square; used again it returns there%s" % around if brief else "the first use marks the square it stands on; the next one brings it back there, once%s" % around)
 			return " · ".join(parts)
 		&"summon":
-			parts.append(("a Sprite with %d HP on %s" % [c.reach, shape]) if brief else "calls a Sprite with %d HP on %s: it has no turn, can be struck and moved, and an enemy that enters the squares around it takes 1 damage; %s at a time" % [c.reach, shape, ["one", "two", "three"][clampi(int(c.get("limit", 1)), 1, 3) - 1]])
+			parts.append(("a Sprite with %d HP on %s" % [c.reach, shape]) if brief else "calls a Sprite with %d HP on %s: it has no turn, can be struck and moved, and an enemy that comes into the squares around it takes 1 damage; it fades after %d rounds" % [c.reach, shape, int(c.get("lasts", NxBattle.SPRITE_ROUNDS))])
 			return " · ".join(parts)
 		&"swap":
 			parts.append("at once · changes places with the first monster on %s" % shape)
@@ -559,7 +559,7 @@ static func node_text(n: Dictionary, aura: StringName = &"") -> String:
 		"ap": return "+%d AP" % n.value
 		"tempo": return "+%d Tempo" % n.value
 		"slot": return "carries one more skill into a battle"
-		"limit": return "%s: one more Sprite at a time; the oldest fades for a new one" % target
+		"lasts": return "%s: the Sprite stands %d rounds longer" % [target, n.value]
 		"learn": return card_text(card(StringName(n.target)))
 		"damage":
 			match kind:

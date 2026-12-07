@@ -177,7 +177,7 @@ static func unit(sp: NxSpecies, taken: Array, nature: StringName = &"", blueprin
 					var announced: bool = c.kind == &"surge" or c.kind == &"leap"
 					if c.damage > 0 and ((n.effect == "all_instant" and instant) or (n.effect == "all_announced" and announced)):
 						c.damage += int(n.value)
-			"damage", "push", "cost", "reach", "shape", "limit":
+			"damage", "push", "cost", "reach", "shape", "lasts":
 				for c in u.skills:
 					if String(c.id) != String(n.target):
 						continue
@@ -186,7 +186,7 @@ static func unit(sp: NxSpecies, taken: Array, nature: StringName = &"", blueprin
 						"push": c.push += int(n.value) * (-1 if c.push < 0 else 1)
 						"cost": c.cost = maxi(1, c.cost - int(n.value))
 						"reach": c.reach += int(n.value)
-						"limit": c.limit += int(n.value)
+						"lasts": c.lasts += int(n.value)
 						"shape": c.shape = StringName(n.value)
 	u.hp = u.max_hp
 	u.pace = u.tempo

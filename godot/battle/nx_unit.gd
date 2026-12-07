@@ -49,6 +49,8 @@ var stepped := false
 var sprite := false
 ## The monster that called it.
 var owner := -1
+## The round at whose start a called Sprite fades; 0 for what does not fade.
+var fades := 0
 ## The Tree of Life of its side: only announced attacks hurt it; when it falls, every monster of its side is hurt.
 var tree := false
 ## Guarded by the tamer until its next turn begins: 1 takes no damage, 2 is not moved either.
@@ -90,6 +92,7 @@ func clone() -> NxUnit:
 	u.stepped = stepped
 	u.sprite = sprite
 	u.owner = owner
+	u.fades = fades
 	u.tree = tree
 	u.guard = guard
 	u.still = still

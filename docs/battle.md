@@ -76,7 +76,7 @@ A skill faces one of the four directions and takes the squares of its shape. Wha
 | **Announced rush** | at the start of its monster's next turn | a rush that strikes hard (5–7); announcing it ends the turn |
 | **Terrain** | at once | Plain squares of its shape become Thorns, a Rock, a Spring or a Current that carries the way the skill faces. Laid as a cup (3 sides of the second square ahead, open toward the user), Rocks shut that square in and Currents carry back onto it |
 | **Marker** | at once | the first use marks the square the monster stands on; the next use brings it back there, once, if the square is free. Returning is entering |
-| **Sprite** | at once | calls a Sprite onto a free square: it has HP and the aura Thorn Hide and **no turn**; it can be struck and moved like a monster. One per caller, more by its tree; the oldest fades for a new one, all when the caller falls. A side with only Sprites left has lost |
+| **Sprite** | at once | calls a Sprite onto a free square: it has HP and the aura Thorn Hide and **no turn**; it can be struck and moved like a monster. A caller may have any number. A Sprite fades after 3 rounds, at the start of a round (later by its tree); all fade when the caller falls. A side with only Sprites left has lost |
 | **Swap** | at once | changes places with the first monster in its shape; both enter their new squares |
 | **Leap over** | at once | the monster lands on the furthest free square within its range, over monsters and Rocks; landing is entering |
 | **Turn** | at once | the announced attack of every monster in its shape now faces the way this skill faces; an ally's too |
@@ -103,7 +103,7 @@ Every monster has one aura, from its Element ([monsters.md §3](monsters.md#3-el
 
 - **An aura acts on others:** on allies or on enemies standing in it, never on its own monster.
 - **Two nodes of the Element branch change it:** the wider aura lies on all 8 squares around; the stronger aura counts twice (2 where it counted 1), or adds what its row says.
-- **Moving an aura onto a monster does nothing** where the aura asks for entering it.
+- **Thorn Hide acts whoever is moved:** an enemy that comes into it takes its damage, and so does an enemy it is pushed, pulled, carried or called onto, or brought to by a skill of its monster. Only a step of its own monster brings no damage.
 
 ## 7. What Makes a Monster Its Own
 

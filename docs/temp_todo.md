@@ -43,13 +43,14 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| — | none: every open point waits for play | | |
+| 1 | Shall a step out of an announced attack, paid with AP, take all the AP left (Tempo steps stay as they are)? | Yes, built to be tried: for every marked square, for steps only | T66 |
+| 2 | Where does damage by the own step of a Thorn Hide come from? | A mastery, with the brake “the same enemy once per turn” | T66 |
 
 ## Waiting for the User
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| Battles (Battle, Random Battle, Auto Battle) | Whether announced attacks hit when a person sets them; whether the fuller board with its Thornbushes is dangerous enough; starting with the own skill alone; the Tree of Life and the board size; Tempo as a store of steps; the branches of Kin and Element, the masteries, talent and the special pool, the skills carried beside the own one; the strong things (Armoured, Tackle, Charge) and the weak (Swift, Needle Rain, Brood); the Current, the Sprite, the marker | T66 |
+| Battles (Battle, Random Battle, Auto Battle) | Whether announced attacks hit when a person sets them; whether the fuller board with its Thornbushes is dangerous enough; whether a pushed Thornbush or Sprite makes one against one easier and whether Sprites without a cap fill the board; starting with the own skill alone; the Tree of Life and the board size; Tempo as a store of steps; the branches of Kin and Element, the masteries, talent and the special pool, the skills carried beside the own one; the strong things (Armoured, Tackle, Charge) and the weak (Swift, Needle Rain, Brood); the Current, the Sprite, the marker | T66 |
 | Battles with the tamer | Its stages, the 14 skills, their upgrades and the passives; how many are carried and used; Again!, Stillness and the Bolt; Placement, Quick Hand, the Reserve; catching on Seal Ground (switch “Wild monsters”) | T68 |
 | A look through the screens, PC and phone | The battle on the 2D board and on the 3D board (switch “2D board”): which of the two it takes; the Emberfang painted or as a model (switch “Painted figures (2D)”); the bodies at board size, the colours of the board, the overview | T63 |
 
@@ -58,7 +59,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 <!-- tasks:start -->
 | ID | Task | Status | Epic |
 |---|---|---|---|
-| T66 | [Play the Battle](todo/waiting/battle/T66-play-the-battle.md) | waiting | battle |
+| T66 | [Play the Battle](todo/to-clarify/battle/T66-play-the-battle.md) | to-clarify | battle |
 | T68 | [The Progression of the Tamer](todo/waiting/battle/T68-the-progression-of-the-tamer.md) | waiting | battle |
 | T67 | [The Frame of a Collection That Lasts](todo/waiting/overworld/T67-the-frame-of-a-collection-that-lasts.md) | waiting | overworld |
 | T63 | [The Look: Ink on Paper](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |

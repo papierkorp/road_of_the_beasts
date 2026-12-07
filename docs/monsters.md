@@ -43,7 +43,7 @@ The Element gives **what the monster radiates:** its aura, and the skills of tha
 |---|---|---|---|
 | Fire | Blaze, Spark | Frenzy: allies deal 1 more with skills at once | Scorch: an enemy that starts its turn in it takes 1 |
 | Water | Tidal Wave, Riptide | Mire: an enemy pays 1 AP on top for a step that starts in it | Slick: an enemy pushed or pulled in it moves 1 further |
-| Wood | Lash, Thornseed | Thorn Hide: an enemy that enters it takes 1 | Lifesap: an ally that starts its turn in it heals 1 HP |
+| Wood | Lash, Thornseed | Thorn Hide: an enemy that comes into it takes 1, whoever is moved ([battle.md §6](battle.md#6-auras)) | Lifesap: an ally that starts its turn in it heals 1 HP |
 | Earth | Landslide, Wall | Ward: allies take 1 less damage | Bastion: allies take no collision damage |
 | Metal | Needle Rain, Slash | Dread: enemies deal 1 less with their skills | Plating: allies take no damage from Thorns and Thorn Hide |
 | Wind | Wind Blade, Squall | Tailwind: an ally that starts its turn in it has 1 AP more | Slipstream: an ally that starts its turn in it takes its first step for nothing |

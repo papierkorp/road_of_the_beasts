@@ -143,6 +143,8 @@ static func create(team_a: Array[NxUnit], team_b: Array[NxUnit], seed: int, tree
 ## the monsters of both sides, and can be struck and moved like a Sprite.
 const NEUTRAL := 2
 const BUSH_HP := 4
+## The rounds a Sprite stands, the one it is called in counted.
+const SPRITE_ROUNDS := 3
 
 
 ## Pairs of Thornbushes, mirrored through the centre, on free Plain squares between the start rows.
@@ -415,7 +417,14 @@ func living(side: int) -> Array[NxUnit]:
 func in_aura(owner: NxUnit, c: Vector2i) -> bool:
 	if owner.aura == &"":                     # a Tree of Life has none
 		return false
-	var d := (c - owner.pos).abs()
+	return _aura_from(owner, owner.pos, c)
+
+
+## The same with the owner standing on `at`.
+func _aura_from(owner: NxUnit, at: Vector2i, c: Vector2i) -> bool:
+	if owner.aura == &"":
+		return false
+	var d := (c - at).abs()
 	if owner.aura_wide:
 		return maxi(d.x, d.y) == 1
 	return d.x + d.y == 1
@@ -487,6 +496,10 @@ func _next_round() -> void:
 			if best.x >= 0:
 				_plant(side, best)
 				_log("summon", units[-1], "The Tree of Life of side %d stands again" % (side + 1), 0, best, best)
+	for s in units:                           # a Sprite stands its rounds and no longer
+		if s.alive and s.fades > 0 and round_no >= s.fades:
+			s.alive = false
+			_log("fall", s, "A Sprite fades")
 	if round_no > seal_until:                 # Seal Ground lasts its rounds and no longer
 		for k in terrain.size():
 			if terrain[k] == SEAL:
@@ -675,7 +688,7 @@ func step(dir: int) -> bool:
 	u.stride = paid and u.traits.has(&"stride")       # Long Stride: one payment, two squares
 	u.stepped = true
 	_carried.clear()
-	_enter(u, u.pos + DIRS[dir])
+	_enter(u, u.pos + DIRS[dir], "move", true)
 	_after_action()
 	return true
 
@@ -1271,20 +1284,13 @@ func _marker(u: NxUnit, card: Dictionary) -> void:
 					_push(t, d, int(card.push))
 
 
-## A Sprite on the first square of the shape: HP, the aura Thorn Hide, no turn. One per monster: an older one fades.
+## A Sprite on the first square of the shape: HP, the aura Thorn Hide, no turn. It fades at the start of a round
+## after the rounds its card says; a caller may have any number.
 func _summon(u: NxUnit, card: Dictionary, dir: int) -> void:
 	var squares := area(u, card, dir)
 	if squares.is_empty() or ground(squares[0]) == ROCK or unit_at(squares[0]) != null:
 		_log("fail", u, "%s: no room" % card.name)
 		return
-	var mine: Array[NxUnit] = []                # a caller holds as many as the card says; the oldest fades for a new one
-	for o in units:
-		if o.alive and o.sprite and o.owner == u.index:
-			mine.append(o)
-	while mine.size() >= maxi(1, int(card.get("limit", 1))):
-		var old: NxUnit = mine.pop_front()
-		old.alive = false
-		_log("fall", old, "The Sprite of %s fades" % u.name)
 	var s := NxUnit.new()
 	s.index = units.size()
 	s.side = u.side
@@ -1297,8 +1303,10 @@ func _summon(u: NxUnit, card: Dictionary, dir: int) -> void:
 	s.hp = s.max_hp
 	s.aura = &"thorns"
 	s.pos = squares[0]
+	s.fades = round_no + maxi(1, int(card.get("lasts", SPRITE_ROUNDS)))
 	units.append(s)
 	_log("summon", s, "%s calls a Sprite" % u.name, 0, s.pos, s.pos)
+	_touch(s, Vector2i(-9, -9))               # appearing beside an enemy is meeting it
 
 
 func _fade_sprites(owner: NxUnit) -> void:
@@ -1383,23 +1391,35 @@ func _push(t: NxUnit, d: Vector2i, squares: int, extra := 0) -> void:
 
 
 ## A monster enters a square, by a step or by being moved.
-func _enter(u: NxUnit, c: Vector2i, how := "move") -> void:
+## `own_step`: it walks there itself, so its own Thorn Hide does not hurt whom it meets.
+func _enter(u: NxUnit, c: Vector2i, how := "move", own_step := false) -> void:
 	var from := u.pos
 	u.pos = c
 	_log(how, u, "", 0, from, c)
-	_arrive(u, from)
+	_arrive(u, from, own_step)
 
 
-## What a square does to the monster that has just come onto it: Thorns and a hostile Thorn Hide hurt, a Current
-## carries it on.
-func _arrive(u: NxUnit, from: Vector2i) -> void:
+## What a square does to the monster that has just come onto it: Thorns and a hostile Thorn Hide hurt, its own
+## Thorn Hide hurts whom it is brought to, a Current carries it on.
+func _arrive(u: NxUnit, from: Vector2i, own_step := false) -> void:
 	var c := u.pos
 	if ground(c) == THORNS and not _spared(u, &"thorns"):
 		_damage(u, 1, "Thorns", &"thorns")
 	for o in units:
 		if u.alive and o.alive and o.side != u.side and o.aura == &"thorns" and in_aura(o, c) and not in_aura(o, from) and not _spared(u, &"thorns"):
 			_damage(u, 2 if o.aura_strong else 1, "Thorn Hide of %s" % o.name, &"thorns")
+	if not own_step:
+		_touch(u, from)
 	_carry(u)
+
+
+## The Thorn Hide of `u`, which stood on `from`, hurts every enemy it now lies on and did not lie on before.
+func _touch(u: NxUnit, from: Vector2i) -> void:
+	if u.aura != &"thorns":
+		return
+	for o in units:
+		if u.alive and o.alive and o != u and o.side != u.side and in_aura(u, o.pos) and not _aura_from(u, from, o.pos) and not _spared(o, &"thorns"):
+			_damage(o, 2 if u.aura_strong else 1, "Thorn Hide of %s" % u.name, &"thorns")
 
 
 ## A Current moves the monster on it one square its way, once per action; a blocked way is a collision.
