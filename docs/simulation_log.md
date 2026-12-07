@@ -201,3 +201,43 @@ Damage by cause over all battles: skills 576 (64 %), collisions 226 (25 %), Thor
 - *Catching is easier:* 1 of 5 wild monsters in one against one, 1 of 2 at two or three against one, about 1 of 10 in an even battle of three.
 - *The second side wins more often* in the even rows at Qi Gathering 1 (111 against 88, 115 against 85); not at Foundation 1.
 - *The falling edge would touch few battles:* fewer than 1 of 10 reach round 10.
+
+## S053 · 2026-12-07 · the Thorn Hide that is moved, Sprites without a cap, the step out of an announced attack
+
+**Battle:** announce and push, single player. **Asked by the user:** one against one and three against three after the changes of the day: a Thorn Hide hurts whoever is moved, a caller has any number of Sprites and each fades after 3 rounds, a step out of an announced attack paid with AP takes all the AP left, Bristling as the mastery of the Thornback. “Before” is the state of commit `4c03ef3`, “after” the state of commit `8d5d86c`; the same seeds in both. `godot/tools/sim.gd`; two tamers, nobody catches; 200 battles per row (8 seeds of 25), 40 rounds at most; the first 3 rises of every monster learn skills.
+
+| State | Rank | Team | Board | Battles | Ended | Mean rounds | Under 3 | Over 5 | Side 1 wins | Side 2 wins | Trees fallen |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| before | Qi Gathering 1 | 1 against 1 | 5 | 200 | 200 | 4.3 | 49 | 51 | 88 | 110 | 79 |
+| after | Qi Gathering 1 | 1 against 1 | 5 | 200 | 200 | 4.4 | 46 | 53 | 83 | 116 | 86 |
+| before | Foundation 1 | 1 against 1 | 5 | 200 | 200 | 3.8 | 46 | 26 | 98 | 102 | 37 |
+| after | Foundation 1 | 1 against 1 | 5 | 200 | 200 | 3.9 | 41 | 31 | 104 | 95 | 43 |
+| before | Immortal 1 | 1 against 1 | 5 | 200 | 200 | 3.2 | 70 | 17 | 105 | 95 | 57 |
+| after | Immortal 1 | 1 against 1 | 5 | 200 | 200 | 3.2 | 79 | 19 | 103 | 97 | 58 |
+| before | Qi Gathering 1 | 3 against 3 | 7 | 200 | 200 | 5.8 | 1 | 100 | 84 | 115 | 97 |
+| after | Qi Gathering 1 | 3 against 3 | 7 | 200 | 200 | 6.5 | 2 | 118 | 89 | 110 | 105 |
+| before | Foundation 1 | 3 against 3 | 7 | 200 | 200 | 6.3 | 1 | 108 | 95 | 103 | 83 |
+| after | Foundation 1 | 3 against 3 | 7 | 200 | 200 | 6.6 | 1 | 119 | 97 | 99 | 92 |
+| before | Immortal 1 | 3 against 3 | 7 | 200 | 200 | 4.5 | 9 | 39 | 102 | 97 | 80 |
+| after | Immortal 1 | 3 against 3 | 7 | 200 | 200 | 4.6 | 9 | 44 | 96 | 103 | 80 |
+
+| Row | Collisions | Thorns | Thorn Hide | Damage per battle | Announced: uses per battle | Announced: damage per use | Brood uses |
+|---|---|---|---|---|---|---|---|
+| 1 against 1, Qi Gathering 1, before / after | 18 % / 18 % | 3 % / 3 % | 6 % / 6 % | 23.0 / 23.1 | 3.4 / 3.5 | 2.8 / 2.9 | 0 / 0 |
+| 1 against 1, Foundation 1 | 27 % / 26 % | 4 % / 4 % | 7 % / 9 % | 21.6 / 22.1 | 1.9 / 2.0 | 2.6 / 2.6 | 25 / 31 |
+| 1 against 1, Immortal 1 | 22 % / 19 % | 3 % / 3 % | 4 % / 7 % | 27.2 / 27.3 | 2.2 / 2.0 | 3.1 / 3.3 | 31 / 42 |
+| 3 against 3, Qi Gathering 1 | 22 % / 21 % | 7 % / 7 % | 4 % / 6 % | 54.9 / 57.2 | 7.4 / 8.1 | 2.3 / 2.2 | 0 / 0 |
+| 3 against 3, Foundation 1 | 26 % / 24 % | 7 % / 7 % | 4 % / 6 % | 62.6 / 64.7 | 5.5 / 5.6 | 2.1 / 2.3 | 63 / 177 |
+| 3 against 3, Immortal 1 | 22 % / 20 % | 6 % / 6 % | 4 % / 6 % | 79.7 / 80.3 | 4.8 / 5.0 | 2.7 / 2.6 | 119 / 191 |
+
+Damage of announced attacks counts what they deal to Trees of Life too.
+
+**Limits:** the AI was not changed: it finds a pushed Thornbush or a called Sprite only where its search of one turn shows the damage, and it does not plan a step out of an announced attack beyond that turn. One of eleven monsters has a Thorn Hide of its own, one Kin calls Sprites, and Bristling is one mastery of one monster. A row of 200 battles is good for about ± 7 points of a share.
+
+**Observations** (indications):
+
+- *Nearly nothing moved.* Mean rounds, the battles under 3 and over 5 rounds and the wins of the sides stay inside the noise in one against one; three against three at Qi Gathering 1 is a little longer (6.5 against 5.8 rounds, 118 against 100 battles over 5 rounds).
+- *Thorn Hide deals a little more:* 6 to 9 % of the damage instead of 4 to 7 %, and collisions a little less.
+- *Sprites are called more often* where a monster can call them (177 against 63 uses at Foundation 1, three against three); no row shows battles that do not end.
+- *Announced attacks hit no more often than before:* the damage per announcement is the same. The step out of one rarely costs anything while a monster still has Tempo, and one against one ends after 3 to 4 rounds.
+- *One against one stays short:* 41 to 79 of 200 battles end before round 3, most at Immortal 1.
