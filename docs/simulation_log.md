@@ -241,3 +241,46 @@ Damage of announced attacks counts what they deal to Trees of Life too.
 - *Sprites are called more often* where a monster can call them (177 against 63 uses at Foundation 1, three against three); no row shows battles that do not end.
 - *Announced attacks hit no more often than before:* the damage per announcement is the same. The step out of one rarely costs anything while a monster still has Tempo, and one against one ends after 3 to 4 rounds.
 - *One against one stays short:* 41 to 79 of 200 battles end before round 3, most at Immortal 1.
+
+## S054 · 2026-12-07 · Rocks that can be pushed
+
+**Battle:** announce and push, single player. **Asked by the user:** the rows of S053 again after a push or a pull moves a Rock one square and a Current carries it (commit `6dee1eb`). “Before” and “S053” are the two states of S053, “now” the new one; the same seeds in all three. `godot/tools/sim.gd`; two tamers, nobody catches; 200 battles per row (8 seeds of 25), 40 rounds at most; the first 3 rises of every monster learn skills.
+
+| State | Rank | Team | Board | Battles | Ended | Mean rounds | Under 3 | Over 5 | Side 1 wins | Side 2 wins | Trees fallen |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| before | Qi Gathering 1 | 1 against 1 | 5 | 200 | 200 | 4.3 | 49 | 51 | 88 | 110 | 79 |
+| S053 | Qi Gathering 1 | 1 against 1 | 5 | 200 | 200 | 4.4 | 46 | 53 | 83 | 116 | 86 |
+| now | Qi Gathering 1 | 1 against 1 | 5 | 200 | 200 | 4.6 | 41 | 61 | 85 | 115 | 91 |
+| before | Foundation 1 | 1 against 1 | 5 | 200 | 200 | 3.8 | 46 | 26 | 98 | 102 | 37 |
+| S053 | Foundation 1 | 1 against 1 | 5 | 200 | 200 | 3.9 | 41 | 31 | 104 | 95 | 43 |
+| now | Foundation 1 | 1 against 1 | 5 | 200 | 200 | 3.9 | 39 | 31 | 106 | 92 | 46 |
+| before | Immortal 1 | 1 against 1 | 5 | 200 | 200 | 3.2 | 70 | 17 | 105 | 95 | 57 |
+| S053 | Immortal 1 | 1 against 1 | 5 | 200 | 200 | 3.2 | 79 | 19 | 103 | 97 | 58 |
+| now | Immortal 1 | 1 against 1 | 5 | 200 | 200 | 3.2 | 78 | 18 | 102 | 98 | 68 |
+| before | Qi Gathering 1 | 3 against 3 | 7 | 200 | 200 | 5.8 | 1 | 100 | 84 | 115 | 97 |
+| S053 | Qi Gathering 1 | 3 against 3 | 7 | 200 | 200 | 6.5 | 2 | 118 | 89 | 110 | 105 |
+| now | Qi Gathering 1 | 3 against 3 | 7 | 200 | 200 | 6.5 | 2 | 118 | 94 | 104 | 119 |
+| before | Foundation 1 | 3 against 3 | 7 | 200 | 200 | 6.3 | 1 | 108 | 95 | 103 | 83 |
+| S053 | Foundation 1 | 3 against 3 | 7 | 200 | 200 | 6.6 | 1 | 119 | 97 | 99 | 92 |
+| now | Foundation 1 | 3 against 3 | 7 | 200 | 200 | 6.4 | 1 | 107 | 95 | 104 | 95 |
+| before | Immortal 1 | 3 against 3 | 7 | 200 | 200 | 4.5 | 9 | 39 | 102 | 97 | 80 |
+| S053 | Immortal 1 | 3 against 3 | 7 | 200 | 200 | 4.6 | 9 | 44 | 96 | 103 | 80 |
+| now | Immortal 1 | 3 against 3 | 7 | 200 | 200 | 4.7 | 9 | 49 | 99 | 100 | 78 |
+
+| Row, now | Collisions | Thorns | Thorn Hide | Damage per battle | Announced: uses per battle | Announced: damage per use |
+|---|---|---|---|---|---|---|
+| 1 against 1, Qi Gathering 1 | 17 % | 3 % | 6 % | 23.8 | 3.6 | 2.9 |
+| 1 against 1, Foundation 1 | 26 % | 4 % | 8 % | 22.6 | 2.0 | 2.8 |
+| 1 against 1, Immortal 1 | 19 % | 3 % | 7 % | 28.1 | 2.1 | 3.6 |
+| 3 against 3, Qi Gathering 1 | 22 % | 6 % | 5 % | 57.8 | 8.1 | 2.1 |
+| 3 against 3, Foundation 1 | 25 % | 7 % | 6 % | 63.8 | 5.5 | 2.2 |
+| 3 against 3, Immortal 1 | 21 % | 6 % | 6 % | 80.3 | 4.9 | 2.6 |
+
+**Limits** as in S053. The tool does not count how often a Rock is moved, and a collision with a Rock is not told from other collisions. The AI shoves a Rock only with an enemy beside it; Wall was used 34 times in 1 200 battles.
+
+**Observations** (indications):
+
+- *Rocks that can be pushed change nothing that can be measured here.* Mean rounds, the battles under 3 and over 5 rounds, the wins of the sides and the share of collisions (17 to 26 %) are those of S053 within the noise.
+- *Collisions did not grow,* which was the worry with a Rock as a thing to throw.
+- *One against one is as short as before:* 39 to 78 of 200 battles end before round 3.
+- *Trees fell a little more often* in three of six rows (91 against 86, 68 against 58, 119 against 105); it may be noise.
