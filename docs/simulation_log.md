@@ -327,3 +327,14 @@ Damage of announced attacks counts what they deal to Trees of Life too.
 - *The battles are no longer and a little shorter:* 0.0 to 0.5 rounds; three against three at Immortal 1 has 21 instead of 9 battles under 3 rounds. One against one has as many battles under 3 rounds as before (43 to 72 against 39 to 78).
 - *Thorn Hide deals more at Immortal 1* (12 % in one against one), where more than half of the tamers have the Thorned Tree.
 - *The second side still wins more often at Qi Gathering 1* in three against three (110 against 90).
+
+**Added to S055: damage per battle by source,** S054 / now. Damage of an announced attack to a tree counted up to 8 per strike in S054 and counts 1 now.
+
+| Row | Announced | At once | Collision | Thorn Hide | Thorns | Fall of a tree | Bolt | Edge | All | Trees fallen |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 against 1, Qi Gathering 1 | 10.5 / 4.9 | 5.3 / 5.0 | 4.0 / 3.5 | 1.5 / 1.5 | 0.6 / 0.6 | 1.4 / 2.2 | — | 0.5 / 0.3 | 23.8 / 18.1 | 0.46 / 1.09 |
+| 1 against 1, Foundation 1 | 5.6 / 2.8 | 7.4 / 7.5 | 5.8 / 5.0 | 1.9 / 1.9 | 0.8 / 0.8 | 0.6 / 1.5 | — | 0.5 / 0.1 | 22.6 / 19.7 | 0.23 / 0.52 |
+| 1 against 1, Immortal 1 | 7.4 / 4.3 | 9.5 / 7.9 | 5.5 / 4.2 | 1.9 / 2.9 | 0.8 / 0.6 | 1.0 / 2.3 | 2.1 / 1.6 | 0.1 / 0.0 | 28.1 / 23.8 | 0.34 / 0.47 |
+| 3 against 3, Qi Gathering 1 | 17.4 / 12.8 | 16.6 / 16.0 | 12.7 / 11.7 | 3.1 / 3.1 | 3.7 / 3.9 | 2.6 / 3.7 | — | 1.6 / 0.6 | 57.8 / 51.8 | 0.59 / 1.05 |
+| 3 against 3, Foundation 1 | 12.2 / 7.7 | 23.5 / 23.6 | 15.8 / 15.4 | 4.1 / 4.0 | 4.3 / 4.2 | 2.0 / 3.0 | — | 1.8 / 0.7 | 63.8 / 58.7 | 0.47 / 0.60 |
+| 3 against 3, Immortal 1 | 12.6 / 7.8 | 37.2 / 33.7 | 17.3 / 15.4 | 4.6 / 6.1 | 4.8 / 4.6 | 2.2 / 5.4 | 1.3 / 1.0 | 0.3 / 0.1 | 80.3 / 74.2 | 0.39 / 0.51 |
