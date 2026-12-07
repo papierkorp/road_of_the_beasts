@@ -453,7 +453,7 @@ func _square_text(c: Vector2i) -> String:
 		return ""
 	var lines: Array[String] = []
 	match b.ground(c):
-		NxBattle.ROCK: lines.append("[b]Rock[/b] · blocks steps and pushes")
+		NxBattle.ROCK: lines.append("[b]Rock[/b] · blocks steps and pushes · a push moves it 1 square")
 		NxBattle.THORNS: lines.append("[b]Thorns[/b] · 1 damage on entering")
 		NxBattle.SPRING: lines.append("[b]Spring[/b] · heals 1 HP at the start of a turn")
 		NxBattle.CURRENT_N, NxBattle.CURRENT_E, NxBattle.CURRENT_S, NxBattle.CURRENT_W:

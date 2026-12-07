@@ -41,7 +41,7 @@ A monster also has **one aura** ([§6](#6-auras)), its own skill and the skills 
 | Terrain | What it does |
 |---|---|
 | Plain | nothing |
-| Rock | blocks steps and pushes; skills pass over it. An announced attack breaks every Rock in its squares, before anyone is moved |
+| Rock | blocks steps and pushes; skills pass over it. **A push or a pull moves it,** always 1 square: it is heavy, has no HP and takes no damage; a monster in its way takes 1 damage and the Rock stays. What it comes to stand on lies under it unchanged, and a Current carries it 1 square on. An announced attack breaks every Rock in its squares, before anyone is moved |
 | Thorns | 1 damage to a monster that enters, by a step, a push or a pull |
 | Spring | heals 1 HP at the start of the turn of the monster standing on it |
 | Seal Ground | laid by the tamer only ([§8](#8-the-tamer)); gone after its rounds, at the start of a round |
@@ -53,7 +53,7 @@ A monster also has **one aura** ([§6](#6-auras)), its own skill and the skills 
 - **Its Element adds** 4 pairs (1 on 5 × 5): wild monsters are met on the board of their Element (Wood and Shadow more Thorns and Thornbushes, Earth and Metal more Rocks, Water and Wind Currents). Without an Element the board is even: Thorns, a Rock, a Spring, a Current.
 - **A home advantage** of a wild monster (0 to 2) adds, in the half of the challenger only, one square of Thorns and one Thornbush per point.
 - **A way without damage** always leads from one side to the other: no Rock, no Thorns and no square next to a Thornbush on it.
-- Thorns laid in a battle stay; a Rock stays until an announced attack breaks it.
+- Thorns laid in a battle stay; a Rock stays, where it is pushed to, until an announced attack breaks it.
 
 **The edge falls:** at the start of round 10 and of every fifth round after it the outermost ring of the board falls, with all that stands on it, whatever guards it: 7 × 7 becomes 5 × 5, then 3 × 3, then one square; 5 × 5 becomes 3 × 3, then one square. The ring is marked in the round before. The new edge blocks like the old one; a Tree of Life that fell with a ring stands again inside. So no battle outlasts round 20.
 
@@ -94,7 +94,7 @@ A skill faces one of the four directions and takes the squares of its shape. Wha
 - A struck monster moves away from the user, the way the skill faces; a skill that takes the squares around its user pushes outward. A pull moves toward the user.
 - It moves square by square and enters each square ([§4](#4-the-board), [§6](#6-auras)).
 - **Nothing makes a monster stand against a push or a pull;** only the Guard of the tamer holds one, for a turn ([tamer.md](tamer.md)).
-- **A blocked square is a collision:** the move ends, the moved monster takes 1 damage, and a monster in the way takes 1 too. The edge of the board and a Rock block.
+- **A blocked square is a collision:** the move ends, the moved monster takes 1 damage, and a monster in the way takes 1 too. The edge of the board and a Rock block; a monster pushed against a Rock does not move it.
 - **Order inside a skill:** damage first, the fallen leave, then the others move, the one furthest along first.
 
 ## 6. Auras

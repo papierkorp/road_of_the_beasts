@@ -1213,12 +1213,13 @@ func test_a_skill_is_marked_by_when_what_and_where() -> void:
 func test_an_announced_attack_breaks_the_rocks_in_its_squares_and_a_strike_does_not() -> void:
 	var x := _battle([_unit("A", 9, 3, [&"boulder", &"gust"])], [_unit("B", 9, 1)], [Vector2i(3, 5), Vector2i(0, 0)])
 	x.terrain[4 * 7 + 3] = NxBattle.ROCK
-	x.use_skill(1, 0)                                  # Gust: at once, over the Rock
-	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.ROCK)
+	x.use_skill(1, 0)                                  # Gust: at once; the Rock is shoved a square and stays whole
+	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.PLAIN)
+	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.ROCK)
 	x.use_skill(0, 0)                                  # Boulder: announced, a line of 3
-	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.ROCK)
+	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.ROCK)
 	x.end_turn()
-	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.PLAIN)      # it acted at the start of A's next turn
+	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.PLAIN)      # it acted at the start of A's next turn
 
 
 func test_one_against_one_is_fought_on_a_board_of_five() -> void:
@@ -1336,3 +1337,27 @@ func test_bristling_lets_a_thorn_hide_hurt_by_its_own_step_every_time() -> void:
 	x.step(2)
 	x.step(0)                                          # away and back again
 	assert_int(x.units[1].hp).is_equal(3)
+
+
+func test_a_push_moves_a_rock_one_square_and_a_rock_pushed_into_a_monster_hurts_it() -> void:
+	var x := _battle([_unit("A", 5, 3, [&"shove"])], [_unit("B", 5, 1, [], &"ward")], [Vector2i(3, 5), Vector2i(3, 1)])
+	x.terrain[x._at(Vector2i(3, 4))] = NxBattle.ROCK
+	x.terrain[x._at(Vector2i(3, 3))] = NxBattle.THORNS
+	x.use_skill(0, 0)                                  # Shove pushes 2: the Rock goes one square, onto the Thorns
+	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.PLAIN)
+	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.ROCK)
+	x._move_rock(Vector2i(3, 3), Vector2i(0, -1))      # on: the Thorns lie there again
+	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.THORNS)
+	assert_int(x.ground(Vector2i(3, 2))).is_equal(NxBattle.ROCK)
+	x._move_rock(Vector2i(3, 2), Vector2i(0, -1))      # B stands in its way
+	assert_int(x.ground(Vector2i(3, 2))).is_equal(NxBattle.ROCK)
+	assert_int(x.units[1].hp).is_equal(4)
+
+
+func test_a_current_carries_a_rock_one_square_on() -> void:
+	var x := _battle([_unit("A", 5, 3)], [_unit("B", 5, 1)], [Vector2i(0, 6), Vector2i(6, 0)])
+	x.terrain[x._at(Vector2i(3, 4))] = NxBattle.ROCK
+	x.terrain[x._at(Vector2i(3, 3))] = NxBattle.CURRENT_E
+	x._move_rock(Vector2i(3, 4), Vector2i(0, -1))
+	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.CURRENT_E)
+	assert_int(x.ground(Vector2i(4, 3))).is_equal(NxBattle.ROCK)

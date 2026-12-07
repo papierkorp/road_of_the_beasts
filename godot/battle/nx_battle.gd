@@ -55,6 +55,8 @@ var caught: Array[int] = []
 var seal_until := 0
 ## Rocks that rose with a Walled Seal: they go when the Seal Ground goes.
 var seal_walls: Array[Vector2i] = []
+## What a moved Rock stands on: square → the terrain under it. A Rock on Plain has no entry.
+var under := {}
 ## The side whose Binding Seal lies: its enemies pay 1 AP more for a step that starts on Seal Ground. -1: none.
 var seal_bind := -1
 ## Bolts a tamer has announced: {cells, damage, unit, side, scorch}; each strikes at the start of the next turn of
@@ -310,6 +312,7 @@ static func make_board(seed: int, element: StringName = &"") -> PackedByteArray:
 func clone() -> NxBattle:
 	var b := NxBattle.new()
 	b.terrain = terrain.duplicate()
+	b.under = under.duplicate()
 	for u in units:
 		b.units.append(u.clone())
 	b.round_no = round_no
@@ -378,6 +381,7 @@ func _fall_edge() -> void:
 		for x in SIZE:
 			if on_edge(Vector2i(x, y)):
 				terrain[_at(Vector2i(x, y))] = PLAIN
+				under.erase(Vector2i(x, y))
 				seal_walls.erase(Vector2i(x, y))
 	rings += 1
 	_log("round", null, "The edge of the board falls")
@@ -504,8 +508,11 @@ func _next_round() -> void:
 		for k in terrain.size():
 			if terrain[k] == SEAL:
 				terrain[k] = PLAIN
+		for c: Vector2i in under.keys():
+			if under[c] == SEAL:
+				under.erase(c)
 		for c in seal_walls:
-			terrain[_at(c)] = PLAIN
+			_lift_rock(c)
 		seal_walls.clear()
 		seal_bind = -1
 	var first := (round_no + 1) % 2          # ties: the sides take turns to go first, side 0 in round 1
@@ -1187,7 +1194,8 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 	if card.kind == &"surge":                 # an announced attack breaks every Rock in its squares, before anyone moves
 		for c in area(u, card, dir):
 			if ground(c) == ROCK:
-				terrain[_at(c)] = PLAIN
+				_lift_rock(c)
+				seal_walls.erase(c)
 				_log("terrain", null, "%s breaks a Rock" % card.name, 0, c, c)
 	match card.kind:
 		&"dash", &"leap":
@@ -1223,6 +1231,8 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 						var t := unit_at(u.pos + d)
 						if t != null:
 							_push(t, d, skill_push(u, card))
+						else:
+							_move_rock(u.pos + d, d)
 		&"turn":
 			for c in area(u, card, dir):      # an announced attack in its squares now faces the way this skill faces
 				var t := unit_at(c)
@@ -1261,19 +1271,23 @@ func _strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 	var push := int(card.push)
 	if push == 0 or skill_push(u, card) == 0:
 		return
-	var moves: Array = []
-	for t in targets:
-		if not t.alive:
+	var moves: Array = []                     # [a monster or the square of a Rock, the way it goes, its square]
+	for c in area(u, card, dir):
+		var t := unit_at(c)
+		if (t == null or t == u or not t.alive) and (not inside(c) or ground(c) != ROCK):
 			continue
 		var d := DIRS[dir]
 		if card.shape in NxContent.OUTWARD:
-			d = (t.pos - u.pos).sign()
+			d = (c - u.pos).sign()
 		if push < 0:
 			d = -d
-		moves.append([t, d])
-	moves.sort_custom(func(a, b): return _along(a[0].pos, a[1]) > _along(b[0].pos, b[1]))
+		moves.append([t if t != null else c, d, c])
+	moves.sort_custom(func(a, b): return _along(a[2], a[1]) > _along(b[2], b[1]))
 	for m in moves:
-		_push(m[0], m[1], skill_push(u, card))
+		if m[0] is NxUnit:
+			_push(m[0], m[1], skill_push(u, card))
+		else:
+			_move_rock(m[0], m[1])
 
 
 ## The first use marks the square the monster stands on; the next one brings it back there, once.
@@ -1295,6 +1309,8 @@ func _marker(u: NxUnit, card: Dictionary) -> void:
 					_damage(t, int(card.damage), _cause(u, card), &"skill")
 				if t.alive:
 					_push(t, d, int(card.push))
+			else:
+				_move_rock(u.pos + d, d)
 
 
 ## A Sprite on the first square of the shape: HP, the aura Thorn Hide, no turn. It fades at the start of a round
@@ -1406,6 +1422,44 @@ func _push(t: NxUnit, d: Vector2i, squares: int, extra := 0) -> void:
 			return
 		t.shoved = true
 		_enter(t, c, "push")
+
+
+## A push or a pull moves a Rock: it is heavy and goes one square, whatever the skill says. A blocked way leaves
+## it where it is, and a monster in its way takes 1 damage. What it comes to stand on stays under it; a Current
+## carries it one square on, once.
+func _move_rock(c: Vector2i, d: Vector2i) -> void:
+	if not inside(c) or ground(c) != ROCK:
+		return
+	var to := _slide_rock(c, d)
+	var g: int = under.get(to, PLAIN)
+	if to != c and g >= CURRENT_N and g <= CURRENT_W:
+		_slide_rock(to, DIRS[g - CURRENT_N])
+
+
+## One square for a Rock; returns where it lies afterwards.
+func _slide_rock(c: Vector2i, d: Vector2i) -> Vector2i:
+	var to := c + d
+	if not inside(to) or ground(to) == ROCK:
+		return c
+	var other := unit_at(to)
+	if other != null:
+		if not other.traits.has(&"bodiless") and not _spared(other, &"collision"):
+			_damage(other, 1, "collision with a Rock", &"collision")
+		return c
+	_lift_rock(c)
+	if terrain[_at(to)] != PLAIN:
+		under[to] = terrain[_at(to)]
+	terrain[_at(to)] = ROCK
+	if seal_walls.has(c):
+		seal_walls[seal_walls.find(c)] = to
+	_log("terrain", null, "A Rock is moved", 0, c, to)
+	return to
+
+
+## Takes a Rock off its square: what lay under it lies there again.
+func _lift_rock(c: Vector2i) -> void:
+	terrain[_at(c)] = under.get(c, PLAIN)
+	under.erase(c)
 
 
 ## A monster enters a square, by a step or by being moved.

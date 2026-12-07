@@ -124,6 +124,11 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 		if card.kind == &"strike" or card.kind == &"swap" or card.kind == &"hold":
 			if t != null and t != u:
 				return true
+			if card.kind == &"strike" and int(card.push) != 0 and b.ground(c) == NxBattle.ROCK:      # a Rock to shove into an enemy
+				for d in NxBattle.DIRS:
+					var o := b.unit_at(c + d)
+					if o != null and o.side != u.side and not o.tree:
+						return true
 			continue
 		for o in b.units:
 			if o.alive and o.side != u.side and absi(o.pos.x - c.x) + absi(o.pos.y - c.y) <= 1:

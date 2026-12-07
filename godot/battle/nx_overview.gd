@@ -6,7 +6,7 @@ extends Control
 const MENU_SCENE := "res://game/menu.tscn"
 const TERRAIN := [
 	["Plain", "nothing"],
-	["Rock", "blocks steps and pushes; skills pass over it; an announced attack breaks every Rock in its squares"],
+	["Rock", "blocks steps and pushes; skills pass over it; a push or a pull moves it 1 square, and a monster in its way takes 1 damage; a Current carries it; an announced attack breaks it"],
 	["Thorns", "1 damage to a monster that enters, by a step, a push or a pull"],
 	["Spring", "heals 1 HP at the start of the turn of the monster standing on it"],
 	["Current", "carries a monster that enters 1 square its way, once per action, and again at the start of its turn"],
@@ -424,12 +424,13 @@ static func rules() -> String:
 			"Push: away from the user · around the user: outward · pull: toward the user",
 			"Square by square · every square is entered",
 			"Blocked by the edge, a Rock or a monster: a collision, and the move ends",
+			"A Rock in the squares of a push or pull moves too: always 1 square · no damage to it · into a monster: 1 damage to the monster",
 			"Order inside a skill: damage → the fallen leave → the others move, the furthest first",
 			"Nothing stands against a push but the Guard of the tamer",
 		]],
 		["The board", [
 			"7 × 7 · one against one: 5 × 5 · mirrored through its centre",
-			"A square: one terrain · at most one occupant (monster, Sprite, Thornbush, Tree of Life)",
+			"A square: one terrain · at most one occupant (monster, Sprite, Thornbush, Tree of Life, Rock)",
 			"A way without damage always leads from one side to the other",
 			"Wild monsters are met on the board of their Element",
 		] + TERRAIN.map(func(r: Array) -> String: return "[b]%s[/b]: %s" % [r[0], r[1]])],

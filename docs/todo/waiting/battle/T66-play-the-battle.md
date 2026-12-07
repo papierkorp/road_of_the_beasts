@@ -10,6 +10,7 @@
 After playing:
 
 - The step out of an announced attack: do announced attacks hit more often, and is it fair to slow monsters? Bristling without a brake: worth taking, or too much?
+- Rocks that can be pushed: more to do, or too many collisions?
 - The Thorn Hide that is moved and Sprites without a cap: is one against one easier, does 5 × 5 fill up? Should a Sprite turn into Thorns when it goes, as an upgrade?
 
 - Three against one is short and one-sided: what makes a single wild monster stand (rank, HP)?
@@ -30,18 +31,18 @@ After playing:
 
 Every rule is a working value. Chosen while writing and building:
 
-- **The player walks step by step** and chooses the way; **announcing ends the turn,** and a monster holds one announced attack at a time, which moves with it, hits allies and lapses when it falls.
+- **Announcing ends the turn,** and a monster holds one announced attack at a time.
 - **The marker lies on the square the monster stands on.** **The Sprite** has 2 HP and the aura Thorn Hide.
-- **The tree stands** in front of the middle start square and comes back on the free square nearest to it; wild monsters have one too.
+- **The tree** comes back on the free square nearest to its own; wild monsters have one too.
 - **Which Kin and Element each of the eleven monsters has,** its aura, its own skill and its mastery (a skill, a passive or a change). A skill won as mastery brings no upgrades and takes a place among the carried skills.
 - **The falling edge** as built: what stands on the ring falls whatever guards it, nothing on it is caught, a tree that fell with it stands again inside and its fall costs its side 3 HP.
-- **Breaking Rocks:** an announced rush (Dive) stops before a Rock and does not break it; the Bolt of the tamer breaks none; the AI does not aim at Rocks.
+- **Rocks:** an announced rush (Dive) stops before a Rock and does not break it; the Bolt breaks none. Moved: by every push and pull of a skill in whose squares it lies, also around a landing or a return; not by a rush, not by the Nudge of the tamer; what lies under a broken Rock shows again. On the board it jumps to its new square without a movement. The AI shoves one only with an enemy beside it.
 - **What each Element lays on its board,** the least every board holds, and a home advantage of one square of Thorns and one Thornbush per point. Three rises of a wild monster go to skills first.
 - **The Thornbush:** 4 HP, one pair, drawn by the seed of the board; the AI leaves it alone.
 - **The Thorn Hide that is moved:** a Sprite called beside an enemy hurts it at once; a rush, a leap, a swap and a return of the own monster count as being moved; nothing limits how often an enemy is hurt in a turn. The AI was not changed.
 - **The step out of an announced attack:** the mark of a Bolt does not count; a free step (Skitter, Slipstream, Long Stride) stays free. **Bristling** is the mastery of the Thornback, in place of Quake, which is gone.
 - **A Sprite fades** after 3 rounds, the round of the call counted; Lasting Brood (2 more) took the place of Second Brood.
-- **The cup** stands around the second square ahead and is the third upgrade of Wall and of Riptide; it took the place of Vast Wall and Savage Riptide. A cup of Rocks with the user in its mouth is still a full cage.
+- **The cup** stands around the second square ahead and is the third upgrade of Wall and of Riptide. A cup of Rocks with the user in its mouth is still a full cage.
 - **Which thing is at home where,** and that an own skill may borrow (Hook, Undertow pull outside Aquatic).
 - **Every skill of the Kins and Elements** and all their numbers.
 - **The three upgrades of a skill are made by one rule** from its kind; terrain, swap, marker, Gather and Overdrive got effects of their own.
