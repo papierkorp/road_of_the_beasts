@@ -8,8 +8,7 @@ const SELF_SCENE := "res://battle/nx_battle.tscn"
 const PACE := 0.55
 
 var b: NxBattle
-## `NxBoard2D` or `NxBoard3D`: both have the same interface.
-var _view: Node
+var _view: NxBoard2D
 ## Width of the left and the right panel.
 var _room := Vector2.ZERO
 ## The left panel is shown (it can be put away).
@@ -101,7 +100,7 @@ func _new_battle() -> void:
 func _show_board() -> void:
 	if _view != null:
 		_view.queue_free()
-	_view = NxBoard2D.new() if NxSession.flat else NxBoard3D.new()
+	_view = NxBoard2D.new()
 	_view.side_room = _side_room()
 	add_child(_view)
 	move_child(_view, 0)
@@ -159,16 +158,8 @@ func _build_ui() -> void:
 	back.text = "Leave"
 	back.pressed.connect(func(): get_tree().change_scene_to_file(MENU_SCENE if NxSession.auto else SETUP_SCENE))
 	left.add_child(back)
-	var flat := CheckButton.new()
-	flat.text = "2D board"
-	flat.button_pressed = NxSession.flat
-	flat.toggled.connect(func(on: bool) -> void:
-		NxSession.flat = on
-		_show_board()
-		_refresh())
-	left.add_child(flat)
 	var painted := CheckButton.new()
-	painted.text = "Painted figures (2D)"
+	painted.text = "Painted figures"
 	painted.button_pressed = NxSession.painted
 	painted.toggled.connect(func(on: bool) -> void:
 		NxSession.painted = on

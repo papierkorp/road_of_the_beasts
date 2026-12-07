@@ -1,8 +1,7 @@
 class_name NxBoard2D
 extends Node2D
 ## The board of the battle in 2D: seen straight from above, every square a painted picture, the figures upright
-## on their squares with name and HP. It has the interface of `NxBoard3D` and the screen uses one or the other
-## (`NxSession.flat`): it draws what the screen gives it, plays the events of the battle and reports taps and the
+## on their squares with name and HP. It draws what the screen gives it, plays the events of the battle and reports taps and the
 ## square under the pointer; it decides no rule.
 ##
 ## The figures are the bodies of `MonsterBody`, each rendered into a picture by a small 3D view of its own, until
