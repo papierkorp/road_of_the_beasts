@@ -12,5 +12,5 @@ damage = 0
 push = 0
 shape = &"far"
 reach = 0
-lays = &"thorns"
+lays = &"harm"
 upgrades = Array[Dictionary]([{"name": "Wide Thornspit", "effect": "shape", "value": "reach23"}, {"name": "Vast Thornspit", "effect": "shape", "value": "line3"}, {"name": "Fierce Thornspit", "effect": "damage", "value": 1}])

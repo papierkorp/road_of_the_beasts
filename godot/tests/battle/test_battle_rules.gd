@@ -36,9 +36,9 @@ func test_the_faster_monster_acts_first_and_a_tie_goes_to_side_one_in_round_one(
 	assert_array(x.queue).is_equal([2, 0, 1])
 
 
-func test_a_step_costs_one_ap_and_a_rock_blocks() -> void:
+func test_a_step_costs_one_ap_and_a_block_blocks() -> void:
 	var x := _battle([_unit("A", 5, 3)], [_unit("B", 5, 1)], [Vector2i(3, 3), Vector2i(0, 0)])
-	x.terrain[3 * 7 + 4] = NxBattle.ROCK
+	x.terrain[3 * 7 + 4] = NxBattle.BLOCK
 	assert_bool(x.can_step(1)).is_false()
 	assert_bool(x.step(0)).is_true()
 	assert_int(x.active().ap).is_equal(2)
@@ -70,10 +70,10 @@ func test_a_push_into_a_monster_hurts_both() -> void:
 	assert_int(x.units[2].hp).is_equal(4)
 
 
-func test_thorns_hurt_who_enters_walking_or_pushed() -> void:
+func test_harm_ground_hurts_who_enters_walking_or_pushed() -> void:
 	var x := _battle([_unit("A", 5, 3, [&"gust"])], [_unit("B", 5, 1)], [Vector2i(3, 4), Vector2i(3, 3)])
-	x.terrain[2 * 7 + 3] = NxBattle.THORNS
-	x.terrain[4 * 7 + 4] = NxBattle.THORNS
+	x.terrain[2 * 7 + 3] = NxBattle.HARM
+	x.terrain[4 * 7 + 4] = NxBattle.HARM
 	x.use_skill(0, 0)
 	assert_int(x.units[1].hp).is_equal(4)
 	x.step(1)
@@ -232,11 +232,31 @@ func test_a_pull_draws_a_monster_toward_the_user() -> void:
 	assert_that(x.units[1].pos).is_equal(Vector2i(3, 3))
 
 
-func test_thornseed_lays_thorns_on_plain_squares() -> void:
+func test_thornseed_lays_harm_ground_on_plain_squares() -> void:
 	var x := _battle([_unit("A", 5, 3, [&"thornseed"])], [_unit("B", 5, 1)], [Vector2i(3, 5), Vector2i(0, 0)])
 	x.use_skill(0, 0)
-	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.THORNS)
-	assert_int(x.ground(Vector2i(2, 4))).is_equal(NxBattle.THORNS)
+	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.HARM)
+	assert_int(x.ground(Vector2i(2, 4))).is_equal(NxBattle.HARM)
+
+
+func test_what_a_monster_lays_takes_the_look_of_its_element_and_a_block_keeps_it_when_moved() -> void:
+	var a := _unit("A", 5, 3, [&"thornseed", &"wall"])
+	a.species = &"emberfang"                           # Fire, on a board without an Element
+	var x := _battle([a], [_unit("B", 5, 1)], [Vector2i(3, 5), Vector2i(0, 0)])
+	x.terrain[x._at(Vector2i(6, 6))] = NxBattle.HARM
+	x.use_skill(0, 0)
+	assert_that(x.look(Vector2i(3, 4))).is_equal(&"elem_fire")
+	assert_that(x.look(Vector2i(6, 6))).is_equal(&"")      # what the board holds takes the look of the board
+	x.board_look = &"elem_water"                       # a board without an Element draws a look
+	assert_that(x.look(Vector2i(6, 6))).is_equal(&"elem_water")
+	assert_that(x.clone().look(Vector2i(6, 6))).is_equal(&"elem_water")
+	x.board_look = &""
+	assert_that(x.clone().look(Vector2i(3, 4))).is_equal(&"elem_fire")
+	x.terrain[x._at(Vector2i(1, 1))] = NxBattle.BLOCK
+	x.block_look[x._at(Vector2i(1, 1))] = &"elem_water"
+	x._move_block(Vector2i(1, 1), Vector2i(1, 0))
+	assert_that(x.look(Vector2i(2, 1))).is_equal(&"elem_water")
+	assert_bool(x.block_look.has(x._at(Vector2i(1, 1)))).is_false()
 
 
 func test_an_announced_rush_runs_at_the_start_of_the_next_turn() -> void:
@@ -258,11 +278,11 @@ func test_armoured_takes_no_collision_damage_when_moved() -> void:
 	assert_int(b.hp).is_equal(5)
 
 
-func test_aloft_is_not_hurt_by_thorns() -> void:
+func test_aloft_is_not_hurt_by_harm_ground() -> void:
 	var a := _unit("A", 5, 3)
 	a.traits = [&"aloft"]
 	var x := _battle([a], [_unit("B", 5, 1)], [Vector2i(3, 4), Vector2i(0, 0)])
-	x.terrain[3 * 7 + 3] = NxBattle.THORNS
+	x.terrain[3 * 7 + 3] = NxBattle.HARM
 	x.step(0)
 	assert_int(a.hp).is_equal(5)
 
@@ -367,12 +387,12 @@ func test_a_sprite_called_beside_an_enemy_hurts_it() -> void:
 
 func test_a_thorn_hide_pushed_onto_a_monster_hurts_it_and_one_that_steps_there_does_not() -> void:
 	var x := _battle([_unit("A", 5, 3, [&"ram"], &"thorns")], [_unit("B", 5, 1)], [Vector2i(3, 5), Vector2i(2, 2)])
-	x._bush(Vector2i(3, 4))
-	x.use_skill(0, 0)                                  # Ram pushes the Thornbush to (3, 3): not yet beside B
+	x._warden(Vector2i(3, 4))
+	x.use_skill(0, 0)                                  # Ram pushes the Warden to (3, 3): not yet beside B
 	assert_int(x.units[1].hp).is_equal(5)
 	x.units[2].pos = Vector2i(2, 4)
 	x.units[1].pos = Vector2i(2, 2)
-	x._push(x.units[2], Vector2i(0, -1), 1)            # the Thornbush is moved to (2, 3), beside B
+	x._push(x.units[2], Vector2i(0, -1), 1)            # the Warden is moved to (2, 3), beside B
 	assert_int(x.units[1].hp).is_equal(4)
 	x.units[2].alive = false
 	x.units[0].pos = Vector2i(2, 4)
@@ -426,13 +446,13 @@ func test_shift_changes_places() -> void:
 	assert_that(x.units[1].pos).is_equal(Vector2i(3, 5))
 
 
-func test_a_skill_lays_a_rock_a_spring_or_a_current() -> void:
+func test_a_skill_lays_a_block_a_spring_or_a_current() -> void:
 	var x := _battle([_unit("A", 5, 5, [&"wall", &"wellspring", &"riptide"])], [_unit("B", 5, 1)], [Vector2i(3, 5), Vector2i(0, 0)])
 	x.units[0].ap = 5
 	x.use_skill(0, 0)
 	x.use_skill(1, 1)
 	x.use_skill(2, 3)
-	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.ROCK)
+	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.BLOCK)
 	assert_int(x.ground(Vector2i(4, 5))).is_equal(NxBattle.SPRING)
 	assert_int(x.ground(Vector2i(2, 5))).is_equal(NxBattle.CURRENT_W)
 
@@ -523,14 +543,14 @@ func test_seal_ground_lies_three_rounds_on_five_squares_and_longer_and_wider_by_
 	assert_int(y.ground(Vector2i(3, 2))).is_equal(NxBattle.SEAL)
 
 
-func test_a_drawing_seal_pulls_and_a_walled_seal_raises_rocks_that_go_with_it() -> void:
+func test_a_drawing_seal_pulls_and_a_walled_seal_raises_blocks_that_go_with_it() -> void:
 	var x := _battle([_unit("A", 5, 3)], [_unit("B", 5, 1)], [Vector2i(0, 6), Vector2i(3, 0)])
 	_tamer(x, [], ["seal_pull", "seal_walls"])
 	x.use_tamer(0, Vector2i(3, 2))
 	assert_that(x.units[1].pos).is_equal(Vector2i(3, 1))            # pulled 1 toward the centre
 	assert_int(x.ground(Vector2i(3, 1))).is_equal(NxBattle.SEAL)    # it stands on the Seal Ground now
-	assert_int(x.ground(Vector2i(2, 1))).is_equal(NxBattle.ROCK)    # Rocks around the five squares
-	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.ROCK)
+	assert_int(x.ground(Vector2i(2, 1))).is_equal(NxBattle.BLOCK)    # Blocks around the five squares
+	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.BLOCK)
 	for k in 6:
 		x.end_turn()                                   # into round 4
 	assert_int(x.ground(Vector2i(2, 1))).is_equal(NxBattle.PLAIN)
@@ -547,7 +567,7 @@ func test_a_binding_seal_makes_an_enemy_pay_for_leaving() -> void:
 func test_a_nudge_moves_any_monster_and_a_hard_landing_hurts() -> void:
 	var x := _battle([_unit("A", 5, 3)], [_unit("B", 5, 1)], [Vector2i(3, 4), Vector2i(3, 1)])
 	_tamer(x, [&"nudge"])
-	x.terrain[2 * 7 + 3] = NxBattle.THORNS
+	x.terrain[2 * 7 + 3] = NxBattle.HARM
 	assert_bool(x.use_tamer(1, Vector2i(3, 1), Vector2i(3, 2))).is_true()
 	assert_that(x.units[1].pos).is_equal(Vector2i(3, 2))
 	assert_int(x.units[1].hp).is_equal(4)
@@ -581,7 +601,7 @@ func test_a_bolt_is_announced_and_strikes_at_the_next_turn_of_its_monster() -> v
 	x.end_turn()
 	x.end_turn()                                       # round 2, A's turn begins
 	assert_int(x.units[1].hp).is_equal(4)
-	assert_int(x.ground(Vector2i(3, 1))).is_equal(NxBattle.THORNS)
+	assert_int(x.ground(Vector2i(3, 1))).is_equal(NxBattle.HARM)
 	assert_bool(x.bolts.is_empty()).is_true()
 
 
@@ -597,7 +617,7 @@ func test_again_gives_the_monster_another_turn_at_once() -> void:
 	assert_int(x.active().index).is_equal(1)
 
 
-func test_a_rock_hurts_who_stands_next_to_it_and_a_spring_heals_who_stands_on_it() -> void:
+func test_a_block_hurts_who_stands_next_to_it_and_a_spring_heals_who_stands_on_it() -> void:
 	var x := _battle([_unit("A", 9, 3)], [_unit("B", 9, 1)], [Vector2i(0, 6), Vector2i(3, 1)])
 	_tamer(x, [&"raise_rock", &"springwater"], ["rock_fall", "spring_gush"])
 	x.units[0].hp = 2
@@ -636,12 +656,12 @@ func test_two_own_monsters_trade_places() -> void:
 	assert_that(x.units[1].pos).is_equal(Vector2i(3, 4))
 
 
-func test_a_thorn_field_lays_thorns_on_a_cross() -> void:
+func test_a_thorn_field_lays_harm_ground_on_a_cross() -> void:
 	var x := _battle([_unit("A", 9, 3)], [_unit("B", 9, 1)], [Vector2i(0, 6), Vector2i(3, 1)])
 	_tamer(x, [&"thorn_field"], ["thorn_bite"])
 	x.use_tamer(1, Vector2i(3, 2))
-	assert_int(x.ground(Vector2i(3, 1))).is_equal(NxBattle.THORNS)
-	assert_int(x.ground(Vector2i(2, 2))).is_equal(NxBattle.THORNS)
+	assert_int(x.ground(Vector2i(3, 1))).is_equal(NxBattle.HARM)
+	assert_int(x.ground(Vector2i(2, 2))).is_equal(NxBattle.HARM)
 	assert_int(x.units[1].hp).is_equal(8)
 
 
@@ -1132,7 +1152,7 @@ func test_a_cupped_wall_shuts_three_sides_of_the_second_square_ahead() -> void:
 	var x := _battle([a], [_unit("B", 9, 1)], [Vector2i(3, 5), Vector2i(3, 3)])
 	x.use_skill(0, 0)
 	for c: Vector2i in [Vector2i(3, 2), Vector2i(2, 3), Vector2i(4, 3)]:
-		assert_int(x.ground(c)).is_equal(NxBattle.ROCK)
+		assert_int(x.ground(c)).is_equal(NxBattle.BLOCK)
 	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.PLAIN)      # the side toward the user stays open
 
 
@@ -1148,19 +1168,19 @@ func test_a_cup_of_currents_carries_back_to_the_square_it_stands_around() -> voi
 	assert_that(x.units[1].pos).is_equal(Vector2i(3, 4))
 
 
-func test_a_pair_of_thornbushes_belongs_to_no_side_and_hurts_both() -> void:
+func test_a_pair_of_wardens_belongs_to_no_side_and_hurts_both() -> void:
 	var x := NxBattle.create([_unit("A", 9, 3)], [_unit("B", 9, 1)], 5)
-	var bushes := x.units.filter(func(u): return u.side == NxBattle.NEUTRAL)
-	assert_int(bushes.size()).is_equal(2)
-	assert_that(bushes[1].pos).is_equal(Vector2i(6, 6) - bushes[0].pos)
+	var wardens := x.units.filter(func(u): return u.side == NxBattle.NEUTRAL)
+	assert_int(wardens.size()).is_equal(2)
+	assert_that(wardens[1].pos).is_equal(Vector2i(6, 6) - wardens[0].pos)
 	x.terrain.fill(NxBattle.PLAIN)
 	x.start()
 	for u in x.units:
 		u.pace = 0
-	var bush: NxUnit = bushes[0]
-	bush.pos = Vector2i(0, 3)
-	bushes[1].pos = Vector2i(6, 3)
-	for i in 2:                                        # each side steps next to the bush
+	var warden: NxUnit = wardens[0]
+	warden.pos = Vector2i(0, 3)
+	wardens[1].pos = Vector2i(6, 3)
+	for i in 2:                                        # each side steps next to the warden
 		x.units[i].pos = Vector2i(1, 4)
 		while x.active() != x.units[i]:
 			x.end_turn()
@@ -1209,14 +1229,14 @@ func test_a_skill_is_marked_by_when_what_and_where() -> void:
 	assert_str(skills).not_contains("Ram")
 
 
-func test_an_announced_attack_breaks_the_rocks_in_its_squares_and_a_strike_does_not() -> void:
+func test_an_announced_attack_breaks_the_blocks_in_its_squares_and_a_strike_does_not() -> void:
 	var x := _battle([_unit("A", 9, 3, [&"boulder", &"gust"])], [_unit("B", 9, 1)], [Vector2i(3, 5), Vector2i(0, 0)])
-	x.terrain[4 * 7 + 3] = NxBattle.ROCK
-	x.use_skill(1, 0)                                  # Gust: at once; the Rock is shoved a square and stays whole
+	x.terrain[4 * 7 + 3] = NxBattle.BLOCK
+	x.use_skill(1, 0)                                  # Gust: at once; the Block is shoved a square and stays whole
 	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.PLAIN)
-	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.ROCK)
+	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.BLOCK)
 	x.use_skill(0, 0)                                  # Boulder: announced, a line of 3
-	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.ROCK)
+	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.BLOCK)
 	x.end_turn()
 	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.PLAIN)      # it acted at the start of A's next turn
 
@@ -1236,24 +1256,24 @@ func test_one_against_one_is_fought_on_a_board_of_five() -> void:
 		assert_bool(u.pos.x >= 0 and u.pos.x < 5 and u.pos.y >= 0 and u.pos.y < 5).is_true()
 
 
-func test_every_board_holds_what_hurts_and_rocks_and_a_way_without_damage() -> void:
+func test_every_board_holds_what_hurts_and_blocks_and_a_way_without_damage() -> void:
 	for size: int in [7, 5]:
 		NxBattle.SIZE = size
 		for el: StringName in NxBattle.BOARD_THEMES:
 			for seed in range(1, 9):
 				var x := NxBattle.create([_unit("A", 9, 3)], [_unit("B", 9, 1)], seed, true, el)
-				var rocks := 0
+				var blocks := 0
 				var hurts := x.units.filter(func(u): return u.side == NxBattle.NEUTRAL).size()
 				for k in x.terrain.size():
-					rocks += int(x.terrain[k] == NxBattle.ROCK)
-					hurts += int(x.terrain[k] == NxBattle.THORNS)
-				assert_int(rocks).is_greater_equal(2)
+					blocks += int(x.terrain[k] == NxBattle.BLOCK)
+					hurts += int(x.terrain[k] == NxBattle.HARM)
+				assert_int(blocks).is_greater_equal(2)
 				assert_int(hurts).is_greater_equal(2)
 				assert_bool(x.open_way()).is_true()
 	NxBattle.SIZE = 7
 
 
-func test_a_home_advantage_lays_thorns_and_thornbushes_in_the_half_of_side_one() -> void:
+func test_a_home_advantage_lays_harm_ground_and_wardens_in_the_half_of_side_one() -> void:
 	var even := NxBattle.create([_unit("A", 9, 3)], [_unit("B", 9, 1)], 4, true, &"elem_earth")
 	var home := NxBattle.create([_unit("A", 9, 3)], [_unit("B", 9, 1)], 4, true, &"elem_earth", 2)
 	var count := func(x: NxBattle) -> int:
@@ -1262,7 +1282,7 @@ func test_a_home_advantage_lays_thorns_and_thornbushes_in_the_half_of_side_one()
 			n += int(u.side == NxBattle.NEUTRAL and u.pos.y > 3)
 		for y in range(4, 7):
 			for c in 7:
-				n += int(x.ground(Vector2i(c, y)) == NxBattle.THORNS)
+				n += int(x.ground(Vector2i(c, y)) == NxBattle.HARM)
 		return n
 	assert_int(count.call(home)).is_greater(count.call(even))
 
@@ -1338,28 +1358,28 @@ func test_bristling_lets_a_thorn_hide_hurt_by_its_own_step_every_time() -> void:
 	assert_int(x.units[1].hp).is_equal(3)
 
 
-func test_a_push_moves_a_rock_one_square_and_a_rock_pushed_into_a_monster_hurts_it() -> void:
+func test_a_push_moves_a_block_one_square_and_a_block_pushed_into_a_monster_hurts_it() -> void:
 	var x := _battle([_unit("A", 5, 3, [&"shove"])], [_unit("B", 5, 1, [], &"ward")], [Vector2i(3, 5), Vector2i(3, 1)])
-	x.terrain[x._at(Vector2i(3, 4))] = NxBattle.ROCK
-	x.terrain[x._at(Vector2i(3, 3))] = NxBattle.THORNS
-	x.use_skill(0, 0)                                  # Shove pushes 2: the Rock goes one square, onto the Thorns
+	x.terrain[x._at(Vector2i(3, 4))] = NxBattle.BLOCK
+	x.terrain[x._at(Vector2i(3, 3))] = NxBattle.HARM
+	x.use_skill(0, 0)                                  # Shove pushes 2: the Block goes one square, onto the Harm Ground
 	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.PLAIN)
-	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.ROCK)
-	x._move_rock(Vector2i(3, 3), Vector2i(0, -1))      # on: the Thorns lie there again
-	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.THORNS)
-	assert_int(x.ground(Vector2i(3, 2))).is_equal(NxBattle.ROCK)
-	x._move_rock(Vector2i(3, 2), Vector2i(0, -1))      # B stands in its way
-	assert_int(x.ground(Vector2i(3, 2))).is_equal(NxBattle.ROCK)
+	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.BLOCK)
+	x._move_block(Vector2i(3, 3), Vector2i(0, -1))      # on: the Harm Ground lies there again
+	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.HARM)
+	assert_int(x.ground(Vector2i(3, 2))).is_equal(NxBattle.BLOCK)
+	x._move_block(Vector2i(3, 2), Vector2i(0, -1))      # B stands in its way
+	assert_int(x.ground(Vector2i(3, 2))).is_equal(NxBattle.BLOCK)
 	assert_int(x.units[1].hp).is_equal(4)
 
 
-func test_a_current_carries_a_rock_one_square_on() -> void:
+func test_a_current_carries_a_block_one_square_on() -> void:
 	var x := _battle([_unit("A", 5, 3)], [_unit("B", 5, 1)], [Vector2i(0, 6), Vector2i(6, 0)])
-	x.terrain[x._at(Vector2i(3, 4))] = NxBattle.ROCK
+	x.terrain[x._at(Vector2i(3, 4))] = NxBattle.BLOCK
 	x.terrain[x._at(Vector2i(3, 3))] = NxBattle.CURRENT_E
-	x._move_rock(Vector2i(3, 4), Vector2i(0, -1))
+	x._move_block(Vector2i(3, 4), Vector2i(0, -1))
 	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.CURRENT_E)
-	assert_int(x.ground(Vector2i(4, 3))).is_equal(NxBattle.ROCK)
+	assert_int(x.ground(Vector2i(4, 3))).is_equal(NxBattle.BLOCK)
 
 
 ## A tree of side 1 on (3, 1) and A on (3, 3) with Wind Blade, which reaches it; `passives` and `stage` of side 1.

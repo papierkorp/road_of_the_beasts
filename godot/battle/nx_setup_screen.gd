@@ -82,7 +82,7 @@ func _ready() -> void:
 	wild.toggled.connect(func(on: bool): NxSession.wild = on)
 	bar.add_child(wild)
 	var home := _bar_button(bar, "Home field %d" % NxSession.home, func(): pass)
-	home.tooltip_text = "Wild monsters only: so many Thorns and Thornbushes more in your half of their board (0 to 2)."
+	home.tooltip_text = "Wild monsters only: so many Harm Ground and Wardens more in your half of their board (0 to 2)."
 	home.pressed.connect(func():
 		NxSession.home = (NxSession.home + 1) % 3
 		home.text = "Home field %d" % NxSession.home)

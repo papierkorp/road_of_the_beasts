@@ -83,6 +83,10 @@ func _new_battle() -> void:
 	var wild := NxSession.wild and not NxSession.hotseat and not NxSession.auto
 	# wild monsters are met on their own ground: the board of the first one's Element, with its home advantage
 	b = NxBattle.create(mine, foes, rng.randi(), true, NxContent.species(foes[0].species).element if wild else &"", NxSession.home if wild else 0)
+	if b.board_element == &"":            # a board without an Element: its look is drawn
+		b.board_look = NxBoard2D.random_look(rng)
+	if NxSession.showcase and NxBattle.SIZE == 7:
+		_lay_showcase()
 	b.wild = wild
 	b.tamers[0] = NxBuild.tamer(NxSession.tamer_nodes, NxSession.tamer_carried, b.wild, NxSession.tamer_rank)
 	if b.tamers[0].passives.has(&"reserve"):
@@ -101,6 +105,39 @@ func _new_battle() -> void:
 		_refresh()
 	else:
 		_after()
+
+
+## The show board: every ground and everything that stands, in every look, once, row by row from the far side:
+## Harm Ground of the eight Elements, a Spring, Seal Ground, the four Currents, the Blocks and the Wardens of the
+## eight Elements. The start rows and the squares of the trees stay as they are; little room is left to move.
+func _lay_showcase() -> void:
+	var elements := NxContent.element_ids()
+	b.terrain.fill(NxBattle.PLAIN)
+	b.harm_look.clear()
+	b.block_look.clear()
+	b.under.clear()
+	b.units = b.units.filter(func(u: NxUnit) -> bool: return u.side != NxBattle.NEUTRAL)
+	var free: Array[Vector2i] = []
+	for y in range(1, NxBattle.SIZE - 1):
+		for x in NxBattle.SIZE:
+			if b.unit_at(Vector2i(x, y)) == null:
+				free.append(Vector2i(x, y))
+	for e in elements:
+		var at: Vector2i = free.pop_front()
+		b.terrain[b._at(at)] = NxBattle.HARM
+		b.harm_look[b._at(at)] = e
+	b.terrain[b._at(free.pop_front())] = NxBattle.SPRING
+	b.terrain[b._at(free.pop_front())] = NxBattle.SEAL
+	b.seal_until = 99
+	for d in 4:
+		b.terrain[b._at(free.pop_front())] = NxBattle.CURRENT_N + d
+	for e in elements:
+		var at: Vector2i = free.pop_front()
+		b.terrain[b._at(at)] = NxBattle.BLOCK
+		b.block_look[b._at(at)] = e
+	for e in elements:
+		b._warden(free.pop_front())
+		b.units[-1].look = e
 
 
 func _show_board() -> void:
@@ -124,7 +161,7 @@ func _place_tap(c: Vector2i) -> void:
 	var t := b.unit_at(c)
 	if t != null and t.side == 0:
 		_picked = t.index
-	elif _picked >= 0 and t == null and c.y >= NxBattle.SIZE - 2 and b.ground(c) != NxBattle.ROCK:
+	elif _picked >= 0 and t == null and c.y >= NxBattle.SIZE - 2 and b.ground(c) != NxBattle.BLOCK:
 		b.units[_picked].pos = c
 		_plan.units[_picked].pos = c
 		_picked = -1
@@ -455,8 +492,8 @@ func _square_text(c: Vector2i) -> String:
 		return ""
 	var lines: Array[String] = []
 	match b.ground(c):
-		NxBattle.ROCK: lines.append("[b]Rock[/b] · blocks steps and pushes · a push moves it 1 square")
-		NxBattle.THORNS: lines.append("[b]Thorns[/b] · 1 damage on entering")
+		NxBattle.BLOCK: lines.append("[b]Block[/b] · blocks steps and pushes · a push moves it 1 square")
+		NxBattle.HARM: lines.append("[b]Harm Ground[/b] · 1 damage on entering")
 		NxBattle.SPRING: lines.append("[b]Spring[/b] · heals 1 HP at the start of a turn")
 		NxBattle.CURRENT_N, NxBattle.CURRENT_E, NxBattle.CURRENT_S, NxBattle.CURRENT_W:
 			pass
@@ -692,6 +729,7 @@ func _show_end() -> void:
 	_button(col, "Again", func(): get_tree().change_scene_to_file(SELF_SCENE)).custom_minimum_size.x = 320
 	if NxSession.auto:
 		_button(col, "Another random battle", func():
+			NxSession.showcase = false
 			NxSession.randomize_all()
 			get_tree().change_scene_to_file(SELF_SCENE))
 		_button(col, "Menu", func(): get_tree().change_scene_to_file(MENU_SCENE))

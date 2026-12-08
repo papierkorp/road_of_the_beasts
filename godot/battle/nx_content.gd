@@ -27,13 +27,13 @@ const TAMER_WHERE := {&"single": "a square", &"plus": "a square and the 4 around
 ## What an upgrade of a tamer skill adds that is no number.
 const TAMER_FLAGS := {
 	&"pull": "When it is laid, every monster up to 2 squares away in a straight line is pulled 1 square toward its centre.",
-	&"walls": "Rocks rise on the free Plain squares around it and go when it goes.",
+	&"walls": "Blocks rise on the free Plain squares around it and go when it goes.",
 	&"bind": "An enemy pays 1 AP more for a step that starts on Seal Ground.",
-	&"over_thorns": "Thorns in its squares become Springs too.",
+	&"over_harm": "Harm Ground in its squares becomes Springs too.",
 	&"fresh": "The monster may use its skills again in this turn.",
 	&"again": "When its turn ends, the monster takes another turn at once.",
 	&"all": "Acts on every announced attack it could be aimed at.",
-	&"scorch": "The Plain squares it strikes become Thorns.",
+	&"scorch": "The Plain squares it strikes become Harm Ground.",
 	&"firm_seal": "A wild monster on Seal Ground is caught at 2 HP or less.",
 	&"firm": "The guarded monster is not pushed or pulled either.",
 	&"any": "The second monster may be an enemy.",
@@ -124,9 +124,9 @@ const AURAS := {
 	&"thorns": ["Thorn Hide", "An enemy that comes into the aura takes 1 damage, whoever is moved (not by a step of its own monster).", "2 damage."],
 	&"lifesap": ["Lifesap", "An ally that starts its turn in the aura heals 1 HP.", "2 HP."],
 	&"ward": ["Ward", "Allies in the aura take 1 less damage.", "2 less damage."],
-	&"bastion": ["Bastion", "Allies in the aura take no collision damage.", "Nor damage from Thorns and Thorn Hide."],
+	&"bastion": ["Bastion", "Allies in the aura take no collision damage.", "Nor damage from Harm Ground and Thorn Hide."],
 	&"dread": ["Dread", "Enemies in the aura deal 1 less damage with their skills.", "2 less damage."],
-	&"plating": ["Plating", "Allies in the aura take no damage from Thorns and Thorn Hide.", "Nor collision damage."],
+	&"plating": ["Plating", "Allies in the aura take no damage from Harm Ground and Thorn Hide.", "Nor collision damage."],
 	&"gale": ["Tailwind", "An ally that starts its turn in the aura has 1 AP more in that turn.", "2 AP more."],
 	&"slipstream": ["Slipstream", "An ally that starts its turn in the aura takes its first step of that turn for nothing.", "Its first 2 steps."],
 	&"static": ["Static", "An enemy that announces an attack while it stands in the aura takes 1 damage.", "2 damage."],
@@ -137,7 +137,7 @@ const AURAS := {
 ## Passives of a monster: name → [shown name, what it does]. The first of a Kin, its masteries, and some of the pool.
 const TRAITS := {
 	&"armoured": ["Armoured", "takes no collision damage when it is the one moved"],
-	&"aloft": ["Aloft", "Thorns on the ground do not hurt it"],
+	&"aloft": ["Aloft", "Harm Ground does not hurt it"],
 	&"heavy": ["Heavy", "is never moved more than 1 square"],
 	&"barbed": ["Barbed", "a monster pushed into it takes 1 more damage"],
 	&"bodiless": ["Bodiless", "takes no damage when a monster is pushed into it"],
@@ -156,8 +156,8 @@ const TRAITS := {
 	&"steadfast": ["Steadfast", "takes 1 less damage from announced attacks"],
 	&"crushing": ["Crushing", "a monster pushed into it takes 2 more damage"],
 	&"springfed": ["Springfed", "a Spring heals it 3 HP instead of 1"],
-	&"bark": ["Bark", "takes 1 less damage from collisions and Thorns"],
-	&"untouchable": ["Untouchable", "Thorns do not hurt it and a Current does not carry it"],
+	&"bark": ["Bark", "takes 1 less damage from collisions and Harm Ground"],
+	&"untouchable": ["Untouchable", "Harm Ground does not hurt it and a Current does not carry it"],
 	&"fierce": ["Fierce", "deals 1 more damage with skills that act at once"],
 	&"relentless": ["Relentless", "may use each of its skills twice in a turn"],
 	&"stride": ["Long Stride", "a step it pays for carries one square further, if it wants"],
@@ -511,7 +511,7 @@ static func card_text(c: Dictionary, brief := false) -> String:
 		&"leap":
 			parts.append(("announced rush %d" % c.reach) if brief else "announced: at the start of its next turn it rushes up to %d squares straight and strikes the first monster in the way; ends the turn" % c.reach)
 		&"terrain":
-			var what: String = {&"thorns": "Thorns", &"rock": "a Rock", &"spring": "a Spring"}.get(c.get("lays", &"thorns"), "a Current the way it faces")
+			var what: String = {&"harm": "Harm Ground", &"block": "a Block", &"spring": "a Spring"}.get(c.get("lays", &"harm"), "a Current the way it faces")
 			parts.append("lays %s on %s" % [what, shape])
 			if c.damage > 0:
 				parts.append("%d damage to an enemy standing on it" % c.damage)
@@ -691,12 +691,12 @@ static func tamer_card_text(c: Dictionary) -> String:
 			if c.lays == &"seal":
 				text = "Lays Seal Ground on %s for %d rounds: a wild monster that falls on it is caught." % [where, c.reach]
 			else:
-				text = "Lays %s on %s." % [{&"rock": "a Rock", &"spring": "a Spring", &"thorns": "Thorns"}.get(c.lays, "?"), where]
+				text = "Lays %s on %s." % [{&"block": "a Block", &"spring": "a Spring", &"harm": "Harm Ground"}.get(c.lays, "?"), where]
 				if c.lays == &"spring" and c.damage > 0:
 					text += " Heals who stands on it %d HP at once." % c.damage
-				if c.lays == &"thorns" and c.damage > 0:
+				if c.lays == &"harm" and c.damage > 0:
 					text += " %d damage to who stands on them." % c.damage
-				if c.lays == &"rock" and c.damage > 0:
+				if c.lays == &"block" and c.damage > 0:
 					text += " %d damage to every monster next to it." % c.damage
 		&"nudge":
 			text = "Moves any monster %d square%s the way you choose; a blocked way is a collision%s." % [c.push, "" if c.push == 1 else "s", (" with %d more damage" % c.damage) if c.damage > 0 else ""]
@@ -737,7 +737,7 @@ static func tamer_node_text(n: Dictionary) -> String:
 				&"rally": return "%d AP more" % n.value
 				&"nudge": return "a collision of the nudged monster deals %d more damage, to both" % n.value
 				&"revive": return "returns with %d HP more" % n.value
-				&"terrain": return {"springwater": "heals who stands on it %d HP at once", "thorn_field": "%d damage to who stands on the new Thorns"}.get(n.target, "%d damage to every monster next to the new Rock") % n.value
+				&"terrain": return {"springwater": "heals who stands on it %d HP at once", "thorn_field": "%d damage to who stands on the new Harm Ground"}.get(n.target, "%d damage to every monster next to the new Block") % n.value
 				&"now": return "the attack deals %d more damage" % n.value
 				&"break": return "%d damage to the monster whose attack is broken" % n.value
 			return "%d more damage" % n.value

@@ -9,7 +9,7 @@ static var team: Array[Dictionary] = []
 ## Monsters of the player in a battle, 1 to 3, and of the other side.
 static var team_size := 3
 static var foe_size := 3
-## The home advantage of wild monsters, 0 to 2: so many Thorns and Thornbushes more in the player's half.
+## The home advantage of wild monsters, 0 to 2: so many Harm Ground and Wardens more in the player's half.
 static var home := 0
 ## The rank of every monster of both sides (stage and step, `NxBuild.tamer_stage`): its rises and its stage.
 static var monster_rank := 5
@@ -27,6 +27,8 @@ static var tamer_carried: Array = []
 static var tamer_nodes: Array = []
 ## The opponents are wild monsters without a tamer: they can be caught on Seal Ground.
 static var wild := false
+## The battle is fought on the show board: everything a board can hold, in every look, once (`NxBattleScreen`).
+static var showcase := false
 
 
 ## Draws everything a battle needs at random, at `rank` for monsters and tamer (a rank at random with -1): four

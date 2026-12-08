@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dotvgtxdtmkkk"
-path="res://.godot/imported/current.png-7d0e360809f0265583f808f4e63be4bf.ctex"
+uid="uid://o50odjahn6ba"
+path="res://.godot/imported/harm_fire.png-0e15162c988877fa2abba690a1b04fde.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/board/current.png"
-dest_files=["res://.godot/imported/current.png-7d0e360809f0265583f808f4e63be4bf.ctex"]
+source_file="res://assets/board/harm_fire.png"
+dest_files=["res://.godot/imported/harm_fire.png-0e15162c988877fa2abba690a1b04fde.ctex"]
 
 [params]
 

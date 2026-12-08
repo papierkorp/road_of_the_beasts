@@ -48,7 +48,7 @@ var _walk_tween: Tween
 
 
 ## The bodies of each Kin, by name (`NxSpecies.look_body`); the first of a Kin is what `auto` builds.
-const THORNBUSH := "res://assets/board/thornbush.png"
+const THORNBUSH := "res://assets/board/warden_wood.png"
 ## Models of species, one file per species id; a species without one is built from code.
 const MODELS := "res://assets/monster/"
 const MODEL_SIZE := 1.15
@@ -795,6 +795,12 @@ func _build_thornbush() -> void:
 	card.position = Vector3(0, 0.36, 0)
 	card.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_core.add_child(card)
+
+
+## Another picture on the card of a thornbush: the Warden in the look of an Element.
+func set_card_picture(picture: Texture2D) -> void:
+	if _mats.has(&"bush"):
+		(_mats[&"bush"] as StandardMaterial3D).albedo_texture = picture
 
 
 ## An eye of the void: a dark core with a slit pupil in a ring of thorns, two crossed rings of bronze and gold,

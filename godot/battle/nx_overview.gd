@@ -6,8 +6,8 @@ extends Control
 const MENU_SCENE := "res://game/menu.tscn"
 const TERRAIN := [
 	["Plain", "nothing"],
-	["Rock", "blocks steps and pushes; skills pass over it; a push or a pull moves it 1 square, and a monster in its way takes 1 damage; a Current carries it; an announced attack breaks it"],
-	["Thorns", "1 damage to a monster that enters, by a step, a push or a pull"],
+	["Block", "blocks steps and pushes; skills pass over it; a push or a pull moves it 1 square, and a monster in its way takes 1 damage; a Current carries it; an announced attack breaks it"],
+	["Harm Ground", "1 damage to a monster that enters, by a step, a push or a pull"],
 	["Spring", "heals 1 HP at the start of the turn of the monster standing on it"],
 	["Current", "carries a monster that enters 1 square its way, once per action, and again at the start of its turn"],
 	["Seal Ground", "laid by the tamer: a wild monster that falls on it is caught"],
@@ -405,14 +405,14 @@ static func _rules() -> String:
 	for r: Array in TERRAIN:
 		rows.append(["[b]%s[/b]" % r[0], r[1]])
 	t += _head("Terrain") + _table(["Terrain", "What it does"], rows)
-	var kinds := {NxBattle.ROCK: "Rocks", NxBattle.THORNS: "Thorns", NxBattle.SPRING: "Springs", NxBattle.CURRENT_N: "Currents", NxBattle.BUSH: "Thornbushes"}
+	var kinds := {NxBattle.BLOCK: "Blocks", NxBattle.HARM: "Harm Ground", NxBattle.SPRING: "Springs", NxBattle.CURRENT_N: "Currents", NxBattle.WARDEN: "Wardens"}
 	var boards: Array = []
 	for el: StringName in NxBattle.BOARD_THEMES:
 		var theme: Array = NxBattle.BOARD_THEMES[el]
 		boards.append([NxContent.tree_name(el) if el != &"" else "none (against a tamer)", ", ".join(theme.map(func(k: int) -> String: return kinds[k])), kinds[theme[0]]])
-	t += _head("What lies on a board") + "Every board holds 2 pairs of Rocks, 2 pairs of Thorns and a pair of Thornbushes (the small board of 5 × 5: a pair of Rocks and the Thornbushes), then the pairs of its Element. Wild monsters are met on the board of their Element. A way without damage always leads from one side to the other.\n" + _table(["Board of", "4 pairs on 7 × 7", "1 pair on 5 × 5"], boards)
+	t += _head("What lies on a board") + "Every board holds 2 pairs of Blocks, 2 pairs of Harm Ground and a pair of Wardens (the small board of 5 × 5: a pair of Blocks and the Wardens), then the pairs of its Element. Wild monsters are met on the board of their Element. A way without damage always leads from one side to the other.\n" + _table(["Board of", "4 pairs on 7 × 7", "1 pair on 5 × 5"], boards)
 	t += _head("The edge falls") + "At the start of round %d and of every %dth round after it the outermost ring of the board falls, with all that stands on it: 7 × 7 becomes 5 × 5, then 3 × 3, then one square. A Tree of Life that fell with it stands again inside. No battle lasts longer than round %d.\n" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY, NxBattle.EDGE_FIRST + 2 * NxBattle.EDGE_EVERY]
-	t += _head("Thornbush") + "A pair stands between the start rows. A Thornbush belongs to no side and has no turn; it has %d HP and the aura Thorn Hide, which hurts the monsters of both sides. It can be struck and moved.\n" % NxBattle.BUSH_HP
+	t += _head("Warden") + "A pair stands between the start rows. A Warden belongs to no side and has no turn; it has %d HP and the aura Thorn Hide, which hurts the monsters of both sides. It can be struck and moved.\n" % NxBattle.WARDEN_HP
 	t += _head("Tree of Life") + "Every side has one; it has no HP and no turn. Only an announced attack strikes it, and one fells it; it can be pushed and pulled. When it falls, every monster of its side takes damage by the stage of that side (%s), and it stands again %d rounds later. Passives of the tamer let it stand 2 or 3 announced attacks and give it an aura.\n" % [" / ".join(NxBattle.TREE_HARM.map(func(x: int) -> String: return str(x))), NxBattle.TREE_ROUNDS]
 	return t
 
@@ -448,7 +448,7 @@ static func rules() -> String:
 		["Damage: four sources", [
 			"[b]Skill[/b]: at once 0 to 2 · announced 4 to 8",
 			"[b]Collision[/b]: 1 to the one moved · 1 to a monster in its way",
-			"[b]Thorns and Thorn Hide[/b]: 1",
+			"[b]Harm Ground and Thorn Hide[/b]: 1",
 			"[b]Fall of the own Tree of Life[/b]: 2 / 3 / 4 / 5 to every monster of its side, by the stage of that side",
 			"Three moments only: when you do it · when a square is entered · at the start of a turn",
 		]],
@@ -458,11 +458,11 @@ static func rules() -> String:
 			"[b]Announced attack[/b] · start of its monster's next turn · announcing ends the turn",
 			"[b]Rush[/b] · at once · runs straight, enters every square · strikes and pushes the first in its way, then stops",
 			"[b]Announced rush[/b] · a rush that strikes hard, a turn later",
-			"[b]Terrain[/b] · at once · Plain squares become Thorns, a Rock, a Spring or a Current",
+			"[b]Terrain[/b] · at once · Plain squares become Harm Ground, a Block, a Spring or a Current",
 			"[b]Marker[/b] · first use marks the own square · next use returns there, once",
 			"[b]Sprite[/b] · calls a Sprite: HP, Thorn Hide, no turn · any number · fades after %d rounds (the number beside its name), and all with their caller" % NxBattle.SPRITE_ROUNDS,
 			"[b]Swap[/b] · changes places with the first monster in its shape",
-			"[b]Leap over[/b] · lands on the furthest free square, over monsters and Rocks",
+			"[b]Leap over[/b] · lands on the furthest free square, over monsters and Blocks",
 			"[b]Turn[/b] · announced attacks in its shape now face its way, an ally's too",
 			"[b]Hold[/b] · an enemy cannot step in its next turn · of three turns at most one is held",
 			"Returning, swapping and landing are entering",
@@ -472,26 +472,26 @@ static func rules() -> String:
 			"Belongs to its monster, not to the squares: moves with it, keeps its direction",
 			"Push its monster and the attack moves",
 			"Hits everyone in its squares, allies too",
-			"Breaks every Rock in its squares, before anyone is moved",
+			"Breaks every Block in its squares, before anyone is moved",
 			"Lapses when its monster falls",
 			"The only thing that fells a Tree of Life",
 		]],
 		["Push and pull", [
 			"Push: away from the user · around the user: outward · pull: toward the user",
 			"Square by square · every square is entered",
-			"Blocked by the edge, a Rock or a monster: a collision, and the move ends",
-			"A Rock in the squares of a push or pull moves too: always 1 square · no damage to it · into a monster: 1 damage to the monster",
+			"Blocked by the edge, a Block or a monster: a collision, and the move ends",
+			"A Block in the squares of a push or pull moves too: always 1 square · no damage to it · into a monster: 1 damage to the monster",
 			"Order inside a skill: damage → the fallen leave → the others move, the furthest first",
 			"Nothing stands against a push but the Guard of the tamer",
 		]],
 		["The board", [
 			"7 × 7 · one against one: 5 × 5 · mirrored through its centre",
-			"A square: one terrain · at most one occupant (monster, Sprite, Thornbush, Tree of Life, Rock)",
+			"A square: one terrain · at most one occupant (monster, Sprite, Warden, Tree of Life, Block)",
 			"A way without damage always leads from one side to the other",
 			"Wild monsters are met on the board of their Element",
 		] + TERRAIN.map(func(r: Array) -> String: return "[b]%s[/b]: %s" % [r[0], r[1]])],
-		["Thornbush", [
-			"No side · no turn · %d HP · Thorn Hide that hurts both sides" % NxBattle.BUSH_HP,
+		["Warden", [
+			"No side · no turn · %d HP · Thorn Hide that hurts both sides" % NxBattle.WARDEN_HP,
 			"Can be struck and moved by both",
 		]],
 		["Tree of Life", [

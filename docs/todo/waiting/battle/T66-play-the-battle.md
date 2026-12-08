@@ -10,13 +10,13 @@
 After playing:
 
 - The step out of an announced attack: do announced attacks hit more often, and is it fair to slow monsters? Bristling without a brake: worth taking, or too much?
-- Rocks that can be pushed: more to do, or too many collisions?
-- The Thorn Hide that is moved and Sprites without a cap: is one against one easier, does 5 × 5 fill up? Should a Sprite turn into Thorns when it goes, as an upgrade?
+- Blocks that can be pushed: more to do, or too many collisions?
+- The Thorn Hide that is moved and Sprites without a cap: is one against one easier, does 5 × 5 fill up? Should a Sprite turn into Harm Ground when it goes, as an upgrade?
 
 - Three against one is short and one-sided: what makes a single wild monster stand (rank, HP)?
 - The falling edge: are rounds 10, 15 and 20 right, and is it fair that a monster on the ring falls outright?
 - The board of 5 × 5 for one against one, and which board two against two takes.
-- The board: is it dangerous enough with three pairs of Rocks, three of Thorns and the pair of Thornbushes, or too full?
+- The board: is it dangerous enough with three pairs of Blocks, three of Harm Ground and the pair of Wardens, or too full?
 - The homes of the special things ([monsters.md §4](../../../monsters.md#4-the-rule-of-the-branches)): do Kins and Elements feel different by them?
 - Announced attacks with two steps of shape: do they hit more, and is a block of 3 × 3 too much on 5 × 5?
 - The tree without HP: are announced attacks worth using now, does the battle turn too much around the trees, and do 2 / 3 / 4 / 5 damage and 3 rounds hold?
@@ -36,9 +36,9 @@ Every rule is a working value. Chosen while writing and building:
 - **The tree** comes back on the free square nearest to its own; wild monsters have one too, with the stage of the monsters. Only the damage of an announced attack or a Bolt counts as a strike on it, not a collision during one; a Guard on it holds. The AI weighs a tree by what its fall would cost.
 - **Which Kin and Element each of the eleven monsters has,** its aura, its own skill and its mastery (a skill, a passive or a change). A skill won as mastery brings no upgrades and takes a place among the carried skills.
 - **The falling edge** as built: what stands on the ring falls whatever guards it, nothing on it is caught, a tree that fell with it stands again inside and its fall costs its side the damage of its stage.
-- **Rocks:** an announced rush (Dive) stops before a Rock and does not break it; the Bolt breaks none. Moved: by every push and pull of a skill in whose squares it lies, also around a landing or a return; not by a rush, not by the Nudge of the tamer; what lies under a broken Rock shows again. On the board it jumps to its new square without a movement. The AI shoves one only with an enemy beside it.
-- **What each Element lays on its board,** the least every board holds, and a home advantage of one square of Thorns and one Thornbush per point. Three rises of a wild monster go to skills first.
-- **The Thornbush:** 4 HP, one pair, drawn by the seed of the board; the AI leaves it alone.
+- **Blocks:** an announced rush (Dive) stops before a Block and does not break it; the Bolt breaks none. Moved: by every push and pull of a skill in whose squares it lies, also around a landing or a return; not by a rush, not by the Nudge of the tamer; what lies under a broken Block shows again. On the board it jumps to its new square without a movement. The AI shoves one only with an enemy beside it.
+- **What each Element lays on its board,** the least every board holds, and a home advantage of one square of Harm Ground and one Warden per point. Three rises of a wild monster go to skills first.
+- **The Warden:** 4 HP, one pair, drawn by the seed of the board; the AI leaves it alone.
 - **The Thorn Hide that is moved:** a Sprite called beside an enemy hurts it at once; a rush, a leap, a swap and a return of the own monster count as being moved; nothing limits how often an enemy is hurt in a turn. The AI was not changed.
 - **The step out of an announced attack:** the mark of a Bolt does not count; a free step (Skitter, Slipstream, Long Stride) stays free. **Bristling** is the mastery of the Thornback, in place of Quake, which is gone.
 - **A Sprite fades** after 3 rounds, the round of the call counted; Lasting Brood (2 more) took the place of Second Brood.

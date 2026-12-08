@@ -6,6 +6,8 @@ var index := 0
 var side := 0
 var slot := 0
 var species: StringName
+## A Warden: the Element whose look it has; empty: that of the board. A look changes no rule.
+var look: StringName = &""
 var name := ""
 var hp := 1
 var max_hp := 1
@@ -67,6 +69,7 @@ func clone() -> NxUnit:
 	u.side = side
 	u.slot = slot
 	u.species = species
+	u.look = look
 	u.name = name
 	u.hp = hp
 	u.max_hp = max_hp

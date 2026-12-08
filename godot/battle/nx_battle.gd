@@ -12,8 +12,8 @@ static var SIZE := 7
 static func board_size(team: int) -> int:
 	return 5 if team <= 1 else 7
 ## A Current carries north, east, south or west: `CURRENT_N + direction`.
-enum {PLAIN, ROCK, THORNS, SPRING, CURRENT_N, CURRENT_E, CURRENT_S, CURRENT_W, SEAL}
-const TERRAIN_NAMES: Array[String] = ["Plain", "Rock", "Thorns", "Spring", "Current north", "Current east", "Current south", "Current west", "Seal Ground"]
+enum {PLAIN, BLOCK, HARM, SPRING, CURRENT_N, CURRENT_E, CURRENT_S, CURRENT_W, SEAL}
+const TERRAIN_NAMES: Array[String] = ["Plain", "Block", "Harm Ground", "Spring", "Current north", "Current east", "Current south", "Current west", "Seal Ground"]
 ## Squares a tamer skill takes around the square it is aimed at.
 const TAMER_SHAPES := {
 	&"single": [Vector2i.ZERO],
@@ -53,10 +53,18 @@ var wild := false
 var caught: Array[int] = []
 ## The last round in which Seal Ground lies.
 var seal_until := 0
-## Rocks that rose with a Walled Seal: they go when the Seal Ground goes.
+## Blocks that rose with a Walled Seal: they go when the Seal Ground goes.
 var seal_walls: Array[Vector2i] = []
-## What a moved Rock stands on: square → the terrain under it. A Rock on Plain has no entry.
+## What a moved Block stands on: square → the terrain under it. A Block on Plain has no entry.
 var under := {}
+## The Element of the board, by which its terrain is drawn. Empty: a board without one.
+var board_element: StringName = &""
+## The Element whose look the board has: that of the board, or one drawn for a board without an Element.
+var board_look: StringName = &""
+## The look of Harm Ground and of a Block that a monster laid: index of the square → the Element of that monster.
+## A square without an entry takes the look of the board. A look changes no rule.
+var harm_look := {}
+var block_look := {}
 ## The side whose Binding Seal lies: its enemies pay 1 AP more for a step that starts on Seal Ground. -1: none.
 var seal_bind := -1
 ## Bolts a tamer has announced: {cells, damage, unit, side, scorch}; each strikes at the start of the next turn of
@@ -98,12 +106,14 @@ const TREE_HARM: Array[int] = [2, 3, 4, 5]
 const TREE_ROUNDS := 3
 
 
-## `trees`: every side has a Tree of Life in front of its middle start square, and Thornbushes grow. `element`: the
+## `trees`: every side has a Tree of Life in front of its middle start square, and Wardens grow. `element`: the
 ## Element whose board it is (that of a wild monster; none: the even board). `home`: the home advantage of side 1,
-## 0 to 2: so many Thorns and Thornbushes more in the half of side 0. A board is drawn anew until a way without
+## 0 to 2: so many Harm Ground and Wardens more in the half of side 0. A board is drawn anew until a way without
 ## damage leads from one side to the other.
 static func create(team_a: Array[NxUnit], team_b: Array[NxUnit], seed: int, trees := true, element: StringName = &"", home := 0) -> NxBattle:
 	var b := NxBattle.new()
+	b.board_element = element
+	b.board_look = element
 	b.terrain = make_board(seed, element)
 	var mid := SIZE / 2
 	var xs := [mid, mid - 2, mid + 2]
@@ -134,23 +144,23 @@ static func create(team_a: Array[NxUnit], team_b: Array[NxUnit], seed: int, tree
 			b.terrain[b._at(at)] = PLAIN
 			b.tree_home[side] = at
 			b._plant(side, at)
-		b._grow_bushes(seed + k * 7919, 1 + (board_list(element).count(BUSH) if k < 40 else 0))      # after many tries: the one pair only
+		b._grow_wardens(seed + k * 7919, 1 + (board_list(element).count(WARDEN) if k < 40 else 0))      # after many tries: the one pair only
 		b._home_field(seed + k * 7919, home)
 		if b.open_way():
 			break
 	return b
 
 
-## A Thornbush: it belongs to no side (`NEUTRAL`) and has no turn; it has HP and the aura Thorn Hide, which hurts
+## A Warden: it belongs to no side (`NEUTRAL`) and has no turn; it has HP and the aura Thorn Hide, which hurts
 ## the monsters of both sides, and can be struck and moved like a Sprite.
 const NEUTRAL := 2
-const BUSH_HP := 4
+const WARDEN_HP := 4
 ## The rounds a Sprite stands, the one it is called in counted.
 const SPRITE_ROUNDS := 3
 
 
-## Pairs of Thornbushes, mirrored through the centre, on free Plain squares between the start rows.
-func _grow_bushes(seed: int, pairs := 1) -> void:
+## Pairs of Wardens, mirrored through the centre, on free Plain squares between the start rows.
+func _grow_wardens(seed: int, pairs := 1) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed + 7919
 	var mid := SIZE / 2
@@ -165,26 +175,26 @@ func _grow_bushes(seed: int, pairs := 1) -> void:
 		if free.is_empty():
 			return
 		var at: Vector2i = free[rng.randi_range(0, free.size() - 1)]
-		_bush(at)
-		_bush(Vector2i(SIZE - 1 - at.x, SIZE - 1 - at.y))
+		_warden(at)
+		_warden(Vector2i(SIZE - 1 - at.x, SIZE - 1 - at.y))
 
 
-func _bush(c: Vector2i) -> void:
+func _warden(c: Vector2i) -> void:
 	var s := NxUnit.new()
 	s.index = units.size()
 	s.side = NEUTRAL
 	s.slot = 97
 	s.sprite = true
-	s.species = &"bush"
-	s.name = "Thornbush"
-	s.max_hp = BUSH_HP
-	s.hp = BUSH_HP
+	s.species = &"warden"
+	s.name = "Warden"
+	s.max_hp = WARDEN_HP
+	s.hp = WARDEN_HP
 	s.aura = &"thorns"
 	s.pos = c
 	units.append(s)
 
 
-## The home advantage of side 1: for every point one square of Thorns and one Thornbush more in the half of side 0,
+## The home advantage of side 1: for every point one square of Harm Ground and one Warden more in the half of side 0,
 ## between its start row and the middle.
 func _home_field(seed: int, home: int) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -199,13 +209,14 @@ func _home_field(seed: int, home: int) -> void:
 			return
 		var at: Vector2i = free[rng.randi_range(0, free.size() - 1)]
 		if k % 2 == 0:
-			terrain[_at(at)] = THORNS
+			terrain[_at(at)] = HARM
+			_set_look(at, HARM)
 		else:
-			_bush(at)
+			_warden(at)
 
 
-## A way leads from a monster of side 0 to the start row of side 1 on which nothing hurts: no Rock, no Thorns, no
-## Tree of Life or Thornbush in the way and no square next to a Thornbush.
+## A way leads from a monster of side 0 to the start row of side 1 on which nothing hurts: no Block, no Harm Ground, no
+## Tree of Life or Warden in the way and no square next to a Warden.
 func open_way() -> bool:
 	var shut := {}
 	for u in units:
@@ -226,7 +237,7 @@ func open_way() -> bool:
 			return true
 		for d in DIRS:
 			var to := c + d
-			if inside(to) and not seen.has(to) and not shut.has(to) and ground(to) != ROCK and ground(to) != THORNS:
+			if inside(to) and not seen.has(to) and not shut.has(to) and ground(to) != BLOCK and ground(to) != HARM:
 				seen[to] = true
 				open.append(to)
 	return false
@@ -261,23 +272,23 @@ func tree_harm(side: int) -> int:
 	return TREE_HARM[clampi(int(tamers[side].get("stage", 1)), 1, 4) - 1]
 
 
-## A Thornbush in a list of what lies on a board.
-const BUSH := -1
-## What every board holds, in pairs, beside its pair of Thornbushes: the least to be pushed against and the least
-## that hurts. The small board takes the first only; its Thornbushes are what hurts there.
-const BOARD_CORE: Array[int] = [ROCK, THORNS, ROCK, THORNS]
+## A Warden in a list of what lies on a board.
+const WARDEN := -1
+## What every board holds, in pairs, beside its pair of Wardens: the least to be pushed against and the least
+## that hurts. The small board takes the first only; its Wardens are what hurts there.
+const BOARD_CORE: Array[int] = [BLOCK, HARM, BLOCK, HARM]
 ## What the Element of a board adds, in pairs; the small board takes the first only. Without an Element: the even
 ## board.
 const BOARD_THEMES := {
-	&"": [THORNS, ROCK, SPRING, CURRENT_N],
-	&"elem_fire": [THORNS, THORNS, ROCK, CURRENT_N],
-	&"elem_water": [CURRENT_N, SPRING, CURRENT_N, THORNS],
-	&"elem_wood": [THORNS, BUSH, SPRING, THORNS],
-	&"elem_earth": [ROCK, ROCK, THORNS, SPRING],
-	&"elem_metal": [THORNS, ROCK, THORNS, ROCK],
-	&"elem_wind": [CURRENT_N, CURRENT_N, ROCK, THORNS],
-	&"elem_shadow": [THORNS, BUSH, THORNS, ROCK],
-	&"elem_thunder": [ROCK, THORNS, CURRENT_N, THORNS],
+	&"": [HARM, BLOCK, SPRING, CURRENT_N],
+	&"elem_fire": [HARM, HARM, BLOCK, CURRENT_N],
+	&"elem_water": [CURRENT_N, SPRING, CURRENT_N, HARM],
+	&"elem_wood": [HARM, WARDEN, SPRING, HARM],
+	&"elem_earth": [BLOCK, BLOCK, HARM, SPRING],
+	&"elem_metal": [HARM, BLOCK, HARM, BLOCK],
+	&"elem_wind": [CURRENT_N, CURRENT_N, BLOCK, HARM],
+	&"elem_shadow": [HARM, WARDEN, HARM, BLOCK],
+	&"elem_thunder": [BLOCK, HARM, CURRENT_N, HARM],
 }
 
 
@@ -296,7 +307,7 @@ static func make_board(seed: int, element: StringName = &"") -> PackedByteArray:
 	rng.seed = seed
 	var t := PackedByteArray()
 	t.resize(SIZE * SIZE)
-	# the upper half and the left of the middle row; the other half mirrors it. Rocks keep off the row in front of
+	# the upper half and the left of the middle row; the other half mirrors it. Blocks keep off the row in front of
 	# the start squares, so that no monster starts walled in.
 	var free: Array[Vector2i] = []
 	var mid := SIZE / 2
@@ -304,10 +315,10 @@ static func make_board(seed: int, element: StringName = &"") -> PackedByteArray:
 		for x in SIZE:
 			if (y < mid or x < mid) and not (y == 1 and x == mid):      # not where a Tree of Life stands
 				free.append(Vector2i(x, y))
-	var lies := board_list(element).filter(func(k: int) -> bool: return k != BUSH)
-	lies.sort_custom(func(a: int, b: int) -> bool: return a == ROCK and b != ROCK)      # Rocks first: they have the fewest places
+	var lies := board_list(element).filter(func(k: int) -> bool: return k != WARDEN)
+	lies.sort_custom(func(a: int, b: int) -> bool: return a == BLOCK and b != BLOCK)      # Blocks first: they have the fewest places
 	for kind: int in lies:
-		var pool := free.filter(func(c: Vector2i) -> bool: return kind != ROCK or c.y > 1 or SIZE < 7)
+		var pool := free.filter(func(c: Vector2i) -> bool: return kind != BLOCK or c.y > 1 or SIZE < 7)
 		if pool.is_empty():
 			continue
 		var c: Vector2i = pool[rng.randi_range(0, pool.size() - 1)]
@@ -326,6 +337,10 @@ func clone() -> NxBattle:
 	var b := NxBattle.new()
 	b.terrain = terrain.duplicate()
 	b.under = under.duplicate()
+	b.board_element = board_element
+	b.board_look = board_look
+	b.harm_look = harm_look.duplicate()
+	b.block_look = block_look.duplicate()
 	for u in units:
 		b.units.append(u.clone())
 	b.round_no = round_no
@@ -412,6 +427,23 @@ func _at(c: Vector2i) -> int:
 	return c.y * SIZE + c.x
 
 
+## The Element whose look the Harm Ground or the Block on `c` takes.
+func look(c: Vector2i) -> StringName:
+	return (block_look if ground(c) == BLOCK else harm_look).get(_at(c), board_look)
+
+
+## Notes whose look what was just laid on `c` takes: `by` laid it, or the board (a tamer, the board itself) with null.
+func _set_look(c: Vector2i, kind: int, by: NxUnit = null) -> void:
+	if kind != HARM and kind != BLOCK:
+		return
+	var sp := NxContent.species(by.species) if by != null else null
+	var looks := block_look if kind == BLOCK else harm_look
+	if sp == null or sp.element == board_look:
+		looks.erase(_at(c))
+	else:
+		looks[_at(c)] = sp.element
+
+
 func ground(c: Vector2i) -> int:
 	return terrain[_at(c)]
 
@@ -480,7 +512,7 @@ func _aura_power(c: Vector2i, kind: StringName, side: int, hostile: bool, except
 
 
 ## Whether `u` takes no damage of `kind` (&"collision" or &"thorns") at all: by its own passives, by a Bastion
-## (collisions; Thorns too when stronger), a Plating (Thorns; collisions too when stronger) or a Bulwark beside it (collisions).
+## (collisions; Harm Ground too when stronger), a Plating (Harm Ground; collisions too when stronger) or a Bulwark beside it (collisions).
 func _spared(u: NxUnit, kind: StringName) -> bool:
 	if kind == &"collision":
 		if u.traits.has(&"highflight"):
@@ -511,7 +543,7 @@ func _next_round() -> void:
 				for x in SIZE:
 					var c := Vector2i(x, y)
 					var d := absi(c.x - tree_home[side].x) + absi(c.y - tree_home[side].y)
-					if inside(c) and ground(c) != ROCK and unit_at(c) == null and (best.x < 0 or d < absi(best.x - tree_home[side].x) + absi(best.y - tree_home[side].y)):
+					if inside(c) and ground(c) != BLOCK and unit_at(c) == null and (best.x < 0 or d < absi(best.x - tree_home[side].x) + absi(best.y - tree_home[side].y)):
 						best = c
 			if best.x >= 0:
 				_plant(side, best)
@@ -528,7 +560,7 @@ func _next_round() -> void:
 			if under[c] == SEAL:
 				under.erase(c)
 		for c in seal_walls:
-			_lift_rock(c)
+			_lift_block(c)
 		seal_walls.clear()
 		seal_bind = -1
 	var first := (round_no + 1) % 2          # ties: the sides take turns to go first, side 0 in round 1
@@ -709,7 +741,7 @@ func step_tempo() -> int:
 func can_step(dir: int) -> bool:
 	var u := active()
 	var c := u.pos + DIRS[dir]
-	return not over and u.held != 2 and u.ap >= step_cost() and inside(c) and ground(c) != ROCK and unit_at(c) == null
+	return not over and u.held != 2 and u.ap >= step_cost() and inside(c) and ground(c) != BLOCK and unit_at(c) == null
 
 
 func step(dir: int) -> bool:
@@ -729,7 +761,7 @@ func step(dir: int) -> bool:
 	return true
 
 
-## The damage a step in `dir` would deal to the active monster (Thorns, a hostile Thorn Hide).
+## The damage a step in `dir` would deal to the active monster (Harm Ground, a hostile Thorn Hide).
 func step_harm(dir: int) -> int:
 	var x := clone()
 	var hp := x.active().hp
@@ -743,7 +775,7 @@ func can_use(i: int) -> bool:
 	if over or i < 0 or i >= u.skills.size() or u.used.count(i) >= (2 if u.traits.has(&"relentless") else 1) or u.ap < int(u.skills[i].cost):
 		return false
 	if u.skills[i].kind == &"marker" and u.marker.x >= 0:        # the way back needs a free square
-		return ground(u.marker) != ROCK and (unit_at(u.marker) == null or unit_at(u.marker) == u)
+		return ground(u.marker) != BLOCK and (unit_at(u.marker) == null or unit_at(u.marker) == u)
 	return true
 
 
@@ -893,16 +925,16 @@ func tamer_targets(i: int) -> Array[Vector2i]:
 			var u := unit_at(c)
 			var ok := false
 			match card.kind:
-				&"terrain": ok = (ground(c) == PLAIN or (ground(c) == THORNS and flags.has(&"over_thorns"))) and (card.lays != &"rock" or u == null)
+				&"terrain": ok = (ground(c) == PLAIN or (ground(c) == HARM and flags.has(&"over_harm"))) and (card.lays != &"block" or u == null)
 				&"nudge": ok = u != null
 				&"mend": ok = u != null and u.side == side and not u.sprite and u.hp < u.max_hp
 				&"now": ok = u != null and u.side == side and not u.pending.is_empty()
 				&"break": ok = u != null and u.side != side and not u.pending.is_empty()
-				&"bolt": ok = ground(c) != ROCK
+				&"bolt": ok = ground(c) != BLOCK
 				&"guard": ok = u != null and u.side == side and not u.sprite and u.guard == 0
 				&"trade": ok = u != null and u.side == side and not u.sprite and not tamer_second(i, c).is_empty()
 				&"still": ok = u != null and u.side != side and not u.sprite and u.still == 0
-				&"revive": ok = u == null and ground(c) != ROCK
+				&"revive": ok = u == null and ground(c) != BLOCK
 			if ok:
 				out.append(c)
 	return out
@@ -1042,10 +1074,10 @@ func _next_of(side: int) -> NxUnit:
 	return living(side)[0]
 
 
-## A tamer lays terrain: a Drawing Seal pulls first, a Walled Seal raises Rocks around it afterwards; a Spring may
-## heal who stands on it, a Rock may hurt who stands next to it.
+## A tamer lays terrain: a Drawing Seal pulls first, a Walled Seal raises Blocks around it afterwards; a Spring may
+## heal who stands on it, a Block may hurt who stands next to it.
 func _lay(card: Dictionary, c: Vector2i, squares: Array[Vector2i], flags: Array, side: int) -> void:
-	var kind: int = {&"rock": ROCK, &"spring": SPRING, &"thorns": THORNS}.get(card.lays, SEAL)
+	var kind: int = {&"block": BLOCK, &"spring": SPRING, &"harm": HARM}.get(card.lays, SEAL)
 	if flags.has(&"pull"):
 		for k in [1, 2]:
 			for d in DIRS:
@@ -1054,9 +1086,10 @@ func _lay(card: Dictionary, c: Vector2i, squares: Array[Vector2i], flags: Array,
 					_push(m, -d, 1)
 	var laid: Array[Vector2i] = []
 	for sq in squares:
-		var free := ground(sq) == PLAIN or (ground(sq) == THORNS and flags.has(&"over_thorns"))
-		if free and (kind != ROCK or unit_at(sq) == null):
+		var free := ground(sq) == PLAIN or (ground(sq) == HARM and flags.has(&"over_harm"))
+		if free and (kind != BLOCK or unit_at(sq) == null):
 			terrain[_at(sq)] = kind
+			_set_look(sq, kind)
 			laid.append(sq)
 			_log("terrain", null, "", 0, sq, sq)
 	if kind == SEAL:
@@ -1070,7 +1103,8 @@ func _lay(card: Dictionary, c: Vector2i, squares: Array[Vector2i], flags: Array,
 				for d in DIRS:
 					var w := sq + d
 					if inside(w) and not w in squares and ground(w) == PLAIN and unit_at(w) == null:
-						terrain[_at(w)] = ROCK
+						terrain[_at(w)] = BLOCK
+						_set_look(w, BLOCK)
 						seal_walls.append(w)
 						_log("terrain", null, "", 0, w, w)
 	elif kind == SPRING and int(card.damage) > 0:
@@ -1080,12 +1114,12 @@ func _lay(card: Dictionary, c: Vector2i, squares: Array[Vector2i], flags: Array,
 				var healed := mini(int(card.damage), m.max_hp - m.hp)
 				m.hp += healed
 				_log("heal", m, "%s: +%d HP (%s)" % [m.name, healed, card.name], healed)
-	elif kind == THORNS and int(card.damage) > 0:
+	elif kind == HARM and int(card.damage) > 0:
 		for sq in laid:
 			var m := unit_at(sq)
 			if m != null and not _spared(m, &"thorns"):
 				_damage(m, int(card.damage), card.name, &"thorns")
-	elif kind == ROCK and int(card.damage) > 0:
+	elif kind == BLOCK and int(card.damage) > 0:
 		var hit: Array[NxUnit] = []
 		for sq in laid:
 			for d in DIRS:
@@ -1104,7 +1138,8 @@ func _strike_bolt(bolt: Dictionary) -> void:
 		if m != null:
 			_damage(m, int(bolt.damage), bolt.name, &"skill")
 		if bolt.scorch and ground(c) == PLAIN:
-			terrain[_at(c)] = THORNS
+			terrain[_at(c)] = HARM
+			_set_look(c, HARM)
 			_log("terrain", null, "", 0, c, c)
 
 
@@ -1123,13 +1158,13 @@ func area(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
 	if card.kind == &"jump":
 		for k in range(int(card.reach), 0, -1):
 			var c := u.pos + DIRS[dir] * k
-			if inside(c) and ground(c) != ROCK and unit_at(c) == null:
+			if inside(c) and ground(c) != BLOCK and unit_at(c) == null:
 				return [c]
 		return out
 	if card.kind == &"dash" or card.kind == &"leap":
 		for k in range(1, int(card.reach) + 1):
 			var c := u.pos + DIRS[dir] * k
-			if not inside(c) or ground(c) == ROCK:
+			if not inside(c) or ground(c) == BLOCK:
 				break
 			out.append(c)
 			if unit_at(c) != null:
@@ -1207,25 +1242,26 @@ func _apply(u: NxUnit, card: Dictionary, dir: int) -> void:
 
 
 func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
-	if card.kind == &"surge":                 # an announced attack breaks every Rock in its squares, before anyone moves
+	if card.kind == &"surge":                 # an announced attack breaks every Block in its squares, before anyone moves
 		for c in area(u, card, dir):
-			if ground(c) == ROCK:
-				_lift_rock(c)
+			if ground(c) == BLOCK:
+				_lift_block(c)
 				seal_walls.erase(c)
-				_log("terrain", null, "%s breaks a Rock" % card.name, 0, c, c)
+				_log("terrain", null, "%s breaks a Block" % card.name, 0, c, c)
 	match card.kind:
 		&"dash", &"leap":
 			_dash(u, card, dir)
 		&"terrain":
-			var lays: StringName = card.get("lays", &"thorns")
-			var kind: int = {&"thorns": THORNS, &"rock": ROCK, &"spring": SPRING}.get(lays, CURRENT_N + dir)
+			var lays: StringName = card.get("lays", &"harm")
+			var kind: int = {&"harm": HARM, &"block": BLOCK, &"spring": SPRING}.get(lays, CURRENT_N + dir)
 			var centre := u.pos + DIRS[dir] * NxContent.CUP_CENTRE.x
 			for c in area(u, card, dir):
-				if ground(c) != PLAIN or (kind == ROCK and unit_at(c) != null):
+				if ground(c) != PLAIN or (kind == BLOCK and unit_at(c) != null):
 					continue
 				if lays == &"current" and card.shape == &"cup":       # a cup of Currents carries toward the square it stands around
 					kind = CURRENT_N + DIRS.find(centre - c)
 				terrain[_at(c)] = kind
+				_set_look(c, kind, u)
 				_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[kind]], 0, c, c)
 				var on := unit_at(c)
 				if on != null and on.side != u.side and int(card.damage) > 0:      # by its upgrades it hurts who stands there
@@ -1248,7 +1284,7 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 						if t != null:
 							_push(t, d, skill_push(u, card))
 						else:
-							_move_rock(u.pos + d, d)
+							_move_block(u.pos + d, d)
 		&"turn":
 			for c in area(u, card, dir):      # an announced attack in its squares now faces the way this skill faces
 				var t := unit_at(c)
@@ -1287,10 +1323,10 @@ func _strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 	var push := int(card.push)
 	if push == 0 or skill_push(u, card) == 0:
 		return
-	var moves: Array = []                     # [a monster or the square of a Rock, the way it goes, its square]
+	var moves: Array = []                     # [a monster or the square of a Block, the way it goes, its square]
 	for c in area(u, card, dir):
 		var t := unit_at(c)
-		if (t == null or t == u or not t.alive) and (not inside(c) or ground(c) != ROCK):
+		if (t == null or t == u or not t.alive) and (not inside(c) or ground(c) != BLOCK):
 			continue
 		var d := DIRS[dir]
 		if card.shape in NxContent.OUTWARD:
@@ -1303,7 +1339,7 @@ func _strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 		if m[0] is NxUnit:
 			_push(m[0], m[1], skill_push(u, card))
 		else:
-			_move_rock(m[0], m[1])
+			_move_block(m[0], m[1])
 
 
 ## The first use marks the square the monster stands on; the next one brings it back there, once.
@@ -1326,14 +1362,14 @@ func _marker(u: NxUnit, card: Dictionary) -> void:
 				if t.alive:
 					_push(t, d, int(card.push))
 			else:
-				_move_rock(u.pos + d, d)
+				_move_block(u.pos + d, d)
 
 
 ## A Sprite on the first square of the shape: HP, the aura Thorn Hide, no turn. It fades at the start of a round
 ## after the rounds its card says; a caller may have any number.
 func _summon(u: NxUnit, card: Dictionary, dir: int) -> void:
 	var squares := area(u, card, dir)
-	if squares.is_empty() or ground(squares[0]) == ROCK or unit_at(squares[0]) != null:
+	if squares.is_empty() or ground(squares[0]) == BLOCK or unit_at(squares[0]) != null:
 		_log("fail", u, "%s: no room" % card.name)
 		return
 	var s := NxUnit.new()
@@ -1395,7 +1431,7 @@ func _along(c: Vector2i, d: Vector2i) -> int:
 func _dash(u: NxUnit, card: Dictionary, dir: int) -> void:
 	for k in int(card.reach):
 		var c := u.pos + DIRS[dir]
-		if not inside(c) or ground(c) == ROCK:
+		if not inside(c) or ground(c) == BLOCK:
 			return
 		var t := unit_at(c)
 		if t != null:
@@ -1424,9 +1460,9 @@ func _push(t: NxUnit, d: Vector2i, squares: int, extra := 0) -> void:
 		if not t.alive:
 			return
 		var c := t.pos + d
-		if not inside(c) or ground(c) == ROCK:
+		if not inside(c) or ground(c) == BLOCK:
 			if not t.traits.has(&"armoured") and not _spared(t, &"collision"):
-				_damage(t, 1 + extra + ram, "collision with %s" % ("the edge" if not inside(c) else "a rock"), &"collision")
+				_damage(t, 1 + extra + ram, "collision with %s" % ("the edge" if not inside(c) else "a Block"), &"collision")
 			return
 		var other := unit_at(c)
 		if other != null:
@@ -1440,40 +1476,44 @@ func _push(t: NxUnit, d: Vector2i, squares: int, extra := 0) -> void:
 		_enter(t, c, "push")
 
 
-## A push or a pull moves a Rock: it is heavy and goes one square, whatever the skill says. A blocked way leaves
+## A push or a pull moves a Block: it is heavy and goes one square, whatever the skill says. A blocked way leaves
 ## it where it is, and a monster in its way takes 1 damage. What it comes to stand on stays under it; a Current
 ## carries it one square on, once.
-func _move_rock(c: Vector2i, d: Vector2i) -> void:
-	if not inside(c) or ground(c) != ROCK:
+func _move_block(c: Vector2i, d: Vector2i) -> void:
+	if not inside(c) or ground(c) != BLOCK:
 		return
-	var to := _slide_rock(c, d)
+	var to := _slide_block(c, d)
 	var g: int = under.get(to, PLAIN)
 	if to != c and g >= CURRENT_N and g <= CURRENT_W:
-		_slide_rock(to, DIRS[g - CURRENT_N])
+		_slide_block(to, DIRS[g - CURRENT_N])
 
 
-## One square for a Rock; returns where it lies afterwards.
-func _slide_rock(c: Vector2i, d: Vector2i) -> Vector2i:
+## One square for a Block; returns where it lies afterwards.
+func _slide_block(c: Vector2i, d: Vector2i) -> Vector2i:
 	var to := c + d
-	if not inside(to) or ground(to) == ROCK:
+	if not inside(to) or ground(to) == BLOCK:
 		return c
 	var other := unit_at(to)
 	if other != null:
 		if not other.traits.has(&"bodiless") and not _spared(other, &"collision"):
-			_damage(other, 1, "collision with a Rock", &"collision")
+			_damage(other, 1, "collision with a Block", &"collision")
 		return c
-	_lift_rock(c)
+	var its_look: Variant = block_look.get(_at(c))
+	_lift_block(c)
 	if terrain[_at(to)] != PLAIN:
 		under[to] = terrain[_at(to)]
-	terrain[_at(to)] = ROCK
+	terrain[_at(to)] = BLOCK
+	if its_look != null:                      # a Block keeps its look where it goes
+		block_look[_at(to)] = its_look
 	if seal_walls.has(c):
 		seal_walls[seal_walls.find(c)] = to
-	_log("terrain", null, "A Rock is moved", 0, c, to)
+	_log("terrain", null, "A Block is moved", 0, c, to)
 	return to
 
 
-## Takes a Rock off its square: what lay under it lies there again.
-func _lift_rock(c: Vector2i) -> void:
+## Takes a Block off its square: what lay under it lies there again.
+func _lift_block(c: Vector2i) -> void:
+	block_look.erase(_at(c))
 	terrain[_at(c)] = under.get(c, PLAIN)
 	under.erase(c)
 
@@ -1487,12 +1527,12 @@ func _enter(u: NxUnit, c: Vector2i, how := "move", own_step := false) -> void:
 	_arrive(u, from, own_step)
 
 
-## What a square does to the monster that has just come onto it: Thorns and a hostile Thorn Hide hurt, its own
+## What a square does to the monster that has just come onto it: Harm Ground and a hostile Thorn Hide hurt, its own
 ## Thorn Hide hurts whom it is brought to, a Current carries it on.
 func _arrive(u: NxUnit, from: Vector2i, own_step := false) -> void:
 	var c := u.pos
-	if ground(c) == THORNS and not _spared(u, &"thorns"):
-		_damage(u, 1, "Thorns", &"thorns")
+	if ground(c) == HARM and not _spared(u, &"thorns"):
+		_damage(u, 1, "Harm Ground", &"thorns")
 	for o in units:
 		if u.alive and o.alive and o.side != u.side and o.aura == &"thorns" and in_aura(o, c) and not in_aura(o, from) and not _spared(u, &"thorns"):
 			_damage(u, 2 if o.aura_strong else 1, "Thorn Hide of %s" % o.name, &"thorns")

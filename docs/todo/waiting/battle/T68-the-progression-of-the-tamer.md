@@ -27,7 +27,7 @@ After trying:
 - **The Reserve** takes the square and the turn of the monster it replaces, with full AP; that monster is gone for the battle and Second Wind does not call it.
 - **Quick Hand** is offered at the start of every enemy turn until used; Rally cannot be used then.
 - **Bond** gives back a use of the battle, not a use of a single skill.
-- **Seal Ground lies 3 rounds on five squares** from the start, so that a single monster can catch; Wide and Lasting moved to Foundation and Great Seal is gone. It ends with a round; the Rocks of a Walled Seal go with it. A Drawing Seal pulls into its centre even when a monster stands there: a collision.
+- **Seal Ground lies 3 rounds on five squares** from the start, so that a single monster can catch; Wide and Lasting moved to Foundation and Great Seal is gone. It ends with a round; the Blocks of a Walled Seal go with it. A Drawing Seal pulls into its centre even when a monster stands there: a collision.
 - **A tamer skill can be aimed at any square;** there is no range.
 - **The other tamer** has the rank of the player's and no Placement, Quick Hand, Reserve or Extra Slot. The AI lays no terrain with tamer skills and aims a Bolt only at an enemy.
 - **Where the stages come from** in the overworld is not defined (T67).

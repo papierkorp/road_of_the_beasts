@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ta75wysmovpe"
-path="res://.godot/imported/thornbush.png-311a73e51f7e35180adaf48bf34d00a8.ctex"
+uid="uid://b4r1etwlua1cl"
+path="res://.godot/imported/harm_wood.png-cf9b0cd07cf10b87eaa2f5ac40cbff0f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/board/thornbush.png"
-dest_files=["res://.godot/imported/thornbush.png-311a73e51f7e35180adaf48bf34d00a8.ctex"]
+source_file="res://assets/board/harm_wood.png"
+dest_files=["res://.godot/imported/harm_wood.png-cf9b0cd07cf10b87eaa2f5ac40cbff0f.ctex"]
 
 [params]
 

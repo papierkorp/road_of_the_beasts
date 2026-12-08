@@ -1,5 +1,5 @@
 extends Control
-## Start menu: the battle with its setup, a battle with everything drawn at random, a battle the AI plays alone,
+## Start menu: the battle with its setup, a battle with everything drawn at random, a battle the AI plays alone, a battle on the show board,
 ## the overview of the content, settings, quit.
 
 const SETUP_SCENE := "res://battle/nx_setup.tscn"
@@ -51,9 +51,12 @@ func _ready() -> void:
 	_buttons = VBoxContainer.new()
 	_buttons.add_theme_constant_override("separation", 10)
 	col.add_child(_buttons)
-	_add_button("Battle", func(): get_tree().change_scene_to_file(SETUP_SCENE)).tooltip_text = "Choose the monsters, their trees and the tamer, then fight."
+	_add_button("Battle", func():
+		NxSession.showcase = false
+		get_tree().change_scene_to_file(SETUP_SCENE)).tooltip_text = "Choose the monsters, their trees and the tamer, then fight."
 	_add_button("Random Battle", _random_battle.bind(false)).tooltip_text = "Monsters, trees, skills, tamer and rank are drawn at random; you play at once."
 	_add_button("Auto Battle", _random_battle.bind(true)).tooltip_text = "Everything is drawn at random and the AI plays both sides: a battle to watch."
+	_add_button("Show Board", _random_battle.bind(false, true)).tooltip_text = "A battle on a board that holds every ground and everything that stands, in every look, once."
 	_add_button("Overview", func(): get_tree().change_scene_to_file(OVERVIEW_SCENE))
 	_add_button("Settings", _show_settings)
 	_add_button("Quit", func(): get_tree().quit())
@@ -73,8 +76,12 @@ func _add_button(text: String, action: Callable) -> Button:
 	return b
 
 
-func _random_battle(auto: bool) -> void:
+func _random_battle(auto: bool, showcase := false) -> void:
 	NxSession.randomize_all()
+	NxSession.showcase = showcase
+	if showcase:
+		NxSession.team_size = 3
+		NxSession.foe_size = 3
 	NxSession.hotseat = false
 	NxSession.wild = false
 	NxSession.auto = auto

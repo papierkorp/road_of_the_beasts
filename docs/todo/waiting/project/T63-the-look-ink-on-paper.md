@@ -11,9 +11,9 @@
 - The bodies of the monsters and their movements: the shapes, which body each species has, the pale flash of a hit, the speed of the movements; whether a body still reads at board size and whether the many small parts cost too much on a phone.
 - The Tree of Life is drawn with a body of the Flora Kin and the Sprite with a small wisp, both in the colour of their side.
 - The colours of terrain, auras and announced attacks on the board.
-- The grounds from pictures: how dark they are laid (a grey tint so the paper does not burn out), Plain over 3 squares and Thorns over 2, no glow on Thorns any more, the arrow kept over the picture of a Current.
-- The model of the Rock: laid darker than its texture, narrower than its square and turned by quarter turns.
-- The Thornbush as a flat picture instead of a model, without a shadow.
+- The grounds from pictures: how dark Plain is laid (a grey tint so the paper does not burn out), Plain over 3 squares and Harm Ground over 2, how far into a square a ground runs out. The Spring shows only the middle of its picture.
+- The Block on a stone-grey disc, the Warden as a flat picture on the disc of no side.
+- The Current: three strokes and a head in one blue for every board; it does not move.
 - The 2D board: the name at the top of the square and the HP as a bar at its foot; own figures seen from behind, the others from the front; no zoom or shift of the board; the plate under the board went with the 3D board.
 - Painted figures from a sheet of nine poses (the Emberfang is the first): its size on a square (1.05 squares a cell), which pose stands for which movement, the red tint of a hit, mirrored poses for the other directions; on at the start.
 - Models of monsters (the Emberfang is the first): without bones, so the legs do not move and the body moves as a whole; its size (1.15 squares long); the ink line around it.

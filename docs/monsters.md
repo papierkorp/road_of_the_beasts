@@ -25,7 +25,7 @@ The Kin gives **what the body does for itself:** a passive, body skills and the 
 | Kin | Passive | Skills (Qi Gathering, Foundation) | Masteries (one of three) |
 |---|---|---|---|
 | Scaled | Armoured: no collision damage when it is the one moved | Ram, Charge | Juggernaut · Ramming · Bulwark |
-| Winged | Aloft: Thorns do not hurt it | Gust, Vault | Raptor · High Flight · Evasive |
+| Winged | Aloft: Harm Ground does not hurt it | Gust, Vault | Raptor · High Flight · Evasive |
 | Stone | Heavy: never moved more than 1 square | Shove, Slam | Stubborn · Crushing · Steadfast |
 | Flora | Barbed: a monster pushed into it takes 1 more | Thrash, Snare | Regrowth · Springfed · Bark |
 | Spirit | Bodiless: no damage when a monster is pushed into it | Shift, Recall | Evasive · Steadfast · Untouchable |
@@ -33,7 +33,7 @@ The Kin gives **what the body does for itself:** a passive, body skills and the 
 | Beast | Blood Scent: 1 more damage to a monster below half its HP | Maul, Pounce | Raptor · Fierce · Pack Leader |
 | Aquatic | Barbed Grip: an enemy it pulls at once takes 1 | Claw Grip, Whirlpool | Surefooted · Springfed · Juggernaut |
 
-**The masteries:** Juggernaut: its skills push and pull 1 further · Ramming: a monster its skills move into something takes 1 more collision damage · Stubborn: after it was pushed, pulled or carried, its first step of its next turn costs nothing · Bulwark: allies on the 4 squares around it take no collision damage · Raptor: its rushes deal 2 more · High Flight: no collision damage at all · Evasive: 1 less damage from skills at once · Steadfast: 1 less from announced attacks · Crushing: a monster pushed into it takes 2 more · Regrowth: heals 1 HP at the start of its turn below half its HP · Springfed: a Spring heals it 3 · Bark: 1 less from collisions and Thorns · Untouchable: Thorns do not hurt it, a Current does not carry it · Fierce: 1 more damage at once · Relentless: each skill twice in a turn · Long Stride: a paid step carries one square further · Pack Leader: allies on the 4 squares around it deal 1 more at once · Surefooted: a Current does not carry it.
+**The masteries:** Juggernaut: its skills push and pull 1 further · Ramming: a monster its skills move into something takes 1 more collision damage · Stubborn: after it was pushed, pulled or carried, its first step of its next turn costs nothing · Bulwark: allies on the 4 squares around it take no collision damage · Raptor: its rushes deal 2 more · High Flight: no collision damage at all · Evasive: 1 less damage from skills at once · Steadfast: 1 less from announced attacks · Crushing: a monster pushed into it takes 2 more · Regrowth: heals 1 HP at the start of its turn below half its HP · Springfed: a Spring heals it 3 · Bark: 1 less from collisions and Harm Ground · Untouchable: Harm Ground does not hurt it, a Current does not carry it · Fierce: 1 more damage at once · Relentless: each skill twice in a turn · Long Stride: a paid step carries one square further · Pack Leader: allies on the 4 squares around it deal 1 more at once · Surefooted: a Current does not carry it.
 
 ## 3. Elements
 
@@ -45,12 +45,12 @@ The Element gives **what the monster radiates:** its aura, and the skills of tha
 | Water | Tidal Wave, Riptide | Mire: an enemy pays 1 AP on top for a step that starts in it | Slick: an enemy pushed or pulled in it moves 1 further |
 | Wood | Lash, Thornseed | Thorn Hide: an enemy that comes into it takes 1, whoever is moved ([battle.md §6](battle.md#6-auras)) | Lifesap: an ally that starts its turn in it heals 1 HP |
 | Earth | Landslide, Wall | Ward: allies take 1 less damage | Bastion: allies take no collision damage |
-| Metal | Needle Rain, Slash | Dread: enemies deal 1 less with their skills | Plating: allies take no damage from Thorns and Thorn Hide |
+| Metal | Needle Rain, Slash | Dread: enemies deal 1 less with their skills | Plating: allies take no damage from Harm Ground and Thorn Hide |
 | Wind | Wind Blade, Squall | Tailwind: an ally that starts its turn in it has 1 AP more | Slipstream: an ally that starts its turn in it takes its first step for nothing |
 | Shadow | Wail, Feint | Chill: an enemy that starts its turn in it has 1 AP less | Gloom: enemies push and pull 1 less |
 | Thunder | Thunderstrike, Jolt | Static: an enemy that announces an attack in it takes 1 | Storm Call: allies deal 1 more with announced attacks |
 
-**The stronger aura** counts 2 where the row says 1. Bastion: nor damage from Thorns and Thorn Hide · Plating: nor collision damage.
+**The stronger aura** counts 2 where the row says 1. Bastion: nor damage from Harm Ground and Thorn Hide · Plating: nor collision damage.
 
 ## 4. The Rule of the Branches
 
@@ -67,7 +67,7 @@ The Element gives **what the monster radiates:** its aura, and the skills of tha
 | **Special branch** | 3 to 6 and the upgrades of its skills | drawn from the pool ([§6](#6-talent-and-the-special-pool)); opens at Core |
 
 - **Where a skill belongs:** the Kin holds how a body moves and pushes; the Element what its power leaves on the board and how it strikes when announced. Each of the two skills of a branch is a plain one or one that is at home there.
-- **One home for every special thing;** every other monster gets it from the pool only. Scaled: the rush · Winged: the leap over · Stone: the heaviest push · Flora: holding · Spirit: marker and swap · Swarm: Sprites · Beast: damage near, with a leap · Aquatic: pulling · Wood: Thorns and Springs · Earth: Rocks · Water: Currents · Shadow: turning an announced attack · Fire: the widest announced area · Thunder: announced at a distance · Wind: long pushes · Metal: damage near, in a line. An own skill may borrow from a foreign home. The pool has no limit.
+- **One home for every special thing;** every other monster gets it from the pool only. Scaled: the rush · Winged: the leap over · Stone: the heaviest push · Flora: holding · Spirit: marker and swap · Swarm: Sprites · Beast: damage near, with a leap · Aquatic: pulling · Wood: Harm Ground and Springs · Earth: Blocks · Water: Currents · Shadow: turning an announced attack · Fire: the widest announced area · Thunder: announced at a distance · Wind: long pushes · Metal: damage near, in a line. An own skill may borrow from a foreign home. The pool has no limit.
 - **Stats stand in the stat branch only** (and a few in the pool): Kin and Element give no stat node. A stat node is named by its stat: Vitality (HP), Swiftness (Tempo), Drive (AP), numbered inside a branch.
 - **A skill a monster knows from the start** needs no node; its upgrades are open from the start.
 - **More nodes than rises** is meant: about 36 to 39 nodes stand against 15 to 17 rises, and the overworld may give more rises. The branches are working material and change with play and measurement.

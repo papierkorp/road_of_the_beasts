@@ -23,5 +23,5 @@ extends Resource
 @export var upgrades: Array[Dictionary] = []
 ## A tamer skill: the stage of the tamer from which it can be learned.
 @export var tier := 1
-## What a terrain skill lays: thorns, rock, spring or current (a Current carries the way the skill faces).
-@export var lays: StringName = &"thorns"
+## What a terrain skill lays: harm (Harm Ground), block, spring or current (a Current carries the way the skill faces).
+@export var lays: StringName = &"harm"

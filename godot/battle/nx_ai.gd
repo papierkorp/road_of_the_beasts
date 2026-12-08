@@ -104,7 +104,7 @@ static func _consider(b: NxBattle, side: int, path: Array[Dictionary], ctx: Dict
 		ctx.plan = path.duplicate()
 
 
-## Skips what can do nothing: a strike with nobody in it, an announcement or Thorns nobody stands near.
+## Skips what can do nothing: a strike with nobody in it, an announcement or Harm Ground nobody stands near.
 static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 	if card.kind == &"gather" or card.kind == &"overdrive" or card.kind == &"wind":
 		return dir == 0                       # they face nowhere
@@ -118,13 +118,13 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 	if card.kind == &"marker":
 		return u.marker.x >= 0
 	if card.kind == &"summon":
-		return b.unit_at(squares[0]) == null and b.ground(squares[0]) != NxBattle.ROCK
+		return b.unit_at(squares[0]) == null and b.ground(squares[0]) != NxBattle.BLOCK
 	for c in squares:
 		var t := b.unit_at(c)
 		if card.kind == &"strike" or card.kind == &"swap" or card.kind == &"hold":
 			if t != null and t != u:
 				return true
-			if card.kind == &"strike" and int(card.push) != 0 and b.ground(c) == NxBattle.ROCK:      # a Rock to shove into an enemy
+			if card.kind == &"strike" and int(card.push) != 0 and b.ground(c) == NxBattle.BLOCK:      # a Block to shove into an enemy
 				for d in NxBattle.DIRS:
 					var o := b.unit_at(c + d)
 					if o != null and o.side != u.side and not o.tree:
@@ -227,7 +227,7 @@ static func score(b: NxBattle, side: int) -> float:
 	return total
 
 
-## For every square the steps to the nearest enemy of `side`, around rocks; a square of Thorns counts as 3.
+## For every square the steps to the nearest enemy of `side`, around Blocks; a square of Harm Ground counts as 3.
 static func _way(b: NxBattle, side: int) -> PackedInt32Array:
 	var key := "%d|%d" % [side, hash(b.terrain)]
 	for u in b.units:
@@ -244,7 +244,7 @@ static func _way(b: NxBattle, side: int) -> PackedInt32Array:
 		if u.alive and u.side != side and (not u.sprite or u.tree):
 			d[u.pos.y * n + u.pos.x] = 0
 			open.append(u.pos.y * n + u.pos.x)
-	var shut := {}                               # what stands and does not walk: the own Tree of Life, a Thornbush
+	var shut := {}                               # what stands and does not walk: the own Tree of Life, a Warden
 	for u in b.units:
 		if u.alive and ((u.tree and u.side == side) or u.side == NxBattle.NEUTRAL):
 			shut[u.pos] = true
@@ -253,9 +253,9 @@ static func _way(b: NxBattle, side: int) -> PackedInt32Array:
 		var c := Vector2i(at % n, at / n)
 		for dir in NxBattle.DIRS:
 			var to := c + dir
-			if not b.inside(to) or b.ground(to) == NxBattle.ROCK or shut.has(to):
+			if not b.inside(to) or b.ground(to) == NxBattle.BLOCK or shut.has(to):
 				continue
-			var cost := d[at] + (3 if b.ground(to) == NxBattle.THORNS else 1)
+			var cost := d[at] + (3 if b.ground(to) == NxBattle.HARM else 1)
 			if cost < d[to.y * n + to.x]:
 				d[to.y * n + to.x] = cost
 				open.append(to.y * n + to.x)

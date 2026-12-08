@@ -12,5 +12,5 @@ damage = 0
 push = 0
 shape = &"single"
 reach = 0
-lays = &"rock"
+lays = &"block"
 tier = 1

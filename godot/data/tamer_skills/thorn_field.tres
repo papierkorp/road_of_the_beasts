@@ -12,5 +12,5 @@ damage = 0
 push = 0
 shape = &"plus"
 reach = 0
-lays = &"thorns"
+lays = &"harm"
 tier = 1

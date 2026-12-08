@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dcsp6f0ru226p"
-path="res://.godot/imported/thorns.png-be25fc17d0598c924ec9cb67957da53a.ctex"
+uid="uid://csib2y7b1518y"
+path="res://.godot/imported/block_metal.png-5e9f4b93074f99006fe67dd0fbeff8b9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/board/thorns.png"
-dest_files=["res://.godot/imported/thorns.png-be25fc17d0598c924ec9cb67957da53a.ctex"]
+source_file="res://assets/board/block_metal.png"
+dest_files=["res://.godot/imported/block_metal.png-5e9f4b93074f99006fe67dd0fbeff8b9.ctex"]
 
 [params]
 
