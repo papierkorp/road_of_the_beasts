@@ -127,6 +127,14 @@ const TRAITS := {
 	&"braced": ["Braced", "takes 1 less damage from skills while its own announced attack waits"],
 	&"aloft": ["Aloft", "a step out of an announced attack costs it what any step costs"],
 	&"thorned": ["Thorned Grasp", "an enemy Copy it holds takes 1 damage"],
+	&"retaliation": ["Retaliation", "its Statue: the enemy Copy whose attack fells it takes 2 damage"],
+	&"bodyguard": ["Bodyguard", "its Statue: an own Copy beside it falls in place of a hit"],
+	&"splinter": ["Splinter", "its Statue: when it is hit and still stands, everything on the 4 squares around it is pushed 1 outward"],
+	&"farcall": ["Far Call", "its Statue: a Copy may come on any free square within 2 steps, the nearest first"],
+	&"chosencall": ["Chosen Call", "its Statue: its side chooses beside which side of it the next Copy comes (tap the Statue in an own turn)"],
+	&"lastcall": ["Last Call", "its Statue: when an attack fells it, it calls one more Copy at once"],
+	&"freshcall": ["Fresh Call", "its Statue: a new Copy has 1 AP more in its first turn"],
+	&"heir": ["Heir", "its Statue: once it has fallen, its Copies deal 1 more damage"],
 	&"bodiless": ["Bodiless", "takes no damage from the skills of the Copies of its own side"],
 	&"skitter": ["Skitter", "its first step of a turn costs nothing"],
 	&"bloodscent": ["Blood Scent", "its skills deal 1 more damage to a Copy below half its HP"],
@@ -315,6 +323,8 @@ static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 	if String(id).begins_with("kin_"):
 		if t.passive != &"":
 			out.append({id = "kin_passive", name = TRAITS[t.passive][0], needs = "", effect = "trait", target = String(t.passive), value = 0, tier = 1})
+		if t.statue_trait != &"":
+			out.append({id = "kin_statue", name = TRAITS[t.statue_trait][0], needs = "", effect = "trait", target = String(t.statue_trait), value = 0, tier = 2, statue = true})
 		for k in t.skills.size():
 			out.append_array(skill_nodes(t.skills[k], 1 + k, known.has(t.skills[k])))
 		out.append({id = "repertoire", name = "Repertoire", needs = "", effect = "slot", target = "", value = 1, tier = 2})
@@ -557,6 +567,8 @@ static func card_text(c: Dictionary, brief := false) -> String:
 static func node_kind(n: Dictionary) -> String:
 	if n.get("mastery", false):
 		return "MASTERY"
+	if n.get("statue", false):
+		return "STATUE"
 	match n.effect:
 		"learn": return "NEW SKILL"
 		"trait": return "PASSIVE"

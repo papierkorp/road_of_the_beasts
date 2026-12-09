@@ -23,7 +23,7 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 - **It stands a number of announced attacks,** each one hit, whatever its damage; the last one fells it. Nothing else hurts it.
 - **It calls Copies:** so many at the start, and a missing one after so many rounds, up to so many at one time.
 - **When it falls, its Copies stay and no more come.**
-- **What a monster gives its Statue** grows with the Statue branch of the monster ([monsters.md §5](monsters.md#5-the-statue-branch)).
+- **What a monster gives its Statue** grows with the Statue branch of the monster ([monsters.md §5](monsters.md#5-the-statue-branch)), and its Kin may give the Statue a trait that changes one of these rules ([monsters.md §2](monsters.md#2-kins)).
 
 | What a monster gives its Statue at first (working values, the same for every monster) | Value |
 |---|---|

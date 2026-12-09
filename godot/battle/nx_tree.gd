@@ -8,6 +8,8 @@ extends Resource
 @export var display_name := ""
 ## Kin: the passive of every member (a trait of `NxContent.TRAITS`); empty: none.
 @export var passive: StringName
+## Kin: what its Statue does, taken as a node at Foundation (a trait of `NxContent.TRAITS`); empty: nothing.
+@export var statue_trait: StringName
 ## Kin: the skill of Qi Gathering and that of Foundation. Element: that of Qi Gathering and that of Core.
 @export var skills: Array[StringName] = []
 ## Kin: traits of which a monster takes one at Immortal.

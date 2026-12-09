@@ -7,5 +7,6 @@ script = ExtResource("1")
 id = &"kin_swarm"
 display_name = "Swarm"
 passive = &"skitter"
+statue_trait = &"freshcall"
 skills = Array[StringName]([&"bite", &"swarmout"])
 masteries = Array[StringName]([&"fierce", &"relentless", &"stride"])

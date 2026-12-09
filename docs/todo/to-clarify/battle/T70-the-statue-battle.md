@@ -7,7 +7,7 @@
 
 ## For the user to decide
 
-Today (the questions stand in [temp_todo.md](../../../temp_todo.md)): where the Statue traits hang, whether the Shockwave is built, and how a Copy is called on demand.
+Today (the question stands in [temp_todo.md](../../../temp_todo.md)): whether a Copy that is held back and called on demand is built.
 
 After playing:
 
@@ -20,6 +20,7 @@ After playing:
 ## To confirm (chosen without the user)
 
 - **The Statue branch:** the names of its nodes and their tiers (Vanguard at Qi Gathering, Third Copy at Foundation, Quick Call and Firm Stone at Core). A Statue with Loose Plinth goes 1 square per action, in a row or alone; a swap and a Current do not move it. Lasting Copies still fall with the edge, are still pushed and still strike. Unbroken Stone makes 3 hits with Firm Stone. The setup no longer sets these values for all monsters; the tool for measuring takes them from the nodes drawn.
+- **The Statue traits:** which Kin has which, their numbers (Retaliation 2 damage, Far Call within 2 steps) and that the node opens at Foundation. Heir (Aquatic) stands where the held Copy was thought of. Bodyguard takes any own Copy beside the Statue, the first of north, west, south, east; Chosen Call is set by tapping the own Statue in an own turn and turns north, east, south, west; the AI does not set it. Last Call and Retaliation do not act when the edge takes the Statue.
 - **Setting:** on a tie in Tempo side two sets first, then the later slot; a Plain square inside the outermost ring; a Copy that finds no square beside its Statue stays due.
 - **The board:** 6 Blocks and 4 Currents on 7 × 7, 2 and 2 on 5 × 5, anywhere; 5 × 5 for one against one only.
 - **Damage:** Steadfast and Evasive take 1 off for a Copy; every skill with damage hurts Copies, whatever its kind; the falling edge takes everything, guarded or not; both sides without a Statue is a draw.
@@ -27,13 +28,11 @@ After playing:
 - **The tamer in the battle:** which nine skills stayed; Mend, Springwater, Thorn Field, Second Wind, the Seal, Placement, the Reserve, the passives of the tree, Hard Landing and the Bolt that leaves Harm Ground went. A tamer skill acts on Copies only; the Bolt is an announced attack (half damage to Copies, a hit to a Statue, the own too); Guard does not hold a Statue; Bond counts a fallen Statue; skills opened per stage are 2 : 3 : 3 : 1.
 - **Catching is gone from the battle** with the Seal and the wild monsters; [vision.md](../../../vision.md) still names catching among the tamer skills. How a monster is caught waits for the overworld (T67).
 - **Content filled in:** the passives Braced (Scaled), Aloft (Winged), Thorned Grasp (Flora), Bodiless (Spirit); three masteries for every Kin, taken from those that exist; Root Whip (Wood, pulls) and Swarm Out (Swarm, pushes); Spiked Shell for the Thornback. Some skills have fewer than three upgrades.
-- **Pictures deleted:** Harm Ground, Spring, Seal and the Wardens but the thornbush (a body of the Flora Kin).
 - **The shapes:** their names (Jab, Lance, Pike; Sweep, Swath, Flood; Shot, Volley, Cross; Ring, Star, Burst; Circle, Hammer, Claws). Wail took the Circle, Slam the Hammer, Slash the Claws, and lost their shape upgrades; Claws never moves anyone. Around runs 4 around → 2 in all 4 directions → every square within 2 steps, not over “the 8 around” as asked: so every step holds the one before. The picture of a shape shows on the card once its skill is picked. Skills that grew from the square ahead to the 3 ahead now grow to a line of 2; where a ladder ended, an upgrade was turned into push or damage or dropped.
-- **Which skills pull:** Squall, Tidal Wave, Thrash, Wingbeat, Landslide and Boulder were turned from a push; Jolt and Needle Rain got a pull of 1.
 - **The AI:** its weights; it keeps no Copy back as a guard, lays no terrain with tamer skills and does not use Quick Hand.
 
 ## To do
 
-1. Agent, after the user's choice: the Statue traits (Retaliation, Bodyguard, Far Call and those chosen with them).
+Nothing before the user has played or decided.
 
 **Done when:** the battle has a progression on two paths and content built for it, and the user has played it.

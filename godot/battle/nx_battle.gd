@@ -204,8 +204,17 @@ static func copy_hp(m: NxUnit) -> int:
 ## while none of the four is free: then no Copy comes.
 func _call_copy(st: NxUnit) -> bool:
 	var best := Vector2i(-1, -1)
+	var where: Array[Vector2i] = []
+	if st.call_dir >= 0 and st.mould.traits.has(&"chosencall"):      # Chosen Call: that side first
+		where.append(DIRS[st.call_dir])
 	for dir in BESIDE:
-		var c := st.pos + DIRS[dir]
+		where.append(DIRS[dir])
+	if st.mould.traits.has(&"farcall"):       # Far Call: then the diagonals, then two squares straight
+		where.append_array([Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)])
+		for dir in BESIDE:
+			where.append(DIRS[dir] * 2)
+	for o in where:
+		var c := st.pos + o
 		if inside(c) and ground(c) != BLOCK and unit_at(c) == null:
 			best = c
 			break
@@ -223,6 +232,7 @@ func _call_copy(st: NxUnit) -> bool:
 	u.hp = u.max_hp
 	u.ap = 0
 	u.pace = u.tempo
+	u.fresh = u.traits.has(&"freshcall")
 	units.append(u)
 	_log("summon", u, "%s calls %s" % [st.name, u.name], 0, best, best)
 	return true
@@ -451,6 +461,10 @@ func _begin_turn() -> void:
 		u.ap += u.boost
 		_log("ap", u, "%s: +%d AP (gathered)" % [u.name, u.boost])
 		u.boost = 0
+	if u.fresh:
+		u.fresh = false
+		u.ap += 1
+		_log("ap", u, "%s: +1 AP (Fresh Call)" % u.name)
 	if round_no == 1 and u.traits.has(&"eager"):
 		u.ap += 1
 		_log("ap", u, "%s: +1 AP (Eager)" % u.name)
@@ -743,6 +757,14 @@ func use_tamer(i: int, c: Vector2i, c2 := Vector2i(-1, -1)) -> bool:
 	return true
 
 
+## Chosen Call: the side of an own Statue its next Copy comes on first turns on, north, east, south, west.
+func turn_call(st: NxUnit) -> bool:
+	if st == null or not st.statue or not st.alive or not st.mould.traits.has(&"chosencall"):
+		return false
+	st.call_dir = (st.call_dir + 1) % 4
+	return true
+
+
 ## The Copy of `side` at whose next turn a Bolt called now strikes: the one whose turn it is, or the next of its
 ## side in this round, or its first Copy. Null when the side has no Copy.
 func _bolt_owner(side: int) -> NxUnit:
@@ -853,6 +875,8 @@ func skill_damage(u: NxUnit, card: Dictionary) -> int:
 	if d <= 0:
 		return d
 	var announced: bool = card.kind == &"surge" or card.kind == &"leap"
+	if u.traits.has(&"heir") and u.copy_of >= 0 and not units[u.copy_of].alive:      # Heir: its Statue has fallen
+		d += 1
 	if not announced:
 		d += 1 if u.traits.has(&"fierce") else 0
 		for o in units:                         # Pack Leader: allies on the 4 squares around it
@@ -1180,6 +1204,13 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 		if t.lasting and t.copy_of >= 0 and not units[t.copy_of].alive:      # Lasting Copies: its Statue has fallen
 			_log("damage", t, "%s: no damage (%s, it lasts)" % [t.name, cause], 0, t.pos, t.pos)
 			return
+	if t.statue and not sure and t.mould.traits.has(&"bodyguard"):      # Bodyguard: an own Copy beside it falls for it
+		for dir in BESIDE:
+			var g := unit_at(t.pos + DIRS[dir])
+			if g != null and g.alive and not g.statue and g.side == t.side:
+				_log("hold", t, "%s: %s takes the hit (Bodyguard)" % [t.name, g.name])
+				_damage(g, g.hp, "Bodyguard", &"edge")
+				return
 	var loss := t.hp if sure else (1 if t.statue else amount)
 	if not sure and not t.statue and ((t.traits.has(&"steadfast") and _announced) or (t.traits.has(&"evasive") and not _announced)):
 		loss = maxi(0, loss - 1)
@@ -1192,11 +1223,22 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 	else:
 		_log("damage", t, "%s: %s (%s)" % [t.name, ("−%d HP" % loss) if loss > 0 else "no damage", cause], loss, t.pos, t.pos)
 	if t.hp > 0:
+		if t.statue and not sure and t.mould.traits.has(&"splinter"):      # Splinter: hit and standing, it pushes outward
+			for dir in 4:
+				var m := unit_at(t.pos + DIRS[dir])
+				if m != null and m.alive:
+					_push(m, DIRS[dir], 1)
 		return
 	t.alive = false
 	t.pending = {}
 	bolts = bolts.filter(func(x: Dictionary) -> bool: return x.unit != t.index)      # its tamer's Bolt lapses with it
 	_log("fall", t, "%s falls" % t.name)
+	if t.statue and not sure:
+		var by := _by
+		if t.mould.traits.has(&"retaliation") and by != null and by.alive and not by.statue and by.side != t.side:
+			_damage(by, 2, "Retaliation of %s" % t.name, &"skill")
+		if t.mould.traits.has(&"lastcall"):
+			_call_copy(t)
 	if t.statue:
 		if tamers[t.side].passives.has(&"bond") and tamers[t.side].spent > 0:
 			tamers[t.side].spent -= 1

@@ -21,7 +21,7 @@ What a monster is made of and how it grows. The battle itself: [battle.md](battl
 
 ## 2. Kins
 
-The Kin gives **what the body does for itself:** a passive, body skills and the masteries.
+The Kin gives **what the body does for itself:** a passive for its Copies, a trait for its Statue (a node at Foundation), body skills and the masteries.
 
 | Kin | Passive | Skills (Qi Gathering, Foundation) | Masteries (one of three) |
 |---|---|---|---|
@@ -35,6 +35,8 @@ The Kin gives **what the body does for itself:** a passive, body skills and the 
 | Aquatic | Barbed Grip: an enemy Copy it pulls at once takes 1 | Claw Grip, Whirlpool | Surefooted · Juggernaut · Fierce |
 
 A passive acts on the Copies of its monster.
+
+**The Statue traits:** Scaled, Bodyguard: an own Copy beside the Statue falls in place of a hit · Winged, Far Call: a Copy may come on any free square within 2 steps, the nearest first · Stone, Splinter: hit and still standing, the Statue pushes everything on the 4 squares around it 1 outward · Flora, Last Call: felled by an attack, it calls one more Copy at once · Spirit, Chosen Call: its side chooses beside which side of it the next Copy comes · Swarm, Fresh Call: a new Copy has 1 AP more in its first turn · Beast, Retaliation: the enemy Copy whose attack fells it takes 2 damage · Aquatic, Heir: once it has fallen, its Copies deal 1 more damage.
 
 **The masteries:** Juggernaut: its skills push and pull 1 further · Stubborn: after it was pushed, pulled or carried, its first step of its next turn costs nothing · Raptor: its rushes deal 2 more · Evasive: 1 less damage from skills at once · Steadfast: 1 less from announced attacks · Fierce: 1 more damage at once · Relentless: each skill twice in a turn · Long Stride: a paid step carries one square further · Pack Leader: allies on the 4 squares around it deal 1 more at once · Surefooted: a Current does not carry it.
 
@@ -72,18 +74,17 @@ Every skill may climb to the last step of its family.
 
 | Branch | Nodes | What stands in it |
 |---|---|---|
-| **Kin** | up to 11 | its passive (Qi Gathering) · 2 skills with their upgrades · 1 skill slot (Foundation) · at Immortal a mastery: **one of three,** the other two are gone for this monster |
+| **Kin** | up to 12 | its passive (Qi Gathering) · its Statue trait (Foundation) · 2 skills with their upgrades · 1 skill slot (Foundation) · at Immortal a mastery: **one of three,** the other two are gone for this monster |
 | **Element** | up to 8 | its skills with their upgrades, the first its announced attack, so that a monster can announce from the start |
 | **The monster itself** | up to 4 | the 3 upgrades of its own skill · its own mastery (Immortal): a strong skill of its own, a passive, or a change to its own skill |
 | **Stat branch** | 8 | the path of the Copies: HP, AP, Tempo and damage for all skills; one of four (Bulwark, Runner, Striker, Balanced), drawn |
 | **Statue branch** | 7 | the path of the Statue, the same for every monster ([§5](#5-the-statue-branch)) |
 | **Special branch** | 3 to 6 and the upgrades of its skills | drawn from the pool ([§7](#7-talent-and-the-special-pool)); opens at Core |
 
-- **Where a skill belongs:** the Kin holds how a body moves and pushes; the Element what its power leaves on the board and how it strikes when announced. Each of the two skills of a branch is a plain one or one that is at home there.
-- **One home for every special thing;** every other monster gets it from the pool only. Scaled: the rush · Winged: the leap over · Stone: the heaviest push · Flora: holding · Spirit: marker and swap · Beast: damage near, with a leap · Aquatic: pulling · Earth: Blocks · Water: Currents · Shadow: turning an announced attack · Fire: the widest announced area · Thunder: announced at a distance · Wind: long pushes · Metal: damage near, in a line. An own skill may borrow from a foreign home. The pool has no limit.
+- **One home for every special thing;** every other monster gets it from the pool only. Scaled: the rush · Winged: the leap over · Stone: the heaviest push · Flora: holding · Spirit: marker and swap · Beast: damage near, with a leap · Aquatic: pulling · Earth: Blocks · Water: Currents · Shadow: turning an announced attack · Fire: the widest announced area · Thunder: announced at a distance · Wind: long pushes · Metal: damage near.
 - **Stats stand in the stat branch only** (and a few in the pool): Kin and Element give no stat node. A stat node is named by its stat: Vitality (HP), Swiftness (Tempo), Drive (AP), numbered inside a branch.
 - **A skill a monster knows from the start** needs no node; its upgrades are open from the start.
-- **More nodes than rises** is meant: 15 to 17 rises do not reach for all the nodes of the branches, and the overworld may give more rises. The branches are working material and change with play and measurement.
+- **More nodes than rises** is meant: 15 to 17 rises do not reach for all the nodes of the branches.
 
 ## 5. The Statue Branch
 

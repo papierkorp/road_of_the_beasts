@@ -57,6 +57,10 @@ var copy_of := -1
 var mould: NxUnit = null
 var called := 0
 var next_copy := 0
+## Statue with Chosen Call: the side its next Copy comes on first (an index of `NxBattle.DIRS`); -1: the fixed order.
+var call_dir := -1
+## A Copy with Fresh Call that has not had a turn yet: 1 AP more in it.
+var fresh := false
 ## What a monster gives its Statue: the Copies it may have at one time, how many stand at the start, after how
 ## many rounds a missing one comes, the announced attacks the Statue stands.
 var copies := 2
@@ -103,6 +107,8 @@ func clone() -> NxUnit:
 	u.mould = mould              # never changed during a battle
 	u.called = called
 	u.next_copy = next_copy
+	u.call_dir = call_dir
+	u.fresh = fresh
 	u.copies = copies
 	u.copies_start = copies_start
 	u.copy_rounds = copy_rounds

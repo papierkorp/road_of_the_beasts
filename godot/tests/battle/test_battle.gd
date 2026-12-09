@@ -263,6 +263,48 @@ func test_the_passives_of_scaled_winged_flora_and_spirit() -> void:
 	assert_int(ally.hp).is_equal(2)
 
 
+func test_the_statue_traits_of_the_kins() -> void:
+	for id in NxContent.species_ids():                             # every Kin gives its Statue something, at Foundation
+		var sp := NxContent.species(id)
+		assert_bool(NxBuild.open_nodes(sp, [], &"", 2).any(func(n: Dictionary) -> bool: return n.id == "kin_statue")).is_true()
+		assert_bool(NxBuild.open_nodes(sp, [], &"", 1).any(func(n: Dictionary) -> bool: return n.id == "kin_statue")).is_false()
+	var m := _monster("B", 1, [&"ram", &"rend"], 3, 1)
+	m.statue_hits = 3
+	m.traits.assign([&"bodyguard", &"splinter", &"retaliation", &"lastcall", &"farcall", &"chosencall", &"freshcall", &"heir"])
+	var x := _battle(_monster("A", 3, [&"rend", &"bite"]), m)
+	var a := x.units[2]
+	var st := x.units[1]
+	var guard := x.units[3]                                        # the Copy of B stands west of its Statue at (3, 0)
+	a.pos = Vector2i(3, 1)
+	x._by = a
+	x._announced = true
+	x._damage(st, 4, "test", &"skill")                             # Bodyguard: the Copy falls, the Statue is not hit
+	assert_bool(guard.alive).is_false()
+	assert_int(st.hp).is_equal(3)
+	x._damage(st, 4, "test", &"skill")                             # Splinter: hit and standing, A is pushed south
+	assert_int(st.hp).is_equal(2)
+	assert_that(a.pos).is_equal(Vector2i(3, 2))
+	assert_bool(x.turn_call(st)).is_true()                         # Chosen Call: north is off the board, so the fixed order
+	x.turn_call(st)                                                # east
+	assert_bool(x._call_copy(st)).is_true()
+	var called := x.units[-1]
+	assert_that(called.pos).is_equal(Vector2i(4, 0))
+	assert_bool(called.fresh).is_true()                            # Fresh Call
+	for c: Vector2i in [Vector2i(2, 0), Vector2i(3, 1)]:           # Far Call: all beside taken, a diagonal is next
+		x.terrain[c.y * NxBattle.SIZE + c.x] = NxBattle.BLOCK
+	assert_bool(x._call_copy(st)).is_true()
+	assert_that(x.units[-1].pos).is_equal(Vector2i(2, 1))
+	var before := x.units.size()
+	st.hp = 1
+	m.traits.erase(&"bodyguard")                                  # the new Copies beside it would take the hit
+	x._damage(st, 4, "test", &"skill")                             # it falls: Retaliation and Last Call
+	assert_bool(st.alive).is_false()
+	assert_int(a.hp).is_equal(1)
+	assert_int(x.units.size()).is_equal(before + 1)
+	assert_int(x.skill_damage(called, called.skills[0])).is_equal(2)      # Heir: Ram deals 1, now 2
+	x._announced = false
+
+
 func test_a_pull_moves_no_row_and_a_current_carries_once() -> void:
 	var x := _battle(_monster("A", 3, [&"hook", &"rend"]), _monster("B", 1, [&"ram", &"rend"], 2, 2))
 	var a := x.units[2]

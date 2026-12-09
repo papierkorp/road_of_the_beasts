@@ -28,13 +28,13 @@ Handover of 2026-12-09, after the cut.
 - **Measured after the cut** ([S062](simulation_log.md)), with the AI only: every battle ends; three against three takes 4.1 to 5.3 rounds with equal stages and is even with tamers; a stage above wins clearly (Immortal against Qi Gathering 397 of 400); three against one is lost by the one unless it stands two stages higher (then it wins a third); one against one mostly ends before round 3.
 - **Played:** the user played the test once and chose Copies with HP. The battle as it stands after the cut, with tamers, was played by nobody.
 - **Next, in this order:**
-  1. **User:** decides where the Statue traits hang, the Shockwave and the call on demand (the questions below).
-  2. **Agent:** builds them.
-  3. **User:** plays the battle (“Waiting for the User” below).
+  1. **User:** plays the battle (“Waiting for the User” below) and decides the question below.
+  2. **Agent:** nothing without the user; a measuring series only when asked.
 - **Not checked by anyone:** the battle on a phone (the installed build is older), Quick Hand by hand. Agent checks were rule tests, battles played through the screen by a script and screenshots.
 - **The shapes (2026-12-09):** twelve in four families of three, each a ladder, and a fifth family of four special shapes without a ladder, all with short names ([monsters.md §4](monsters.md#4-the-rule-of-the-branches)); the names and the last step of Around are drafts.
 - **The Statue branch (2026-12-09):** one branch for every monster that shares the rises with the others: 2 Copies at the start, 3 at one time, a Copy after 1 round, 2 hits, and one of three masteries ([monsters.md §5](monsters.md#5-the-statue-branch)); not measured.
-- **Tests:** 22 cases, 0 failures (full run of `res://tests`).
+- **Statue traits (2026-12-09):** every Kin gives its Statue one trait at Foundation ([monsters.md §2](monsters.md#2-kins)); not measured, not played.
+- **Tests:** 23 cases, 0 failures (full run of `res://tests`).
 - **Concept art:** [concept_art/](concept_art/README.md) holds prompts for 64 monsters and for the board (Plain, Current, the Block in 8 looks); the Block of Wind has no picture (T63).
 
 ## Open Questions for the User
@@ -43,15 +43,13 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Where do the Statue traits hang? | One per Kin, as a node of its branch: eight traits exist without stretching (Retaliation, Bodyguard, Far Call, Last Call, Chosen Call, Held Call, Splinter, Fresh Call) | T70 |
-| 2 | Is the Shockwave built (a push around the Statue at the start of every round)? | No; Splinter in its place: the push comes when the Statue is hit and still stands | T70 |
-| 3 | When is a held Copy called? | In the turn of an own Copy, free of AP, onto a free square beside its Statue; it acts from the next round on | T70 |
+| 1 | Is a Copy that is held back and called on demand built? | No: a Copy on the board sooner is nearly always better, so the choice would seldom be used; it needs a button and a rule for when to call. Heir stands in its place for now | T70 |
 
 ## Waiting for the User
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race; setting the Statues by hand; the row that a push moves; whether Copies come back too fast; the HP of Copies and the halved announced damage; the tamer skills on Copies, the Bolt on a Statue, Quick Hand; whether Statues and Copies can be told apart at a glance | T70 |
+| Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race; setting the Statues by hand; the row that a push moves; whether Copies come back too fast; the HP of Copies and the halved announced damage; the tamer skills on Copies, the Bolt on a Statue, Quick Hand; the Statue branch and the Statue traits of the Kins (Bodyguard, Splinter, Chosen Call by a tap on the own Statue); whether Statues and Copies can be told apart at a glance | T70 |
 | A look through the screens, PC and phone | The Emberfang painted or as a model (switch “Painted figures”): which of the two the monsters take; the bodies at board size, the colours of the board (“Show Board”), the overview | T63 |
 
 ## Tasks
