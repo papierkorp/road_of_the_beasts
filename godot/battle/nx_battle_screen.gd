@@ -497,7 +497,7 @@ func _square_text(c: Vector2i) -> String:
 			lines.append("[color=#%s][b]Marker[/b] of %s[/color]" % [col, u.name])
 		if not u.pending.is_empty() and c in b.pending_area(u):
 			var card: Dictionary = u.skills[u.pending.skill]
-			var what := "%d damage to Copies, a hit to a Statue" % b.skill_damage(u, card) if int(card.damage) > 0 else "no damage"
+			var what := "%d damage to Copies, %s to a Statue" % [b.skill_damage(u, card), "a hit" if int(card.get("hits", 1)) <= 1 else "%d hits" % card.hits] if int(card.damage) > 0 else "no damage"
 			if int(card.push) != 0:
 				what += ", %s %d" % ["pushes" if int(card.push) > 0 else "pulls", absi(int(card.push))]
 			lines.append("[color=#%s][b]%s[/b] of %s[/color] · %s" % [col, card.name, u.name, what])

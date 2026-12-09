@@ -20,7 +20,7 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 **The Statue:**
 
 - It has no turn and no HP and is **never moved:** a push, a pull, a swap and a Current leave it where it stands. A mastery of its monster lets a push or a pull move it, 1 square per action ([monsters.md §5](monsters.md#5-the-statue-branch)).
-- **It stands a number of announced attacks,** each one hit, whatever its damage; the last one fells it. Nothing else hurts it.
+- **It stands a number of hits.** An announced attack deals one hit, whatever its damage, and a few rare ones deal two; the last hit fells it. Nothing else hurts it.
 - **It calls Copies:** so many at the start, and a missing one after so many rounds, up to so many at one time.
 - **When it falls, its Copies stay and no more come.**
 - **What a monster gives its Statue** grows with the Statue branch of the monster ([monsters.md §5](monsters.md#5-the-statue-branch)), and its Kin may give the Statue a trait that changes one of these rules ([monsters.md §2](monsters.md#2-kins)).

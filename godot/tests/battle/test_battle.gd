@@ -309,6 +309,26 @@ func test_the_statue_traits_of_the_kins() -> void:
 	x._announced = false
 
 
+func test_an_attack_with_two_hits_takes_two_from_a_statue_and_a_bodyguard_takes_them_all() -> void:
+	assert_int(NxContent.card(&"maw").hits).is_equal(2)
+	var m := _monster("B", 1, [&"ram", &"rend"])
+	m.statue_hits = 3
+	var x := _battle(_monster("A", 3, [&"maw", &"bite"]), m)
+	var a := x.units[2]
+	var st := x.units[1]
+	x.units[3].pos = Vector2i(6, 6)
+	a.pos = Vector2i(3, 1)
+	x._announced = true
+	x._strike(a, a.skills[0], 0)                                   # Maw north: the Statue at (3, 0)
+	assert_int(st.hp).is_equal(1)
+	m.traits.append(&"bodyguard")
+	x.units[3].pos = Vector2i(4, 0)
+	x._strike(a, a.skills[0], 0)                                   # the Copy beside it falls for both hits
+	assert_bool(x.units[3].alive).is_false()
+	assert_int(st.hp).is_equal(1)
+	x._announced = false
+
+
 func test_a_pull_moves_no_row_and_a_current_carries_once() -> void:
 	var x := _battle(_monster("A", 3, [&"hook", &"rend"]), _monster("B", 1, [&"ram", &"rend"], 2, 2))
 	var a := x.units[2]

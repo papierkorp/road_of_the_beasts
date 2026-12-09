@@ -148,6 +148,7 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-09 | The amount of rises is right | 15 to 17 rises at the highest step against about 40 nodes and the special branch, shared by Statue and Copies, are the right amount: enough is left to decide | — | — | [monsters.md §6](monsters.md#6-growth) |
 | 2026-12-09 | One against one is the main battle | The battles of the overworld are mainly one against one; three against three is the exception: it was planned for the multiplayer above all, which stands behind. A battle shall take 2 to 4 rounds, since long battles would wear in an overworld walked as in Pokémon | three against three as the usual battle; 4 to 5 rounds | — | [battle.md §4](battle.md#4-the-board), T70 |
 | 2026-12-09 | Played: an attack on a Statue can be answered | The user can answer an announced attack on an own Statue, and reads the traits of a Statue on the board, by resting the pointer on it | — | played by the user | T70 |
+| 2026-12-09 | Two hits to a Statue, rarely | A few announced attacks deal 2 hits to a Statue: as the mastery of single monsters or the last upgrade of single attacks, an answer to Statues that stand more than one hit. A Bodyguard takes such an attack whole. Where it stands is left to the agent (built: the Maw, the last upgrade of Thunderstrike) | a node for every monster | for all it would make the hits of the Statue branch worthless and one against one shorter still | [battle.md §2](battle.md#2-statue-and-copies) |
 
 ## Overworld
 

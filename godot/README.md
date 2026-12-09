@@ -53,7 +53,7 @@ Everything under `data/` is loaded by folder; a new file is picked up by itself,
 
 | To add | Do this |
 |---|---|
-| **Skill** | an `NxSkill` in `data/skills/`: `kind` (strike, surge, dash, leap, terrain, marker, swap, jump, turn, hold, gather, overdrive, wind), cost, damage, push, shape (one of `NxContent.SHAPES`), reach, lays (`block` or `current`), and up to three `upgrades` `{name, effect, value}` in the order stronger, wider, twist |
+| **Skill** | an `NxSkill` in `data/skills/`: `kind` (strike, surge, dash, leap, terrain, marker, swap, jump, turn, hold, gather, overdrive, wind), cost, damage, push, shape (one of `NxContent.SHAPES`), reach, lays (`block` or `current`), `hits` (an announced attack: the hits it deals to a Statue; an upgrade with the effect `hits` adds to it), and up to three `upgrades` `{name, effect, value}` in the order stronger, wider, twist |
 | **Monster** | an `NxSpecies` in `data/species/`: stats, `kin` and `element` (a `kin_*` and an `elem_*` branch), `signature` (its own skill, the only one it starts with: a strike or a rush that pushes or pulls), `mastery` `{name, effect, value}` (at Immortal: `learn` with a skill id, `trait` with a passive, or a change to its own skill), and its look (`look_kin`, `look_body`, `look_color`) |
 | **Kin** | an `NxTree` in `data/trees/` named `kin_*`: `passive` (or none), `statue_trait` (what its Statue does, a node at Foundation), its `skills`, its `masteries` (traits of `NxContent.TRAITS`) |
 | **Element** | an `NxTree` named `elem_*`: its `skills`, the first an announced attack |

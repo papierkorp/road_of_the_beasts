@@ -16,12 +16,12 @@ After playing:
 - Do Copies come back too fast or too slowly? What makes three against one stand?
 - The tamer: which skills, upgrades and passives stay, and are 12 points right for them?
 - A void to push into: wanted or not.
-- Later, an idea of the user: an upgrade by which an announced attack deals 2 hits to a Statue; it could shorten three against three at the high stages. Draft: rare, with single monsters or attacks.
 
 ## To confirm (chosen without the user)
 
 - **The Statue branch:** the names of its nodes and their tiers (Vanguard at Qi Gathering, Third Copy at Foundation, Quick Call and Firm Stone at Core). A Statue with Loose Plinth goes 1 square per action, in a row or alone; a swap and a Current do not move it. Lasting Copies still fall with the edge, are still pushed and still strike. Unbroken Stone makes 3 hits with Firm Stone. The setup no longer sets these values for all monsters; the tool for measuring takes them from the nodes drawn.
 - **The Statue traits:** which Kin has which, their numbers (Retaliation 2 damage, Far Call within 2 steps) and that the node opens at Foundation. Heir (Aquatic) stands where the held Copy was thought of. Bodyguard takes any own Copy beside the Statue, the first of north, west, south, east; Chosen Call is set by tapping the own Statue in an own turn and turns north, east, south, west; the AI does not set it. Last Call and Retaliation do not act when the edge takes the Statue.
+- **Two hits:** the Maw deals them, and Thunderstrike by its last upgrade (Core).
 - **Setting:** on a tie in Tempo side two sets first, then the later slot; a Plain square inside the outermost ring; a Copy that finds no square beside its Statue stays due.
 - **The board:** 6 Blocks and 4 Currents on 7 × 7, 2 and 2 on 5 × 5, anywhere; 5 × 5 for one against one only.
 - **Damage:** Steadfast and Evasive take 1 off for a Copy; every skill with damage hurts Copies, whatever its kind; the falling edge takes everything, guarded or not; both sides without a Statue is a draw.

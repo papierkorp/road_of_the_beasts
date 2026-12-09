@@ -12,4 +12,5 @@ damage = 6
 push = 0
 shape = &"arc"
 reach = 0
+hits = 2
 upgrades = Array[Dictionary]([{"name": "Fierce Maw", "effect": "damage", "value": 2}, {"name": "Wide Maw", "effect": "shape", "value": "wide"}, {"name": "Vast Maw", "effect": "shape", "value": "block"}])

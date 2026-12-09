@@ -16,6 +16,8 @@ extends Resource
 @export var shape: StringName = &"front"
 ## Squares a rush covers.
 @export var reach := 0
+## An announced attack: the hits it deals to a Statue.
+@export var hits := 1
 ## Tamer skills (docs/tamer.md) have kinds of their own: terrain, nudge, rally, now, break, bolt, guard, trade,
 ## still; `damage` is then also what a Rally gives.
 ## The three upgrades every skill has, the same for every monster that can learn it: {name, effect, value}, in the

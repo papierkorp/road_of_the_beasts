@@ -87,6 +87,8 @@ var _carried := {}
 var _by: NxUnit = null
 ## A pull is moving Copies: it moves no row.
 var _pulling := false
+## The hits the attack that acts now deals to a Statue.
+var _hits := 1
 var _rng := RandomNumberGenerator.new()
 
 
@@ -974,10 +976,12 @@ func _strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 		if t != null and t != u:
 			targets.append(t)
 	if int(card.damage) > 0:
+		_hits = maxi(1, int(card.get("hits", 1)))
 		for t in targets:
 			if t.side == u.side and t.traits.has(&"bodiless"):      # Bodiless: the own side's Copies do not hurt it
 				continue
 			_damage(t, _damage_to(u, card, t), _cause(u, card), &"skill")
+		_hits = 1
 	if int(card.push) < 0 and u.traits.has(&"grip"):       # Barbed Grip: what it pulls is hurt
 		for t in targets:
 			if t.alive and t.side != u.side:
@@ -1202,7 +1206,7 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 				_log("hold", t, "%s: %s takes the hit (Bodyguard)" % [t.name, g.name])
 				_damage(g, g.hp, "Bodyguard", &"edge")
 				return
-	var loss := t.hp if sure else (1 if t.statue else amount)
+	var loss := t.hp if sure else (_hits if t.statue else amount)
 	if not sure and not t.statue and ((t.traits.has(&"steadfast") and _announced) or (t.traits.has(&"evasive") and not _announced)):
 		loss = maxi(0, loss - 1)
 	if not sure and not t.statue and t.traits.has(&"braced") and not t.pending.is_empty():

@@ -474,7 +474,7 @@ static func problems() -> Array[String]:
 		for n in all:
 			if String(n.needs) != "" and not ids.has(n.needs):
 				out.append("monster %s: node %s needs the unknown %s" % [id, n.id, n.needs])
-			if n.effect in ["learn", "damage", "push", "shape", "cost", "reach"] and not _skills.has(StringName(n.target)):
+			if n.effect in ["learn", "damage", "push", "shape", "cost", "reach", "hits"] and not _skills.has(StringName(n.target)):
 				out.append("monster %s: node %s names the unknown skill %s" % [id, n.id, n.target])
 			if n.effect == "trait" and not TRAITS.has(StringName(n.target)):
 				out.append("monster %s: node %s names the unknown trait %s" % [id, n.id, n.target])
@@ -487,7 +487,7 @@ static func problems() -> Array[String]:
 static func card(id: StringName) -> Dictionary:
 	var s := skill(id)
 	return {id = s.id, name = s.display_name, kind = s.kind, cost = s.cost, damage = s.damage, push = s.push,
-		shape = s.shape, reach = s.reach, lays = s.lays}
+		shape = s.shape, reach = s.reach, lays = s.lays, hits = s.hits}
 
 
 ## One line that says everything a skill does.
@@ -499,6 +499,8 @@ static func card_text(c: Dictionary, brief := false) -> String:
 			parts.append("at once")
 		&"surge":
 			parts.append("announced" if brief else "announced: acts at the start of its next turn, ends the turn")
+			if int(c.get("hits", 1)) > 1:
+				parts.append("%d hits to a Statue" % c.hits)
 		&"dash":
 			parts.append(("rush %d" % c.reach) if brief else "rushes up to %d squares straight; the first monster in the way is struck" % c.reach)
 		&"leap":
@@ -612,6 +614,7 @@ static func node_text(n: Dictionary) -> String:
 				&"jump": return "%s: pushes %d all around where it lands" % [target, n.value]
 			return "%s: moves %d further" % [target, n.value]
 		"cost": return "%s: costs %d AP less" % [target, n.value]
+		"hits": return "%s: %d more hit to a Statue" % [target, n.value]
 		"reach":
 			return "%s: +%d squares" % [target, n.value]
 		"all_instant": return "Skills that act at once: +%d damage" % n.value

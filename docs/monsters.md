@@ -70,6 +70,8 @@ The Element gives **the skills of its power,** the first its announced attack.
 
 Every skill may climb to the last step of its family.
 
+**Two hits to a Statue** are rare: the Maw of the Mirefang deals them, and Thunderstrike by its last upgrade.
+
 **Special shapes** stand on no ladder: a skill has one or not. Circle: the 8 squares around · Hammer: the square ahead and the 3 behind it · Claws: the 4 squares on the diagonals · Cup: 3 sides of the second square ahead, for terrain alone.
 
 | Branch | Nodes | What stands in it |
@@ -134,7 +136,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 | Monster | Kin | Element | Its own skill (at once) | Its mastery |
 |---|---|---|---|---|
 | Thornback | Scaled | Wood | Shell Spin: the squares around, pushes 2 outward | change: 2 more damage |
-| Mirefang | Scaled | Water | Undertow: a line of 2, pulls | skill: Maw, announced, the heaviest blow |
+| Mirefang | Scaled | Water | Undertow: a line of 2, pulls | skill: Maw, announced, the heaviest blow: 2 hits to a Statue |
 | Galewing | Winged | Wind | Wingbeat: a block of 3 × 2, pulls | skill: Dive, an announced rush |
 | Emberspit | Winged | Fire | Fire Spit: the second square ahead, pushes | skill: Firestorm, announced, a cross at a distance |
 | Stoneward | Stone | Earth | Heave: a line of 2, pushes 2 | skill: Boulder, announced, a line of 3 |
