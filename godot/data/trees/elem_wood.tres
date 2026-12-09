@@ -6,4 +6,4 @@
 script = ExtResource("1")
 id = &"elem_wood"
 display_name = "Wood"
-skills = Array[StringName]([&"lash"])
+skills = Array[StringName]([&"lash", &"rootwhip"])

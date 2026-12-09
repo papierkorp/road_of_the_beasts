@@ -3,7 +3,7 @@
 What a monster is made of and how it grows. The battle itself: [battle.md](battle.md).
 
 - **This file owns** the two axes of a monster (Kin and Element), the rule every branch is built by, the shapes and upgrades of a skill, the Statue branch, talent, blueprint and the skills a monster carries.
-- **Status: working values,** built and waiting for play; what is open stands in T70. Every name and number of the content is a draft, and **the content has holes** since the battle became that of Statues and Copies: what the old battle alone could use is gone and not yet replaced.
+- **Status: working values,** built and waiting for play; what is open stands in T70. Every name and number of the content is a draft.
 
 ## 1. A Monster
 
@@ -23,16 +23,18 @@ What a monster is made of and how it grows. The battle itself: [battle.md](battl
 
 The Kin gives **what the body does for itself:** a passive, body skills and the masteries.
 
-| Kin | Passive | Skills (Qi Gathering, Foundation) | Masteries (one of them) |
+| Kin | Passive | Skills (Qi Gathering, Foundation) | Masteries (one of three) |
 |---|---|---|---|
-| Scaled | none | Ram, Charge | Juggernaut |
-| Winged | none | Gust, Vault | Raptor · Evasive |
-| Stone | Heavy: never moved more than 1 square | Shove, Slam | Stubborn · Steadfast |
-| Flora | none | Thrash, Snare | none |
-| Spirit | none | Shift, Recall | Evasive · Steadfast |
-| Swarm | Skitter: its first step of a turn costs nothing | Bite | Fierce · Relentless · Long Stride |
+| Scaled | Braced: 1 less damage from skills while its own announced attack waits | Ram, Charge | Juggernaut · Raptor · Stubborn |
+| Winged | Aloft: a step out of an announced attack costs it what any step costs | Gust, Vault | Raptor · Evasive · Long Stride |
+| Stone | Heavy: never moved more than 1 square | Shove, Slam | Stubborn · Steadfast · Juggernaut |
+| Flora | Thorned Grasp: an enemy Copy it holds takes 1 | Thrash, Snare | Steadfast · Surefooted · Stubborn |
+| Spirit | Bodiless: no damage from the skills of the Copies of its own side | Shift, Recall | Evasive · Steadfast · Surefooted |
+| Swarm | Skitter: its first step of a turn costs nothing | Bite, Swarm Out | Fierce · Relentless · Long Stride |
 | Beast | Blood Scent: 1 more damage to a Copy below half its HP | Maul, Pounce | Raptor · Fierce · Pack Leader |
-| Aquatic | Barbed Grip: an enemy Copy it pulls at once takes 1 | Claw Grip, Whirlpool | Surefooted · Juggernaut |
+| Aquatic | Barbed Grip: an enemy Copy it pulls at once takes 1 | Claw Grip, Whirlpool | Surefooted · Juggernaut · Fierce |
+
+A passive acts on the Copies of its monster.
 
 **The masteries:** Juggernaut: its skills push and pull 1 further · Stubborn: after it was pushed, pulled or carried, its first step of its next turn costs nothing · Raptor: its rushes deal 2 more · Evasive: 1 less damage from skills at once · Steadfast: 1 less from announced attacks · Fierce: 1 more damage at once · Relentless: each skill twice in a turn · Long Stride: a paid step carries one square further · Pack Leader: allies on the 4 squares around it deal 1 more at once · Surefooted: a Current does not carry it.
 
@@ -44,7 +46,7 @@ The Element gives **the skills of its power,** the first its announced attack.
 |---|---|
 | Fire | Blaze, Spark |
 | Water | Tidal Wave, Riptide |
-| Wood | Lash |
+| Wood | Lash, Root Whip |
 | Earth | Landslide, Wall |
 | Metal | Needle Rain, Slash |
 | Wind | Wind Blade, Squall |
@@ -68,7 +70,7 @@ Every skill may climb to the last step of its family. The Cup (3 sides of the se
 
 | Branch | Nodes | What stands in it |
 |---|---|---|
-| **Kin** | up to 11 | its passive, where it has one (Qi Gathering) · its skills with their upgrades · 1 skill slot (Foundation) · at Immortal a mastery: **one of those of its Kin,** the others are gone for this monster |
+| **Kin** | up to 11 | its passive (Qi Gathering) · 2 skills with their upgrades · 1 skill slot (Foundation) · at Immortal a mastery: **one of three,** the other two are gone for this monster |
 | **Element** | up to 8 | its skills with their upgrades, the first its announced attack, so that a monster can announce from the start |
 | **The monster itself** | up to 4 | the 3 upgrades of its own skill · its own mastery (Immortal): a strong skill of its own, a passive, or a change to its own skill |
 | **Stat branch** | 8 | the path of the Copies: HP, AP, Tempo and damage for all skills; one of four (Bulwark, Runner, Striker, Balanced), drawn |
@@ -128,7 +130,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 
 | Monster | Kin | Element | Its own skill (at once) | Its mastery |
 |---|---|---|---|---|
-| Thornback | Scaled | Wood | Shell Spin: the squares around, pushes 2 outward | none |
+| Thornback | Scaled | Wood | Shell Spin: the squares around, pushes 2 outward | change: 2 more damage |
 | Mirefang | Scaled | Water | Undertow: a line of 2, pulls | skill: Maw, announced, the heaviest blow |
 | Galewing | Winged | Wind | Wingbeat: a block of 3 × 2, pulls | skill: Dive, an announced rush |
 | Emberspit | Winged | Fire | Fire Spit: the second square ahead, pushes | skill: Firestorm, announced, a cross at a distance |

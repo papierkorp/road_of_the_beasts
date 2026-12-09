@@ -8,4 +8,4 @@ id = &"kin_stone"
 display_name = "Stone"
 passive = &"heavy"
 skills = Array[StringName]([&"shove", &"slam"])
-masteries = Array[StringName]([&"stubborn", &"steadfast"])
+masteries = Array[StringName]([&"stubborn", &"steadfast", &"juggernaut"])

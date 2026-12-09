@@ -225,6 +225,42 @@ func test_a_loose_plinth_goes_one_square_per_action_and_lasting_copies_cannot_be
 	assert_bool(copy.alive).is_true()
 
 
+func test_the_passives_of_scaled_winged_flora_and_spirit() -> void:
+	var x := _battle(_monster("A", 3, [&"snare", &"rend", &"bite"], 2, 2), _monster("B", 1, [&"ram", &"rend"], 2, 2))
+	var a := x.units[2]
+	var ally := x.units[3]
+	var foe := x.units[4]
+	var foe2 := x.units[5]
+	x.steps_with_ap[0] = true
+	a.pos = Vector2i(3, 2)
+	foe.pos = Vector2i(3, 3)
+	foe2.pos = Vector2i(6, 0)
+	foe.pending = {skill = 1, dir = 0}                             # Rend north: it marks the square of A
+	assert_int(x.step_cost()).is_equal(a.ap)
+	a.traits.append(&"aloft")
+	assert_int(x.step_cost()).is_equal(1)
+	foe.traits.append(&"braced")                                   # its announced attack waits: 1 less
+	x._damage(foe, 2, "test", &"skill")
+	assert_int(foe.hp).is_equal(2)
+	foe.pending = {}
+	x._damage(foe, 1, "test", &"skill")
+	assert_int(foe.hp).is_equal(1)
+	a.traits.append(&"thorned")                                    # Snare takes the second and third square ahead
+	foe2.pos = Vector2i(3, 0)
+	x.units[1].pos = Vector2i(0, 0)
+	x.use_skill(0, 0)
+	assert_int(foe2.held).is_equal(1)
+	assert_int(foe2.hp).is_equal(2)
+	ally.pos = Vector2i(4, 2)                                      # Bite east: an ally without and with Bodiless
+	x.use_skill(2, 1)
+	assert_int(ally.hp).is_equal(2)
+	ally.traits.append(&"bodiless")
+	a.used.clear()
+	a.ap = 3
+	x.use_skill(2, 1)
+	assert_int(ally.hp).is_equal(2)
+
+
 func test_a_pull_moves_no_row_and_a_current_carries_once() -> void:
 	var x := _battle(_monster("A", 3, [&"hook", &"rend"]), _monster("B", 1, [&"ram", &"rend"], 2, 2))
 	var a := x.units[2]

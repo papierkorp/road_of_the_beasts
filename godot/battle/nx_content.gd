@@ -118,6 +118,10 @@ const OUTWARD: Array[StringName] = [&"ring", &"ring2", &"burst"]
 ## Passives of a monster: name → [shown name, what it does]. The first of a Kin, its masteries, and some of the pool.
 const TRAITS := {
 	&"heavy": ["Heavy", "is never moved more than 1 square"],
+	&"braced": ["Braced", "takes 1 less damage from skills while its own announced attack waits"],
+	&"aloft": ["Aloft", "a step out of an announced attack costs it what any step costs"],
+	&"thorned": ["Thorned Grasp", "an enemy Copy it holds takes 1 damage"],
+	&"bodiless": ["Bodiless", "takes no damage from the skills of the Copies of its own side"],
 	&"skitter": ["Skitter", "its first step of a turn costs nothing"],
 	&"bloodscent": ["Blood Scent", "its skills deal 1 more damage to a Copy below half its HP"],
 	&"grip": ["Barbed Grip", "an enemy Copy it pulls with a skill takes 1 damage"],

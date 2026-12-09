@@ -493,7 +493,7 @@ func step_cost() -> int:
 	if u.free_steps > 0 or u.stride:
 		return 0
 	var with_ap := u.pace <= 0 or steps_with_ap[u.side]
-	if with_ap and marked(u.pos):             # out of an announced attack: all the AP it has left
+	if with_ap and marked(u.pos) and not u.traits.has(&"aloft"):      # out of an announced attack: all the AP it has left
 		return maxi(1, u.ap)
 	return 1 if with_ap else 0
 
@@ -942,6 +942,8 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 					if t.held == 0:
 						t.held = 1
 						_log("hold", t, "%s is held: it cannot step in its next turn" % t.name)
+						if u.traits.has(&"thorned"):
+							_damage(t, 1, "Thorned Grasp of %s" % u.name, &"skill")
 					else:
 						_log("hold", t, "%s cannot be held again so soon" % t.name)
 			_strike(u, card, dir)
@@ -958,6 +960,8 @@ func _strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 			targets.append(t)
 	if int(card.damage) > 0:
 		for t in targets:
+			if t.side == u.side and t.traits.has(&"bodiless"):      # Bodiless: the own side's Copies do not hurt it
+				continue
 			_damage(t, _damage_to(u, card, t), _cause(u, card), &"skill")
 	if int(card.push) < 0 and u.traits.has(&"grip"):       # Barbed Grip: what it pulls is hurt
 		for t in targets:
@@ -1178,6 +1182,8 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 			return
 	var loss := t.hp if sure else (1 if t.statue else amount)
 	if not sure and not t.statue and ((t.traits.has(&"steadfast") and _announced) or (t.traits.has(&"evasive") and not _announced)):
+		loss = maxi(0, loss - 1)
+	if not sure and not t.statue and t.traits.has(&"braced") and not t.pending.is_empty():
 		loss = maxi(0, loss - 1)
 	loss = mini(loss, t.hp)
 	t.hp -= loss
