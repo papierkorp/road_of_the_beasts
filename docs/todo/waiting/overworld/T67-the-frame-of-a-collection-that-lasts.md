@@ -3,7 +3,7 @@
 **Decided:** wild monsters are seen on the map and walked into; a strong opponent at the end of each region, a monster or another tamer, opens the way onward; a monster collector with a save that lasts; nothing of the roguelike stays (no lifespan, no Ways); the player walks through an overworld much as in Pokémon, and something happens only when the player acts on it; every species is caught in the wild; the collection has no limit; the goal is the Sovereign beast; the overworld is planned in 2D ([decisions.md](../../../decisions.md), Overworld; [vision.md](../../../vision.md)).
 **Built/Measured:** nothing; the build holds the battle alone.
 **Waiting for:** the battle and the two progressions to be settled, without regard to the overworld.
-**Prerequisites:** T66, T68.
+**Prerequisites:** T70.
 **Sources:** [vision.md](../../../vision.md), [overworld.md](../../../overworld.md).
 
 ## For the user to decide

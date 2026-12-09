@@ -1,21 +1,18 @@
 extends Control
 ## The overview: everything the battle holds, read from the content files (docs/battle.md, docs/tamer.md): species
 ## and their branches, the Kin branches, the stat branches, the special pool, blueprints and growth, every skill,
-## auras, passives and terrain, and the tamer.
+## passives and terrain, and the tamer.
 
 const MENU_SCENE := "res://game/menu.tscn"
 const TERRAIN := [
 	["Plain", "nothing"],
-	["Block", "blocks steps and pushes; skills pass over it; a push or a pull moves it 1 square, and a monster in its way takes 1 damage; a Current carries it; an announced attack breaks it"],
-	["Harm Ground", "1 damage to a monster that enters, by a step, a push or a pull"],
-	["Spring", "heals 1 HP at the start of the turn of the monster standing on it"],
-	["Current", "carries a monster that enters 1 square its way, once per action, and again at the start of its turn"],
-	["Seal Ground", "laid by the tamer: a wild monster that falls on it is caught"],
+	["Block", "blocks steps and pushes; skills pass over it; a push or a pull moves it 1 square; a Current carries it; an announced attack breaks it"],
+	["Current", "carries a Copy that enters 1 square its way, once per action, and again at the start of its turn"],
 ]
 
 
 ## What the filter can be set to with one tap, beside typing.
-const KINDS: Array[String] = ["NEW SKILL", "SKILL CHANGE", "PASSIVE", "MASTERY", "AURA", "STAT", "SKILL SLOT"]
+const KINDS: Array[String] = ["NEW SKILL", "SKILL CHANGE", "PASSIVE", "MASTERY", "STAT", "SKILL SLOT"]
 
 var _texts: Array[RichTextLabel] = []
 var _field: LineEdit
@@ -130,7 +127,7 @@ static func pages(filter := "") -> Array:
 		["Growth", func() -> String: return _growth()],
 		["Skills", func() -> String: return _skills()],
 		["Shapes", func() -> String: return _shapes()],
-		["Auras and board", func() -> String: return _rules()],
+		["Passives and board", func() -> String: return _rules()],
 		["Tamer", func() -> String: return _tamer()],
 	]
 	var out := []
@@ -219,10 +216,9 @@ static func _species() -> String:
 	var rows: Array = []
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		var aura: Array = NxContent.AURAS[sp.aura]
-		rows.append(["[b]%s[/b]" % sp.display_name, NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element), sp.hp, sp.ap, sp.tempo, "%s: %s" % [aura[0], aura[1]],
+		rows.append(["[b]%s[/b]" % sp.display_name, NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element), sp.hp, sp.ap, sp.tempo,
 			NxContent.skill(sp.signature).display_name, "%s (%s)" % [sp.mastery.get("name", "·"), {"learn": "skill", "trait": "passive"}.get(sp.mastery.get("effect", ""), "its own skill changed")]])
-	t += _head("The monsters") + _table(["Monster", "Kin", "Element", "HP", "AP", "Tempo", "Aura", "Own skill ★", "Own mastery"], rows)
+	t += _head("The monsters") + _table(["Monster", "Kin", "Element", "HP", "AP", "Tempo", "Own skill ★", "Own mastery"], rows)
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		t += _head("%s  ·  %s, %s" % [sp.display_name, NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element)])
@@ -240,24 +236,16 @@ static func _members(branch: StringName) -> String:
 
 
 static func _kins() -> String:
-	var t := "The Kin is the body. Its branch: the passive every member can take, two skills (one from Qi Gathering, one from Foundation) with their three upgrades each, one skill slot, and at Immortal three masteries of which a monster takes one.\n"
+	var t := "The Kin is the body. Its branch: the passive every member can take, its skills (from Qi Gathering, from Foundation) with their upgrades, one skill slot, and at Immortal its masteries, of which a monster takes one.\n"
 	for id in NxContent.kin_ids():
 		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)]) + _nodes(NxContent.tree_nodes(id))
 	return t
 
 
 static func _elements() -> String:
-	var t := "The Element is the power. Its branch: two skills (its announced attack from Qi Gathering, the other from Foundation) with their three upgrades each, and the wider and the stronger aura. Every Element has two auras; a monster has one of them.\n"
+	var t := "The Element is the power. Its branch: its skills (its announced attack from Qi Gathering, the other from Foundation) with their upgrades.\n"
 	for id in NxContent.element_ids():
 		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)])
-		var rows: Array = []
-		for a: StringName in (NxContent._trees[id] as NxTree).auras:
-			var who: Array[String] = []
-			for s in NxContent.species_ids():
-				if NxContent.species(s).aura == a:
-					who.append(NxContent.species(s).display_name)
-			rows.append(["[b]%s[/b]" % NxContent.AURAS[a][0], NxContent.AURAS[a][1], NxContent.AURAS[a][2], ", ".join(who)])
-		t += _table(["Aura", "What it does", "Stronger", "Who has it"], rows)
 		t += _nodes(NxContent.tree_nodes(id))
 	return t
 
@@ -270,7 +258,7 @@ static func _branches(ids: Array, intro: String) -> String:
 
 
 static func _pool() -> String:
-	var t := "The special branch of a monster opens at %s. When a monster spawns it draws nodes from this pool, as many as its talent says (%s: %d · %s: %d · %s: %d), from all of it. A node may shut out a Kin or an Element. A skill of the pool brings its three upgrades.\n\n" % [
+	var t := "The special branch of a monster opens at %s. When a monster spawns it draws nodes from this pool, as many as its talent says (%s: %d · %s: %d · %s: %d), from all of it. A node may shut out a Kin or an Element. A skill of the pool brings its upgrades.\n\n" % [
 		NxContent.TAMER_STAGES[NxContent.SPECIAL_STAGE - 1], NxContent.TALENT_NAMES[0], NxContent.TALENT_NODES[0], NxContent.TALENT_NAMES[1], NxContent.TALENT_NODES[1], NxContent.TALENT_NAMES[2], NxContent.TALENT_NODES[2]]
 	var rows: Array = []
 	var nodes := NxContent.tree_nodes(NxContent.SPECIAL_POOL)
@@ -328,8 +316,10 @@ static func _skills() -> String:
 		var ups: Array[String] = []
 		for n in NxContent.skill_nodes(id, 1, true):
 			ups.append("[b]%s[/b]: %s" % [n.name, NxContent.node_text(n).trim_prefix(c.name + ": ")])
+		while ups.size() < 3:
+			ups.append("·")
 		rows.append(["[b]%s[/b]" % c.name, tags.when, " · ".join(tags.what), tags.where, NxContent.card_text(c, true), ups[0], ups[1], ups[2], ", ".join(where.get(id, ["—"]))])
-	return "Every skill has three upgrades, the same for every monster that can learn it: the first opens with the skill, the second a stage later, the third two stages later. When, what and where are read from the card; the filter knows them.\n\n" + _table(["Skill", "When", "What", "Where", "Card", "Upgrade 1", "Upgrade 2", "Upgrade 3", "Who has it"], rows)
+	return "Every skill has up to three upgrades, the same for every monster that can learn it: the first opens with the skill, the next a stage later, the last two stages later. When, what and where are read from the card; the filter knows them.\n\n" + _table(["Skill", "When", "What", "Where", "Card", "Upgrade 1", "Upgrade 2", "Upgrade 3", "Who has it"], rows)
 
 
 ## A shape as a small picture: the user below, facing up; the squares it takes in cinnabar. Made of letters in
@@ -388,98 +378,47 @@ static func _shapes() -> String:
 
 
 static func _rules() -> String:
-	var t := _head("Auras")
 	var rows: Array = []
-	for id: StringName in NxContent.AURAS:
-		var who: Array[String] = []
-		for s in NxContent.species_ids():
-			if NxContent.species(s).aura == id:
-				who.append(NxContent.species(s).display_name)
-		rows.append(["[b]%s[/b]" % NxContent.AURAS[id][0], NxContent.AURAS[id][1], NxContent.AURAS[id][2], ", ".join(who)])
-	t += _table(["Aura", "What it does", "Stronger", "Monsters"], rows)
-	rows = []
 	for id: StringName in NxContent.TRAITS:
 		rows.append(["[b]%s[/b]" % NxContent.TRAITS[id][0], NxContent.TRAITS[id][1]])
-	t += _head("Passives") + _table(["Passive", "What it does"], rows)
+	var t := _head("Passives") + _table(["Passive", "What it does"], rows)
 	rows = []
 	for r: Array in TERRAIN:
 		rows.append(["[b]%s[/b]" % r[0], r[1]])
 	t += _head("Terrain") + _table(["Terrain", "What it does"], rows)
-	var kinds := {NxBattle.BLOCK: "Blocks", NxBattle.HARM: "Harm Ground", NxBattle.SPRING: "Springs", NxBattle.CURRENT_N: "Currents", NxBattle.WARDEN: "Wardens"}
-	var boards: Array = []
-	for el: StringName in NxBattle.BOARD_THEMES:
-		var theme: Array = NxBattle.BOARD_THEMES[el]
-		boards.append([NxContent.tree_name(el) if el != &"" else "none (against a tamer)", ", ".join(theme.map(func(k: int) -> String: return kinds[k])), kinds[theme[0]]])
-	t += _head("What lies on a board") + "Every board holds 2 pairs of Blocks, 2 pairs of Harm Ground and a pair of Wardens (the small board of 5 × 5: a pair of Blocks and the Wardens), then the pairs of its Element. Wild monsters are met on the board of their Element. A way without damage always leads from one side to the other.\n" + _table(["Board of", "4 pairs on 7 × 7", "1 pair on 5 × 5"], boards)
-	t += _head("The edge falls") + "At the start of round %d and of every %dth round after it the outermost ring of the board falls, with all that stands on it: 7 × 7 becomes 5 × 5, then 3 × 3, then one square. A Tree of Life that fell with it stands again inside. No battle lasts longer than round %d.\n" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY, NxBattle.EDGE_FIRST + 2 * NxBattle.EDGE_EVERY]
-	t += _head("Warden") + "A pair stands between the start rows. A Warden belongs to no side and has no turn; it has %d HP and the aura Thorn Hide, which hurts the monsters of both sides. It can be struck and moved.\n" % NxBattle.WARDEN_HP
-	t += _head("Tree of Life") + "Every side has one; it has no HP and no turn. Only an announced attack strikes it, and one fells it; it can be pushed and pulled. When it falls, every monster of its side takes damage by the stage of that side (%s), and it stands again %d rounds later. Passives of the tamer let it stand 2 or 3 announced attacks and give it an aura.\n" % [" / ".join(NxBattle.TREE_HARM.map(func(x: int) -> String: return str(x))), NxBattle.TREE_ROUNDS]
+	t += _head("What lies on a board") + "%d Blocks and %d Currents on 7 × 7, %d and %d on 5 × 5, each on a square drawn for it alone, anywhere. The board has no sides.\n" % [NxBattle.BLOCKS, NxBattle.CURRENTS, NxBattle.SMALL_BOARD, NxBattle.SMALL_BOARD]
+	t += _head("The edge falls") + "At the start of round %d and of every %dth round after it the outermost ring of the board falls, with all that stands on it, Statues too: 7 × 7 becomes 5 × 5, then 3 × 3, then one square. No battle lasts longer than round %d.\n" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY, NxBattle.EDGE_FIRST + 2 * NxBattle.EDGE_EVERY]
 	return t
 
 
 ## Every rule of the battle in short points (docs/battle.md); the battle shows it as its help.
-## The rules of the statue battle, a test (godot/README.md), in the form of `rules`.
-static func statue_rules() -> String:
+static func rules() -> String:
 	var parts: Array = [
 		["The aim", [
 			"Every monster has a [b]Statue[/b] · lost: the last Statue of a side has fallen",
 			"A Statue has no turn · it calls [b]Copies[/b] of its monster, and the Copies fight",
 			"Nothing is rolled · nothing is hidden · the board shows what will happen",
 		]],
-		["Hits", [
-			"[b]Only an announced attack hits[/b] · it acts at the start of its monster's next turn: one turn to answer it",
-			"It hits everyone in its squares, the own side too · one hit fells a Copy",
-			"A Statue stands as many hits as its monster gives it (1 at first)",
-			"Nothing else hurts: no collision, no ground, no aura · the numbers of damage on the cards mean nothing here",
-			"[b]With the switch “Copies: HP”[/b]: a Copy has HP · an announced attack deals damage to Copies and a hit to a Statue · a skill that acts at once deals damage to Copies",
-		]],
 		["Statue and Copies", [
-			"A Statue cannot be moved, unless its monster lets it be pushed and pulled",
+			"A Statue is never moved · it has no HP: it stands the announced attacks its monster gives it (1 at first)",
+			"A Copy has [b]HP[/b], [b]AP[/b] and [b]Tempo[/b], the skills its monster carries and its passives",
 			"A monster says: how many Copies at one time · how many at the start · after how many rounds a missing one comes",
 			"Before round 1 the Statues are set by hand, inside the outermost ring · the slowest monster's first, the fastest's last",
 			"A Copy comes at the start of a round, beside its Statue: north, west, south, east, the first free square · none while all four are taken",
 			"When a Statue falls its Copies stay and no more come",
 		]],
-		["Round and turn", [
-			"A round: every Copy one turn, by Tempo · a tie: the sides take turns",
-			"Step: 1 Tempo while any is left, then 1 AP · out of an announced attack, paid with AP: all the AP left",
-			"Skill: the AP on its card, once per turn · announcing ends the turn",
-			"An announced attack belongs to its Copy: push the Copy and the attack moves · it lapses when the Copy falls",
-			"[b]A push moves the whole row[/b]: what stands in the way is pushed on, and what stands behind it · the edge, a Block and a Statue that cannot be moved end it · a pull moves no row",
-		]],
-		["The board", [
-			"No sides · Blocks: they block steps and pushes · a push moves one 1 square · an announced attack breaks it",
-			"Currents: carry 1 square on entering and at the start of a turn",
-			"The edge falls at the start of round %d and of every %dth round after it, with all that stands on it, Statues too" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY],
-		]],
-	]
-	var t := ""
-	for part: Array in parts:
-		t += _head(part[0])
-		for line: String in part[1]:
-			t += "  •  %s\n" % line
-	return t
-
-
-static func rules() -> String:
-	var parts: Array = [
-		["The aim", [
-			"Won: every monster of the other side has fallen · a side with nothing but Sprites has lost",
-			"Nothing is rolled · nothing is hidden · the board shows what will happen",
-			"A push acts at once · strong damage is announced: one turn to answer it",
-		]],
-		["A monster", [
-			"[b]HP[/b]: at 0 it falls and leaves the board",
-			"[b]AP[/b]: 3 to 5 each turn, for steps and skills · AP left over are lost",
-			"[b]Tempo[/b]: the higher acts earlier · also a store of free steps",
-			"One aura · its own skill · the skills it carries · its passives",
+		["Damage", [
+			"Skills alone hurt · nothing else does: no push, no ground",
+			"[b]A skill at once[/b]: its damage to Copies · nothing to a Statue",
+			"[b]An announced attack[/b]: its damage to Copies and [b]one hit to a Statue[/b] · it acts at the start of its Copy's next turn: one turn to answer it",
+			"A skill hits everyone in its squares, the own side too",
+			"A Copy at 0 HP falls · its Statue calls the next when its rounds are over",
 		]],
 		["Round and turn", [
-			"A round: every monster one turn, by Tempo · a tie: the sides take turns, side one first in round 1",
-			"Start of a turn, in order: its announced attack acts → a Bolt strikes → a Current carries it → a Spring heals 1 → it gets its AP",
+			"A round: every Copy one turn, by Tempo · a tie: side one first",
+			"Start of a turn, in order: its announced attack acts → a Bolt strikes → a Current carries it → it gets its AP",
 			"In a turn, in any order: step · skill · end the turn",
 			"Four directions, never diagonal",
-			"Nothing happens at the end of a turn or of a round",
 		]],
 		["Steps", [
 			"Onto a free neighbouring square",
@@ -488,78 +427,48 @@ static func rules() -> String:
 			"[b]Out of an announced attack[/b], paid with AP: takes all the AP left · paid with Tempo: as always",
 			"The order of the round stays that of the Tempo at the start",
 		]],
-		["Damage: four sources", [
-			"[b]Skill[/b]: at once 0 to 2 · announced 4 to 8",
-			"[b]Collision[/b]: 1 to the one moved · 1 to a monster in its way",
-			"[b]Harm Ground and Thorn Hide[/b]: 1",
-			"[b]Fall of the own Tree of Life[/b]: 2 / 3 / 4 / 5 to every monster of its side, by the stage of that side",
-			"Three moments only: when you do it · when a square is entered · at the start of a turn",
-		]],
 		["Skills", [
 			"Cost: the AP on the card · each skill once per turn · faces one of four directions",
 			"[b]Strike[/b] · at once · damage and a push or pull on everyone in its shape",
-			"[b]Announced attack[/b] · start of its monster's next turn · announcing ends the turn",
+			"[b]Announced attack[/b] · start of its Copy's next turn · announcing ends the turn",
 			"[b]Rush[/b] · at once · runs straight, enters every square · strikes and pushes the first in its way, then stops",
 			"[b]Announced rush[/b] · a rush that strikes hard, a turn later",
-			"[b]Terrain[/b] · at once · Plain squares become Harm Ground, a Block, a Spring or a Current",
+			"[b]Terrain[/b] · at once · Plain squares become a Block or a Current",
 			"[b]Marker[/b] · first use marks the own square · next use returns there, once",
-			"[b]Sprite[/b] · calls a Sprite: HP, Thorn Hide, no turn · any number · fades after %d rounds (the number beside its name), and all with their caller" % NxBattle.SPRITE_ROUNDS,
-			"[b]Swap[/b] · changes places with the first monster in its shape",
-			"[b]Leap over[/b] · lands on the furthest free square, over monsters and Blocks",
+			"[b]Swap[/b] · changes places with the first Copy in its shape",
+			"[b]Leap over[/b] · lands on the furthest free square, over Copies and Blocks",
 			"[b]Turn[/b] · announced attacks in its shape now face its way, an ally's too",
 			"[b]Hold[/b] · an enemy cannot step in its next turn · of three turns at most one is held",
-			"Returning, swapping and landing are entering",
 		]],
 		["The announced attack", [
 			"Its squares are marked with its damage until it acts",
-			"Belongs to its monster, not to the squares: moves with it, keeps its direction",
-			"Push its monster and the attack moves",
-			"Hits everyone in its squares, allies too",
+			"Belongs to its Copy, not to the squares: moves with it, keeps its direction",
+			"Push its Copy and the attack moves",
 			"Breaks every Block in its squares, before anyone is moved",
-			"Lapses when its monster falls",
-			"The only thing that fells a Tree of Life",
+			"Lapses when its Copy falls",
+			"The only thing that fells a Statue",
 		]],
 		["Push and pull", [
 			"Push: away from the user · around the user: outward · pull: toward the user",
-			"Square by square · every square is entered",
-			"Blocked by the edge, a Block or a monster: a collision, and the move ends",
-			"A Block in the squares of a push or pull moves too: always 1 square · no damage to it · into a monster: 1 damage to the monster",
+			"[b]A push moves the whole row[/b]: what stands in the way is pushed on, and what stands behind it",
+			"The edge, a Block and a Statue end a row · nothing hurts",
+			"A pull moves no row: what stands between blocks",
+			"A Block in the squares of a push or pull moves too: always 1 square",
 			"Order inside a skill: damage → the fallen leave → the others move, the furthest first",
-			"Nothing stands against a push but the Guard of the tamer",
 		]],
 		["The board", [
-			"7 × 7 · one against one: 5 × 5 · mirrored through its centre",
-			"A square: one terrain · at most one occupant (monster, Sprite, Warden, Tree of Life, Block)",
-			"A way without damage always leads from one side to the other",
-			"Wild monsters are met on the board of their Element",
+			"7 × 7 · one against one: 5 × 5 · no sides",
+			"A square: one terrain · at most one occupant (Statue, Copy, Block)",
 		] + TERRAIN.map(func(r: Array) -> String: return "[b]%s[/b]: %s" % [r[0], r[1]])],
-		["Warden", [
-			"No side · no turn · %d HP · Thorn Hide that hurts both sides" % NxBattle.WARDEN_HP,
-			"Can be struck and moved by both",
-		]],
-		["Tree of Life", [
-			"One per side · no HP · no turn",
-			"One announced attack fells it, whatever its damage · nothing else hurts it · can be pushed and pulled by both",
-			"Falls: 2 / 3 / 4 / 5 damage to every monster of its side, by the stage of that side · stands again %d rounds later" % NxBattle.TREE_ROUNDS,
-			"Passives of the tamer: stands 2 or 3 announced attacks · an aura (Lifesap or Thorn Hide)",
-		]],
 		["The edge falls", [
-			"Start of round %d, then every %dth round: the outermost ring falls with all on it" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY],
+			"Start of round %d, then every %dth round: the outermost ring falls with all on it, Statues too" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY],
 			"The ring is marked the round before",
 			"7 × 7 → 5 × 5 → 3 × 3 → one square · no battle outlasts round %d" % (NxBattle.EDGE_FIRST + 2 * NxBattle.EDGE_EVERY),
 		]],
-		["Auras", [
-			"On the 4 squares around its monster · moves with it",
-			"Acts on others, never on its own monster",
-			"Wider: all 8 squares · stronger: counts twice",
-			"[b]Thorn Hide[/b] hurts when the two come together, whoever is moved: pushed, pulled, carried or called onto an enemy",
-			"Only the step of its own monster brings no damage (passive Bristling: that too)",
-			"Every aura: page “Auras and board”",
-		]],
 		["The tamer", [
-			"A tamer skill: in the turn of an own monster · costs no AP",
-			"Bolt: announced · strikes at the start of a turn",
-			"Catching: a wild monster that falls on Seal Ground is caught · nothing is rolled",
+			"A tamer skill: in the turn of an own Copy · costs no AP · a few per battle",
+			"Bolt: announced · strikes at the start of a turn, like an announced attack",
+			"Guard: a Copy takes no damage until its next turn",
 		]],
 	]
 	var t := ""
@@ -571,18 +480,16 @@ static func rules() -> String:
 
 
 static func _tamer() -> String:
-	var t := "A tamer skill is used in the turn of an own monster and costs no AP. The Seal is always with the tamer and does not count as a use.\n"
+	var t := "A tamer skill is used in the turn of an own Copy and costs no AP.\n"
 	var rows: Array = []
 	for n in NxContent.tamer_branch(&""):
 		rows.append([_stage(int(n.tier)), "[b]%s[/b]" % n.name, NxContent.tamer_node_text(n)])
 	t += _head("Passives of the tamer") + _table(["From", "Passive", "What it does"], rows)
-	var ids: Array[StringName] = [NxContent.SEAL]
-	var rest := NxContent.tamer_skill_ids()
-	rest.sort_custom(func(a: StringName, b: StringName) -> bool: return NxContent.tamer_skill(a).tier < NxContent.tamer_skill(b).tier)
-	ids.append_array(rest)
+	var ids := NxContent.tamer_skill_ids()
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return NxContent.tamer_skill(a).tier < NxContent.tamer_skill(b).tier)
 	for id in ids:
 		var card := NxContent.tamer_card(id)
-		t += _head("%s  ·  %s" % [card.name, "always with the tamer" if id == NxContent.SEAL else "from " + _stage(NxContent.tamer_skill(id).tier)])
+		t += _head("%s  ·  %s" % [card.name, "from " + _stage(NxContent.tamer_skill(id).tier)])
 		t += NxContent.tamer_card_text(card) + "\n"
 		rows = []
 		var names := {}

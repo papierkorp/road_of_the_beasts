@@ -1,113 +1,88 @@
 extends SceneTree
-## Measuring tool: the AI plays both sides of battles with monsters and tamers drawn at random at one rank, and
-## writes one JSON line per battle (who had what, who won, rounds, uses and damage by cause). See tools/README.md.
-# -- <rank> <battles> <seed> <outfile> [<team> [<catch> [<size> [<skills first>]]]]
-# <team>: monsters per side, 1 to 3 (3 without it), or `3:1` for three against one. <skills first>: so many of
-# the first rises of every monster learn a skill. <catch>: `new` or `old`: side 1 are wild monsters without a tamer
-# and side 0 tries to catch with the Seal; `old` plays the Seal as one square for 2 rounds, `none` is a battle of two
-# tamers. <size>: the side of the board, 5 or 7 (without it the one the game takes for that team).
+## Measuring tool for the battle: the AI sets the Statues and plays both sides; one line per run with the sums.
+## See tools/README.md.
+# -- <team> <size> <battles> <seed> [<rank> [<copies> <at start> <rounds> <hits> [tamers]]]
+# <team>: monsters per side, or `3:1`. <size>: the side of the board, 5 or 7. <rank>: 0 to 15, or `a:b` for side
+# one at rank a against side two at rank b. `tamers`: each side has a tamer of its rank, drawn at random.
 
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
-	var rank := int(a[0]); var count := int(a[1]); var seed := int(a[2])
-	var f := FileAccess.open(a[3], FileAccess.WRITE)
-	var sizes: Array = [3, 3]
-	if a.size() > 4:
-		sizes = [int(a[4].get_slice(":", 0)), int(a[4].get_slice(":", 1)) if ":" in a[4] else int(a[4])]
-	var team: int = maxi(sizes[0], sizes[1])
-	var skills_first := int(a[7]) if a.size() > 7 else 0
-	var catching: String = a[5] if a.size() > 5 and a[5] != "none" else ""
-	NxBattle.SIZE = int(a[6]) if a.size() > 6 else NxBattle.board_size(team)
+	var sizes: Array = [int(a[0].get_slice(":", 0)), int(a[0].get_slice(":", 1)) if ":" in a[0] else int(a[0])]
+	NxBattle.SIZE = int(a[1])
+	var count := int(a[2])
 	var rng := RandomNumberGenerator.new()
-	rng.seed = seed
+	rng.seed = int(a[3])
+	var ranks: Array = [2, 2]                 # `<rank>` may be `a:b`: side one at rank a, side two at rank b
+	if a.size() > 4:
+		ranks = [int(a[4].get_slice(":", 0)), int(a[4].get_slice(":", 1)) if ":" in a[4] else int(a[4])]
+	var stats: Array = [2, 1, 2, 1]
+	if a.size() > 8:
+		stats = [int(a[5]), int(a[6]), int(a[7]), int(a[8])]
+	var tamers := a.size() > 9 and a[9] == "tamers"
 	var ids := NxContent.species_ids()
-	var stage := NxBuild.tamer_stage(rank)
+	var sum := {rounds = 0, under3 = 0, over5 = 0, win0 = 0, win1 = 0, draw = 0, open = 0, first = 0, firsts = 0, announced = 0, hits = 0, copies = 0, tamer = 0, lastwin = 0, set = 0, fastwin = 0}
 	for n in count:
-		var rec := {rank = rank, sides = []}
-		var teams := [[], []]
+		var teams: Array = [[] as Array[NxUnit], [] as Array[NxUnit]]
 		for side in 2:
-			var info := {species = [], blueprint = [], nature = [], nodes = [], skills = [], tempo = 0, hp = 0, ap = 0}
 			for i in sizes[side]:
-				var sp := NxContent.species(ids[rng.randi_range(0, ids.size() - 1)])
-				var m := NxBuild.random_monster(sp, rank, rng, skills_first)
-				var u := NxBuild.monster(m, stage)
+				var u := NxBuild.monster(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), ranks[side], rng, NxBuild.SKILLS_FIRST), NxBuild.tamer_stage(ranks[side]))
+				u.copies = stats[0]; u.copies_start = stats[1]; u.copy_rounds = stats[2]; u.statue_hits = stats[3]
 				teams[side].append(u)
-				info.species.append(String(sp.id)); info.blueprint.append(String(m.blueprint)); info.nature.append(String(m.nature))
-				for id in m.nodes:
-					info.nodes.append((String(sp.id) + ":" + id) if id == "own_mastery" else String(id))
-				info["talent"] = info.get("talent", []) + [m.talent]
-				for c in u.skills:
-					info.skills.append(String(c.id))
-				info.tempo += u.tempo; info.hp += u.max_hp; info.ap += u.max_ap
-			rec.sides.append(info)
-		var ta: Array[NxUnit] = []; ta.assign(teams[0])
-		var tb: Array[NxUnit] = []; tb.assign(teams[1])
-		var b := NxBattle.create(ta, tb, rng.randi(), true, NxContent.species(tb[0].species).element if catching != "" else &"")
-		b.wild = catching != ""
-		for side in 2:
-			if b.wild and side == 1:
-				rec.sides[side]["tamer_skills"] = []; rec.sides[side]["tamer_nodes"] = []
-				b.tamers[side].stage = stage
-				continue
-			b.tamers[side] = NxBuild.random_tamer(rank, rng, b.wild)
-			if catching == "old":
-				b.tamers[side].skills[0].shape = &"single"
-				b.tamers[side].skills[0].reach = 2
-			rec.sides[side]["tamer_skills"] = b.tamers[side].skills.map(func(c): return String(c.id))
-			rec.sides[side]["tamer_nodes"] = b.tamers[side].nodes.map(func(x): return String(x))
+		var b := NxBattle.create(teams[0], teams[1], rng.randi())
+		if tamers:
+			for side in 2:
+				b.tamers[side] = NxBuild.random_tamer(ranks[side], rng)
+		var last := -1                          # the side that set last
+		var fast := -1                          # the side of the fastest monster: the last of the order as the battle made it
+		if not b.placing.is_empty():
+			fast = b.placing[-1].side
+		while not b.placing.is_empty():
+			last = b.placing[0].side
+			b.place(NxAi.place(b))
+		b.events.clear()
 		b.start()
-		var uses := [{}, {}]; var dmg := {}; var tused := [{}, {}]; var steps := [0, 0]; var fell_by := {}
-		var seen := 0
-		var last_cause := ""
-		while not b.over and b.round_no <= 40:
-			var serial := b.serial
+		var first := 0
+		var guard := 0
+		while not b.over and guard < 1500:
+			guard += 1
+			var me := b.serial
 			for act in NxAi.plan(b):
 				NxAi.act(b, act)
-				if b.over or b.serial != serial:
+				if b.over or b.serial != me:
 					break
-			if not b.over and b.serial == serial:
+			if not b.over and b.serial == me:
 				b.end_turn()
-			while seen < b.events.size():
-				var e: Dictionary = b.events[seen]; seen += 1
-				var side: int = b.units[e.unit].side if e.unit >= 0 else -1
+			for e in b.events:
 				match e.type:
-					"use", "announce":
-						if side >= 0 and " uses " in e.text or " announces " in e.text:
-							var name: String = e.text.get_slice(" uses ", 1) if " uses " in e.text else e.text.get_slice(" announces ", 1)
-							name = name.get_slice(":", 0)
-							if side >= 0:
-								uses[side][name] = uses[side].get(name, 0) + 1
-					"tamer":
-						if " uses " in e.text:
-							var s := int(e.text.get_slice("side ", 1).get_slice(" ", 0)) - 1
-							var name: String = e.text.get_slice(" uses ", 1)
-							tused[s][name] = tused[s].get(name, 0) + 1
-					"move":
-						steps[side] += 1
-					"damage":
-						var cause: String = e.text.get_slice("(", 1).get_slice(")", 0).get_slice(",", 0)
-						if " of " in cause:
-							cause = cause.get_slice(" of ", 0)
-						if cause.begins_with("collision"):
-							cause = "collision"
-						dmg[cause] = dmg.get(cause, 0) + int(e.amount)
-						last_cause = cause
+					"announce": sum.announced += 1
+					"damage": sum.hits += 1
 					"fall":
-						if "Tree of Life" in e.text:
-							fell_by["TREE"] = fell_by.get("TREE", 0) + 1
-						else:
-							fell_by[last_cause] = fell_by.get(last_cause, 0) + 1
-		rec["caught"] = b.caught.size()
-		rec["team"] = sizes
-		rec["size"] = NxBattle.SIZE
-		rec["rounds"] = b.round_no
-		rec["ended"] = b.over
-		rec["winner"] = b.winner if b.over else 2
-		rec["uses"] = uses; rec["dmg"] = dmg; rec["tamer_used"] = tused; rec["steps"] = steps; rec["fell_by"] = fell_by
-		rec["pace_left"] = [0, 0]
-		for u in b.units:
-			if not u.sprite:
-				rec.pace_left[u.side] += u.pace
-		f.store_line(JSON.stringify(rec))
-		f.flush()
+						if b.units[e.unit].statue and first == 0:
+							first = b.round_no
+						elif b.units[e.unit].copy_of >= 0:
+							sum.copies += 1
+					"tamer": sum.tamer += 1
+			b.events.clear()
+		sum.rounds += b.round_no
+		sum.under3 += 1 if b.round_no < 3 else 0
+		sum.over5 += 1 if b.round_no > 5 else 0
+		if not b.over:
+			sum.open += 1
+		elif b.winner == 2:
+			sum.draw += 1
+		else:
+			sum["win%d" % b.winner] += 1
+			if b.winner == last:
+				sum.lastwin += 1
+			if b.winner == fast:
+				sum.fastwin += 1
+		if last >= 0:
+			sum.set += 1
+		if first > 0:
+			sum.first += first
+			sum.firsts += 1
+	var c := float(count)
+	# ROW | team | rank | board | tamers | battles | mean rounds | under 3 | over 5 | side one / side two / draw | not ended |
+	# first Statue falls (mean round) | announced | losses of HP and hits | Copies felled | tamer skills | last setter won | fastest side won
+	print("ROW | %s | %s | %d | %s | %d | %.1f | %d | %d | %d / %d / %d | %d | %.1f | %.1f | %.1f | %.1f | %.1f | %s | %s |" % [a[0].replace(":", " against ") if ":" in a[0] else "%s against %s" % [a[0], a[0]], a[4] if a.size() > 4 else "2", NxBattle.SIZE, "yes" if tamers else "no", count, sum.rounds / c, sum.under3, sum.over5, sum.win0, sum.win1, sum.draw, sum.open, float(sum.first) / maxi(1, sum.firsts), sum.announced / c, sum.hits / c, sum.copies / c, sum.tamer / c, ("%d of %d" % [sum.lastwin, sum.set]) if sum.set > 0 else "—", ("%d of %d" % [sum.fastwin, sum.set]) if sum.set > 0 else "—"])
 	quit()

@@ -12,7 +12,6 @@ look_color = Color(0.6, 0.5, 0.2, 1)
 hp = 8
 ap = 3
 tempo = 3
-aura = &"dread"
 kin = &"kin_swarm"
 element = &"elem_metal"
 signature = &"burrow"

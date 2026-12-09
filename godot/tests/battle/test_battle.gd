@@ -1,0 +1,340 @@
+extends GdUnitTestSuite
+## The rules of the battle (docs/battle.md): Statues, Copies, announced attacks, the row a push moves, the tamer.
+
+
+func _monster(name: String, tempo: int, skills: Array, copies := 2, at_start := 1, rounds := 2) -> NxUnit:
+	var u := NxUnit.new()
+	u.name = name
+	u.max_hp = 9
+	u.max_ap = 3
+	u.tempo = tempo
+	u.copies = copies
+	u.copies_start = at_start
+	u.copy_rounds = rounds
+	for s: StringName in skills:
+		u.skills.append(NxContent.card(s))
+	return u
+
+
+## One monster a side on an empty board of 7 × 7, set by hand for the cases: the Statues at (3, 6) and (3, 0),
+## units 0 and 1; the Copies of A beside its Statue, north first, then those of B. A Copy has 3 HP.
+func _battle(a: NxUnit, b: NxUnit) -> NxBattle:
+	NxBattle.SIZE = 7
+	var x := NxBattle.new()
+	x.terrain.resize(49)
+	NxBattle._mould(a, 0)
+	NxBattle._mould(b, 1)
+	x._raise_statue(0, 0, a, Vector2i(3, 6))
+	x._raise_statue(1, 0, b, Vector2i(3, 0))
+	for st: NxUnit in [x.units[0], x.units[1]]:
+		for k in st.mould.copies_start:
+			x._call_copy(st)
+	x.start()
+	x.events.clear()
+	return x
+
+
+func _tamer(x: NxBattle, side: int, skill: StringName, flags: Array = []) -> void:
+	var card := NxContent.tamer_card(skill)
+	card.flags = flags
+	x.tamers[side] = NxBattle.new_tamer([card])
+
+
+func test_the_content_is_sound() -> void:
+	assert_array(NxContent.problems()).is_empty()
+
+
+func test_every_monster_has_a_statue_and_its_copies_at_the_start() -> void:
+	var x := _battle(_monster("A", 3, [&"ram", &"rend"], 3, 2), _monster("B", 1, [&"ram", &"rend"]))
+	assert_bool(x.units[0].statue and x.units[1].statue).is_true()
+	assert_that(x.units[0].pos).is_equal(Vector2i(3, 6))
+	assert_int(x.copies_of(x.units[0])).is_equal(2)
+	assert_int(x.copies_of(x.units[1])).is_equal(1)
+	assert_that(x.units[2].pos).is_equal(Vector2i(3, 5))           # north of its Statue first
+	assert_that(x.units[3].pos).is_equal(Vector2i(2, 6))           # then west
+	assert_int(x.units[2].max_hp).is_equal(3)                      # a third of the 9 HP of its monster
+	assert_bool(x.active().copy_of == 0).is_true()                 # Copies have the turns, Statues none
+	assert_int(x.queue.size()).is_equal(3)
+
+
+func test_a_monster_without_an_announced_attack_takes_one() -> void:
+	var x := _battle(_monster("A", 3, [&"ram"]), _monster("B", 1, [&"rend"]))
+	assert_bool(x.units[2].skills.any(func(c: Dictionary) -> bool: return c.kind == &"surge")).is_true()
+
+
+func test_a_skill_at_once_hurts_a_copy_and_neither_hurts_nor_moves_a_statue() -> void:
+	var b := _monster("B", 1, [&"ram", &"rend"])
+	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), b)
+	var a := x.units[2]
+	var foe := x.units[3]
+	a.pos = Vector2i(2, 2)
+	foe.pos = Vector2i(2, 1)
+	x.use_skill(0, 0)                                              # Ram north: 1 damage, pushes 1
+	assert_int(foe.hp).is_equal(2)
+	assert_that(foe.pos).is_equal(Vector2i(2, 0))
+	a.pos = Vector2i(2, 1)
+	a.used.clear()
+	a.ap = 3
+	x.use_skill(0, 0)                                              # against the edge: it stays, and nothing hurts
+	assert_int(foe.hp).is_equal(1)
+	assert_that(foe.pos).is_equal(Vector2i(2, 0))
+	a.pos = Vector2i(3, 1)
+	a.used.clear()
+	a.ap = 3
+	x.use_skill(0, 0)                                              # Ram at the Statue
+	assert_that(x.units[1].pos).is_equal(Vector2i(3, 0))
+	assert_int(x.units[1].hp).is_equal(1)
+	assert_bool(x.over).is_false()
+
+
+func test_an_announced_attack_deals_half_to_a_copy_and_a_new_copy_comes_after_its_rounds() -> void:
+	var x := _battle(_monster("A", 3, [&"ram", &"rend"], 1), _monster("B", 1, [&"ram", &"rend"], 1, 1, 2))
+	var a := x.units[2]
+	var foe := x.units[3]
+	assert_int(x.skill_damage(a, a.skills[1])).is_equal(4)         # Rend: 7, half rounded up
+	a.pos = Vector2i(2, 3)
+	foe.pos = Vector2i(2, 2)
+	x.use_skill(1, 0)                                              # A announces Rend north
+	x.end_turn()                                                   # B stays
+	assert_int(x.round_no).is_equal(2)                             # Rend acted at the start of A's turn
+	assert_bool(foe.alive).is_false()
+	assert_bool(x.over).is_false()
+	assert_int(x.units[1].next_copy).is_equal(4)
+	x.end_turn()
+	assert_int(x.round_no).is_equal(3)
+	assert_int(x.copies_of(x.units[1])).is_equal(0)
+	x.end_turn()
+	assert_int(x.round_no).is_equal(4)
+	assert_int(x.copies_of(x.units[1])).is_equal(1)
+	assert_int(x.units[1].next_copy).is_equal(0)
+
+
+func test_the_side_whose_last_statue_falls_has_lost_whatever_copies_stand() -> void:
+	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
+	x.units[2].pos = Vector2i(3, 1)
+	x.units[3].pos = Vector2i(6, 3)
+	x.use_skill(1, 0)                                              # Rend at the Statue of B
+	x.end_turn()
+	assert_bool(x.over).is_true()
+	assert_int(x.winner).is_equal(0)
+	assert_bool(x.units[3].alive).is_true()
+
+
+func test_a_statue_stands_the_hits_its_monster_gives_it_and_an_attack_hits_its_own_side_too() -> void:
+	var a := _monster("A", 3, [&"ram", &"rend"])
+	a.statue_hits = 2
+	var x := _battle(a, _monster("B", 1, [&"ram", &"rend"]))
+	x.units[2].pos = Vector2i(3, 5)
+	x.use_skill(1, 2)                                              # Rend south, at its own Statue
+	x.end_turn()
+	assert_int(x.units[0].hp).is_equal(1)
+	assert_bool(x.over).is_false()
+
+
+func test_a_push_moves_the_whole_row_until_the_edge_a_block_or_a_statue() -> void:
+	var x := _battle(_monster("A", 3, [&"shove", &"rend"]), _monster("B", 1, [&"ram", &"rend"], 2, 2))
+	var a := x.units[2]
+	var b1 := x.units[3]
+	var b2 := x.units[4]
+	a.pos = Vector2i(0, 5)
+	b1.pos = Vector2i(0, 4)
+	b2.pos = Vector2i(0, 3)
+	x.use_skill(0, 0)                                              # Shove pushes 2: both go 2
+	assert_that(b1.pos).is_equal(Vector2i(0, 2))
+	assert_that(b2.pos).is_equal(Vector2i(0, 1))
+	assert_int(b1.hp + b2.hp).is_equal(6)                          # nothing hurts
+	a.pos = Vector2i(0, 3)
+	a.used.clear()
+	a.ap = 3
+	x.use_skill(0, 0)                                              # one square, then the edge holds the row
+	assert_that(b1.pos).is_equal(Vector2i(0, 1))
+	assert_that(b2.pos).is_equal(Vector2i(0, 0))
+	a.pos = Vector2i(3, 2)                                         # a Copy before the Statue of B at (3, 0)
+	b1.pos = Vector2i(3, 1)
+	a.used.clear()
+	a.ap = 3
+	x.use_skill(0, 0)
+	assert_that(b1.pos).is_equal(Vector2i(3, 1))
+	assert_that(x.units[1].pos).is_equal(Vector2i(3, 0))
+	x.terrain[2 * 7 + 5] = NxBattle.BLOCK                          # a Block ends a row
+	a.pos = Vector2i(5, 5)
+	b1.pos = Vector2i(5, 4)
+	b2.pos = Vector2i(5, 3)
+	a.used.clear()
+	a.ap = 3
+	x.use_skill(0, 0)
+	assert_that(b1.pos).is_equal(Vector2i(5, 4))
+	assert_that(b2.pos).is_equal(Vector2i(5, 3))
+
+
+func test_a_pull_moves_no_row_and_a_current_carries_once() -> void:
+	var x := _battle(_monster("A", 3, [&"hook", &"rend"]), _monster("B", 1, [&"ram", &"rend"], 2, 2))
+	var a := x.units[2]
+	var b1 := x.units[3]
+	var b2 := x.units[4]
+	a.pos = Vector2i(6, 6)                                         # Hook pulls on the second and third square ahead
+	b1.pos = Vector2i(6, 5)
+	b2.pos = Vector2i(6, 4)
+	x.use_skill(0, 0)
+	assert_that(b2.pos).is_equal(Vector2i(6, 4))                   # b1 stands between: it does not come
+	assert_that(b1.pos).is_equal(Vector2i(6, 5))
+	x.terrain[3 * 7 + 1] = NxBattle.CURRENT_E
+	x.terrain[3 * 7 + 2] = NxBattle.CURRENT_E
+	a.pos = Vector2i(1, 4)
+	a.pace = 3
+	x.step(0)                                                      # onto a Current east: carried one square, not two
+	assert_that(a.pos).is_equal(Vector2i(2, 3))
+
+
+func test_statues_are_set_in_the_order_of_tempo_and_a_copy_comes_beside_in_a_fixed_order_or_not_at_all() -> void:
+	NxBattle.SIZE = 7
+	var a: Array[NxUnit] = [_monster("Slow", 2, [&"ram", &"rend"]), _monster("Fast", 6, [&"ram", &"rend"])]
+	var b: Array[NxUnit] = [_monster("Mid", 4, [&"ram", &"rend"], 3, 1, 1)]
+	var x := NxBattle.create(a, b, 5)
+	assert_array(x.placing.map(func(p: Dictionary) -> String: return p.mould.name)).is_equal(["Slow", "Mid", "Fast"])
+	assert_int(Array(x.terrain).count(NxBattle.BLOCK)).is_equal(NxBattle.BLOCKS)
+	assert_bool(x.place(Vector2i(0, 0))).is_false()               # not on the outermost ring
+	x.terrain.fill(NxBattle.PLAIN)
+	x.terrain[2 * 7 + 3] = NxBattle.BLOCK                          # north of (3, 3)
+	x.place(Vector2i(5, 5))
+	x.place(Vector2i(3, 3))
+	x.place(Vector2i(1, 1))
+	assert_bool(x.placing.is_empty()).is_true()
+	var mid := x.units[1]
+	assert_that(x.units.filter(func(u: NxUnit) -> bool: return u.copy_of == mid.index)[0].pos).is_equal(Vector2i(2, 3))      # north is a Block: west
+	assert_that(x.units.filter(func(u: NxUnit) -> bool: return u.copy_of == 2)[0].pos).is_equal(Vector2i(1, 0))
+	x.terrain[4 * 7 + 3] = NxBattle.BLOCK                          # south and east shut too
+	x.terrain[3 * 7 + 4] = NxBattle.BLOCK
+	x.start()
+	assert_int(mid.next_copy).is_equal(2)
+	while x.round_no < 3:
+		x.end_turn()
+	assert_int(x.copies_of(mid)).is_equal(1)                       # no square beside it: none comes
+	assert_int(mid.next_copy).is_equal(2)                          # it stays due
+
+
+func test_a_tie_in_tempo_goes_to_side_one_and_first_move_of_side_two_turns_it() -> void:
+	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 3, [&"ram", &"rend"]))
+	assert_int(x.active().side).is_equal(0)
+	x.end_turn()
+	x.end_turn()
+	assert_int(x.round_no).is_equal(2)
+	assert_int(x.active().side).is_equal(0)                        # in every round
+	x.tamers[1].passives = [&"first"]
+	x.end_turn()
+	x.end_turn()
+	assert_int(x.active().side).is_equal(1)
+
+
+func test_steadfast_and_evasive_take_one_off_and_the_edge_falls_with_all_on_it() -> void:
+	var b := _monster("B", 1, [&"ram", &"rend"])
+	b.traits = [&"evasive"]
+	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), b)
+	x.units[2].pos = Vector2i(2, 2)
+	x.units[3].pos = Vector2i(2, 1)
+	x.use_skill(0, 0)                                              # Ram: 1 damage, 1 less
+	assert_int(x.units[3].hp).is_equal(3)
+	x.round_no = NxBattle.EDGE_FIRST - 1
+	x.units[2].pos = Vector2i(3, 3)
+	x.turn = x.queue.size() - 1
+	x.end_turn()                                                   # the edge falls: both Statues stand on it
+	assert_bool(x.over).is_true()
+	assert_int(x.winner).is_equal(2)
+
+
+func test_a_bolt_strikes_like_an_announced_attack_and_a_guard_keeps_a_copy() -> void:
+	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
+	_tamer(x, 0, &"bolt")
+	assert_bool(x.use_tamer(0, Vector2i(3, 0))).is_true()          # at the Statue of B, in the turn of A's Copy
+	assert_bool(x.can_tamer(0)).is_false()                         # once per battle
+	x.end_turn()
+	x.end_turn()
+	assert_bool(x.over).is_true()                                  # it struck at the start of that Copy's next turn
+	assert_int(x.winner).is_equal(0)
+	var y := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
+	_tamer(y, 1, &"guard")
+	y.units[2].pos = Vector2i(2, 2)
+	y.units[3].pos = Vector2i(2, 1)
+	y.end_turn()
+	assert_bool(y.use_tamer(0, Vector2i(2, 1))).is_true()          # B guards its Copy
+	y.end_turn()
+	y.use_skill(0, 0)                                              # Ram: no damage, but it is moved
+	assert_int(y.units[3].hp).is_equal(3)
+	assert_that(y.units[3].pos).is_equal(Vector2i(2, 0))
+
+
+func test_a_nudge_moves_a_row_now_lets_an_attack_act_and_break_off_ends_one() -> void:
+	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"], 2, 2))
+	_tamer(x, 0, &"nudge")
+	x.units[3].pos = Vector2i(1, 3)
+	x.units[4].pos = Vector2i(2, 3)
+	assert_bool(x.use_tamer(0, Vector2i(1, 3), Vector2i(2, 3))).is_true()
+	assert_that(x.units[3].pos).is_equal(Vector2i(2, 3))
+	assert_that(x.units[4].pos).is_equal(Vector2i(3, 3))
+	assert_bool(x.tamer_targets(0).has(Vector2i(3, 0))).is_false() # not a Statue
+	var y := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
+	_tamer(y, 0, &"now")
+	_tamer(y, 1, &"break_off")
+	y.units[2].pos = Vector2i(3, 2)
+	y.units[2].pending = {skill = 1, dir = 0}                     # Rend north waits; the Statue is two squares off
+	y.units[2].pos = Vector2i(3, 1)
+	assert_bool(y.use_tamer(0, Vector2i(3, 1))).is_true()          # Now!: it acts at once
+	assert_bool(y.over).is_true()
+	var z := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
+	_tamer(z, 1, &"break_off")
+	z.units[2].pos = Vector2i(3, 1)
+	z.use_skill(1, 0)                                              # A announces Rend at the Statue of B
+	assert_bool(z.use_tamer(0, Vector2i(3, 1))).is_true()          # B breaks it off
+	z.end_turn()
+	assert_bool(z.over).is_false()
+	assert_int(z.units[1].hp).is_equal(1)
+
+
+func test_bond_gives_a_skill_back_when_an_own_statue_falls() -> void:
+	NxBattle.SIZE = 7
+	var a: Array[NxUnit] = [_monster("A1", 5, [&"ram", &"rend"]), _monster("A2", 4, [&"ram", &"rend"])]
+	var b: Array[NxUnit] = [_monster("B", 1, [&"ram", &"rend"])]
+	var x := NxBattle.create(a, b, 3)
+	x.terrain.fill(NxBattle.PLAIN)
+	x.place(Vector2i(3, 1))                                        # B
+	x.place(Vector2i(1, 5))                                        # A2
+	x.place(Vector2i(5, 5))                                        # A1
+	x.tamers[0].passives = [&"bond"]
+	x.tamers[0].spent = 1
+	x.start()
+	x._announced = true
+	x._damage(x.units[1], 1, "a test", &"skill")
+	assert_int(x.tamers[0].spent).is_equal(0)
+	assert_bool(x.over).is_false()
+
+
+func test_the_ai_plays_battles_with_tamers_to_their_end() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var ids := NxContent.species_ids()
+	for rank: int in [0, 13]:
+		for size: int in [1, 3]:
+			NxBattle.SIZE = NxBattle.board_size(size)
+			var teams: Array = [[] as Array[NxUnit], [] as Array[NxUnit]]
+			for side in 2:
+				for i in size:
+					teams[side].append(NxBuild.monster(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), rank, rng), NxBuild.tamer_stage(rank)))
+			var x := NxBattle.create(teams[0], teams[1], rng.randi())
+			for side in 2:
+				x.tamers[side] = NxBuild.random_tamer(rank, rng)
+			while not x.placing.is_empty():
+				x.place(NxAi.place(x))
+			x.start()
+			var guard := 0
+			while not x.over and guard < 600:
+				guard += 1
+				var me := x.serial
+				for act in NxAi.plan(x):
+					NxAi.act(x, act)
+					if x.over or x.serial != me:
+						break
+				if not x.over and x.serial == me:
+					x.end_turn()
+			assert_bool(x.over).is_true()
+			assert_int(x.round_no).is_less_equal(20)
+	NxBattle.SIZE = 7

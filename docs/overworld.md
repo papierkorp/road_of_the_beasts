@@ -19,7 +19,7 @@ The game around the battle.
 ## 2. Not Defined
 
 - The map: its form, its regions and what opens the way from one to the next.
-- How a monster is caught, beyond a ground on which it must fall to 0 HP.
+- How a monster is caught.
 - What a battle gives, and what a rise of a monster costs.
 - What lifts a monster and the tamer a step and a stage, and whether more points come from the overworld.
 - Items.

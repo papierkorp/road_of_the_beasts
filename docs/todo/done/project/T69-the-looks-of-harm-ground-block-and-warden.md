@@ -1,5 +1,6 @@
 # T69 · The Looks of Harm Ground, Block and Warden
 
+**Closed:** dropped: Harm Ground and the Warden went with the old battle; the Block of Wind without a picture stands in T63.
 **Decided:** the three rules have neutral names and a look for each of the 8 Elements; what a monster lays takes the look of its Element, what a board holds the look of the Element of the board ([decisions.md](../../../decisions.md), Battle; [battle.md §4](../../../battle.md#4-the-board)).
 **Built/Measured:** the prompts for all 24 looks ([concept_art/board.md](../../../concept_art/board.md#the-looks)); the names in the rules, the texts and the code; the battle remembers whose look a square takes and the board draws it. In the game: Harm Ground of every Element but Wind and Thunder, the Block of every Element but Wind, the Warden of every Element but Shadow and Thunder; a Warden is drawn in the look of the board, or in its own on the show board (`NxUnit.look`).
 **Waiting for:** the user generates the 5 missing pictures and a stronger one for the ice (Harm Ground of Wind and Thunder; the Block of Wind; the Warden of Shadow and Thunder) and looks at a battle with the looks.

@@ -7,4 +7,3 @@ script = ExtResource("1")
 id = &"elem_earth"
 display_name = "Earth"
 skills = Array[StringName]([&"landslide", &"wall"])
-auras = Array[StringName]([&"ward", &"bastion"])

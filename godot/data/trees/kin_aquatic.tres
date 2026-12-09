@@ -8,4 +8,4 @@ id = &"kin_aquatic"
 display_name = "Aquatic"
 passive = &"grip"
 skills = Array[StringName]([&"clawgrip", &"whirlpool"])
-masteries = Array[StringName]([&"sure", &"springfed", &"juggernaut"])
+masteries = Array[StringName]([&"sure", &"juggernaut"])

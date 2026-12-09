@@ -6,6 +6,5 @@
 script = ExtResource("1")
 id = &"kin_winged"
 display_name = "Winged"
-passive = &"aloft"
 skills = Array[StringName]([&"gust", &"vault"])
-masteries = Array[StringName]([&"raptor", &"highflight", &"evasive"])
+masteries = Array[StringName]([&"raptor", &"evasive"])

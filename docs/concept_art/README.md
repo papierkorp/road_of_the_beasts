@@ -2,14 +2,14 @@
 
 Prompts for an image generator, **one 2D prompt per thing of the battle, and for every monster a second one for a sheet of poses**, each a complete code block to copy: it carries the shared style, so nothing has to be pasted together.
 
-**Status: draft.** Nothing here is a rule, and what is in the game carries a line **Done** above its prompt and needs nothing more: so far the grounds Plain and Seal and nineteen looks of Harm Ground, the Block and the Warden (`godot/assets/board/`) and the Emberfang (`godot/assets/monster/`). Everything else the game shows is built in code ([godot/README.md](../../godot/README.md#look-ink-on-paper)).
+**Status: draft.** Nothing here is a rule, and what is in the game carries a line **Done** above its prompt and needs nothing more: so far the ground Plain and the looks of the Block (`godot/assets/board/`) and the Emberfang (`godot/assets/monster/`). Everything else the game shows is built in code ([godot/README.md](../../godot/README.md#look-ink-on-paper)).
 
 ## Files
 
 | File | What |
 |---|---|
-| [monsters.md](monsters.md) | 64 monsters, one for every square of the grid of Kin and Element (11 of them built), each with a portrait and a sheet of poses; the Tree of Life and the Sprite |
-| [board.md](board.md) | the two layers of the board: the grounds a monster steps on, and what stands on it; Harm Ground, the Block and the Warden with a look for each of the 8 Elements |
+| [monsters.md](monsters.md) | 64 monsters, one for every square of the grid of Kin and Element (11 of them built), each with a portrait and a sheet of poses |
+| [board.md](board.md) | the two layers of the board: the ground, and what stands on it; the Block with a look for each of the 8 Elements |
 
 Only the battle so far: the overworld, screens and effects have no prompts.
 

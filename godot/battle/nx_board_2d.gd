@@ -21,16 +21,9 @@ const LOOK_Y := 0.6
 const ART_TINT := Color(0.9, 0.9, 0.88)
 const ART_DIR := "res://assets/board/"
 const PLAIN_SPAN := 3.0          # squares one picture of the plain ground lies over
-const HARM_SPAN := 2.0
-const FADE := 0.26               # how far into a square a painted ground runs out
-const KEY_SHADER := "res://assets/shaders/ground_key.gdshader"
-## The look every Element without a picture of its own falls back to, per rule.
-## The stains on the ground say what a square does, in every look: it hurts, it heals.
 const DISC_TEETH := 14            # the points of the disc under a figure of the opponent
-const STAIN_POINTS := 28
-const STAIN_HARM := Color(UiTheme.CINNABAR, 0.36)
-const STAIN_HEAL := Color(0.16, 0.56, 0.5, 0.34)
-const LOOK_DEFAULT := {"harm": "wood", "block": "earth", "warden": "wood"}
+## The look of a Block for an Element without a picture of its own.
+const LOOK_DEFAULT := "earth"
 const BLOCK_SIZE := 0.84         # the width of the picture of a Block against a square
 const STONE := Color(0.62, 0.58, 0.52)      # the disc under what stands and belongs to no side
 const WATER := Color(0.16, 0.33, 0.5)
@@ -54,8 +47,6 @@ var _origin := Vector2.ZERO
 var _stage: Node2D
 var _art := {}
 var _ground: Node2D
-var _lay: Node2D               # the painted grounds that run on from square to square
-var _round: Node2D             # the painted grounds that lie as one round picture
 var _top: Node2D
 var _pieces: Array[Node2D] = []
 var _blocks := {}
@@ -80,8 +71,6 @@ func build(p_battle: NxBattle) -> void:
 	_ground.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_ground.draw.connect(_draw_ground)
 	add_child(_ground)
-	_lay = _painted_layer(false, _draw_lay)
-	_round = _painted_layer(true, _draw_round)
 	_stage = Node2D.new()
 	_stage.y_sort_enabled = true
 	add_child(_stage)
@@ -231,7 +220,7 @@ func _make_monster(u: NxUnit) -> Node2D:
 	base.draw.connect(_draw_base.bind(base, u))
 	root.add_child(base)
 	var facing := Vector2(0, -1) if u.side == 0 else Vector2(0, 1)
-	if NxSession.painted and not u.tree and not u.sprite and not u.statue and u.side != NxBattle.NEUTRAL and SheetFigure.has_sheet(u.species):
+	if NxSession.painted and not u.statue and SheetFigure.has_sheet(u.species):
 		var figure := SheetFigure.create(u.species, _t)
 		figure.name = "Figure"
 		figure.face(facing, true)
@@ -245,18 +234,9 @@ func _make_monster(u: NxUnit) -> Node2D:
 		var color: Color = (sp.look_color if sp != null else Color(0.6, 0.6, 0.6)).lerp(MUTE, 0.28)
 		var body: MonsterBody
 		var size := 1.0
-		if u.tree:
-			body = MonsterBody.create(MonsterBody.Kin.FLORA, UiTheme.SIDE[u.side].lerp(UiTheme.JADE, 0.5), "auto")
-			size = 0.8
-		elif u.side == NxBattle.NEUTRAL:
-			body = MonsterBody.create(MonsterBody.Kin.FLORA, UiTheme.SIDE[u.side], "thornbush")
-			body.set_card_picture(_look_picture("warden", u.look if u.look != &"" else battle.board_look))      # a Warden grows from the board
-		elif u.statue:                           # its monster in stone, on the disc of its side
+		if u.statue:                             # its monster in stone, on the plinth of its side
 			body = MonsterBody.of_species(u.species, kin, STONE.lightened(0.15), sp.look_body if sp != null else "auto")
 			size = 1.1
-		elif u.sprite:
-			body = MonsterBody.create(MonsterBody.Kin.SPIRIT, UiTheme.SIDE[u.side].lerp(UiTheme.PAPER_LIGHT, 0.35), "wisp")
-			size = 0.6
 		else:
 			body = MonsterBody.of_species(u.species, kin, color, sp.look_body if sp != null else "auto")
 		body.face(facing, true)
@@ -326,7 +306,7 @@ func _draw_base(n: Node2D, u: NxUnit) -> void:
 		n.draw_rect(top, Color(UiTheme.INK, 0.8), false, 2.0)
 		n.draw_rect(front, Color(UiTheme.INK, 0.8), false, 2.0)
 		return
-	var r := _t * (0.2 if u.sprite else 0.33)
+	var r := _t * 0.33
 	_draw_disc(n, r, UiTheme.SIDE[u.side], DISC_TEETH if u.side == 1 else 0)
 	if not battle.over and battle.active() == u:
 		n.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
@@ -344,16 +324,14 @@ func _draw_plate(n: Node2D, u: NxUnit) -> void:
 	var text := u.name + (" ⚡" if not u.pending.is_empty() else "")
 	if u.statue:                              # the name of its monster in capitals; its Copies carry a number
 		text = u.mould.name.to_upper()
-	if battle.rounds_left(u) > 0:               # a called Sprite: the rounds it still stands
-		text += " (%d)" % battle.rounds_left(u)
 	var tw := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var top := -_t * (0.7 - 0.17)          # the feet stand 0.2 below the middle of the square
 	n.draw_string_outline(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 8, Color(UiTheme.PAPER_LIGHT, 0.95))
 	n.draw_string(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.SIDE[u.side].darkened(0.35))
 	var y := _t * 0.13
-	if battle.statues and not (u.sprite and not u.statue) and (u.statue or battle.copy_hp == &""):       # no HP here: a Statue shows the hits it stands as
-		var pip := _t * 0.11                                       # diamonds, a Copy falls to one and shows nothing
-		for k in (u.hp if u.statue else 0):
+	if u.statue:                              # no HP: the hits it stands, as diamonds
+		var pip := _t * 0.11
+		for k in u.hp:
 			var at := Vector2((k - (u.hp - 1) / 2.0) * pip * 1.5, y + pip * 0.9)
 			var rim := PackedVector2Array([at + Vector2(0, -pip), at + Vector2(pip * 0.7, 0), at + Vector2(0, pip), at + Vector2(-pip * 0.7, 0)])
 			n.draw_colored_polygon(rim, UiTheme.PAPER_LIGHT)
@@ -496,7 +474,7 @@ func refresh() -> void:
 				_stage.add_child(holder)
 				_blocks[p] = holder
 			if is_block:                          # a Block that was moved here may have another look
-				((_blocks[p] as Node2D).get_node("Sprite") as Sprite2D).texture = _look_picture("block", battle.look(p))
+				((_blocks[p] as Node2D).get_node("Sprite") as Sprite2D).texture = _block_picture(battle.look(p))
 				_place_block(_blocks[p])
 			if _blocks.has(p):
 				(_blocks[p] as Node2D).visible = is_block
@@ -512,12 +490,6 @@ func settle() -> void:
 	for u in battle.units:
 		if u.alive:
 			_pieces[u.index].position = _stand(u.pos)
-
-
-func _dashed_frame(r: Rect2, color: Color, width: float) -> void:
-	var c := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
-	for k in 4:
-		draw_dashed_line(c[k], c[(k + 1) % 4], color, width, _t * 0.13, true)
 
 
 func _hatch(r: Rect2, color: Color) -> void:
@@ -538,15 +510,12 @@ func _draw() -> void:
 	# the plate the squares lie on
 	var n := NxBattle.SIZE
 	var markers := {}
-	var auras := [{}, {}, {}]
-	var threats := [{}, {}, {}]
+	var threats := [{}, {}]
 	for u in battle.units:
 		if not u.alive:
 			continue
 		if u.marker.x >= 0:
 			markers[u.marker] = UiTheme.SIDE[u.side]
-		for c in (battle.aura_squares(u) if u.aura != &"" else []):
-			auras[u.side][c] = maxf(auras[u.side].get(c, 0.0), 0.95 if u.index == inspected else 0.6)
 		if not u.pending.is_empty():
 			var card: Dictionary = u.skills[u.pending.skill]
 			var text := ("%d" % battle.skill_damage(u, card)) if int(card.damage) > 0 else ""
@@ -556,7 +525,7 @@ func _draw() -> void:
 				threats[u.side][c] = (threats[u.side][c] + "+" + text) if threats[u.side].has(c) else text
 	for bolt in battle.bolts:
 		for c: Vector2i in bolt.cells:
-			var text := "%d⚡" % bolt.damage
+			var text := "%d⚡" % NxBattle.announced_damage(bolt.damage)
 			threats[bolt.side][c] = (threats[bolt.side][c] + "+" + text) if threats[bolt.side].has(c) else text
 	var aimed := {}
 	for cells: Array in aim.get("dirs", []):
@@ -574,16 +543,10 @@ func _draw() -> void:
 			var r := _rect(p)
 			if aimed.has(p):
 				draw_rect(r.grow(-2), aimed[p])
-			var insets := [0.05, 0.19, 0.12]
 			var note := ""
 			var note_color: Color = UiTheme.INK
-			for side in 3:
+			for side in 2:
 				var col: Color = UiTheme.SIDE[side]
-				if auras[side].has(p):
-					draw_rect(r.grow(-insets[side] * _t), Color(col, 0.08))
-					_dashed_frame(r.grow(-insets[side] * _t), Color(col, auras[side][p]), _t * 0.045)
-				if side == NxBattle.NEUTRAL:
-					continue
 				if threats[side].has(p):
 					_hatch(r.grow(-(0.02 + 0.07 * side) * _t), Color(col, 0.62 * pulse))
 					if threats[side][p] != "":
@@ -592,13 +555,9 @@ func _draw() -> void:
 			if markers.has(p):
 				draw_arc(r.get_center(), _t * 0.25, 0.0, TAU, 40, markers[p], _t * 0.06, true)
 			if steps.has(p):
-				var harm: int = steps[p].harm
-				draw_circle(r.get_center(), _t * 0.13, UiTheme.CINNABAR if harm > 0 else UiTheme.OCHRE)
+				draw_circle(r.get_center(), _t * 0.13, UiTheme.OCHRE)
 				draw_arc(r.get_center(), _t * 0.13, 0.0, TAU, 32, UiTheme.INK, 2.0, true)
-				if harm > 0:
-					note = "−%d" % harm
-					note_color = UiTheme.CINNABAR
-				elif steps[p].get("tempo", 0) > 0:
+				if steps[p].get("tempo", 0) > 0:
 					note = "1 T" if steps[p].cost == 0 else "1 T + %d AP" % steps[p].cost
 					note_color = UiTheme.JADE.darkened(0.2)
 				elif steps[p].cost == 0:
@@ -637,79 +596,18 @@ func _draw_ground() -> void:
 		for x in n:
 			if _is_current(Vector2i(x, y)):
 				_draw_current(Vector2i(x, y))
-			elif battle.ground(Vector2i(x, y)) == NxBattle.SPRING:
-				_stain(Vector2(x, y) + Vector2(0.5, 0.5), 0.47, STAIN_HEAL)
-			elif battle.ground(Vector2i(x, y)) == NxBattle.HARM:
-				var q := Vector2i(x, y)
-				var wash := STAIN_HARM
-				var open := _harm_open(q)
-				_stain(Vector2(q) + Vector2(0.5, 0.5), 0.47, wash)
-				for k in [1, 2]:                         # toward the right and down: the stains of one look run together
-					if open[k]:
-						_stain(Vector2(q) + Vector2(0.5, 0.5) + Vector2(NxBattle.DIRS[k]) * 0.5, 0.3, Color(wash, wash.a * 0.6))
 	var line := Color(UiTheme.INK, 0.3)
 	for k in range(1, n):
 		g.draw_line(_origin + Vector2(k * _t, 0), _origin + Vector2(k * _t, n * _t), line, maxf(1.5, _t * 0.014), true)
 		g.draw_line(_origin + Vector2(0, k * _t), _origin + Vector2(n * _t, k * _t), line, maxf(1.5, _t * 0.014), true)
 	g.draw_rect(sheet, Color(UiTheme.INK, 0.85), false, 3.0)
-	_lay.queue_redraw()
-	_round.queue_redraw()
 
 
-## A layer of painted grounds over the paper of the board: the paper of a picture is cut away there.
-func _painted_layer(round: bool, draws: Callable) -> Node2D:
-	var layer := Node2D.new()
-	layer.show_behind_parent = true
-	layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	layer.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	var mat := ShaderMaterial.new()
-	mat.shader = load(KEY_SHADER)
-	mat.set_shader_parameter(&"round", round)
-	layer.material = mat
-	layer.draw.connect(draws)
-	add_child(layer)
-	return layer
-
-
-## The picture of a rule (`harm`, `block`, `warden`) in the look of `element`; an Element without a picture of its
-## own, and a board without a look, take the look of `LOOK_DEFAULT`.
-func _look_picture(rule: String, element: StringName) -> Texture2D:
-	return _picture(rule + "_" + _look_name(rule, element))
-
-
-func _look_name(rule: String, element: StringName) -> String:
+## The picture of a Block in the look of `element`; an Element without a picture of its own, and a board without
+## a look, take `LOOK_DEFAULT`.
+func _block_picture(element: StringName) -> Texture2D:
 	var name := String(element).trim_prefix("elem_")
-	return name if element != &"" and ResourceLoader.exists(ART_DIR + rule + "_" + name + ".png") else LOOK_DEFAULT[rule]
-
-
-func _harm_open(p: Vector2i) -> Array[bool]:
-	var name := _look_name("harm", battle.look(p))
-	var open: Array[bool] = []
-	for d: Vector2i in NxBattle.DIRS:          # it grows together with Harm Ground of its own look only
-		open.append(battle.inside(p + d) and battle.ground(p + d) == NxBattle.HARM and _look_name("harm", battle.look(p + d)) == name)
-	return open
-
-
-## A stain under a square that hurts or heals: a wash with an uneven rim, so that what the square does is seen
-## before its picture is read. `r` in squares; the form is drawn from the place, so it stays from draw to draw.
-func _stain(at: Vector2, r: float, color: Color) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(Vector2i(at * 64.0))
-	var a := rng.randf() * TAU
-	var b := rng.randf() * TAU
-	var inner := PackedVector2Array()
-	var outer := PackedVector2Array()
-	for i in STAIN_POINTS:
-		var t := TAU * i / STAIN_POINTS
-		var d := Vector2(cos(t), sin(t))
-		var reach := r * _t * pow(pow(absf(d.x), 4.0) + pow(absf(d.y), 4.0), -0.25) * (1.0 + 0.1 * sin(3.0 * t + a) + 0.06 * sin(7.0 * t + b))
-		inner.append(_origin + at * _t + d * reach * 0.66)
-		outer.append(_origin + at * _t + d * reach * 1.1)
-	var clear := Color(color, 0.0)
-	_ground.draw_colored_polygon(inner, color)
-	for i in STAIN_POINTS:
-		var j := (i + 1) % STAIN_POINTS
-		_ground.draw_polygon(PackedVector2Array([inner[i], inner[j], outer[j], outer[i]]), PackedColorArray([color, color, clear, clear]))
+	return _picture("block_" + (name if element != &"" and ResourceLoader.exists(ART_DIR + "block_" + name + ".png") else LOOK_DEFAULT))
 
 
 ## An Element at random among those with a picture of their own: the look of a board without an Element.
@@ -717,7 +615,7 @@ static func random_look(rng: RandomNumberGenerator) -> StringName:
 	var with: Array[StringName] = []
 	for id in NxContent.element_ids():
 		var name := String(id).trim_prefix("elem_")
-		if ["harm_", "block_", "warden_"].any(func(rule: String) -> bool: return ResourceLoader.exists(ART_DIR + rule + name + ".png")):
+		if ResourceLoader.exists(ART_DIR + "block_" + name + ".png"):
 			with.append(id)
 	return with[rng.randi_range(0, with.size() - 1)] if not with.is_empty() else &""
 
@@ -761,59 +659,6 @@ func _draw_current(p: Vector2i) -> void:
 	var head := PackedVector2Array([tip, tip - (d * 0.23 - side * 0.2) * _t, tip - d * _t * 0.13, tip - (d * 0.23 + side * 0.2) * _t])
 	g.draw_colored_polygon(head, Color(WATER, 0.8))
 	g.draw_polyline(head + PackedVector2Array([tip]), Color(WATER, 0.8), 1.5, true)
-
-
-## Harm Ground: it lies in the paper, runs on into a neighbour of its kind and runs out everywhere else.
-func _draw_lay() -> void:
-	var n := NxBattle.SIZE
-	for y in n:
-		for x in n:
-			var p := Vector2i(x, y)
-			if not battle.inside(p):
-				continue
-			var ground := battle.ground(p)
-			var whole := Rect2(_origin + Vector2(p) * _t, Vector2.ONE * _t)
-			if ground == NxBattle.HARM:
-				var tex := _look_picture("harm", battle.look(p))
-				var part := Vector2(tex.get_size()) / HARM_SPAN
-				var open := _harm_open(p)
-				_lay_square(tex, whole, Rect2(Vector2(x, y) * part, part), 0.0, open, 1.0)
-
-
-## One square of a picture that runs out toward every side that is not `open` (up, right, down, left of the
-## picture): nine parts, the outer ones fading.
-func _lay_square(tex: Texture2D, r: Rect2, src: Rect2, turn: float, open: Array, strength: float) -> void:
-	var at := [0.0, FADE, 1.0 - FADE, 1.0]
-	_lay.draw_set_transform(r.get_center(), turn)
-	for j in 3:
-		for i in 3:
-			var points := PackedVector2Array()
-			var colors := PackedColorArray()
-			var uvs := PackedVector2Array()
-			for c: Vector2i in [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]:
-				var f := Vector2(at[c.x], at[c.y])
-				var full: bool = (c.y > 0 or open[0]) and (c.x < 3 or open[1]) and (c.y < 3 or open[2]) and (c.x > 0 or open[3])
-				points.append((f - Vector2(0.5, 0.5)) * r.size)
-				colors.append(Color(strength, 0, 0, 1.0 if full else 0.0))
-				uvs.append((src.position + f * src.size) / Vector2(tex.get_size()))
-			_lay.draw_polygon(points, colors, uvs, tex)
-	_lay.draw_set_transform(Vector2.ZERO)
-
-
-## Spring and Seal: one round picture in the middle of its square, its rim running out.
-func _draw_round() -> void:
-	var n := NxBattle.SIZE
-	for y in n:
-		for x in n:
-			var p := Vector2i(x, y)
-			if not battle.inside(p):
-				continue
-			var ground := battle.ground(p)
-			var whole := Rect2(_origin + Vector2(p) * _t, Vector2.ONE * _t)
-			if ground == NxBattle.SPRING:           # the pool in the middle of its picture, without the ones at its corners
-				_round.draw_texture_rect(_picture("spring"), whole.grow(_t * 0.14), false, Color(0.76, 0, 0, 1.0))
-			elif ground == NxBattle.SEAL:
-				_round.draw_texture_rect(_picture("seal"), whole.grow(-_t * 0.03), false, Color(0.97, 0, 0, 1.0))
 
 
 ## What a square says, above the figures.

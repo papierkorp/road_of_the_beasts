@@ -797,12 +797,6 @@ func _build_thornbush() -> void:
 	_core.add_child(card)
 
 
-## Another picture on the card of a thornbush: the Warden in the look of an Element.
-func set_card_picture(picture: Texture2D) -> void:
-	if _mats.has(&"bush"):
-		(_mats[&"bush"] as StandardMaterial3D).albedo_texture = picture
-
-
 ## An eye of the void: a dark core with a slit pupil in a ring of thorns, two crossed rings of bronze and gold,
 ## circling blades and hanging threads that end in claws.
 func _build_void() -> void:

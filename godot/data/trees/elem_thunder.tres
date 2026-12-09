@@ -7,4 +7,3 @@ script = ExtResource("1")
 id = &"elem_thunder"
 display_name = "Thunder"
 skills = Array[StringName]([&"thunderstrike", &"jolt"])
-auras = Array[StringName]([&"static", &"stormcall"])

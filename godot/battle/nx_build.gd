@@ -1,6 +1,6 @@
 class_name NxBuild
 extends RefCounted
-## From a species and the nodes taken in its tree to the monster that fights (docs/battle.md §7).
+## From a species and the nodes taken in its tree to the monster whose Statue and Copies fight (docs/monsters.md).
 
 
 ## The nodes that can be taken next: not taken yet, the node they need is taken, and their tier is open at `stage`.
@@ -154,7 +154,6 @@ static func unit(sp: NxSpecies, taken: Array, nature: StringName = &"", blueprin
 			u.max_hp += int(g[0])
 			u.max_ap += int(g[1])
 			u.tempo += int(g[2])
-	u.aura = sp.aura
 	for s in sp.skills:
 		u.skills.append(NxContent.card(s))
 	var nodes := NxContent.nodes(sp, nature, specials)
@@ -168,8 +167,6 @@ static func unit(sp: NxSpecies, taken: Array, nature: StringName = &"", blueprin
 			"hp": u.max_hp += int(n.value)
 			"ap": u.max_ap += int(n.value)
 			"tempo": u.tempo += int(n.value)
-			"aura_wide": u.aura_wide = true
-			"aura_strong": u.aura_strong = true
 			"trait": u.traits.append(StringName(n.target))
 			"all_instant", "all_announced":
 				for c in u.skills:
@@ -177,7 +174,7 @@ static func unit(sp: NxSpecies, taken: Array, nature: StringName = &"", blueprin
 					var announced: bool = c.kind == &"surge" or c.kind == &"leap"
 					if c.damage > 0 and ((n.effect == "all_instant" and instant) or (n.effect == "all_announced" and announced)):
 						c.damage += int(n.value)
-			"damage", "push", "cost", "reach", "shape", "lasts":
+			"damage", "push", "cost", "reach", "shape":
 				for c in u.skills:
 					if String(c.id) != String(n.target):
 						continue
@@ -186,7 +183,6 @@ static func unit(sp: NxSpecies, taken: Array, nature: StringName = &"", blueprin
 						"push": c.push += int(n.value) * (-1 if c.push < 0 else 1)
 						"cost": c.cost = maxi(1, c.cost - int(n.value))
 						"reach": c.reach += int(n.value)
-						"lasts": c.lasts += int(n.value)
 						"shape":
 							if not NxContent.shape_reaches(StringName(n.value), c.shape):      # the wider step stays, whichever was taken first
 								c.shape = StringName(n.value)
@@ -217,11 +213,11 @@ static func tamer_points(rank: int) -> int:
 	return (tamer_stage(rank) - 1) * (NxContent.TAMER_STEPS - 1) + rank % NxContent.TAMER_STEPS
 
 
-## Skills a tamer knows beside the Seal, by stage: about half of those its stage has opened.
+## Skills a tamer knows, by stage: about half of those its stage has opened.
 const TAMER_PICKS: Array[int] = [2, 4, 5, 7]
-## Skills a tamer carries into a battle, by stage. The Seal rides beside them.
+## Skills a tamer carries into a battle, by stage.
 const TAMER_SLOTS: Array[int] = [1, 2, 2, 3]
-## Skills beside the Seal a tamer may use in one battle, by stage.
+## Skills a tamer may use in one battle, by stage.
 const TAMER_ACTIONS: Array[int] = [1, 1, 2, 2]
 
 
@@ -245,11 +241,11 @@ static func tamer_passives(taken: Array) -> Array[StringName]:
 	return out
 
 
-## The upgrades that can be taken next: of the Seal and the learned skills, up to the tier of the stage.
+## The upgrades that can be taken next: of the learned skills, up to the tier of the stage.
 static func open_tamer_nodes(taken: Array, learned: Array, rank: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for n in NxContent.tamer_nodes():
-		var known: bool = n.effect == "passive" or StringName(n.target) == NxContent.SEAL or learned.has(StringName(n.target))
+		var known: bool = n.effect == "passive" or learned.has(StringName(n.target))
 		if known and not taken.has(n.id) and int(n.tier) <= tamer_stage(rank) and (String(n.needs) == "" or taken.has(n.needs)):
 			out.append(n)
 	return out
@@ -262,13 +258,10 @@ static func drop_tamer_node(taken: Array, id: String) -> void:
 			drop_tamer_node(taken, n.id)
 
 
-## The tamer as a battle takes it: the Seal first (not against a tamer: nothing there can be caught), then the
-## carried skills, each changed by the upgrades taken. `rank` sets how many skills it may use in a battle; without
-## one there is no limit.
-static func tamer(taken: Array, carried: Array, with_seal := true, rank := -1) -> Dictionary:
+## The tamer as a battle takes it: the carried skills, each changed by the upgrades taken. `rank` sets how many
+## skills it may use in a battle; without one there is no limit.
+static func tamer(taken: Array, carried: Array, rank := -1) -> Dictionary:
 	var cards: Array = []
-	if with_seal:
-		cards.append(NxContent.tamer_card(NxContent.SEAL))
 	for id in carried:
 		cards.append(NxContent.tamer_card(StringName(id)))
 	for n in NxContent.tamer_nodes():
@@ -279,7 +272,6 @@ static func tamer(taken: Array, carried: Array, with_seal := true, rank := -1) -
 				continue
 			match n.effect:
 				"shape": c.shape = StringName(n.value)
-				"reach": c.reach += int(n.value)
 				"push": c.push += int(n.value)
 				"damage": c.damage += int(n.value)
 				"uses": c.uses += int(n.value)
@@ -293,7 +285,7 @@ static func tamer(taken: Array, carried: Array, with_seal := true, rank := -1) -
 
 
 ## What a tamer of `rank` draws at random: {skills: learned, carried, nodes: upgrades and passives}. `player`: it
-## may draw the Seal's upgrades and the passives only a player uses (Placement, Quick Hand, Reserve, Extra Slot).
+## may draw the passives only a player uses (Quick Hand, Extra Slot).
 static func random_tamer_choice(rank: int, rng: RandomNumberGenerator, player := false) -> Dictionary:
 	var ids := NxContent.tamer_skill_ids().filter(func(id: StringName) -> bool: return NxContent.tamer_skill(id).tier <= tamer_stage(rank))
 	var learned: Array = []
@@ -305,7 +297,7 @@ static func random_tamer_choice(rank: int, rng: RandomNumberGenerator, player :=
 	for i in tamer_points(rank):
 		var carried := learned.slice(0, tamer_slots(rank, taken))
 		var open := open_tamer_nodes(taken, carried, rank).filter(func(n: Dictionary) -> bool:
-			return player or (StringName(n.target) != NxContent.SEAL and not str(n.value) in ["place", "quick", "reserve", "slot"]))
+			return player or not str(n.value) in ["quick", "slot"])
 		if open.is_empty():
 			break
 		taken.append(open[rng.randi_range(0, open.size() - 1)].id)
@@ -313,8 +305,8 @@ static func random_tamer_choice(rank: int, rng: RandomNumberGenerator, player :=
 
 
 ## A tamer of `rank` with skills and upgrades drawn at random, who carries what it drew first.
-static func random_tamer(rank: int, rng: RandomNumberGenerator, with_seal := false) -> Dictionary:
-	var c := random_tamer_choice(rank, rng, with_seal)
-	var t := tamer(c.nodes, c.carried, with_seal, rank)
+static func random_tamer(rank: int, rng: RandomNumberGenerator, player := false) -> Dictionary:
+	var c := random_tamer_choice(rank, rng, player)
+	var t := tamer(c.nodes, c.carried, rank)
 	t["nodes"] = c.nodes                   # what it drew, to be read by whoever shows or measures it
 	return t

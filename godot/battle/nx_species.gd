@@ -1,8 +1,8 @@
 class_name NxSpecies
 extends Resource
-## A monster of the battle (docs/monsters.md): a member of one Kin and of one Element, with stats to start with,
-## one aura of its Element and a skill of its own, the only one it starts with: a push or a pull at once with one
-## thing of its own. Its branches are those of its Kin and its Element and the small one of its own skill.
+## A monster of the battle (docs/monsters.md): a member of one Kin and of one Element, with stats to start with
+## and a skill of its own, the only one it starts with: a push or a pull at once with one thing of its own. Its
+## branches are those of its Kin and its Element and the small one of its own skill.
 
 @export var id: StringName
 @export var display_name := ""
@@ -13,8 +13,6 @@ extends Resource
 @export var hp := 5
 @export var ap := 3
 @export var tempo := 3
-## An aura of `NxContent.AURAS`: one of the two of its Element.
-@export var aura: StringName
 ## Its Kin branch and its Element branch (`data/trees/kin_*`, `elem_*`).
 @export var kin: StringName
 @export var element: StringName

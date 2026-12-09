@@ -928,25 +928,3 @@ Square portrait card illustration, 1024x1024, of the Driftwisp, a monster of a d
 ```text
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Driftwisp, a monster of a wuxia fantasy game. A drifting cold spirit: a tall flame of pale blue-white fire shaped like a hooded figure without legs, a cracked porcelain mask for a face with empty eyes and a thin mouth, long trailing sleeves of frost mist, small motes of light circling it, rime spreading on the ground beneath. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, the pale blue fire of its body and the light behind the mask's eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
-
-## What Else Stands on the Board
-
-### Tree of Life
-
-One per side: only announced attacks hurt it, and it can be pushed. The game marks its side with a ring, so the picture has no team colour.
-
-**3D model:** about 1 500 triangles, 512² texture.
-
-```text
-Square portrait card illustration, 1024x1024, of the Tree of Life, the living heart of a battlefield in a monster game of a dark xuanhuan / hard wuxia fantasy game. A small, ancient sacred tree no taller than a man, standing on a low mound of roots: a thick gnarled trunk twisted like a rope, bark dark as ink, a knot in the trunk that glows like a heart, a flat windswept crown of jade-green needles, strips of faded red cloth and paper talismans tied to its branches, one small bronze bell hanging from a twig, roots that clutch a cracked stone. Style: ink on paper: sumi-e brush lines and ink washes on warm rice paper (#EFE6D2), deep ink black (#1F1C19), accents in cinnabar red (#B4352B), jade green (#33806B) and ochre (#8F6319); epic and menacing, never cute; the glowing heart-knot in the trunk and a faint jade shimmer in the crown as the only bright spots. Three-quarter view, the whole creature in frame from head to tail with nothing cropped, centred, standing still and upright, its whole root mound visible, a soft ink-wash mist behind it fading to bare paper at the edges, no scenery and no other figures. No text, no frame, no signature, no seal stamp, no watermark.
-```
-
-### Sprite
-
-Called by Hivemite: small, with no turn, and it hurts an enemy that steps beside it.
-
-**3D model:** about 1 000 triangles, 512² texture.
-
-```text
-Square portrait card illustration, 1024x1024, of the Sprite, a small summoned spirit of a dark xuanhuan / hard wuxia fantasy game. A small summoned wisp no bigger than a cat: a teardrop of pale flame with two tiny bright eyes and no mouth, wrapped in a ring of drifting black thorns like a broken halo, a short tail of smoke beneath it. Style: ink on paper: sumi-e brush lines and ink washes on warm rice paper (#EFE6D2), deep ink black (#1F1C19), accents in cinnabar red (#B4352B), jade green (#33806B) and ochre (#8F6319); epic and menacing, never cute; its pale flame and its eyes as the only bright spots. Three-quarter view, the whole creature in frame from head to tail with nothing cropped, centred, hovering just above the ground, the thorn ring tilted, a soft ink-wash mist behind it fading to bare paper at the edges, no scenery and no other figures. No text, no frame, no signature, no seal stamp, no watermark.
-```

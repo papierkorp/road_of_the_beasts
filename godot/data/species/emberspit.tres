@@ -12,7 +12,6 @@ look_color = Color(0.8, 0.4, 0.25, 1)
 hp = 6
 ap = 3
 tempo = 4
-aura = &"scorch"
 kin = &"kin_winged"
 element = &"elem_fire"
 signature = &"firespit"

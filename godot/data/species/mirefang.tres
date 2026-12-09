@@ -12,7 +12,6 @@ look_color = Color(0.35, 0.45, 0.4, 1)
 hp = 9
 ap = 3
 tempo = 3
-aura = &"mire"
 kin = &"kin_scaled"
 element = &"elem_water"
 signature = &"undertow"

@@ -1,7 +1,7 @@
 class_name NxContent
 extends RefCounted
-## The content of the battle: skills, species and shared trees from res://data/next_*, and the two
-## vocabularies the rules name (shapes and auras). Docs: docs/battle.md.
+## The content of the battle: skills, species and shared trees from res://data, and the vocabularies the rules
+## name (shapes, passives). Docs: docs/battle.md, docs/monsters.md.
 
 const SKILL_DIR := "res://data/skills"
 const SPECIES_DIR := "res://data/species"
@@ -9,8 +9,6 @@ const TREE_DIR := "res://data/trees"
 const TAMER_SKILL_DIR := "res://data/tamer_skills"
 ## The tree of the tamer (one of `TREE_DIR`).
 const TAMER_TREE := &"tamer"
-## Every tamer has it; it takes no slot.
-const SEAL := &"seal"
 ## The stat blueprint of a single monster, drawn when it spawns: what each stage after the first adds to its
 ## stats, as [HP, AP, Tempo] for Foundation, Core and Immortal. `lean`: the Kin branches that draw it more often.
 const BLUEPRINTS := {
@@ -26,33 +24,20 @@ const TAMER_STEPS := 4
 const TAMER_WHERE := {&"single": "a square", &"plus": "a square and the 4 around it", &"square": "a square and the 8 around it"}
 ## What an upgrade of a tamer skill adds that is no number.
 const TAMER_FLAGS := {
-	&"pull": "When it is laid, every monster up to 2 squares away in a straight line is pulled 1 square toward its centre.",
-	&"walls": "Blocks rise on the free Plain squares around it and go when it goes.",
-	&"bind": "An enemy pays 1 AP more for a step that starts on Seal Ground.",
-	&"over_harm": "Harm Ground in its squares becomes Springs too.",
-	&"fresh": "The monster may use its skills again in this turn.",
-	&"again": "When its turn ends, the monster takes another turn at once.",
+	&"fresh": "The Copy may use its skills again in this turn.",
+	&"again": "When its turn ends, the Copy takes another turn at once.",
 	&"all": "Acts on every announced attack it could be aimed at.",
-	&"scorch": "The Plain squares it strikes become Harm Ground.",
-	&"firm_seal": "A wild monster on Seal Ground is caught at 2 HP or less.",
-	&"firm": "The guarded monster is not pushed or pulled either.",
-	&"any": "The second monster may be an enemy.",
+	&"firm": "The guarded Copy is not pushed or pulled either.",
+	&"any": "The second Copy may be an enemy.",
 	&"hush": "Its announced attack lapses with the turn.",
-	&"ready": "It acts in the round it returns in, last.",
 }
 ## What the tamer has beside its skills, bought with the same points: name → [shown name, what it does].
 const TAMER_PASSIVES := {
 	&"first": ["First Move", "On a tie in Tempo your side always goes first."],
-	&"place": ["Placement", "Before the battle you set your monsters on the squares of your two back rows."],
-	&"head": ["Head Start", "Your monsters have 1 AP more in round 1."],
+	&"head": ["Head Start", "Your Copies have 1 AP more in round 1."],
 	&"slot": ["Extra Slot", "You carry one more skill into a battle."],
-	&"bond": ["Bond", "When an own monster falls, you may use one more skill in this battle."],
+	&"bond": ["Bond", "When an own Statue falls, you may use one more skill in this battle."],
 	&"quick": ["Quick Hand", "Once per battle you may use a tamer skill at the start of an enemy's turn."],
-	&"tree_life": ["Living Tree", "Your Tree of Life has the aura Lifesap: an own monster that starts its turn beside it heals 1 HP."],
-	&"roots2": ["Deep Roots", "Your Tree of Life stands one announced attack and falls to the second."],
-	&"tree_thorns": ["Thorned Tree", "Your Tree of Life has the aura Thorn Hide: an enemy that comes beside it takes 1 damage. It takes the place of Living Tree."],
-	&"roots3": ["Ancient Roots", "Your Tree of Life stands two announced attacks and falls to the third."],
-	&"reserve": ["Reserve", "A fourth monster waits outside: once per battle, in the turn of an own monster, it takes that monster's place and turn."],
 }
 
 ## Squares of a shape as (forward, sideways) from the user.
@@ -115,55 +100,23 @@ static func shape_reaches(from: StringName, to: StringName) -> bool:
 ## Shapes that push away from the user in every direction; all others push the way the skill faces.
 const OUTWARD: Array[StringName] = [&"ring", &"ring2"]
 
-## The auras: name → [shown name, what it does, what the stronger aura does instead]. Each Element has two.
-const AURAS := {
-	&"frenzy": ["Frenzy", "Allies in the aura deal 1 more damage with skills that act at once.", "2 more damage."],
-	&"scorch": ["Scorch", "An enemy that starts its turn in the aura takes 1 damage.", "2 damage."],
-	&"mire": ["Mire", "An enemy pays 1 AP on top for a step that starts in the aura.", "2 AP on top."],
-	&"slick": ["Slick", "An enemy pushed or pulled while it stands in the aura moves 1 square further.", "2 squares further."],
-	&"thorns": ["Thorn Hide", "An enemy that comes into the aura takes 1 damage, whoever is moved (not by a step of its own monster).", "2 damage."],
-	&"lifesap": ["Lifesap", "An ally that starts its turn in the aura heals 1 HP.", "2 HP."],
-	&"ward": ["Ward", "Allies in the aura take 1 less damage.", "2 less damage."],
-	&"bastion": ["Bastion", "Allies in the aura take no collision damage.", "Nor damage from Harm Ground and Thorn Hide."],
-	&"dread": ["Dread", "Enemies in the aura deal 1 less damage with their skills.", "2 less damage."],
-	&"plating": ["Plating", "Allies in the aura take no damage from Harm Ground and Thorn Hide.", "Nor collision damage."],
-	&"gale": ["Tailwind", "An ally that starts its turn in the aura has 1 AP more in that turn.", "2 AP more."],
-	&"slipstream": ["Slipstream", "An ally that starts its turn in the aura takes its first step of that turn for nothing.", "Its first 2 steps."],
-	&"static": ["Static", "An enemy that announces an attack while it stands in the aura takes 1 damage.", "2 damage."],
-	&"stormcall": ["Storm Call", "Allies in the aura deal 1 more damage with announced attacks.", "2 more damage."],
-	&"chill": ["Chill", "An enemy that starts its turn in the aura has 1 AP less in that turn.", "2 AP less."],
-	&"gloom": ["Gloom", "Enemies in the aura push and pull 1 square less with their skills.", "2 squares less."],
-}
 ## Passives of a monster: name → [shown name, what it does]. The first of a Kin, its masteries, and some of the pool.
 const TRAITS := {
-	&"armoured": ["Armoured", "takes no collision damage when it is the one moved"],
-	&"aloft": ["Aloft", "Harm Ground does not hurt it"],
 	&"heavy": ["Heavy", "is never moved more than 1 square"],
-	&"barbed": ["Barbed", "a monster pushed into it takes 1 more damage"],
-	&"bodiless": ["Bodiless", "takes no damage when a monster is pushed into it"],
 	&"skitter": ["Skitter", "its first step of a turn costs nothing"],
-	&"bloodscent": ["Blood Scent", "its skills deal 1 more damage to a monster below half its HP"],
-	&"bristling": ["Bristling", "its Thorn Hide also hurts the enemies it steps to"],
-	&"grip": ["Barbed Grip", "an enemy it pulls with a skill at once takes 1 damage"],
+	&"bloodscent": ["Blood Scent", "its skills deal 1 more damage to a Copy below half its HP"],
+	&"grip": ["Barbed Grip", "an enemy Copy it pulls with a skill takes 1 damage"],
 	&"packleader": ["Pack Leader", "allies on the 4 squares around it deal 1 more damage with skills that act at once"],
 	&"juggernaut": ["Juggernaut", "its skills push and pull 1 square further"],
-	&"ramming": ["Ramming", "a monster its skills move into something takes 1 more collision damage"],
 	&"stubborn": ["Stubborn", "after it was pushed, pulled or carried, its first step of its next turn costs nothing"],
-	&"bulwark": ["Bulwark", "allies on the 4 squares around it take no collision damage"],
 	&"raptor": ["Raptor", "its rushes deal 2 more damage"],
-	&"highflight": ["High Flight", "takes no collision damage at all"],
 	&"evasive": ["Evasive", "takes 1 less damage from skills that act at once"],
 	&"steadfast": ["Steadfast", "takes 1 less damage from announced attacks"],
-	&"crushing": ["Crushing", "a monster pushed into it takes 2 more damage"],
-	&"springfed": ["Springfed", "a Spring heals it 3 HP instead of 1"],
-	&"bark": ["Bark", "takes 1 less damage from collisions and Harm Ground"],
-	&"untouchable": ["Untouchable", "Harm Ground does not hurt it and a Current does not carry it"],
 	&"fierce": ["Fierce", "deals 1 more damage with skills that act at once"],
 	&"relentless": ["Relentless", "may use each of its skills twice in a turn"],
 	&"stride": ["Long Stride", "a step it pays for carries one square further, if it wants"],
 	&"sure": ["Surefooted", "a Current does not carry it"],
 	&"eager": ["Eager", "has 1 AP more in round 1"],
-	&"regrowth": ["Regrowth", "heals 1 HP at the start of its turn while it is below half its HP"],
 }
 ## The pool the special branch of a monster is drawn from (one of `TREE_DIR`). It opens at Core; how many nodes a
 ## monster draws and how many rises it gets on top when the branch opens follow its talent (1 to 3).
@@ -224,7 +177,7 @@ static func species(id: StringName) -> NxSpecies:
 
 
 ## What a skill is, for reading and for filtering: when it acts (AT ONCE, ANNOUNCED), what it does (DAMAGE, PUSH,
-## PULL, MOVE, TERRAIN, SUMMON, SELF, TURN, HOLD; several may hold) and where (NEAR: the squares next to it, FAR,
+## PULL, MOVE, TERRAIN, SELF, TURN, HOLD; several may hold) and where (NEAR: the squares next to it, FAR,
 ## AROUND, SELF). Made from the fields of the card; nothing is written down for it.
 static func skill_tags(c: Dictionary) -> Dictionary:
 	var what: Array[String] = []
@@ -237,7 +190,6 @@ static func skill_tags(c: Dictionary) -> Dictionary:
 	match c.kind:
 		&"dash", &"leap", &"marker", &"swap", &"jump": what.append("MOVE")
 		&"terrain": what.append("TERRAIN")
-		&"summon": what.append("SUMMON")
 		&"gather", &"overdrive", &"wind": what.append("SELF")
 		&"turn": what.append("TURN")
 		&"hold": what.append("HOLD")
@@ -323,9 +275,9 @@ static func own_nodes(sp: NxSpecies) -> Array[Dictionary]:
 	return out
 
 
-## The nodes of a branch. A Kin: its passive, its two skills (Qi Gathering, Foundation) with their upgrades, a skill
-## slot and three masteries of which one is taken. An Element: its two skills (Qi Gathering: its announced attack; Foundation) with their
-## upgrades, the wider and the stronger aura. `known`: skills the monster has from the start.
+## The nodes of a branch. A Kin: its passive, its skills (Qi Gathering, Foundation) with their upgrades, a skill
+## slot and its masteries, of which one is taken. An Element: its skills (Qi Gathering: its announced attack;
+## Foundation) with their upgrades. `known`: skills the monster has from the start.
 static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 	_ensure()
 	var out: Array[Dictionary] = []
@@ -333,7 +285,8 @@ static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 		return out
 	var t: NxTree = _trees[id]
 	if String(id).begins_with("kin_"):
-		out.append({id = "kin_passive", name = TRAITS[t.passive][0], needs = "", effect = "trait", target = String(t.passive), value = 0, tier = 1})
+		if t.passive != &"":
+			out.append({id = "kin_passive", name = TRAITS[t.passive][0], needs = "", effect = "trait", target = String(t.passive), value = 0, tier = 1})
 		for k in t.skills.size():
 			out.append_array(skill_nodes(t.skills[k], 1 + k, known.has(t.skills[k])))
 		out.append({id = "repertoire", name = "Repertoire", needs = "", effect = "slot", target = "", value = 1, tier = 2})
@@ -342,8 +295,6 @@ static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 	elif String(id).begins_with("elem_"):
 		for k in t.skills.size():
 			out.append_array(skill_nodes(t.skills[k], 1 + k, known.has(t.skills[k])))
-		out.append({id = "aura_wide", name = "Wider Aura", needs = "", effect = "aura_wide", target = "", value = 0, tier = 2})
-		out.append({id = "aura_strong", name = "Stronger Aura", needs = "", effect = "aura_strong", target = "", value = 0, tier = 4})
 	else:
 		out.append_array(t.nodes)
 	return out
@@ -421,37 +372,37 @@ static func problems() -> Array[String]:
 			out.append("skill %s: unknown shape %s" % [id, s.shape])
 		var at: StringName = s.shape          # a shape upgrade is the next step of the ladder (a cup is a shape of its own)
 		for up: Dictionary in s.upgrades:
-			if up.effect == "shape" and StringName(up.value) != &"cup" and s.kind != &"summon":      # a Sprite is set on a square, not laid over a shape
+			if up.effect == "shape" and StringName(up.value) != &"cup":
 				if SHAPE_NEXT.get(at, &"") != StringName(up.value):
 					out.append("skill %s: %s is no step of the ladder from %s" % [id, up.value, at])
 				at = StringName(up.value)
-		if not s.kind in [&"strike", &"surge", &"dash", &"leap", &"terrain", &"marker", &"summon", &"swap", &"gather", &"overdrive", &"wind", &"turn", &"hold", &"jump"]:
+		if not s.kind in [&"strike", &"surge", &"dash", &"leap", &"terrain", &"marker", &"swap", &"gather", &"overdrive", &"wind", &"turn", &"hold", &"jump"]:
 			out.append("skill %s: unknown kind %s" % [id, s.kind])
 	for n in tamer_nodes():
 		if n.effect == "passive" and not TAMER_PASSIVES.has(StringName(n.value)):
 			out.append("tamer node %s: unknown passive %s" % [n.id, n.value])
 		if n.effect != "passive" and not _tamer_skills.has(StringName(n.target)):
 			out.append("tamer node %s: unknown skill %s" % [n.id, n.target])
-		if not n.has("tier") or not n.effect in ["shape", "reach", "push", "damage", "uses", "flag", "passive"]:
+		if not n.has("tier") or not n.effect in ["shape", "push", "damage", "uses", "flag", "passive"]:
 			out.append("tamer node %s: no tier or unknown effect %s" % [n.id, n.effect])
 	for id in _skills:
-		if (_skills[id] as NxSkill).upgrades.size() != 3:
-			out.append("skill %s: %d upgrades instead of three" % [id, (_skills[id] as NxSkill).upgrades.size()])
+		if (_skills[id] as NxSkill).upgrades.size() > 3:
+			out.append("skill %s: %d upgrades, more than three" % [id, (_skills[id] as NxSkill).upgrades.size()])
+		if (_skills[id] as NxSkill).kind == &"terrain" and not (_skills[id] as NxSkill).lays in [&"block", &"current"]:
+			out.append("skill %s: lays the unknown %s" % [id, (_skills[id] as NxSkill).lays])
 	for id: StringName in _trees:
 		var t: NxTree = _trees[id]
 		var kin := String(id).begins_with("kin_")
 		if kin or String(id).begins_with("elem_"):
-			if t.skills.size() != 2:
-				out.append("branch %s: %d skills instead of two" % [id, t.skills.size()])
+			if t.skills.is_empty() or t.skills.size() > 2:
+				out.append("branch %s: %d skills instead of one or two" % [id, t.skills.size()])
 			for sk in t.skills:
 				if not _skills.has(sk):
 					out.append("branch %s: unknown skill %s" % [id, sk])
-		if not kin and String(id).begins_with("elem_") and t.skills.size() == 2 and _skills.has(t.skills[0]) and (_skills[t.skills[0]] as NxSkill).kind != &"surge":
+		if not kin and String(id).begins_with("elem_") and not t.skills.is_empty() and _skills.has(t.skills[0]) and (_skills[t.skills[0]] as NxSkill).kind != &"surge":
 			out.append("Element %s: its first skill %s is no announced attack" % [id, t.skills[0]])
-		if kin and (not TRAITS.has(t.passive) or t.masteries.size() != 3 or t.masteries.any(func(m: StringName) -> bool: return not TRAITS.has(m))):
-			out.append("Kin %s: its passive or its three masteries are not known" % id)
-		if String(id).begins_with("elem_") and (t.auras.size() != 2 or t.auras.any(func(x: StringName) -> bool: return not AURAS.has(x))):
-			out.append("Element %s: its two auras are not known" % id)
+		if kin and ((t.passive != &"" and not TRAITS.has(t.passive)) or t.masteries.any(func(m: StringName) -> bool: return not TRAITS.has(m))):
+			out.append("Kin %s: its passive or one of its masteries is not known" % id)
 	var owners := {}
 	for id in _species:
 		var sp: NxSpecies = _species[id]
@@ -461,8 +412,6 @@ static func problems() -> Array[String]:
 		if not _trees.has(sp.element) or not String(sp.element).begins_with("elem_"):
 			out.append("monster %s: unknown Element %s" % [id, sp.element])
 			continue
-		if not (_trees[sp.element] as NxTree).auras.has(sp.aura):
-			out.append("monster %s: the aura %s is none of its Element" % [id, sp.aura])
 		if not _skills.has(sp.signature):
 			out.append("monster %s: unknown own skill %s" % [id, sp.signature])
 		elif not (_skills[sp.signature] as NxSkill).kind in [&"strike", &"dash"] or (_skills[sp.signature] as NxSkill).push == 0:
@@ -487,7 +436,7 @@ static func problems() -> Array[String]:
 		for n in all:
 			if String(n.needs) != "" and not ids.has(n.needs):
 				out.append("monster %s: node %s needs the unknown %s" % [id, n.id, n.needs])
-			if n.effect in ["learn", "damage", "push", "shape", "cost", "reach", "lasts"] and not _skills.has(StringName(n.target)):
+			if n.effect in ["learn", "damage", "push", "shape", "cost", "reach"] and not _skills.has(StringName(n.target)):
 				out.append("monster %s: node %s names the unknown skill %s" % [id, n.id, n.target])
 			if n.effect == "trait" and not TRAITS.has(StringName(n.target)):
 				out.append("monster %s: node %s names the unknown trait %s" % [id, n.id, n.target])
@@ -500,7 +449,7 @@ static func problems() -> Array[String]:
 static func card(id: StringName) -> Dictionary:
 	var s := skill(id)
 	return {id = s.id, name = s.display_name, kind = s.kind, cost = s.cost, damage = s.damage, push = s.push,
-		shape = s.shape, reach = s.reach, lays = s.lays, lasts = NxBattle.SPRITE_ROUNDS}
+		shape = s.shape, reach = s.reach, lays = s.lays}
 
 
 ## One line that says everything a skill does.
@@ -517,7 +466,7 @@ static func card_text(c: Dictionary, brief := false) -> String:
 		&"leap":
 			parts.append(("announced rush %d" % c.reach) if brief else "announced: at the start of its next turn it rushes up to %d squares straight and strikes the first monster in the way; ends the turn" % c.reach)
 		&"terrain":
-			var what: String = {&"harm": "Harm Ground", &"block": "a Block", &"spring": "a Spring"}.get(c.get("lays", &"harm"), "a Current the way it faces")
+			var what: String = "a Block" if c.get("lays", &"block") == &"block" else "a Current the way it faces"
 			parts.append("lays %s on %s" % [what, shape])
 			if c.damage > 0:
 				parts.append("%d damage to an enemy standing on it" % c.damage)
@@ -527,9 +476,6 @@ static func card_text(c: Dictionary, brief := false) -> String:
 			if c.push > 0 and c.damage > 0:
 				around += ", with %d damage to enemies" % c.damage
 			parts.append("marks its square; used again it returns there%s" % around if brief else "the first use marks the square it stands on; the next one brings it back there, once%s" % around)
-			return " · ".join(parts)
-		&"summon":
-			parts.append(("a Sprite with %d HP on %s" % [c.reach, shape]) if brief else "calls a Sprite with %d HP on %s: it has no turn, can be struck and moved, and an enemy that comes into the squares around it takes 1 damage; it fades after %d rounds" % [c.reach, shape, int(c.get("lasts", NxBattle.SPRITE_ROUNDS))])
 			return " · ".join(parts)
 		&"swap":
 			parts.append("at once · changes places with the first monster on %s" % shape)
@@ -557,15 +503,11 @@ static func card_text(c: Dictionary, brief := false) -> String:
 			return " · ".join(parts)
 		&"gather":
 			parts.append("at once · %d AP more in its next turn" % c.damage)
-			if c.reach > 0:
-				parts.append("heals itself %d HP" % c.reach)
 			return " · ".join(parts)
 		&"wind":
 			parts.append("ends the turn · its Tempo is full again")
 			if c.damage > 0:
 				parts.append("%d AP more in its next turn" % c.damage)
-			if c.reach > 0:
-				parts.append("heals itself %d HP" % c.reach)
 			return " · ".join(parts)
 		&"overdrive":
 			parts.append("ends the turn · two turns in the next round, the second after every monster has had one")
@@ -592,13 +534,12 @@ static func node_kind(n: Dictionary) -> String:
 		"trait": return "PASSIVE"
 		"hp", "ap", "tempo": return "STAT"
 		"slot": return "SKILL SLOT"
-		"aura_wide", "aura_strong": return "AURA"
 		"all_instant", "all_announced": return "ALL SKILLS"
 	return "SKILL CHANGE"
 
 
-## What a node does. `aura`: the aura of the monster that reads it, for what its stronger aura does.
-static func node_text(n: Dictionary, aura: StringName = &"") -> String:
+## What a node does.
+static func node_text(n: Dictionary) -> String:
 	var sk := skill(StringName(n.target)) if String(n.target) != "" else null
 	var target := sk.display_name if sk != null else ""
 	var kind: StringName = sk.kind if sk != null else &""
@@ -607,7 +548,6 @@ static func node_text(n: Dictionary, aura: StringName = &"") -> String:
 		"ap": return "+%d AP" % n.value
 		"tempo": return "+%d Tempo" % n.value
 		"slot": return "carries one more skill into a battle"
-		"lasts": return "%s: the Sprite stands %d rounds longer" % [target, n.value]
 		"learn": return card_text(card(StringName(n.target)))
 		"damage":
 			match kind:
@@ -626,15 +566,10 @@ static func node_text(n: Dictionary, aura: StringName = &"") -> String:
 			return "%s: moves %d further" % [target, n.value]
 		"cost": return "%s: costs %d AP less" % [target, n.value]
 		"reach":
-			match kind:
-				&"summon": return "%s: the Sprite has %d more HP" % [target, n.value]
-				&"gather", &"wind": return "%s: also heals itself %d HP" % [target, n.value]
 			return "%s: +%d squares" % [target, n.value]
 		"all_instant": return "Skills that act at once: +%d damage" % n.value
 		"all_announced": return "Announced skills: +%d damage" % n.value
-		"shape": return ("%s: on %s" if kind == &"terrain" or kind == &"summon" or kind == &"swap" else "%s: hits %s") % [target, SHAPE_NAMES.get(StringName(n.value), n.value)]
-		"aura_wide": return "The aura covers all 8 squares around"
-		"aura_strong": return "The aura grows stronger%s" % ((": " + AURAS[aura][2]) if AURAS.has(aura) else " (2 where it counted 1)")
+		"shape": return ("%s: on %s" if kind == &"terrain" or kind == &"swap" else "%s: hits %s") % [target, SHAPE_NAMES.get(StringName(n.value), n.value)]
 		"trait": return TRAITS[StringName(n.target)][1]
 	return String(n.effect)
 
@@ -662,14 +597,12 @@ static func tamer_nodes() -> Array[Dictionary]:
 	return tree_nodes(TAMER_TREE)
 
 
-## Every tamer skill that can be learned: all but the Seal.
+## Every tamer skill that can be learned.
 static func tamer_skill_ids() -> Array[StringName]:
 	_ensure()
 	var out: Array[StringName] = []
-	for id: StringName in _tamer_skills:
-		if id != SEAL:
-			out.append(id)
-	out.sort()
+	out.assign(_tamer_skills.keys())
+	out.sort_custom(func(a, b): return String(a) < String(b))
 	return out
 
 
@@ -694,29 +627,18 @@ static func tamer_card_text(c: Dictionary) -> String:
 	var text := String(c.kind)
 	match c.kind:
 		&"terrain":
-			if c.lays == &"seal":
-				text = "Lays Seal Ground on %s for %d rounds: a wild monster that falls on it is caught." % [where, c.reach]
-			else:
-				text = "Lays %s on %s." % [{&"block": "a Block", &"spring": "a Spring", &"harm": "Harm Ground"}.get(c.lays, "?"), where]
-				if c.lays == &"spring" and c.damage > 0:
-					text += " Heals who stands on it %d HP at once." % c.damage
-				if c.lays == &"harm" and c.damage > 0:
-					text += " %d damage to who stands on them." % c.damage
-				if c.lays == &"block" and c.damage > 0:
-					text += " %d damage to every monster next to it." % c.damage
+			text = "Raises a Block on %s, where it is free." % where
+			if c.damage > 0:
+				text += " %d damage to every Copy next to it." % c.damage
 		&"nudge":
-			text = "Moves any monster %d square%s the way you choose; a blocked way is a collision%s." % [c.push, "" if c.push == 1 else "s", (" with %d more damage" % c.damage) if c.damage > 0 else ""]
-		&"mend":
-			var whom := "an own monster" if c.shape == &"single" else "an own monster and the own ones around it"
-			text = ("Heals %s fully." % whom) if c.damage >= 50 else ("Heals %s %d HP." % [whom, c.damage])
-		&"rally": text = "The monster whose turn it is gets %d AP." % c.damage
-		&"now": text = "%s at once%s." % ["Every announced attack of your monsters acts" if flags.has(&"all") else "The announced attack of an own monster acts", (", with %d more damage" % c.damage) if c.damage > 0 else ""]
-		&"break": text = "Breaks off %s%s." % ["every announced attack of the enemies" if flags.has(&"all") else "the announced attack of an enemy", (" and deals %d damage to its monster" % c.damage) if c.damage > 0 else ""]
-		&"bolt": text = "Announced: %d damage to everyone on %s, at the start of the next turn of the monster in whose turn it is called." % [c.damage, where]
-		&"guard": text = "%s no damage until its next turn begins." % ("An own monster takes" if c.shape == &"single" else "An own monster and the own ones around it take")
-		&"trade": text = "Two of your monsters change places; both enter their new squares."
-		&"still": text = "An enemy monster sits out its next turn."
-		&"revive": text = "Your monster that fell last returns with %d HP on a free square you choose; it acts from the next round on. Each monster once." % c.damage
+			text = "Moves any Copy %d square%s the way you choose; what stands in its way is pushed on." % [c.push, "" if c.push == 1 else "s"]
+		&"rally": text = "The Copy whose turn it is gets %d AP." % c.damage
+		&"now": text = "%s at once%s." % ["Every announced attack of your Copies acts" if flags.has(&"all") else "The announced attack of an own Copy acts", (", with %d more damage" % c.damage) if c.damage > 0 else ""]
+		&"break": text = "Breaks off %s%s." % ["every announced attack of the enemies" if flags.has(&"all") else "the announced attack of an enemy", (" and deals %d damage to its Copy" % c.damage) if c.damage > 0 else ""]
+		&"bolt": text = "Announced: %d damage to every Copy and a hit to every Statue on %s, at the start of the next turn of the Copy in whose turn it is called." % [NxBattle.announced_damage(c.damage), where]
+		&"guard": text = "%s no damage until its next turn begins." % ("An own Copy takes" if c.shape == &"single" else "An own Copy and the own ones around it take")
+		&"trade": text = "Two of your Copies change places."
+		&"still": text = "An enemy Copy sits out its next turn."
 	for f in flags:
 		if TAMER_FLAGS.has(f) and f != &"all":
 			text += " " + TAMER_FLAGS[f]
@@ -731,20 +653,14 @@ static func tamer_node_text(n: Dictionary) -> String:
 	var kind: StringName = tamer_skill(StringName(n.target)).kind
 	match n.effect:
 		"shape": return "takes %s" % TAMER_WHERE.get(StringName(n.value), "?")
-		"reach": return "lies %d rounds longer" % n.value
 		"push": return "moves 1 square further"
 		"uses": return "one more use per battle"
 		"flag": return TAMER_FLAGS.get(StringName(n.value), String(n.value))
 		"damage":
-			if int(n.value) >= 50:
-				return "heals fully"
 			match kind:
-				&"mend": return "heals %d more" % n.value
 				&"rally": return "%d AP more" % n.value
-				&"nudge": return "a collision of the nudged monster deals %d more damage, to both" % n.value
-				&"revive": return "returns with %d HP more" % n.value
-				&"terrain": return {"springwater": "heals who stands on it %d HP at once", "thorn_field": "%d damage to who stands on the new Harm Ground"}.get(n.target, "%d damage to every monster next to the new Block") % n.value
+				&"terrain": return "%d damage to every Copy next to the new Block" % n.value
 				&"now": return "the attack deals %d more damage" % n.value
-				&"break": return "%d damage to the monster whose attack is broken" % n.value
+				&"break": return "%d damage to the Copy whose attack is broken" % n.value
 			return "%d more damage" % n.value
 	return String(n.effect)

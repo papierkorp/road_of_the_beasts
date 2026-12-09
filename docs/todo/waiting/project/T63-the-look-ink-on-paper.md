@@ -1,7 +1,7 @@
 # T63 · The Look: Ink on Paper
 
 **Decided:** the style: ink on paper; the board of the battle is 2D ([decisions.md](../../../decisions.md), Overworld and Battle).
-**Built/Measured:** the theme of every control, two fonts, the paper ground, the painted board of the battle with its terrain, auras and announced attacks, and the bodies of the monsters from code with their movements ([godot/README.md](../../../../godot/README.md#look-ink-on-paper)). Seen as screenshots at 1920×1080 only.
+**Built/Measured:** the theme of every control, two fonts, the paper ground, the painted board of the battle with its terrain and announced attacks, and the bodies of the monsters from code with their movements ([godot/README.md](../../../../godot/README.md#look-ink-on-paper)). Seen as screenshots at 1920×1080 only.
 **Waiting for:** the user looks through the screens on a PC and on the phone, and at the Emberfang as a painted figure and as a model (switch “Painted figures”), to say which of the two the monsters take.
 **Sources:** [vision.md](../../../vision.md) (phone in landscape and PC); [concept_art/](../../../concept_art/README.md).
 
@@ -9,10 +9,10 @@
 
 - Titles use a serif (Shippori Mincho); a brush hand was tried and dropped because its capitals were hard to read.
 - The bodies of the monsters and their movements: the shapes, which body each species has, the pale flash of a hit, the speed of the movements; whether a body still reads at board size and whether the many small parts cost too much on a phone.
-- The Tree of Life is drawn with a body of the Flora Kin and the Sprite with a small wisp, both in the colour of their side.
-- The colours of terrain, auras and announced attacks on the board.
-- The grounds from pictures: how dark Plain is laid (a grey tint so the paper does not burn out), Plain over 3 squares and Harm Ground over 2, how far into a square a ground runs out. The Spring shows only the middle of its picture.
-- The Block on a stone-grey disc, the Warden as a flat picture on the disc of no side.
+- A Statue on a square plinth with a slab in the colour of its side, its name in capitals and a diamond per hit; a Copy on the round disc with a number after its name.
+- The colours of terrain and announced attacks on the board.
+- Plain from a picture: how dark it is laid (a grey tint so the paper does not burn out), one picture over 3 squares.
+- The Block as a painted picture with a look per Element, on stone grey; the material of every look ([concept_art/board.md](../../../concept_art/board.md#the-looks)); what a tamer lays takes the look of the board. The Block of Wind has no picture yet and is shown as that of Earth.
 - The Current: three strokes and a head in one blue for every board; it does not move.
 - The 2D board: the name at the top of the square and the HP as a bar at its foot; own figures seen from behind, the others from the front; no zoom or shift of the board; the plate under the board went with the 3D board.
 - Painted figures from a sheet of nine poses (the Emberfang is the first): its size on a square (1.05 squares a cell), which pose stands for which movement, the red tint of a hit, mirrored poses for the other directions; on at the start.

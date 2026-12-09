@@ -56,9 +56,7 @@ func _ready() -> void:
 		get_tree().change_scene_to_file(SETUP_SCENE)).tooltip_text = "Choose the monsters, their trees and the tamer, then fight."
 	_add_button("Random Battle", _random_battle.bind(false)).tooltip_text = "Monsters, trees, skills, tamer and rank are drawn at random; you play at once."
 	_add_button("Auto Battle", _random_battle.bind(true)).tooltip_text = "Everything is drawn at random and the AI plays both sides: a battle to watch."
-	_add_button("Statue Battle (test)", _random_battle.bind(false, false, true)).tooltip_text = "A test of other rules: every monster has a Statue that calls Copies of it; only announced attacks hit, and the side whose last Statue falls has lost."
-	_add_button("Statue Auto Battle (test)", _random_battle.bind(true, false, true)).tooltip_text = "The statue battle, played by the AI on both sides."
-	_add_button("Show Board", _random_battle.bind(false, true)).tooltip_text = "A battle on a board that holds every ground and everything that stands, in every look, once."
+	_add_button("Show Board", _random_battle.bind(false, true)).tooltip_text = "A battle on a board with Blocks in every look and the four Currents."
 	_add_button("Overview", func(): get_tree().change_scene_to_file(OVERVIEW_SCENE))
 	_add_button("Settings", _show_settings)
 	_add_button("Quit", func(): get_tree().quit())
@@ -78,15 +76,13 @@ func _add_button(text: String, action: Callable) -> Button:
 	return b
 
 
-func _random_battle(auto: bool, showcase := false, statues := false) -> void:
+func _random_battle(auto: bool, showcase := false) -> void:
 	NxSession.randomize_all()
 	NxSession.showcase = showcase
-	NxSession.statues = statues
 	if showcase:
 		NxSession.team_size = 3
 		NxSession.foe_size = 3
 	NxSession.hotseat = false
-	NxSession.wild = false
 	NxSession.auto = auto
 	get_tree().change_scene_to_file(BATTLE_SCENE)
 

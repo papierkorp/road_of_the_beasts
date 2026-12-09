@@ -5,7 +5,7 @@ extends Control
 const BATTLE_SCENE := "res://battle/nx_battle.tscn"
 const MENU_SCENE := "res://game/menu.tscn"
 ## Three fight; the fourth waits outside and is shown with the passive Reserve.
-const TEAM := 4
+const TEAM := 3
 
 var _columns: HBoxContainer
 var _rises: Label
@@ -75,57 +75,29 @@ func _ready() -> void:
 	two.button_pressed = NxSession.hotseat
 	two.toggled.connect(func(on: bool): NxSession.hotseat = on)
 	bar.add_child(two)
-	var wild := CheckBox.new()
-	wild.text = "Wild monsters (to catch)"
-	wild.tooltip_text = "The opponents have no tamer; one that falls on Seal Ground is caught."
-	wild.button_pressed = NxSession.wild
-	wild.toggled.connect(func(on: bool): NxSession.wild = on)
-	bar.add_child(wild)
-	var home := _bar_button(bar, "Home field %d" % NxSession.home, func(): pass)
-	home.tooltip_text = "Wild monsters only: so many Harm Ground and Wardens more in your half of their board (0 to 2)."
-	home.pressed.connect(func():
-		NxSession.home = (NxSession.home + 1) % 3
-		home.text = "Home field %d" % NxSession.home)
-	# the statue battle, a test of other rules: what every monster of both sides brings to it
-	var statues := CheckBox.new()
-	statues.text = "Statue battle (test)"
-	statues.tooltip_text = "Other rules: every monster has a Statue that calls Copies of it; only announced attacks hit, and the side whose last Statue falls has lost. No tamer, no auras, a board of Blocks."
-	statues.button_pressed = NxSession.statues
-	statues.toggled.connect(func(on: bool): NxSession.statues = on)
-	bar.add_child(statues)
+	# working values of the Statues, the same for every monster of both sides until they hang on the monster
 	var at_start := _bar_button(bar, "At start %d" % NxSession.copies_start, func(): pass)
-	at_start.tooltip_text = "Statue battle: the Copies of a monster that stand at the start."
+	at_start.tooltip_text = "The Copies of a monster that stand at the start."
 	at_start.pressed.connect(func():
 		NxSession.copies_start = (NxSession.copies_start + 1) % (NxSession.copies + 1)
 		at_start.text = "At start %d" % NxSession.copies_start)
 	var copies := _bar_button(bar, "Copies %d" % NxSession.copies, func(): pass)
-	copies.tooltip_text = "Statue battle: the Copies a monster may have at one time (1 to 4)."
+	copies.tooltip_text = "The Copies a monster may have at one time (1 to 4)."
 	copies.pressed.connect(func():
 		NxSession.copies = NxSession.copies % 4 + 1
 		NxSession.copies_start = mini(NxSession.copies_start, NxSession.copies)
 		copies.text = "Copies %d" % NxSession.copies
 		at_start.text = "At start %d" % NxSession.copies_start)
 	var rounds := _bar_button(bar, "A new Copy after %d rounds" % NxSession.copy_rounds, func(): pass)
-	rounds.tooltip_text = "Statue battle: a Statue that misses a Copy calls one at the start of the round so many rounds later (1 to 4)."
+	rounds.tooltip_text = "A Statue that misses a Copy calls one at the start of the round so many rounds later (1 to 4)."
 	rounds.pressed.connect(func():
 		NxSession.copy_rounds = NxSession.copy_rounds % 4 + 1
 		rounds.text = "A new Copy after %d rounds" % NxSession.copy_rounds)
 	var hits := _bar_button(bar, "Statue stands %d" % NxSession.statue_hits, func(): pass)
-	hits.tooltip_text = "Statue battle: the announced attacks a Statue stands, the one that fells it counted (1 to 3)."
+	hits.tooltip_text = "The announced attacks a Statue stands, the one that fells it counted (1 to 3)."
 	hits.pressed.connect(func():
 		NxSession.statue_hits = NxSession.statue_hits % 3 + 1
 		hits.text = "Statue stands %d" % NxSession.statue_hits)
-	var hp := _bar_button(bar, "Copies: %s" % NxBattle.COPY_HP_NAMES[NxSession.copy_hp], func(): pass)
-	hp.tooltip_text = "Statue battle, to be tried: a Copy falls to one hit of an announced attack, or has HP: then an announced attack deals damage to Copies and a hit to a Statue, and a skill that acts at once deals damage to Copies. Small numbers: a third of the HP of the monster, half the damage of an announced attack."
-	hp.pressed.connect(func():
-		var all: Array = NxBattle.COPY_HP_NAMES.keys()
-		NxSession.copy_hp = all[(all.find(NxSession.copy_hp) + 1) % all.size()]
-		hp.text = "Copies: %s" % NxBattle.COPY_HP_NAMES[NxSession.copy_hp])
-	var moves := CheckBox.new()
-	moves.text = "Statues can be pushed (1 square)"
-	moves.button_pressed = NxSession.statue_moves
-	moves.toggled.connect(func(on: bool): NxSession.statue_moves = on)
-	bar.add_child(moves)
 	var start := _bar_button(bar, "Start the battle", func(): get_tree().change_scene_to_file(BATTLE_SCENE))
 	start.custom_minimum_size.x = 240
 
@@ -168,9 +140,9 @@ func _bar_button(parent: Control, text: String, action: Callable) -> Button:
 
 func _change_size(by: int, foe: bool) -> void:
 	if foe:
-		NxSession.foe_size = clampi(NxSession.foe_size + by, 1, TEAM - 1)
+		NxSession.foe_size = clampi(NxSession.foe_size + by, 1, TEAM)
 	else:
-		NxSession.team_size = clampi(NxSession.team_size + by, 1, TEAM - 1)
+		NxSession.team_size = clampi(NxSession.team_size + by, 1, TEAM)
 	_rebuild()
 
 
@@ -196,11 +168,9 @@ func _rebuild() -> void:
 	for c in _columns.get_children():
 		c.queue_free()
 	_columns.add_child(_tamer_column())
-	var bench := NxBuild.tamer_passives(NxSession.tamer_nodes).has(&"reserve")
 	_size.text = "%d against %d" % [NxSession.team_size, NxSession.foe_size]
-	for i in TEAM:                                # the monsters that fight, then the Reserve
-		if i < NxSession.team_size or (bench and i == TEAM - 1):
-			_columns.add_child(_column(i))
+	for i in NxSession.team_size:
+		_columns.add_child(_column(i))
 
 
 func _column(i: int) -> Control:
@@ -213,11 +183,6 @@ func _column(i: int) -> Control:
 	col.add_theme_constant_override("separation", 6)
 	panel.add_child(col)
 
-	if i == TEAM - 1:
-		var bench := Label.new()
-		bench.text = "Reserve"
-		bench.add_theme_color_override("font_color", UiTheme.ACCENT)
-		col.add_child(bench)
 	var pick := OptionButton.new()
 	var ids := NxContent.species_ids()
 	for id in ids:
@@ -300,14 +265,12 @@ func _column(i: int) -> Control:
 	var u := NxBuild.monster(m, stage, true)        # with every skill it knows
 	var carried := NxBuild.loadout(m, stage)
 	var slots := NxBuild.skill_slots(m, stage)
-	var aura: Array = NxContent.AURAS[u.aura]
 	var card := RichTextLabel.new()
 	card.bbcode_enabled = true
 	card.fit_content = true
 	card.add_theme_font_size_override("normal_font_size", 16)
 	card.add_theme_font_size_override("bold_font_size", 16)
-	var t := "[b]HP[/b] %d   [b]AP[/b] %d   [b]Tempo[/b] %d\n" % [u.max_hp, u.max_ap, u.tempo]
-	t += "[b]Aura · %s[/b] (%s%s): %s\n" % [aura[0], "8 squares" if u.aura_wide else "4 squares", ", stronger" if u.aura_strong else "", aura[1] + ((" Stronger: " + aura[2]) if u.aura_strong else "")]
+	var t := "[b]HP[/b] %d (a Copy: %d)   [b]AP[/b] %d   [b]Tempo[/b] %d\n" % [u.max_hp, NxBattle.copy_hp(u), u.max_ap, u.tempo]
 	for id in u.traits:
 		t += "[b]Passive · %s[/b]: %s\n" % [NxContent.TRAITS[id][0], NxContent.TRAITS[id][1]]
 	t += "[b]Skills · its own, and %d of %d carried[/b] (it knows %d more)\n" % [carried.size(), slots, u.skills.size() - 1]
@@ -392,7 +355,7 @@ func _branch(parent: Control, sp: NxSpecies, m: Dictionary, nodes: Array[Diction
 	var x := Button.new()
 	var tier := int(n.get("tier", 1))
 	var stage := NxBuild.tamer_stage(NxSession.monster_rank)
-	x.text = "%s%s · %s%s — %s%s" % ["↳ " if depth > 0 else "", NxContent.node_kind(n), n.name, "", NxContent.node_text(n, sp.aura), "" if tier <= stage else "  (from %s)" % NxContent.TAMER_STAGES[tier - 1]]
+	x.text = "%s%s · %s%s — %s%s" % ["↳ " if depth > 0 else "", NxContent.node_kind(n), n.name, "", NxContent.node_text(n), "" if tier <= stage else "  (from %s)" % NxContent.TAMER_STAGES[tier - 1]]
 	x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	x.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	x.add_theme_font_size_override("font_size", 15)
@@ -455,7 +418,7 @@ func _tamer_column() -> Control:
 	info.fit_content = true
 	info.add_theme_font_size_override("normal_font_size", 16)
 	info.add_theme_font_size_override("bold_font_size", 16)
-	info.text = "A stage opens skills and the next tier of upgrades; a step between gives 1 point.\n[b]Learned %d of %d · carried %d of %d · used per battle %d (the Seal is free) · points left %d of %d[/b]" % [learned.size(), picks, NxSession.tamer_carried.size(), slots, NxBuild.tamer_actions(rank), left, points]
+	info.text = "A stage opens skills and the next tier of upgrades; a step between gives 1 point.\n[b]Learned %d of %d · carried %d of %d · used per battle %d · points left %d of %d[/b]" % [learned.size(), picks, NxSession.tamer_carried.size(), slots, NxBuild.tamer_actions(rank), left, points]
 	col.add_child(info)
 
 	var scroll := _list_box(col)
@@ -471,15 +434,12 @@ func _tamer_column() -> Control:
 	for n in NxContent.tamer_branch(&""):
 		_tamer_branch(list, n, 0, left, stage)
 	list.add_child(HSeparator.new())
-	var ids: Array[StringName] = [NxContent.SEAL]
-	var rest := NxContent.tamer_skill_ids()
-	rest.sort_custom(func(a: StringName, b: StringName) -> bool: return NxContent.tamer_skill(a).tier < NxContent.tamer_skill(b).tier)
-	ids.append_array(rest)
+	var ids := NxContent.tamer_skill_ids()
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return NxContent.tamer_skill(a).tier < NxContent.tamer_skill(b).tier)
 	for id in ids:
-		var seal := id == NxContent.SEAL
-		var known: bool = seal or learned.has(id)
+		var known: bool = learned.has(id)
 		var carried: bool = NxSession.tamer_carried.has(id)
-		var card: Dictionary = NxBuild.tamer(taken, [id], false).skills[0]
+		var card: Dictionary = NxBuild.tamer(taken, [id]).skills[0]
 		var row := HBoxContainer.new()
 		list.add_child(row)
 		var head := Label.new()
@@ -488,34 +448,28 @@ func _tamer_column() -> Control:
 		head.add_theme_color_override("font_color", UiTheme.ACCENT if known else UiTheme.DIM)
 		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(head)
-		if seal:
-			var always := Label.new()
-			always.text = "always with you"
-			always.add_theme_color_override("font_color", UiTheme.DIM)
-			row.add_child(always)
-		else:
-			var from: int = NxContent.tamer_skill(id).tier
-			var learn := _toggle(row, "Learned" if known else ("Learn" if from <= stage else "from " + NxContent.TAMER_STAGES[from - 1]), known, not known and (learned.size() >= picks or from > stage))
-			learn.custom_minimum_size.x = 96 if from <= stage else 170
-			learn.pressed.connect(func():
-				if known:
-					learned.erase(id)
-					NxSession.tamer_carried.erase(id)
-					for n in NxContent.tamer_branch(id):
-						taken.erase(n.id)
-				else:
-					learned.append(id)
-					if NxSession.tamer_carried.size() < slots:      # a new skill is carried while there is room
-						NxSession.tamer_carried.append(id)
-				_rebuild())
+		var from: int = NxContent.tamer_skill(id).tier
+		var learn := _toggle(row, "Learned" if known else ("Learn" if from <= stage else "from " + NxContent.TAMER_STAGES[from - 1]), known, not known and (learned.size() >= picks or from > stage))
+		learn.custom_minimum_size.x = 96 if from <= stage else 170
+		learn.pressed.connect(func():
 			if known:
-				var carry := _toggle(row, "Carried" if carried else "Carry", carried, not carried and NxSession.tamer_carried.size() >= slots)
-				carry.pressed.connect(func():
-					if carried:
-						NxSession.tamer_carried.erase(id)
-					else:
-						NxSession.tamer_carried.append(id)
-					_rebuild())
+				learned.erase(id)
+				NxSession.tamer_carried.erase(id)
+				for n in NxContent.tamer_branch(id):
+					taken.erase(n.id)
+			else:
+				learned.append(id)
+				if NxSession.tamer_carried.size() < slots:      # a new skill is carried while there is room
+					NxSession.tamer_carried.append(id)
+			_rebuild())
+		if known:
+			var carry := _toggle(row, "Carried" if carried else "Carry", carried, not carried and NxSession.tamer_carried.size() >= slots)
+			carry.pressed.connect(func():
+				if carried:
+					NxSession.tamer_carried.erase(id)
+				else:
+					NxSession.tamer_carried.append(id)
+				_rebuild())
 		var text := Label.new()
 		text.text = NxContent.tamer_card_text(card)
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

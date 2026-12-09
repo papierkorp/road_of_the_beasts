@@ -9,8 +9,6 @@ static var team: Array[Dictionary] = []
 ## Monsters of the player in a battle, 1 to 3, and of the other side.
 static var team_size := 3
 static var foe_size := 3
-## The home advantage of wild monsters, 0 to 2: so many Harm Ground and Wardens more in the player's half.
-static var home := 0
 ## The rank of every monster of both sides (stage and step, `NxBuild.tamer_stage`): its rises and its stage.
 static var monster_rank := 5
 ## Both sides are played at this device.
@@ -25,26 +23,17 @@ static var tamer_rank := 5
 static var tamer_skills: Array = []
 static var tamer_carried: Array = []
 static var tamer_nodes: Array = []
-## The opponents are wild monsters without a tamer: they can be caught on Seal Ground.
-static var wild := false
-## The battle is fought on the show board: everything a board can hold, in every look, once (`NxBattleScreen`).
+## The battle is fought on the show board: Blocks in every look and the Currents (`NxBattleScreen`).
 static var showcase := false
-
-
-## The statue battle (a test, godot/README.md) instead of the battle, and what every monster of both sides brings
-## to it: the Copies it may have at one time, how many stand at the start, after how many rounds a missing one
-## comes, the announced attacks its Statue stands, whether its Statue can be pushed and pulled.
-static var statues := false
+## Working values, the same for every monster of both sides: the Copies it may have at one time, how many stand
+## at the start, after how many rounds a missing one comes, the announced attacks its Statue stands.
 static var copies := 2
 static var copies_start := 1
 static var copy_rounds := 2
 static var statue_hits := 1
-static var statue_moves := false
-## Copies with HP, to be tried: one of `NxBattle.COPY_HP_NAMES`.
-static var copy_hp: StringName = &"small"
 
 
-## Draws everything a battle needs at random, at `rank` for monsters and tamer (a rank at random with -1): four
+## Draws everything a battle needs at random, at `rank` for monsters and tamer (a rank at random with -1): three
 ## monsters with their branches, nodes and carried skills, and a tamer with skills, upgrades and passives.
 static func randomize_all(rank := -1) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -55,7 +44,7 @@ static func randomize_all(rank := -1) -> void:
 	tamer_rank = rank
 	var ids := NxContent.species_ids()
 	team.clear()
-	for i in 4:
+	for i in 3:
 		team.append(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), rank, rng))
 	var t := NxBuild.random_tamer_choice(rank, rng, true)
 	tamer_skills = t.skills
