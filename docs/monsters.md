@@ -26,7 +26,7 @@ The Kin gives **what the body does for itself:** a passive for its Copies, a tra
 | Kin | Passive | Skills (Qi Gathering, Foundation) | Masteries (one of three) |
 |---|---|---|---|
 | Scaled | Braced: 1 less damage from skills while its own announced attack waits | Ram, Charge | Juggernaut · Raptor · Stubborn |
-| Winged | Aloft: a step out of an announced attack costs it what any step costs | Gust, Vault | Raptor · Evasive · Long Stride |
+| Winged | Aloft: cannot be held | Gust, Vault | Raptor · Evasive · Long Stride |
 | Stone | Heavy: never moved more than 1 square | Shove, Slam | Stubborn · Steadfast · Juggernaut |
 | Flora | Thorned Grasp: an enemy Copy it holds takes 1 | Thrash, Snare | Steadfast · Surefooted · Stubborn |
 | Spirit | Bodiless: no damage from the skills of the Copies of its own side | Shift, Recall | Evasive · Steadfast · Surefooted |

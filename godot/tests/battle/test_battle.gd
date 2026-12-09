@@ -238,9 +238,7 @@ func test_the_passives_of_scaled_winged_flora_and_spirit() -> void:
 	foe.pos = Vector2i(3, 3)
 	foe2.pos = Vector2i(6, 0)
 	foe.pending = {skill = 1, dir = 0}                             # Rend north: it marks the square of A
-	assert_int(x.step_cost()).is_equal(a.ap)
-	a.traits.append(&"aloft")
-	assert_int(x.step_cost()).is_equal(1)
+	assert_int(x.step_cost()).is_equal(1)                          # a step out of it costs what any step costs
 	foe.traits.append(&"braced")                                   # its announced attack waits: 1 less
 	x._damage(foe, 2, "test", &"skill")
 	assert_int(foe.hp).is_equal(2)
@@ -253,6 +251,12 @@ func test_the_passives_of_scaled_winged_flora_and_spirit() -> void:
 	x.use_skill(0, 0)
 	assert_int(foe2.held).is_equal(1)
 	assert_int(foe2.hp).is_equal(2)
+	foe2.held = 0
+	foe2.traits.append(&"aloft")                                   # Aloft: it cannot be held
+	a.used.clear()
+	a.ap = 3
+	x.use_skill(0, 0)
+	assert_int(foe2.held).is_equal(0)
 	ally.pos = Vector2i(4, 2)                                      # Bite east: an ally without and with Bodiless
 	x.use_skill(2, 1)
 	assert_int(ally.hp).is_equal(2)

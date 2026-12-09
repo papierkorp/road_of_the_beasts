@@ -125,7 +125,7 @@ const OUTWARD: Array[StringName] = [&"ring", &"ring2", &"burst", &"circle", &"cl
 const TRAITS := {
 	&"heavy": ["Heavy", "is never moved more than 1 square"],
 	&"braced": ["Braced", "takes 1 less damage from skills while its own announced attack waits"],
-	&"aloft": ["Aloft", "a step out of an announced attack costs it what any step costs"],
+	&"aloft": ["Aloft", "cannot be held"],
 	&"thorned": ["Thorned Grasp", "an enemy Copy it holds takes 1 damage"],
 	&"retaliation": ["Retaliation", "its Statue: the enemy Copy whose attack fells it takes 2 damage"],
 	&"bodyguard": ["Bodyguard", "its Statue: an own Copy beside it falls in place of a hit"],

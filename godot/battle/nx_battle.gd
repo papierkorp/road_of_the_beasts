@@ -500,24 +500,13 @@ func end_turn() -> void:
 
 ## What a step of the active Copy costs in AP. A step is paid with 1 Tempo while the Copy has any left, then with
 ## 1 AP, or with AP from the start when its side chose so (`steps_with_ap`). The first step of a turn with Skitter
-## and the second square of a Long Stride are free. A step paid with AP that starts in a square of an announced
-## attack takes all the AP the Copy has left.
+## and the second square of a Long Stride are free.
 func step_cost() -> int:
 	var u := active()
 	if u.free_steps > 0 or u.stride:
 		return 0
 	var with_ap := u.pace <= 0 or steps_with_ap[u.side]
-	if with_ap and marked(u.pos) and not u.traits.has(&"aloft"):      # out of an announced attack: all the AP it has left
-		return maxi(1, u.ap)
 	return 1 if with_ap else 0
-
-
-## Whether a square lies in an announced attack, whoever announced it.
-func marked(c: Vector2i) -> bool:
-	for o in units:
-		if o.alive and not o.pending.is_empty() and pending_area(o).has(c):
-			return true
-	return false
 
 
 ## The Tempo the next step takes: 1 while there is any left, and the step is not a free one.
@@ -963,7 +952,9 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 			for c in area(u, card, dir):
 				var t := unit_at(c)
 				if t != null and t != u and not t.statue and t.side != u.side:
-					if t.held == 0:
+					if t.traits.has(&"aloft"):
+						_log("hold", t, "%s cannot be held (Aloft)" % t.name)
+					elif t.held == 0:
 						t.held = 1
 						_log("hold", t, "%s is held: it cannot step in its next turn" % t.name)
 						if u.traits.has(&"thorned"):

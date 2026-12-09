@@ -426,7 +426,6 @@ static func rules() -> String:
 			"Onto a free neighbouring square",
 			"Costs 1 Tempo while any is left, then 1 AP · Tempo spent does not come back",
 			"Switch “Steps cost AP”: pay with AP and keep the Tempo",
-			"[b]Out of an announced attack[/b], paid with AP: takes all the AP left · paid with Tempo: as always",
 			"The order of the round stays that of the Tempo at the start",
 		]],
 		["Skills", [
