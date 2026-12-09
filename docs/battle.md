@@ -73,7 +73,7 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 
 ## 5. Skills
 
-A skill faces one of the four directions and takes the squares of its shape. Whatever its kind, a skill is read by three marks: **when** it acts (at once, announced), **what** it does (damage, push, pull, move, terrain, self, turn, hold) and **where** (near, far, around).
+A skill faces one of the four directions and takes the squares of its shape ([monsters.md §4](monsters.md#4-the-rule-of-the-branches)). Whatever its kind, a skill is read by three marks: **when** it acts (at once, announced), **what** it does (damage, push, pull, move, terrain, self, turn, hold) and **where** (near, far, around).
 
 | Kind | When it acts | What it does |
 |---|---|---|
@@ -103,7 +103,7 @@ A skill faces one of the four directions and takes the squares of its shape. Wha
 
 **Push and pull:**
 
-- A struck Copy moves away from the user, the way the skill faces; a skill that takes the squares around its user pushes outward. A pull moves toward the user.
+- A struck Copy moves away from the user, the way the skill faces; a skill that takes the squares around its user pushes outward, and who stands on a diagonal there is struck and not moved. A pull moves toward the user.
 - **A push moves the whole row:** what stands in the way is pushed on, and what stands behind it too, square by square. The edge of the board, a Block and a Statue end a row: then nothing of it moves on.
 - **A pull moves no row:** what stands between the pulled Copy and the user blocks.
 - **Nothing makes a Copy stand against a push or a pull;** only the Guard of the tamer holds one, for a turn ([tamer.md](tamer.md)).

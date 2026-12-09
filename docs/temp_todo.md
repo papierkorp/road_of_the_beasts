@@ -28,13 +28,12 @@ Handover of 2026-12-09, after the cut.
 - **Measured before the cut,** with the AI only and without tamers ([S057](simulation_log.md) to [S061](simulation_log.md)): three against three takes 4.3 to 4.6 rounds with Copies with HP; a higher stage wins clearly, which is wanted; three against one does not stand. Nothing was measured since.
 - **Played:** the user played the test once and chose Copies with HP. The battle as it stands after the cut, with tamers, was played by nobody.
 - **Next, in this order:**
-  1. **User:** decides the shapes (the questions below).
-  2. **Agent:** builds the shapes with their ladders into data, overview and [monsters.md](monsters.md).
-  3. **User:** decides the progression on two paths with the agent (T70).
-  4. **Agent:** writes [monsters.md](monsters.md) anew and rebuilds branches, nodes and content.
-  5. **Agent:** measures stages against each other and three against one, as the user ordered for this step.
+  1. **User:** decides the progression on two paths (the questions below).
+  2. **Agent:** writes [monsters.md](monsters.md) anew and rebuilds branches, nodes and content.
+  3. **Agent:** measures stages against each other and three against one, as the user ordered for this step.
 - **Not checked by anyone:** the battle on a phone (the installed build is older), Quick Hand by hand. Agent checks were rule tests, battles played through the screen by a script and screenshots.
-- **Tests:** 18 cases, 0 failures (full run of `res://tests`).
+- **The shapes (2026-12-09):** twelve in four families of three, each a ladder, with short names ([monsters.md §4](monsters.md#4-the-rule-of-the-branches)); the names and the last step of Around are drafts.
+- **Tests:** 19 cases, 0 failures (full run of `res://tests`).
 - **Concept art:** [concept_art/](concept_art/README.md) holds prompts for 64 monsters and for the board (Plain, Current, the Block in 8 looks); the Block of Wind has no picture (T63).
 
 ## Open Questions for the User
@@ -43,10 +42,10 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Which shapes exist? | A fixed set of twelve in four families of three, each a ladder: ahead (1, 2, 3 squares in a line), broad (the 3 ahead, 3 × 2, 3 × 3), far (the second square, the second and third, the cross), around (the 4 around, the 8 around, 2 in all 4 directions). The line of 4 goes; the cup stays for terrain alone | T70 |
-| 2 | Does the block of 3 × 3 stay? | Yes, as the last step of “broad” and for announced attacks only: on 5 × 5 it takes 9 of 25 squares | T70 |
-| 3 | Do shapes get names? | Yes, one short name per shape, shown on the card beside its small picture | T70 |
-| 4 | How many upgrades has a skill? | Three stay (stronger, wider, twist); a skill may have fewer where no twist makes sense | T70 |
+| 1 | Where does the Statue path hang? | One Statue branch, the same for every monster, beside the branches of Kin, Element and the monster: Copies at the start, Copies at one time, rounds to the next Copy, hits. The stat branch (HP, AP, Tempo, damage) is the Copy path | T70 |
+| 2 | Do the two paths share the rises? | Yes, one store of rises: a rise spent on the Statue is missing for the Copies, and that choice is the depth | T70 |
+| 3 | How far does the Statue path reach? | From 1 Copy at the start, 2 at one time, 2 rounds, 1 hit up to 2 at the start, 3 at one time, 1 round, 2 hits; each step one node, the tiers spread over the stages | T70 |
+| 4 | What ends the Statue path at Immortal? | A mastery, one of three: the Statue can be pushed and pulled 1 square · its Copies stay for good when it falls and cannot be felled (idea of the user) · it stands a third hit | T70 |
 
 ## Waiting for the User
 

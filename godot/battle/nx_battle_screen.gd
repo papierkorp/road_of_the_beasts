@@ -454,7 +454,18 @@ func _show_card() -> void:
 			t += _card_text(p.mould)
 		_card.text = t + _square_text(_look)
 		return
-	_card.text = _card_text(shown) + _square_text(_look)
+	_card.text = _card_text(shown) + _picked_text() + _square_text(_look)
+
+
+## The shape of the skill that is picked: its name and its small picture.
+func _picked_text() -> String:
+	var u := b.active()
+	if _aim_skill < 0 or u == null or _aim_skill >= u.skills.size():
+		return ""
+	var card: Dictionary = u.skills[_aim_skill]
+	if not NxContent.SHAPE_TITLES.has(card.shape) or card.kind in [&"dash", &"leap", &"marker", &"jump", &"gather", &"overdrive", &"wind"]:
+		return ""
+	return "\n[b]%s · %s[/b]\n%s" % [card.name, NxContent.SHAPE_TITLES[card.shape], preload("res://battle/nx_overview.gd").shape_picture(card.shape)]
 
 
 ## What lies on a square: its terrain and the announced attacks that will take it.

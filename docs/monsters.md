@@ -53,9 +53,18 @@ The Element gives **the skills of its power,** the first its announced attack.
 
 ## 4. The Rule of the Branches
 
-**Every skill has up to three upgrades,** the same for every monster that can learn it: one that makes it stronger, one that makes it wider or longer, and a twist (cheaper, or something of its own). The first opens with the skill, the second a stage later, the third two stages later.
+**Every skill has up to three upgrades,** the same for every monster that can learn it: one that makes it stronger, one that makes it wider or longer, and a twist (cheaper, or something of its own); a skill has fewer where a step makes no sense. The first opens with the skill, the second a stage later, the third two stages later.
 
-**Shapes stand on ladders,** the same for every skill: a wider shape is the next step and holds the squares of the one before. Breadth: the square ahead → the 3 ahead → a block of 3 × 2 → of 3 × 3 · Line: 2 → 3 → 4 · Distance: the second square → the second and third → a line of 3 → 4 · the cross → a block of 3 × 3 · Around: the 4 around → 2 in all 4 directions. **An announced attack has two steps of shape** in place of the twist; where its ladder ends it pushes further.
+**Twelve shapes in four families of three,** each family a ladder, the same for every skill: a shape upgrade is the next step, and every step holds the squares of the one before. A shape has a short name, shown with its small picture.
+
+| Family | First step | Second step | Third step |
+|---|---|---|---|
+| Ahead | Jab: the square ahead | Lance: a line of 2 | Pike: a line of 3 |
+| Broad | Sweep: the 3 squares ahead | Swath: a block of 3 × 2 | Flood: a block of 3 × 3 |
+| Far | Shot: the second square ahead | Volley: the second and third | Cross: a cross, two squares ahead |
+| Around | Ring: the 4 squares around | Star: 2 squares in all 4 directions | Burst: every square within 2 steps |
+
+Every skill may climb to the last step of its family. The Cup (3 sides of the second square ahead) is a shape for terrain alone and stands on no ladder.
 
 | Branch | Nodes | What stands in it |
 |---|---|---|

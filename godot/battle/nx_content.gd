@@ -45,7 +45,6 @@ const SHAPES := {
 	&"front": [Vector2i(1, 0)],
 	&"line2": [Vector2i(1, 0), Vector2i(2, 0)],
 	&"line3": [Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)],
-	&"line4": [Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0)],
 	&"far": [Vector2i(2, 0)],
 	&"reach23": [Vector2i(2, 0), Vector2i(3, 0)],
 	&"arc": [Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1)],
@@ -56,33 +55,48 @@ const SHAPES := {
 	&"ring": [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)],
 	&"ring2": [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 		Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)],
+	&"burst": [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+		Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2),
+		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)],
 	&"cup": [Vector2i(3, 0), Vector2i(2, -1), Vector2i(2, 1)],
 }
 ## The square a cup stands around: a Current laid in a cup carries toward it.
 const CUP_CENTRE := Vector2i(2, 0)
+## What a shape takes, in words.
 const SHAPE_NAMES := {
-	&"front": "the square ahead", &"line2": "a line of 2", &"line3": "a line of 3", &"line4": "a line of 4", &"far": "the second square ahead",
+	&"front": "the square ahead", &"line2": "a line of 2", &"line3": "a line of 3", &"far": "the second square ahead",
 	&"reach23": "the second and third square ahead", &"arc": "the 3 squares ahead", &"wide": "a block of 3 × 2 ahead",
 	&"cross": "a cross, two squares ahead", &"block": "a block of 3 × 3 ahead",
-	&"ring": "the 4 squares around", &"ring2": "2 squares in all 4 directions",
+	&"ring": "the 4 squares around", &"ring2": "2 squares in all 4 directions", &"burst": "every square within 2 steps",
 	&"cup": "3 sides of the second square ahead, open toward the user",
+}
+## The short name of a shape, shown with its picture.
+const SHAPE_TITLES := {
+	&"front": "Jab", &"line2": "Lance", &"line3": "Pike", &"arc": "Sweep", &"wide": "Swath", &"block": "Flood",
+	&"far": "Shot", &"reach23": "Volley", &"cross": "Cross", &"ring": "Ring", &"ring2": "Star", &"burst": "Burst",
+	&"cup": "Cup",
 }
 ## The ladder of the shapes: the next wider shape of each, the same for every skill; a shape upgrade of a skill is
 ## one step on it. Every step holds the squares of the one before. Shapes without an entry are the widest.
 const SHAPE_NEXT := {
-	&"front": &"arc", &"arc": &"wide", &"wide": &"block", &"cross": &"block",
-	&"far": &"reach23", &"reach23": &"line3", &"line2": &"line3", &"line3": &"line4",
-	&"ring": &"ring2",
+	&"front": &"line2", &"line2": &"line3", &"arc": &"wide", &"wide": &"block",
+	&"far": &"reach23", &"reach23": &"cross", &"ring": &"ring2", &"ring2": &"burst",
 }
-## The ladders as they are shown: [name, the shapes from the smallest on].
+## The four families of shapes as they are shown: [name, its ladder from the smallest on]; the cup is for terrain.
 const SHAPE_LADDERS := [
-	["Breadth", [&"front", &"arc", &"wide", &"block"]],
-	["Line", [&"line2", &"line3", &"line4"]],
-	["Distance", [&"far", &"reach23", &"line3", &"line4"]],
-	["Cross", [&"cross", &"block"]],
-	["Around", [&"ring", &"ring2"]],
+	["Ahead", [&"front", &"line2", &"line3"]],
+	["Broad", [&"arc", &"wide", &"block"]],
+	["Far", [&"far", &"reach23", &"cross"]],
+	["Around", [&"ring", &"ring2", &"burst"]],
 	["Cup (terrain only)", [&"cup"]],
 ]
+
+
+## A shape by its name and what it takes: “Sweep (the 3 squares ahead)”.
+static func shape_text(shape: StringName) -> String:
+	if not SHAPE_TITLES.has(shape):
+		return String(shape)
+	return "%s (%s)" % [SHAPE_TITLES[shape], SHAPE_NAMES[shape]]
 
 
 ## Whether `to` is `from` or a wider step of its ladder.
@@ -97,8 +111,9 @@ static func shape_reaches(from: StringName, to: StringName) -> bool:
 	return false
 
 
-## Shapes that push away from the user in every direction; all others push the way the skill faces.
-const OUTWARD: Array[StringName] = [&"ring", &"ring2"]
+## Shapes that push away from the user in every direction; all others push the way the skill faces. A square on
+## a diagonal has no such direction: who stands there is struck and not moved.
+const OUTWARD: Array[StringName] = [&"ring", &"ring2", &"burst"]
 
 ## Passives of a monster: name → [shown name, what it does]. The first of a Kin, its masteries, and some of the pool.
 const TRAITS := {
@@ -455,7 +470,7 @@ static func card(id: StringName) -> Dictionary:
 ## One line that says everything a skill does.
 static func card_text(c: Dictionary, brief := false) -> String:
 	var parts: Array[String] = ["%d AP" % c.cost]
-	var shape: String = SHAPE_NAMES.get(c.shape, String(c.shape))
+	var shape: String = shape_text(c.shape)
 	match c.kind:
 		&"strike":
 			parts.append("at once")
@@ -569,7 +584,7 @@ static func node_text(n: Dictionary) -> String:
 			return "%s: +%d squares" % [target, n.value]
 		"all_instant": return "Skills that act at once: +%d damage" % n.value
 		"all_announced": return "Announced skills: +%d damage" % n.value
-		"shape": return ("%s: on %s" if kind == &"terrain" or kind == &"swap" else "%s: hits %s") % [target, SHAPE_NAMES.get(StringName(n.value), n.value)]
+		"shape": return ("%s: on %s" if kind == &"terrain" or kind == &"swap" else "%s: hits %s") % [target, shape_text(StringName(n.value))]
 		"trait": return TRAITS[StringName(n.target)][1]
 	return String(n.effect)
 

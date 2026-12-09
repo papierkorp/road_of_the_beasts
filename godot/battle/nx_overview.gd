@@ -361,7 +361,7 @@ static func _shapes() -> String:
 		for up: Dictionary in s.upgrades:
 			if up.effect == "shape":
 				gets[StringName(up.value)] = gets.get(StringName(up.value), []) + [s.display_name]
-	var t := "A skill faces one of the four directions and takes the squares of its shape. The dark square is the user, looking up; the red squares are taken. [b]A shape upgrade is always one step to the right on the ladder of its shape,[/b] and every step holds the squares of the one before. Announced attacks have two such steps, or one and a stronger push where the ladder ends.\n"
+	var t := "A skill faces one of the four directions and takes the squares of its shape. The dark square is the user, looking up; the red squares are taken. [b]A shape upgrade is always one step to the right on the ladder of its shape,[/b] and every step holds the squares of the one before. There are twelve shapes in four families of three, and the cup for terrain. A skill that takes the squares around its user pushes outward; who stands on a diagonal is struck and not moved.\n"
 	for ladder: Array in NxContent.SHAPE_LADDERS:
 		t += _head(ladder[0])
 		var heads: Array = []
@@ -369,7 +369,7 @@ static func _shapes() -> String:
 		var base: Array = []
 		var later: Array = []
 		for shape: StringName in ladder[1]:
-			heads.append(NxContent.SHAPE_NAMES[shape])
+			heads.append("%s: %s" % [NxContent.SHAPE_TITLES[shape], NxContent.SHAPE_NAMES[shape]])
 			pictures.append(shape_picture(shape))
 			base.append("[b]Has it:[/b] " + (", ".join(has.get(shape, [])) if has.has(shape) else "—"))
 			later.append("[b]By an upgrade:[/b] " + (", ".join(gets.get(shape, [])) if gets.has(shape) else "—"))

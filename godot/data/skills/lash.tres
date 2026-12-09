@@ -12,4 +12,4 @@ damage = 4
 push = -1
 shape = &"reach23"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Lash", "effect": "damage", "value": 2}, {"name": "Long Lash", "effect": "shape", "value": "line3"}, {"name": "Longest Lash", "effect": "shape", "value": "line4"}])
+upgrades = Array[Dictionary]([{"name": "Fierce Lash", "effect": "damage", "value": 2}, {"name": "Long Lash", "effect": "shape", "value": "cross"}, {"name": "Forceful Lash", "effect": "push", "value": 1}])

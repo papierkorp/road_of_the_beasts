@@ -12,4 +12,4 @@ damage = 0
 push = 0
 shape = &"reach23"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Snare", "effect": "damage", "value": 1}, {"name": "Wide Snare", "effect": "shape", "value": "line3"}, {"name": "Quick Snare", "effect": "cost", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Fierce Snare", "effect": "damage", "value": 1}, {"name": "Wide Snare", "effect": "shape", "value": "cross"}, {"name": "Quick Snare", "effect": "cost", "value": 1}])

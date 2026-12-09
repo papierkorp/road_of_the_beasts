@@ -12,4 +12,4 @@ damage = 1
 push = -1
 shape = &"reach23"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Forceful Hook", "effect": "push", "value": 1}, {"name": "Wide Hook", "effect": "shape", "value": "line3"}, {"name": "Fierce Hook", "effect": "damage", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Forceful Hook", "effect": "push", "value": 1}, {"name": "Wide Hook", "effect": "shape", "value": "cross"}, {"name": "Fierce Hook", "effect": "damage", "value": 1}])

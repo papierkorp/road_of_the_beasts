@@ -12,4 +12,4 @@ damage = 1
 push = -1
 shape = &"line2"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Undertow", "effect": "damage", "value": 1}, {"name": "Wide Undertow", "effect": "shape", "value": "line3"}, {"name": "Forceful Undertow", "effect": "push", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Fierce Undertow", "effect": "damage", "value": 1}, {"name": "Long Undertow", "effect": "shape", "value": "line3"}, {"name": "Forceful Undertow", "effect": "push", "value": 1}])

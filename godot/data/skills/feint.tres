@@ -12,4 +12,4 @@ damage = 0
 push = 0
 shape = &"line2"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Wide Feint", "effect": "shape", "value": "line3"}, {"name": "Fierce Feint", "effect": "damage", "value": 1}, {"name": "Forceful Feint", "effect": "push", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Long Feint", "effect": "shape", "value": "line3"}, {"name": "Fierce Feint", "effect": "damage", "value": 1}, {"name": "Forceful Feint", "effect": "push", "value": 1}])

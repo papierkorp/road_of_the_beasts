@@ -167,6 +167,26 @@ func test_a_push_moves_the_whole_row_until_the_edge_a_block_or_a_statue() -> voi
 	assert_that(b2.pos).is_equal(Vector2i(5, 3))
 
 
+func test_shapes_stand_on_four_ladders_and_a_diagonal_is_struck_and_not_moved() -> void:
+	assert_int(NxContent.SHAPE_TITLES.size()).is_equal(13)         # twelve shapes and the cup
+	for ladder: Array in NxContent.SHAPE_LADDERS:
+		var steps: Array = ladder[1]
+		for k in range(1, steps.size()):
+			assert_that(NxContent.SHAPE_NEXT[steps[k - 1]]).is_equal(steps[k])
+			for c: Vector2i in NxContent.SHAPES[steps[k - 1]]:     # every step holds the one before
+				assert_bool(NxContent.SHAPES[steps[k]].has(c)).is_true()
+	var x := _battle(_monster("A", 3, [&"shellspin", &"rend"]), _monster("B", 1, [&"ram", &"rend"], 2, 2))
+	var a := x.units[2]
+	a.skills[0].shape = &"burst"
+	a.pos = Vector2i(3, 3)
+	x.units[3].pos = Vector2i(4, 4)                                # on a diagonal
+	x.units[4].pos = Vector2i(3, 2)                                # straight north
+	x.use_skill(0, 0)
+	assert_that(x.units[3].pos).is_equal(Vector2i(4, 4))
+	assert_int(x.units[3].hp).is_less(3)
+	assert_that(x.units[4].pos).is_not_equal(Vector2i(3, 2))
+
+
 func test_a_pull_moves_no_row_and_a_current_carries_once() -> void:
 	var x := _battle(_monster("A", 3, [&"hook", &"rend"]), _monster("B", 1, [&"ram", &"rend"], 2, 2))
 	var a := x.units[2]

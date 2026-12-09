@@ -12,4 +12,4 @@ damage = 1
 push = 2
 shape = &"line2"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Forceful Heave", "effect": "push", "value": 1}, {"name": "Wide Heave", "effect": "shape", "value": "line3"}, {"name": "Fierce Heave", "effect": "damage", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Forceful Heave", "effect": "push", "value": 1}, {"name": "Long Heave", "effect": "shape", "value": "line3"}, {"name": "Fierce Heave", "effect": "damage", "value": 1}])

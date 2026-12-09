@@ -12,4 +12,4 @@ damage = 4
 push = -1
 shape = &"line3"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Boulder", "effect": "damage", "value": 2}, {"name": "Long Boulder", "effect": "shape", "value": "line4"}, {"name": "Forceful Boulder", "effect": "push", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Fierce Boulder", "effect": "damage", "value": 2}, {"name": "Forceful Boulder", "effect": "push", "value": 1}])

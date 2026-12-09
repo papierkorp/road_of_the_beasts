@@ -974,6 +974,8 @@ func _strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 		var d := DIRS[dir]
 		if card.shape in NxContent.OUTWARD:
 			d = (c - u.pos).sign()
+			if d.x != 0 and d.y != 0:         # on a diagonal: struck, not moved
+				continue
 		if push < 0:
 			d = -d
 		moves.append([t if t != null else c, d, c])

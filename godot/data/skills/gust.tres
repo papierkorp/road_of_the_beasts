@@ -12,4 +12,4 @@ damage = 0
 push = 1
 shape = &"line2"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Forceful Gust", "effect": "push", "value": 1}, {"name": "Wide Gust", "effect": "shape", "value": "line3"}, {"name": "Fierce Gust", "effect": "damage", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Forceful Gust", "effect": "push", "value": 1}, {"name": "Long Gust", "effect": "shape", "value": "line3"}, {"name": "Fierce Gust", "effect": "damage", "value": 1}])
