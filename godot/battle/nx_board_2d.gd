@@ -231,7 +231,7 @@ func _make_monster(u: NxUnit) -> Node2D:
 	base.draw.connect(_draw_base.bind(base, u))
 	root.add_child(base)
 	var facing := Vector2(0, -1) if u.side == 0 else Vector2(0, 1)
-	if NxSession.painted and not u.tree and not u.sprite and u.side != NxBattle.NEUTRAL and SheetFigure.has_sheet(u.species):
+	if NxSession.painted and not u.tree and not u.sprite and not u.statue and u.side != NxBattle.NEUTRAL and SheetFigure.has_sheet(u.species):
 		var figure := SheetFigure.create(u.species, _t)
 		figure.name = "Figure"
 		figure.face(facing, true)
@@ -251,6 +251,9 @@ func _make_monster(u: NxUnit) -> Node2D:
 		elif u.side == NxBattle.NEUTRAL:
 			body = MonsterBody.create(MonsterBody.Kin.FLORA, UiTheme.SIDE[u.side], "thornbush")
 			body.set_card_picture(_look_picture("warden", u.look if u.look != &"" else battle.board_look))      # a Warden grows from the board
+		elif u.statue:                           # its monster in stone, on the disc of its side
+			body = MonsterBody.of_species(u.species, kin, STONE.lightened(0.15), sp.look_body if sp != null else "auto")
+			size = 1.1
 		elif u.sprite:
 			body = MonsterBody.create(MonsterBody.Kin.SPIRIT, UiTheme.SIDE[u.side].lerp(UiTheme.PAPER_LIGHT, 0.35), "wisp")
 			size = 0.6
@@ -306,6 +309,23 @@ func _draw_disc(n: Node2D, r: float, color: Color, teeth := 0) -> void:
 func _draw_base(n: Node2D, u: NxUnit) -> void:
 	if not u.alive:
 		return
+	if u.statue:                              # a plinth of stone with a slab in the colour of its side: square where
+		var w := _t * 0.78                      # everything else stands on a round disc
+		var top := Rect2(-w / 2.0, -_t * 0.2, w, _t * 0.36)
+		var front := Rect2(-w / 2.0, top.end.y, w, _t * 0.13)
+		n.draw_rect(Rect2(front.position + Vector2(0, 5), front.size).grow(3), Color(UiTheme.INK, 0.3))
+		n.draw_rect(front, STONE.darkened(0.25))
+		n.draw_rect(top, STONE)
+		n.draw_rect(top.grow(-_t * 0.05), UiTheme.SIDE[u.side])
+		if u.side == 1:                         # the opponent's: a rim of points, as on its discs
+			var inner := top.grow(-_t * 0.05)
+			for k in 7:
+				var x := inner.position.x + inner.size.x * (k + 0.5) / 7.0
+				n.draw_colored_polygon(PackedVector2Array([Vector2(x - _t * 0.035, inner.position.y), Vector2(x + _t * 0.035, inner.position.y), Vector2(x, inner.position.y + _t * 0.05)]), STONE)
+				n.draw_colored_polygon(PackedVector2Array([Vector2(x - _t * 0.035, inner.end.y), Vector2(x + _t * 0.035, inner.end.y), Vector2(x, inner.end.y - _t * 0.05)]), STONE)
+		n.draw_rect(top, Color(UiTheme.INK, 0.8), false, 2.0)
+		n.draw_rect(front, Color(UiTheme.INK, 0.8), false, 2.0)
+		return
 	var r := _t * (0.2 if u.sprite else 0.33)
 	_draw_disc(n, r, UiTheme.SIDE[u.side], DISC_TEETH if u.side == 1 else 0)
 	if not battle.over and battle.active() == u:
@@ -322,6 +342,8 @@ func _draw_plate(n: Node2D, u: NxUnit) -> void:
 	var seen := u.index == inspected
 	var fs := int(_t * (0.17 if seen else 0.15))
 	var text := u.name + (" ⚡" if not u.pending.is_empty() else "")
+	if u.statue:                              # the name of its monster in capitals; its Copies carry a number
+		text = u.mould.name.to_upper()
 	if battle.rounds_left(u) > 0:               # a called Sprite: the rounds it still stands
 		text += " (%d)" % battle.rounds_left(u)
 	var tw := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
@@ -329,6 +351,16 @@ func _draw_plate(n: Node2D, u: NxUnit) -> void:
 	n.draw_string_outline(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 8, Color(UiTheme.PAPER_LIGHT, 0.95))
 	n.draw_string(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.SIDE[u.side].darkened(0.35))
 	var y := _t * 0.13
+	if battle.statues and not (u.sprite and not u.statue) and (u.statue or battle.copy_hp == &""):       # no HP here: a Statue shows the hits it stands as
+		var pip := _t * 0.11                                       # diamonds, a Copy falls to one and shows nothing
+		for k in (u.hp if u.statue else 0):
+			var at := Vector2((k - (u.hp - 1) / 2.0) * pip * 1.5, y + pip * 0.9)
+			var rim := PackedVector2Array([at + Vector2(0, -pip), at + Vector2(pip * 0.7, 0), at + Vector2(0, pip), at + Vector2(-pip * 0.7, 0)])
+			n.draw_colored_polygon(rim, UiTheme.PAPER_LIGHT)
+			rim.append(rim[0])
+			n.draw_polyline(rim, UiTheme.INK, 2.0, true)
+		_draw_aim_mark(n, u, top - _t * 0.02)
+		return
 	var bar := Rect2(-w / 2.0, y, w, _t * 0.11)
 	n.draw_rect(bar.grow(2), UiTheme.INK)
 	n.draw_rect(bar, UiTheme.PAPER_LIGHT)
@@ -338,7 +370,11 @@ func _draw_plate(n: Node2D, u: NxUnit) -> void:
 	var hw := _font.get_string_size(hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs).x
 	n.draw_string_outline(_font, Vector2(-hw / 2.0, y + bar.size.y - 1), hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs, 5, Color(UiTheme.PAPER_LIGHT, 0.9))
 	n.draw_string(_font, Vector2(-hw / 2.0, y + bar.size.y - 1), hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs, UiTheme.INK)
-	y = top - _t * 0.02
+	_draw_aim_mark(n, u, top - _t * 0.02)
+
+
+## What the aimed skill would do to a figure, above it.
+func _draw_aim_mark(n: Node2D, u: NxUnit, y: float) -> void:
 	var hits: Dictionary = aim.get("hits", {})
 	if hits.has(u.index):
 		var mark := ("−%d" % hits[u.index]) + (" ✕" if u.index in aim.get("falls", []) else "")

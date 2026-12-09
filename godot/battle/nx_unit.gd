@@ -61,6 +61,24 @@ var guard := 0
 var still := 0
 ## It left the battle for the reserve, or has come back once: Second Wind does not call it.
 var gone := false
+## The statue battle (a test, godot/README.md). A Statue: the goal of its monster; it has no turn, calls the
+## Copies of its monster and falls to announced attacks alone. Its `hp` are the hits it still stands.
+var statue := false
+## A Copy: the index of the Statue that called it; -1 for everything else.
+var copy_of := -1
+## Statue: the monster its Copies are made from (never changed), how many it has called, and the round at
+## whose start the next one comes (0: none is due).
+var mould: NxUnit = null
+var called := 0
+var next_copy := 0
+## What a monster brings to a statue battle: the Copies it may have at one time, how many stand at the start,
+## after how many rounds a missing one comes, the announced attacks its Statue stands, whether its Statue can be
+## pushed and pulled.
+var copies := 2
+var copies_start := 1
+var copy_rounds := 2
+var statue_hits := 1
+var statue_moves := false
 
 
 func clone() -> NxUnit:
@@ -100,4 +118,14 @@ func clone() -> NxUnit:
 	u.guard = guard
 	u.still = still
 	u.gone = gone
+	u.statue = statue
+	u.copy_of = copy_of
+	u.mould = mould              # never changed during a battle
+	u.called = called
+	u.next_copy = next_copy
+	u.copies = copies
+	u.copies_start = copies_start
+	u.copy_rounds = copy_rounds
+	u.statue_hits = statue_hits
+	u.statue_moves = statue_moves
 	return u

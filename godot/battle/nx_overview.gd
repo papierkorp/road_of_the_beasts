@@ -418,6 +418,49 @@ static func _rules() -> String:
 
 
 ## Every rule of the battle in short points (docs/battle.md); the battle shows it as its help.
+## The rules of the statue battle, a test (godot/README.md), in the form of `rules`.
+static func statue_rules() -> String:
+	var parts: Array = [
+		["The aim", [
+			"Every monster has a [b]Statue[/b] · lost: the last Statue of a side has fallen",
+			"A Statue has no turn · it calls [b]Copies[/b] of its monster, and the Copies fight",
+			"Nothing is rolled · nothing is hidden · the board shows what will happen",
+		]],
+		["Hits", [
+			"[b]Only an announced attack hits[/b] · it acts at the start of its monster's next turn: one turn to answer it",
+			"It hits everyone in its squares, the own side too · one hit fells a Copy",
+			"A Statue stands as many hits as its monster gives it (1 at first)",
+			"Nothing else hurts: no collision, no ground, no aura · the numbers of damage on the cards mean nothing here",
+			"[b]With the switch “Copies: HP”[/b]: a Copy has HP · an announced attack deals damage to Copies and a hit to a Statue · a skill that acts at once deals damage to Copies",
+		]],
+		["Statue and Copies", [
+			"A Statue cannot be moved, unless its monster lets it be pushed and pulled",
+			"A monster says: how many Copies at one time · how many at the start · after how many rounds a missing one comes",
+			"Before round 1 the Statues are set by hand, inside the outermost ring · the slowest monster's first, the fastest's last",
+			"A Copy comes at the start of a round, beside its Statue: north, west, south, east, the first free square · none while all four are taken",
+			"When a Statue falls its Copies stay and no more come",
+		]],
+		["Round and turn", [
+			"A round: every Copy one turn, by Tempo · a tie: the sides take turns",
+			"Step: 1 Tempo while any is left, then 1 AP · out of an announced attack, paid with AP: all the AP left",
+			"Skill: the AP on its card, once per turn · announcing ends the turn",
+			"An announced attack belongs to its Copy: push the Copy and the attack moves · it lapses when the Copy falls",
+			"[b]A push moves the whole row[/b]: what stands in the way is pushed on, and what stands behind it · the edge, a Block and a Statue that cannot be moved end it · a pull moves no row",
+		]],
+		["The board", [
+			"No sides · Blocks: they block steps and pushes · a push moves one 1 square · an announced attack breaks it",
+			"Currents: carry 1 square on entering and at the start of a turn",
+			"The edge falls at the start of round %d and of every %dth round after it, with all that stands on it, Statues too" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY],
+		]],
+	]
+	var t := ""
+	for part: Array in parts:
+		t += _head(part[0])
+		for line: String in part[1]:
+			t += "  •  %s\n" % line
+	return t
+
+
 static func rules() -> String:
 	var parts: Array = [
 		["The aim", [

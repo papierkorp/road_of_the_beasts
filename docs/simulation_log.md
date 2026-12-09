@@ -376,3 +376,249 @@ Damage of announced attacks counts what they deal to Trees of Life too.
 - *This series does not test the change.* Where the upgrades are in play the numbers move within the noise: announced attacks deal 0.2 to 0.5 more per battle in three rows and 0.1 less in one.
 - *Nothing broke:* every battle ends, lengths and wins are those of S055.
 - *What would test it:* rows in which every monster has an announced attack with both steps of shape, against the same rows without them. The tool cannot set that yet.
+
+## S057 · 2026-12-09 · the statue battle: seven placements, Statues that stand or can be pushed
+
+**Asked for by the user:** to simulate the placements of the statue battle (a test of other rules, [godot/README.md](../godot/README.md#the-statue-battle-a-test)): everything drawn, Statues drawn with Copies around or set by the sides, Statues set by the sides, and variations; each with Statues that stand and Statues that can be pushed and pulled 1 square.
+
+**Setup:** `tools/sim_statues.gd`, seed 57, 200 battles per row, the AI on both sides; monsters drawn at Qi Gathering 3 (rank 2), the first rises on skills; every monster with 2 Copies at one time, 1 at the start, a new one after 2 rounds, a Statue that stands 1 hit. Boards of Blocks and Currents. Among strikes and announced attacks 13 push and 13 pull. What a placement leaves to the sides the AI sets: a Statue as far from the enemy Statues as it can, a Copy as near an enemy Statue as it may. A tie in Tempo goes to side one.
+
+**3 against 3 on 7 × 7:**
+
+| Placement | Statues pushed | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw | Not ended | First Statue falls (mean round) | Announced per battle | Hits per battle | Copies felled per battle | Squares Statues were moved per battle |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| two rows | no | 200 | 4.5 | 11 | 47 | 109 / 90 / 1 | 0 | 2.3 | 14.3 | 8.0 | 4.1 | 0.0 |
+| all drawn | no | 200 | 3.4 | 43 | 11 | 102 / 97 / 1 | 0 | 2.0 | 10.6 | 7.1 | 2.7 | 0.0 |
+| Statues drawn, Copies around | no | 200 | 3.4 | 52 | 14 | 111 / 89 / 0 | 0 | 2.0 | 10.3 | 7.1 | 3.0 | 0.0 |
+| Statues drawn and mirrored, Copies around | no | 200 | 3.6 | 38 | 14 | 108 / 91 / 1 | 0 | 2.0 | 10.8 | 7.3 | 3.1 | 0.0 |
+| Statues drawn, Copies set anywhere | no | 200 | 3.2 | 68 | 9 | 107 / 88 / 5 | 0 | 2.0 | 9.9 | 6.5 | 2.2 | 0.0 |
+| Statues drawn, Copies set near | no | 200 | 3.5 | 34 | 10 | 119 / 78 / 3 | 0 | 2.0 | 10.6 | 7.2 | 2.8 | 0.0 |
+| Statues set, Copies around | no | 200 | 3.7 | 42 | 18 | 116 / 84 / 0 | 0 | 2.2 | 10.8 | 7.1 | 3.2 | 0.0 |
+| two rows | yes | 200 | 5.0 | 4 | 61 | 112 / 83 / 5 | 0 | 2.5 | 15.8 | 8.9 | 5.0 | 2.9 |
+| all drawn | yes | 200 | 3.7 | 32 | 20 | 107 / 87 / 6 | 0 | 2.0 | 11.0 | 7.3 | 3.1 | 4.6 |
+| Statues drawn, Copies around | yes | 200 | 3.9 | 35 | 29 | 117 / 83 / 0 | 0 | 2.1 | 11.3 | 7.8 | 3.7 | 5.0 |
+| Statues drawn and mirrored, Copies around | yes | 200 | 4.1 | 19 | 31 | 116 / 84 / 0 | 0 | 2.1 | 12.1 | 7.8 | 3.8 | 5.3 |
+| Statues drawn, Copies set anywhere | yes | 200 | 3.7 | 58 | 27 | 122 / 76 / 2 | 0 | 2.0 | 10.6 | 7.0 | 2.9 | 5.0 |
+| Statues drawn, Copies set near | yes | 200 | 3.8 | 17 | 15 | 112 / 87 / 1 | 0 | 2.1 | 11.4 | 7.7 | 3.5 | 5.1 |
+| Statues set, Copies around | yes | 200 | 4.3 | 18 | 40 | 118 / 81 / 1 | 0 | 2.3 | 12.9 | 8.1 | 4.2 | 5.1 |
+
+**3 against 1 on 7 × 7:**
+
+| Placement | Statues pushed | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw | Not ended | First Statue falls (mean round) | Announced per battle | Hits per battle | Copies felled per battle | Squares Statues were moved per battle |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| two rows | no | 200 | 2.5 | 129 | 3 | 200 / 0 / 0 | 0 | 2.4 | 3.8 | 2.0 | 0.8 | 0.0 |
+| all drawn | no | 200 | 2.3 | 170 | 3 | 197 / 3 / 0 | 0 | 2.1 | 3.5 | 2.0 | 0.6 | 0.0 |
+| Statues drawn, Copies around | no | 200 | 2.3 | 167 | 3 | 197 / 3 / 0 | 0 | 2.1 | 3.7 | 2.2 | 0.8 | 0.0 |
+| Statues drawn and mirrored, Copies around | no | 200 | 2.4 | 158 | 4 | 191 / 9 / 0 | 0 | 2.1 | 3.8 | 2.3 | 0.9 | 0.0 |
+| Statues drawn, Copies set anywhere | no | 200 | 2.1 | 188 | 1 | 195 / 4 / 1 | 0 | 2.0 | 3.3 | 1.7 | 0.4 | 0.0 |
+| Statues drawn, Copies set near | no | 200 | 2.2 | 174 | 1 | 193 / 7 / 0 | 0 | 2.1 | 3.5 | 2.1 | 0.7 | 0.0 |
+| Statues set, Copies around | no | 200 | 2.6 | 130 | 6 | 190 / 10 / 0 | 0 | 2.5 | 4.1 | 2.3 | 1.1 | 0.0 |
+| two rows | yes | 200 | 2.6 | 122 | 6 | 196 / 4 / 0 | 0 | 2.5 | 4.1 | 2.1 | 0.9 | 0.7 |
+| all drawn | yes | 200 | 2.3 | 158 | 4 | 199 / 1 / 0 | 0 | 2.2 | 3.6 | 1.9 | 0.6 | 1.2 |
+| Statues drawn, Copies around | yes | 200 | 2.6 | 144 | 6 | 194 / 4 / 2 | 0 | 2.3 | 4.3 | 2.4 | 1.1 | 1.8 |
+| Statues drawn and mirrored, Copies around | yes | 200 | 2.4 | 151 | 4 | 193 / 6 / 1 | 0 | 2.2 | 3.9 | 2.2 | 0.8 | 1.7 |
+| Statues drawn, Copies set anywhere | yes | 200 | 2.2 | 178 | 2 | 193 / 5 / 2 | 0 | 2.0 | 3.4 | 2.0 | 0.6 | 1.1 |
+| Statues drawn, Copies set near | yes | 200 | 2.3 | 164 | 2 | 196 / 4 / 0 | 0 | 2.1 | 3.7 | 2.2 | 0.8 | 1.6 |
+| Statues set, Copies around | yes | 200 | 2.8 | 113 | 6 | 195 / 5 / 0 | 0 | 2.6 | 4.4 | 2.2 | 1.1 | 1.5 |
+
+**1 against 1 on 7 × 7:**
+
+| Placement | Statues pushed | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw | Not ended | First Statue falls (mean round) | Announced per battle | Hits per battle | Copies felled per battle | Squares Statues were moved per battle |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| two rows | no | 200 | 4.2 | 17 | 35 | 87 / 107 / 6 | 0 | 4.2 | 4.7 | 2.0 | 0.9 | 0.0 |
+| all drawn | no | 200 | 2.8 | 135 | 9 | 89 / 104 / 7 | 0 | 2.8 | 2.4 | 1.5 | 0.5 | 0.0 |
+| Statues drawn, Copies around | no | 200 | 3.0 | 104 | 10 | 105 / 89 / 6 | 0 | 3.0 | 2.7 | 1.8 | 0.8 | 0.0 |
+| Statues drawn and mirrored, Copies around | no | 200 | 3.4 | 71 | 23 | 94 / 103 / 3 | 0 | 3.4 | 3.4 | 2.0 | 0.9 | 0.0 |
+| Statues drawn, Copies set anywhere | no | 200 | 2.5 | 142 | 4 | 106 / 88 / 6 | 0 | 2.5 | 1.9 | 1.4 | 0.3 | 0.0 |
+| Statues drawn, Copies set near | no | 200 | 2.8 | 114 | 8 | 96 / 92 / 12 | 0 | 2.8 | 2.4 | 1.7 | 0.7 | 0.0 |
+| Statues set, Copies around | no | 200 | 3.5 | 69 | 22 | 98 / 102 / 0 | 0 | 3.5 | 3.5 | 1.8 | 0.8 | 0.0 |
+| two rows | yes | 200 | 4.2 | 20 | 38 | 92 / 104 / 4 | 0 | 4.2 | 4.6 | 1.9 | 0.9 | 0.6 |
+| all drawn | yes | 200 | 2.9 | 118 | 7 | 88 / 101 / 11 | 0 | 2.9 | 2.5 | 1.5 | 0.5 | 0.8 |
+| Statues drawn, Copies around | yes | 200 | 3.3 | 84 | 16 | 99 / 88 / 13 | 0 | 3.3 | 3.2 | 1.9 | 0.8 | 1.3 |
+| Statues drawn and mirrored, Copies around | yes | 200 | 3.7 | 46 | 28 | 97 / 99 / 4 | 0 | 3.7 | 3.9 | 2.0 | 1.0 | 1.1 |
+| Statues drawn, Copies set anywhere | yes | 200 | 2.6 | 133 | 5 | 82 / 92 / 26 | 0 | 2.6 | 2.0 | 1.5 | 0.4 | 0.9 |
+| Statues drawn, Copies set near | yes | 200 | 3.0 | 97 | 11 | 88 / 84 / 28 | 0 | 3.0 | 2.7 | 1.8 | 0.7 | 1.3 |
+| Statues set, Copies around | yes | 200 | 3.7 | 39 | 24 | 100 / 99 / 1 | 0 | 3.7 | 3.9 | 1.9 | 0.9 | 1.2 |
+
+**1 against 1 on 5 × 5:**
+
+| Placement | Statues pushed | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw | Not ended | First Statue falls (mean round) | Announced per battle | Hits per battle | Copies felled per battle | Squares Statues were moved per battle |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| two rows | no | 200 | 3.1 | 45 | 7 | 92 / 108 / 0 | 0 | 3.1 | 2.7 | 1.8 | 0.8 | 0.0 |
+| all drawn | no | 200 | 2.7 | 135 | 7 | 89 / 99 / 12 | 0 | 2.7 | 2.3 | 1.6 | 0.5 | 0.0 |
+| Statues drawn, Copies around | no | 200 | 2.6 | 145 | 6 | 90 / 91 / 19 | 0 | 2.6 | 2.1 | 1.8 | 0.7 | 0.0 |
+| Statues drawn and mirrored, Copies around | no | 200 | 3.2 | 108 | 18 | 92 / 99 / 9 | 0 | 3.2 | 3.0 | 1.9 | 0.9 | 0.0 |
+| Statues drawn, Copies set anywhere | no | 200 | 2.8 | 134 | 8 | 69 / 114 / 17 | 0 | 2.8 | 2.5 | 1.7 | 0.6 | 0.0 |
+| Statues drawn, Copies set near | no | 200 | 2.7 | 136 | 5 | 77 / 101 / 22 | 0 | 2.7 | 2.4 | 1.7 | 0.6 | 0.0 |
+| Statues set, Copies around | no | 200 | 3.3 | 99 | 17 | 94 / 100 / 6 | 0 | 3.3 | 3.3 | 2.0 | 1.0 | 0.0 |
+| two rows | yes | 200 | 3.4 | 23 | 9 | 89 / 109 / 2 | 0 | 3.4 | 3.0 | 1.7 | 0.7 | 0.7 |
+| all drawn | yes | 200 | 2.7 | 128 | 6 | 70 / 96 / 34 | 0 | 2.7 | 2.1 | 1.7 | 0.5 | 1.0 |
+| Statues drawn, Copies around | yes | 200 | 2.8 | 123 | 8 | 92 / 85 / 23 | 0 | 2.8 | 2.4 | 1.7 | 0.6 | 1.2 |
+| Statues drawn and mirrored, Copies around | yes | 200 | 3.2 | 87 | 13 | 92 / 87 / 21 | 0 | 3.2 | 3.0 | 1.9 | 0.8 | 1.4 |
+| Statues drawn, Copies set anywhere | yes | 200 | 2.7 | 134 | 7 | 61 / 100 / 39 | 0 | 2.7 | 2.2 | 1.7 | 0.5 | 1.1 |
+| Statues drawn, Copies set near | yes | 200 | 2.7 | 132 | 6 | 78 / 86 / 36 | 0 | 2.7 | 2.2 | 1.7 | 0.5 | 1.2 |
+| Statues set, Copies around | yes | 200 | 3.0 | 98 | 11 | 90 / 87 / 23 | 0 | 3.0 | 2.7 | 1.9 | 0.8 | 1.3 |
+
+**Limits:** the AI does not keep a Copy back as a guard and sets Copies only to attack; passives and upgrades that speak of damage do nothing in this battle; one seed and 200 battles per row, so a difference of under about 15 battles between two rows is noise. Why draws rise with Statues that can be pushed was not traced.
+
+**Observations** (indications):
+
+- *It is a race in every placement.* With Statues that stand 1 hit the first one falls in round 2.0 to 2.5 in three against three, whatever the placement.
+- *Placements without two sides are shorter, not longer.* Three against three: 11 of 200 battles end before round 3 with two rows, 34 to 68 with the other placements; one against one on 7 × 7: 17 against 69 to 142. A drawn Statue often stands within reach of an enemy Copy from the start.
+- *Of the placements without sides,* Statues set by the sides and Statues mirrored hold longest (one against one on 7 × 7: 69 and 71 battles under 3 rounds, against 104 to 142 for the rest); Copies set anywhere are the shortest.
+- *5 × 5 is not mended by them:* 87 to 145 of 200 battles end before round 3 in every placement but two rows (45 and 23), which this board had been closed for.
+- *A Statue that can be pushed 1 square* lengthens the battles a little (three against three: 0.3 to 0.6 rounds, 4 to 24 fewer battles under 3 rounds) and is used: about 5 squares per battle in three against three. In one against one it brings more draws (up to 39 of 200 on 5 × 5).
+- *Three against one does not stand:* the single monster loses 190 to 200 of 200 battles, 113 to 188 of them before round 3.
+- *Side one,* which wins every tie in Tempo, wins more often in three against three (102 to 122 against 76 to 97).
+- *What was not varied:* the hits a Statue stands, the Copies at the start, a least distance between a Statue and the enemy at the start.
+
+## S058 · 2026-12-09 · the statue battle: Statues set by Tempo on a board that is not mirrored, by stage
+
+**Asked for by the user:** three against three on 7 × 7 and one against one on 5 × 5, with a board whose Blocks and Currents are drawn anywhere, Statues set by hand and Copies that come beside their Statue, at every stage.
+
+**Setup:** `tools/sim_statues.gd -- set_tempo+drawn`, seed 58, 200 battles per row, the AI on both sides, monsters at the first step of each stage (ranks 0, 4, 8, 12), the first rises on skills. Statues are set in the order of Tempo, the highest first; the AI sets one as far from the enemy Statues as it can. A Copy comes on the first free square north, west, south, east of its Statue, or not at all. As in [S057](#s057--2026-12-09--the-statue-battle-seven-placements-statues-that-stand-or-can-be-pushed): 2 Copies at one time, 1 at the start, a new one after 2 rounds, a Statue that stands 1 hit and cannot be moved; a push moves the whole row, which S057 did not have yet.
+
+| Battle | Stage | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw | Not ended | First Statue falls (mean round) | Announced per battle | Hits per battle | Copies felled per battle |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3 against 3, 7 × 7 | Qi Gathering 1 | 200 | 3.7 | 42 | 18 | 98 / 101 / 1 | 0 | 2.2 | 10.7 | 6.8 | 3.1 |
+| 3 against 3, 7 × 7 | Foundation 1 | 200 | 3.8 | 34 | 24 | 118 / 81 / 1 | 0 | 2.1 | 10.8 | 7.3 | 3.4 |
+| 3 against 3, 7 × 7 | Core 1 | 200 | 3.8 | 42 | 28 | 119 / 81 / 0 | 0 | 2.1 | 11.6 | 7.4 | 3.5 |
+| 3 against 3, 7 × 7 | Immortal 1 | 200 | 3.8 | 35 | 20 | 105 / 95 / 0 | 0 | 2.2 | 11.8 | 7.7 | 3.7 |
+| 1 against 1, 5 × 5 | Qi Gathering 1 | 200 | 2.8 | 120 | 7 | 109 / 85 / 6 | 0 | 2.8 | 2.2 | 1.9 | 0.9 |
+| 1 against 1, 5 × 5 | Foundation 1 | 200 | 2.8 | 112 | 4 | 108 / 85 / 7 | 0 | 2.8 | 2.3 | 1.9 | 0.9 |
+| 1 against 1, 5 × 5 | Core 1 | 200 | 2.8 | 112 | 6 | 94 / 95 / 11 | 0 | 2.8 | 2.7 | 1.8 | 0.8 |
+| 1 against 1, 5 × 5 | Immortal 1 | 200 | 2.8 | 117 | 5 | 91 / 103 / 6 | 0 | 2.8 | 2.5 | 1.8 | 0.7 |
+
+**Limits:** as in S057; one seed and 200 battles per row; the tool does not write down which side set first, so the worth of Tempo in setting is not in these rows. No battle was traced.
+
+**Observations** (indications):
+
+- *Three against three holds the length the user named:* 3.7 to 3.8 rounds in the mean at every stage, 34 to 42 of 200 battles under 3 rounds and 18 to 28 over 5. The first Statue still falls in round 2.1 to 2.2.
+- *One against one on 5 × 5 stays short:* 2.8 rounds at every stage, 112 to 120 of 200 battles under 3 rounds. Setting the Statue by hand does not mend that board.
+- *The stage changes next to nothing:* length, hits and Copies felled are the same from Qi Gathering to Immortal. What a monster gains with its stages (HP, damage, auras, most passives) does nothing in this battle, and nothing has taken its place yet.
+- *Side one* wins more often at Foundation and Core in three against three (118 and 119 against 81) and not at Qi Gathering and Immortal (98 against 101, 105 against 95); in one against one it leads at the first two stages (109 and 108 against 85).
+
+## S059 · 2026-12-09 · the statue battle: stages against each other
+
+**Asked for by the user:** whether the stages make a difference: Qi Gathering against Foundation, Core and Immortal. That a battle is no longer at a higher stage is fine; a lower stage must not win easily against a higher one.
+
+**Setup:** as [S058](#s058--2026-12-09--the-statue-battle-statues-set-by-tempo-on-a-board-that-is-not-mirrored-by-stage), with two changes: the Statue of the slowest monster is set first and that of the fastest last, and the two sides may stand at different ranks. `tools/sim_statues.gd -- set_tempo+drawn … <rank a>:<rank b>`, seed 59, 200 battles per row; every pair of stages in both seatings. A tie in Tempo goes to side one.
+
+| Battle | Side one | Side two | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw | Not ended | First Statue falls (mean round) | Announced per battle | Hits per battle | Copies felled per battle | The side that set last won |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3 against 3, 7 × 7 | Qi Gathering 1 | Qi Gathering 1 | 200 | 3.9 | 36 | 24 | 113 / 87 / 0 | 0 | 2.1 | 11.1 | 7.4 | 3.4 | 142 of 200 |
+| 3 against 3, 7 × 7 | Immortal 1 | Immortal 1 | 200 | 3.7 | 49 | 21 | 102 / 98 / 0 | 0 | 2.1 | 11.7 | 7.4 | 3.3 | 114 of 200 |
+| 3 against 3, 7 × 7 | Qi Gathering 1 | Foundation 1 | 200 | 3.7 | 43 | 18 | 65 / 135 / 0 | 0 | 2.2 | 10.7 | 7.2 | 3.4 | 131 of 200 |
+| 3 against 3, 7 × 7 | Foundation 1 | Qi Gathering 1 | 200 | 3.8 | 36 | 25 | 129 / 71 / 0 | 0 | 2.2 | 11.4 | 7.3 | 3.3 | 143 of 200 |
+| 3 against 3, 7 × 7 | Qi Gathering 1 | Core 1 | 200 | 3.6 | 44 | 13 | 53 / 147 / 0 | 0 | 2.2 | 10.5 | 7.0 | 3.2 | 137 of 200 |
+| 3 against 3, 7 × 7 | Core 1 | Qi Gathering 1 | 200 | 3.6 | 41 | 16 | 153 / 47 / 0 | 0 | 2.1 | 11.2 | 7.0 | 3.0 | 155 of 200 |
+| 3 against 3, 7 × 7 | Qi Gathering 1 | Immortal 1 | 200 | 3.5 | 44 | 10 | 40 / 160 / 0 | 0 | 2.1 | 10.2 | 6.7 | 2.9 | 155 of 200 |
+| 3 against 3, 7 × 7 | Immortal 1 | Qi Gathering 1 | 200 | 3.5 | 44 | 13 | 171 / 28 / 1 | 0 | 2.1 | 11.2 | 6.9 | 3.1 | 169 of 200 |
+| 1 against 1, 5 × 5 | Qi Gathering 1 | Qi Gathering 1 | 200 | 2.9 | 111 | 9 | 106 / 92 / 2 | 0 | 2.9 | 2.5 | 1.9 | 0.8 | 141 of 200 |
+| 1 against 1, 5 × 5 | Immortal 1 | Immortal 1 | 200 | 3.0 | 111 | 14 | 96 / 99 / 5 | 0 | 3.0 | 3.2 | 1.8 | 0.7 | 104 of 200 |
+| 1 against 1, 5 × 5 | Qi Gathering 1 | Foundation 1 | 200 | 3.0 | 102 | 13 | 85 / 108 / 7 | 0 | 3.0 | 2.7 | 1.9 | 0.9 | 134 of 200 |
+| 1 against 1, 5 × 5 | Foundation 1 | Qi Gathering 1 | 200 | 2.9 | 119 | 8 | 112 / 78 / 10 | 0 | 2.9 | 2.4 | 2.0 | 0.9 | 145 of 200 |
+| 1 against 1, 5 × 5 | Qi Gathering 1 | Core 1 | 200 | 2.8 | 111 | 6 | 63 / 127 / 10 | 0 | 2.8 | 2.6 | 1.8 | 0.7 | 124 of 200 |
+| 1 against 1, 5 × 5 | Core 1 | Qi Gathering 1 | 200 | 3.0 | 109 | 15 | 116 / 71 / 13 | 0 | 3.0 | 2.8 | 1.9 | 0.9 | 126 of 200 |
+| 1 against 1, 5 × 5 | Qi Gathering 1 | Immortal 1 | 200 | 2.7 | 126 | 7 | 59 / 135 / 6 | 0 | 2.7 | 2.4 | 1.8 | 0.8 | 130 of 200 |
+| 1 against 1, 5 × 5 | Immortal 1 | Qi Gathering 1 | 200 | 2.8 | 121 | 7 | 135 / 55 / 10 | 0 | 2.8 | 2.2 | 1.9 | 0.8 | 131 of 200 |
+
+**The higher stage wins,** both seatings together (400 battles each):
+
+| Qi Gathering 1 against | 3 against 3 | 1 against 1 |
+|---|---|---|
+| Foundation 1 | 264 of 400 (66 %) | 220 of 400 (55 %) |
+| Core 1 | 300 of 400 (75 %) | 243 of 400 (61 %) |
+| Immortal 1 | 331 of 400 (83 %) | 270 of 400 (68 %) |
+
+**Limits:** as in S057; one seed and 200 battles per row. What of a higher stage wins (AP, Tempo, more skills, wider shapes) was not taken apart. The side that set last is the side of the fastest monster, which also acts first in every round: the last column cannot tell the two apart.
+
+**Observations** (indications):
+
+- *The stages make a difference, and it grows with the distance:* against Qi Gathering the higher stage wins 66 %, 75 % and 83 % of the battles of three against three, and 55 %, 61 % and 68 % in one against one. A lower stage does not win easily; in one against one it still wins about one battle in three against Immortal.
+- *The length does not change with it:* 3.5 to 3.9 rounds in three against three, 2.7 to 3.0 in one against one, in every pairing.
+- *Tempo weighs much at the first stage:* with both sides at Qi Gathering 1 the side of the fastest monster, which sets last and acts first, wins 142 of 200 battles in three against three and 141 of 200 in one against one; at Immortal 1 against Immortal 1 it is 114 and 104 of 200.
+- *The seat matters little beside the stage:* the higher stage wins on either side (three against three: 135 and 129, 147 and 153, 160 and 171 of 200).
+
+## S060 · 2026-12-09 · the statue battle: who sets last, who acts first
+
+**Asked for by the user,** after [S059](#s059--2026-12-09--the-statue-battle-stages-against-each-other): with equal teams at Qi Gathering 1 the side of the fastest monster won 7 battles of 10; it sets its Statue last and acts first, and the row could not tell the two apart.
+
+**Setup:** as S059, both sides at Qi Gathering 1, seeds 59 and 60, 200 battles per row; once with the order of the game (the slowest sets first, the fastest last) and once turned round for the measurement (`+fastfirst`: the fastest sets first). The order of the turns is the same in both.
+
+| Battle | Seed | The fastest sets | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw | Not ended | The side that set last won | The side of the fastest monster won |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 3 against 3, 7 × 7 | 59 | last | 200 | 3.9 | 36 | 24 | 113 / 87 / 0 | 0 | 142 of 200 | 142 of 200 |
+| 3 against 3, 7 × 7 | 60 | last | 200 | 3.8 | 37 | 27 | 116 / 84 / 0 | 0 | 127 of 200 | 127 of 200 |
+| 3 against 3, 7 × 7 | 59 | first | 200 | 3.7 | 48 | 20 | 104 / 96 / 0 | 0 | 85 of 200 | 133 of 200 |
+| 3 against 3, 7 × 7 | 60 | first | 200 | 3.8 | 47 | 27 | 103 / 97 / 0 | 0 | 83 of 200 | 134 of 200 |
+| 1 against 1, 5 × 5 | 59 | last | 200 | 2.9 | 111 | 9 | 106 / 92 / 2 | 0 | 141 of 200 | 141 of 200 |
+| 1 against 1, 5 × 5 | 60 | last | 200 | 2.6 | 129 | 5 | 97 / 91 / 12 | 0 | 126 of 200 | 126 of 200 |
+| 1 against 1, 5 × 5 | 59 | first | 200 | 2.8 | 119 | 9 | 107 / 89 / 4 | 0 | 61 of 200 | 135 of 200 |
+| 1 against 1, 5 × 5 | 60 | first | 200 | 2.6 | 132 | 7 | 97 / 98 / 5 | 0 | 52 of 200 | 143 of 200 |
+
+**The side of the fastest monster wins,** both seeds together (400 battles each):
+
+| Battle | The fastest sets last | The fastest sets first |
+|---|---|---|
+| 3 against 3 | 269 of 400 (67 %) | 267 of 400 (67 %) |
+| 1 against 1 | 267 of 400 (67 %) | 278 of 400 (70 %) |
+
+**Limits:** as in S057. The AI sets a Statue as far from the enemy Statues as it can and reads nothing more from what stands; a person who sets last may get more out of it.
+
+**Observations** (indications):
+
+- *It is the order of the turns, not the order of setting:* the side of the fastest monster wins two battles of three whether it sets last or first. As the AI sets, setting later is worth nothing that can be measured.
+- *Tempo is strong at Qi Gathering 1:* 67 to 70 % for the side that acts first, with equal teams. At Immortal 1 it was 57 and 52 % in S059.
+- *Length is the same* in both orders (3.7 to 3.9 rounds, 2.6 to 2.9).
+
+## S061 · 2026-12-09 · the statue battle: Copies with HP
+
+**Asked for by the user:** to try, before the old battle is taken out, Copies with HP: an announced attack deals damage to Copies and a hit to a Statue, and a skill that acts at once deals damage to Copies.
+
+**Setup:** `tools/sim_statues.gd -- <copy hp> …`, seed 61, 200 battles per row, the AI on both sides; the one placement that is left (a board without sides, Statues set by hand with the slowest first, Copies beside their Statue), a push moves the whole row, 2 Copies at one time, 1 at the start, a new one after 2 rounds, a Statue that stands 1 hit and cannot be moved. *One hit:* as in S058 to S060. *Small numbers:* a Copy has a third of the HP of its monster and an announced attack deals half its damage, both rounded up. *Numbers of the cards:* HP and damage as they are. The AI was given the HP of a Copy to weigh and nothing else.
+
+| Battle | Side one | Side two | Copies | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw | Not ended | First Statue falls (mean round) | Announced per battle | Hits per battle | Copies felled per battle | The side of the fastest monster won |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3 against 3, 7 × 7 | Qi Gathering 1 | Qi Gathering 1 | one hit | 200 | 4.0 | 34 | 31 | 120 / 80 / 0 | 0 | 2.1 | 11.7 | 7.4 | 3.4 | 139 of 200 |
+| 3 against 3, 7 × 7 | Qi Gathering 1 | Qi Gathering 1 | HP, small numbers | 200 | 4.6 | 28 | 52 | 98 / 102 / 0 | 0 | 2.3 | 12.1 | 18.1 | 5.4 | 113 of 200 |
+| 3 against 3, 7 × 7 | Qi Gathering 1 | Qi Gathering 1 | HP, numbers of the cards | 200 | 3.8 | 47 | 18 | 112 / 87 / 1 | 0 | 2.1 | 11.3 | 19.2 | 1.6 | 137 of 200 |
+| 3 against 3, 7 × 7 | Immortal 1 | Immortal 1 | one hit | 200 | 3.8 | 38 | 23 | 98 / 101 / 1 | 0 | 2.2 | 11.9 | 7.8 | 3.7 | 105 of 200 |
+| 3 against 3, 7 × 7 | Immortal 1 | Immortal 1 | HP, small numbers | 200 | 4.3 | 25 | 38 | 97 / 103 / 0 | 0 | 2.3 | 11.3 | 22.3 | 5.8 | 90 of 200 |
+| 3 against 3, 7 × 7 | Immortal 1 | Immortal 1 | HP, numbers of the cards | 200 | 3.8 | 44 | 25 | 95 / 104 / 1 | 0 | 2.2 | 12.2 | 28.9 | 2.3 | 97 of 200 |
+| 3 against 3, 7 × 7 | Qi Gathering 1 | Immortal 1 | one hit | 200 | 3.5 | 48 | 17 | 44 / 156 / 0 | 0 | 2.1 | 10.8 | 7.0 | 3.1 | 149 of 200 |
+| 3 against 3, 7 × 7 | Qi Gathering 1 | Immortal 1 | HP, small numbers | 200 | 3.8 | 29 | 18 | 7 / 193 / 0 | 0 | 2.1 | 9.6 | 16.4 | 4.6 | 176 of 200 |
+| 3 against 3, 7 × 7 | Qi Gathering 1 | Immortal 1 | HP, numbers of the cards | 200 | 3.5 | 44 | 10 | 32 / 168 / 0 | 0 | 2.1 | 10.3 | 19.8 | 1.8 | 153 of 200 |
+| 3 against 3, 7 × 7 | Immortal 1 | Qi Gathering 1 | one hit | 200 | 3.7 | 33 | 19 | 156 / 44 / 0 | 0 | 2.1 | 11.2 | 7.2 | 3.3 | 150 of 200 |
+| 3 against 3, 7 × 7 | Immortal 1 | Qi Gathering 1 | HP, small numbers | 200 | 3.6 | 30 | 9 | 192 / 7 / 1 | 0 | 2.2 | 9.3 | 15.3 | 4.1 | 184 of 200 |
+| 3 against 3, 7 × 7 | Immortal 1 | Qi Gathering 1 | HP, numbers of the cards | 200 | 3.8 | 29 | 17 | 180 / 20 / 0 | 0 | 2.2 | 11.6 | 21.9 | 2.2 | 172 of 200 |
+| 1 against 1, 5 × 5 | Qi Gathering 1 | Qi Gathering 1 | one hit | 200 | 2.7 | 113 | 3 | 97 / 97 / 6 | 0 | 2.7 | 2.2 | 1.8 | 0.8 | 140 of 200 |
+| 1 against 1, 5 × 5 | Qi Gathering 1 | Qi Gathering 1 | HP, small numbers | 200 | 3.3 | 89 | 16 | 91 / 107 / 2 | 0 | 3.3 | 2.8 | 3.9 | 1.0 | 116 of 200 |
+| 1 against 1, 5 × 5 | Qi Gathering 1 | Qi Gathering 1 | HP, numbers of the cards | 200 | 2.8 | 111 | 7 | 91 / 103 / 6 | 0 | 2.8 | 2.3 | 3.7 | 0.1 | 141 of 200 |
+| 1 against 1, 5 × 5 | Immortal 1 | Immortal 1 | one hit | 200 | 2.7 | 125 | 7 | 89 / 96 / 15 | 0 | 2.7 | 2.5 | 1.9 | 0.8 | 93 of 200 |
+| 1 against 1, 5 × 5 | Immortal 1 | Immortal 1 | HP, small numbers | 200 | 3.0 | 108 | 11 | 95 / 99 / 6 | 0 | 3.0 | 2.5 | 4.4 | 0.9 | 95 of 200 |
+| 1 against 1, 5 × 5 | Immortal 1 | Immortal 1 | HP, numbers of the cards | 200 | 2.8 | 119 | 4 | 91 / 105 / 4 | 0 | 2.8 | 2.6 | 4.8 | 0.2 | 103 of 200 |
+| 1 against 1, 5 × 5 | Qi Gathering 1 | Immortal 1 | one hit | 200 | 2.8 | 120 | 7 | 52 / 136 / 12 | 0 | 2.8 | 2.4 | 1.8 | 0.8 | 126 of 200 |
+| 1 against 1, 5 × 5 | Qi Gathering 1 | Immortal 1 | HP, small numbers | 200 | 2.8 | 119 | 11 | 40 / 152 / 8 | 0 | 2.8 | 2.3 | 3.8 | 0.8 | 126 of 200 |
+| 1 against 1, 5 × 5 | Qi Gathering 1 | Immortal 1 | HP, numbers of the cards | 200 | 2.8 | 118 | 6 | 57 / 137 / 6 | 0 | 2.8 | 2.5 | 4.5 | 0.2 | 126 of 200 |
+| 1 against 1, 5 × 5 | Immortal 1 | Qi Gathering 1 | one hit | 200 | 2.7 | 117 | 5 | 136 / 58 / 6 | 0 | 2.7 | 2.2 | 1.8 | 0.8 | 131 of 200 |
+| 1 against 1, 5 × 5 | Immortal 1 | Qi Gathering 1 | HP, small numbers | 200 | 2.9 | 102 | 7 | 153 / 41 / 6 | 0 | 2.9 | 2.2 | 3.7 | 1.0 | 131 of 200 |
+| 1 against 1, 5 × 5 | Immortal 1 | Qi Gathering 1 | HP, numbers of the cards | 200 | 2.7 | 113 | 5 | 138 / 54 / 8 | 0 | 2.7 | 2.3 | 4.3 | 0.2 | 131 of 200 |
+
+**Immortal 1 wins against Qi Gathering 1,** both seatings together (400 battles each):
+
+| Copies | 3 against 3 | 1 against 1 |
+|---|---|---|
+| one hit | 312 of 400 (78 %) | 272 of 400 (68 %) |
+| HP, small numbers | 385 of 400 (96 %) | 305 of 400 (76 %) |
+| HP, numbers of the cards | 348 of 400 (87 %) | 275 of 400 (69 %) |
+
+**Limits:** as in S057; one seed and 200 battles per row. “Hits per battle” counts every loss of HP with HP and cannot be compared across the three. Neighbouring stages were not set against each other with HP.
+
+**Observations** (indications):
+
+- *With small numbers Copies fall and the battle grows a little:* 5.4 to 5.8 Copies fall per battle of three against three against 3.4 to 3.7 with one hit; the battle takes 4.3 to 4.6 rounds against 3.8 to 4.0, with 25 to 28 of 200 under 3 rounds and 38 to 52 over 5. One against one takes 3.0 to 3.3 rounds against 2.7.
+- *With the numbers of the cards Copies hardly fall* (1.6 to 2.3 per battle of three against three, 0.1 to 0.2 in one against one): the battle is that of one hit with Copies that stay.
+- *Small numbers take from the lead of Tempo:* with equal teams at Qi Gathering 1 the side of the fastest monster wins 113 of 200 battles of three against three against 139 with one hit, and 116 against 140 in one against one.
+- *They widen the gap between the stages:* Immortal against Qi Gathering wins 96 % of three against three with small numbers against 78 % with one hit; in one against one 76 % against 68 %. HP and damage grow with the stage and now count again.
+- *The first Statue falls as early as before* (round 2.1 to 2.3 in three against three).

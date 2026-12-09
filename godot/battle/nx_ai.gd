@@ -161,6 +161,8 @@ static func score(b: NxBattle, side: int) -> float:
 		if b.wild and side == 0 and b.winner == 0:
 			return 5.0 if b.caught.is_empty() and can_catch and b.round_no <= GIVE_UP else 1000.0 + 60.0 * b.caught.size()
 		return 0.0 if b.winner == 2 else (1000.0 if b.winner == side else -1000.0)
+	if b.statues:
+		return _score_statues(b, side)
 	var total := 0.0
 	if b.wild:
 		var sign := 1.0 if side == 0 else -1.0
@@ -227,11 +229,53 @@ static func score(b: NxBattle, side: int) -> float:
 	return total
 
 
-## For every square the steps to the nearest enemy of `side`, around Blocks; a square of Harm Ground counts as 3.
+## A statue battle: Statues count most, and an announced attack that holds one counts nearly as a hit, for a
+## Statue cannot leave; a Copy in one may still step out.
+static func _score_statues(b: NxBattle, side: int) -> float:
+	var total := 0.0
+	var way := _way(b, side)
+	var edge_near: bool = b.edge_round() > 0 and b.edge_round() - b.round_no <= 1
+	for u in b.units:
+		if not u.alive:
+			continue
+		var mine := u.side == side
+		var sign := 1.0 if mine else -1.0
+		if u.statue:
+			total += (60.0 + 15.0 * (u.hp - 1)) * sign
+			continue
+		if u.sprite:
+			total += sign
+			continue
+		total += (7.0 + 1.0 * u.hp + 0.3 * u.pace + 1.2 * u.boost + (6.0 if u.twice else 0.0)) * sign
+		if edge_near and b.on_edge(u.pos):
+			total -= 6.0 * sign
+		if u.held == 1 or u.held == 2:
+			total -= 2.0 * sign
+		if not u.pending.is_empty():
+			for c in b.pending_area(u):
+				var t := b.unit_at(c)
+				if t == null or t == u:
+					continue
+				var dmg := b.skill_damage(u, u.skills[u.pending.skill])       # a Copy may still leave: it counts little
+				var worth := 3.0 if dmg >= t.hp or b.copy_hp == &"" else 3.0 * dmg / t.hp
+				if t.statue:                       # an own Statue in an attack weighs more than an enemy's: the attack that
+					worth = 12.0                     # stands already acts before one announced now, and the last Statue is the battle
+					if t.hp <= 1:
+						var last := not b.units.any(func(o: NxUnit) -> bool: return o.alive and o.statue and o.side == t.side and o != t)
+						worth = (150.0 if last else 45.0) if t.side == side else (60.0 if last else 30.0)
+				elif t.sprite:
+					worth = 0.5
+				total += worth * (1.0 if t.side != side else -1.0)
+		if mine:
+			total -= 0.5 * way[u.pos.y * NxBattle.SIZE + u.pos.x]
+	return total
+
+
+## For every square the steps to the nearest enemy of `side`; in a statue battle to its nearest Statue, around Blocks; a square of Harm Ground counts as 3.
 static func _way(b: NxBattle, side: int) -> PackedInt32Array:
 	var key := "%d|%d" % [side, hash(b.terrain)]
 	for u in b.units:
-		if u.alive and (u.side != side or u.tree) and (not u.sprite or u.tree or u.side == NxBattle.NEUTRAL):
+		if u.alive and (u.side != side or u.tree or u.statue) and (not u.sprite or u.tree or u.statue or u.side == NxBattle.NEUTRAL):
 			key += "|%d,%d" % [u.pos.x, u.pos.y]
 	if _ways.has(key):
 		return _ways[key]
@@ -241,12 +285,12 @@ static func _way(b: NxBattle, side: int) -> PackedInt32Array:
 	d.fill(99)
 	var open: Array[int] = []
 	for u in b.units:
-		if u.alive and u.side != side and (not u.sprite or u.tree):
+		if u.alive and u.side != side and (u.statue if b.statues else (not u.sprite or u.tree)):
 			d[u.pos.y * n + u.pos.x] = 0
 			open.append(u.pos.y * n + u.pos.x)
 	var shut := {}                               # what stands and does not walk: the own Tree of Life, a Warden
 	for u in b.units:
-		if u.alive and ((u.tree and u.side == side) or u.side == NxBattle.NEUTRAL):
+		if u.alive and (((u.tree or u.statue) and u.side == side) or u.side == NxBattle.NEUTRAL):
 			shut[u.pos] = true
 	while not open.is_empty():
 		var at: int = open.pop_front()
@@ -261,6 +305,31 @@ static func _way(b: NxBattle, side: int) -> PackedInt32Array:
 				open.append(to.y * n + to.x)
 	_ways[key] = d
 	return d
+
+
+## Where the side whose turn it is to set a Statue before a statue battle sets it (`NxBattle.placing`): as far
+## from the enemy Statues as it can, then from its own. Of equal squares the first in an order drawn from the
+## board, so that it is the same for the same battle.
+static func place(b: NxBattle) -> Vector2i:
+	var p: Dictionary = b.placing[0]
+	var squares := b.place_squares()
+	var best := squares[0]
+	var best_key: Array = []
+	for c in squares:
+		var foe := 99
+		var own := 99
+		for u in b.units:
+			if u.alive and u.statue:
+				var d := absi(u.pos.x - c.x) + absi(u.pos.y - c.y)
+				if u.side != p.side:
+					foe = mini(foe, d)
+				else:
+					own = mini(own, d)
+		var key := [-foe, -own, hash([c, b.units.size(), hash(b.terrain)]) % 1000]
+		if best_key.is_empty() or key < best_key:
+			best = c
+			best_key = key
+	return best
 
 
 ## Plays one action of a plan.

@@ -212,6 +212,12 @@ static func skill(id: StringName) -> NxSkill:
 	return _skills.get(id)
 
 
+## A branch of `data/trees`, or null.
+static func tree(id: StringName) -> NxTree:
+	_ensure()
+	return _trees.get(id)
+
+
 static func species(id: StringName) -> NxSpecies:
 	_ensure()
 	return _species.get(id)

@@ -86,6 +86,46 @@ func _ready() -> void:
 	home.pressed.connect(func():
 		NxSession.home = (NxSession.home + 1) % 3
 		home.text = "Home field %d" % NxSession.home)
+	# the statue battle, a test of other rules: what every monster of both sides brings to it
+	var statues := CheckBox.new()
+	statues.text = "Statue battle (test)"
+	statues.tooltip_text = "Other rules: every monster has a Statue that calls Copies of it; only announced attacks hit, and the side whose last Statue falls has lost. No tamer, no auras, a board of Blocks."
+	statues.button_pressed = NxSession.statues
+	statues.toggled.connect(func(on: bool): NxSession.statues = on)
+	bar.add_child(statues)
+	var at_start := _bar_button(bar, "At start %d" % NxSession.copies_start, func(): pass)
+	at_start.tooltip_text = "Statue battle: the Copies of a monster that stand at the start."
+	at_start.pressed.connect(func():
+		NxSession.copies_start = (NxSession.copies_start + 1) % (NxSession.copies + 1)
+		at_start.text = "At start %d" % NxSession.copies_start)
+	var copies := _bar_button(bar, "Copies %d" % NxSession.copies, func(): pass)
+	copies.tooltip_text = "Statue battle: the Copies a monster may have at one time (1 to 4)."
+	copies.pressed.connect(func():
+		NxSession.copies = NxSession.copies % 4 + 1
+		NxSession.copies_start = mini(NxSession.copies_start, NxSession.copies)
+		copies.text = "Copies %d" % NxSession.copies
+		at_start.text = "At start %d" % NxSession.copies_start)
+	var rounds := _bar_button(bar, "A new Copy after %d rounds" % NxSession.copy_rounds, func(): pass)
+	rounds.tooltip_text = "Statue battle: a Statue that misses a Copy calls one at the start of the round so many rounds later (1 to 4)."
+	rounds.pressed.connect(func():
+		NxSession.copy_rounds = NxSession.copy_rounds % 4 + 1
+		rounds.text = "A new Copy after %d rounds" % NxSession.copy_rounds)
+	var hits := _bar_button(bar, "Statue stands %d" % NxSession.statue_hits, func(): pass)
+	hits.tooltip_text = "Statue battle: the announced attacks a Statue stands, the one that fells it counted (1 to 3)."
+	hits.pressed.connect(func():
+		NxSession.statue_hits = NxSession.statue_hits % 3 + 1
+		hits.text = "Statue stands %d" % NxSession.statue_hits)
+	var hp := _bar_button(bar, "Copies: %s" % NxBattle.COPY_HP_NAMES[NxSession.copy_hp], func(): pass)
+	hp.tooltip_text = "Statue battle, to be tried: a Copy falls to one hit of an announced attack, or has HP: then an announced attack deals damage to Copies and a hit to a Statue, and a skill that acts at once deals damage to Copies. Small numbers: a third of the HP of the monster, half the damage of an announced attack."
+	hp.pressed.connect(func():
+		var all: Array = NxBattle.COPY_HP_NAMES.keys()
+		NxSession.copy_hp = all[(all.find(NxSession.copy_hp) + 1) % all.size()]
+		hp.text = "Copies: %s" % NxBattle.COPY_HP_NAMES[NxSession.copy_hp])
+	var moves := CheckBox.new()
+	moves.text = "Statues can be pushed (1 square)"
+	moves.button_pressed = NxSession.statue_moves
+	moves.toggled.connect(func(on: bool): NxSession.statue_moves = on)
+	bar.add_child(moves)
 	var start := _bar_button(bar, "Start the battle", func(): get_tree().change_scene_to_file(BATTLE_SCENE))
 	start.custom_minimum_size.x = 240
 

@@ -109,7 +109,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 |---|---|---|---|---|---|
 | Thornback | Scaled | Wood | Thorn Hide | Shell Spin: the squares around, pushes 2 outward | passive: Bristling, its Thorn Hide also hurts the enemies it steps to |
 | Mirefang | Scaled | Water | Mire | Undertow: a line of 2, pulls | skill: Maw, announced, the heaviest blow |
-| Galewing | Winged | Wind | Tailwind | Wingbeat: a block of 3 × 2, pushes | skill: Dive, an announced rush |
+| Galewing | Winged | Wind | Tailwind | Wingbeat: a block of 3 × 2, pulls | skill: Dive, an announced rush |
 | Emberspit | Winged | Fire | Scorch | Fire Spit: the second square ahead, pushes | skill: Firestorm, announced, a cross at a distance |
 | Stoneward | Stone | Earth | Ward | Heave: a line of 2, pushes 2 | skill: Boulder, announced, a line of 3 |
 | Hookvine | Flora | Wood | Lifesap | Hook: pulls from a distance | passive: Barbed Grip |

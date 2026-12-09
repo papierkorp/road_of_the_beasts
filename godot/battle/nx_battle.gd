@@ -85,6 +85,9 @@ const EDGE_FIRST := 10
 const EDGE_EVERY := 5
 var edge_falls := false
 var rings := 0
+## The statue battle (a test, godot/README.md): every monster has a Statue that calls its Copies; only announced
+## attacks hit, each hit counts 1, and the side whose last Statue falls has lost. `create_statues` makes one.
+var statues := false
 ## An announced attack is acting: only then a Tree of Life takes damage.
 var _announced := false
 ## The monsters that fell, in order.
@@ -92,6 +95,8 @@ var _fell: Array[int] = []
 var _carried := {}
 ## The monster whose skill is acting, for what its passives add to the moves of that skill.
 var _by: NxUnit = null
+## A pull is moving monsters: in a statue battle it moves no row.
+var _pulling := false
 
 
 ## A battle of two teams on a board drawn from `seed`. Side 0 starts on the bottom row, side 1 on the top row.
@@ -149,6 +154,172 @@ static func create(team_a: Array[NxUnit], team_b: Array[NxUnit], seed: int, tree
 		if b.open_way():
 			break
 	return b
+
+
+## Blocks and Currents on the board of a statue battle (the board of 5 × 5: 2 of each); it holds nothing else.
+## Each lies on a square drawn for it alone, anywhere: the board has no sides.
+const STATUE_BLOCKS := 6
+const STATUE_CURRENTS := 4
+## The order in which a Statue looks for the square of a Copy beside it: north, west, south, east (`DIRS`).
+const BESIDE: Array[int] = [0, 3, 2, 1]
+## What the sides still have to set before the battle starts: the Statues, in the order of the Tempo of their
+## monsters, the lowest first: {side, slot, mould}. `place_squares` names where, `place` sets one; `start` follows
+## when it is empty.
+var placing: Array[Dictionary] = []
+## Copies with HP, to be tried: &"": a Copy falls to one hit of an announced attack and nothing else hurts it ·
+## &"small": a Copy has a third of the HP of its monster (rounded up); an announced attack deals half its damage
+## (rounded up) to Copies and a hit to a Statue, and a skill that acts at once deals its damage to Copies ·
+## &"cards": the same with the HP of the monster and the damage on the cards as they are.
+var copy_hp: StringName = &""
+const COPY_HP_NAMES := {&"": "one hit", &"small": "HP, small numbers", &"cards": "HP, numbers of the cards"}
+var _rng := RandomNumberGenerator.new()
+
+
+## A statue battle: every monster of a team is the mould of a Statue, which the sides set before round 1, and
+## each Statue calls the Copies its monster starts with beside it. The board holds Blocks and Currents alone;
+## there is no Tree of Life, no Warden, no aura and no tamer. Skills that lay Harm Ground or a Spring are left
+## out, and a monster without an announced attack takes the one of its Element.
+static func create_statues(team_a: Array[NxUnit], team_b: Array[NxUnit], seed: int, hp: StringName = &"") -> NxBattle:
+	var b := NxBattle.new()
+	b.statues = true
+	b.edge_falls = true
+	b.copy_hp = hp
+	b._rng.seed = seed + 31
+	b.terrain.resize(SIZE * SIZE)
+	var blocks := 2 if SIZE < 7 else STATUE_BLOCKS
+	for k in blocks + (2 if SIZE < 7 else STATUE_CURRENTS):
+		var free: Array[int] = []
+		for at in b.terrain.size():
+			if b.terrain[at] == PLAIN:
+				free.append(at)
+		b.terrain[free[b._rng.randi_range(0, free.size() - 1)]] = BLOCK if k < blocks else CURRENT_N + b._rng.randi_range(0, 3)
+	var teams: Array = [team_a, team_b]
+	for side in 2:
+		for i in teams[side].size():
+			_mould(teams[side][i], side)
+			b.placing.append({side = side, slot = i, mould = teams[side][i]})
+	b.placing.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:      # who sets later has seen more. A tie: side
+		if x.mould.tempo != y.mould.tempo:                                   # two first, then the later slot
+			return x.mould.tempo < y.mould.tempo
+		if x.side != y.side:
+			return x.side > y.side
+		return x.slot > y.slot)
+	return b
+
+
+## Makes a monster the mould of the Copies of a statue battle.
+static func _mould(m: NxUnit, side: int) -> void:
+	m.side = side
+	m.aura = &""
+	m.aura_wide = false
+	m.aura_strong = false
+	var cards: Array[Dictionary] = []
+	for c in m.skills:
+		if not (c.kind == &"terrain" and c.get("lays", &"harm") in [&"harm", &"spring"]):
+			cards.append(c)
+	if not cards.any(func(c: Dictionary) -> bool: return c.kind == &"surge" or c.kind == &"leap"):
+		var sp := NxContent.species(m.species)
+		var own: StringName = &"rend"
+		if sp != null and NxContent.tree(sp.element) != null:
+			for id in NxContent.tree(sp.element).skills:
+				if NxContent.skill(id).kind == &"surge":
+					own = id
+					break
+		cards.append(NxContent.card(own))
+	m.skills = cards
+
+
+func _raise_statue(side: int, slot: int, m: NxUnit, at: Vector2i) -> NxUnit:
+	var st := NxUnit.new()
+	st.index = units.size()
+	st.side = side
+	st.slot = slot
+	st.sprite = true                          # no turn
+	st.statue = true
+	st.species = m.species
+	st.name = "Statue of %s" % m.name
+	st.max_hp = maxi(1, m.statue_hits)
+	st.hp = st.max_hp
+	st.statue_moves = m.statue_moves
+	st.copies = maxi(1, m.copies)
+	st.copy_rounds = maxi(1, m.copy_rounds)
+	st.mould = m
+	st.pos = at
+	terrain[_at(at)] = PLAIN
+	units.append(st)
+	return st
+
+
+## The free Plain squares inside the outermost ring: where a Statue may be drawn or set.
+func _free_inner() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for y in range(1, SIZE - 1):
+		for x in range(1, SIZE - 1):
+			if ground(Vector2i(x, y)) == PLAIN and unit_at(Vector2i(x, y)) == null:
+				out.append(Vector2i(x, y))
+	return out
+
+
+## Where the first Statue of `placing` may be set.
+func place_squares() -> Array[Vector2i]:
+	return _free_inner() if not placing.is_empty() else ([] as Array[Vector2i])
+
+
+## Sets the first Statue of `placing` on `c`; after the last one every Statue calls the Copies it starts with.
+func place(c: Vector2i) -> bool:
+	if not c in place_squares():
+		return false
+	var p: Dictionary = placing.pop_front()
+	_raise_statue(p.side, p.slot, p.mould, c)
+	_log("summon", units[-1], "%s stands" % units[-1].name, 0, c, c)
+	if placing.is_empty():
+		var sts := units.duplicate()
+		for k in 4:
+			for st: NxUnit in sts:
+				if k < clampi(st.mould.copies_start, 0, st.copies):
+					_call_copy(st)
+	return true
+
+
+## The living Copies of a Statue.
+func copies_of(st: NxUnit) -> int:
+	var n := 0
+	for u in units:
+		if u.alive and u.copy_of == st.index:
+			n += 1
+	return n
+
+
+## A Statue calls a Copy of its monster onto the first free square beside it, north, west, south, east. False
+## while none of the four is free: then no Copy comes.
+func _call_copy(st: NxUnit) -> bool:
+	var best := Vector2i(-1, -1)
+	for dir in BESIDE:
+		var c := st.pos + DIRS[dir]
+		if inside(c) and ground(c) != BLOCK and unit_at(c) == null:
+			best = c
+			break
+	if best.x < 0:
+		return false
+	st.called += 1
+	var u := st.mould.clone()
+	u.index = units.size()
+	u.side = st.side
+	u.slot = st.slot * 10 + st.called
+	u.copy_of = st.index
+	u.name = "%s %d" % [st.mould.name, st.called]
+	u.pos = best
+	u.max_hp = 1
+	if copy_hp == &"small":
+		u.max_hp = maxi(1, ceili(st.mould.max_hp / 3.0))
+	elif copy_hp == &"cards":
+		u.max_hp = maxi(1, st.mould.max_hp)
+	u.hp = u.max_hp
+	u.ap = 0
+	u.pace = u.tempo
+	units.append(u)
+	_log("summon", u, "%s calls %s" % [st.name, u.name], 0, best, best)
+	return true
 
 
 ## A Warden: it belongs to no side (`NEUTRAL`) and has no turn; it has HP and the aura Thorn Hide, which hurts
@@ -363,6 +534,9 @@ func clone() -> NxBattle:
 	b.seal_until = seal_until
 	b.seal_walls = seal_walls.duplicate()
 	b.edge_falls = edge_falls
+	b.statues = statues
+	b.placing = placing.duplicate()
+	b.copy_hp = copy_hp
 	b.rings = rings
 	b.seal_bind = seal_bind
 	b.bolts = bolts.duplicate()
@@ -373,6 +547,11 @@ func clone() -> NxBattle:
 
 
 func start() -> void:
+	for st in units:                          # a Statue that starts with fewer Copies than it may have calls the next
+		if st.statue:
+			st.next_copy = 1 + st.copy_rounds if copies_of(st) < st.copies else 0
+			if copies_of(st) < mini(st.mould.copies_start, st.copies):      # one it starts with found no square
+				st.next_copy = 1
 	for u in units:                           # the tamers are known only now
 		if u.tree:
 			_dress_tree(u)
@@ -380,7 +559,7 @@ func start() -> void:
 
 
 func active() -> NxUnit:
-	return units[queue[turn]]
+	return units[queue[turn]] if turn < queue.size() else null
 
 
 ## On the board as it still stands: the rings that fell are gone.
@@ -563,10 +742,16 @@ func _next_round() -> void:
 			_lift_block(c)
 		seal_walls.clear()
 		seal_bind = -1
+	if statues:                               # a Statue that misses a Copy calls one when its rounds are over
+		for st in units.duplicate():
+			if st.alive and st.statue and st.next_copy > 0 and round_no >= st.next_copy and _call_copy(st):
+				st.next_copy = round_no + st.copy_rounds if copies_of(st) < st.copies else 0
 	var first := (round_no + 1) % 2          # ties: the sides take turns to go first, side 0 in round 1
 	var lead: Array = [tamers[0].passives.has(&"first"), tamers[1].passives.has(&"first")]
 	if lead[0] != lead[1]:                    # First Move: that side, always
 		first = 0 if lead[0] else 1
+	if statues:                               # the order of a tie never turns round: between an announcement and its
+		first = 0                               # attack every other Copy has had a turn
 	var order: Array[NxUnit] = []
 	for u in units:
 		if u.alive and not u.sprite:
@@ -588,6 +773,9 @@ func _next_round() -> void:
 	_log("round", null, "Round %d" % round_no)
 	if edge_round() == round_no + 1:
 		_log("round", null, "The edge of the board falls at the start of the next round")
+	if queue.is_empty():                      # a statue battle in which no Copy stands: the round passes
+		_next_round()
+		return
 	_begin_turn()
 
 
@@ -1211,6 +1399,8 @@ func skill_damage(u: NxUnit, card: Dictionary) -> int:
 		d += _aura_power(u.pos, &"stormcall", u.side, false, u)
 	if (card.kind == &"dash" or card.kind == &"leap") and u.traits.has(&"raptor"):
 		d += 2
+	if copy_hp == &"small" and not instant:   # an announced attack: half, rounded up
+		d = ceili(d / 2.0)
 	return maxi(0, d - _aura_power(u.pos, &"dread", u.side, true))
 
 
@@ -1335,11 +1525,13 @@ func _strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 			d = -d
 		moves.append([t if t != null else c, d, c])
 	moves.sort_custom(func(a, b): return _along(a[2], a[1]) > _along(b[2], b[1]))
+	_pulling = push < 0                       # a pull moves no row: what stands between blocks
 	for m in moves:
 		if m[0] is NxUnit:
 			_push(m[0], m[1], skill_push(u, card))
 		else:
 			_move_block(m[0], m[1])
+	_pulling = false
 
 
 ## The first use marks the square the monster stands on; the next one brings it back there, once.
@@ -1382,7 +1574,7 @@ func _summon(u: NxUnit, card: Dictionary, dir: int) -> void:
 	s.name = "Sprite"
 	s.max_hp = maxi(1, int(card.reach))
 	s.hp = s.max_hp
-	s.aura = &"thorns"
+	s.aura = &"" if statues else &"thorns"
 	s.pos = squares[0]
 	s.fades = round_no + maxi(1, int(card.get("lasts", SPRITE_ROUNDS)))
 	units.append(s)
@@ -1406,7 +1598,7 @@ func _fade_sprites(owner: NxUnit) -> void:
 func _swap(u: NxUnit, card: Dictionary, dir: int) -> void:
 	for c in area(u, card, dir):
 		var t := unit_at(c)
-		if t == null or t == u:
+		if t == null or t == u or (t.statue and not t.statue_moves):
 			continue
 		var a := u.pos
 		var b := t.pos
@@ -1448,10 +1640,20 @@ func _dash(u: NxUnit, card: Dictionary, dir: int) -> void:
 ## Moves a monster square by square. A blocked square is a collision: 1 damage to the moved monster, and 1 to a
 ## monster that stands in the way.
 ## `extra`: damage a collision of this move deals on top, to both.
-func _push(t: NxUnit, d: Vector2i, squares: int, extra := 0) -> void:
+## `carried`: a Current moves it, not a skill. In a statue battle a push moves the whole row before it (`_shove_on`).
+func _push(t: NxUnit, d: Vector2i, squares: int, extra := 0, carried := false) -> void:
 	if t.guard == 2:
 		_log("hold", t, "%s holds (Guard)" % t.name)
 		return
+	if t.statue:                              # it stands, or is heavy: 1 square, whatever moves it
+		if not t.statue_moves:
+			_log("hold", t, "%s stands" % t.name)
+			return
+		squares = mini(squares, 1)
+		if not carried:                         # once per action, in a row or alone
+			if _carried.has(-1000 - t.index):
+				return
+			_carried[-1000 - t.index] = true
 	squares += _aura_power(t.pos, &"slick", t.side, true)      # on a hostile Slick it slides further
 	if t.traits.has(&"heavy"):
 		squares = mini(squares, 1)
@@ -1465,6 +1667,8 @@ func _push(t: NxUnit, d: Vector2i, squares: int, extra := 0) -> void:
 				_damage(t, 1 + extra + ram, "collision with %s" % ("the edge" if not inside(c) else "a Block"), &"collision")
 			return
 		var other := unit_at(c)
+		if other != null and statues and not _pulling and _shove_on(other, d):
+			other = unit_at(c)                    # the row went on: the square is free
 		if other != null:
 			if not t.traits.has(&"armoured") and not _spared(t, &"collision"):
 				var more := (1 if other.traits.has(&"barbed") else 0) + (2 if other.traits.has(&"crushing") else 0)
@@ -1474,6 +1678,28 @@ func _push(t: NxUnit, d: Vector2i, squares: int, extra := 0) -> void:
 			return
 		t.shoved = true
 		_enter(t, c, "push")
+
+
+## A statue battle: what stands in the way of a push is pushed on 1 square, and what stands behind it too: the
+## whole row moves, as far as the edge, a Block or a Statue that stands lets it. False when it could not move.
+func _shove_on(o: NxUnit, d: Vector2i) -> bool:
+	if o.guard == 2 or not o.alive:
+		return false
+	var c := o.pos + d
+	if not inside(c) or ground(c) == BLOCK:
+		return false
+	if o.statue and (not o.statue_moves or _carried.has(-1000 - o.index)):
+		return false
+	var next := unit_at(c)
+	if next != null and not _shove_on(next, d):
+		return false
+	if unit_at(c) != null:
+		return false
+	if o.statue:
+		_carried[-1000 - o.index] = true
+	o.shoved = true
+	_enter(o, c, "push")
+	return true
 
 
 ## A push or a pull moves a Block: it is heavy and goes one square, whatever the skill says. A blocked way leaves
@@ -1557,7 +1783,7 @@ func _carry(u: NxUnit) -> void:
 		return
 	_carried[u.index] = true
 	_log("current", u, "%s is carried by a Current" % u.name)
-	_push(u, DIRS[g - CURRENT_N], 1)
+	_push(u, DIRS[g - CURRENT_N], 1, 0, true)
 
 
 func _fall_tree(t: NxUnit) -> void:
@@ -1579,6 +1805,30 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 	if not t.alive:
 		return
 	var sure := kind == &"edge"                 # what falls with the edge falls
+	if statues:                                 # skills alone hurt; a Statue takes a hit from an announced attack and
+		if not sure and (kind != &"skill" or amount <= 0):      # nothing else, a Copy too unless Copies have HP
+			return
+		var with_hp := copy_hp != &"" and not t.statue
+		if not sure and not with_hp and not _announced:
+			return
+		var loss := t.hp if sure else (amount if with_hp else 1)
+		if with_hp and not sure and ((t.traits.has(&"steadfast") and _announced) or (t.traits.has(&"evasive") and not _announced)):
+			loss = maxi(0, loss - 1)
+		loss = mini(loss, t.hp)
+		t.hp -= loss
+		if with_hp:
+			_log("damage", t, "%s: %s (%s)" % [t.name, ("−%d HP" % loss) if loss > 0 else "no damage", cause], loss, t.pos, t.pos)
+		else:
+			_log("damage", t, "%s is hit (%s)%s" % [t.name, cause, "" if t.hp == 0 else ": it stands %d more" % t.hp], loss, t.pos, t.pos)
+		if t.hp > 0:
+			return
+		t.alive = false
+		t.pending = {}
+		_log("fall", t, "%s falls" % t.name)
+		if t.copy_of >= 0 and units[t.copy_of].alive and units[t.copy_of].next_copy == 0:
+			units[t.copy_of].next_copy = round_no + units[t.copy_of].copy_rounds
+		_fade_sprites(t)
+		return
 	if t.tree and not sure:                     # only an announced attack hurts a Tree of Life, and each counts once
 		if not _announced or kind != &"skill" or amount <= 0:
 			return
@@ -1638,6 +1888,9 @@ func _check_over() -> bool:
 		return true
 	var a := living(0).size()
 	var b := living(1).size()
+	if statues:                               # the side whose last Statue fell has lost; Copies do not count
+		a = units.filter(func(u: NxUnit) -> bool: return u.alive and u.statue and u.side == 0).size()
+		b = units.filter(func(u: NxUnit) -> bool: return u.alive and u.statue and u.side == 1).size()
 	if a > 0 and b > 0:
 		return false
 	over = true

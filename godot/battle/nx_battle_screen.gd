@@ -80,6 +80,18 @@ func _new_battle() -> void:
 	for i in NxSession.foe_size:                  # the first rises of a monster met in the wild or drawn for a tamer learn skills
 		foes.append(NxBuild.monster(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), rank, rng, NxBuild.SKILLS_FIRST), stage))
 	NxBattle.SIZE = NxBattle.board_size(maxi(mine.size(), foes.size()))
+	if NxSession.statues and not NxSession.showcase:      # the statue battle: no tamer, no reserve, a board of Blocks
+		for m in mine + foes:
+			m.copies = NxSession.copies
+			m.copies_start = NxSession.copies_start
+			m.copy_rounds = NxSession.copy_rounds
+			m.statue_hits = NxSession.statue_hits
+			m.statue_moves = NxSession.statue_moves
+		b = NxBattle.create_statues(mine, foes, rng.randi(), NxSession.copy_hp)
+		b.board_look = NxBoard2D.random_look(rng)
+		_show_board()
+		_set_next()
+		return
 	var wild := NxSession.wild and not NxSession.hotseat and not NxSession.auto
 	# wild monsters are met on their own ground: the board of the first one's Element, with its home advantage
 	b = NxBattle.create(mine, foes, rng.randi(), true, NxContent.species(foes[0].species).element if wild else &"", NxSession.home if wild else 0)
@@ -168,6 +180,30 @@ func _place_tap(c: Vector2i) -> void:
 		_view.settle()
 	_look_at(c)
 	_refresh()
+
+
+## A statue battle before it starts: what the AI has to set it sets, what a player has to set waits for a tap on
+## one of the marked squares (`_on_cell`); when nothing is left the battle starts.
+func _set_next() -> void:
+	while not b.placing.is_empty() and not _human[b.placing[0].side]:
+		b.place(NxAi.place(b))
+	b.events.clear()
+	if b.placing.is_empty():
+		_hint.add_theme_color_override("font_color", UiTheme.DIM)
+		b.start()
+		_after()
+		return
+	var p: Dictionary = b.placing[0]
+	var what: String = "the Statue of %s" % p.mould.name
+	_view.steps = {}
+	_view.aim = {dirs = [b.place_squares()], cells = [], hits = {}, moves = {}, falls = []}
+	_hint.text = "%sSet %s: tap one of the marked squares." % ["Side %d: " % (p.side + 1) if _human[1] else "", what]
+	_end.disabled = true
+	_confirm.visible = false
+	_cancel.visible = false
+	_hint.add_theme_color_override("font_color", UiTheme.CINNABAR)
+	_show_card()
+	_view.refresh()
 
 
 func _begin_battle() -> void:
@@ -300,7 +336,7 @@ func _build_ui() -> void:
 
 
 ## What a skill button shows: a small tag of its kind (announced in red, else what it does), its name and its AP.
-func _skill_face(card: Dictionary, faded: bool) -> Control:
+func _skill_face(card: Dictionary, faded: bool, picked := false) -> Control:
 	var tags := NxContent.skill_tags(card)
 	var announced: bool = tags.when == "ANNOUNCED"
 	var what: String = "ANN" if announced else {"DAMAGE": "DMG", "TERRAIN": "LAND", "SUMMON": "CALL"}.get(tags.what[-1] if not tags.what.is_empty() else "SELF", tags.what[-1] if not tags.what.is_empty() else "SELF")
@@ -325,6 +361,8 @@ func _skill_face(card: Dictionary, faded: bool) -> Control:
 	var name := Label.new()
 	name.text = "%s · %d AP" % [card.name, int(card.cost)]
 	name.clip_text = true
+	if picked:                                # the button is inked through: its name in paper
+		name.add_theme_color_override("font_color", UiTheme.PAPER_LIGHT)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(name)
@@ -375,7 +413,7 @@ func _show_rules() -> void:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.add_theme_font_size_override("normal_font_size", 18)
 	text.add_theme_font_size_override("bold_font_size", 18)
-	text.text = preload("res://battle/nx_overview.gd").pages()[0][1]
+	text.text = preload("res://battle/nx_overview.gd").statue_rules() if b.statues else preload("res://battle/nx_overview.gd").pages()[0][1]
 	scroll.add_child(text)
 
 
@@ -399,7 +437,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _my_turn() -> bool:
-	return not b.over and not _busy and not _placing and _human[b.active().side]
+	return not b.over and not _busy and not _placing and b.active() != null and _human[b.active().side]
 
 
 ## The player's tamer may act: in an own turn, or before an enemy's with Quick Hand.
@@ -412,6 +450,10 @@ func _tamer_turn() -> bool:
 func _on_cell(c: Vector2i) -> void:
 	if _placing:
 		_place_tap(c)
+		return
+	if not b.placing.is_empty():
+		if b.place(c):
+			_set_next()
 		return
 	if _look_only.button_pressed or (not _my_turn() and not (_quick_open and _aim_tamer >= 0)):
 		_inspect(c)
@@ -483,6 +525,15 @@ func _look_at(c: Vector2i, unit := -1) -> void:
 func _show_card() -> void:
 	var seen: int = _view.inspected
 	var shown := b.units[seen] if seen >= 0 and b.units[seen].alive else b.active()
+	if shown == null:                         # a statue battle before it starts: what to do, and whose Statue is set
+		var t := "[font_size=26][color=#%s]Set your Statues[/color][/font_size]\n" % UiTheme.OCHRE.to_html(false)
+		t += "The battle starts when all Statues stand. [b]Tap one of the marked squares[/b] to set the Statue named below; its Copies come beside it. The slowest monster sets first, and the other side sets its own in between.\n\n"
+		if not b.placing.is_empty():
+			var p: Dictionary = b.placing[0]
+			t += "[b]Statue %d of %d[/b]\n" % [b.units.size() + 1, b.units.size() + b.placing.size()]
+			t += _card_text(p.mould)
+		_card.text = t + _square_text(_look)
+		return
 	_card.text = _card_text(shown) + _square_text(_look)
 
 
@@ -515,6 +566,10 @@ func _square_text(c: Vector2i) -> String:
 		if not u.pending.is_empty() and c in b.pending_area(u):
 			var card: Dictionary = u.skills[u.pending.skill]
 			var what := "%d damage" % b.skill_damage(u, card) if int(card.damage) > 0 else "no damage"
+			if b.statues and int(card.damage) > 0:
+				what = "hits" if b.copy_hp == &"" else "%d damage to Copies, a hit to a Statue" % b.skill_damage(u, card)
+			elif b.statues:
+				what = "no hit"
 			if int(card.push) != 0:
 				what += ", %s %d" % ["pushes" if int(card.push) > 0 else "pulls", absi(int(card.push))]
 			lines.append("[color=#%s][b]%s[/b] of %s[/color] · %s" % [col, card.name, u.name, what])
@@ -741,6 +796,10 @@ func _show_end() -> void:
 
 func _refresh() -> void:
 	var u := b.active()
+	if u == null:                             # a statue battle before it starts: `_set_next` shows what to set
+		_show_card()
+		_view.refresh()
+		return
 	var mine := _my_turn()
 	# the order of the round
 	for c in _queue.get_children():
@@ -750,6 +809,8 @@ func _refresh() -> void:
 		var l := Label.new()
 		var state := "▶ " if k == b.turn and not b.over else "    "
 		l.text = "%s%s · T%d · %d HP" % [state, q.name, q.tempo, q.hp]
+		if b.statues and b.copy_hp == &"":
+			l.text = "%s%s · T%d" % [state, q.name, q.tempo]
 		if q.boost > 0:
 			l.text += "  +%d AP" % q.boost
 		if q.held == 1 or q.held == 2:
@@ -773,7 +834,7 @@ func _refresh() -> void:
 	for i in u.skills.size():
 		var card: Dictionary = u.skills[i]
 		var x := Button.new()
-		x.add_child(_skill_face(card, not mine or not b.can_use(i)))
+		x.add_child(_skill_face(card, not mine or not b.can_use(i), i == _aim_skill))
 		x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		x.custom_minimum_size = Vector2(0, 52)
 		x.toggle_mode = true
@@ -825,6 +886,8 @@ func _refresh() -> void:
 	_foe.text = "" if b.wild else "[color=#%s]The other tamer[/color]: %s" % [UiTheme.SIDE[1].to_html(false), " · ".join(lines) if not lines.is_empty() else "no skills"]
 	if b.wild:
 		_foe.text = "[color=#%s]Wild monsters[/color]" % UiTheme.SIDE[1].to_html(false)
+	if b.statues:
+		_foe.text = "[color=#%s]Statue battle (test)[/color]: only announced attacks hit · the last Statue to fall loses" % UiTheme.ACCENT.to_html(false)
 	_confirm.visible = _aim_skill >= 0 or _aim_tamer >= 0
 	_confirm.disabled = not ((_aim_skill >= 0 and _aim_dir >= 0) or _tamer_ready())
 	_cancel.visible = _aim_skill >= 0 or _aim_tamer >= 0
@@ -905,8 +968,21 @@ func _card_text(u: NxUnit) -> String:
 		if u.aura != &"":
 			aura_line = "\n[color=#%s][b]%s[/b][/color] · %s" % [UiTheme.ACCENT.to_html(false), NxContent.AURAS[u.aura][0], NxContent.AURAS[u.aura][1].trim_suffix(".")]
 		return t + "Falls to %s · nothing else hurts it\nIts fall: %d damage to every monster of its side · back after %d rounds%s" % ["the next announced attack" if u.hp == 1 else "%d announced attacks" % u.hp, b.tree_harm(u.side), NxBattle.TREE_ROUNDS, aura_line]
-	var aura: Array = NxContent.AURAS[u.aura]
-	if u.side == NxBattle.NEUTRAL:
+	if u.statue:
+		var left := "none is due"
+		if u.next_copy > 0:
+			left = "the next at the start of round %d" % maxi(u.next_copy, b.round_no + 1)
+		return t + "Falls to %s · nothing else hurts it · %s
+Copies: %d of %d · %s (a missing one comes after %d rounds)
+When it falls its Copies stay and no more come" % ["the next announced attack" if u.hp == 1 else "%d announced attacks" % u.hp, "can be pushed and pulled" if u.statue_moves else "cannot be moved", b.copies_of(u), u.copies, left, u.copy_rounds]
+	var aura: Array = NxContent.AURAS.get(u.aura, ["", "", ""])
+	if b.statues and not u.sprite:
+		t += "A Copy · %s · [b]AP[/b] %d/%d · [b]Tempo[/b] %d/%d\n" % ["falls to one announced attack" if b.copy_hp == &"" else "[b]HP[/b] %d/%d" % [u.hp, u.max_hp], u.ap, u.max_ap, u.pace, u.tempo]
+		if u.held == 3:
+			t += "Was held: cannot be held in its next turn\n"
+		elif u.held > 0:
+			t += "[color=#%s]Held: cannot step %s[/color]\n" % [UiTheme.CINNABAR.to_html(false), "in this turn" if u.held == 2 else "in its next turn"]
+	elif u.side == NxBattle.NEUTRAL:
 		t += "[b]HP[/b] %d/%d · no side · no turn\n" % [u.hp, u.max_hp]
 	elif u.sprite:
 		t += "[b]HP[/b] %d/%d · of %s · no turn\nFades at the start of round %d (%s)\n" % [u.hp, u.max_hp, b.units[u.owner].name, u.fades, "1 round left" if b.rounds_left(u) == 1 else "%d rounds left" % b.rounds_left(u)]
@@ -920,7 +996,8 @@ func _card_text(u: NxUnit) -> String:
 		t += "[color=#%s]Announced: %s, facing %s[/color]\n" % [col, u.skills[u.pending.skill].name, NxBattle.DIR_NAMES[u.pending.dir]]
 	var reach := ("8 squares" if u.aura_wide else "") + (", " if u.aura_wide and u.aura_strong else "") + ("stronger" if u.aura_strong else "")
 	var name := "[color=#%s][b]%%s[/b][/color]" % UiTheme.ACCENT.to_html(false)      # the names stand out from what they do
-	t += "\n" + name % aura[0] + "%s · %s\n" % [" (%s)" % reach if reach != "" else "", aura[1].trim_suffix(".") + ((" · stronger: " + aura[2].trim_suffix(".")) if u.aura_strong else "")]
+	if u.aura != &"":
+		t += "\n" + name % aura[0] + "%s · %s\n" % [" (%s)" % reach if reach != "" else "", aura[1].trim_suffix(".") + ((" · stronger: " + aura[2].trim_suffix(".")) if u.aura_strong else "")]
 	for id in u.traits:
 		t += name % NxContent.TRAITS[id][0] + " · %s\n" % NxContent.TRAITS[id][1]
 	if not u.skills.is_empty():

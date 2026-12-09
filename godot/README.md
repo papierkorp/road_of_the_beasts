@@ -28,6 +28,7 @@ tools/       headless tools (tools/README.md): tasks.gd (the task table), sim.gd
 | Battle | the setup: the tamer (rank, passives, skills learned and carried, upgrades) and four monsters (which monster, stat branch, talent, blueprint, special branch, skills carried, nodes), then the battle. “Random” draws all of it anew at the rank set |
 | Random Battle | everything drawn at random, the rank too; the player plays at once |
 | Auto Battle | everything drawn at random and the AI plays both sides |
+| Statue Battle (test), Statue Auto Battle (test) | [the statue battle](#the-statue-battle-a-test), everything drawn at random: played at once, or played by the AI on both sides |
 | Show Board | a random battle on a board that holds every ground and everything that stands, in every look, once |
 | Overview | first the page “Battle rules”: every rule of the battle in short points (`NxOverview.rules()`, kept in step with [docs/battle.md](../docs/battle.md) by hand), which the button “Rules” of the battle shows too; then tables of all content, read from `data/`, with a filter (a word chosen from a list or typed: only the rows and sections that hold it are shown): the monsters in their grid of Kin and Element, the Kins, the Elements, stat branches, the special pool, growth with talent and blueprints, every skill with its three upgrades, the shapes on their ladders as small pictures (`NxOverview.shape_picture`), auras, passives and terrain, the tamer |
 
@@ -38,6 +39,24 @@ tools/       headless tools (tools/README.md): tasks.gd (the task table), sim.gd
 - **Placement** opens the battle with “Begin the battle”; **Quick Hand** stops before an enemy's turn until a skill is used or “Let it act”; the **Reserve** has a button of its own.
 - **Switch:** “Painted figures” shows a monster that has a painted sheet from it.
 - **The opponent** has the monsters set and a tamer of the player's ranks, drawn at random.
+
+## The statue battle (a test)
+
+The battle that replaces the one of [docs/battle.md](../docs/battle.md); until the old one is taken out it runs beside it as a test, and no rule file holds it yet. Open points: T70. `NxBattle.create_statues` makes one (`statues` is then set); the button “Rules” of such a battle shows `NxOverview.statue_rules()`.
+
+- **Statue and Copies:** every monster has a Statue. A Statue has no turn; it calls Copies of its monster, and the Copies have the turns. **The side whose last Statue falls has lost;** Copies do not count.
+- **Only an announced attack hits,** an announced rush too, and each hit counts 1: it fells a Copy, and a Statue stands as many as its monster gives it. It hits everyone in its squares, the own side too. Nothing else hurts: no strike, no collision, no ground. The numbers of damage on the cards mean nothing.
+- **Copies with HP, to be tried** (`NxBattle.copy_hp`, in the setup “Copies: …”): a Copy has HP; an announced attack deals damage to Copies and still a hit to a Statue, and a skill that acts at once deals its damage to Copies. *Small numbers:* a third of the HP of the monster, half the damage of an announced attack, both rounded up. *Numbers of the cards:* HP and damage as they are. Steadfast and Evasive take 1 off again; nothing else hurts in either.
+- **What a monster brings** (`NxUnit`): the Copies it may have at one time (`copies`), how many stand at the start (`copies_start`), after how many rounds a missing one comes (`copy_rounds`), the hits its Statue stands (`statue_hits`), whether its Statue can be pushed, pulled, swapped and carried by a Current (`statue_moves`): it is heavy and goes 1 square, whatever moves it. The setup sets them for all monsters of both sides at once; the menu entries take 2, 1, 2, 1 and no.
+- **Setting the Statues:** before round 1 the Statues are set by hand, in the order of the Tempo of their monsters, the lowest first (a tie: side two first, then the later slot), on a free Plain square inside the outermost ring (`NxBattle.placing`, `place`). The AI sets one as far from the enemy Statues as it can (`NxAi.place`).
+- **A Copy comes** beside its Statue only, on the first free square of north, west, south, east; while all four are taken none comes, and it is tried again at the start of every round. A Statue that misses a Copy calls one at the start of the round `copy_rounds` after the round it began to miss it. When a Statue falls, its Copies stay and no more come.
+- **A push moves the whole row** (`NxBattle._shove_on`): what stands in the way of a pushed Copy or Statue is pushed on 1 square, and what stands behind it too; the edge, a Block and a Statue that cannot be moved end the row. A pull moves no row: what stands between blocks. A Statue goes 1 square per action, in a row or alone.
+- **The rest is the battle:** round and turn, steps, Tempo, the step out of an announced attack, push and pull, Blocks, the falling edge (a Statue on the ring falls with it; both sides without a Statue is a draw).
+- **The board** has no sides: 6 Blocks and 4 Currents on 7 × 7, 2 and 2 on 5 × 5 (one against one), each on a square drawn for it alone.
+- **The look:** a Statue stands on a square plinth with a slab in the colour of its side, its name in capitals and a diamond for every hit it still stands; a Copy stands on the round disc, with a number after its name and, without HP, no bar.
+- **Left out:** auras, the Tree of Life, Wardens, tamers and the reserve, Harm Ground and Springs, skills that lay Harm Ground or a Spring. A monster without an announced attack takes that of its Element. A tie in Tempo always goes to side one. Passives stay as they are, and those about damage do nothing while a Copy falls to one hit.
+- **The AI** (`NxAi._score_statues`) counts Statues, weighs an announced attack on its own Statue above one on an enemy's and walks toward the nearest enemy Statue; it does not keep Copies back as a guard.
+- **Tests:** `tests/battle/test_statue_battle.gd`. Measuring: `tools/sim_statues.gd` ([tools/README.md](tools/README.md#measuring-series)).
 
 ## Adding content
 

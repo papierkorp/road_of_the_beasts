@@ -31,6 +31,19 @@ static var wild := false
 static var showcase := false
 
 
+## The statue battle (a test, godot/README.md) instead of the battle, and what every monster of both sides brings
+## to it: the Copies it may have at one time, how many stand at the start, after how many rounds a missing one
+## comes, the announced attacks its Statue stands, whether its Statue can be pushed and pulled.
+static var statues := false
+static var copies := 2
+static var copies_start := 1
+static var copy_rounds := 2
+static var statue_hits := 1
+static var statue_moves := false
+## Copies with HP, to be tried: one of `NxBattle.COPY_HP_NAMES`.
+static var copy_hp: StringName = &"small"
+
+
 ## Draws everything a battle needs at random, at `rank` for monsters and tamer (a rank at random with -1): four
 ## monsters with their branches, nodes and carried skills, and a tamer with skills, upgrades and passives.
 static func randomize_all(rank := -1) -> void:
