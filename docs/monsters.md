@@ -66,7 +66,9 @@ The Element gives **the skills of its power,** the first its announced attack.
 | Far | Shot: the second square ahead | Volley: the second and third | Cross: a cross, two squares ahead |
 | Around | Ring: the 4 squares around | Star: 2 squares in all 4 directions | Burst: every square within 2 steps |
 
-Every skill may climb to the last step of its family. The Cup (3 sides of the second square ahead) is a shape for terrain alone and stands on no ladder.
+Every skill may climb to the last step of its family.
+
+**Special shapes** stand on no ladder: a skill has one or not. Circle: the 8 squares around · Hammer: the square ahead and the 3 behind it · Claws: the 4 squares on the diagonals · Cup: 3 sides of the second square ahead, for terrain alone.
 
 | Branch | Nodes | What stands in it |
 |---|---|---|

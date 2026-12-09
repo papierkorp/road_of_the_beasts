@@ -362,7 +362,7 @@ static func _shapes() -> String:
 		for up: Dictionary in s.upgrades:
 			if up.effect == "shape":
 				gets[StringName(up.value)] = gets.get(StringName(up.value), []) + [s.display_name]
-	var t := "A skill faces one of the four directions and takes the squares of its shape. The dark square is the user, looking up; the red squares are taken. [b]A shape upgrade is always one step to the right on the ladder of its shape,[/b] and every step holds the squares of the one before. There are twelve shapes in four families of three, and the cup for terrain. A skill that takes the squares around its user pushes outward; who stands on a diagonal is struck and not moved.\n"
+	var t := "A skill faces one of the four directions and takes the squares of its shape. The dark square is the user, looking up; the red squares are taken. [b]A shape upgrade is always one step to the right on the ladder of its shape,[/b] and every step holds the squares of the one before. There are twelve shapes in four families of three, and a fifth family of special shapes that stand on no ladder. A skill that takes the squares around its user pushes outward; who stands on a diagonal is struck and not moved.\n"
 	for ladder: Array in NxContent.SHAPE_LADDERS:
 		t += _head(ladder[0])
 		var heads: Array = []

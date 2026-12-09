@@ -28,11 +28,11 @@ Handover of 2026-12-09, after the cut.
 - **Measured after the cut** ([S062](simulation_log.md)), with the AI only: every battle ends; three against three takes 4.1 to 5.3 rounds with equal stages and is even with tamers; a stage above wins clearly (Immortal against Qi Gathering 397 of 400); three against one is lost by the one unless it stands two stages higher (then it wins a third); one against one mostly ends before round 3.
 - **Played:** the user played the test once and chose Copies with HP. The battle as it stands after the cut, with tamers, was played by nobody.
 - **Next, in this order:**
-  1. **User:** decides which Statue upgrades are built and where they hang, and the family of special shapes (the questions below).
+  1. **User:** decides where the Statue traits hang, the Shockwave and the call on demand (the questions below).
   2. **Agent:** builds them.
   3. **User:** plays the battle (“Waiting for the User” below).
 - **Not checked by anyone:** the battle on a phone (the installed build is older), Quick Hand by hand. Agent checks were rule tests, battles played through the screen by a script and screenshots.
-- **The shapes (2026-12-09):** twelve in four families of three, each a ladder, with short names ([monsters.md §4](monsters.md#4-the-rule-of-the-branches)); the names and the last step of Around are drafts.
+- **The shapes (2026-12-09):** twelve in four families of three, each a ladder, and a fifth family of four special shapes without a ladder, all with short names ([monsters.md §4](monsters.md#4-the-rule-of-the-branches)); the names and the last step of Around are drafts.
 - **The Statue branch (2026-12-09):** one branch for every monster that shares the rises with the others: 2 Copies at the start, 3 at one time, a Copy after 1 round, 2 hits, and one of three masteries ([monsters.md §5](monsters.md#5-the-statue-branch)); not measured.
 - **Tests:** 22 cases, 0 failures (full run of `res://tests`).
 - **Concept art:** [concept_art/](concept_art/README.md) holds prompts for 64 monsters and for the board (Plain, Current, the Block in 8 looks); the Block of Wind has no picture (T63).
@@ -43,9 +43,9 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Which Statue upgrades are built? | Retaliation (the Copy that felled the Statue takes damage), Bodyguard (an own Copy beside the Statue falls in place of the hit), Shockwave (at the start of a round the Statue pushes the 4 squares around it 1 outward), Far Call (a Copy may come up to 2 squares away). Not: a circle that lessens damage, it is an aura | T70 |
-| 2 | Where do they hang? | One Statue trait per Kin, as a node of its branch; the Statue branch keeps its numbers and masteries; start with four or five Kins | T70 |
-| 3 | Is there a fifth family of special shapes? | Yes: the 8 around, a T, an X of the 4 diagonals and the cup; they stand on no ladder | T70 |
+| 1 | Where do the Statue traits hang? | One per Kin, as a node of its branch: eight traits exist without stretching (Retaliation, Bodyguard, Far Call, Last Call, Chosen Call, Held Call, Splinter, Fresh Call) | T70 |
+| 2 | Is the Shockwave built (a push around the Statue at the start of every round)? | No; Splinter in its place: the push comes when the Statue is hit and still stands | T70 |
+| 3 | When is a held Copy called? | In the turn of an own Copy, free of AP, onto a free square beside its Statue; it acts from the next round on | T70 |
 
 ## Waiting for the User
 

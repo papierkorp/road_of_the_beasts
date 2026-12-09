@@ -58,6 +58,10 @@ const SHAPES := {
 	&"burst": [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 		Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2),
 		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)],
+	&"circle": [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)],
+	&"hammer": [Vector2i(1, 0), Vector2i(2, -1), Vector2i(2, 0), Vector2i(2, 1)],
+	&"claws": [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)],
 	&"cup": [Vector2i(3, 0), Vector2i(2, -1), Vector2i(2, 1)],
 }
 ## The square a cup stands around: a Current laid in a cup carries toward it.
@@ -68,13 +72,14 @@ const SHAPE_NAMES := {
 	&"reach23": "the second and third square ahead", &"arc": "the 3 squares ahead", &"wide": "a block of 3 × 2 ahead",
 	&"cross": "a cross, two squares ahead", &"block": "a block of 3 × 3 ahead",
 	&"ring": "the 4 squares around", &"ring2": "2 squares in all 4 directions", &"burst": "every square within 2 steps",
+	&"circle": "the 8 squares around", &"hammer": "the square ahead and the 3 behind it", &"claws": "the 4 squares on the diagonals",
 	&"cup": "3 sides of the second square ahead, open toward the user",
 }
 ## The short name of a shape, shown with its picture.
 const SHAPE_TITLES := {
 	&"front": "Jab", &"line2": "Lance", &"line3": "Pike", &"arc": "Sweep", &"wide": "Swath", &"block": "Flood",
 	&"far": "Shot", &"reach23": "Volley", &"cross": "Cross", &"ring": "Ring", &"ring2": "Star", &"burst": "Burst",
-	&"cup": "Cup",
+	&"circle": "Circle", &"hammer": "Hammer", &"claws": "Claws", &"cup": "Cup",
 }
 ## The ladder of the shapes: the next wider shape of each, the same for every skill; a shape upgrade of a skill is
 ## one step on it. Every step holds the squares of the one before. Shapes without an entry are the widest.
@@ -82,13 +87,14 @@ const SHAPE_NEXT := {
 	&"front": &"line2", &"line2": &"line3", &"arc": &"wide", &"wide": &"block",
 	&"far": &"reach23", &"reach23": &"cross", &"ring": &"ring2", &"ring2": &"burst",
 }
-## The four families of shapes as they are shown: [name, its ladder from the smallest on]; the cup is for terrain.
+## The families of shapes as they are shown: [name, its ladder from the smallest on]. The last one holds the
+## special shapes, which stand on no ladder; the cup is for terrain alone.
 const SHAPE_LADDERS := [
 	["Ahead", [&"front", &"line2", &"line3"]],
 	["Broad", [&"arc", &"wide", &"block"]],
 	["Far", [&"far", &"reach23", &"cross"]],
 	["Around", [&"ring", &"ring2", &"burst"]],
-	["Cup (terrain only)", [&"cup"]],
+	["Special (no ladder; the Cup for terrain only)", [&"circle", &"hammer", &"claws", &"cup"]],
 ]
 
 
@@ -113,7 +119,7 @@ static func shape_reaches(from: StringName, to: StringName) -> bool:
 
 ## Shapes that push away from the user in every direction; all others push the way the skill faces. A square on
 ## a diagonal has no such direction: who stands there is struck and not moved.
-const OUTWARD: Array[StringName] = [&"ring", &"ring2", &"burst"]
+const OUTWARD: Array[StringName] = [&"ring", &"ring2", &"burst", &"circle", &"claws"]
 
 ## Passives of a monster: name → [shown name, what it does]. The first of a Kin, its masteries, and some of the pool.
 const TRAITS := {

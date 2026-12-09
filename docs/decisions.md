@@ -139,6 +139,9 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-09 | The set of shapes may grow | Twelve is no limit: a fifth family, for instance one of special shapes, and about fifteen shapes are welcome | holding to twelve in four families | — | [monsters.md §4](monsters.md#4-the-rule-of-the-branches) |
 | 2026-12-09 | Statue upgrades beyond the Statue branch | Upgrades of a Statue may also stand with single monsters, not in the Statue branch alone; the branch needs more options than numbers (ideas of the user: damage to the Copy that felled the Statue, a push all around it) | the Statue branch as the only place | the branch as built is thin | T70 |
 | 2026-12-09 | Catching stays, after the battle | Catching is still needed; how it works is settled once the battle stands | — | — | [vision.md](vision.md), T67 |
+| 2026-12-09 | A family of special shapes | A fifth family holds shapes that stand on no ladder: the 8 around, a T, the 4 diagonals and the cup; a skill has such a shape or not. Their names (Circle, Hammer, Claws) are drafts | — | — | [monsters.md §4](monsters.md#4-the-rule-of-the-branches) |
+| 2026-12-09 | Statue upgrades to build | Retaliation (the Copy that felled the Statue takes damage), Bodyguard (an own Copy beside the Statue falls in place of the hit) and Far Call (a Copy may come further from its Statue) are wanted. Further ideas of the user: a Copy that is held back and called on demand; choosing the direction a Copy comes in; more reach and directions for it | a circle around the Statue that lessens damage (an aura under another name); a pull at the start of every round | — | T70 |
+| 2026-12-09 | The number of new rules is no concern now | The whole battle is new: how many rules a step adds does not count at this point | starting with four or five Statue traits and filling the rest after play | — | T70 |
 
 ## Overworld
 

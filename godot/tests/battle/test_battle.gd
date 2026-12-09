@@ -168,8 +168,10 @@ func test_a_push_moves_the_whole_row_until_the_edge_a_block_or_a_statue() -> voi
 
 
 func test_shapes_stand_on_four_ladders_and_a_diagonal_is_struck_and_not_moved() -> void:
-	assert_int(NxContent.SHAPE_TITLES.size()).is_equal(13)         # twelve shapes and the cup
-	for ladder: Array in NxContent.SHAPE_LADDERS:
+	for shape: StringName in NxContent.SHAPE_LADDERS[4][1]:        # a special shape is no step of a ladder
+		assert_bool(NxContent.SHAPE_NEXT.has(shape) or NxContent.SHAPE_NEXT.values().has(shape)).is_false()
+	assert_int(NxContent.SHAPE_TITLES.size()).is_equal(16)         # twelve shapes on ladders and four special ones
+	for ladder: Array in NxContent.SHAPE_LADDERS.slice(0, 4):
 		var steps: Array = ladder[1]
 		for k in range(1, steps.size()):
 			assert_that(NxContent.SHAPE_NEXT[steps[k - 1]]).is_equal(steps[k])

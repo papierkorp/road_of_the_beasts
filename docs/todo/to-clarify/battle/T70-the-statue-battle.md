@@ -7,7 +7,7 @@
 
 ## For the user to decide
 
-Today (the questions stand in [temp_todo.md](../../../temp_todo.md)): which Statue upgrades are built beyond the numbers and where they hang (the Statue branch, a trait per Kin, single monsters); a fifth family of special shapes.
+Today (the questions stand in [temp_todo.md](../../../temp_todo.md)): where the Statue traits hang, whether the Shockwave is built, and how a Copy is called on demand.
 
 After playing:
 
@@ -28,12 +28,12 @@ After playing:
 - **Catching is gone from the battle** with the Seal and the wild monsters; [vision.md](../../../vision.md) still names catching among the tamer skills. How a monster is caught waits for the overworld (T67).
 - **Content filled in:** the passives Braced (Scaled), Aloft (Winged), Thorned Grasp (Flora), Bodiless (Spirit); three masteries for every Kin, taken from those that exist; Root Whip (Wood, pulls) and Swarm Out (Swarm, pushes); Spiked Shell for the Thornback. Some skills have fewer than three upgrades.
 - **Pictures deleted:** Harm Ground, Spring, Seal and the Wardens but the thornbush (a body of the Flora Kin).
-- **The shapes:** their names (Jab, Lance, Pike; Sweep, Swath, Flood; Shot, Volley, Cross; Ring, Star, Burst). Around runs 4 around → 2 in all 4 directions → every square within 2 steps, not over “the 8 around” as asked: so every step holds the one before. The picture of a shape shows on the card once its skill is picked. Skills that grew from the square ahead to the 3 ahead now grow to a line of 2; where a ladder ended, an upgrade was turned into push or damage or dropped.
+- **The shapes:** their names (Jab, Lance, Pike; Sweep, Swath, Flood; Shot, Volley, Cross; Ring, Star, Burst; Circle, Hammer, Claws). Wail took the Circle, Slam the Hammer, Slash the Claws, and lost their shape upgrades; Claws never moves anyone. Around runs 4 around → 2 in all 4 directions → every square within 2 steps, not over “the 8 around” as asked: so every step holds the one before. The picture of a shape shows on the card once its skill is picked. Skills that grew from the square ahead to the 3 ahead now grow to a line of 2; where a ladder ended, an upgrade was turned into push or damage or dropped.
 - **Which skills pull:** Squall, Tidal Wave, Thrash, Wingbeat, Landslide and Boulder were turned from a push; Jolt and Needle Rain got a pull of 1.
 - **The AI:** its weights; it keeps no Copy back as a guard, lays no terrain with tamer skills and does not use Quick Hand.
 
 ## To do
 
-1. Agent, after the user's choice: the Statue upgrades and the special shapes.
+1. Agent, after the user's choice: the Statue traits (Retaliation, Bodyguard, Far Call and those chosen with them).
 
 **Done when:** the battle has a progression on two paths and content built for it, and the user has played it.
