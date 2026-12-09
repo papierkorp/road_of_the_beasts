@@ -21,7 +21,7 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 
 - It has no turn and no HP and is **never moved:** a push, a pull, a swap and a Current leave it where it stands. A mastery of its monster lets a push or a pull move it, 1 square per action ([monsters.md §5](monsters.md#5-the-statue)).
 - **It stands a number of hits.** An announced attack deals one hit, whatever its damage, and a few rare ones deal two; the last hit fells it. Nothing else hurts it.
-- **It calls Copies:** so many at the start, and a missing one after so many rounds, up to so many at one time.
+- **It calls Copies:** so many at the start, and after so many rounds every Copy it misses, up to so many at one time.
 - **When it falls, its Copies stay and no more come.**
 - **What a monster gives its Statue** is raised by its Element, which also gives the Statue a trait that changes one of these rules ([monsters.md §5](monsters.md#5-the-statue)).
 
@@ -30,18 +30,18 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 | Announced attacks the Statue stands | 1 |
 | Copies at one time | 2 |
 | Copies at the start | 1 |
-| Rounds until a missing Copy comes | 2 |
+| Rounds until the missing Copies come | 2 |
 
 **A Copy** is the monster as it fights: its skills, its passives and three stats.
 
 | Stat | What it does |
 |---|---|
 | HP | at 0 the Copy falls and leaves the board. A Copy has a third of the HP of its monster, rounded up (working value) |
-| AP | 3–5, rarely 6: what a turn may spend on steps and skills |
+| AP | 3 at first, 4 or 5 by nodes, rarely more: what a turn may spend on steps and skills |
 | Tempo | the higher Tempo acts earlier in the round; it is also a store of free steps for the battle ([§3](#3-round-and-turn)) |
 
 - **A Copy comes at the start of a round, beside its Statue:** on the first free square of north, west, south, east. While none of the four is free, no Copy comes; it stays due and is tried at the start of every round.
-- **A Copy that falls is replaced:** its Statue calls the next one the set number of rounds later.
+- **A Copy that falls is replaced:** the set number of rounds later its Statue calls every Copy it misses by then, all at the same start of a round.
 
 **Setting the Statues:** before round 1 the sides set their Statues by hand, one at a time, on a free Plain square inside the outermost ring. The Statue of the monster with the lowest Tempo is set first, that of the highest last: who sets later has seen more. On a tie side two sets first, then the later slot. After the last Statue every Statue calls the Copies it starts with.
 
@@ -70,7 +70,7 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 - **What lies on a board** (working values): 6 Blocks and 4 Currents on 7 × 7, 2 and 2 on 5 × 5, each on a square drawn for it alone, anywhere.
 - **A Block has a look by Element** ([concept_art/board.md](concept_art/board.md#the-looks)): one a Copy lays takes the look of its monster's Element, every other the look drawn for the board. A look changes no rule.
 
-**The edge falls:** at the start of round 10 and of every fifth round after it the outermost ring of the board falls, with all that stands on it, Statues too, whatever guards it: 7 × 7 becomes 5 × 5, then 3 × 3, then one square; 5 × 5 becomes 3 × 3, then one square. The ring is marked in the round before. The new edge blocks like the old one. So no battle outlasts round 20; when the last Statues of both sides fall together, it is a draw.
+**The edge falls:** at the start of round 6 and of every third round after it the outermost ring of the board falls, with all that stands on it, Statues too, whatever guards it: 7 × 7 becomes 5 × 5, then 3 × 3, then one square; 5 × 5 becomes 3 × 3, then one square. The ring is marked in the round before. The new edge blocks like the old one. So no battle outlasts round 12; when the last Statues of both sides fall together, it is a draw.
 
 ## 5. Skills
 
@@ -110,7 +110,7 @@ A skill faces one of the four directions and takes the squares of its shape ([mo
 - **Nothing makes a Copy stand against a push or a pull;** only the Guard of the tamer holds one, for a turn ([tamer.md](tamer.md)).
 - **Order inside a skill:** damage first, the fallen leave, then the others move, the one furthest along first.
 
-**A monster without an announced attack** among the skills it carries takes the one of its Element: without one its Copies could fell no Statue.
+**The own skill of every monster is an announced attack** ([monsters.md §1](monsters.md#1-a-monster)): its Copies can fell a Statue whatever else they carry.
 
 ## 6. What Makes a Monster Its Own
 

@@ -12,7 +12,7 @@ const TERRAIN := [
 
 
 ## What the filter can be set to with one tap, beside typing.
-const KINDS: Array[String] = ["NEW SKILL", "SKILL CHANGE", "PASSIVE", "MASTERY", "STAT", "SKILL SLOT"]
+const KINDS: Array[String] = ["NEW SKILL", "SKILL CHANGE", "ALL SKILLS", "PASSIVE", "MASTERY", "STAT", "STATUE", "SKILL SLOT"]
 
 var _texts: Array[RichTextLabel] = []
 var _field: LineEdit
@@ -61,7 +61,7 @@ func _ready() -> void:
 			["Elements", NxContent.element_ids().map(func(k: StringName) -> String: return NxContent.tree_name(k))],
 			["Monsters", NxContent.species_ids().map(func(k: StringName) -> String: return NxContent.species(k).display_name)],
 			["Stages", NxContent.TAMER_STAGES], ["Kinds of node", KINDS],
-			["Skill: when", ["AT ONCE", "ANNOUNCED"]], ["Skill: what", ["DAMAGE", "PUSH", "PULL", "MOVE", "TERRAIN", "SUMMON", "SELF", "TURN", "HOLD"]], ["Skill: where", ["NEAR", "FAR", "AROUND"]]]:
+			["Skill: when", ["AT ONCE", "ANNOUNCED"]], ["Skill: what", ["DAMAGE", "PUSH", "PULL", "MOVE", "TERRAIN", "SELF", "TURN", "HOLD"]], ["Skill: where", ["NEAR", "FAR", "AROUND"]]]:
 		menu.add_separator(group[0])
 		words.append("")
 		for w: String in group[1]:
@@ -196,7 +196,7 @@ static func _nodes(nodes: Array, sp: NxSpecies = null) -> String:
 
 
 static func _species() -> String:
-	var t := "A monster is a member of one Kin (its body) and one Element (its power). It has five branches: its own skill, its Kin, its Element, a stat branch and a special branch, the last two drawn when it spawns. Its own skill ★ is the only skill it starts with: a push or a pull at once, with one thing of its own. It is always with it and takes no place. Its own mastery, at Immortal, is a strong skill of its own, a passive or a change to its own skill.\n"
+	var t := "A monster is a member of one Kin (its body) and one Element (its power). It has five branches: its own skill, its Kin, its Element, a stat branch and a special branch, the last two drawn when it spawns. Its own skill ★ is the only skill it starts with: an announced attack with one thing of its own. It is always with it and takes no place. Its own mastery, at Immortal, is a strong skill of its own, a passive or a change to its own skill.\n"
 	# the grid: Kins down, Elements across
 	var grid: Array = []
 	var heads: Array = [""]
@@ -243,7 +243,7 @@ static func _kins() -> String:
 
 
 static func _elements() -> String:
-	var t := "The Element is the power. Its branch: its skills (its announced attack from Qi Gathering, the other from Foundation) with their upgrades, and its Statue: a trait from Foundation, two of the four numbers, and at Immortal one of three Statue masteries. A rise spent on the Statue is missing for the Copies.\n"
+	var t := "The Element is the power. Its branch: its skills (its announced attack from Qi Gathering, the other from Foundation) with their upgrades, and its Statue: a trait and a first number from Foundation, a second number from Core, and at Immortal one of three Statue masteries. A rise spent on the Statue is missing for the Copies.\n"
 	for id in NxContent.element_ids():
 		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)])
 		t += _nodes(NxContent.tree_nodes(id))
@@ -304,8 +304,7 @@ static func _skills() -> String:
 	for id in NxContent.kin_ids() + NxContent.element_ids():
 		var tree: NxTree = NxContent._trees[id]
 		for k in tree.skills.size():
-			var from := 1 + k if String(id).begins_with("kin_") else 1 + 2 * k
-			where[tree.skills[k]] = where.get(tree.skills[k], []) + ["%s (%s)" % [tree.display_name, _stage(from)]]
+			where[tree.skills[k]] = where.get(tree.skills[k], []) + ["%s (%s)" % [tree.display_name, _stage(1 + k)]]
 	for n in NxContent.tree_nodes(NxContent.SPECIAL_POOL):
 		if n.effect == "learn":
 			where[StringName(n.target)] = where.get(StringName(n.target), []) + ["Special pool"]
@@ -387,7 +386,7 @@ static func _rules() -> String:
 		rows.append(["[b]%s[/b]" % r[0], r[1]])
 	t += _head("Terrain") + _table(["Terrain", "What it does"], rows)
 	t += _head("What lies on a board") + "%d Blocks and %d Currents on 7 × 7, %d and %d on 5 × 5, each on a square drawn for it alone, anywhere. The board has no sides.\n" % [NxBattle.BLOCKS, NxBattle.CURRENTS, NxBattle.SMALL_BOARD, NxBattle.SMALL_BOARD]
-	t += _head("The edge falls") + "At the start of round %d and of every %dth round after it the outermost ring of the board falls, with all that stands on it, Statues too: 7 × 7 becomes 5 × 5, then 3 × 3, then one square. No battle lasts longer than round %d.\n" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY, NxBattle.EDGE_FIRST + 2 * NxBattle.EDGE_EVERY]
+	t += _head("The edge falls") + "At the start of round %d and then every %d rounds the outermost ring of the board falls, with all that stands on it, Statues too: 7 × 7 becomes 5 × 5, then 3 × 3, then one square. No battle lasts longer than round %d.\n" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY, NxBattle.EDGE_FIRST + 2 * NxBattle.EDGE_EVERY]
 	return t
 
 
@@ -403,7 +402,7 @@ static func rules() -> String:
 			"A Statue is never moved · it has no HP: it stands the announced attacks its monster gives it (1 at first)",
 			"[b]The Element[/b] of a monster gives its Statue a trait, raises two of these numbers and ends in a mastery: a Statue that can be pushed and pulled 1 square · Copies that cannot be felled once it fell · one more hit",
 			"A Copy has [b]HP[/b], [b]AP[/b] and [b]Tempo[/b], the skills its monster carries and its passives",
-			"A monster says: how many Copies at one time (2 at first) · how many at the start (1) · after how many rounds a missing one comes (2)",
+			"A monster says: how many Copies at one time (2 at first) · how many at the start (1) · after how many rounds the missing ones come (2)",
 			"Before round 1 the Statues are set by hand, inside the outermost ring · the slowest monster's first, the fastest's last",
 			"A Copy comes at the start of a round, beside its Statue: north, west, south, east, the first free square · none while all four are taken",
 			"When a Statue falls its Copies stay and no more come",
@@ -413,7 +412,7 @@ static func rules() -> String:
 			"[b]A skill at once[/b]: its damage to Copies · nothing to a Statue",
 			"[b]An announced attack[/b]: its damage to Copies and [b]one hit to a Statue[/b] · it acts at the start of its Copy's next turn: one turn to answer it",
 			"A skill hits everyone in its squares, the own side too",
-			"A Copy at 0 HP falls · its Statue calls the next when its rounds are over",
+			"A Copy at 0 HP falls · its Statue calls every Copy it misses when its rounds are over",
 		]],
 		["Round and turn", [
 			"A round: every Copy one turn, by Tempo · a tie: side one first",
@@ -461,7 +460,7 @@ static func rules() -> String:
 			"A square: one terrain · at most one occupant (Statue, Copy, Block)",
 		] + TERRAIN.map(func(r: Array) -> String: return "[b]%s[/b]: %s" % [r[0], r[1]])],
 		["The edge falls", [
-			"Start of round %d, then every %dth round: the outermost ring falls with all on it, Statues too" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY],
+			"Start of round %d, then every %d rounds: the outermost ring falls with all on it, Statues too" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY],
 			"The ring is marked the round before",
 			"7 × 7 → 5 × 5 → 3 × 3 → one square · no battle outlasts round %d" % (NxBattle.EDGE_FIRST + 2 * NxBattle.EDGE_EVERY),
 		]],

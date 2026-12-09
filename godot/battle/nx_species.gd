@@ -1,7 +1,7 @@
 class_name NxSpecies
 extends Resource
 ## A monster of the battle (docs/monsters.md): a member of one Kin and of one Element, with stats to start with
-## and a skill of its own, the only one it starts with: a push or a pull at once with one thing of its own. Its
+## and a skill of its own, the only one it starts with: an announced attack with one thing of its own. Its
 ## branches are those of its Kin and its Element and the small one of its own skill.
 
 @export var id: StringName
@@ -23,7 +23,7 @@ extends Resource
 @export var mastery: Dictionary = {}
 
 
-## The skills it knows from the start: its own.
+## The skills it knows from the start and always carries: its own.
 var skills: Array[StringName]:
 	get:
 		return [signature]

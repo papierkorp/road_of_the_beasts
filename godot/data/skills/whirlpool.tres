@@ -12,4 +12,4 @@ damage = 3
 push = -1
 shape = &"ring2"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Whirlpool", "effect": "damage", "value": 2}, {"name": "Forceful Whirlpool", "effect": "push", "value": 1}, {"name": "Quick Whirlpool", "effect": "cost", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Fierce Whirlpool", "effect": "damage", "value": 2}, {"name": "Wide Whirlpool", "effect": "shape", "value": "burst"}, {"name": "Quick Whirlpool", "effect": "cost", "value": 1}])

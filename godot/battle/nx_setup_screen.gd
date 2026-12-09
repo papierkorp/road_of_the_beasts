@@ -250,9 +250,9 @@ func _column(i: int) -> Control:
 	var t := "[b]HP[/b] %d (a Copy: %d)   [b]AP[/b] %d   [b]Tempo[/b] %d\n" % [u.max_hp, NxBattle.copy_hp(u), u.max_ap, u.tempo]
 	for id in u.traits:
 		t += "[b]Passive · %s[/b]: %s\n" % [NxContent.TRAITS[id][0], NxContent.TRAITS[id][1]]
-	t += "[b]Skills · its own, and %d of %d carried[/b] (it knows %d more)\n" % [carried.size(), slots, u.skills.size() - 1]
+	t += "[b]Skills · its own, and %d of %d carried[/b] (it knows %d more)\n" % [carried.size(), slots, u.skills.size() - sp.skills.size()]
 	for c in u.skills:
-		var own: bool = c.id == sp.signature
+		var own: bool = sp.skills.has(c.id)
 		var line := "[b]%s[/b]%s: %s" % [c.name, " ★ its own, always with it" if own else "", NxContent.card_text(c)]
 		t += ("● %s\n" % line) if own or carried.has(c.id) else "[color=#%s]○ %s[/color]\n" % [UiTheme.DIM.to_html(false), line]
 	card.text = t.strip_edges()
@@ -261,7 +261,7 @@ func _column(i: int) -> Control:
 	col.add_child(carry)
 	for c in u.skills:
 		var id: StringName = c.id
-		if id == sp.signature:
+		if sp.skills.has(id):
 			continue                              # its own skill takes no place
 		var on: bool = carried.has(id)
 		var x := _toggle(carry, c.name, on, not on and carried.size() >= slots)

@@ -683,3 +683,26 @@ Damage of announced attacks counts what they deal to Trees of Life too.
 - **Against S062** (Core 1 against Core 1, three against three: 4.9 rounds, 60 over 5): 5.1 rounds and 74 over 5; within what one row of 200 can move.
 
 **Limits:** four seeds of 50 battles per row; the AI plays both sides; nobody played these battles. Indications only, no approval of a rule or a number.
+
+## S064 · 2026-12-09 · after the mending of the progression: Qi Gathering 1 and Core 1, one against one and three against three
+
+**Asked for by the user,** after the agent mended what its review of the progression found.
+
+**Setup:** `tools/sim.gd -- <team> <size> 50 <seed> <rank> tamers` at commit 99331ff with the changes of the mending not yet committed, the AI on both sides, with tamers; four processes of 50 battles per row, seeds 64 to 67, summed; the means are the means of the four rows. Since [S063](#s063--2026-12-09--qi-gathering-1-against-core-1-core-1-against-core-1): every monster has the announced attack of its Element from the start, without a place; Vanguard and Firm Stone open at Foundation, Third Copy and Quick Call at Core; every Copy a Statue misses comes together; Retaliation, Last Call and Wrath act on a hit and the traits changed their Elements; skills and upgrades mended; Now! acts on Copies only, Again! gives no turn after an announcement, a second use of a tamer skill opens at Core. The AI does not set Chosen Call, lays no terrain with tamer skills, keeps no Copy back as a guard and does not use Quick Hand.
+
+| Battle | Side one | Side two | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw | Not ended | First Statue falls (mean round) | Announced per battle | Losses per battle | Copies felled per battle | Tamer skills per battle | The side of the fastest monster won |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 against 1, 5 × 5 | Qi Gathering 1 | Qi Gathering 1 | 200 | 3.1 | 104 | 19 | 91 / 102 / 7 | 0 | 3.1 | 3.0 | 3.8 | 0.9 | 1.0 | 105 of 200 |
+| 1 against 1, 5 × 5 | Core 1 | Core 1 | 200 | 2.6 | 140 | 5 | 102 / 95 / 3 | 0 | 2.6 | 2.6 | 4.8 | 0.9 | 3.3 | 110 of 200 |
+| 3 against 3, 7 × 7 | Qi Gathering 1 | Qi Gathering 1 | 200 | 4.7 | 24 | 55 | 92 / 107 / 1 | 0 | 2.3 | 13.4 | 19.9 | 6.2 | 1.1 | 93 of 200 |
+| 3 against 3, 7 × 7 | Core 1 | Core 1 | 200 | 4.8 | 27 | 60 | 97 / 102 / 1 | 0 | 2.5 | 15.9 | 32.5 | 9.4 | 6.9 | 105 of 200 |
+
+**What the rows show:**
+
+- **Every battle ends,** and the sides are even in every row.
+- **One against one at Qi Gathering 1:** 3.1 rounds, 104 of 200 under 3 and 19 over 5 (S062, one seed: 2.9, 123 and 13).
+- **One against one at Core 1:** 2.6 rounds, 140 of 200 under 3 and 5 over 5 (S063: 3.0, 117 and 16): shorter than before, against what is wanted. The series does not say which change did it.
+- **Three against three:** 4.7 rounds at Qi Gathering 1 (24 under 3, 55 over 5; S062: 4.4, 26 and 46) and 4.8 at Core 1 (27 under 3, 60 over 5; S063: 5.1, 21 and 74).
+- **Less than one Copy is felled** per battle of one against one, as before.
+
+**Limits:** four seeds of 50 battles per row, other seeds than in S062 and S063; the AI plays both sides; nobody played these battles. Indications only, no approval of a rule or a number.

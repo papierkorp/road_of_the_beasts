@@ -15,4 +15,4 @@ tempo = 3
 kin = &"kin_swarm"
 element = &"elem_metal"
 signature = &"burrow"
-mastery = {"name": "Tunnel Charge", "effect": "reach", "value": 2}
+mastery = {"name": "Burrowing Fang", "effect": "trait", "value": "raptor"}

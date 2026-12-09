@@ -6,10 +6,10 @@
 script = ExtResource("1")
 id = &"roar"
 display_name = "Searing Roar"
-kind = &"strike"
+kind = &"surge"
 cost = 2
-damage = 1
+damage = 5
 push = 2
 shape = &"arc"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Searing Roar", "effect": "damage", "value": 1}, {"name": "Wide Searing Roar", "effect": "shape", "value": "wide"}, {"name": "Quick Searing Roar", "effect": "cost", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Fierce Searing Roar", "effect": "damage", "value": 2}, {"name": "Wide Searing Roar", "effect": "shape", "value": "wide"}, {"name": "Quick Searing Roar", "effect": "cost", "value": 1}])

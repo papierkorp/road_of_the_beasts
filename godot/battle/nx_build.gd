@@ -109,7 +109,8 @@ static func random_monster(sp: NxSpecies, rank: int, rng: RandomNumberGenerator,
 	var m := {species = sp.id, talent = talent, nature = random_nature(rng), blueprint = random_blueprint(sp, rng), specials = random_specials(sp, rng, talent), nodes = [], carried = []}
 	m.nodes = random_nodes(sp, rises(rank, talent), rng, m.nature, tamer_stage(rank), m.specials, skills_first)
 	var known: Array = monster(m, tamer_stage(rank), true).skills.map(func(c: Dictionary) -> StringName: return c.id)
-	known.erase(sp.signature)
+	for s in sp.skills:
+		known.erase(s)
 	while m.carried.size() < skill_slots(m, tamer_stage(rank)) and not known.is_empty():
 		var k := rng.randi_range(0, known.size() - 1)
 		m.carried.append(known[k])
@@ -120,9 +121,9 @@ static func random_monster(sp: NxSpecies, rank: int, rng: RandomNumberGenerator,
 ## The skills a monster carries beside its own: what it chose, as far as it still knows them and has room; with
 ## nothing chosen, the first it knows. Written back into `m.carried`.
 static func loadout(m: Dictionary, stage: int) -> Array:
-	var own := NxContent.species(m.species).signature
 	var known: Array = monster(m, stage, true).skills.map(func(c: Dictionary) -> StringName: return c.id)
-	known.erase(own)
+	for s in NxContent.species(m.species).skills:
+		known.erase(s)
 	var slots := skill_slots(m, stage)
 	var out: Array = []
 	for id in m.get("carried", []):
@@ -196,7 +197,7 @@ static func unit(sp: NxSpecies, taken: Array, nature: StringName = &"", blueprin
 	u.hp = u.max_hp
 	u.pace = u.tempo
 	if carried != null:                   # it knows more than it carries
-		u.skills = u.skills.filter(func(c: Dictionary) -> bool: return c.id == sp.signature or (carried as Array).has(c.id))
+		u.skills = u.skills.filter(func(c: Dictionary) -> bool: return sp.skills.has(c.id) or (carried as Array).has(c.id))
 	return u
 
 

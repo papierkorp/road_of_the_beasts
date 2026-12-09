@@ -25,7 +25,7 @@ const TAMER_WHERE := {&"single": "a square", &"plus": "a square and the 4 around
 ## What an upgrade of a tamer skill adds that is no number.
 const TAMER_FLAGS := {
 	&"fresh": "The Copy may use its skills again in this turn.",
-	&"again": "When its turn ends, the Copy takes another turn at once.",
+	&"again": "When its turn ends, the Copy takes another turn at once; not when it ends by announcing.",
 	&"all": "Acts on every announced attack it could be aimed at.",
 	&"firm": "The guarded Copy is not pushed or pulled either.",
 	&"any": "The second Copy may be an enemy.",
@@ -36,7 +36,7 @@ const TAMER_PASSIVES := {
 	&"first": ["First Move", "On a tie in Tempo your side always goes first."],
 	&"head": ["Head Start", "Your Copies have 1 AP more in round 1."],
 	&"slot": ["Extra Slot", "You carry one more skill into a battle."],
-	&"bond": ["Bond", "When an own Statue falls, you may use one more skill in this battle."],
+	&"bond": ["Bond", "When an own Statue is hit, you may use one more skill in this battle."],
 	&"quick": ["Quick Hand", "Once per battle you may use a tamer skill at the start of an enemy's turn."],
 }
 
@@ -125,19 +125,19 @@ const OUTWARD: Array[StringName] = [&"ring", &"ring2", &"burst", &"circle", &"cl
 const TRAITS := {
 	&"heavy": ["Heavy", "is never moved more than 1 square"],
 	&"braced": ["Braced", "takes 1 less damage from skills while its own announced attack waits"],
-	&"aloft": ["Aloft", "cannot be held"],
+	&"aloft": ["Aloft", "cannot be held, and a Current does not carry it"],
 	&"thorned": ["Thorned Grasp", "an enemy Copy it holds takes 1 damage"],
-	&"retaliation": ["Retaliation", "its Statue: the enemy Copy whose attack fells it takes 2 damage"],
+	&"retaliation": ["Retaliation", "its Statue: the enemy Copy whose attack hits it takes 2 damage"],
 	&"bodyguard": ["Bodyguard", "its Statue: an own Copy beside it falls in place of a hit"],
 	&"splinter": ["Splinter", "its Statue: when it is hit and still stands, everything on the 4 squares around it is pushed 1 outward"],
 	&"farcall": ["Far Call", "its Statue: a Copy may come on any free square within 2 steps, the nearest first"],
 	&"chosencall": ["Chosen Call", "its Statue: its side chooses beside which side of it the next Copy comes (tap the Statue in an own turn)"],
-	&"lastcall": ["Last Call", "its Statue: when an attack fells it, it calls one more Copy at once"],
+	&"lastcall": ["Last Call", "its Statue: when it is hit and still stands, it calls one more Copy at once"],
 	&"freshcall": ["Fresh Call", "its Statue: a new Copy has 1 AP more in its first turn"],
-	&"heir": ["Heir", "its Statue: once it has fallen, its Copies deal 1 more damage"],
+	&"wrath": ["Wrath", "its Statue: once it has been hit, its Copies deal 1 more damage"],
 	&"bodiless": ["Bodiless", "takes no damage from the skills of the Copies of its own side"],
 	&"skitter": ["Skitter", "its first step of a turn costs nothing"],
-	&"bloodscent": ["Blood Scent", "its skills deal 1 more damage to a Copy below half its HP"],
+	&"bloodscent": ["Blood Scent", "its skills deal 1 more damage to a Copy that has already lost HP"],
 	&"grip": ["Barbed Grip", "an enemy Copy it pulls with a skill takes 1 damage"],
 	&"packleader": ["Pack Leader", "allies on the 4 squares around it deal 1 more damage with skills that act at once"],
 	&"juggernaut": ["Juggernaut", "its skills push and pull 1 square further"],
@@ -268,8 +268,6 @@ static func species_ids() -> Array[StringName]:
 	return ids
 
 
-## Every node a monster can take: the branches of its species, the branch of its Kin (the trees the species names)
-## and its stat branch, drawn when it spawns (`nature`, one of `natures()`).
 ## Every node a monster can take: its own skill, its Kin, its Element, its stat branch (`nature`) and the nodes it
 ## drew from the special pool (`specials`).
 static func nodes(sp: NxSpecies, nature: StringName = &"", specials: Array = []) -> Array[Dictionary]:
@@ -462,8 +460,8 @@ static func problems() -> Array[String]:
 			continue
 		if not _skills.has(sp.signature):
 			out.append("monster %s: unknown own skill %s" % [id, sp.signature])
-		elif not (_skills[sp.signature] as NxSkill).kind in [&"strike", &"dash"] or (_skills[sp.signature] as NxSkill).push == 0:
-			out.append("monster %s: its own skill %s is no push or pull at once" % [id, sp.signature])
+		elif not (_skills[sp.signature] as NxSkill).kind in [&"surge", &"leap"]:
+			out.append("monster %s: its own skill %s is no announced attack" % [id, sp.signature])
 		elif (_skills[sp.signature] as NxSkill).damage < 1:
 			out.append("monster %s: its own skill %s deals no damage" % [id, sp.signature])
 		if sp.mastery.get("effect", "") == "learn" and not _skills.has(StringName(sp.mastery.value)):
@@ -523,8 +521,8 @@ static func card_text(c: Dictionary, brief := false) -> String:
 			return " · ".join(parts)
 		&"marker":
 			var around := (" and pushes %d all around" % c.push) if c.push > 0 else ""
-			if c.push > 0 and c.damage > 0:
-				around += ", with %d damage to enemies" % c.damage
+			if c.damage > 0:
+				around += " and deals %d damage to the enemies around it" % c.damage
 			parts.append("marks its square; used again it returns there%s" % around if brief else "the first use marks the square it stands on; the next one brings it back there, once%s" % around)
 			return " · ".join(parts)
 		&"swap":
@@ -614,7 +612,7 @@ static func node_text(n: Dictionary) -> String:
 				&"wind": return "%s: %d AP more in its next turn" % [target, n.value]
 				&"overdrive": return "%s: %d AP more in the first of the two turns" % [target, n.value]
 				&"terrain": return "%s: %d damage to an enemy standing on what it lays" % [target, n.value]
-				&"marker": return "%s: %d damage to the enemies it pushes on arrival" % [target, n.value]
+				&"marker": return "%s: %d damage to the enemies around it on arrival" % [target, n.value]
 				&"swap": return "%s: %d damage to an enemy it changes with" % [target, n.value]
 			return "%s: +%d damage" % [target, n.value]
 		"push":
@@ -693,7 +691,7 @@ static func tamer_card_text(c: Dictionary) -> String:
 		&"nudge":
 			text = "Moves any Copy %d square%s the way you choose; what stands in its way is pushed on." % [c.push, "" if c.push == 1 else "s"]
 		&"rally": text = "The Copy whose turn it is gets %d AP." % c.damage
-		&"now": text = "%s at once%s." % ["Every announced attack of your Copies acts" if flags.has(&"all") else "The announced attack of an own Copy acts", (", with %d more damage" % c.damage) if c.damage > 0 else ""]
+		&"now": text = "%s at once%s, on Copies only: a Statue takes no hit." % ["Every announced attack of your Copies acts" if flags.has(&"all") else "The announced attack of an own Copy acts", (", with %d more damage" % c.damage) if c.damage > 0 else ""]
 		&"break": text = "Breaks off %s%s." % ["every announced attack of the enemies" if flags.has(&"all") else "the announced attack of an enemy", (" and deals %d damage to its Copy" % c.damage) if c.damage > 0 else ""]
 		&"bolt": text = "Announced: %d damage to every Copy and a hit to every Statue on %s, at the start of the next turn of the Copy in whose turn it is called." % [NxBattle.announced_damage(c.damage), where]
 		&"guard": text = "%s no damage until its next turn begins." % ("An own Copy takes" if c.shape == &"single" else "An own Copy and the own ones around it take")

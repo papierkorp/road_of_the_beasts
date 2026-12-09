@@ -35,8 +35,8 @@ const COPY_HP_PART := 3
 const ANNOUNCED_PART := 2
 ## The edge falls: at the start of round `EDGE_FIRST` and of every `EDGE_EVERY`-th round after it the outermost
 ## ring of the board falls with all that stands on it, until one square is left. `rings`: how many fell.
-const EDGE_FIRST := 10
-const EDGE_EVERY := 5
+const EDGE_FIRST := 6
+const EDGE_EVERY := 3
 
 var terrain := PackedByteArray()
 ## Statues and Copies, the fallen too; a unit keeps its index.
@@ -98,7 +98,7 @@ static func new_tamer(skills: Array = []) -> Dictionary:
 
 ## A battle of two teams: every monster is the mould of a Statue, which the sides set before round 1 (`placing`).
 ## The board is drawn from `seed`: Blocks and Currents, each on a square drawn for it alone, anywhere; the board
-## has no sides. A monster without an announced attack takes the one of its Element.
+## has no sides.
 static func create(team_a: Array[NxUnit], team_b: Array[NxUnit], seed: int) -> NxBattle:
 	var b := NxBattle.new()
 	b._rng.seed = seed + 31
@@ -127,18 +127,6 @@ static func create(team_a: Array[NxUnit], team_b: Array[NxUnit], seed: int) -> N
 ## Makes a monster the mould of the Copies of its side.
 static func _mould(m: NxUnit, side: int) -> void:
 	m.side = side
-	if m.skills.any(func(c: Dictionary) -> bool: return c.kind == &"surge" or c.kind == &"leap"):
-		return
-	var sp := NxContent.species(m.species)
-	var own: StringName = &"rend"
-	if sp != null and NxContent.tree(sp.element) != null:
-		for id in NxContent.tree(sp.element).skills:
-			if NxContent.skill(id).kind == &"surge":
-				own = id
-				break
-	var cards := m.skills.duplicate()
-	cards.append(NxContent.card(own))
-	m.skills = cards
 
 
 func _raise_statue(side: int, slot: int, m: NxUnit, at: Vector2i) -> NxUnit:
@@ -379,9 +367,12 @@ func _next_round() -> void:
 		_fall_edge()
 		if _check_over():
 			return
-	for st in units.duplicate():              # a Statue that misses a Copy calls one when its rounds are over
-		if st.alive and st.statue and st.next_copy > 0 and round_no >= st.next_copy and _call_copy(st):
-			st.next_copy = round_no + st.copy_rounds if copies_of(st) < st.copies else 0
+	for st in units.duplicate():              # a Statue that misses Copies calls them when its rounds are over
+		if st.alive and st.statue and st.next_copy > 0 and round_no >= st.next_copy:
+			while copies_of(st) < st.copies and _call_copy(st):      # every Copy it misses comes; one without a square stays due
+				pass
+			if copies_of(st) >= st.copies:
+				st.next_copy = 0
 	# A tie in Tempo goes to side one, in every round: between an announcement and its attack every other Copy
 	# has had a turn. First Move of side two alone turns it round, for the whole battle.
 	var first := 1 if tamers[1].passives.has(&"first") and not tamers[0].passives.has(&"first") else 0
@@ -580,6 +571,8 @@ func use_skill(i: int, dir: int) -> bool:
 		return true
 	if card.kind == &"surge" or card.kind == &"leap":
 		u.pending = {skill = i, dir = dir}
+		if again == u.index:                    # Again! gives no turn after an announcement: the attack would act unanswered
+			again = -1
 		_log("announce", u, "%s announces %s" % [u.name, card.name], 0, u.pos, u.pos + DIRS[dir])
 		_advance()
 		return true
@@ -713,9 +706,7 @@ func use_tamer(i: int, c: Vector2i, c2 := Vector2i(-1, -1)) -> bool:
 					var attack: Dictionary = m.skills[p.skill].duplicate()
 					attack.damage = int(attack.damage) + int(card.damage)
 					_log("resolve", m, "%s: %s acts" % [m.name, attack.name], 0, m.pos, m.pos + DIRS[p.dir])
-					_announced = true
-					_apply(m, attack, p.dir)
-					_announced = false
+					_apply(m, attack, p.dir)            # at once and unanswered: on Copies only, a Statue takes no hit
 		&"break":
 			for m in units:
 				if m.alive and m.side != side and not m.pending.is_empty() and (m == u or flags.has(&"all")):
@@ -866,7 +857,7 @@ func skill_damage(u: NxUnit, card: Dictionary) -> int:
 	if d <= 0:
 		return d
 	var announced: bool = card.kind == &"surge" or card.kind == &"leap"
-	if u.traits.has(&"heir") and u.copy_of >= 0 and not units[u.copy_of].alive:      # Heir: its Statue has fallen
+	if u.traits.has(&"wrath") and u.copy_of >= 0 and units[u.copy_of].hp < units[u.copy_of].max_hp:      # Wrath: its Statue was hit
 		d += 1
 	if not announced:
 		d += 1 if u.traits.has(&"fierce") else 0
@@ -879,9 +870,9 @@ func skill_damage(u: NxUnit, card: Dictionary) -> int:
 	return announced_damage(d) if announced else d
 
 
-## What a skill of `u` deals to `t`: Blood Scent adds 1 against a Copy below half its HP.
+## What a skill of `u` deals to `t`: Blood Scent adds 1 against a Copy that has lost HP.
 func _damage_to(u: NxUnit, card: Dictionary, t: NxUnit) -> int:
-	return skill_damage(u, card) + (1 if u.traits.has(&"bloodscent") and not t.statue and t.hp * 2 < t.max_hp else 0)
+	return skill_damage(u, card) + (1 if u.traits.has(&"bloodscent") and not t.statue and t.hp < t.max_hp else 0)
 
 
 ## The squares a skill of `u` moves a Copy: Juggernaut adds 1.
@@ -1023,15 +1014,15 @@ func _marker(u: NxUnit, card: Dictionary) -> void:
 	if to == u.pos:
 		return
 	_enter(u, to, "teleport")
-	if u.alive and int(card.push) > 0:
+	if u.alive and (int(card.push) > 0 or int(card.damage) > 0):
 		for d in DIRS:
 			var t := unit_at(u.pos + d)
 			if t != null:
 				if t.side != u.side and int(card.damage) > 0:
 					_damage(t, int(card.damage), _cause(u, card), &"skill")
-				if t.alive:
+				if t.alive and int(card.push) > 0:
 					_push(t, d, int(card.push))
-			else:
+			elif int(card.push) > 0:
 				_move_block(u.pos + d, d)
 
 
@@ -1174,7 +1165,7 @@ func _enter(u: NxUnit, c: Vector2i, how := "move") -> void:
 ## A Current moves the Copy on it one square its way, once per action.
 func _carry(u: NxUnit) -> void:
 	var g := ground(u.pos)
-	if not u.alive or u.statue or g < CURRENT_N or g > CURRENT_W or _carried.has(u.index) or u.traits.has(&"sure"):
+	if not u.alive or u.statue or g < CURRENT_N or g > CURRENT_W or _carried.has(u.index) or u.traits.has(&"sure") or u.traits.has(&"aloft"):
 		return
 	_carried[u.index] = true
 	_log("current", u, "%s is carried by a Current" % u.name)
@@ -1217,28 +1208,27 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 		_log("damage", t, "%s is hit (%s)%s" % [t.name, cause, "" if t.hp == 0 else ": it stands %d more" % t.hp], loss, t.pos, t.pos)
 	else:
 		_log("damage", t, "%s: %s (%s)" % [t.name, ("−%d HP" % loss) if loss > 0 else "no damage", cause], loss, t.pos, t.pos)
+	if t.statue and loss > 0:
+		if tamers[t.side].passives.has(&"bond") and tamers[t.side].spent > 0:      # Bond: a hit gives a skill back
+			tamers[t.side].spent -= 1
+			_log("tamer", null, "Bond: the tamer of side %d may use one more skill" % (t.side + 1))
+		var by := _by                             # Retaliation: the enemy Copy whose attack hit it is hurt
+		if not sure and t.mould.traits.has(&"retaliation") and by != null and by.alive and not by.statue and by.side != t.side:
+			_damage(by, 2, "Retaliation of %s" % t.name, &"skill")
 	if t.hp > 0:
 		if t.statue and not sure and t.mould.traits.has(&"splinter"):      # Splinter: hit and standing, it pushes outward
 			for dir in 4:
 				var m := unit_at(t.pos + DIRS[dir])
 				if m != null and m.alive:
 					_push(m, DIRS[dir], 1)
+		if t.statue and not sure and t.mould.traits.has(&"lastcall"):      # Last Call: hit and standing, it calls a Copy
+			_call_copy(t)
 		return
 	t.alive = false
 	t.pending = {}
 	bolts = bolts.filter(func(x: Dictionary) -> bool: return x.unit != t.index)      # its tamer's Bolt lapses with it
 	_log("fall", t, "%s falls" % t.name)
-	if t.statue and not sure:
-		var by := _by
-		if t.mould.traits.has(&"retaliation") and by != null and by.alive and not by.statue and by.side != t.side:
-			_damage(by, 2, "Retaliation of %s" % t.name, &"skill")
-		if t.mould.traits.has(&"lastcall"):
-			_call_copy(t)
-	if t.statue:
-		if tamers[t.side].passives.has(&"bond") and tamers[t.side].spent > 0:
-			tamers[t.side].spent -= 1
-			_log("tamer", null, "Bond: the tamer of side %d may use one more skill" % (t.side + 1))
-	elif t.copy_of >= 0 and units[t.copy_of].alive and units[t.copy_of].next_copy == 0:      # its Statue calls the next one
+	if not t.statue and t.copy_of >= 0 and units[t.copy_of].alive and units[t.copy_of].next_copy == 0:      # its Statue calls the next one
 		units[t.copy_of].next_copy = round_no + units[t.copy_of].copy_rounds
 
 

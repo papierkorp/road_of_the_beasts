@@ -879,11 +879,11 @@ func _card_text(u: NxUnit) -> String:
 		if u.next_copy > 0:
 			left = "the next at the start of round %d" % maxi(u.next_copy, b.round_no + 1)
 		return t + "Falls to %s · nothing else hurts it · %s
-Copies: %d of %d · %s (a missing one comes after %d rounds)
+Copies: %d of %d · %s (the missing ones come after %d rounds)
 When it falls its Copies stay and no more come%s" % ["the next announced attack" if u.hp == 1 else "%d announced attacks" % u.hp, "can be pushed and pulled 1 square" if u.mould.statue_moves else "is never moved",
 			b.copies_of(u), u.copies, left, u.copy_rounds, ", and cannot be felled" if u.mould.lasting else ""] + _statue_traits(u)
 	if u.copy_of < 0:                         # a monster before its Statue stands
-		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Tempo[/b] %d\nIts Statue: stands %s · %d of %d Copies at the start · a missing one comes after %d rounds\n" % [NxBattle.copy_hp(u), u.max_ap, u.tempo, "1 announced attack" if u.statue_hits <= 1 else "%d announced attacks" % u.statue_hits, mini(u.copies_start, u.copies), u.copies, u.copy_rounds]
+		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Tempo[/b] %d\nIts Statue: stands %s · %d of %d Copies at the start · the missing ones come after %d rounds\n" % [NxBattle.copy_hp(u), u.max_ap, u.tempo, "1 announced attack" if u.statue_hits <= 1 else "%d announced attacks" % u.statue_hits, mini(u.copies_start, u.copies), u.copies, u.copy_rounds]
 	else:
 		t += "A Copy · [b]HP[/b] %d/%d · [b]AP[/b] %d/%d · [b]Tempo[/b] %d/%d\n" % [u.hp, u.max_hp, u.ap, u.max_ap, u.pace, u.tempo]
 		if u.held == 3:

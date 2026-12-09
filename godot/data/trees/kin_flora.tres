@@ -7,5 +7,5 @@ script = ExtResource("1")
 id = &"kin_flora"
 display_name = "Flora"
 passive = &"thorned"
-skills = Array[StringName]([&"thrash", &"snare"])
+skills = Array[StringName]([&"snare", &"thrash"])
 masteries = Array[StringName]([&"steadfast", &"sure", &"stubborn"])

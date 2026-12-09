@@ -6,10 +6,10 @@
 script = ExtResource("1")
 id = &"undertow"
 display_name = "Undertow"
-kind = &"strike"
+kind = &"surge"
 cost = 2
-damage = 1
+damage = 5
 push = -1
 shape = &"line2"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Undertow", "effect": "damage", "value": 1}, {"name": "Long Undertow", "effect": "shape", "value": "line3"}, {"name": "Forceful Undertow", "effect": "push", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Fierce Undertow", "effect": "damage", "value": 2}, {"name": "Long Undertow", "effect": "shape", "value": "line3"}, {"name": "Quick Undertow", "effect": "cost", "value": 1}])

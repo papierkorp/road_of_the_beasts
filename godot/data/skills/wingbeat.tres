@@ -6,10 +6,10 @@
 script = ExtResource("1")
 id = &"wingbeat"
 display_name = "Wingbeat"
-kind = &"strike"
+kind = &"surge"
 cost = 2
-damage = 1
+damage = 4
 push = -1
 shape = &"wide"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Forceful Wingbeat", "effect": "push", "value": 1}, {"name": "Fierce Wingbeat", "effect": "damage", "value": 1}, {"name": "Quick Wingbeat", "effect": "cost", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Forceful Wingbeat", "effect": "push", "value": 1}, {"name": "Fierce Wingbeat", "effect": "damage", "value": 2}, {"name": "Quick Wingbeat", "effect": "cost", "value": 1}])
