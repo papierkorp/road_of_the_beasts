@@ -146,6 +146,8 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-09 | Splinter in place of the Shockwave | The push around a Statue comes when it is hit and still stands, not at the start of every round | a push around the Statue every round | it moved figures without anyone acting and pushed the own guard away | [monsters.md §2](monsters.md#2-kins) |
 | 2026-12-09 | A step out of an announced attack costs as any step | A step that starts in a marked square costs what every step costs: 1 Tempo, or 1 AP | all the AP the Copy has left for such a step paid with AP | — | [battle.md §3](battle.md#3-round-and-turn) |
 | 2026-12-09 | The amount of rises is right | 15 to 17 rises at the highest step against about 40 nodes and the special branch, shared by Statue and Copies, are the right amount: enough is left to decide | — | — | [monsters.md §6](monsters.md#6-growth) |
+| 2026-12-09 | One against one is the main battle | The battles of the overworld are mainly one against one; three against three is the exception: it was planned for the multiplayer above all, which stands behind. A battle shall take 2 to 4 rounds, since long battles would wear in an overworld walked as in Pokémon | three against three as the usual battle; 4 to 5 rounds | — | [battle.md §4](battle.md#4-the-board), T70 |
+| 2026-12-09 | Played: an attack on a Statue can be answered | The user can answer an announced attack on an own Statue, and reads the traits of a Statue on the board, by resting the pointer on it | — | played by the user | T70 |
 
 ## Overworld
 

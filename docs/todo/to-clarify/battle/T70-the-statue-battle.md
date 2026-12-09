@@ -1,6 +1,6 @@
 # T70 · The Statue Battle
 
-**Decided:** the battle of Statues and Copies is the battle ([battle.md](../../../battle.md)); Copies have HP; a Statue is never moved; a skill hits the own side too; no healing; no Sprites; the tamer came along in the cut; twelve shapes in four families with names, the block of 3 × 3 for every skill, up to three upgrades; one Statue branch for every monster that shares the rises, reaching 2 Copies at the start, 3 at one time, 1 round, 2 hits, with a mastery of three; a higher stage shall win clearly; 2 to 4 rounds are right and one against one may be shorter. The steps of the rebuild: the cut, then the shapes, then the progression on two paths (Statue, Copies), then content anew and measured ([decisions.md](../../../decisions.md), Battle).
+**Decided:** the battle of Statues and Copies is the battle ([battle.md](../../../battle.md)); Copies have HP; a Statue is never moved; a skill hits the own side too; no healing; no Sprites; the tamer came along in the cut; twelve shapes in four families with names, the block of 3 × 3 for every skill, up to three upgrades; one Statue branch for every monster that shares the rises, reaching 2 Copies at the start, 3 at one time, 1 round, 2 hits, with a mastery of three; a higher stage shall win clearly; 2 to 4 rounds are right; one against one is the main battle and three against three the exception. The steps of the rebuild: the cut, then the shapes, then the progression on two paths (Statue, Copies), then content anew and measured ([decisions.md](../../../decisions.md), Battle).
 **Built/Measured:** the cut: one battle in build, tests, data and rule files ([godot/README.md](../../../../godot/README.md#the-battle-in-the-code)), with tamers; checked by rule tests, battles played through the screen by a script and a screenshot. Measured before the cut with the AI only, without tamers ([S057](../../../simulation_log.md) to [S061](../../../simulation_log.md)): three against three takes 4.3 to 4.6 rounds with Copies with HP, the first Statue falls in round 2, the side that acts first wins 57 % at Qi Gathering, Immortal wins 96 % against Qi Gathering, three against one is lost by the one. After the cut ([S062](../../../simulation_log.md)): every battle ends, equal stages are even with tamers, three against three takes 4.1 to 5.3 rounds, three against one is lost by the one unless it stands two stages higher. The user played the test once and chose HP.
 **Replaces:** T66, T68.
 **Sources:** [battle.md](../../../battle.md), [monsters.md](../../../monsters.md), [tamer.md](../../../tamer.md).
@@ -12,7 +12,7 @@ Today (the question stands in [temp_todo.md](../../../temp_todo.md)): whether a 
 After playing:
 
 - The numbers of Copies with HP (a third of the HP of the monster, half the damage of an announced attack).
-- Is it a race of who announces first, or can a person answer an announced attack on a Statue? Statues that stand 2 or 3 hits were not measured.
+- Whether one against one on 5 × 5 holds as the main battle: it is short (more than half of the AI's battles end before round 3).
 - Do Copies come back too fast or too slowly? What makes three against one stand?
 - The tamer: which skills, upgrades and passives stay, and are 12 points right for them?
 - A void to push into: wanted or not.
