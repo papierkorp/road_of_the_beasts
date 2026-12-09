@@ -26,6 +26,7 @@ Handover of 2026-12-09, after the cut.
 - **The priority:** the battle and the two progressions. Decisions about them are made without regard to the overworld. How a monster is caught is not defined since the Seal went.
 - **The build:** the setup (three monsters a side, branches, tamer, what a monster gives its Statue), a battle drawn at random, a battle the AI plays alone, a show board, the overview with the rule sheet ([godot/README.md](../godot/README.md)).
 - **Measured after the cut** ([S062](simulation_log.md)), with the AI only: every battle ends; three against three takes 4.1 to 5.3 rounds with equal stages and is even with tamers; a stage above wins clearly (Immortal against Qi Gathering 397 of 400); three against one is lost by the one unless it stands two stages higher (then it wins a third); one against one mostly ends before round 3.
+- **Measured last** ([S063](simulation_log.md)), with the AI only: Core 1 against Core 1 takes 3.0 rounds one against one (117 of 200 under 3) and 5.1 three against three (74 of 200 over 5); Core 1 beats Qi Gathering 1 in 168 of 200 one against one and 194 of 200 three against three.
 - **Played by the user (2026-12-09):** an announced attack on an own Statue can be answered; the traits of a Statue are read on the board by the pointer. A battle shall take 2 to 4 rounds; **one against one is the main battle,** three against three the exception.
 - **Next, in this order:**
   1. **User:** plays the battle (“Waiting for the User” below) and decides the question below.

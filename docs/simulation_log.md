@@ -661,3 +661,25 @@ Damage of announced attacks counts what they deal to Trees of Life too.
 - **The first Statue falls in round 2** in every row of three against three.
 
 **Limits:** one seed, or four small ones, per row: a difference of a few battles between two rows means nothing. The AI plays both sides; nobody played these battles. Indications only, no approval of a rule or a number.
+
+## S063 · 2026-12-09 · Qi Gathering 1 against Core 1, Core 1 against Core 1
+
+**Asked for by the user:** with the rules as they stand, Qi Gathering 1 against Core 1 and Core 1 against Core 1, one against one and three against three.
+
+**Setup:** `tools/sim.gd -- <team> <size> 50 <seed> <rank> tamers` at commit 66fc8f4, the AI on both sides, with tamers; four processes of 50 battles per row, seeds 63 to 66, summed. Since [S062](#s062--2026-12-09--the-battle-after-the-cut-stages-against-each-other-three-against-one): a Statue trait for every Kin, the special shapes (Wail, Slam and Slash have one), a step out of an announced attack costs as any step, Aloft means “cannot be held”. The AI does not set Chosen Call, lays no terrain with tamer skills, keeps no Copy back as a guard and does not use Quick Hand.
+
+| Battle | Side one | Side two | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw | Not ended | First Statue falls (mean round) | Announced per battle | Losses per battle | Copies felled per battle | Tamer skills per battle | The side of the fastest monster won |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 against 1, 5 × 5 | Qi Gathering 1 | Core 1 | 200 | 2.3 | 160 | 4 | 30 / 168 / 2 | 0 | 2.3 | 1.9 | 3.2 | 0.7 | 1.9 | 116 of 200 |
+| 1 against 1, 5 × 5 | Core 1 | Core 1 | 200 | 3.0 | 117 | 16 | 109 / 91 / 0 | 0 | 3.0 | 3.6 | 5.7 | 1.2 | 3.2 | 115 of 200 |
+| 3 against 3, 7 × 7 | Qi Gathering 1 | Core 1 | 200 | 3.2 | 68 | 10 | 6 / 194 / 0 | 0 | 2.0 | 9.2 | 15.6 | 4.1 | 2.7 | 142 of 200 |
+| 3 against 3, 7 × 7 | Core 1 | Core 1 | 200 | 5.1 | 21 | 74 | 98 / 100 / 2 | 0 | 2.2 | 16.3 | 31.8 | 9.2 | 6.9 | 103 of 200 |
+
+**What the rows show:**
+
+- **Every battle ends.**
+- **Core 1 against Core 1:** one against one takes 3.0 rounds and 117 of 200 battles end before round 3; three against three takes 5.1 rounds and 74 of 200 last longer than 5. The sides are even (109 / 91 and 98 / 100).
+- **Qi Gathering 1 against Core 1:** Core wins 168 of 200 one against one and 194 of 200 three against three. The lower stage wins more often with one monster (30 of 200) than with three (6 of 200).
+- **Against S062** (Core 1 against Core 1, three against three: 4.9 rounds, 60 over 5): 5.1 rounds and 74 over 5; within what one row of 200 can move.
+
+**Limits:** four seeds of 50 battles per row; the AI plays both sides; nobody played these battles. Indications only, no approval of a rule or a number.
