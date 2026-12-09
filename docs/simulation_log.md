@@ -622,3 +622,42 @@ Damage of announced attacks counts what they deal to Trees of Life too.
 - *Small numbers take from the lead of Tempo:* with equal teams at Qi Gathering 1 the side of the fastest monster wins 113 of 200 battles of three against three against 139 with one hit, and 116 against 140 in one against one.
 - *They widen the gap between the stages:* Immortal against Qi Gathering wins 96 % of three against three with small numbers against 78 % with one hit; in one against one 76 % against 68 %. HP and damage grow with the stage and now count again.
 - *The first Statue falls as early as before* (round 2.1 to 2.3 in three against three).
+
+## S062 · 2026-12-09 · the battle after the cut: stages against each other, three against one
+
+**Asked for by the user** as the last step of the rebuild: content anew, then measured, stages against each other and three against one.
+
+**Setup:** `tools/sim.gd -- <team> <size> <battles> <seed> <rank> [tamers]` at commit 146f48a, the AI on both sides; the battle of Statues and Copies with the twelve shapes, the Statue branch (monsters draw its nodes among the others) and the content filled in. 200 battles per row. Rows of three against one, one against one and three against three at Qi Gathering 1: one process, seed 62. The other rows of three against three: four processes of 50 battles, seeds 62 to 65, summed (a first run of them with one process was stopped at a time limit and gave no row). “Losses” counts every loss of HP and every hit on a Statue. The AI lays no terrain with tamer skills, keeps no Copy back as a guard and does not use Quick Hand.
+
+| Battle | Side one | Side two | Tamers | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw | Not ended | First Statue falls (mean round) | Announced per battle | Losses per battle | Copies felled per battle | Tamer skills per battle | The side of the fastest monster won |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 3 against 3, 7 × 7 | Qi Gathering 1 | Qi Gathering 1 | yes | 200 | 4.4 | 26 | 46 | 100 / 100 / 0 | 0 | 2.3 | 12.4 | 17.9 | 5.2 | 1.0 | 93 of 200 |
+| 3 against 3, 7 × 7 | Qi Gathering 1 | Qi Gathering 1 | no | 200 | 4.3 | 31 | 45 | 121 / 78 / 1 | 0 | 2.2 | 12.1 | 17.3 | 5.1 | 0.0 | 114 of 200 |
+| 3 against 3, 7 × 7 | Foundation 1 | Foundation 1 | yes | 200 | 4.1 | 38 | 42 | 95 / 105 / 0 | 0 | 2.2 | 12.0 | 20.2 | 5.3 | 2.0 | 106 of 200 |
+| 3 against 3, 7 × 7 | Core 1 | Core 1 | yes | 200 | 4.9 | 29 | 60 | 111 / 89 / 0 | 0 | 2.2 | 16.2 | 30.7 | 8.7 | 6.8 | 98 of 200 |
+| 3 against 3, 7 × 7 | Immortal 1 | Immortal 1 | yes | 200 | 5.3 | 13 | 79 | 100 / 100 / 0 | 0 | 2.2 | 19.4 | 36.6 | 10.3 | 8.3 | 101 of 200 |
+| 3 against 3, 7 × 7 | Immortal 1 | Immortal 1 | no | 200 | 5.7 | 3 | 97 | 98 / 101 / 1 | 0 | 2.6 | 19.4 | 40.1 | 10.9 | 0.0 | 105 of 200 |
+| 3 against 3, 7 × 7 | Qi Gathering 1 | Foundation 1 | yes | 200 | 4.0 | 50 | 33 | 40 / 160 / 0 | 0 | 2.3 | 10.8 | 17.1 | 4.6 | 1.5 | 121 of 200 |
+| 3 against 3, 7 × 7 | Foundation 1 | Core 1 | yes | 200 | 3.8 | 54 | 34 | 19 / 181 / 0 | 0 | 2.0 | 11.2 | 20.9 | 5.6 | 3.5 | 105 of 200 |
+| 3 against 3, 7 × 7 | Core 1 | Immortal 1 | yes | 200 | 4.5 | 25 | 51 | 66 / 134 / 0 | 0 | 2.0 | 15.5 | 29.7 | 8.3 | 6.9 | 114 of 200 |
+| 3 against 3, 7 × 7 | Qi Gathering 1 | Immortal 1 | yes | 200 | 3.0 | 79 | 7 | 2 / 198 / 0 | 0 | 1.9 | 8.2 | 14.6 | 4.0 | 2.8 | 178 of 200 |
+| 3 against 3, 7 × 7 | Immortal 1 | Qi Gathering 1 | yes | 200 | 2.9 | 73 | 1 | 199 / 1 / 0 | 0 | 1.9 | 8.8 | 14.4 | 3.8 | 2.8 | 195 of 200 |
+| 3 against 1, 7 × 7 | Qi Gathering 1 | Qi Gathering 1 | yes | 200 | 2.5 | 134 | 5 | 198 / 2 / 0 | 0 | 2.4 | 4.0 | 4.5 | 1.0 | 0.9 | 170 of 200 |
+| 3 against 1, 7 × 7 | Qi Gathering 1 | Foundation 1 | yes | 200 | 2.5 | 140 | 3 | 189 / 11 / 0 | 0 | 2.3 | 4.6 | 5.2 | 1.0 | 1.4 | 131 of 200 |
+| 3 against 1, 7 × 7 | Qi Gathering 1 | Core 1 | yes | 200 | 3.6 | 78 | 29 | 139 / 61 / 0 | 0 | 2.5 | 7.3 | 10.3 | 2.9 | 2.8 | 104 of 200 |
+| 3 against 1, 7 × 7 | Qi Gathering 1 | Immortal 1 | yes | 200 | 3.7 | 75 | 30 | 123 / 77 / 0 | 0 | 2.2 | 7.5 | 9.9 | 2.7 | 3.0 | 81 of 200 |
+| 3 against 1, 7 × 7 | Foundation 1 | Immortal 1 | yes | 200 | 3.5 | 95 | 29 | 136 / 64 / 0 | 0 | 2.1 | 7.4 | 11.0 | 2.9 | 3.4 | 92 of 200 |
+| 3 against 1, 7 × 7 | Immortal 1 | Immortal 1 | yes | 200 | 2.1 | 152 | 0 | 198 / 2 / 0 | 0 | 2.0 | 4.8 | 7.0 | 1.2 | 3.9 | 166 of 200 |
+| 1 against 1, 5 × 5 | Qi Gathering 1 | Qi Gathering 1 | yes | 200 | 2.9 | 123 | 13 | 100 / 94 / 6 | 0 | 2.9 | 2.6 | 3.7 | 0.8 | 0.9 | 87 of 200 |
+| 1 against 1, 5 × 5 | Immortal 1 | Immortal 1 | yes | 200 | 2.6 | 137 | 13 | 114 / 86 / 0 | 0 | 2.6 | 3.7 | 5.8 | 1.2 | 3.5 | 116 of 200 |
+
+**What the rows show:**
+
+- **Every battle ends.** Three against three takes 4.1 to 5.3 rounds with equal stages and grows with the stage: at Immortal 79 of 200 battles last longer than 5 rounds (97 without tamers), at Qi Gathering 46.
+- **A higher stage wins clearly,** one stage apart already: Foundation beats Qi Gathering in 160 of 200, Core beats Foundation in 181, Immortal beats Core in 134. Immortal against Qi Gathering: 397 of 400.
+- **With equal stages the sides are even** with tamers (100 / 100, 95 / 105, 111 / 89, 100 / 100). Without tamers at Qi Gathering side one won 121 of 200; one row each.
+- **Three against one:** the one loses at the same stage (2 of 200, at Qi Gathering and at Immortal) and one stage above (11 of 200). Two and three stages above it wins about a third (61 and 77 of 200).
+- **One against one** ends before round 3 in 123 and 137 of 200 battles.
+- **The first Statue falls in round 2** in every row of three against three.
+
+**Limits:** one seed, or four small ones, per row: a difference of a few battles between two rows means nothing. The AI plays both sides; nobody played these battles. Indications only, no approval of a rule or a number.

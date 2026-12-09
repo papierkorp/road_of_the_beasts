@@ -1,11 +1,13 @@
 # T70 · The Statue Battle
 
 **Decided:** the battle of Statues and Copies is the battle ([battle.md](../../../battle.md)); Copies have HP; a Statue is never moved; a skill hits the own side too; no healing; no Sprites; the tamer came along in the cut; twelve shapes in four families with names, the block of 3 × 3 for every skill, up to three upgrades; one Statue branch for every monster that shares the rises, reaching 2 Copies at the start, 3 at one time, 1 round, 2 hits, with a mastery of three; a higher stage shall win clearly; 2 to 4 rounds are right and one against one may be shorter. The steps of the rebuild: the cut, then the shapes, then the progression on two paths (Statue, Copies), then content anew and measured ([decisions.md](../../../decisions.md), Battle).
-**Built/Measured:** the cut: one battle in build, tests, data and rule files ([godot/README.md](../../../../godot/README.md#the-battle-in-the-code)), with tamers; checked by rule tests, battles played through the screen by a script and a screenshot. Measured before the cut with the AI only, without tamers ([S057](../../../simulation_log.md) to [S061](../../../simulation_log.md)): three against three takes 4.3 to 4.6 rounds with Copies with HP, the first Statue falls in round 2, the side that acts first wins 57 % at Qi Gathering, Immortal wins 96 % against Qi Gathering, three against one is lost by the one. Nothing was measured since the cut. The user played the test once and chose HP.
+**Built/Measured:** the cut: one battle in build, tests, data and rule files ([godot/README.md](../../../../godot/README.md#the-battle-in-the-code)), with tamers; checked by rule tests, battles played through the screen by a script and a screenshot. Measured before the cut with the AI only, without tamers ([S057](../../../simulation_log.md) to [S061](../../../simulation_log.md)): three against three takes 4.3 to 4.6 rounds with Copies with HP, the first Statue falls in round 2, the side that acts first wins 57 % at Qi Gathering, Immortal wins 96 % against Qi Gathering, three against one is lost by the one. After the cut ([S062](../../../simulation_log.md)): every battle ends, equal stages are even with tamers, three against three takes 4.1 to 5.3 rounds, three against one is lost by the one unless it stands two stages higher. The user played the test once and chose HP.
 **Replaces:** T66, T68.
 **Sources:** [battle.md](../../../battle.md), [monsters.md](../../../monsters.md), [tamer.md](../../../tamer.md).
 
 ## For the user to decide
+
+Today (the questions stand in [temp_todo.md](../../../temp_todo.md)): which Statue upgrades are built beyond the numbers and where they hang (the Statue branch, a trait per Kin, single monsters); a fifth family of special shapes.
 
 After playing:
 
@@ -26,12 +28,12 @@ After playing:
 - **Catching is gone from the battle** with the Seal and the wild monsters; [vision.md](../../../vision.md) still names catching among the tamer skills. How a monster is caught waits for the overworld (T67).
 - **Content filled in:** the passives Braced (Scaled), Aloft (Winged), Thorned Grasp (Flora), Bodiless (Spirit); three masteries for every Kin, taken from those that exist; Root Whip (Wood, pulls) and Swarm Out (Swarm, pushes); Spiked Shell for the Thornback. Some skills have fewer than three upgrades.
 - **Pictures deleted:** Harm Ground, Spring, Seal and the Wardens but the thornbush (a body of the Flora Kin).
-- **The shapes:** their names (Jab, Lance, Pike; Sweep, Swath, Flood; Shot, Volley, Cross; Ring, Star, Burst). Around runs 4 around → 2 in all 4 directions → every square within 2 steps, not over “the 8 around” as asked: so every step holds the one before. Who stands on a diagonal of Star or Burst is struck and not moved, since nothing moves diagonally. The picture of a shape shows on the card once its skill is picked. Skills that grew from the square ahead to the 3 ahead now grow to a line of 2; where a ladder ended, an upgrade was turned into push or damage or dropped.
+- **The shapes:** their names (Jab, Lance, Pike; Sweep, Swath, Flood; Shot, Volley, Cross; Ring, Star, Burst). Around runs 4 around → 2 in all 4 directions → every square within 2 steps, not over “the 8 around” as asked: so every step holds the one before. The picture of a shape shows on the card once its skill is picked. Skills that grew from the square ahead to the 3 ahead now grow to a line of 2; where a ladder ended, an upgrade was turned into push or damage or dropped.
 - **Which skills pull:** Squall, Tidal Wave, Thrash, Wingbeat, Landslide and Boulder were turned from a push; Jolt and Needle Rain got a pull of 1.
 - **The AI:** its weights; it keeps no Copy back as a guard, lays no terrain with tamer skills and does not use Quick Hand.
 
 ## To do
 
-1. Agent: measured as the user ordered: stages against each other, three against one.
+1. Agent, after the user's choice: the Statue upgrades and the special shapes.
 
 **Done when:** the battle has a progression on two paths and content built for it, and the user has played it.

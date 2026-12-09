@@ -135,6 +135,10 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-09 | The two paths share the rises | One store of rises: a rise spent on the Statue is missing for the Copies | points of its own for the Statue | the choice between more Copies and stronger Copies is the depth | [monsters.md §5](monsters.md#5-the-statue-branch) |
 | 2026-12-09 | How far the Statue branch reaches | From 1 Copy at the start, 2 at one time, 2 rounds and 1 hit to 2 at the start, 3 at one time, 1 round and 2 hits, one node each; a draft, not measured | up to 3 / 4 / 1 round / 3 hits; Copies only, no hits | — | [monsters.md §5](monsters.md#5-the-statue-branch) |
 | 2026-12-09 | A mastery ends the Statue branch | At Immortal one of three: the Statue can be pushed and pulled 1 square · its Copies stay for good when it falls and cannot be felled (idea of the user) · it stands one more hit | the idea of the user as a single node; nothing special | — | [monsters.md §5](monsters.md#5-the-statue-branch) |
+| 2026-12-09 | A diagonal is struck and not moved | Who stands on a diagonal of a shape around its user takes the damage and is not pushed or pulled: nothing moves diagonally | — | — | [battle.md §5](battle.md#5-skills) |
+| 2026-12-09 | The set of shapes may grow | Twelve is no limit: a fifth family, for instance one of special shapes, and about fifteen shapes are welcome | holding to twelve in four families | — | [monsters.md §4](monsters.md#4-the-rule-of-the-branches) |
+| 2026-12-09 | Statue upgrades beyond the Statue branch | Upgrades of a Statue may also stand with single monsters, not in the Statue branch alone; the branch needs more options than numbers (ideas of the user: damage to the Copy that felled the Statue, a push all around it) | the Statue branch as the only place | the branch as built is thin | T70 |
+| 2026-12-09 | Catching stays, after the battle | Catching is still needed; how it works is settled once the battle stands | — | — | [vision.md](vision.md), T67 |
 
 ## Overworld
 

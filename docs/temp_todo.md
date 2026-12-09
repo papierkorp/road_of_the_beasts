@@ -25,11 +25,12 @@ Handover of 2026-12-09, after the cut.
 - **The content** ([monsters.md](monsters.md)) is test content: every Kin has a passive and three masteries again, drafts of the agent.
 - **The priority:** the battle and the two progressions. Decisions about them are made without regard to the overworld. How a monster is caught is not defined since the Seal went.
 - **The build:** the setup (three monsters a side, branches, tamer, what a monster gives its Statue), a battle drawn at random, a battle the AI plays alone, a show board, the overview with the rule sheet ([godot/README.md](../godot/README.md)).
-- **Measured before the cut,** with the AI only and without tamers ([S057](simulation_log.md) to [S061](simulation_log.md)): three against three takes 4.3 to 4.6 rounds with Copies with HP; a higher stage wins clearly, which is wanted; three against one does not stand. Nothing was measured since.
+- **Measured after the cut** ([S062](simulation_log.md)), with the AI only: every battle ends; three against three takes 4.1 to 5.3 rounds with equal stages and is even with tamers; a stage above wins clearly (Immortal against Qi Gathering 397 of 400); three against one is lost by the one unless it stands two stages higher (then it wins a third); one against one mostly ends before round 3.
 - **Played:** the user played the test once and chose Copies with HP. The battle as it stands after the cut, with tamers, was played by nobody.
 - **Next, in this order:**
-  1. **Agent:** measures stages against each other and three against one, as the user ordered for this step.
-  2. **User:** plays the battle (“Waiting for the User” below).
+  1. **User:** decides which Statue upgrades are built and where they hang, and the family of special shapes (the questions below).
+  2. **Agent:** builds them.
+  3. **User:** plays the battle (“Waiting for the User” below).
 - **Not checked by anyone:** the battle on a phone (the installed build is older), Quick Hand by hand. Agent checks were rule tests, battles played through the screen by a script and screenshots.
 - **The shapes (2026-12-09):** twelve in four families of three, each a ladder, with short names ([monsters.md §4](monsters.md#4-the-rule-of-the-branches)); the names and the last step of Around are drafts.
 - **The Statue branch (2026-12-09):** one branch for every monster that shares the rises with the others: 2 Copies at the start, 3 at one time, a Copy after 1 round, 2 hits, and one of three masteries ([monsters.md §5](monsters.md#5-the-statue-branch)); not measured.
@@ -42,7 +43,9 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| — | none: the next steps are the agent's, then play | | |
+| 1 | Which Statue upgrades are built? | Retaliation (the Copy that felled the Statue takes damage), Bodyguard (an own Copy beside the Statue falls in place of the hit), Shockwave (at the start of a round the Statue pushes the 4 squares around it 1 outward), Far Call (a Copy may come up to 2 squares away). Not: a circle that lessens damage, it is an aura | T70 |
+| 2 | Where do they hang? | One Statue trait per Kin, as a node of its branch; the Statue branch keeps its numbers and masteries; start with four or five Kins | T70 |
+| 3 | Is there a fifth family of special shapes? | Yes: the 8 around, a T, an X of the 4 diagonals and the cup; they stand on no ladder | T70 |
 
 ## Waiting for the User
 
@@ -56,9 +59,9 @@ Only what can be decided today without a test. Every recommendation is a draft.
 <!-- tasks:start -->
 | ID | Task | Status | Epic |
 |---|---|---|---|
+| T70 | [The Statue Battle](todo/to-clarify/battle/T70-the-statue-battle.md) | to-clarify | battle |
 | T67 | [The Frame of a Collection That Lasts](todo/waiting/overworld/T67-the-frame-of-a-collection-that-lasts.md) | waiting | overworld |
 | T63 | [The Look: Ink on Paper](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
-| T70 | [The Statue Battle](todo/open/battle/T70-the-statue-battle.md) | open | battle |
 
 Closed: T66, T68, T69 ([todo/done/](todo/done/)).
 <!-- tasks:end -->
