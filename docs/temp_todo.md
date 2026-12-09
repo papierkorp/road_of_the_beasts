@@ -33,9 +33,8 @@ Handover of 2026-12-09, after the cut.
   2. **Agent:** nothing without the user; a measuring series only when asked.
 - **Not checked by anyone:** the battle on a phone (the installed build is older), Quick Hand by hand. Agent checks were rule tests, battles played through the screen by a script and screenshots.
 - **The shapes (2026-12-09):** twelve in four families of three, each a ladder, and a fifth family of four special shapes without a ladder, all with short names ([monsters.md §4](monsters.md#4-the-rule-of-the-branches)); the names and the last step of Around are drafts.
-- **The Statue branch (2026-12-09):** one branch for every monster that shares the rises with the others: 2 Copies at the start, 3 at one time, a Copy after 1 round, 2 hits, and one of three masteries ([monsters.md §5](monsters.md#5-the-statue-branch)); not measured.
-- **Statue traits (2026-12-09):** every Kin gives its Statue one trait at Foundation ([monsters.md §2](monsters.md#2-kins)); not measured, not played.
-- **Tests:** 23 cases, 0 failures (full run of `res://tests`).
+- **The Statue belongs to the Element (2026-12-09):** the Statue branch is dissolved. An Element branch holds the Statue trait, two of the four numbers (Vanguard or Firm Stone, Third Copy or Quick Call) and the three masteries; the Kin keeps passive, skills, slot and mastery ([monsters.md §5](monsters.md#5-the-statue)). About 35 nodes and the special branch. Which Element has what was chosen by the agent with a free hand, with the mended skills and nodes (T70, “To confirm”); not measured, not played.
+- **Tests:** 24 cases, 0 failures (full run of `res://tests`).
 - **Concept art:** [concept_art/](concept_art/README.md) holds prompts for 64 monsters and for the board (Plain, Current, the Block in 8 looks); the Block of Wind has no picture (T63).
 
 ## Open Questions for the User
@@ -50,7 +49,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race; setting the Statues by hand; the row that a push moves; whether Copies come back too fast; the HP of Copies and the halved announced damage; the tamer skills on Copies, the Bolt on a Statue, Quick Hand; the Statue branch and the Statue traits of the Kins (Bodyguard, Splinter, Chosen Call by a tap on the own Statue); whether Statues and Copies can be told apart at a glance | T70 |
+| Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race; setting the Statues by hand; the row that a push moves; whether Copies come back too fast; the HP of Copies and the halved announced damage; the tamer skills on Copies, the Bolt on a Statue, Quick Hand; the Statue in the Element branch: two numbers and a trait per Element (Bodyguard, Splinter, Chosen Call by a tap on the own Statue), and whether an Element without Vanguard or Firm Stone is weaker; whether Statues and Copies can be told apart at a glance | T70 |
 | A look through the screens, PC and phone | The Emberfang painted or as a model (switch “Painted figures”): which of the two the monsters take; the bodies at board size, the colours of the board (“Show Board”), the overview | T63 |
 
 ## Tasks

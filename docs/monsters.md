@@ -2,7 +2,7 @@
 
 What a monster is made of and how it grows. The battle itself: [battle.md](battle.md).
 
-- **This file owns** the two axes of a monster (Kin and Element), the rule every branch is built by, the shapes and upgrades of a skill, the Statue branch, talent, blueprint and the skills a monster carries.
+- **This file owns** the two axes of a monster (Kin and Element), the rule every branch is built by, the shapes and upgrades of a skill, the Statue, talent, blueprint and the skills a monster carries.
 - **Status: working values,** built and waiting for play; what is open stands in T70. Every name and number of the content is a draft.
 
 ## 1. A Monster
@@ -21,7 +21,7 @@ What a monster is made of and how it grows. The battle itself: [battle.md](battl
 
 ## 2. Kins
 
-The Kin gives **what the body does for itself:** a passive for its Copies, a trait for its Statue (a node at Foundation), body skills and the masteries.
+The Kin gives **what the body does for itself:** a passive for its Copies, body skills and the masteries.
 
 | Kin | Passive | Skills (Qi Gathering, Foundation) | Masteries (one of three) |
 |---|---|---|---|
@@ -34,26 +34,22 @@ The Kin gives **what the body does for itself:** a passive for its Copies, a tra
 | Beast | Blood Scent: 1 more damage to a Copy below half its HP | Maul, Pounce | Raptor · Fierce · Pack Leader |
 | Aquatic | Barbed Grip: an enemy Copy it pulls at once takes 1 | Claw Grip, Whirlpool | Surefooted · Juggernaut · Fierce |
 
-A passive acts on the Copies of its monster.
-
-**The Statue traits:** Scaled, Bodyguard: an own Copy beside the Statue falls in place of a hit · Winged, Far Call: a Copy may come on any free square within 2 steps, the nearest first · Stone, Splinter: hit and still standing, the Statue pushes everything on the 4 squares around it 1 outward · Flora, Last Call: felled by an attack, it calls one more Copy at once · Spirit, Chosen Call: its side chooses beside which side of it the next Copy comes · Swarm, Fresh Call: a new Copy has 1 AP more in its first turn · Beast, Retaliation: the enemy Copy whose attack fells it takes 2 damage · Aquatic, Heir: once it has fallen, its Copies deal 1 more damage.
-
 **The masteries:** Juggernaut: its skills push and pull 1 further · Stubborn: after it was pushed, pulled or carried, its first step of its next turn costs nothing · Raptor: its rushes deal 2 more · Evasive: 1 less damage from skills at once · Steadfast: 1 less from announced attacks · Fierce: 1 more damage at once · Relentless: each skill twice in a turn · Long Stride: a paid step carries one square further · Pack Leader: allies on the 4 squares around it deal 1 more at once · Surefooted: a Current does not carry it.
 
 ## 3. Elements
 
-The Element gives **the skills of its power,** the first its announced attack.
+The Element gives **the skills of its power,** the first its announced attack, and **the Statue** ([§5](#5-the-statue)).
 
-| Element | Skills (Qi Gathering: its announced attack; Foundation) |
-|---|---|
-| Fire | Blaze, Spark |
-| Water | Tidal Wave, Riptide |
-| Wood | Lash, Root Whip |
-| Earth | Landslide, Wall |
-| Metal | Needle Rain, Slash |
-| Wind | Wind Blade, Squall |
-| Shadow | Wail, Feint |
-| Thunder | Thunderstrike, Jolt |
+| Element | Skills (Qi Gathering: its announced attack; Foundation) | Statue trait | Statue numbers |
+|---|---|---|---|
+| Fire | Blaze, Spark | Retaliation | Vanguard, Quick Call |
+| Water | Tidal Wave, Riptide | Heir | Firm Stone, Quick Call |
+| Wood | Lash, Gather | Last Call | Vanguard, Third Copy |
+| Earth | Landslide, Wall | Splinter | Firm Stone, Third Copy |
+| Metal | Needle Rain, Slash | Bodyguard | Firm Stone, Third Copy |
+| Wind | Wind Blade, Squall | Far Call | Vanguard, Third Copy |
+| Shadow | Wail, Feint | Chosen Call | Firm Stone, Quick Call |
+| Thunder | Thunderstrike, Jolt | Fresh Call | Vanguard, Quick Call |
 
 ## 4. The Rule of the Branches
 
@@ -76,29 +72,31 @@ Every skill may climb to the last step of its family.
 
 | Branch | Nodes | What stands in it |
 |---|---|---|
-| **Kin** | up to 12 | its passive (Qi Gathering) · its Statue trait (Foundation) · 2 skills with their upgrades · 1 skill slot (Foundation) · at Immortal a mastery: **one of three,** the other two are gone for this monster |
-| **Element** | up to 8 | its skills with their upgrades, the first its announced attack, so that a monster can announce from the start |
+| **Kin** | up to 11 | its passive (Qi Gathering) · 2 skills with their upgrades · 1 skill slot (Foundation) · at Immortal a mastery: **one of three,** the other two are gone for this monster |
+| **Element** | up to 12 | its skills with their upgrades, the first its announced attack, so that a monster can announce from the start · its Statue: a trait, two numbers, one mastery of three ([§5](#5-the-statue)) |
 | **The monster itself** | up to 4 | the 3 upgrades of its own skill · its own mastery (Immortal): a strong skill of its own, a passive, or a change to its own skill |
-| **Stat branch** | 8 | the path of the Copies: HP, AP, Tempo and damage for all skills; one of four (Bulwark, Runner, Striker, Balanced), drawn |
-| **Statue branch** | 7 | the path of the Statue, the same for every monster ([§5](#5-the-statue-branch)) |
+| **Stat branch** | 8 | HP, AP, Tempo and damage for all skills; one of four (Bulwark, Runner, Striker, Balanced), drawn |
 | **Special branch** | 3 to 6 and the upgrades of its skills | drawn from the pool ([§7](#7-talent-and-the-special-pool)); opens at Core |
 
-- **One home for every special thing;** every other monster gets it from the pool only. Scaled: the rush · Winged: the leap over · Stone: the heaviest push · Flora: holding · Spirit: marker and swap · Beast: damage near, with a leap · Aquatic: pulling · Earth: Blocks · Water: Currents · Shadow: turning an announced attack · Fire: the widest announced area · Thunder: announced at a distance · Wind: long pushes · Metal: damage near.
+- **One home for every special thing;** every other monster gets it from the pool only. Scaled: the rush · Winged: the leap over · Stone: the heaviest push · Flora: holding · Spirit: marker and swap · Beast: damage near, with a leap · Aquatic: pulling · Earth: Blocks · Water: Currents · Shadow: turning an announced attack · Fire: the widest announced area · Thunder: announced at a distance · Wind: the longest push and pull · Metal: damage near · Wood: AP saved for the next turn.
 - **Stats stand in the stat branch only** (and a few in the pool): Kin and Element give no stat node. A stat node is named by its stat: Vitality (HP), Swiftness (Tempo), Drive (AP), numbered inside a branch.
 - **A skill a monster knows from the start** needs no node; its upgrades are open from the start.
 - **More nodes than rises** is meant: 15 to 17 rises do not reach for all the nodes of the branches.
 
-## 5. The Statue Branch
+## 5. The Statue
 
-A monster grows on two paths that **share its rises:** a rise spent on the Statue is missing for the Copies. The Statue branch is the same for every monster and raises what the monster gives its Statue ([battle.md §2](battle.md#2-statue-and-copies)).
+A monster grows on two paths that **share its rises:** a rise spent on the Statue is missing for the Copies. The path of the Statue stands in the Element branch and raises what the monster gives its Statue ([battle.md §2](battle.md#2-statue-and-copies)).
 
 | Node | Opens at | What it does |
 |---|---|---|
+| Statue trait | Foundation | one per Element ([§3](#3-elements)); the overview of the game shows what each does |
 | Vanguard | Qi Gathering | 2 Copies stand at the start |
 | Third Copy | Foundation | 3 Copies at one time |
 | Quick Call | Core | a missing Copy comes after 1 round |
 | Firm Stone | Core | the Statue stands 2 announced attacks |
 | Mastery, **one of three** | Immortal | Loose Plinth: the Statue can be pushed and pulled, 1 square per action, in a row or alone · Lasting Copies: once the Statue has fallen, its Copies cannot be felled; the falling edge takes them all the same · Unbroken Stone: the Statue stands one more announced attack |
+
+- **An Element raises two of the four numbers** ([§3](#3-elements)): either Vanguard or Firm Stone, and either Third Copy or Quick Call. The masteries are open to every Element.
 
 ## 6. Growth
 
@@ -129,7 +127,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 
 - **The special branch opens at Core.** Its nodes are drawn at spawn from the whole pool and are seen from then on.
 - **A node of the pool may shut out a Kin or an Element.** A skill of the pool brings its upgrades.
-- **The pool** holds passives (Long Stride, Surefooted, Eager), a skill slot, stats (HP, AP, Tempo, damage), skills of its own (Tackle, Rend, Scurry, Swoop, Flare, Shade Step, Gather: AP now for more in the next turn, Overdrive: two turns in the next round, Second Wind: ends the turn and fills its Tempo, Immortal) and the things that have a home, shut for the members of that home: Feint, Vault, Recall, Shift, Snare, Wall, Riptide.
+- **The pool** holds passives (Long Stride, Surefooted, Eager), a skill slot, stats (HP, AP, Tempo, damage), skills of its own (Tackle, Rend, Scurry, Swoop, Flare, Shade Step, Overdrive: two turns in the next round, Second Wind: ends the turn and fills its Tempo, Immortal) and the things that have a home, shut for the members of that home: Feint, Vault, Recall, Shift, Snare, Wall, Riptide, Gather.
 
 ## 8. The Monsters
 
@@ -146,7 +144,3 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 | Emberfang | Beast | Fire | Searing Roar: the 3 squares ahead, pushes 2 | change: 2 more damage |
 | Stormhorn | Beast | Thunder | Stampede: a long rush that pushes 2 | change: 3 more damage |
 | Brinemaw | Aquatic | Water | Tail Sweep: the squares around, pushes outward | change: pushes 2 further |
-
-Names and looks for the other squares of the grid stand with the picture prompts ([concept_art/monsters.md](concept_art/monsters.md)); they are no rule.
-
-Every skill, upgrade, node and number is a file under `godot/data`; the overview of the game shows them all.

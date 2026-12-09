@@ -1,15 +1,18 @@
 class_name NxTree
 extends Resource
 ## A branch several monsters share (docs/monsters.md). A Kin branch (`kin_*`) names a passive, its skills and
-## its masteries; an Element branch (`elem_*`) its skills; their nodes are made from these by
-## `NxContent.tree_nodes`. A stat branch (`nature_*`), the special pool and the tamer's tree list their nodes.
+## its masteries; an Element branch (`elem_*`) its skills and what it gives the Statue; their nodes are made from
+## these by `NxContent.tree_nodes`. A stat branch (`nature_*`), the special pool, the tamer's tree and the list of
+## Statue nodes (`statue`) list their nodes.
 
 @export var id: StringName
 @export var display_name := ""
 ## Kin: the passive of every member (a trait of `NxContent.TRAITS`); empty: none.
 @export var passive: StringName
-## Kin: what its Statue does, taken as a node at Foundation (a trait of `NxContent.TRAITS`); empty: nothing.
+## Element: what its Statue does, taken as a node at Foundation (a trait of `NxContent.TRAITS`); empty: nothing.
 @export var statue_trait: StringName
+## Element: the numbers of the Statue its monsters can raise (ids of nodes in `data/trees/statue.tres`).
+@export var statue_nodes: Array[StringName] = []
 ## Kin: the skill of Qi Gathering and that of Foundation. Element: that of Qi Gathering and that of Core.
 @export var skills: Array[StringName] = []
 ## Kin: traits of which a monster takes one at Immortal.

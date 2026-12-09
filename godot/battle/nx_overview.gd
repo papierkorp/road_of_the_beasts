@@ -123,7 +123,6 @@ static func pages(filter := "") -> Array:
 		["Kins", func() -> String: return _kins()],
 		["Elements", func() -> String: return _elements()],
 		["Stat branches", func() -> String: return _branches(NxContent.natures(), "A monster draws one of these when it spawns. Stats stand here and nowhere else in the fixed branches.")],
-		["Statue branch", func() -> String: return _branches([NxContent.STATUE_TREE], "Every monster has this branch, the same for all. It raises what the monster gives its Statue and shares the rises with the other branches; at Immortal one of its three masteries can be taken.")],
 		["Special pool", func() -> String: return _pool()],
 		["Growth", func() -> String: return _growth()],
 		["Skills", func() -> String: return _skills()],
@@ -244,7 +243,7 @@ static func _kins() -> String:
 
 
 static func _elements() -> String:
-	var t := "The Element is the power. Its branch: its skills (its announced attack from Qi Gathering, the other from Foundation) with their upgrades.\n"
+	var t := "The Element is the power. Its branch: its skills (its announced attack from Qi Gathering, the other from Foundation) with their upgrades, and its Statue: a trait from Foundation, two of the four numbers, and at Immortal one of three Statue masteries. A rise spent on the Statue is missing for the Copies.\n"
 	for id in NxContent.element_ids():
 		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)])
 		t += _nodes(NxContent.tree_nodes(id))
@@ -402,7 +401,7 @@ static func rules() -> String:
 		]],
 		["Statue and Copies", [
 			"A Statue is never moved · it has no HP: it stands the announced attacks its monster gives it (1 at first)",
-			"[b]The Statue branch[/b] of a monster raises these numbers and ends in a mastery: a Statue that can be pushed and pulled 1 square · Copies that cannot be felled once it fell · one more hit",
+			"[b]The Element[/b] of a monster gives its Statue a trait, raises two of these numbers and ends in a mastery: a Statue that can be pushed and pulled 1 square · Copies that cannot be felled once it fell · one more hit",
 			"A Copy has [b]HP[/b], [b]AP[/b] and [b]Tempo[/b], the skills its monster carries and its passives",
 			"A monster says: how many Copies at one time (2 at first) · how many at the start (1) · after how many rounds a missing one comes (2)",
 			"Before round 1 the Statues are set by hand, inside the outermost ring · the slowest monster's first, the fastest's last",

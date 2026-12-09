@@ -189,12 +189,17 @@ func test_shapes_stand_on_four_ladders_and_a_diagonal_is_struck_and_not_moved() 
 	assert_that(x.units[4].pos).is_not_equal(Vector2i(3, 2))
 
 
-func test_the_statue_branch_raises_what_a_monster_gives_its_statue() -> void:
-	var sp := NxContent.species(NxContent.species_ids()[0])
+func test_the_element_raises_what_a_monster_gives_its_statue() -> void:
+	var sp := NxContent.species(&"stoneward")                      # Earth: hits and a third Copy
 	var plain := NxBuild.unit(sp, [], &"", &"", 4)
 	assert_array([plain.copies, plain.copies_start, plain.copy_rounds, plain.statue_hits]).is_equal([2, 1, 2, 1])
-	var grown := NxBuild.unit(sp, ["st_start", "st_copies", "st_rounds", "st_hits", "st_hits2"], &"", &"", 4)
-	assert_array([grown.copies, grown.copies_start, grown.copy_rounds, grown.statue_hits]).is_equal([3, 2, 1, 3])
+	var grown := NxBuild.unit(sp, ["st_copies", "st_hits", "st_hits2"], &"", &"", 4)
+	assert_array([grown.copies, grown.copies_start, grown.copy_rounds, grown.statue_hits]).is_equal([3, 1, 2, 3])
+	var fire := NxContent.species(&"emberfang")                    # Fire: a second Copy at the start, the next sooner
+	var quick := NxBuild.unit(fire, ["st_start", "st_rounds"], &"", &"", 4)
+	assert_array([quick.copies, quick.copies_start, quick.copy_rounds, quick.statue_hits]).is_equal([2, 2, 1, 1])
+	var all := NxContent.nodes(fire).map(func(n: Dictionary) -> String: return n.id)
+	assert_bool(all.has("st_hits") or all.has("st_copies")).is_false()          # two of the four numbers, no more
 	var open := NxBuild.open_nodes(sp, ["st_moves"], &"", 4).map(func(n: Dictionary) -> String: return n.id)
 	assert_bool(open.has("st_lasting") or open.has("st_hits2")).is_false()      # one mastery of three
 	assert_bool(NxBuild.open_nodes(sp, [], &"", 3).any(func(n: Dictionary) -> bool: return n.id == "st_moves")).is_false()
@@ -267,11 +272,11 @@ func test_the_passives_of_scaled_winged_flora_and_spirit() -> void:
 	assert_int(ally.hp).is_equal(2)
 
 
-func test_the_statue_traits_of_the_kins() -> void:
-	for id in NxContent.species_ids():                             # every Kin gives its Statue something, at Foundation
+func test_the_statue_traits_of_the_elements() -> void:
+	for id in NxContent.species_ids():                             # every Element gives its Statue something, at Foundation
 		var sp := NxContent.species(id)
-		assert_bool(NxBuild.open_nodes(sp, [], &"", 2).any(func(n: Dictionary) -> bool: return n.id == "kin_statue")).is_true()
-		assert_bool(NxBuild.open_nodes(sp, [], &"", 1).any(func(n: Dictionary) -> bool: return n.id == "kin_statue")).is_false()
+		assert_bool(NxBuild.open_nodes(sp, [], &"", 2).any(func(n: Dictionary) -> bool: return n.id == "elem_statue")).is_true()
+		assert_bool(NxBuild.open_nodes(sp, [], &"", 1).any(func(n: Dictionary) -> bool: return n.id == "elem_statue")).is_false()
 	var m := _monster("B", 1, [&"ram", &"rend"], 3, 1)
 	m.statue_hits = 3
 	m.traits.assign([&"bodyguard", &"splinter", &"retaliation", &"lastcall", &"farcall", &"chosencall", &"freshcall", &"heir"])

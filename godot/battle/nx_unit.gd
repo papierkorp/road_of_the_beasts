@@ -67,9 +67,9 @@ var copies := 2
 var copies_start := 1
 var copy_rounds := 2
 var statue_hits := 1
-## By a mastery of the Statue branch: its Statue can be pushed and pulled, 1 square per action.
+## By a Statue mastery: its Statue can be pushed and pulled, 1 square per action.
 var statue_moves := false
-## By a mastery of the Statue branch: once its Statue has fallen, its Copies cannot be felled.
+## By a Statue mastery: once its Statue has fallen, its Copies cannot be felled.
 var lasting := false
 
 

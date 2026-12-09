@@ -25,7 +25,7 @@ tools/       headless tools (tools/README.md): tasks.gd (the task table), sim.gd
 
 | Entry | What it opens |
 |---|---|
-| Battle | the setup: the tamer (rank, passives, skills learned and carried, upgrades) and three monsters (which monster, stat branch, talent, blueprint, special branch, skills carried, nodes, those of the Statue branch among them), then the battle. “Random” draws all of it anew at the rank set |
+| Battle | the setup: the tamer (rank, passives, skills learned and carried, upgrades) and three monsters (which monster, stat branch, talent, blueprint, special branch, skills carried, nodes, those of the Statue in the Element branch among them), then the battle. “Random” draws all of it anew at the rank set |
 | Random Battle | everything drawn at random, the rank too; the player plays at once |
 | Auto Battle | everything drawn at random and the AI plays both sides |
 | Show Board | a random battle on a board that holds a Block in the look of every Element and the four Currents |
@@ -55,9 +55,9 @@ Everything under `data/` is loaded by folder; a new file is picked up by itself,
 |---|---|
 | **Skill** | an `NxSkill` in `data/skills/`: `kind` (strike, surge, dash, leap, terrain, marker, swap, jump, turn, hold, gather, overdrive, wind), cost, damage, push, shape (one of `NxContent.SHAPES`), reach, lays (`block` or `current`), `hits` (an announced attack: the hits it deals to a Statue; an upgrade with the effect `hits` adds to it), and up to three `upgrades` `{name, effect, value}` in the order stronger, wider, twist |
 | **Monster** | an `NxSpecies` in `data/species/`: stats, `kin` and `element` (a `kin_*` and an `elem_*` branch), `signature` (its own skill, the only one it starts with: a strike or a rush that pushes or pulls), `mastery` `{name, effect, value}` (at Immortal: `learn` with a skill id, `trait` with a passive, or a change to its own skill), and its look (`look_kin`, `look_body`, `look_color`) |
-| **Kin** | an `NxTree` in `data/trees/` named `kin_*`: `passive` (or none), `statue_trait` (what its Statue does, a node at Foundation), its `skills`, its `masteries` (traits of `NxContent.TRAITS`) |
-| **Element** | an `NxTree` named `elem_*`: its `skills`, the first an announced attack |
-| **Statue branch** | the nodes of `data/trees/statue.tres`, the same for every monster; effects `copies`, `copies_start`, `copy_rounds`, `statue_hits`, `statue_moves`, `statue_lasting`; masteries share a `group` |
+| **Kin** | an `NxTree` in `data/trees/` named `kin_*`: `passive` (or none), its `skills`, its `masteries` (traits of `NxContent.TRAITS`) |
+| **Element** | an `NxTree` named `elem_*`: its `skills`, the first an announced attack; `statue_trait` (what its Statue does, a node at Foundation) and `statue_nodes` (the two numbers of the Statue it raises, ids of Statue nodes) |
+| **Statue nodes** | the nodes of `data/trees/statue.tres`, no branch of their own: an Element branch takes the numbers it names and every mastery; effects `copies`, `copies_start`, `copy_rounds`, `statue_hits`, `statue_moves`, `statue_lasting`; masteries share a `group` |
 | **Stat branch** | an `NxTree` named `nature_*` with its `nodes` `{id, name, needs, effect, target, value, tier}` |
 | **Node of the special pool** | a node in `data/trees/special_pool.tres`; `not_for` names the Kin and Element branches it shuts out |
 | **Tamer skill** | an `NxSkill` in `data/tamer_skills/` (`tier`: the stage from which it is learned); its upgrades are nodes of `data/trees/tamer.tres` with the skill as `target`, a passive of the tamer has the effect `passive` |

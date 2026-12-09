@@ -154,7 +154,8 @@ const TRAITS := {
 ## The pool the special branch of a monster is drawn from (one of `TREE_DIR`). It opens at Core; how many nodes a
 ## monster draws and how many rises it gets on top when the branch opens follow its talent (1 to 3).
 const SPECIAL_POOL := &"special_pool"
-## The branch of the Statue, the same for every monster (one of `TREE_DIR`).
+## Every node of a Statue (one of `TREE_DIR`): an Element branch names the numbers its monsters can raise, and the
+## masteries, of which one is taken, stand in every Element branch.
 const STATUE_TREE := &"statue"
 const SPECIAL_STAGE := 3
 const TALENT_NODES: Array[int] = [3, 4, 6]
@@ -279,7 +280,6 @@ static func nodes(sp: NxSpecies, nature: StringName = &"", specials: Array = [])
 	out.append_array(tree_nodes(sp.element, sp.skills))
 	if _trees.has(nature):
 		out.append_array(_trees[nature].nodes)
-	out.append_array(tree_nodes(STATUE_TREE))
 	out.append_array(special_nodes(specials))
 	return out
 
@@ -313,7 +313,7 @@ static func own_nodes(sp: NxSpecies) -> Array[Dictionary]:
 
 ## The nodes of a branch. A Kin: its passive, its skills (Qi Gathering, Foundation) with their upgrades, a skill
 ## slot and its masteries, of which one is taken. An Element: its skills (Qi Gathering: its announced attack;
-## Foundation) with their upgrades. `known`: skills the monster has from the start.
+## Foundation) with their upgrades, and its Statue: a trait, two numbers and the Statue masteries, of which one is taken. `known`: skills the monster has from the start.
 static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 	_ensure()
 	var out: Array[Dictionary] = []
@@ -323,8 +323,6 @@ static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 	if String(id).begins_with("kin_"):
 		if t.passive != &"":
 			out.append({id = "kin_passive", name = TRAITS[t.passive][0], needs = "", effect = "trait", target = String(t.passive), value = 0, tier = 1})
-		if t.statue_trait != &"":
-			out.append({id = "kin_statue", name = TRAITS[t.statue_trait][0], needs = "", effect = "trait", target = String(t.statue_trait), value = 0, tier = 2, statue = true})
 		for k in t.skills.size():
 			out.append_array(skill_nodes(t.skills[k], 1 + k, known.has(t.skills[k])))
 		out.append({id = "repertoire", name = "Repertoire", needs = "", effect = "slot", target = "", value = 1, tier = 2})
@@ -333,6 +331,12 @@ static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 	elif String(id).begins_with("elem_"):
 		for k in t.skills.size():
 			out.append_array(skill_nodes(t.skills[k], 1 + k, known.has(t.skills[k])))
+		if t.statue_trait != &"":
+			out.append({id = "elem_statue", name = TRAITS[t.statue_trait][0], needs = "", effect = "trait", target = String(t.statue_trait), value = 0, tier = 2, statue = true})
+		if _trees.has(STATUE_TREE):
+			for n: Dictionary in (_trees[STATUE_TREE] as NxTree).nodes:      # the numbers this Element raises, and every mastery
+				if t.statue_nodes.has(StringName(n.id)) or n.get("mastery", false):
+					out.append(n)
 	else:
 		out.append_array(t.nodes)
 	return out
@@ -441,6 +445,12 @@ static func problems() -> Array[String]:
 			out.append("Element %s: its first skill %s is no announced attack" % [id, t.skills[0]])
 		if kin and ((t.passive != &"" and not TRAITS.has(t.passive)) or t.masteries.any(func(m: StringName) -> bool: return not TRAITS.has(m))):
 			out.append("Kin %s: its passive or one of its masteries is not known" % id)
+		if not kin and String(id).begins_with("elem_"):
+			if not TRAITS.has(t.statue_trait):
+				out.append("Element %s: the trait of its Statue is not known" % id)
+			for n in t.statue_nodes:
+				if not _trees.has(STATUE_TREE) or not (_trees[STATUE_TREE] as NxTree).nodes.any(func(o: Dictionary) -> bool: return StringName(o.id) == n):
+					out.append("Element %s: unknown Statue node %s" % [id, n])
 	var owners := {}
 	for id in _species:
 		var sp: NxSpecies = _species[id]

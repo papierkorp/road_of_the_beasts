@@ -7,3 +7,5 @@ script = ExtResource("1")
 id = &"elem_shadow"
 display_name = "Shadow"
 skills = Array[StringName]([&"wail", &"feint"])
+statue_trait = &"chosencall"
+statue_nodes = Array[StringName]([&"st_hits", &"st_rounds"])

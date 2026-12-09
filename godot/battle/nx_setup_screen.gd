@@ -75,7 +75,6 @@ func _ready() -> void:
 	two.button_pressed = NxSession.hotseat
 	two.toggled.connect(func(on: bool): NxSession.hotseat = on)
 	bar.add_child(two)
-	# working values of the Statues, the same for every monster of both sides until they hang on the monster
 	var start := _bar_button(bar, "Start the battle", func(): get_tree().change_scene_to_file(BATTLE_SCENE))
 	start.custom_minimum_size.x = 240
 
@@ -291,7 +290,6 @@ func _column(i: int) -> Control:
 	parts.append(["Kin: " + NxContent.tree_name(sp.kin), NxContent.tree_nodes(sp.kin, sp.skills)])
 	parts.append(["Element: " + NxContent.tree_name(sp.element), NxContent.tree_nodes(sp.element, sp.skills)])
 	parts.append([NxContent.tree_name(m.nature), NxContent.tree_nodes(m.nature)])
-	parts.append(["Statue (the same for every monster)", NxContent.tree_nodes(NxContent.STATUE_TREE)])
 	parts.append(["Special (drawn from a pool, opens at %s)" % NxContent.TAMER_STAGES[NxContent.SPECIAL_STAGE - 1], NxContent.special_nodes(m.specials)])
 	for part: Array in parts:
 		var name := Label.new()
