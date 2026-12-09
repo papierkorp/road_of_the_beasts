@@ -16,6 +16,7 @@ After playing:
 - Do Copies come back too fast or too slowly? What makes three against one stand?
 - The tamer: which skills, upgrades and passives stay, and are 12 points right for them?
 - A void to push into: wanted or not.
+- Later, an idea of the user: an upgrade by which an announced attack deals 2 hits to a Statue; it could shorten three against three at the high stages. Draft: rare, with single monsters or attacks.
 
 ## To confirm (chosen without the user)
 
@@ -24,12 +25,11 @@ After playing:
 - **Setting:** on a tie in Tempo side two sets first, then the later slot; a Plain square inside the outermost ring; a Copy that finds no square beside its Statue stays due.
 - **The board:** 6 Blocks and 4 Currents on 7 × 7, 2 and 2 on 5 × 5, anywhere; 5 × 5 for one against one only.
 - **Damage:** Steadfast and Evasive take 1 off for a Copy; every skill with damage hurts Copies, whatever its kind; the falling edge takes everything, guarded or not; both sides without a Statue is a draw.
-- **The row:** a pull moves none; a Block ends it and is not moved by it; a rush moves a row too.
 - **The tamer in the battle:** which nine skills stayed; Mend, Springwater, Thorn Field, Second Wind, the Seal, Placement, the Reserve, the passives of the tree, Hard Landing and the Bolt that leaves Harm Ground went. A tamer skill acts on Copies only; the Bolt is an announced attack (half damage to Copies, a hit to a Statue, the own too); Guard does not hold a Statue; Bond counts a fallen Statue; skills opened per stage are 2 : 3 : 3 : 1.
 - **Catching is gone from the battle** with the Seal and the wild monsters; [vision.md](../../../vision.md) still names catching among the tamer skills. How a monster is caught waits for the overworld (T67).
 - **Content filled in:** the passives Braced (Scaled), Aloft (Winged), Thorned Grasp (Flora), Bodiless (Spirit); Aloft now means “cannot be held”, chosen when the costly step out of an announced attack went; three masteries for every Kin, taken from those that exist; Root Whip (Wood, pulls) and Swarm Out (Swarm, pushes); Spiked Shell for the Thornback.
 - **The shapes:** their names (Jab, Lance, Pike; Sweep, Swath, Flood; Shot, Volley, Cross; Ring, Star, Burst; Circle, Hammer, Claws). Wail took the Circle, Slam the Hammer, Slash the Claws, and lost their shape upgrades; Claws never moves anyone. Around runs 4 around → 2 in all 4 directions → every square within 2 steps, not over “the 8 around” as asked: so every step holds the one before. The picture of a shape shows on the card once its skill is picked. Skills that grew from the square ahead to the 3 ahead now grow to a line of 2; where a ladder ended, an upgrade was turned into push or damage or dropped.
-- **The AI:** its weights; it keeps no Copy back as a guard, lays no terrain with tamer skills and does not use Quick Hand.
+- **The AI:** its weights.
 
 ## To do
 
