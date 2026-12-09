@@ -123,6 +123,7 @@ static func pages(filter := "") -> Array:
 		["Kins", func() -> String: return _kins()],
 		["Elements", func() -> String: return _elements()],
 		["Stat branches", func() -> String: return _branches(NxContent.natures(), "A monster draws one of these when it spawns. Stats stand here and nowhere else in the fixed branches.")],
+		["Statue branch", func() -> String: return _branches([NxContent.STATUE_TREE], "Every monster has this branch, the same for all. It raises what the monster gives its Statue and shares the rises with the other branches; at Immortal one of its three masteries can be taken.")],
 		["Special pool", func() -> String: return _pool()],
 		["Growth", func() -> String: return _growth()],
 		["Skills", func() -> String: return _skills()],
@@ -401,8 +402,9 @@ static func rules() -> String:
 		]],
 		["Statue and Copies", [
 			"A Statue is never moved · it has no HP: it stands the announced attacks its monster gives it (1 at first)",
+			"[b]The Statue branch[/b] of a monster raises these numbers and ends in a mastery: a Statue that can be pushed and pulled 1 square · Copies that cannot be felled once it fell · one more hit",
 			"A Copy has [b]HP[/b], [b]AP[/b] and [b]Tempo[/b], the skills its monster carries and its passives",
-			"A monster says: how many Copies at one time · how many at the start · after how many rounds a missing one comes",
+			"A monster says: how many Copies at one time (2 at first) · how many at the start (1) · after how many rounds a missing one comes (2)",
 			"Before round 1 the Statues are set by hand, inside the outermost ring · the slowest monster's first, the fastest's last",
 			"A Copy comes at the start of a round, beside its Statue: north, west, south, east, the first free square · none while all four are taken",
 			"When a Statue falls its Copies stay and no more come",

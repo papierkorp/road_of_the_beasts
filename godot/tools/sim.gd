@@ -1,7 +1,7 @@
 extends SceneTree
 ## Measuring tool for the battle: the AI sets the Statues and plays both sides; one line per run with the sums.
 ## See tools/README.md.
-# -- <team> <size> <battles> <seed> [<rank> [<copies> <at start> <rounds> <hits> [tamers]]]
+# -- <team> <size> <battles> <seed> [<rank> [tamers]]
 # <team>: monsters per side, or `3:1`. <size>: the side of the board, 5 or 7. <rank>: 0 to 15, or `a:b` for side
 # one at rank a against side two at rank b. `tamers`: each side has a tamer of its rank, drawn at random.
 
@@ -15,10 +15,7 @@ func _initialize() -> void:
 	var ranks: Array = [2, 2]                 # `<rank>` may be `a:b`: side one at rank a, side two at rank b
 	if a.size() > 4:
 		ranks = [int(a[4].get_slice(":", 0)), int(a[4].get_slice(":", 1)) if ":" in a[4] else int(a[4])]
-	var stats: Array = [2, 1, 2, 1]
-	if a.size() > 8:
-		stats = [int(a[5]), int(a[6]), int(a[7]), int(a[8])]
-	var tamers := a.size() > 9 and a[9] == "tamers"
+	var tamers := a.size() > 5 and a[5] == "tamers"
 	var ids := NxContent.species_ids()
 	var sum := {rounds = 0, under3 = 0, over5 = 0, win0 = 0, win1 = 0, draw = 0, open = 0, first = 0, firsts = 0, announced = 0, hits = 0, copies = 0, tamer = 0, lastwin = 0, set = 0, fastwin = 0}
 	for n in count:
@@ -26,7 +23,6 @@ func _initialize() -> void:
 		for side in 2:
 			for i in sizes[side]:
 				var u := NxBuild.monster(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), ranks[side], rng, NxBuild.SKILLS_FIRST), NxBuild.tamer_stage(ranks[side]))
-				u.copies = stats[0]; u.copies_start = stats[1]; u.copy_rounds = stats[2]; u.statue_hits = stats[3]
 				teams[side].append(u)
 		var b := NxBattle.create(teams[0], teams[1], rng.randi())
 		if tamers:

@@ -187,6 +187,44 @@ func test_shapes_stand_on_four_ladders_and_a_diagonal_is_struck_and_not_moved() 
 	assert_that(x.units[4].pos).is_not_equal(Vector2i(3, 2))
 
 
+func test_the_statue_branch_raises_what_a_monster_gives_its_statue() -> void:
+	var sp := NxContent.species(NxContent.species_ids()[0])
+	var plain := NxBuild.unit(sp, [], &"", &"", 4)
+	assert_array([plain.copies, plain.copies_start, plain.copy_rounds, plain.statue_hits]).is_equal([2, 1, 2, 1])
+	var grown := NxBuild.unit(sp, ["st_start", "st_copies", "st_rounds", "st_hits", "st_hits2"], &"", &"", 4)
+	assert_array([grown.copies, grown.copies_start, grown.copy_rounds, grown.statue_hits]).is_equal([3, 2, 1, 3])
+	var open := NxBuild.open_nodes(sp, ["st_moves"], &"", 4).map(func(n: Dictionary) -> String: return n.id)
+	assert_bool(open.has("st_lasting") or open.has("st_hits2")).is_false()      # one mastery of three
+	assert_bool(NxBuild.open_nodes(sp, [], &"", 3).any(func(n: Dictionary) -> bool: return n.id == "st_moves")).is_false()
+
+
+func test_a_loose_plinth_goes_one_square_per_action_and_lasting_copies_cannot_be_felled() -> void:
+	var m := _monster("B", 1, [&"ram", &"rend"], 2, 2)
+	m.statue_moves = true
+	m.lasting = true
+	var x := _battle(_monster("A", 3, [&"shove", &"rend"]), m)
+	var a := x.units[2]
+	var st := x.units[1]
+	var copy := x.units[3]
+	copy.pos = Vector2i(0, 0)
+	a.pos = Vector2i(3, 2)                                         # Shove pushes 2: the Statue at (3, 0) has no room
+	x.units[4].pos = Vector2i(3, 1)
+	x.use_skill(0, 0)
+	assert_that(st.pos).is_equal(Vector2i(3, 0))
+	x.units[4].pos = Vector2i(6, 6)
+	st.pos = Vector2i(3, 1)
+	a.used.clear()
+	a.ap = 3
+	x.use_skill(0, 0)                                              # it goes 1 square, whatever the push says
+	assert_that(st.pos).is_equal(Vector2i(3, 0))
+	x._damage(copy, 2, "test", &"skill")
+	assert_int(copy.hp).is_equal(1)                                # its Statue stands: it is hurt
+	st.alive = false
+	x._damage(copy, 2, "test", &"skill")
+	assert_int(copy.hp).is_equal(1)
+	assert_bool(copy.alive).is_true()
+
+
 func test_a_pull_moves_no_row_and_a_current_carries_once() -> void:
 	var x := _battle(_monster("A", 3, [&"hook", &"rend"]), _monster("B", 1, [&"ram", &"rend"], 2, 2))
 	var a := x.units[2]

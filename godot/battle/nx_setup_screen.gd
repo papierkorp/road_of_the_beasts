@@ -76,28 +76,6 @@ func _ready() -> void:
 	two.toggled.connect(func(on: bool): NxSession.hotseat = on)
 	bar.add_child(two)
 	# working values of the Statues, the same for every monster of both sides until they hang on the monster
-	var at_start := _bar_button(bar, "At start %d" % NxSession.copies_start, func(): pass)
-	at_start.tooltip_text = "The Copies of a monster that stand at the start."
-	at_start.pressed.connect(func():
-		NxSession.copies_start = (NxSession.copies_start + 1) % (NxSession.copies + 1)
-		at_start.text = "At start %d" % NxSession.copies_start)
-	var copies := _bar_button(bar, "Copies %d" % NxSession.copies, func(): pass)
-	copies.tooltip_text = "The Copies a monster may have at one time (1 to 4)."
-	copies.pressed.connect(func():
-		NxSession.copies = NxSession.copies % 4 + 1
-		NxSession.copies_start = mini(NxSession.copies_start, NxSession.copies)
-		copies.text = "Copies %d" % NxSession.copies
-		at_start.text = "At start %d" % NxSession.copies_start)
-	var rounds := _bar_button(bar, "A new Copy after %d rounds" % NxSession.copy_rounds, func(): pass)
-	rounds.tooltip_text = "A Statue that misses a Copy calls one at the start of the round so many rounds later (1 to 4)."
-	rounds.pressed.connect(func():
-		NxSession.copy_rounds = NxSession.copy_rounds % 4 + 1
-		rounds.text = "A new Copy after %d rounds" % NxSession.copy_rounds)
-	var hits := _bar_button(bar, "Statue stands %d" % NxSession.statue_hits, func(): pass)
-	hits.tooltip_text = "The announced attacks a Statue stands, the one that fells it counted (1 to 3)."
-	hits.pressed.connect(func():
-		NxSession.statue_hits = NxSession.statue_hits % 3 + 1
-		hits.text = "Statue stands %d" % NxSession.statue_hits)
 	var start := _bar_button(bar, "Start the battle", func(): get_tree().change_scene_to_file(BATTLE_SCENE))
 	start.custom_minimum_size.x = 240
 
@@ -313,6 +291,7 @@ func _column(i: int) -> Control:
 	parts.append(["Kin: " + NxContent.tree_name(sp.kin), NxContent.tree_nodes(sp.kin, sp.skills)])
 	parts.append(["Element: " + NxContent.tree_name(sp.element), NxContent.tree_nodes(sp.element, sp.skills)])
 	parts.append([NxContent.tree_name(m.nature), NxContent.tree_nodes(m.nature)])
+	parts.append(["Statue (the same for every monster)", NxContent.tree_nodes(NxContent.STATUE_TREE)])
 	parts.append(["Special (drawn from a pool, opens at %s)" % NxContent.TAMER_STAGES[NxContent.SPECIAL_STAGE - 1], NxContent.special_nodes(m.specials)])
 	for part: Array in parts:
 		var name := Label.new()
@@ -332,7 +311,7 @@ func _column(i: int) -> Control:
 			tree.add_child(again)
 		var said := false
 		for n: Dictionary in part[1]:
-			if n.has("group") and not said:           # of the masteries of a Kin a monster takes one
+			if n.has("group") and not said:           # of the masteries of a group a monster takes one
 				said = true
 				var one := Label.new()
 				one.text = "Mastery: choose one of these"

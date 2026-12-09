@@ -131,6 +131,10 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-09 | The block of 3 × 3 is open to every skill | Every skill of the family Broad may climb to 3 × 3, not announced attacks alone | for announced attacks only; no block of 3 × 3 | — | [monsters.md §4](monsters.md#4-the-rule-of-the-branches) |
 | 2026-12-09 | Shapes have names | Every shape has a short name, shown with its small picture | picture and description alone | — | [monsters.md §4](monsters.md#4-the-rule-of-the-branches) |
 | 2026-12-09 | Up to three upgrades per skill | Stronger, wider, twist; a skill may have fewer where no twist makes sense | exactly three; two | — | [monsters.md §4](monsters.md#4-the-rule-of-the-branches) |
+| 2026-12-09 | One Statue branch for every monster | The path of the Statue is a branch of its own, the same for every monster, beside Kin, Element and the monster's own: Copies at the start, Copies at one time, rounds to the next Copy, hits. The stat branch is the path of the Copies | a Statue branch drawn at spawn; the Statue nodes in the Kin branch | — | [monsters.md §5](monsters.md#5-the-statue-branch) |
+| 2026-12-09 | The two paths share the rises | One store of rises: a rise spent on the Statue is missing for the Copies | points of its own for the Statue | the choice between more Copies and stronger Copies is the depth | [monsters.md §5](monsters.md#5-the-statue-branch) |
+| 2026-12-09 | How far the Statue branch reaches | From 1 Copy at the start, 2 at one time, 2 rounds and 1 hit to 2 at the start, 3 at one time, 1 round and 2 hits, one node each; a draft, not measured | up to 3 / 4 / 1 round / 3 hits; Copies only, no hits | — | [monsters.md §5](monsters.md#5-the-statue-branch) |
+| 2026-12-09 | A mastery ends the Statue branch | At Immortal one of three: the Statue can be pushed and pulled 1 square · its Copies stay for good when it falls and cannot be felled (idea of the user) · it stands one more hit | the idea of the user as a single node; nothing special | — | [monsters.md §5](monsters.md#5-the-statue-branch) |
 
 ## Overworld
 

@@ -2,7 +2,7 @@
 
 What a monster is made of and how it grows. The battle itself: [battle.md](battle.md).
 
-- **This file owns** the two axes of a monster (Kin and Element), the rule every branch is built by, the upgrades of a skill, talent, blueprint and the skills a monster carries.
+- **This file owns** the two axes of a monster (Kin and Element), the rule every branch is built by, the shapes and upgrades of a skill, the Statue branch, talent, blueprint and the skills a monster carries.
 - **Status: working values,** built and waiting for play; what is open stands in T70. Every name and number of the content is a draft, and **the content has holes** since the battle became that of Statues and Copies: what the old battle alone could use is gone and not yet replaced.
 
 ## 1. A Monster
@@ -71,8 +71,9 @@ Every skill may climb to the last step of its family. The Cup (3 sides of the se
 | **Kin** | up to 11 | its passive, where it has one (Qi Gathering) · its skills with their upgrades · 1 skill slot (Foundation) · at Immortal a mastery: **one of those of its Kin,** the others are gone for this monster |
 | **Element** | up to 8 | its skills with their upgrades, the first its announced attack, so that a monster can announce from the start |
 | **The monster itself** | up to 4 | the 3 upgrades of its own skill · its own mastery (Immortal): a strong skill of its own, a passive, or a change to its own skill |
-| **Stat branch** | 8 | HP, AP, Tempo and damage for all skills; one of four (Bulwark, Runner, Striker, Balanced), drawn |
-| **Special branch** | 3 to 6 and the upgrades of its skills | drawn from the pool ([§6](#6-talent-and-the-special-pool)); opens at Core |
+| **Stat branch** | 8 | the path of the Copies: HP, AP, Tempo and damage for all skills; one of four (Bulwark, Runner, Striker, Balanced), drawn |
+| **Statue branch** | 7 | the path of the Statue, the same for every monster ([§5](#5-the-statue-branch)) |
+| **Special branch** | 3 to 6 and the upgrades of its skills | drawn from the pool ([§7](#7-talent-and-the-special-pool)); opens at Core |
 
 - **Where a skill belongs:** the Kin holds how a body moves and pushes; the Element what its power leaves on the board and how it strikes when announced. Each of the two skills of a branch is a plain one or one that is at home there.
 - **One home for every special thing;** every other monster gets it from the pool only. Scaled: the rush · Winged: the leap over · Stone: the heaviest push · Flora: holding · Spirit: marker and swap · Beast: damage near, with a leap · Aquatic: pulling · Earth: Blocks · Water: Currents · Shadow: turning an announced attack · Fire: the widest announced area · Thunder: announced at a distance · Wind: long pushes · Metal: damage near, in a line. An own skill may borrow from a foreign home. The pool has no limit.
@@ -80,7 +81,19 @@ Every skill may climb to the last step of its family. The Cup (3 sides of the se
 - **A skill a monster knows from the start** needs no node; its upgrades are open from the start.
 - **More nodes than rises** is meant: 15 to 17 rises do not reach for all the nodes of the branches, and the overworld may give more rises. The branches are working material and change with play and measurement.
 
-## 5. Growth
+## 5. The Statue Branch
+
+A monster grows on two paths that **share its rises:** a rise spent on the Statue is missing for the Copies. The Statue branch is the same for every monster and raises what the monster gives its Statue ([battle.md §2](battle.md#2-statue-and-copies)).
+
+| Node | Opens at | What it does |
+|---|---|---|
+| Vanguard | Qi Gathering | 2 Copies stand at the start |
+| Third Copy | Foundation | 3 Copies at one time |
+| Quick Call | Core | a missing Copy comes after 1 round |
+| Firm Stone | Core | the Statue stands 2 announced attacks |
+| Mastery, **one of three** | Immortal | Loose Plinth: the Statue can be pushed and pulled, 1 square per action, in a row or alone · Lasting Copies: once the Statue has fallen, its Copies cannot be felled; the falling edge takes them all the same · Unbroken Stone: the Statue stands one more announced attack |
+
+## 6. Growth
 
 Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for the tamer.
 
@@ -97,7 +110,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 | Tireless | +1 HP | +1 AP | +1 HP | Spirit |
 | Even | +1 HP, +1 Tempo | +1 HP | +1 HP, +1 Tempo | Flora, Aquatic |
 
-## 6. Talent and the Special Pool
+## 7. Talent and the Special Pool
 
 **Talent** is drawn when a monster spawns and seen when it is caught.
 
@@ -111,7 +124,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 - **A node of the pool may shut out a Kin or an Element.** A skill of the pool brings its upgrades.
 - **The pool** holds passives (Long Stride, Surefooted, Eager), a skill slot, stats (HP, AP, Tempo, damage), skills of its own (Tackle, Rend, Scurry, Swoop, Flare, Shade Step, Gather: AP now for more in the next turn, Overdrive: two turns in the next round, Second Wind: ends the turn and fills its Tempo, Immortal) and the things that have a home, shut for the members of that home: Feint, Vault, Recall, Shift, Snare, Wall, Riptide.
 
-## 7. The Monsters
+## 8. The Monsters
 
 | Monster | Kin | Element | Its own skill (at once) | Its mastery |
 |---|---|---|---|---|

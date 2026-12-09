@@ -28,12 +28,13 @@ Handover of 2026-12-09, after the cut.
 - **Measured before the cut,** with the AI only and without tamers ([S057](simulation_log.md) to [S061](simulation_log.md)): three against three takes 4.3 to 4.6 rounds with Copies with HP; a higher stage wins clearly, which is wanted; three against one does not stand. Nothing was measured since.
 - **Played:** the user played the test once and chose Copies with HP. The battle as it stands after the cut, with tamers, was played by nobody.
 - **Next, in this order:**
-  1. **User:** decides the progression on two paths (the questions below).
-  2. **Agent:** writes [monsters.md](monsters.md) anew and rebuilds branches, nodes and content.
-  3. **Agent:** measures stages against each other and three against one, as the user ordered for this step.
+  1. **Agent:** rebuilds the content: passives and masteries for the Kins that lost theirs, branches without holes (T70).
+  2. **Agent:** measures stages against each other and three against one, as the user ordered for this step.
+  3. **User:** plays the battle (“Waiting for the User” below).
 - **Not checked by anyone:** the battle on a phone (the installed build is older), Quick Hand by hand. Agent checks were rule tests, battles played through the screen by a script and screenshots.
 - **The shapes (2026-12-09):** twelve in four families of three, each a ladder, with short names ([monsters.md §4](monsters.md#4-the-rule-of-the-branches)); the names and the last step of Around are drafts.
-- **Tests:** 19 cases, 0 failures (full run of `res://tests`).
+- **The Statue branch (2026-12-09):** one branch for every monster that shares the rises with the others: 2 Copies at the start, 3 at one time, a Copy after 1 round, 2 hits, and one of three masteries ([monsters.md §5](monsters.md#5-the-statue-branch)); not measured.
+- **Tests:** 21 cases, 0 failures (full run of `res://tests`).
 - **Concept art:** [concept_art/](concept_art/README.md) holds prompts for 64 monsters and for the board (Plain, Current, the Block in 8 looks); the Block of Wind has no picture (T63).
 
 ## Open Questions for the User
@@ -42,10 +43,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Where does the Statue path hang? | One Statue branch, the same for every monster, beside the branches of Kin, Element and the monster: Copies at the start, Copies at one time, rounds to the next Copy, hits. The stat branch (HP, AP, Tempo, damage) is the Copy path | T70 |
-| 2 | Do the two paths share the rises? | Yes, one store of rises: a rise spent on the Statue is missing for the Copies, and that choice is the depth | T70 |
-| 3 | How far does the Statue path reach? | From 1 Copy at the start, 2 at one time, 2 rounds, 1 hit up to 2 at the start, 3 at one time, 1 round, 2 hits; each step one node, the tiers spread over the stages | T70 |
-| 4 | What ends the Statue path at Immortal? | A mastery, one of three: the Statue can be pushed and pulled 1 square · its Copies stay for good when it falls and cannot be felled (idea of the user) · it stands a third hit | T70 |
+| — | none: the next steps are the agent's, then play | | |
 
 ## Waiting for the User
 
@@ -59,9 +57,9 @@ Only what can be decided today without a test. Every recommendation is a draft.
 <!-- tasks:start -->
 | ID | Task | Status | Epic |
 |---|---|---|---|
-| T70 | [The Statue Battle](todo/to-clarify/battle/T70-the-statue-battle.md) | to-clarify | battle |
 | T67 | [The Frame of a Collection That Lasts](todo/waiting/overworld/T67-the-frame-of-a-collection-that-lasts.md) | waiting | overworld |
 | T63 | [The Look: Ink on Paper](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
+| T70 | [The Statue Battle](todo/open/battle/T70-the-statue-battle.md) | open | battle |
 
 Closed: T66, T68, T69 ([todo/done/](todo/done/)).
 <!-- tasks:end -->

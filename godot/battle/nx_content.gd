@@ -136,6 +136,8 @@ const TRAITS := {
 ## The pool the special branch of a monster is drawn from (one of `TREE_DIR`). It opens at Core; how many nodes a
 ## monster draws and how many rises it gets on top when the branch opens follow its talent (1 to 3).
 const SPECIAL_POOL := &"special_pool"
+## The branch of the Statue, the same for every monster (one of `TREE_DIR`).
+const STATUE_TREE := &"statue"
 const SPECIAL_STAGE := 3
 const TALENT_NODES: Array[int] = [3, 4, 6]
 const TALENT_RISES: Array[int] = [0, 1, 2]
@@ -259,6 +261,7 @@ static func nodes(sp: NxSpecies, nature: StringName = &"", specials: Array = [])
 	out.append_array(tree_nodes(sp.element, sp.skills))
 	if _trees.has(nature):
 		out.append_array(_trees[nature].nodes)
+	out.append_array(tree_nodes(STATUE_TREE))
 	out.append_array(special_nodes(specials))
 	return out
 
@@ -548,6 +551,7 @@ static func node_kind(n: Dictionary) -> String:
 		"learn": return "NEW SKILL"
 		"trait": return "PASSIVE"
 		"hp", "ap", "tempo": return "STAT"
+		"copies", "copies_start", "copy_rounds", "statue_hits", "statue_moves", "statue_lasting": return "STATUE"
 		"slot": return "SKILL SLOT"
 		"all_instant", "all_announced": return "ALL SKILLS"
 	return "SKILL CHANGE"
@@ -563,6 +567,12 @@ static func node_text(n: Dictionary) -> String:
 		"ap": return "+%d AP" % n.value
 		"tempo": return "+%d Tempo" % n.value
 		"slot": return "carries one more skill into a battle"
+		"copies": return "its Statue may have %d more Copy at one time" % n.value
+		"copies_start": return "%d more Copy stands at the start" % n.value
+		"copy_rounds": return "a missing Copy comes %d round sooner" % n.value
+		"statue_hits": return "its Statue stands %d more announced attack" % n.value
+		"statue_moves": return "its Statue can be pushed and pulled, 1 square per action"
+		"statue_lasting": return "once its Statue has fallen, its Copies cannot be felled; the falling edge takes them all the same"
 		"learn": return card_text(card(StringName(n.target)))
 		"damage":
 			match kind:

@@ -11,7 +11,7 @@ static func open_nodes(sp: NxSpecies, taken: Array, nature: StringName = &"", st
 		if taken.has(n.id) or int(n.get("tier", 1)) > stage or (String(n.needs) != "" and not taken.has(n.needs)):
 			continue
 		if n.has("group") and all.any(func(o: Dictionary) -> bool: return o.get("group", "") == n.group and taken.has(o.id)):
-			continue                              # a mastery of the Kin is taken: the others are gone
+			continue                              # a mastery of its group is taken: the others are gone
 		out.append(n)
 	return out
 
@@ -167,6 +167,12 @@ static func unit(sp: NxSpecies, taken: Array, nature: StringName = &"", blueprin
 			"hp": u.max_hp += int(n.value)
 			"ap": u.max_ap += int(n.value)
 			"tempo": u.tempo += int(n.value)
+			"copies": u.copies += int(n.value)
+			"copies_start": u.copies_start += int(n.value)
+			"copy_rounds": u.copy_rounds = maxi(1, u.copy_rounds - int(n.value))
+			"statue_hits": u.statue_hits += int(n.value)
+			"statue_moves": u.statue_moves = true
+			"statue_lasting": u.lasting = true
 			"trait": u.traits.append(StringName(n.target))
 			"all_instant", "all_announced":
 				for c in u.skills:

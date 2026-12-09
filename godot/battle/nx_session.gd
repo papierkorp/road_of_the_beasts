@@ -25,12 +25,7 @@ static var tamer_carried: Array = []
 static var tamer_nodes: Array = []
 ## The battle is fought on the show board: Blocks in every look and the Currents (`NxBattleScreen`).
 static var showcase := false
-## Working values, the same for every monster of both sides: the Copies it may have at one time, how many stand
-## at the start, after how many rounds a missing one comes, the announced attacks its Statue stands.
-static var copies := 2
-static var copies_start := 1
-static var copy_rounds := 2
-static var statue_hits := 1
+
 
 
 ## Draws everything a battle needs at random, at `rank` for monsters and tamer (a rank at random with -1): three

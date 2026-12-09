@@ -1060,9 +1060,12 @@ func _dash(u: NxUnit, card: Dictionary, dir: int) -> void:
 ## Moves a Copy square by square, as far as the way is free; nothing hurts on the way. What stands in the way of
 ## a push is pushed on (`_shove_on`): the whole row moves. A Statue stands, and a guarded Copy (Steadfast) too.
 func _push(t: NxUnit, d: Vector2i, squares: int) -> void:
-	if t.statue or t.guard == 2:
+	if t.guard == 2 or (t.statue and not _statue_goes(t)):
 		_log("hold", t, "%s stands" % t.name if t.statue else "%s holds (Guard)" % t.name)
 		return
+	if t.statue:
+		squares = 1
+		_carried[t.index] = true
 	if t.traits.has(&"heavy"):
 		squares = mini(squares, 1)
 	for k in squares:
@@ -1081,7 +1084,7 @@ func _push(t: NxUnit, d: Vector2i, squares: int) -> void:
 ## What stands in the way of a push is pushed on 1 square, and what stands behind it too: the whole row moves, as
 ## far as the edge, a Block or a Statue lets it. False when it could not move.
 func _shove_on(o: NxUnit, d: Vector2i) -> bool:
-	if o.statue or o.guard == 2 or not o.alive:
+	if o.guard == 2 or not o.alive or (o.statue and not _statue_goes(o)):
 		return false
 	var c := o.pos + d
 	if not inside(c) or ground(c) == BLOCK:
@@ -1091,9 +1094,16 @@ func _shove_on(o: NxUnit, d: Vector2i) -> bool:
 		return false
 	if unit_at(c) != null:
 		return false
+	if o.statue:
+		_carried[o.index] = true
 	o.shoved = true
 	_enter(o, c, "push")
 	return o.pos != c - d
+
+
+## Whether a Statue can be moved now: by the mastery of its monster, and 1 square per action.
+func _statue_goes(st: NxUnit) -> bool:
+	return st.mould != null and st.mould.statue_moves and not _carried.has(st.index)
 
 
 ## A push or a pull moves a Block: it is heavy and goes one square, whatever the skill says. A blocked way leaves
@@ -1162,6 +1172,9 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 			return
 		if t.guard > 0:
 			_log("damage", t, "%s: no damage (%s, Guard)" % [t.name, cause], 0, t.pos, t.pos)
+			return
+		if t.lasting and t.copy_of >= 0 and not units[t.copy_of].alive:      # Lasting Copies: its Statue has fallen
+			_log("damage", t, "%s: no damage (%s, it lasts)" % [t.name, cause], 0, t.pos, t.pos)
 			return
 	var loss := t.hp if sure else (1 if t.statue else amount)
 	if not sure and not t.statue and ((t.traits.has(&"steadfast") and _announced) or (t.traits.has(&"evasive") and not _announced)):

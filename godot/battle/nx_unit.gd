@@ -47,7 +47,7 @@ var stepped := false
 var guard := 0
 ## It sits out its next turn (Stillness): 1, and 2 when its announced attack lapses with it.
 var still := 0
-## A Statue: the goal of its monster. It has no turn, is never moved, calls the Copies of its monster and falls to
+## A Statue: the goal of its monster. It has no turn, is not moved (but by a mastery of its monster), calls the Copies of its monster and falls to
 ## announced attacks alone.
 var statue := false
 ## A Copy: the index of the Statue that called it; -1 for a Statue and for a mould.
@@ -63,6 +63,10 @@ var copies := 2
 var copies_start := 1
 var copy_rounds := 2
 var statue_hits := 1
+## By a mastery of the Statue branch: its Statue can be pushed and pulled, 1 square per action.
+var statue_moves := false
+## By a mastery of the Statue branch: once its Statue has fallen, its Copies cannot be felled.
+var lasting := false
 
 
 func clone() -> NxUnit:
@@ -103,4 +107,6 @@ func clone() -> NxUnit:
 	u.copies_start = copies_start
 	u.copy_rounds = copy_rounds
 	u.statue_hits = statue_hits
+	u.statue_moves = statue_moves
+	u.lasting = lasting
 	return u

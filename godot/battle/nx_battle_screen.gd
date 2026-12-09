@@ -72,11 +72,6 @@ func _new_battle() -> void:
 	for i in NxSession.foe_size:                  # the first rises of a monster drawn for the other side learn skills
 		foes.append(NxBuild.monster(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), rank, rng, NxBuild.SKILLS_FIRST), stage))
 	NxBattle.SIZE = NxBattle.board_size(maxi(mine.size(), foes.size()))
-	for m in mine + foes:                         # working values, the same for every monster
-		m.copies = NxSession.copies
-		m.copies_start = NxSession.copies_start
-		m.copy_rounds = NxSession.copy_rounds
-		m.statue_hits = NxSession.statue_hits
 	b = NxBattle.create(mine, foes, rng.randi())
 	b.board_look = NxBoard2D.random_look(rng)
 	if NxSession.showcase and NxBattle.SIZE == 7:
@@ -868,9 +863,10 @@ func _card_text(u: NxUnit) -> String:
 		var left := "none is due"
 		if u.next_copy > 0:
 			left = "the next at the start of round %d" % maxi(u.next_copy, b.round_no + 1)
-		return t + "Falls to %s · nothing else hurts it · is never moved
+		return t + "Falls to %s · nothing else hurts it · %s
 Copies: %d of %d · %s (a missing one comes after %d rounds)
-When it falls its Copies stay and no more come" % ["the next announced attack" if u.hp == 1 else "%d announced attacks" % u.hp, b.copies_of(u), u.copies, left, u.copy_rounds]
+When it falls its Copies stay and no more come%s" % ["the next announced attack" if u.hp == 1 else "%d announced attacks" % u.hp, "can be pushed and pulled 1 square" if u.mould.statue_moves else "is never moved",
+			b.copies_of(u), u.copies, left, u.copy_rounds, ", and cannot be felled" if u.mould.lasting else ""]
 	if u.copy_of < 0:                         # a monster before its Statue stands
 		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Tempo[/b] %d\nIts Statue: stands %s · %d of %d Copies at the start · a missing one comes after %d rounds\n" % [NxBattle.copy_hp(u), u.max_ap, u.tempo, "1 announced attack" if u.statue_hits <= 1 else "%d announced attacks" % u.statue_hits, mini(u.copies_start, u.copies), u.copies, u.copy_rounds]
 	else:
