@@ -145,6 +145,7 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-09 | A Statue trait per Kin | Every Kin gives the Statue of its monsters one trait, a node of its branch: Retaliation, Bodyguard, Splinter, Far Call, Chosen Call, Last Call, Fresh Call and one more. Which Kin has which is a draft of the agent | all of them as further nodes of the Statue branch for every monster | eight traits exist without stretching | [monsters.md §2](monsters.md#2-kins) |
 | 2026-12-09 | Splinter in place of the Shockwave | The push around a Statue comes when it is hit and still stands, not at the start of every round | a push around the Statue every round | it moved figures without anyone acting and pushed the own guard away | [monsters.md §2](monsters.md#2-kins) |
 | 2026-12-09 | A step out of an announced attack costs as any step | A step that starts in a marked square costs what every step costs: 1 Tempo, or 1 AP | all the AP the Copy has left for such a step paid with AP | — | [battle.md §3](battle.md#3-round-and-turn) |
+| 2026-12-09 | The amount of rises is right | 15 to 17 rises at the highest step against about 40 nodes and the special branch, shared by Statue and Copies, are the right amount: enough is left to decide | — | — | [monsters.md §6](monsters.md#6-growth) |
 
 ## Overworld
 
