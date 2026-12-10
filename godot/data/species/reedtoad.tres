@@ -9,6 +9,7 @@ display_name = "Reedtoad"
 look_kin = 2
 look_body = "lizard"
 look_color = Color(0.35, 0.6, 0.35, 1)
+look_strike = "tongue"
 hp = 3
 ap = 3
 tempo = 3

@@ -13,12 +13,12 @@ signal cell_hovered(cell: Vector2i)
 const GAP := 0.03
 const STEP_TIME := 0.2
 const BODY := 0.86             # size of a figure against a square
-const VIEW_PX := 384
-const VIEW_UNITS := 2.1
-const CAM_PITCH := 30.0
-const CAM_YAW := 28.0
-const LOOK_Y := 0.6
-const ART_TINT := Color(0.9, 0.9, 0.88)
+const VIEW_PX := BodyFigure.VIEW_PX
+const VIEW_UNITS := BodyFigure.VIEW_UNITS
+const CAM_PITCH := BodyFigure.CAM_PITCH
+const LOOK_Y := BodyFigure.LOOK_Y
+const GROUND_TINT := Color(0.43, 0.45, 0.49)       # the plain ground: its paper laid as dark, cool stone
+const GROUND_LINE := Color(0.86, 0.84, 0.78, 0.22)   # the lines between the squares, pale on the dark ground
 const ART_DIR := "res://assets/board/"
 const PLAIN_SPAN := 3.0          # squares one picture of the plain ground lies over
 const DISC_TEETH := 14            # the points of the disc under a figure of the opponent
@@ -26,7 +26,7 @@ const DISC_TEETH := 14            # the points of the disc under a figure of the
 const LOOK_DEFAULT := "earth"
 const BLOCK_SIZE := 0.84         # the width of the picture of a Block against a square
 const STONE := Color(0.62, 0.58, 0.52)      # the disc under what stands and belongs to no side
-const WATER := Color(0.16, 0.33, 0.5)
+const WATER := Color(0.45, 0.7, 0.9)
 const MUTE := Color(0.5, 0.45, 0.38)
 const GOLD := Color(0.93, 0.68, 0.16)
 
@@ -158,42 +158,6 @@ func _process(delta: float) -> void:
 
 # ---------------------------------------------------------------- figures as pictures
 
-## A small world of its own that renders one figure with a clear ground.
-func _figure_view() -> SubViewport:
-	var v := SubViewport.new()
-	v.size = Vector2i(VIEW_PX, VIEW_PX)
-	v.transparent_bg = true
-	v.own_world_3d = true
-	v.msaa_3d = Viewport.MSAA_4X
-	v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	var env := Environment.new()
-	env.background_mode = Environment.BG_CLEAR_COLOR
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(1.0, 0.97, 0.92)
-	env.ambient_light_energy = 0.6
-	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-	var we := WorldEnvironment.new()
-	we.environment = env
-	v.add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-50, 40, 0)
-	sun.light_energy = 0.45
-	sun.light_color = Color(1.0, 0.96, 0.9)
-	v.add_child(sun)
-	var cam := Camera3D.new()
-	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = VIEW_UNITS
-	cam.near = 0.1
-	cam.far = 60.0
-	var target := Vector3(0, LOOK_Y, 0)
-	var dir := Vector3(sin(deg_to_rad(CAM_YAW)) * cos(deg_to_rad(CAM_PITCH)), sin(deg_to_rad(CAM_PITCH)),
-			cos(deg_to_rad(CAM_YAW)) * cos(deg_to_rad(CAM_PITCH)))
-	cam.transform = Transform3D(Basis.looking_at(-dir, Vector3.UP), target + dir * 20.0)
-	cam.current = true
-	v.add_child(cam)
-	return v
-
-
 ## Lays the picture of a Block (the paper cut away, its foot at the bottom of the picture) onto its disc.
 func _place_block(holder: Node2D) -> void:
 	var s: Sprite2D = holder.get_node("Sprite")
@@ -236,13 +200,14 @@ func _make_monster(u: NxUnit) -> Node2D:
 		var body: MonsterBody
 		var size := 1.0
 		if u.statue:                             # its monster in stone, on the plinth of its side
-			body = MonsterBody.of_species(u.species, kin, STONE.lightened(0.15), sp.look_body if sp != null else "auto", sp.element if sp != null else &"")
+			body = MonsterBody.of_species(u.species, kin, STONE.lightened(0.15), sp.look_body if sp != null else "auto", sp.element if sp != null else &"", sp.look_strike if sp != null else "")
 			size = 1.1
 		else:
-			body = MonsterBody.of_species(u.species, kin, color, sp.look_body if sp != null else "auto", sp.element if sp != null else &"")
+			body = MonsterBody.of_species(u.species, kin, color, sp.look_body if sp != null else "auto", sp.element if sp != null else &"", sp.look_strike if sp != null else "")
+		body.view_yaw = deg_to_rad(BodyFigure.CAM_YAW)
 		body.face(facing, true)
 		body.fell.connect(func() -> void: root.visible = false)
-		var view := _figure_view()
+		var view := BodyFigure.make_view()
 		view.add_child(body)
 		root.add_child(view)
 		root.set_meta(&"body", body)
@@ -586,8 +551,9 @@ func _draw_ground() -> void:
 	g.draw_rect(Rect2(plate.position + Vector2(0, _t * 0.14), plate.size), Color(UiTheme.INK, 0.85))
 	g.draw_rect(plate, Color(0.33, 0.30, 0.27))
 	g.draw_rect(plate, UiTheme.INK, false, 3.0)
-	var tex := _picture("plain")
-	g.draw_texture_rect_region(tex, sheet, Rect2(Vector2.ZERO, Vector2(tex.get_size()) * n / PLAIN_SPAN), ART_TINT)
+	var stone := ResourceLoader.exists(ART_DIR + "plain_stone.png")      # painted dark; else the paper, tinted
+	var tex := _picture("plain_stone" if stone else "plain")
+	g.draw_texture_rect_region(tex, sheet, Rect2(Vector2.ZERO, Vector2(tex.get_size()) * n / PLAIN_SPAN), Color.WHITE if stone else GROUND_TINT)
 	if battle.edge_round() > 0 and battle.edge_round() - battle.round_no <= 1:
 		for y in n:
 			for x in n:
@@ -597,7 +563,7 @@ func _draw_ground() -> void:
 		for x in n:
 			if _is_current(Vector2i(x, y)):
 				_draw_current(Vector2i(x, y))
-	var line := Color(UiTheme.INK, 0.3)
+	var line := GROUND_LINE
 	for k in range(1, n):
 		g.draw_line(_origin + Vector2(k * _t, 0), _origin + Vector2(k * _t, n * _t), line, maxf(1.5, _t * 0.014), true)
 		g.draw_line(_origin + Vector2(0, k * _t), _origin + Vector2(n * _t, k * _t), line, maxf(1.5, _t * 0.014), true)

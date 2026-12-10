@@ -10,6 +10,8 @@ extends Resource
 @export var look_kin := 0
 @export var look_body := "auto"
 @export var look_color := Color(0.6, 0.6, 0.6)
+## Look only: what its model strikes with in place of its clip (`MonsterBody.STRIKES`: `tongue`), or nothing.
+@export var look_strike := ""
 @export var hp := 5
 @export var ap := 3
 @export var tempo := 3

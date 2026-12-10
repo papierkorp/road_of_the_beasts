@@ -15,13 +15,14 @@
 - The Block as a painted picture with a look per Element, on stone grey; the material of every look ([concept_art/board.md](../../../concept_art/board.md#the-looks)); what a tamer lays takes the look of the board. The Block of Wind has no picture yet and is shown as that of Earth.
 - The Current: three strokes and a head in one blue for every board; it does not move.
 - The 2D board: the name at the top of the square and the HP as a bar at its foot; own figures seen from behind, the others from the front; no zoom or shift of the board; the plate under the board went with the 3D board.
+- A trial beside the paper figure: a monster as a rigged 3D model in a dark, realistic style ([concept_art/model_3d.md](../../../concept_art/model_3d.md)); the Reedtoad is built. Chosen: which clip serves which movement and how long each plays, the ink line and the light of the bodies on the model, its texture limited to 1024 px, that the overworld shows models before paper figures, how much smaller a broad model is made, and that every body that looks left is turned to show its front like one that looks right; how much brighter a model is shown, the tone of the dark ground with its pale lines and paler Currents until its painted picture is there ([concept_art/board.md](../../../concept_art/board.md#plain)), and how a wild model roams the overworld: freely, off the squares, in strides of a good half square with rests between.
 - The paper figure (`<species id>_paper.png`; the Cragboar is the first): its size on a square, how it moves for a step, an attack and a hit, that it tips over when it falls, mirrored for the other directions; the pale paper edge cut into the picture.
 
 ## Open
 
-- To delete, now that the paper figure is chosen: the sheets of nine poses with the switch “Pose sheets” (the Emberfang and the Cragboar have one), and the model of the Emberfang. The bodies from code stay as working figures until a monster has its paper figure.
+- To delete, now that the paper figure is chosen: the sheets of nine poses with the switch “Pose sheets” (the Emberfang and the Cragboar have one), and the model of the Emberfang; the models stay while the trial of the 3D model runs. The bodies from code stay as working figures until a monster has its paper figure.
 - The same figure shall serve the overworld and the battle; the overworld is not built.
-- Not drawn: the paper figure of 63 species, and that of the Cragboar in its new design (prompts: [concept_art/](../../../concept_art/README.md)), transitions between screens, sounds.
+- Not drawn: 63 monsters. Their prompts ask for the reference picture of a 3D model, written after that of the Reedtoad and untried; a swarm as a model is not tried ([concept_art/monsters.md](../../../concept_art/monsters.md)). Not drawn in the new look either: the board (ground, Current, 8 Blocks) and the overworld (4 grounds, 5 things, the tamer); their prompts are untried, and the game loads no model of a Block, an overworld thing or the tamer. Transitions between screens, sounds.
 - Not seen on a phone since the battle was rebuilt; the installed build is older.
 
 **Done when:** the user has seen the screens and decided the points above.

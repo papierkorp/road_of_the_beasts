@@ -16,7 +16,7 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-Handover of 2026-12-10, after the rework of the progression of the monsters by the agent.
+Handover of 2026-12-10, after the trial of a monster as a 3D model.
 
 - **Read first:** [vision.md](vision.md), the frame of the game.
 - **One battle:** Statues and Copies ([battle.md](battle.md)). **One against one is the main battle** and shall take 2 to 4 rounds.
@@ -27,12 +27,14 @@ Handover of 2026-12-10, after the rework of the progression of the monsters by t
 - **Decided after the rework:** the order by starting Tempo and Tempo as a store of steps stay, the switch that paid steps with AP is gone; the Bolt hits no Statue (built, not measured); the Plinth stays; a point of HP is 2 HP in a Vitality node and a blueprint (built, not measured); no Copy is held back; a mastery costs no rise (Immortal against Core: 57 of 100 before, 62 after, [S070](simulation_log.md)); rises may later be earned in the overworld, so far more nodes than rises are wanted; the share of short battles and the edge of a higher stage are right.
 - **What the measuring found, with the Bolt still hitting Statues:** the side that moves first wins about 70 of 100 even battles, so the first point of Tempo is worth 25 of 100 and a point of HP 3 to 5; slow species stay behind (27 to 67 of 100 wins at Qi Gathering 1, 37 to 60 at Immortal 1); the Bulwark branch and the Sturdy blueprint are the weak ones; a monster without any Statue node loses 63 to 72 of 100; the Plinth is worth nothing; a stage up wins 58 to 69 of 100.
 - **The build:** the setup, a battle drawn at random, a battle the AI plays alone, a show board, the overview with the rule sheet ([godot/README.md](../godot/README.md)). `tools/sim.gd` has options to give one side a stat, a trait or a node ([tools/README.md](../godot/tools/README.md#measuring-series)).
+- **A trial of the look** (T63): the Reedtoad is in the game as a rigged 3D model in a dark, realistic style, made with SeaArt and Tripo ([concept_art/model_3d.md](concept_art/model_3d.md)). It plays its clips, strikes with a tongue built in code, and roams the small overworld freely; the plain ground of the board is laid as dark stone. Ink on paper and the paper figure stay decided until the user judges the trial. The export of Tripo held broken rotations and was repaired by hand, outside the project.
 - **Next, in this order:**
   1. **User:** plays one against one at several stages (“Waiting for the User”) and says what holds.
-  2. **Agent:** nothing without the user; a measuring series only when asked.
+  2. **User:** makes further models from the prompts, first a swarm and a floating or rooted monster, and the picture of the stone ground; looks at them in a battle and in the overworld.
+  3. **Agent:** nothing without the user; a measuring series only when asked.
 - **Not checked by anyone:** the reworked content by hand (new skills, masteries, traits, the price of a node in the setup); the battle on a phone (the installed build is older); Quick Hand by hand. Agent checks were rule tests and a headless start of the three screens.
-- **Tests:** 27 cases, 0 failures (full run of `res://tests`).
-- **Concept art:** [concept_art/](concept_art/README.md) holds one prompt per monster, for its paper figure, and the prompts for the board; the Block of Wind has no picture (T63).
+- **Tests:** 28 cases, 0 failures (full run of `res://tests`).
+- **Concept art:** every prompt in [concept_art/](concept_art/README.md) (64 monsters, board, overworld, tamer) asks for the dark, realistic look of the 3D models; only that of the Reedtoad is tried. The game loads a model for monsters only (T63).
 
 ## Open Questions for the User
 
@@ -46,6 +48,7 @@ None: nothing can be decided today without playing.
 |---|---|---|
 | Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race, and whether the faster monster simply wins; the smaller numbers (HP 2 to 5, damage 1 to 4); own skills that hold, leave Blocks or Currents or give AP; the traits that answer an announcement (Kindle, Splinter, Retaliation, Last Call, Wrath); the price of Statue nodes against nodes for the Copies; the mastery choices of the stat and the special branch; the third skills; whether Copies come back too fast; the tamer skills on Copies, Quick Hand; the edge from round 6; whether Statues and Copies can be told apart at a glance | T70 |
 | A look through the screens, PC and phone | The paper figure of the Cragboar in a battle; the bodies at board size, the colours of the board (“Show Board”), the overview | T63 |
+| Further 3D models and the picture of the stone ground | Whether the dark, realistic models replace the paper figure; whether a swarm and a floating or rooted monster work as a model; whether the export of Tripo is broken again; the Reedtoad in a battle and roaming the overworld | T63 |
 
 ## Tasks
 

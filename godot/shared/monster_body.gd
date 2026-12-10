@@ -21,6 +21,10 @@ enum Kin { BEAST, WINGED, SCALED, SWARM, SPIRIT, STONE, FLORA, VOID }
 var kin: Kin
 ## True while the body falls and after it: the view hides it when `fell` is emitted.
 var down := false
+## Where the viewer stands around the body, in radians from straight ahead of the board (the camera of
+## `BodyFigure`). A body that looks to the far side of the viewer is turned toward them, so that it shows as much
+## of its front as one that looks to the near side; 0 turns nothing.
+var view_yaw := 0.0
 
 var _act: Node3D
 var _core: Node3D
@@ -37,6 +41,9 @@ var _hover := 0.0              # how far a floating body rises and sinks
 var _breath := 0.02
 var _waddle := 0.0             # how far a body without legs rocks from side to side as it walks
 var _lit: Array[BaseMaterial3D] = []      # the materials of a model: a flash lights them
+var _anim: AnimationPlayer     # the clips of a model with bones, else null
+var _tongue: Node3D            # the tongue of a model that strikes with it, else null
+var _lash := 0.0               # 0 … 1 how far the tongue is out
 var _hops := false             # a body without legs hops when it walks
 var _wing_rest := 0.15
 var _time := 0.0
@@ -52,6 +59,19 @@ const THORNBUSH := "res://assets/board/warden_wood.png"
 ## Models of species, one file per species id; a species without one is built from code.
 const MODELS := "res://assets/monster/"
 const MODEL_SIZE := 1.15
+## The ground a model of `MODEL_SIZE` takes, as the diagonal of its length and width: a broad model is made
+## smaller until it takes no more.
+const MODEL_GROUND := 1.08
+## How much brighter than painted the texture of a model is shown: generated textures come out dark.
+const MODEL_LIGHT := 1.45
+## The clips a model with bones may bring, by movement: the first name it has is played; without one the
+## movement is made in code, as for a model without bones. Seconds a clip is played in: `CLIP_TIME`.
+const CLIPS := {&"stand": [&"Idle"], &"walk": [&"Walk", &"Hop"], &"attack": [&"Attack"], &"hit": [&"Hit"], &"fall": [&"Death"]}
+const CLIP_TIME := {&"attack": 0.42, &"hit": 0.4, &"fall": 0.8}
+## What a model may strike with in place of its clip of an attack (`NxSpecies.look_strike`).
+const STRIKES: Array[String] = ["tongue"]
+const TONGUE := Color(0.82, 0.3, 0.36)
+const TONGUE_LENGTH := 0.62
 const BODIES := {
 	Kin.BEAST: ["tiger", "wolf", "bear"],
 	Kin.WINGED: ["hawk", "moth"],
@@ -75,7 +95,9 @@ static func create(p_kin: Kin, color: Color, body: String = "auto", mark: String
 
 
 ## The body of a species: its model if `MODELS` holds one under its id, else the body built from code.
-static func of_species(id: StringName, p_kin: Kin, color: Color, body: String = "auto", mark: StringName = &"") -> MonsterBody:
+## `strike`: what a model strikes with in place of its clip (`STRIKES`), or nothing.
+static func of_species(id: StringName, p_kin: Kin, color: Color, body: String = "auto", mark: StringName = &"",
+		strike: String = "") -> MonsterBody:
 	var path := MODELS + String(id) + ".glb"
 	if not ResourceLoader.exists(path):
 		return create(p_kin, color, body, mark)
@@ -83,18 +105,44 @@ static func of_species(id: StringName, p_kin: Kin, color: Color, body: String = 
 	b.kin = p_kin
 	b._build(color, "")
 	b._build_model(load(path))
+	if strike == "tongue":
+		b._build_tongue()
 	return b
 
 
-## A body from a model without bones (1 unit long, its foot at 0, its head toward +z): it moves as a whole, with
-## the same movements as every body, and rocks from side to side as it walks. A hit lights it up instead of
-## tinting it, since its colours come from a texture.
+## A tongue for a model with a bone `head`: it lies in the mouth, a little ahead of and below that bone, and
+## shoots out along the way the body looks when it attacks (`_lash`).
+func _build_tongue() -> void:
+	var model: Node3D = _core.get_child(0)
+	var mouth := Vector3(0.0, 0.3, 0.4)
+	for sk: Skeleton3D in model.find_children("*", "Skeleton3D", true, false):
+		if sk.find_bone("head") >= 0:
+			var head := sk.get_bone_global_rest(sk.find_bone("head")).origin
+			mouth = Vector3(0.0, head.y - 0.05, head.z + 0.15) * model.scale.x
+	_material(&"tongue", TONGUE)
+	_tongue = _joint(_core, mouth)
+	_part(_tongue, _capsule(0.035, TONGUE_LENGTH), &"tongue", Vector3(0, 0, TONGUE_LENGTH * 0.5), Vector3(90, 0, 0))
+	_part(_tongue, _ball(0.06), &"tongue", Vector3(0, 0, TONGUE_LENGTH))
+	_tongue.visible = false
+
+
+## A body from a model (1 unit long, its foot at 0). A hit lights it up instead of tinting it, since its colours
+## come from a texture.
+## Without bones (its head toward +z) it moves as a whole, with the same movements as every body, and rocks from
+## side to side as it walks.
+## With bones and clips (`CLIPS`) it stands, walks, strikes, flinches and falls with its clips, and the movements
+## in code only carry it (the lunge of an attack, the lean of a push). It is turned so that its bone `head` lies
+## toward +z of its bone `hips`.
 func _build_model(scene: PackedScene) -> void:
 	var model: Node3D = scene.instantiate()
-	model.scale = Vector3.ONE * MODEL_SIZE
 	_core.add_child(model)
+	var box := AABB()
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		box = mi.get_aabb() if box.size == Vector3.ZERO else box.merge(mi.get_aabb())
+	model.scale = Vector3.ONE * MODEL_SIZE * minf(1.0, MODEL_GROUND / maxf(0.01, Vector2(box.size.x, box.size.z).length()))
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		var mat := mi.get_active_material(0).duplicate() as BaseMaterial3D
+		mat.albedo_color = Color(MODEL_LIGHT, MODEL_LIGHT, MODEL_LIGHT)
 		mat.emission_enabled = true
 		mat.emission_energy_multiplier = 0.0
 		mi.material_override = mat
@@ -103,9 +151,55 @@ func _build_model(scene: PackedScene) -> void:
 		line.mesh = mi.mesh
 		line.material_override = _outline_material(0)
 		line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if mi.skin != null:                      # the line bends with the bones of the mesh it follows
+			line.skin = mi.skin
+			line.skeleton = NodePath("../" + String(mi.skeleton))
 		mi.add_child(line)
-	_waddle = 0.07
 	_rest[_core] = [_core.position, _core.rotation]
+	var players := model.find_children("*", "AnimationPlayer", true, false)
+	if players.is_empty():
+		_waddle = 0.07
+		return
+	_anim = players[0]
+	_breath = 0.0
+	for sk: Skeleton3D in model.find_children("*", "Skeleton3D", true, false):
+		var head := sk.find_bone("head")
+		var hips := sk.find_bone("hips")
+		if head < 0 or hips < 0:
+			continue
+		var to_model := Transform3D.IDENTITY
+		var n: Node3D = sk
+		while n != model:
+			to_model = n.transform * to_model
+			n = n.get_parent()
+		var ahead := to_model * sk.get_bone_global_rest(head).origin - to_model * sk.get_bone_global_rest(hips).origin
+		model.rotation.y = -atan2(ahead.x, ahead.z)
+	var stand := _clip_name(&"stand")
+	if stand != &"":
+		_anim.get_animation(stand).loop_mode = Animation.LOOP_LINEAR
+		_anim.play(stand)
+		_anim.seek(fmod(_time, _anim.get_animation(stand).length))        # bodies do not move in step
+
+
+## The clip of this body for a movement of `CLIPS`, or nothing.
+func _clip_name(movement: StringName) -> StringName:
+	if _anim != null:
+		for clip: StringName in CLIPS[movement]:
+			if _anim.has_animation(clip):
+				return clip
+	return &""
+
+
+## Plays the clip of a movement within `seconds`, then stands again unless `stay`. False without such a clip.
+func _clip(movement: StringName, seconds: float, stay := false) -> bool:
+	var clip := _clip_name(movement)
+	if clip == &"":
+		return false
+	_anim.clear_queue()
+	_anim.play(clip, 0.06, _anim.get_animation(clip).length / maxf(seconds, 0.05))
+	if not stay and _clip_name(&"stand") != &"":
+		_anim.queue(_clip_name(&"stand"))
+	return true
 
 
 func _build(color: Color, body: String) -> void:
@@ -169,13 +263,14 @@ func face(dir: Vector2, at_once: bool = false) -> void:
 	if dir.length_squared() < 0.001:
 		return
 	_yaw_target = atan2(dir.x, dir.y)
+	_yaw_target += 2.0 * view_yaw * maxf(0.0, -sin(_yaw_target) * signf(view_yaw))
 	if at_once:
 		rotation.y = _yaw_target
 
 
 ## Walk on the spot for `seconds` (the view moves the body).
 func walk(seconds: float) -> void:
-	if down:
+	if down or _clip(&"walk", seconds):
 		return
 	if _walk_tween != null:
 		_walk_tween.kill()
@@ -190,6 +285,18 @@ func attack() -> void:
 	var tw := _begin()
 	if tw == null:
 		return
+	if _tongue != null:                      # it stays where it stands and lashes out with its tongue
+		tw.tween_property(_act, "position", Vector3(0, 0.0, -0.06), 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(_act, "scale", Vector3(1.05, 0.93, 1.05), 0.09)
+		tw.tween_property(self, "_lash", 1.0, 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(_act, "position", Vector3(0, 0.02, 0.1), 0.07)
+		tw.parallel().tween_property(_act, "scale", Vector3(0.97, 1.05, 0.97), 0.07)
+		tw.tween_interval(0.06)
+		tw.tween_property(self, "_lash", 0.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(_act, "position", Vector3.ZERO, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(_act, "scale", Vector3.ONE, 0.2)
+		return
+	_clip(&"attack", CLIP_TIME.attack)
 	tw.tween_property(_act, "position", Vector3(0, 0.02, -0.1), 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(_act, "rotation:x", -0.16, 0.09)
 	tw.tween_property(_act, "position", Vector3(0, 0.04, 0.3), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -226,6 +333,8 @@ func hit(delay: float = 0.0) -> void:
 	if tw == null:
 		return
 	flash(UiTheme.PAPER_LIGHT, delay)
+	if _clip_name(&"hit") != &"":
+		tw.tween_callback(_clip.bind(&"hit", CLIP_TIME.hit))
 	tw.tween_property(_act, "position", Vector3(0, 0, -0.12), 0.05)
 	tw.parallel().tween_property(_act, "rotation:x", -0.3, 0.05)
 	tw.parallel().tween_property(_act, "scale", Vector3(1.1, 0.88, 1.1), 0.05)
@@ -274,10 +383,14 @@ func defeated(delay: float = 0.0) -> void:
 		return
 	down = true
 	flash(UiTheme.CINNABAR, delay)
-	tw.tween_property(_act, "rotation:z", 1.45, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(_act, "position:y", 0.12, 0.3)
-	tw.parallel().tween_property(self, "_walk", 0.0, 0.1)
-	tw.tween_interval(0.22)
+	if _clip_name(&"fall") != &"":           # it falls with its own clip and lies
+		tw.tween_callback(_clip.bind(&"fall", CLIP_TIME.fall, true))
+		tw.tween_interval(CLIP_TIME.fall + 0.2)
+	else:
+		tw.tween_property(_act, "rotation:z", 1.45, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.parallel().tween_property(_act, "position:y", 0.12, 0.3)
+		tw.parallel().tween_property(self, "_walk", 0.0, 0.1)
+		tw.tween_interval(0.22)
 	tw.tween_property(_act, "scale", Vector3.ONE * 0.02, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(fell.emit)
 
@@ -288,6 +401,8 @@ func stand_up() -> void:
 	if _act_tween != null:
 		_act_tween.kill()
 	_settle()
+	if _clip_name(&"stand") != &"":
+		_anim.play(_clip_name(&"stand"))
 
 
 func _begin(delay: float = 0.0) -> Tween:
@@ -307,6 +422,7 @@ func _settle() -> void:
 	_act.rotation = Vector3.ZERO
 	_act.scale = Vector3.ONE
 	_strike = 0.0
+	_lash = 0.0
 
 
 # ---------- every frame ----------
@@ -318,6 +434,9 @@ func _process(delta: float) -> void:
 	for m in _lit:
 		m.emission = _flash_color
 		m.emission_energy_multiplier = _flash * 0.7
+	if _tongue != null:
+		_tongue.visible = _lash > 0.02 and not down
+		_tongue.scale.z = maxf(0.02, _lash)
 	if down:
 		return
 	for j in _rest:

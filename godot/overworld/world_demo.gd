@@ -7,6 +7,8 @@ extends Control
 const MENU_SCENE := "res://game/menu.tscn"
 const ART := "res://assets/overworld/%s.png"
 const STEP_TIME := 0.24
+const STRIDE := 0.62             # squares a roaming monster covers in one stride
+const STRIDE_TIME := 0.5
 ## Squares of the map the window shows from top to bottom.
 const ROWS_SEEN := 8.5
 ## Squares one picture of a ground lies over, each way.
@@ -151,9 +153,15 @@ func _feet(c: Vector2i) -> Vector2:
 
 
 func _build() -> void:
-	var papers: Array[StringName] = []
+	var papers: Array[StringName] = []         # every species with a figure: the models first, then the paper figures
+	var friend := FALLBACK                     # the first paper figure follows the tamer; the models are wild
 	for id in NxContent.species_ids():
-		if ResourceLoader.exists(SheetFigure.PAPERS % String(id)):
+		if BodyFigure.has_model(id):
+			papers.append(id)
+	for id in NxContent.species_ids():
+		if not BodyFigure.has_model(id) and ResourceLoader.exists(SheetFigure.PAPERS % String(id)):
+			if papers.is_empty() or BodyFigure.has_model(papers[-1]):
+				friend = id
 			papers.append(id)
 	if papers.is_empty():
 		papers.append(FALLBACK)
@@ -183,14 +191,15 @@ func _build() -> void:
 					_player.position = _feet(c)
 				"F":
 					_friend_at = c
-					_friend = _figure("", papers[next % papers.size()])
-					next += 1
+					_friend = _figure("", friend)
 					_friend.position = _feet(c)
 				"W":
-					var node := _figure("", papers[next % papers.size()])
+					var wild: StringName = papers[next % papers.size()]
+					var node := _figure("", wild)
 					next += 1
 					node.position = _feet(c)
-					_wild.append({node = node, at = c, home = c})
+					_wild.append({node = node, at = c, home = c, roams = BodyFigure.has_model(wild),
+							heading = _rng.randf() * TAU, strides = 0, rest = _rng.randf_range(0.2, 1.5)})
 
 
 ## Something that stands on square `c` and takes it: its picture `name` if there is one, `wide` squares wide with
@@ -214,11 +223,13 @@ func _stand(c: Vector2i, name: String, wide: float, draw: Callable) -> void:
 	_stage.add_child(holder)
 
 
-## A paper figure: of a species, or of the picture `name` in `assets/overworld/`; without a picture a figure
-## painted in code.
+## A figure: the model of a species, else its paper figure, or that of the picture `name` in `assets/overworld/`;
+## without any a figure painted in code.
 func _figure(name: String, species: StringName) -> Node2D:
 	var f: Node2D
-	if species != &"" and ResourceLoader.exists(SheetFigure.PAPERS % String(species)):
+	if species != &"" and BodyFigure.has_model(species):
+		f = BodyFigure.create(species, _t * 1.15)
+	elif species != &"" and ResourceLoader.exists(SheetFigure.PAPERS % String(species)):
 		f = SheetFigure.of_picture(load(SheetFigure.PAPERS % String(species)), true, _t * 1.15)
 	elif name != "" and ResourceLoader.exists(ART % (name + "_paper")):
 		f = SheetFigure.of_picture(load(ART % (name + "_paper")), true, _t * 1.25)
@@ -234,6 +245,7 @@ func _figure(name: String, species: StringName) -> Node2D:
 
 func _process(delta: float) -> void:
 	_world.position = _world.position.lerp(_camera(), minf(1.0, delta * 9.0))
+	_roam(delta)
 	if _moving:
 		return
 	for action: StringName in DIRS:
@@ -325,10 +337,10 @@ func _way(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 	return out
 
 
-## Now and then a wild monster takes a step, never far from where it lives.
+## Now and then a wild paper figure takes a step, never far from where it lives. A model roams (`_roam`).
 func _wander() -> void:
 	for w in _wild:
-		if _rng.randf() > 0.45:
+		if w.roams or _rng.randf() > 0.45:
 			continue
 		var d: Vector2i = DIRS.values()[_rng.randi_range(0, 3)]
 		var to: Vector2i = w.at + d
@@ -336,6 +348,57 @@ func _wander() -> void:
 			continue
 		_move(w.node, w.at, to)
 		w.at = to
+
+
+## A wild model walks freely over the map, not from square to square: a few strides in a row, each a little off
+## the way of the last, then it rests and goes on another way. A stride that would end where something stands
+## turns it aside. `at` is the square its feet are on: there the tamer meets it.
+func _roam(delta: float) -> void:
+	for w in _wild:
+		if not w.roams:
+			continue
+		w.rest -= delta
+		if w.rest > 0.0:
+			continue
+		if w.strides <= 0:
+			w.strides = _rng.randi_range(2, 5)
+			w.heading += _rng.randf_range(-1.8, 1.8)
+			w.rest = _rng.randf_range(0.7, 2.4)
+			continue
+		w.strides -= 1
+		var from: Vector2 = w.node.position
+		var to := from
+		var found := false
+		for attempt in 6:
+			to = from + Vector2.from_angle(w.heading) * _t * STRIDE
+			if _room_at(to, w):
+				found = true
+				break
+			w.heading += _rng.randf_range(0.9, 2.2) * (1.0 if _rng.randf() < 0.5 else -1.0)
+		if not found:
+			w.rest = 0.6
+			continue
+		w.heading += _rng.randf_range(-0.45, 0.45)
+		w.node.face(to - from)
+		w.node.walk(STRIDE_TIME)
+		create_tween().tween_property(w.node, "position", to, STRIDE_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		w.at = Vector2i((to / _t).floor())
+		w.rest = STRIDE_TIME + _rng.randf_range(0.0, 0.22)
+
+
+## Whether the roaming monster `w` has room to stand with its feet at `p`: nothing that blocks under its body, and
+## neither the tamer, its monster nor another wild one on that square.
+func _room_at(p: Vector2, w: Dictionary) -> bool:
+	for off: Vector2 in [Vector2(-0.32, 0), Vector2(0.32, 0), Vector2(0, -0.3), Vector2(0, 0.2)]:
+		if _blocked.has(Vector2i(((p + off * _t) / _t).floor())):
+			return false
+	var c := Vector2i((p / _t).floor())
+	if c == _player_at or c == _friend_at:
+		return false
+	for other in _wild:
+		if not is_same(other, w) and other.at == c:
+			return false
+	return true
 
 
 func _say(text: String) -> void:
