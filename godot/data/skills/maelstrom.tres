@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"maelstrom"
+display_name = "Maelstrom"
+kind = &"strike"
+cost = 2
+damage = 0
+push = -1
+shape = &"ring2"
+reach = 0
+upgrades = Array[Dictionary]([{"name": "Fierce Maelstrom", "effect": "damage", "value": 1}, {"name": "Wide Maelstrom", "effect": "shape", "value": "burst"}, {"name": "Forceful Maelstrom", "effect": "push", "value": 1}])

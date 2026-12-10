@@ -57,8 +57,6 @@ var copy_of := -1
 var mould: NxUnit = null
 var called := 0
 var next_copy := 0
-## Statue with Chosen Call: the side its next Copy comes on first (an index of `NxBattle.DIRS`); -1: the fixed order.
-var call_dir := -1
 ## A Copy with Fresh Call that has not had a turn yet: 1 AP more in it.
 var fresh := false
 ## What a monster gives its Statue: the Copies it may have at one time, how many stand at the start, after how
@@ -67,15 +65,12 @@ var copies := 2
 var copies_start := 1
 var copy_rounds := 2
 var statue_hits := 1
-## The path of the Plinth: its Statue can be pushed and pulled, 1 square per action; `statue_sworn`: by its own side
-## alone; `statue_strides`: as far as the skill moves.
+## The path of the Plinth: its own side can push and pull its Statue, 1 square per action; `statue_strides`: as far
+## as the skill moves.
 var statue_moves := false
-var statue_sworn := false
 var statue_strides := false
 ## By a Statue mastery: its Copies have so many HP more.
 var copy_hp_more := 0
-## By a Statue mastery: once its Statue has fallen, its Copies cannot be felled.
-var lasting := false
 
 
 func clone() -> NxUnit:
@@ -112,15 +107,12 @@ func clone() -> NxUnit:
 	u.mould = mould              # never changed during a battle
 	u.called = called
 	u.next_copy = next_copy
-	u.call_dir = call_dir
 	u.fresh = fresh
 	u.copies = copies
 	u.copies_start = copies_start
 	u.copy_rounds = copy_rounds
 	u.statue_hits = statue_hits
 	u.statue_moves = statue_moves
-	u.statue_sworn = statue_sworn
 	u.statue_strides = statue_strides
 	u.copy_hp_more = copy_hp_more
-	u.lasting = lasting
 	return u

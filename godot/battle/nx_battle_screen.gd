@@ -397,10 +397,6 @@ func _on_cell(c: Vector2i) -> void:
 			_aim_dir = dir
 			_refresh()
 		return
-	var st := b.unit_at(c)
-	if st != null and st.statue and st.side == u.side and b.turn_call(st):      # Chosen Call: tap the own Statue
-		_inspect(c)
-		return
 	var d := c - u.pos
 	if absi(d.x) + absi(d.y) == 1 and b.unit_at(c) == null:
 		if b.step(NxBattle.DIRS.find(d)):
@@ -462,8 +458,6 @@ func _statue_traits(st: NxUnit) -> String:
 	for id in st.mould.traits:
 		if String(NxContent.TRAITS[id][1]).begins_with("its Statue: "):
 			t += "\n[b]%s[/b] · %s" % [NxContent.TRAITS[id][0], String(NxContent.TRAITS[id][1]).trim_prefix("its Statue: ")]
-	if st.mould.traits.has(&"chosencall"):
-		t += "\nIts next Copy comes %s first" % (NxBattle.DIR_NAMES[st.call_dir] if st.call_dir >= 0 else "north")
 	return t
 
 
@@ -880,8 +874,8 @@ func _card_text(u: NxUnit) -> String:
 			left = "the next at the start of round %d" % maxi(u.next_copy, b.round_no + 1)
 		return t + "Falls to %s · nothing else hurts it · %s
 Copies: %d of %d · %s (the missing ones come after %d rounds)
-When it falls its Copies stay and no more come%s" % ["the next announced attack" if u.hp == 1 else "%d announced attacks" % u.hp, _plinth_text(u.mould),
-			b.copies_of(u), u.copies, left, u.copy_rounds, ", and cannot be felled" if u.mould.lasting else ""] + _statue_traits(u)
+When it falls its Copies stay and no more come" % ["the next announced attack" if u.hp == 1 else "%d announced attacks" % u.hp, _plinth_text(u.mould),
+			b.copies_of(u), u.copies, left, u.copy_rounds] + _statue_traits(u)
 	if u.copy_of < 0:                         # a monster before its Statue stands
 		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Tempo[/b] %d\nIts Statue: stands %s · %d of %d Copies at the start · the missing ones come after %d rounds\n" % [NxBattle.copy_hp(u), u.max_ap, u.tempo, "1 announced attack" if u.statue_hits <= 1 else "%d announced attacks" % u.statue_hits, mini(u.copies_start, u.copies), u.copies, u.copy_rounds]
 	else:
@@ -912,4 +906,4 @@ When it falls its Copies stay and no more come%s" % ["the next announced attack"
 static func _plinth_text(m: NxUnit) -> String:
 	if not m.statue_moves:
 		return "is never moved"
-	return "can be pushed and pulled %s%s" % ["as far as the skill moves" if m.statue_strides else "1 square", " by its own side alone" if m.statue_sworn else ""]
+	return "its own side can push and pull it %s" % ("as far as the skill moves" if m.statue_strides else "1 square per action")

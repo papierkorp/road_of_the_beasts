@@ -132,7 +132,7 @@ func _change_rises(by: int) -> void:
 		for n in NxContent.nodes(sp, m.nature, m.get("specials", [])):
 			if m.nodes.has(n.id) and int(n.get("tier", 1)) > stage:
 				NxBuild.drop(sp, m.nodes, n.id, m.nature, m.get("specials", []))
-		while m.nodes.size() > NxBuild.rises(NxSession.monster_rank, m.get("talent", 1)):
+		while NxBuild.spent(sp, m.nodes, m.nature, m.get("specials", [])) > NxBuild.rises(NxSession.monster_rank, m.get("talent", 1)):
 			NxBuild.drop(sp, m.nodes, m.nodes[-1], m.nature, m.get("specials", []))
 	_rebuild()
 
@@ -140,7 +140,7 @@ func _change_rises(by: int) -> void:
 func _rebuild() -> void:
 	_rises.text = "Monsters: %s · %d rises" % [NxBuild.tamer_rank_name(NxSession.monster_rank), NxBuild.rises(NxSession.monster_rank)]
 	for m in NxSession.team:                      # a talent set lower, a mastery chosen anew: what no longer fits goes
-		while m.nodes.size() > NxBuild.rises(NxSession.monster_rank, m.get("talent", 1)):
+		while NxBuild.spent(NxContent.species(m.species), m.nodes, m.nature, m.get("specials", [])) > NxBuild.rises(NxSession.monster_rank, m.get("talent", 1)):
 			NxBuild.drop(NxContent.species(m.species), m.nodes, m.nodes[-1], m.nature, m.get("specials", []))
 	for c in _columns.get_children():
 		c.queue_free()
@@ -247,7 +247,7 @@ func _column(i: int) -> Control:
 	card.fit_content = true
 	card.add_theme_font_size_override("normal_font_size", 16)
 	card.add_theme_font_size_override("bold_font_size", 16)
-	var t := "[b]HP[/b] %d (a Copy: %d)   [b]AP[/b] %d   [b]Tempo[/b] %d\n" % [u.max_hp, NxBattle.copy_hp(u), u.max_ap, u.tempo]
+	var t := "[b]HP[/b] %d   [b]AP[/b] %d   [b]Tempo[/b] %d\n" % [NxBattle.copy_hp(u), u.max_ap, u.tempo]
 	for id in u.traits:
 		t += "[b]Passive · %s[/b]: %s\n" % [NxContent.TRAITS[id][0], NxContent.TRAITS[id][1]]
 	t += "[b]Skills · its own, and %d of %d carried[/b] (it knows %d more)\n" % [carried.size(), slots, u.skills.size() - sp.skills.size()]
@@ -275,7 +275,7 @@ func _column(i: int) -> Control:
 			_rebuild())
 
 	var rises := NxBuild.rises(NxSession.monster_rank, m.talent)
-	var left: int = rises - m.nodes.size()
+	var left: int = rises - NxBuild.spent(sp, m.nodes, m.nature, m.specials)
 	var head := Label.new()
 	head.text = "Tree · %d of %d rises left" % [left, rises]
 	head.add_theme_color_override("font_color", UiTheme.ACCENT)
@@ -332,7 +332,8 @@ func _branch(parent: Control, sp: NxSpecies, m: Dictionary, nodes: Array[Diction
 	var x := Button.new()
 	var tier := int(n.get("tier", 1))
 	var stage := NxBuild.tamer_stage(NxSession.monster_rank)
-	x.text = "%s%s · %s%s — %s%s" % ["↳ " if depth > 0 else "", NxContent.node_kind(n), n.name, "", NxContent.node_text(n), "" if tier <= stage else "  (from %s)" % NxContent.TAMER_STAGES[tier - 1]]
+	var price := int(n.get("rises", 1))
+	x.text = "%s%s · %s%s — %s%s" % ["↳ " if depth > 0 else "", NxContent.node_kind(n), n.name, "" if price == 1 else " · %d rises" % price, NxContent.node_text(n), "" if tier <= stage else "  (from %s)" % NxContent.TAMER_STAGES[tier - 1]]
 	x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	x.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	x.add_theme_font_size_override("font_size", 15)
@@ -341,7 +342,7 @@ func _branch(parent: Control, sp: NxSpecies, m: Dictionary, nodes: Array[Diction
 	x.toggle_mode = true
 	x.button_pressed = taken
 	var other: bool = n.has("group") and nodes.any(func(o: Dictionary) -> bool: return o.get("group", "") == n.group and o.id != n.id and m.nodes.has(o.id))
-	x.disabled = not taken and (not open or left <= 0 or tier > stage or other)
+	x.disabled = not taken and (not open or left < price or tier > stage or other)
 	x.pressed.connect(func():
 		if taken:
 			NxBuild.drop(sp, m.nodes, n.id, m.nature, m.specials)

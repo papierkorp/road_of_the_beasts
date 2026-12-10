@@ -4,12 +4,13 @@
 
 [resource]
 script = ExtResource("1")
-id = &"boulder"
-display_name = "Boulder"
-kind = &"surge"
+id = &"rampart"
+display_name = "Rampart"
+kind = &"terrain"
 cost = 2
-damage = 4
+damage = 0
 push = 0
-shape = &"line3"
+shape = &"arc"
 reach = 0
-upgrades = Array[Dictionary]([])
+upgrades = Array[Dictionary]([{"name": "Quick Rampart", "effect": "cost", "value": 1}])
+lays = &"block"

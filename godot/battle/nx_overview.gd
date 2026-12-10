@@ -236,14 +236,14 @@ static func _members(branch: StringName) -> String:
 
 
 static func _kins() -> String:
-	var t := "The Kin is the body. Its branch: the passive every member can take, its skills (from Qi Gathering, from Foundation) with their upgrades, one skill slot, and at Immortal its masteries, of which a monster takes one.\n"
+	var t := "The Kin is the body. Its branch: the passive every member can take, its skills (from Qi Gathering, Foundation and Core) with their upgrades, one skill slot, and at Immortal its masteries, of which a monster takes one.\n"
 	for id in NxContent.kin_ids():
 		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)]) + _nodes(NxContent.tree_nodes(id))
 	return t
 
 
 static func _elements() -> String:
-	var t := "The Element is the power. Its branch: its skills (its announced attack from Qi Gathering, the other from Foundation) with their upgrades, and its Statue: a trait from Foundation and two of the four paths (Stone, Host, Call, Plinth). A path is a chain of two or three nodes and ends at Immortal in a mastery; a Statue takes one mastery. A rise spent on the Statue is missing for the Copies.\n"
+	var t := "The Element is the power. Its branch: its skills (its announced attack from Qi Gathering, the others from Foundation and Core) with their upgrades, and its Statue: a trait from Foundation and two of the four paths (Stone, Host, Call, Plinth). A path is a node from Foundation and a mastery at Immortal; a Statue takes one mastery. A rise spent on the Statue is missing for the Copies, and what raises a Statue may cost 2 or 3 rises.\n"
 	for id in NxContent.element_ids():
 		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)])
 		t += _nodes(NxContent.tree_nodes(id))
@@ -258,7 +258,7 @@ static func _branches(ids: Array, intro: String) -> String:
 
 
 static func _pool() -> String:
-	var t := "The special branch of a monster opens at %s. When a monster spawns it draws nodes from this pool, as many as its talent says (%s: %d · %s: %d · %s: %d), from all of it. A node may shut out a Kin or an Element. A skill of the pool brings its upgrades.\n\n" % [
+	var t := "The special branch of a monster opens at %s. When a monster spawns it draws nodes from this pool, as many as its talent says (%s: %d · %s: %d · %s: %d), from all of it. A node may shut out a Kin or an Element. A skill of the pool brings its upgrades. It also draws masteries of the pool (2, 2 or 3 by talent) that open at Immortal, and takes one of them.\n\n" % [
 		NxContent.TAMER_STAGES[NxContent.SPECIAL_STAGE - 1], NxContent.TALENT_NAMES[0], NxContent.TALENT_NODES[0], NxContent.TALENT_NAMES[1], NxContent.TALENT_NODES[1], NxContent.TALENT_NAMES[2], NxContent.TALENT_NODES[2]]
 	var rows: Array = []
 	var nodes := NxContent.tree_nodes(NxContent.SPECIAL_POOL)
@@ -400,7 +400,7 @@ static func rules() -> String:
 		]],
 		["Statue and Copies", [
 			"A Statue is never moved · it has no HP: it stands the announced attacks its monster gives it (1 at first)",
-			"[b]The Element[/b] of a monster gives its Statue a trait and two of four paths, each a chain that ends in a mastery: Stone (more hits) · Host (more Copies) · Call (Copies sooner) · Plinth (a Statue that can be pushed and pulled)",
+			"[b]The Element[/b] of a monster gives its Statue a trait and two of four paths, each a chain that ends in a mastery: Stone (more hits) · Host (more Copies) · Call (Copies sooner) · Plinth (a Statue its own side can push and pull) · what raises a Statue may cost 2 or 3 rises",
 			"A Copy has [b]HP[/b], [b]AP[/b] and [b]Tempo[/b], the skills its monster carries and its passives",
 			"A monster says: how many Copies at one time (2 at first) · how many at the start (1) · after how many rounds the missing ones come (2)",
 			"Before round 1 the Statues are set by hand, on any free Plain square · the slowest monster's first, the fastest's last",

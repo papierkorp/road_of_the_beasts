@@ -6,6 +6,6 @@
 script = ExtResource("1")
 id = &"elem_fire"
 display_name = "Fire"
-skills = Array[StringName]([&"blaze", &"spark"])
-statue_trait = &"chosencall"
+skills = Array[StringName]([&"blaze", &"spark", &"flare"])
+statue_trait = &"kindle"
 statue_paths = Array[StringName]([&"host", &"call"])

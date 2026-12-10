@@ -145,7 +145,7 @@ static func score(b: NxBattle, side: int) -> float:
 		for c: Vector2i in bolt.cells:
 			var t := b.unit_at(c)
 			if t != null:
-				total += _held(b, t, NxBattle.announced_damage(bolt.damage), side) * (1.0 if t.side != side else -1.0)
+				total += _held(b, t, int(bolt.damage), side) * (1.0 if t.side != side else -1.0)
 	if b.again >= 0:
 		total += 6.0 if b.units[b.again].side == side else -6.0
 	for u in b.units:

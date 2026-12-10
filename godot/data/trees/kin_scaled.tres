@@ -7,5 +7,5 @@ script = ExtResource("1")
 id = &"kin_scaled"
 display_name = "Scaled"
 passive = &"braced"
-skills = Array[StringName]([&"ram", &"charge"])
+skills = Array[StringName]([&"ram", &"charge", &"rampage"])
 masteries = Array[StringName]([&"juggernaut", &"raptor", &"stubborn"])

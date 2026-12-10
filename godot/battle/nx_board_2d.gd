@@ -525,7 +525,7 @@ func _draw() -> void:
 				threats[u.side][c] = (threats[u.side][c] + "+" + text) if threats[u.side].has(c) else text
 	for bolt in battle.bolts:
 		for c: Vector2i in bolt.cells:
-			var text := "%d⚡" % NxBattle.announced_damage(bolt.damage)
+			var text := "%d⚡" % int(bolt.damage)
 			threats[bolt.side][c] = (threats[bolt.side][c] + "+" + text) if threats[bolt.side].has(c) else text
 	var aimed := {}
 	for cells: Array in aim.get("dirs", []):

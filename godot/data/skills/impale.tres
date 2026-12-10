@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"impale"
+display_name = "Impale"
+kind = &"strike"
+cost = 2
+damage = 2
+push = 0
+shape = &"line2"
+reach = 0
+upgrades = Array[Dictionary]([{"name": "Fierce Impale", "effect": "damage", "value": 1}, {"name": "Long Impale", "effect": "shape", "value": "line3"}, {"name": "Quick Impale", "effect": "cost", "value": 1}])

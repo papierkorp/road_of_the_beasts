@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 func _monster(name: String, tempo: int, skills: Array, copies := 2, at_start := 1, rounds := 2) -> NxUnit:
 	var u := NxUnit.new()
 	u.name = name
-	u.max_hp = 9
+	u.max_hp = 3
 	u.max_ap = 3
 	u.tempo = tempo
 	u.copies = copies
@@ -52,7 +52,7 @@ func test_every_monster_has_a_statue_and_its_copies_at_the_start() -> void:
 	assert_int(x.copies_of(x.units[1])).is_equal(1)
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 5))           # north of its Statue first
 	assert_that(x.units[3].pos).is_equal(Vector2i(2, 6))           # then west
-	assert_int(x.units[2].max_hp).is_equal(3)                      # a third of the 9 HP of its monster
+	assert_int(x.units[2].max_hp).is_equal(3)                      # the HP of its monster
 	assert_bool(x.active().copy_of == 0).is_true()                 # Copies have the turns, Statues none
 	assert_int(x.queue.size()).is_equal(3)
 
@@ -92,11 +92,11 @@ func test_a_skill_at_once_hurts_a_copy_and_neither_hurts_nor_moves_a_statue() ->
 	assert_bool(x.over).is_false()
 
 
-func test_an_announced_attack_deals_half_to_a_copy_and_a_new_copy_comes_after_its_rounds() -> void:
+func test_an_announced_attack_acts_at_the_start_of_the_next_turn_and_a_new_copy_comes_after_its_rounds() -> void:
 	var x := _battle(_monster("A", 3, [&"ram", &"rend"], 1), _monster("B", 1, [&"ram", &"rend"], 1, 1, 2))
 	var a := x.units[2]
 	var foe := x.units[3]
-	assert_int(x.skill_damage(a, a.skills[1])).is_equal(4)         # Rend: 7, half rounded up
+	assert_int(x.skill_damage(a, a.skills[1])).is_equal(4)         # Rend, as its card says
 	a.pos = Vector2i(2, 3)
 	foe.pos = Vector2i(2, 2)
 	x.use_skill(1, 0)                                              # A announces Rend north
@@ -206,63 +206,42 @@ func test_shapes_stand_on_four_ladders_and_a_diagonal_is_struck_and_not_moved() 
 	assert_that(x.units[4].pos).is_not_equal(Vector2i(3, 2))
 
 
-func test_the_element_raises_what_a_monster_gives_its_statue() -> void:
+func test_the_element_raises_what_a_monster_gives_its_statue_and_a_path_node_costs_more_than_one_rise() -> void:
 	var sp := NxContent.species(&"stoneward")                      # Earth: hits and a third Copy
 	var plain := NxBuild.unit(sp, [], &"", &"", 4)
 	assert_array([plain.copies, plain.copies_start, plain.copy_rounds, plain.statue_hits]).is_equal([2, 1, 2, 1])
-	var grown := NxBuild.unit(sp, ["st_start", "st_copies", "st_hits", "st_hits2"], &"", &"", 4)
-	assert_array([grown.copies, grown.copies_start, grown.copy_rounds, grown.statue_hits]).is_equal([3, 2, 2, 3])
-	var fire := NxContent.species(&"emberfang")                    # Fire: a second Copy at the start, the next sooner
+	var grown := NxBuild.unit(sp, ["st_copies", "st_hits", "st_hits2"], &"", &"", 4)
+	assert_array([grown.copies, grown.copies_start, grown.copy_rounds, grown.statue_hits]).is_equal([3, 1, 2, 3])
+	assert_int(NxBuild.spent(sp, ["st_copies", "st_hits", "st_hits2"])).is_equal(6)      # Third Copy 2, Firm Stone 3, the mastery 1
+	var fire := NxContent.species(&"emberfang")                    # Fire: more Copies, the next sooner
 	assert_bool(NxBuild.open_nodes(fire, [], &"", 1).any(func(n: Dictionary) -> bool: return String(n.id).begins_with("st_"))).is_false()
-	var quick := NxBuild.unit(fire, ["st_start", "st_rounds", "st_hale"], &"", &"", 4)
-	assert_array([quick.copies, quick.copies_start, quick.copy_rounds, quick.statue_hits]).is_equal([2, 2, 1, 1])
-	assert_int(NxBattle.copy_hp(quick)).is_equal(NxBattle.copy_hp(NxBuild.unit(fire, [], &"", &"", 4)) + 1)      # Hale Call
+	var quick := NxBuild.unit(fire, ["st_copies", "st_start", "st_rounds"], &"", &"", 4)
+	assert_array([quick.copies, quick.copies_start, quick.copy_rounds, quick.statue_hits]).is_equal([3, 2, 1, 1])
+	assert_int(NxBattle.copy_hp(NxBuild.unit(fire, ["st_rounds", "st_hale"], &"", &"", 4))).is_equal(NxBattle.copy_hp(NxBuild.unit(fire, [], &"", &"", 4)) + 2)      # Hale Call
 	var all := NxContent.nodes(fire).map(func(n: Dictionary) -> String: return n.id)
 	assert_bool(all.has("st_hits") or all.has("st_moves")).is_false()           # two of the four paths, no more
-	var open := NxBuild.open_nodes(sp, ["st_start", "st_copies", "st_hits"], &"", 4).map(func(n: Dictionary) -> String: return n.id)
-	assert_bool(open.has("st_lasting") and open.has("st_hits2")).is_true()      # both paths walked: a mastery of two
-	open = NxBuild.open_nodes(sp, ["st_start", "st_copies", "st_hits", "st_hits2"], &"", 4).map(func(n: Dictionary) -> String: return n.id)
-	assert_bool(open.has("st_lasting")).is_false()                              # one mastery for a Statue
-	open = NxBuild.open_nodes(sp, ["st_start"], &"", 4).map(func(n: Dictionary) -> String: return n.id)
-	assert_bool(open.has("st_lasting") or open.has("st_hits2")).is_false()      # a mastery ends its path
+	var open := NxBuild.open_nodes(sp, ["st_copies", "st_hits"], &"", 4).map(func(n: Dictionary) -> String: return n.id)
+	assert_bool(open.has("st_start") and open.has("st_hits2")).is_true()        # both paths walked: a mastery of two
+	open = NxBuild.open_nodes(sp, ["st_copies", "st_hits", "st_hits2"], &"", 4).map(func(n: Dictionary) -> String: return n.id)
+	assert_bool(open.has("st_start")).is_false()                                # one mastery for a Statue
+	open = NxBuild.open_nodes(sp, ["st_copies"], &"", 4).map(func(n: Dictionary) -> String: return n.id)
+	assert_bool(open.has("st_hits2")).is_false()                                # a mastery ends its path
 	for el in NxContent.element_ids():                                          # every path starts below Immortal
 		assert_int(NxContent.tree_nodes(el).filter(func(n: Dictionary) -> bool: return n.get("group", "") == "statue_mastery").size()).is_equal(2)
 	open = NxBuild.open_nodes(fire, ["own_mastery_1"], &"", 4).map(func(n: Dictionary) -> String: return n.id)
 	assert_bool(open.has("own_mastery_2")).is_false()                           # of its two own masteries a monster takes one
 	assert_bool(NxBuild.open_nodes(fire, [], &"", 4).any(func(n: Dictionary) -> bool: return n.id == "own_mastery_2")).is_true()
+	var rng := RandomNumberGenerator.new()
+	for seed_no in 20:                                                          # rises spent at random never go over
+		rng.seed = seed_no
+		for id in NxContent.species_ids():
+			var one := NxContent.species(id)
+			assert_int(NxBuild.spent(one, NxBuild.random_nodes(one, 9, rng, &"", 4))).is_less_equal(9)
 
 
-func test_a_loose_plinth_goes_one_square_per_action_and_lasting_copies_cannot_be_felled() -> void:
-	var m := _monster("B", 1, [&"ram", &"rend"], 2, 2)
-	m.statue_moves = true
-	m.lasting = true
-	var x := _battle(_monster("A", 3, [&"shove", &"rend"]), m)
-	var a := x.units[2]
-	var st := x.units[1]
-	var copy := x.units[3]
-	copy.pos = Vector2i(0, 0)
-	a.pos = Vector2i(3, 2)                                         # Shove pushes 2: the Statue at (3, 0) has no room
-	x.units[4].pos = Vector2i(3, 1)
-	x.use_skill(0, 0)
-	assert_that(st.pos).is_equal(Vector2i(3, 0))
-	x.units[4].pos = Vector2i(6, 6)
-	st.pos = Vector2i(3, 1)
-	a.used.clear()
-	a.ap = 3
-	x.use_skill(0, 0)                                              # it goes 1 square, whatever the push says
-	assert_that(st.pos).is_equal(Vector2i(3, 0))
-	x._damage(copy, 2, "test", &"skill")
-	assert_int(copy.hp).is_equal(1)                                # its Statue stands: it is hurt
-	st.alive = false
-	x._damage(copy, 2, "test", &"skill")
-	assert_int(copy.hp).is_equal(1)
-	assert_bool(copy.alive).is_true()
-
-
-func test_a_sworn_plinth_moves_for_its_own_side_alone_and_a_striding_one_goes_all_the_way() -> void:
+func test_a_plinth_moves_for_its_own_side_alone_and_a_striding_one_goes_all_the_way() -> void:
 	var m := _monster("B", 1, [&"shove", &"rend"], 2, 2)
 	m.statue_moves = true
-	m.statue_sworn = true
 	var x := _battle(_monster("A", 3, [&"shove", &"rend"]), m)
 	var a := x.units[2]
 	var st := x.units[1]
@@ -274,13 +253,55 @@ func test_a_sworn_plinth_moves_for_its_own_side_alone_and_a_striding_one_goes_al
 	assert_that(st.pos).is_equal(Vector2i(3, 3))
 	own.pos = Vector2i(3, 4)
 	a.pos = Vector2i(6, 6)
-	x._apply(own, own.skills[0], 0)                                # its own side pushes: 1 square
+	x._apply(own, own.skills[0], 0)                                # its own side pushes: 1 square, whatever Shove says
 	assert_that(st.pos).is_equal(Vector2i(3, 2))
 	m.statue_strides = true
 	x._carried.clear()
 	own.pos = Vector2i(3, 3)
 	x._apply(own, own.skills[0], 0)                                # striding: as far as Shove pushes
 	assert_that(st.pos).is_equal(Vector2i(3, 0))
+
+
+func test_an_own_skill_does_one_thing_besides_when_it_acts() -> void:
+	var x := _battle(_monster("A", 3, [&"hook", &"heave", &"undertow", &"roar"]), _monster("B", 1, [&"ram", &"rend"]))
+	var a := x.units[2]
+	var foe := x.units[3]
+	a.pos = Vector2i(2, 4)
+	foe.pos = Vector2i(2, 2)
+	x.use_skill(0, 0)                                              # Hook north, 2 squares off
+	assert_int(foe.held).is_equal(0)                               # announced: nothing yet
+	x.end_turn()
+	assert_int(foe.hp).is_equal(1)
+	assert_int(foe.held).is_equal(1)                               # it acts: the Copy struck is held
+	foe.pos = Vector2i(0, 0)
+	x._apply_skill(a, a.skills[1], 0)                              # Heave: Blocks where it struck nothing
+	assert_int(x.ground(Vector2i(2, 3))).is_equal(NxBattle.BLOCK)
+	assert_int(x.ground(Vector2i(2, 2))).is_equal(NxBattle.BLOCK)
+	a.pos = Vector2i(5, 4)
+	x._apply_skill(a, a.skills[2], 0)                              # Undertow: Currents toward the Copy
+	assert_int(x.ground(Vector2i(5, 3))).is_equal(NxBattle.CURRENT_S)
+	var before := a.boost
+	x._apply_skill(a, a.skills[3], 0)                              # Searing Roar: 1 AP more in its next turn
+	assert_int(a.boost).is_equal(before + 1)
+
+
+func test_every_branch_ends_in_a_choice_and_a_kin_and_an_element_teach_three_skills() -> void:
+	for id in NxContent.kin_ids() + NxContent.element_ids():
+		assert_int(NxContent.tree(id).skills.size()).is_equal(3)
+	for id in NxContent.natures():
+		assert_int(NxContent.tree(id).nodes.filter(func(n: Dictionary) -> bool: return n.get("group", "") == "stat_mastery").size()).is_equal(3)
+	var sp := NxContent.species(&"emberfang")
+	var plain := NxBuild.unit(sp, [], &"nature_striker", &"", 4)
+	var keen := NxBuild.unit(sp, ["striker_killer"], &"nature_striker", &"", 4)      # Killer Instinct: both kinds of damage
+	assert_int(int(keen.skills[0].damage)).is_equal(int(plain.skills[0].damage) + 1)
+	var open := NxBuild.open_nodes(sp, ["striker_killer"], &"nature_striker", 4).map(func(n: Dictionary) -> String: return n.id)
+	assert_bool(open.has("striker_drive") or open.has("striker_raptor")).is_false()      # one of three
+	for id in NxContent.species_ids():                             # its own mastery: one of two
+		assert_int(NxContent.nodes(NxContent.species(id)).filter(func(n: Dictionary) -> bool: return String(n.id).begins_with("own_mastery_")).size()).is_equal(2)
+	var brood := NxBuild.unit(NxContent.species(&"hivemite"), ["own_mastery_2"], &"", &"", 4)      # an own mastery may raise the Statue
+	assert_int(brood.copies).is_equal(3)
+	assert_int(NxBuild.spent(NxContent.species(&"hivemite"), ["own_mastery_2"])).is_equal(2)      # and then costs as a Statue node does
+	assert_int(NxBuild.spent(NxContent.species(&"brinemaw"), ["own_mastery_2"])).is_equal(3)
 
 
 func test_the_passives_of_scaled_winged_flora_and_spirit() -> void:
@@ -329,51 +350,39 @@ func test_the_passives_of_scaled_winged_flora_and_spirit() -> void:
 	assert_int(ally.hp).is_equal(2)
 
 
-func test_the_statue_traits_of_the_elements() -> void:
+func test_the_statue_traits_of_the_elements_answer_an_attack_announced_on_the_statue() -> void:
 	for id in NxContent.species_ids():                             # every Element gives its Statue something, at Foundation
 		var sp := NxContent.species(id)
 		assert_bool(NxBuild.open_nodes(sp, [], &"", 2).any(func(n: Dictionary) -> bool: return n.id == "elem_statue")).is_true()
 		assert_bool(NxBuild.open_nodes(sp, [], &"", 1).any(func(n: Dictionary) -> bool: return n.id == "elem_statue")).is_false()
 	var m := _monster("B", 1, [&"ram", &"rend"], 3, 1)
 	m.statue_hits = 3
-	m.traits.assign([&"bodyguard", &"splinter", &"retaliation", &"lastcall", &"farcall", &"chosencall", &"freshcall", &"wrath"])
-	var x := _battle(_monster("A", 3, [&"rend", &"bite"]), m)
+	m.traits.assign([&"kindle", &"lastcall", &"splinter", &"retaliation"])
+	var x := _battle(_monster("A", 3, [&"rend", &"ram"]), m)
 	var a := x.units[2]
 	var st := x.units[1]
-	var guard := x.units[3]                                        # the Copy of B stands west of its Statue at (3, 0)
+	var guard := x.units[3]
 	a.pos = Vector2i(3, 1)
-	x._by = a
-	x._announced = true
-	x._damage(st, 4, "test", &"skill")                             # Bodyguard: the Copy falls, the Statue is not hit
-	assert_bool(guard.alive).is_false()
-	assert_int(st.hp).is_equal(3)
-	var copies := x.copies_of(st)
-	assert_int(x.skill_damage(guard, guard.skills[0])).is_equal(1) # Wrath: nothing before the Statue is hit
-	x._damage(st, 4, "test", &"skill")                             # Splinter: hit and standing, A is pushed south
-	assert_int(st.hp).is_equal(2)
-	assert_that(a.pos).is_equal(Vector2i(3, 2))
-	assert_int(a.hp).is_equal(1)                                   # Retaliation: the Copy whose attack hit it takes 2
-	assert_int(x.copies_of(st)).is_equal(copies + 1)               # Last Call: hit and standing, it calls a Copy
-	assert_that(x.units[-1].pos).is_equal(Vector2i(2, 0))
-	assert_int(x.skill_damage(x.units[-1], x.units[-1].skills[0])).is_equal(2)      # Wrath: Ram deals 1, now 2
-	assert_bool(x.turn_call(st)).is_true()                         # Chosen Call: north is off the board, so the fixed order
-	x.turn_call(st)                                                # east
-	assert_bool(x._call_copy(st)).is_true()
-	var called := x.units[-1]
-	assert_that(called.pos).is_equal(Vector2i(4, 0))
-	assert_bool(called.fresh).is_true()                            # Fresh Call
-	for c: Vector2i in [Vector2i(2, 0), Vector2i(3, 1)]:           # Far Call: all beside taken, a diagonal is next
-		x.terrain[c.y * NxBattle.SIZE + c.x] = NxBattle.BLOCK
-	assert_bool(x._call_copy(st)).is_true()
-	assert_that(x.units[-1].pos).is_equal(Vector2i(2, 1))
-	var before := x.units.size()
-	st.hp = 1
-	m.traits.erase(&"bodyguard")                                  # the new Copies beside it would take the hit
-	x._damage(st, 4, "test", &"skill")                             # it falls: Retaliation once more, no Last Call
-	assert_bool(st.alive).is_false()
-	assert_bool(a.alive).is_false()
-	assert_int(x.units.size()).is_equal(before)
-	x._announced = false
+	x.use_skill(0, 0)                                              # A announces Rend on the Statue
+	assert_int(st.hp).is_equal(3)                                  # nothing has hit it yet
+	assert_int(guard.boost + guard.ap).is_equal(guard.max_ap + 1)  # Kindle: its Copy has 1 AP more in its next turn
+	assert_int(x.copies_of(st)).is_equal(2)                        # Last Call: a Copy comes at once
+	assert_bool(x.queue.has(x.units[-1].index)).is_true()          # and has its turn this round
+	assert_that(a.pos).is_equal(Vector2i(3, 2))                    # Splinter: what stands beside is pushed away
+	assert_int(a.hp).is_equal(2)                                   # Retaliation: 1 damage to the Copy that announced
+	m = _monster("B", 1, [&"ram", &"rend"], 3, 1)
+	m.traits.assign([&"wrath", &"freshcall", &"farcall"])
+	x = _battle(_monster("A", 3, [&"rend", &"ram"]), m)
+	a = x.units[2]
+	st = x.units[1]
+	guard = x.units[3]
+	assert_that(guard.pos).is_equal(Vector2i(3, 2))                # Far Call: within 2 steps, nearest to the enemy Statue
+	assert_bool(guard.fresh).is_true()                             # Fresh Call
+	assert_int(x.skill_damage(guard, guard.skills[0])).is_equal(1) # Wrath: nothing while no attack holds the Statue
+	a.pos = Vector2i(3, 1)
+	x.use_skill(0, 0)
+	assert_bool(x.threatened(st)).is_true()
+	assert_int(x.skill_damage(guard, guard.skills[0])).is_equal(3) # Wrath: 2 more while one does
 
 
 func test_an_attack_with_two_hits_takes_two_from_a_statue_and_a_bodyguard_takes_them_all() -> void:

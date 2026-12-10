@@ -16,18 +16,31 @@ static func open_nodes(sp: NxSpecies, taken: Array, nature: StringName = &"", st
 	return out
 
 
-## Takes `count` nodes at random, each from what is open at that moment.
+## The rises the taken nodes cost: a node takes one, a node of a Statue path two (`rises` of the node).
+static func spent(sp: NxSpecies, taken: Array, nature: StringName = &"", specials: Array = []) -> int:
+	var sum := 0
+	for n in NxContent.nodes(sp, nature, specials):
+		if taken.has(n.id):
+			sum += int(n.get("rises", 1))
+	return sum
+
+
+## Spends `count` rises at random, each on a node that is open at that moment and that the rises left can pay.
 static func random_nodes(sp: NxSpecies, count: int, rng: RandomNumberGenerator, nature: StringName = &"", stage := 4, specials: Array = [], skills_first := 0) -> Array:
 	var taken := []
-	for i in count:
-		var open := open_nodes(sp, taken, nature, stage, specials)
+	var left := count
+	while left > 0:
+		var i := taken.size()
+		var open := open_nodes(sp, taken, nature, stage, specials).filter(func(n: Dictionary) -> bool: return int(n.get("rises", 1)) <= left)
 		if i < skills_first:                      # its first rises learn skills, as far as one is open
 			var learn := open.filter(func(n: Dictionary) -> bool: return n.effect == "learn")
 			if not learn.is_empty():
 				open = learn
 		if open.is_empty():
 			break
-		taken.append(open[rng.randi_range(0, open.size() - 1)].id)
+		var pick: Dictionary = open[rng.randi_range(0, open.size() - 1)]
+		taken.append(pick.id)
+		left -= int(pick.get("rises", 1))
 	return taken
 
 
@@ -71,15 +84,19 @@ static func random_talent(rng: RandomNumberGenerator) -> int:
 	return 1
 
 
-## The special branch of a new monster: nodes of the pool its Kin and Element may have, drawn at random; the
-## higher its talent, the more.
+## The special branch of a new monster: nodes of the pool its Kin and Element may have, drawn at random, and
+## masteries of the pool, of which it takes one; the higher its talent, the more of both.
 static func random_specials(sp: NxSpecies, rng: RandomNumberGenerator, talent := 1) -> Array:
-	var pool := NxContent.special_pool(sp)
 	var out := []
-	while out.size() < NxContent.TALENT_NODES[clampi(talent, 1, 3) - 1] and not pool.is_empty():
-		var k := rng.randi_range(0, pool.size() - 1)
-		out.append(pool[k].id)
-		pool.remove_at(k)
+	for masteries: bool in [false, true]:
+		var pool := NxContent.special_pool(sp).filter(func(n: Dictionary) -> bool: return n.get("mastery", false) == masteries)
+		var count: int = (NxContent.TALENT_MASTERIES if masteries else NxContent.TALENT_NODES)[clampi(talent, 1, 3) - 1]
+		for i in count:
+			if pool.is_empty():
+				break
+			var k := rng.randi_range(0, pool.size() - 1)
+			out.append(pool[k].id)
+			pool.remove_at(k)
 	return out
 
 
@@ -164,44 +181,52 @@ static func unit(sp: NxSpecies, taken: Array, nature: StringName = &"", blueprin
 	for n in nodes:
 		if not taken.has(n.id):
 			continue
-		match n.effect:
-			"hp": u.max_hp += int(n.value)
-			"ap": u.max_ap += int(n.value)
-			"tempo": u.tempo += int(n.value)
-			"copies": u.copies += int(n.value)
-			"copies_start": u.copies_start += int(n.value)
-			"copy_rounds": u.copy_rounds = maxi(1, u.copy_rounds - int(n.value))
-			"statue_hits": u.statue_hits += int(n.value)
-			"statue_moves": u.statue_moves = true
-			"statue_sworn": u.statue_sworn = true
-			"statue_strides": u.statue_strides = true
-			"copy_hp": u.copy_hp_more += int(n.value)
-			"statue_lasting": u.lasting = true
-			"trait": u.traits.append(StringName(n.target))
-			"all_instant", "all_announced":
-				for c in u.skills:
-					var instant: bool = c.kind == &"strike" or c.kind == &"dash"
-					var announced: bool = c.kind == &"surge" or c.kind == &"leap"
-					if c.damage > 0 and ((n.effect == "all_instant" and instant) or (n.effect == "all_announced" and announced)):
-						c.damage += int(n.value)
-			"damage", "push", "cost", "reach", "shape", "hits":
-				for c in u.skills:
-					if String(c.id) != String(n.target):
-						continue
-					match n.effect:
-						"damage": c.damage += int(n.value)
-						"push": c.push += int(n.value) * (-1 if c.push < 0 else 1)
-						"cost": c.cost = maxi(1, c.cost - int(n.value))
-						"reach": c.reach += int(n.value)
-						"hits": c.hits = int(c.get("hits", 1)) + int(n.value)
-						"shape":
-							if not NxContent.shape_reaches(StringName(n.value), c.shape):      # the wider step stays, whichever was taken first
-								c.shape = StringName(n.value)
+		_apply_node(u, n)
+		for more: Dictionary in n.get("more", []):      # a node may do a second thing: {effect, target, value}
+			_apply_node(u, more)
 	u.hp = u.max_hp
 	u.pace = u.tempo
 	if carried != null:                   # it knows more than it carries
 		u.skills = u.skills.filter(func(c: Dictionary) -> bool: return sp.skills.has(c.id) or (carried as Array).has(c.id))
 	return u
+
+
+## What one node, or one part of it, does to the monster.
+static func _apply_node(u: NxUnit, n: Dictionary) -> void:
+	match n.effect:
+		"hp": u.max_hp += int(n.value)
+		"ap": u.max_ap += int(n.value)
+		"tempo": u.tempo += int(n.value)
+		"copies": u.copies += int(n.value)
+		"copies_start": u.copies_start += int(n.value)
+		"copy_rounds": u.copy_rounds = maxi(1, u.copy_rounds - int(n.value))
+		"statue_hits": u.statue_hits += int(n.value)
+		"statue_moves": u.statue_moves = true
+		"statue_strides": u.statue_strides = true
+		"copy_hp": u.copy_hp_more += int(n.value)
+		"trait":
+			if not u.traits.has(StringName(n.target)):
+				u.traits.append(StringName(n.target))
+		"all_instant", "all_announced":
+			for c in u.skills:
+				var instant: bool = c.kind == &"strike" or c.kind == &"dash"
+				var announced: bool = c.kind == &"surge" or c.kind == &"leap"
+				if c.damage > 0 and ((n.effect == "all_instant" and instant) or (n.effect == "all_announced" and announced)):
+					c.damage += int(n.value)
+		"damage", "push", "cost", "reach", "shape", "hits", "also":
+			for c in u.skills:
+				if String(c.id) != String(n.get("target", "")):
+					continue
+				match n.effect:
+					"damage": c.damage += int(n.value)
+					"push": c.push += int(n.value) * (-1 if c.push < 0 else 1)
+					"cost": c.cost = maxi(1, c.cost - int(n.value))
+					"reach": c.reach += int(n.value)
+					"hits": c.hits = int(c.get("hits", 1)) + int(n.value)
+					"also": c.also = StringName(n.value)
+					"shape":
+						if not NxContent.shape_reaches(StringName(n.value), c.shape):      # the wider step stays, whichever was taken first
+							c.shape = StringName(n.value)
 
 
 # ---------------------------------------------------------------- the tamer
