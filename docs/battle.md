@@ -19,7 +19,7 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 
 **The Statue:**
 
-- It has no turn and no HP and is **never moved:** a push, a pull, a swap and a Current leave it where it stands. The path of the Plinth of its monster lets a push or a pull move it ([monsters.md §5](monsters.md#5-the-statue)).
+- It has no turn and no HP and is **never moved:** a push, a pull, a swap and a Current leave it where it stands. The path of the Plinth of its monster lets its own side push and pull it ([monsters.md §5](monsters.md#5-the-statue)).
 - **It stands a number of hits.** An announced attack deals one hit, whatever its damage, and a few rare ones deal two; the last hit fells it. Nothing else hurts it.
 - **It calls Copies:** so many at the start, and after so many rounds every Copy it misses, up to so many at one time.
 - **When it falls, its Copies stay and no more come.**
@@ -36,7 +36,7 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 
 | Stat | What it does |
 |---|---|
-| HP | at 0 the Copy falls and leaves the board. A Copy has a third of the HP of its monster, rounded up (working value) |
+| HP | at 0 the Copy falls and leaves the board. A Copy has the HP of its monster |
 | AP | 3 at first, 4 or 5 by nodes, rarely more: what a turn may spend on steps and skills |
 | Tempo | the higher Tempo acts earlier in the round; it is also a store of free steps for the battle ([§3](#3-round-and-turn)) |
 
@@ -92,7 +92,7 @@ A skill faces one of the four directions and takes the squares of its shape ([mo
 **Damage:**
 
 - **A skill that acts at once** deals its damage to every Copy it strikes and nothing to a Statue.
-- **An announced attack** deals its damage to every Copy in its squares and **one hit to every Statue** in them. It deals half the damage on its card, rounded up (working value).
+- **An announced attack** deals its damage to every Copy in its squares and **one hit to every Statue** in them. It deals the damage on its card, and some attacks do one thing besides when they act ([monsters.md §1](monsters.md#1-a-monster)).
 - **A skill hits everyone in its squares, the own side too.**
 - **Nothing else hurts:** no push, no ground.
 

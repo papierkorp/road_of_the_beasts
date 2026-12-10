@@ -16,22 +16,21 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-Handover of 2026-12-10, after the paths of the Statue.
+Handover of 2026-12-10, after the rework of the progression of the monsters by the agent.
 
 - **Read first:** [vision.md](vision.md), the frame of the game.
 - **One battle:** Statues and Copies ([battle.md](battle.md)). **One against one is the main battle** and shall take 2 to 4 rounds.
 - **The priority:** the battle and the two progressions, without regard to the overworld. How a monster is caught is not defined.
-- **Decided by the user on 2026-12-10, built, not measured, not played:** the own skill of a monster is an announced attack without a push or a pull; the Statue has four upgrade paths (Stone, Host, Call, Plinth), two per Element, each a chain that ends in a mastery ([monsters.md §5](monsters.md#5-the-statue)); every monster has two own masteries and takes one; a Statue may be set on the edge, and the AI avoids it.
-- **Chosen by the agent, all of it a draft** (T70, “To confirm”): which paths there are and which Element walks which; Sworn Plinth is the idea of the user, Striding Plinth and Hale Call are new; the skills of an own mastery lost their push or pull too, so that pushes and pulls are even at 9; the second own mastery of every monster.
-- **Seen in the review of the progression, not solved:** the own skills differ by shape, damage, cost and rush alone; several Kin passives and Statue traits are small; the start stats (HP 6 to 10, Tempo 1 to 5 by kind) and the blueprint give about as much as the stat branch; no monster has a Statue node of its own; stat branch and special branch are drawn, not chosen.
-- **The content** ([monsters.md](monsters.md), [tamer.md](tamer.md)) is test content of the agent: 37 to 40 nodes a monster and the special branch, against 15 to 17 rises. The user wants at least twice as many nodes as rises, rather more.
-- **Measured last** ([S064](simulation_log.md)), with the AI only, before everything above: one against one takes 3.1 rounds at Qi Gathering 1 (104 of 200 under 3, 19 over 5) and 2.6 at Core 1 (140 under 3, 5 over 5); three against three takes 4.7 and 4.8 rounds (24 and 27 under 3, 55 and 60 over 5).
-- **The build:** the setup, a battle drawn at random, a battle the AI plays alone, a show board, the overview with the rule sheet ([godot/README.md](../godot/README.md)).
+- **The rework, all of it a draft** (T70, “To confirm”; [monsters.md](monsters.md)): numbers as they act (a Copy has the HP of its monster, an announced attack deals its damage); start stats with HP and Tempo adding up to 6; a blueprint of one point per stage; a mastery choice at the end of every branch, the stat and the special branch too; a third skill for every Kin and Element; own skills that do one thing besides; new own masteries, four of them for the Statue; stronger Kin passives; Statue traits on one trigger; Statue nodes that cost 2 or 3 rises; Loose Plinth and Lasting Copies gone.
+- **Breadth:** about 50 nodes are open to a monster, against 15 to 17 rises.
+- **Measured** ([S065 to S069](simulation_log.md)), with the AI only: one against one takes 2.6 to 2.9 rounds at every stage, and 55 to 69 of 100 battles end in round 2 (2.62 rounds, 622 of 900 under 3, 30 over 5 at Qi Gathering 1; 2.85, 494 and 37 at Immortal 1); with tamers 73 to 77 of 100. The rework did not change that.
+- **What the measuring found and the rework could not solve:** the side that moves first wins about 70 of 100 even battles, so the first point of Tempo is worth 25 of 100 and a point of HP 3 to 5; slow species stay behind (27 to 67 of 100 wins at Qi Gathering 1, 37 to 60 at Immortal 1); the Bulwark branch and the Sturdy blueprint are the weak ones; a monster without any Statue node loses 63 to 72 of 100; the Plinth is worth nothing; a stage up wins 58 to 69 of 100.
+- **The build:** the setup, a battle drawn at random, a battle the AI plays alone, a show board, the overview with the rule sheet ([godot/README.md](../godot/README.md)). `tools/sim.gd` has options to give one side a stat, a trait or a node ([tools/README.md](../godot/tools/README.md#measuring-series)).
 - **Next, in this order:**
-  1. **User:** hands the review of the whole progression to an agent (skills, start stats, stat worth, how far Kins and Elements differ), which may measure; or decides the question below and plays (“Waiting for the User”).
+  1. **User:** plays one against one at several stages (“Waiting for the User”) and decides the questions below, first the order of the round.
   2. **Agent:** nothing without the user; a measuring series only when asked.
-- **Not checked by anyone:** the new Statue paths and masteries by hand; “Random Battle” by hand; the battle on a phone (the installed build is older); Quick Hand by hand. Agent checks were rule tests and a headless start of the three screens.
-- **Tests:** 26 cases, 0 failures (full run of `res://tests`).
+- **Not checked by anyone:** the reworked content by hand (new skills, masteries, traits, the price of a node in the setup); the battle on a phone (the installed build is older); Quick Hand by hand. Agent checks were rule tests and a headless start of the three screens.
+- **Tests:** 27 cases, 0 failures (full run of `res://tests`).
 - **Concept art:** [concept_art/](concept_art/README.md) holds prompts for 64 monsters and for the board; the Block of Wind has no picture (T63).
 
 ## Open Questions for the User
@@ -40,14 +39,16 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Is the worth of each stat (HP, AP, Tempo) measured first, before start stats and blueprint are cut? | Yes: one series, the same monster with one stat node more against itself, one against one; then the start stats (HP 6 to 10, Tempo 1 to 5 by kind) are set so that the stat branch keeps its weight | T70 |
-| 2 | Is a Copy that is held back and called on demand built? | No: a Copy on the board sooner is nearly always better, so the choice would seldom be used; it needs a button and a rule for when to call | T70 |
+| 1 | Does the order of the round stay that of the starting Tempo? | No: let the sides take turns Copy by Copy and let Tempo only break ties or pay steps; with the AI the first mover wins about 70 of 100 even battles and no start stat can weigh that up | T70 |
+| 2 | Does the Bolt keep hitting a Statue? | No: let it act on Copies as every other tamer skill; with tamers at Immortal 77 of 100 battles end in round 2 | T70 |
+| 3 | Does the path of the Plinth stay? | Play it once, then drop it if it is not used: measured it is worth nothing, and three Elements have it as one of their two paths | T70 |
+| 4 | Is a Copy that is held back and called on demand built? | No: a Copy on the board sooner is nearly always better, so the choice would seldom be used; it needs a button and a rule for when to call | T70 |
 
 ## Waiting for the User
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race; setting the Statues by hand, on the edge too; the row that a push moves; whether Copies come back too fast; the HP of Copies and the halved announced damage; the tamer skills on Copies, the Bolt on a Statue, Quick Hand; the Statue in the Element branch: a trait and two paths per Element (Bodyguard, Splinter, Chosen Call by a tap on the own Statue), whether an Element is weaker by its paths, and a Plinth that is pushed; a start with an announced attack and no push at all; Copies that come together; the edge from round 6; whether Statues and Copies can be told apart at a glance | T70 |
+| Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race, and whether the faster monster simply wins; the smaller numbers (HP 2 to 5, damage 1 to 4); own skills that hold, leave Blocks or Currents or give AP; the traits that answer an announcement (Kindle, Splinter, Retaliation, Last Call, Wrath); the price of Statue nodes against nodes for the Copies; the mastery choices of the stat and the special branch; the third skills; whether Copies come back too fast; the tamer skills on Copies, the Bolt on a Statue, Quick Hand; the edge from round 6; whether Statues and Copies can be told apart at a glance | T70 |
 | A look through the screens, PC and phone | The Emberfang painted or as a model (switch “Painted figures”): which of the two the monsters take; the bodies at board size, the colours of the board (“Show Board”), the overview | T63 |
 
 ## Tasks

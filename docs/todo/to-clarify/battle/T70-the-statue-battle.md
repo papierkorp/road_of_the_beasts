@@ -1,7 +1,7 @@
 # T70 · The Statue Battle
 
-**Decided:** the battle of Statues and Copies is the battle ([battle.md](../../../battle.md)); Copies have HP; a Statue is never moved; a skill hits the own side too; no healing; the tamer came along in the cut; twelve shapes in four families, up to three upgrades; the Statue stands in the Element branch and shares the rises with the Copies; a higher stage shall win clearly; 2 to 4 rounds are right; one against one is the main battle; the own skill of a monster is an announced attack without a push or a pull and its only skill at the start; the Statue has upgrade paths; an own mastery is one of two; the edge falls from round 6; the agent mends what its review of the progression found ([decisions.md](../../../decisions.md), Battle).
-**Built/Measured:** one battle in build, tests, data and rule files ([godot/README.md](../../../../godot/README.md#the-battle-in-the-code)), with tamers; the mending after the review; checked by rule tests. Measured with the AI only ([S062 to S064](../../../simulation_log.md)).
+**Decided:** the battle of Statues and Copies is the battle ([battle.md](../../../battle.md)); Copies have HP; a Statue is never moved; a skill hits the own side too; no healing; the tamer came along in the cut; twelve shapes in four families, up to three upgrades; the Statue stands in the Element branch and shares the rises with the Copies; a higher stage shall win clearly; 2 to 4 rounds are right; one against one is the main battle; the own skill of a monster is an announced attack without a push or a pull and its only skill at the start; the Statue has upgrade paths; an own mastery is one of two; the edge falls from round 6; the agent reworks the progression of the monsters with a free hand, as a draft ([decisions.md](../../../decisions.md), Battle).
+**Built/Measured:** one battle in build, tests, data and rule files ([godot/README.md](../../../../godot/README.md#the-battle-in-the-code)), with tamers; the reworked progression; checked by rule tests. Measured with the AI only ([S062 to S069](../../../simulation_log.md)).
 **Replaces:** T66, T68.
 **Sources:** [battle.md](../../../battle.md), [monsters.md](../../../monsters.md), [tamer.md](../../../tamer.md).
 
@@ -9,50 +9,43 @@
 
 Today (the questions stand in [temp_todo.md](../../../temp_todo.md)):
 
-- Whether the worth of each stat (HP, AP, Tempo) is measured first, so that the start stats (HP 6 to 10, Tempo 1 to 5 by kind) and the blueprint leave the stat branch its weight.
+- Whether the order of the round stays that of the starting Tempo: with the AI the side that moves first wins about two of three even battles, and the first point of Tempo is worth three times any other stat.
+- Whether the Bolt keeps hitting a Statue: with tamers at Immortal it ends most battles in round 2.
+- Whether the path of the Plinth stays: measured it is worth nothing.
 - Whether a Copy that is held back and called on demand is built.
 
 After playing:
 
-- The numbers of Copies with HP (a third of the HP of the monster, half the damage of an announced attack).
-- Whether one against one on 5 × 5 holds as the main battle and how long it takes.
+- Whether one against one on 5 × 5 holds as the main battle: more than half of the AI battles end in round 2.
 - Do Copies come back too fast or too slowly? What makes three against one stand?
 - The tamer: which skills, upgrades and passives stay, and are 12 points right for them?
 - A void to push into: wanted or not.
-- Is an Element clearly weaker by its two Statue paths? Is a Loose Plinth worth a rise before it is sworn?
 
 ## To confirm (chosen without the user)
 
-Own skills and Statue paths:
+The reworked progression ([monsters.md](../../../monsters.md)):
 
-- **Own skills:** the skills of an own mastery lost their push or pull too: pushes and pulls stay even, at 9 each. Upgrades that moved further were replaced; Ghost Wind has two. The mastery of the Brinemaw is Braced. The own skills now differ by shape, damage, cost and rush alone.
-- **Four paths** ([monsters.md §5](../../../monsters.md#5-the-statue)): which they are; the last node of each is a mastery, one per Statue. New: Sworn Plinth (idea of the user), Striding Plinth, Hale Call. Loose Plinth opens at Foundation; Third Copy needs Vanguard.
-- **Two paths per Element** ([monsters.md §3](../../../monsters.md#3-elements)): which; the mastery of a Statue is one of two, not of three; every trait that acts on a hit has the Stone.
-- **Its own side** is that of the Copy whose skill acts. No monster has an own Statue node yet.
-- **The second own mastery** of every monster ([monsters.md §8](../../../monsters.md#8-the-monsters)): the plain one (2 more damage) beside a skill or passive, a passive beside a damage mastery.
+- **Numbers as they act:** a Copy has the HP of its monster, an announced attack deals the damage on its card; every number was made smaller for it (Vitality 1 HP, Weight and Edge 1, the Bolt 3).
+- **Start stats:** HP and Tempo add up to 6, Tempo 1 to 4; 3 AP, 4 AP with a Tempo of 1 or 2 (Stoneward, Thornback, Stormhorn). **Blueprint:** one point per stage.
+- **Stat branch:** 7 nodes and a mastery, one of three; which masteries.
+- **Special branch:** the pool has masteries too, 2 or 3 are drawn, one is taken; which they are; Swiftness of the pool gives 1.
+- **A third skill at Core** for every Kin and Element; nine are new (Rampage, Quake, Briar, Maelstrom, Poltergeist, Geyser, Rampart, Impale, Gale), the others came from the pool.
+- **Own skills:** new shapes and numbers; four do one thing besides when they act (Hook holds, Heave leaves Blocks, Undertow Currents, Searing Roar gives 1 AP). Boulder is gone.
+- **Own masteries:** all eleven pairs; a plain damage mastery stayed with Emberspit alone; Galewing, Stoneward, Hivemite and Brinemaw raise their Statue.
+- **Kins:** Braced and Heavy also take damage or movement off, Aloft carries 2 squares, Skitter gives two free steps; Stubborn gives 1 AP; Surefooted left the Kin masteries; Winged has Juggernaut for Long Stride.
+- **Statue traits:** one trigger, an enemy announces an attack on the Statue, for Kindle (new, for Chosen Call), Splinter, Retaliation (1 damage), Last Call; Wrath lasts while such an attack waits; Far Call always acts.
+- **Statue paths and prices:** Firm Stone and Vanguard cost 3 rises, Third Copy and Quick Call 2, the other masteries 1; Deep Stone and Brood of the pool and the Statue masteries of Galewing, Hivemite and Brinemaw cost 2 or 3; Third Copy comes before Vanguard; Hale Call gives 2 HP; Loose Plinth and Lasting Copies are gone, the Plinth moves for its own side from its first node.
 
-Mended after the review of the progression:
+Chosen before, still open:
 
-- **The own skills as announced attacks:** each kept its name and shape; their numbers (4 to 6 damage, 2 AP; Ghost Wind 3 for 1 AP); own masteries that add damage now add announced damage.
-- **Every Copy a Statue misses comes together** when its rounds are over.
-- **The Statue traits:** which Element has which; Retaliation, Last Call and Wrath act on a hit, not on the fall. Left: Lasting Copies (idea of the user) acts after the fall only; Far Call acts only when all four squares beside are taken.
-- **Skills:** Tidal Wave pulls 1, Ram pushes 2, Spark costs 1 and climbs to the Cross, Snare is the first skill of Flora, Recall hurts without a push. Upgrades that could never act went or changed; the skills of an own mastery have no upgrades; rushes are not counted among pushes and pulls.
-- **Passives and masteries:** Aloft also keeps a Current from carrying; Blood Scent counts a Copy that has lost HP; Winged has Relentless for Raptor; Might gives 2.
-- **The tamer:** a second use opens at Core; Rockfall opens at Qi Gathering; Now! acts on Copies only; Again! gives no turn after an announcement; Bond counts a hit.
-- **Left as it is, to be looked at:** the HP of a blueprint that round away; 2 announced damage is 1 on a Copy and nothing on a Statue; Gather with both upgrades; Pack Leader and the masteries of Flora; the Bolt aims at a Statue from anywhere; Stillness with Hush holds Break.
-
-Chosen before:
-
-- **The Statue:** with a Plinth a swap and a Current do not move the Statue; Lasting Copies are still pushed and still strike.
-- **The traits:** Retaliation 2 damage, Far Call within 2 steps; the AI does not set Chosen Call.
-- **Elements and nodes:** Wind Blade pushes 2; Gather is the second skill of Wood; Needle Rain deals 6; every Vitality node gives 3 HP; Weight gives 2. Two hits: the Maw, and Thunderstrike by its last upgrade.
+- **Skills:** Tidal Wave pulls 1, Ram pushes 2, Spark costs 1, Snare is the first skill of Flora, Recall hurts without a push; the skills of an own mastery have no upgrades; two hits: the Maw, and Thunderstrike by its last upgrade.
+- **Two paths per Element:** which; **every Copy a Statue misses** comes together.
+- **Left as it is, to be looked at:** Gather with both upgrades; Pack Leader; Stillness with Hush holds Break; Raptor counts announced rushes; the AI never uses Recall and hardly Wall.
 - **Setting and board:** on a tie in Tempo side two sets first; 6 Blocks and 4 Currents on 7 × 7, 2 and 2 on 5 × 5.
 - **Damage:** Steadfast and Evasive take 1 off; the falling edge takes everything; both sides without a Statue is a draw.
-- **The tamer in the battle:** which nine skills stayed; they act on Copies only; the Bolt is announced; Guard does not hold a Statue; skills per stage 2 : 3 : 3 : 1.
+- **The tamer:** which nine skills stayed; a second use opens at Core; Now! acts on Copies only; Again! gives no turn after an announcement; Bond counts a hit; skills per stage 2 : 3 : 3 : 1.
 - **Catching is gone from the battle;** [vision.md](../../../vision.md) still names it among the tamer skills (T67).
-- **Content filled in:** the passives Braced, Aloft, Thorned Grasp, Bodiless; three masteries for every Kin; Swarm Out.
-- **The shapes:** their names; which skill has which special shape; the ladder of Around.
-- **The AI:** its weights.
+- **The shapes:** their names; which skill has which special shape. **The AI:** its weights.
 
 ## To do
 

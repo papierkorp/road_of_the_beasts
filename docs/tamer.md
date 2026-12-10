@@ -43,10 +43,10 @@ The number after a name is the stage that opens the skill, the number after an u
 | Rally (2) | the Copy whose turn it is gets 2 AP | 3 AP (1) · it may use its skills again in this turn (2) · a second use (3) · Again!: when its turn ends it takes another turn at once, not when it ends by announcing (4) |
 | Guard (2) | an own Copy takes no damage until its next turn begins; the falling edge takes it all the same | also the own Copies around it (2) · it is not pushed or pulled either (3) · a second use (3) |
 | Trade Places (2) | two own Copies change places; both enter their new squares | the second Copy may be an enemy (3) · a second use (3) |
-| Now! (3) | the announced attack of an own Copy acts at once, on Copies only: a Statue takes no hit | 2 more damage (1) · a second use (3) · every own announced attack (3) |
+| Now! (3) | the announced attack of an own Copy acts at once, on Copies only: a Statue takes no hit | 1 more damage (1) · a second use (3) · every own announced attack (3) |
 | Break (3) | breaks off the announced attack of an enemy Copy | 2 damage to that Copy (1), then 4 (3) · a second use (3) · every enemy's (3) |
 | Stillness (3) | an enemy Copy sits out its next turn; its announced attack still acts | its announced attack lapses too (3) · a second use (4) |
-| Bolt (4) | announced: 5 damage, as an announced attack deals it, to everyone on a square that is no Block, at the start of the next turn of the own Copy in whose turn it is called; it lapses when that Copy falls | 7 damage (1), then 9 (3) · with the 4 around (2) · a second use (4) |
+| Bolt (4) | announced: 3 damage to everyone on a square that is no Block, at the start of the next turn of the own Copy in whose turn it is called; it lapses when that Copy falls | 4 damage (1), then 5 (3) · with the 4 around (2) · a second use (4) |
 
 ## 4. Passives
 

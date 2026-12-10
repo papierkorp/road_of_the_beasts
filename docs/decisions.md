@@ -159,6 +159,7 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-10 | Statue nodes and damage masteries of single monsters | Not every monster needs a Statue node of its own, and an own mastery that adds damage may stay where more damage fits | a Statue node for every monster; replacing every damage mastery | — | [monsters.md §8](monsters.md#8-the-monsters) |
 | 2026-12-10 | An own mastery of two | Every monster has two masteries of its own at Immortal and takes one, as a Kin offers one of three. Which two a monster has is a draft of the agent (T70) | one fixed own mastery | — | [monsters.md §8](monsters.md#8-the-monsters) |
 | 2026-12-10 | Statues may stand on the edge | A Statue may be set on any free Plain square, the outermost ring too; the AI avoids the edge | Statues inside the outermost ring only | — | [battle.md §2](battle.md#2-statue-and-copies) |
+| 2026-12-10 | The agent reworks the progression of the monsters | With a free hand on content and numbers the agent analyses the whole progression (skills, stats, Kins, Elements, monsters, Statue paths, breadth), measures with the simulation tool and solves what it finds; all it chooses is a draft under “To confirm” in T70; earlier decisions hold, and one the agent thinks wrong is named, not changed | asking back for every choice | the content is throwaway and the user wants one worked-through state to play | T70 |
 
 ## Overworld
 
