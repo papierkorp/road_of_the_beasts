@@ -280,22 +280,21 @@ func _draw_base(n: Node2D, u: NxUnit) -> void:
 		n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## Name and HP above a figure, and what the aimed skill would do to it.
+## HP at the feet of a figure, and what the aimed skill would do to it. The board shows no name: a Copy carries
+## its number in a tag at the head of its HP, and so does a monster with something announced (⚡). A Statue
+## carries the name of its monster in capitals.
 func _draw_plate(n: Node2D, u: NxUnit) -> void:
 	if not u.alive:
 		return
 	var w := _t * 0.8
-	var seen := u.index == inspected
-	var fs := int(_t * (0.17 if seen else 0.15))
-	var text := u.name + (" ⚡" if not u.pending.is_empty() else "")
-	if u.statue:                              # the name of its monster in capitals; its Copies carry a number
-		text = u.mould.name.to_upper()
-	var tw := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var top := -_t * (0.7 - 0.17)          # the feet stand 0.2 below the middle of the square
-	n.draw_string_outline(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 8, Color(UiTheme.PAPER_LIGHT, 0.95))
-	n.draw_string(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.SIDE[u.side].darkened(0.35))
 	var y := _t * 0.13
 	if u.statue:                              # no HP: the hits it stands, as diamonds
+		var text := u.mould.name.to_upper()
+		var fs := int(_t * 0.15)
+		var tw := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		n.draw_string_outline(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 8, Color(UiTheme.PAPER_LIGHT, 0.95))
+		n.draw_string(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.SIDE[u.side].darkened(0.35))
 		var pip := _t * 0.11
 		for k in u.hp:
 			var at := Vector2((k - (u.hp - 1) / 2.0) * pip * 1.5, y + pip * 0.9)
@@ -305,15 +304,27 @@ func _draw_plate(n: Node2D, u: NxUnit) -> void:
 			n.draw_polyline(rim, UiTheme.INK, 2.0, true)
 		_draw_aim_mark(n, u, top - _t * 0.02)
 		return
+	var tag := u.name.get_slice(" ", u.name.get_slice_count(" ") - 1)
+	if not tag.is_valid_int():
+		tag = ""
+	if not u.pending.is_empty():
+		tag += "⚡"
 	var bar := Rect2(-w / 2.0, y, w, _t * 0.11)
+	if tag != "":
+		var ts := int(_t * 0.12)
+		var pill := Rect2(bar.position, Vector2(_font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, ts).x + _t * 0.05, bar.size.y))
+		bar.position.x += pill.size.x
+		bar.size.x -= pill.size.x
+		n.draw_rect(pill.grow(2), UiTheme.INK)
+		n.draw_string(_font, Vector2(pill.position.x + _t * 0.025, y + bar.size.y - 1), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, ts, UiTheme.PAPER_LIGHT)
 	n.draw_rect(bar.grow(2), UiTheme.INK)
 	n.draw_rect(bar, UiTheme.PAPER_LIGHT)
-	n.draw_rect(Rect2(bar.position, Vector2(w * clampf(float(u.hp) / maxf(1.0, u.max_hp), 0.0, 1.0), bar.size.y)), UiTheme.SIDE[u.side].lerp(UiTheme.PAPER_LIGHT, 0.25))
+	n.draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(u.hp) / maxf(1.0, u.max_hp), 0.0, 1.0), bar.size.y)), UiTheme.SIDE[u.side].lerp(UiTheme.PAPER_LIGHT, 0.25))
 	var hp := "%d/%d" % [u.hp, u.max_hp]
 	var hs := int(_t * 0.12)
 	var hw := _font.get_string_size(hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs).x
-	n.draw_string_outline(_font, Vector2(-hw / 2.0, y + bar.size.y - 1), hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs, 5, Color(UiTheme.PAPER_LIGHT, 0.9))
-	n.draw_string(_font, Vector2(-hw / 2.0, y + bar.size.y - 1), hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs, UiTheme.INK)
+	n.draw_string_outline(_font, Vector2(bar.get_center().x - hw / 2.0, y + bar.size.y - 1), hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs, 5, Color(UiTheme.PAPER_LIGHT, 0.9))
+	n.draw_string(_font, Vector2(bar.get_center().x - hw / 2.0, y + bar.size.y - 1), hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs, UiTheme.INK)
 	_draw_aim_mark(n, u, top - _t * 0.02)
 
 

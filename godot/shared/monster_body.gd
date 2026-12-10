@@ -62,8 +62,11 @@ const MODEL_SIZE := 1.15
 ## The ground a model of `MODEL_SIZE` takes, as the diagonal of its length and width: a broad model is made
 ## smaller until it takes no more.
 const MODEL_GROUND := 1.08
-## How much brighter than painted the texture of a model is shown: generated textures come out dark.
+## A dark texture of a model is shown brighter than painted, up to `MODEL_LIGHT` times: until its mean
+## brightness reaches `MODEL_TONE`. A light texture stays as painted.
 const MODEL_LIGHT := 1.45
+const MODEL_TONE := 0.3
+static var _lights := {}
 ## The clips a model with bones may bring, by movement: the first name it has is played; without one the
 ## movement is made in code, as for a model without bones. Seconds a clip is played in: `CLIP_TIME`.
 const CLIPS := {&"stand": [&"Idle"], &"walk": [&"Walk", &"Hop"], &"attack": [&"Attack"], &"hit": [&"Hit"], &"fall": [&"Death"]}
@@ -132,7 +135,7 @@ func _build_tongue() -> void:
 ## side to side as it walks.
 ## With bones and clips (`CLIPS`) it stands, walks, strikes, flinches and falls with its clips, and the movements
 ## in code only carry it (the lunge of an attack, the lean of a push). It is turned so that its bone `head` lies
-## toward +z of its bone `hips`.
+## toward +z of its bone `hips`; an upright one, its head above its hips, faces +z as it is.
 func _build_model(scene: PackedScene) -> void:
 	var model: Node3D = scene.instantiate()
 	_core.add_child(model)
@@ -142,7 +145,8 @@ func _build_model(scene: PackedScene) -> void:
 	model.scale = Vector3.ONE * MODEL_SIZE * minf(1.0, MODEL_GROUND / maxf(0.01, Vector2(box.size.x, box.size.z).length()))
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		var mat := mi.get_active_material(0).duplicate() as BaseMaterial3D
-		mat.albedo_color = Color(MODEL_LIGHT, MODEL_LIGHT, MODEL_LIGHT)
+		var light := _light_of(mat.albedo_texture)
+		mat.albedo_color = Color(light, light, light)
 		mat.emission_enabled = true
 		mat.emission_energy_multiplier = 0.0
 		mi.material_override = mat
@@ -173,12 +177,30 @@ func _build_model(scene: PackedScene) -> void:
 			to_model = n.transform * to_model
 			n = n.get_parent()
 		var ahead := to_model * sk.get_bone_global_rest(head).origin - to_model * sk.get_bone_global_rest(hips).origin
-		model.rotation.y = -atan2(ahead.x, ahead.z)
+		if Vector2(ahead.x, ahead.z).length() > 0.5 * absf(ahead.y):
+			model.rotation.y = -atan2(ahead.x, ahead.z)
 	var stand := _clip_name(&"stand")
 	if stand != &"":
 		_anim.get_animation(stand).loop_mode = Animation.LOOP_LINEAR
 		_anim.play(stand)
 		_anim.seek(fmod(_time, _anim.get_animation(stand).length))        # bodies do not move in step
+
+
+## How much brighter than painted a texture is shown (`MODEL_TONE`, `MODEL_LIGHT`), measured once per texture.
+static func _light_of(texture: Texture2D) -> float:
+	if texture == null:
+		return 1.0
+	if not _lights.has(texture):
+		var im := texture.get_image()
+		if im.is_compressed():
+			im.decompress()
+		im.resize(16, 16, Image.INTERPOLATE_LANCZOS)
+		var sum := 0.0
+		for y in 16:
+			for x in 16:
+				sum += im.get_pixel(x, y).get_luminance()
+		_lights[texture] = clampf(MODEL_TONE / maxf(0.01, sum / 256.0), 1.0, MODEL_LIGHT)
+	return _lights[texture]
 
 
 ## The clip of this body for a movement of `CLIPS`, or nothing.
