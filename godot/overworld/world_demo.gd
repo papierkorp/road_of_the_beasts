@@ -9,6 +9,8 @@ const ART := "res://assets/overworld/%s.png"
 const STEP_TIME := 0.24
 ## Squares of the map the window shows from top to bottom.
 const ROWS_SEEN := 8.5
+## Squares one picture of a ground lies over, each way.
+const GROUND_SPAN := 2
 ## The species shown: every one that has a paper figure, in turn.
 const FALLBACK: StringName = &"cragboar"
 
@@ -198,8 +200,11 @@ func _stand(c: Vector2i, name: String, wide: float, draw: Callable) -> void:
 	var holder := Node2D.new()
 	holder.position = _feet(c)
 	if ResourceLoader.exists(ART % name):
+		var looks: Array[String] = [name]          # more looks of a thing: `<name>_2.png`, `<name>_3.png`, ...
+		while ResourceLoader.exists(ART % ("%s_%d" % [name, looks.size() + 1])):
+			looks.append("%s_%d" % [name, looks.size() + 1])
 		var s := Sprite2D.new()
-		s.texture = load(ART % name)
+		s.texture = load(ART % looks[int(_dice(Vector2(c), 5) * looks.size()) % looks.size()])
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		s.scale = Vector2.ONE * _t * wide / s.texture.get_width()
 		s.position = Vector2(0, _t * 0.18 - s.texture.get_height() * s.scale.y / 2.0)
@@ -369,8 +374,8 @@ func _draw_ground() -> void:
 			var k := _ground_of(c)
 			var r := Rect2(Vector2(c) * _t, Vector2.ONE * _t)
 			var pic := _picture(names[k])
-			if pic != null:                       # one picture lies over 3 × 3 squares
-				g.draw_texture_rect_region(pic, r, Rect2(Vector2(x % 3, y % 3) * Vector2(pic.get_size()) / 3.0, Vector2(pic.get_size()) / 3.0))
+			if pic != null:
+				g.draw_texture_rect_region(pic, r, Rect2(Vector2(x % GROUND_SPAN, y % GROUND_SPAN) * Vector2(pic.get_size()) / GROUND_SPAN, Vector2(pic.get_size()) / GROUND_SPAN))
 				continue
 			g.draw_rect(r, Color(colours[k], 0.78))
 			var at := Vector2(c)

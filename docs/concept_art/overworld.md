@@ -2,7 +2,8 @@
 
 Prompts for the small map that shows how the paper figures look in an overworld ([godot/README.md](../../godot/README.md#look-ink-on-paper)); each is a complete code block to copy. The rules of the overworld are not defined, so this list is no more than what that map shows. The picture goes to `godot/assets/overworld/` under the name given; until it lies there the game draws the thing in code.
 
-- **Grounds** lie flat, one picture over 3 × 3 squares, and must repeat without a seam.
+- **Grounds** lie flat and must repeat without a seam; a generated picture holds its pattern 2 × 2 times, and one of the four tiles is laid over 2 × 2 squares.
+- **In the game:** all ten; the tree has three looks.
 - **What stands** is cut from its paper like a monster; a house covers 3 squares in width.
 - **The tamer** is a paper figure of two views like a monster ([README.md](README.md#the-paper-figure)).
 
