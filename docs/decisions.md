@@ -166,6 +166,7 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-10 | After the rework: what is right as it is | The share of battles under 3 rounds is right; a higher stage wins more often, which is what is wanted | — | — | T70 |
 | 2026-12-10 | A point of HP is 2 HP | Every Vitality node and every HP point of a blueprint gives 2 HP; the four stat branches stay | cutting the stat branches to two or three | HP was the weak stat (Bulwark 43 of 100 wins, Sturdy 40, S069), and fewer branches would take breadth away | [monsters.md §6](monsters.md#6-growth) |
 | 2026-12-10 | No Copy held back | A missing Copy comes by itself when its rounds are over; a Copy that is held back and called on demand is not built | a button to call a Copy later | a Copy on the board sooner is nearly always better, and it needs a button and a rule of its own | [battle.md §2](battle.md#2-statue-and-copies) |
+| 2026-12-10 | 64 monsters, one per pair | Every pair of Kin and Element has one monster, built now; that 24 of the 53 new ones have an own mastery for their Statue is right. Each has a working picture made by the agent until the painted one of the user replaces it | building up to about 24 first (recommended by the agent) | the user wants every pair to be there | [monsters.md §1](monsters.md#1-a-monster) |
 
 ## Overworld
 

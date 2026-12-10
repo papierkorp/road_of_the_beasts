@@ -65,19 +65,20 @@ const BODIES := {
 
 
 ## A body of `p_kin` in `color`. `body` names one of the bodies of the Kin (`BODIES`); any other name builds the
-## first of the Kin.
-static func create(p_kin: Kin, color: Color, body: String = "auto") -> MonsterBody:
+## first of the Kin. `mark`: the Element branch whose sign the body wears (`_adorn`), or nothing.
+static func create(p_kin: Kin, color: Color, body: String = "auto", mark: StringName = &"") -> MonsterBody:
 	var b := MonsterBody.new()
 	b.kin = p_kin
 	b._build(color, body if body in BODIES[p_kin] else String(BODIES[p_kin][0]))
+	b._adorn(mark)
 	return b
 
 
 ## The body of a species: its model if `MODELS` holds one under its id, else the body built from code.
-static func of_species(id: StringName, p_kin: Kin, color: Color, body: String = "auto") -> MonsterBody:
+static func of_species(id: StringName, p_kin: Kin, color: Color, body: String = "auto", mark: StringName = &"") -> MonsterBody:
 	var path := MODELS + String(id) + ".glb"
 	if not ResourceLoader.exists(path):
-		return create(p_kin, color, body)
+		return create(p_kin, color, body, mark)
 	var b := MonsterBody.new()
 	b.kin = p_kin
 	b._build(color, "")
@@ -381,6 +382,65 @@ func _tones(color: Color) -> void:
 	ink.albedo_color = UiTheme.INK
 	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_mats[&"ink"] = ink
+
+
+## The sign of an Element around a body built from code, so that two monsters of one body differ: flames, drops,
+## leaves, rocks, blades, a ring of wind, sparks, shades. Look only.
+func _adorn(element: StringName) -> void:
+	match element:
+		&"elem_fire":
+			for i in 3:
+				var a := TAU * i / 3.0 + 0.5
+				_flame(_act, Vector3(sin(a) * 0.36, 0.0, cos(a) * 0.36), 0.06, 0.24, float(i))
+		&"elem_water":
+			for i in 4:
+				var drop := _joint(_act, Vector3(0, 0.42, 0))
+				_part(drop, _ball(0.05), &"light", Vector3.ZERO, Vector3.ZERO, Vector3(1.0, 1.35, 1.0))
+				_part(drop, _ball(0.025), &"spark", Vector3(0.015, 0.03, 0.02))
+				_orbits.append([drop, 0.42, 1.2, TAU * i / 4.0, 0.12])
+		&"elem_wood":
+			for i in 5:
+				var a := TAU * i / 5.0
+				var leaf := _joint(_act, Vector3(sin(a) * 0.38, 0.0, cos(a) * 0.38), Vector3(32, rad_to_deg(a), 0))
+				_part(leaf, _prism(Vector3(0.1, 0.24, 0.02), 0.5), &"light", Vector3(0, 0.12, 0))
+				_sways.append([leaf, Vector3.RIGHT, 0.1, 1.6, float(i)])
+		&"elem_earth":
+			for i in 4:
+				var a := TAU * i / 4.0 + 0.8
+				_spike(_act, Vector3(sin(a) * 0.4, 0.0, cos(a) * 0.4), 0.075, 0.22 + 0.05 * (i % 2), &"dark", 24.0, rad_to_deg(a))
+				_part(_act, _ball(0.06), &"bone", Vector3(sin(a + 0.5) * 0.44, 0.03, cos(a + 0.5) * 0.44), Vector3.ZERO, Vector3(1.2, 0.7, 1.0))
+		&"elem_metal":
+			for i in 3:
+				var sword := _joint(_act, Vector3(0, 0.5, 0))
+				_part(sword, _prism(Vector3(0.05, 0.3, 0.015), 0.5), &"metal", Vector3(0, -0.02, 0), Vector3(180, 0, 0))
+				_part(sword, _box(Vector3(0.1, 0.02, 0.025)), &"gold", Vector3(0, 0.14, 0))
+				_orbits.append([sword, 0.42, 0.9, TAU * i / 3.0, 0.04])
+		&"elem_wind":
+			for k in 2:
+				var gust := _joint(_act, Vector3(0, 0.25 + 0.3 * k, 0), Vector3(12 - 24 * k, 0, 8))
+				_part(gust, _ring(0.36 - 0.06 * k, 0.385 - 0.06 * k), &"spark")
+				_part(gust, _ball(0.035), &"spark", Vector3(0.37 - 0.06 * k, 0, 0))
+				_spins.append([gust, Vector3.UP, 2.2 - 3.6 * k])
+		&"elem_thunder":
+			for i in 3:
+				var bolt := _joint(_act, Vector3(0, 0.62, 0))
+				_part(bolt, _prism(Vector3(0.05, 0.16, 0.015), 0.0), &"spark", Vector3(0, 0.07, 0))
+				_part(bolt, _prism(Vector3(0.05, 0.16, 0.015), 1.0), &"spark", Vector3(0.02, -0.07, 0), Vector3(180, 0, 0))
+				_orbits.append([bolt, 0.4, 2.6, TAU * i / 3.0, 0.16])
+				_pulses.append([bolt, 0.3, 9.0, float(i)])
+		&"elem_shadow":
+			_part(_act, _ball(0.46), &"ink", Vector3(0, 0.005, 0), Vector3.ZERO, Vector3(1.0, 0.02, 1.0))
+			for i in 3:
+				var shade := _joint(_act, Vector3(0, 0.3, 0))
+				_part(shade, _cone(0.0, 0.055, 0.2), &"ink", Vector3(0, 0.0, 0))
+				_part(shade, _ball(0.055), &"ink", Vector3(0, 0.12, 0))
+				_part(shade, _ball(0.014), &"eye", Vector3(0, 0.125, 0.05))
+				_orbits.append([shade, 0.44, -0.8, TAU * i / 3.0, 0.1])
+	for list in [_sways, _bobs, _orbits, _spins, _pulses]:
+		for entry in list:
+			var j: Node3D = entry[0]
+			if not _rest.has(j):
+				_rest[j] = [j.position, j.rotation]
 
 
 # ---------- parts ----------

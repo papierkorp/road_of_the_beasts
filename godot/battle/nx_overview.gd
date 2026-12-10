@@ -192,6 +192,8 @@ static func _nodes(nodes: Array, sp: NxSpecies = null) -> String:
 	for n: Dictionary in sorted:
 		var star := " ★" if sp != null and n.effect == "learn" and NxContent.is_signature(sp.id, StringName(n.target)) else ""
 		rows.append([_stage(int(n.get("tier", 1))), NxContent.node_kind(n), "[b]%s[/b]%s" % [n.name, star], NxContent.node_text(n), names.get(n.needs, "")])
+	if rows.all(func(row: Array) -> bool: return row[4] == ""):      # nothing hangs on anything: no such column
+		return _table(["From", "Kind", "Node", "What it does"], rows.map(func(row: Array) -> Array: return row.slice(0, 4)))
 	return _table(["From", "Kind", "Node", "What it does", "Needs"], rows)
 
 
@@ -216,15 +218,22 @@ static func _species() -> String:
 	var rows: Array = []
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		rows.append(["[b]%s[/b]" % sp.display_name, NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element), sp.hp, sp.ap, sp.tempo,
-			NxContent.skill(sp.signature).display_name, " or ".join(sp.masteries.map(func(m: Dictionary) -> String: return "%s (%s)" % [m.get("name", "·"), {"learn": "skill", "trait": "passive"}.get(m.get("effect", ""), "its own skill changed")]))])
-	t += _head("The monsters") + _table(["Monster", "Kin", "Element", "HP", "AP", "Tempo", "Own skill ★", "Own mastery: one of two"], rows)
+		rows.append([picture(id, 64), "[b]%s[/b]" % sp.display_name, NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element), sp.hp, sp.ap, sp.tempo,
+			NxContent.skill(sp.signature).display_name, " or ".join(sp.masteries.map(func(m: Dictionary) -> String: return "%s (%s)" % [m.get("name", "·"), {"learn": "skill", "trait": "passive"}.get(m.get("effect", ""), "its Statue" if m.get("effect", "") in NxContent.STATUE_EFFECTS else "its own skill changed")]))])
+	t += _head("The monsters") + _table(["", "Monster", "Kin", "Element", "HP", "AP", "Tempo", "Own skill ★", "Own mastery: one of two"], rows)
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		t += _head("%s  ·  %s, %s" % [sp.display_name, NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element)])
+		t += picture(id, 160) + "\n"
 		t += "%s ★: %s\n" % [NxContent.skill(sp.signature).display_name, NxContent.card_text(NxContent.card(sp.signature), true)]
 		t += _nodes(NxContent.own_nodes(sp), sp)
 	return t
+
+
+## The picture of a species as a tag for a text, `px` high; nothing if it has none (`assets/monster/<id>.png`).
+static func picture(id: StringName, px: int) -> String:
+	var path := "res://assets/monster/%s.png" % String(id)
+	return "[img=%dx%d]%s[/img]" % [px, px, path] if ResourceLoader.exists(path) else ""
 
 
 static func _members(branch: StringName) -> String:

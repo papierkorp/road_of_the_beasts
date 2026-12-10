@@ -235,10 +235,10 @@ func _make_monster(u: NxUnit) -> Node2D:
 		var body: MonsterBody
 		var size := 1.0
 		if u.statue:                             # its monster in stone, on the plinth of its side
-			body = MonsterBody.of_species(u.species, kin, STONE.lightened(0.15), sp.look_body if sp != null else "auto")
+			body = MonsterBody.of_species(u.species, kin, STONE.lightened(0.15), sp.look_body if sp != null else "auto", sp.element if sp != null else &"")
 			size = 1.1
 		else:
-			body = MonsterBody.of_species(u.species, kin, color, sp.look_body if sp != null else "auto")
+			body = MonsterBody.of_species(u.species, kin, color, sp.look_body if sp != null else "auto", sp.element if sp != null else &"")
 		body.face(facing, true)
 		body.fell.connect(func() -> void: root.visible = false)
 		var view := _figure_view()

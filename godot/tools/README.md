@@ -9,6 +9,7 @@ Headless tools of the Godot project. Call them from the project folder:
 | File | Purpose |
 |---|---|
 | `tasks.gd` | Writes and checks the task table of [docs/temp_todo.md](../../docs/temp_todo.md) from the folders under `docs/todo/` ([Task folder](#task-folder)). |
+| `portraits.gd` | Working pictures: renders the body of every species, with the sign of its Element, to `assets/monster/<id>.png`. A picture that is there stays (painted ones are not overwritten) unless `-- all` is given. Needs a real renderer, not `--headless`; then import the project once so that the `.import` files exist. |
 | `sim.gd` | Measuring: the AI (`NxAi`) sets the Statues and plays both sides of battles with monsters drawn at random. Runs only when the user asks for a series. |
 
 ## Task folder

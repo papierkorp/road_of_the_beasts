@@ -2,7 +2,7 @@
 
 Two prompts per monster, its 2D portrait and a sheet of nine poses for the 2D board ([README.md](README.md#the-sheet-of-poses)): a name for every square of the grid of 8 Kins by 8 Elements ([docs/monsters.md](../monsters.md)), 64 in all, then the Tree of Life and the Sprite with a portrait each. The 3D model of each is made afterwards from its picture ([README.md](README.md#from-the-picture-to-the-model)).
 
-**Built** marks the monsters the game has: all 64, as data with the bodies of the test content. A name may still change. The descriptions are drafts.
+**Built** marks the monsters the game has: all 64, as data with a working picture rendered from its test body. A name may still change. The descriptions are drafts.
 
 | | Fire | Water | Wood | Earth | Metal | Wind | Thunder | Shadow |
 |---|---|---|---|---|---|---|---|---|
