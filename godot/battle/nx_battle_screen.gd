@@ -679,6 +679,7 @@ func _ai_turn(wait := 0.0) -> void:
 func _show_end() -> void:
 	var layer := CenterContainer.new()
 	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.z_index = 100                           # above the plates and labels of the board
 	add_child(layer)
 	var panel := PanelContainer.new()
 	layer.add_child(panel)

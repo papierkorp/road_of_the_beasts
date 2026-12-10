@@ -15,4 +15,4 @@ tempo = 2
 kin = &"kin_beast"
 element = &"elem_earth"
 signature = &"tuskcharge"
-masteries = Array[Dictionary]([{"name": "Goring Tusks", "effect": "trait", "value": "juggernaut"}, {"name": "Crag Hide", "effect": "trait", "value": "heavy"}])
+masteries = Array[Dictionary]([{"name": "Goring Tusks", "effect": "trait", "value": "juggernaut"}, {"name": "Avalanche", "effect": "learn", "value": "avalanche"}])

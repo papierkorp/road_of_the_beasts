@@ -15,4 +15,4 @@ tempo = 4
 kin = &"kin_swarm"
 element = &"elem_thunder"
 signature = &"sparkdance"
-masteries = Array[Dictionary]([{"name": "Flash", "effect": "trait", "value": "eager"}, {"name": "Flicker", "effect": "trait", "value": "evasive"}])
+masteries = Array[Dictionary]([{"name": "Flash", "effect": "trait", "value": "eager"}, {"name": "Chain Spark", "effect": "learn", "value": "chainspark"}])

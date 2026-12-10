@@ -15,4 +15,4 @@ tempo = 1
 kin = &"kin_stone"
 element = &"elem_metal"
 signature = &"halberd"
-masteries = Array[Dictionary]([{"name": "Bronze Plate", "effect": "trait", "value": "steadfast"}, {"name": "Shield Bash", "effect": "trait", "value": "juggernaut"}])
+masteries = Array[Dictionary]([{"name": "Bronze Plate", "effect": "trait", "value": "steadfast"}, {"name": "Bronze Wall", "effect": "learn", "value": "bronzewall"}])

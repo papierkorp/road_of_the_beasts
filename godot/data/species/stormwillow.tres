@@ -15,4 +15,4 @@ tempo = 3
 kin = &"kin_flora"
 element = &"elem_thunder"
 signature = &"lightninglash"
-masteries = Array[Dictionary]([{"name": "Grounded", "effect": "trait", "value": "steadfast"}, {"name": "Charged Bark", "effect": "trait", "value": "fierce"}])
+masteries = Array[Dictionary]([{"name": "Grounded", "effect": "trait", "value": "steadfast"}, {"name": "Willow Storm", "effect": "learn", "value": "willowstorm"}])

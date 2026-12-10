@@ -15,4 +15,4 @@ tempo = 2
 kin = &"kin_aquatic"
 element = &"elem_metal"
 signature = &"pincer"
-masteries = Array[Dictionary]([{"name": "Vise", "effect": "trait", "value": "juggernaut"}, {"name": "Iron Shell", "effect": "trait", "value": "steadfast"}])
+masteries = Array[Dictionary]([{"name": "Vise", "effect": "trait", "value": "juggernaut"}, {"name": "Crushing Claw", "effect": "learn", "value": "crushingclaw"}])

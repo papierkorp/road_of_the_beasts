@@ -15,4 +15,4 @@ tempo = 3
 kin = &"kin_spirit"
 element = &"elem_metal"
 signature = &"souledge"
-masteries = Array[Dictionary]([{"name": "Keen", "effect": "trait", "value": "fierce"}, {"name": "Dancing Blade", "effect": "trait", "value": "relentless"}])
+masteries = Array[Dictionary]([{"name": "Keen", "effect": "trait", "value": "fierce"}, {"name": "Thousand Cuts", "effect": "learn", "value": "thousandcuts"}])

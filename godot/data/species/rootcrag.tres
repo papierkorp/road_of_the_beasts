@@ -15,4 +15,4 @@ tempo = 1
 kin = &"kin_flora"
 element = &"elem_earth"
 signature = &"rootwall"
-masteries = Array[Dictionary]([{"name": "Rooted", "effect": "trait", "value": "heavy"}, {"name": "Old Growth", "effect": "statue_hits", "value": 1, "rises": 3}])
+masteries = Array[Dictionary]([{"name": "Upheaval", "effect": "learn", "value": "upheaval"}, {"name": "Old Growth", "effect": "statue_hits", "value": 1, "rises": 3}])

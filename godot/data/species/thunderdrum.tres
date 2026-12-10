@@ -15,4 +15,4 @@ tempo = 2
 kin = &"kin_stone"
 element = &"elem_thunder"
 signature = &"drumroll"
-masteries = Array[Dictionary]([{"name": "Drumbeat", "effect": "trait", "value": "relentless"}, {"name": "War Drum", "effect": "trait", "value": "eager"}])
+masteries = Array[Dictionary]([{"name": "Drumbeat", "effect": "trait", "value": "relentless"}, {"name": "Thunder Roll", "effect": "learn", "value": "thunderroll"}])

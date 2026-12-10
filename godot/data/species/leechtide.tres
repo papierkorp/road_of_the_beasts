@@ -15,4 +15,4 @@ tempo = 3
 kin = &"kin_swarm"
 element = &"elem_water"
 signature = &"leechtide"
-masteries = Array[Dictionary]([{"name": "Blood Thirst", "effect": "trait", "value": "bloodscent"}, {"name": "Engorged", "effect": "copy_hp", "value": 1}])
+masteries = Array[Dictionary]([{"name": "Blood Thirst", "effect": "trait", "value": "bloodscent"}, {"name": "Blood Tide", "effect": "learn", "value": "bloodtide"}])

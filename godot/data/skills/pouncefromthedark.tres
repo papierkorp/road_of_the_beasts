@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pouncefromthedark"
+display_name = "Pounce from the Dark"
+kind = &"surge"
+cost = 3
+damage = 5
+push = 0
+shape = &"claws"
+reach = 0
+upgrades = Array[Dictionary]([])

@@ -15,4 +15,4 @@ tempo = 4
 kin = &"kin_beast"
 element = &"elem_shadow"
 signature = &"nightclaws"
-masteries = Array[Dictionary]([{"name": "Lurker", "effect": "trait", "value": "evasive"}, {"name": "First Blood", "effect": "trait", "value": "eager"}])
+masteries = Array[Dictionary]([{"name": "Lurker", "effect": "trait", "value": "evasive"}, {"name": "Pounce from the Dark", "effect": "learn", "value": "pouncefromthedark"}])

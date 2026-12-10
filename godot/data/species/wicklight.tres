@@ -15,4 +15,4 @@ tempo = 4
 kin = &"kin_spirit"
 element = &"elem_fire"
 signature = &"candleflare"
-masteries = Array[Dictionary]([{"name": "Bright", "effect": "trait", "value": "eager"}, {"name": "Dancing Flame", "effect": "trait", "value": "relentless"}])
+masteries = Array[Dictionary]([{"name": "Bright", "effect": "trait", "value": "eager"}, {"name": "Wildfire", "effect": "learn", "value": "wildfire"}])

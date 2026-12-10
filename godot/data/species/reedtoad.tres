@@ -15,4 +15,4 @@ tempo = 3
 kin = &"kin_aquatic"
 element = &"elem_wood"
 signature = &"tonguesnap"
-masteries = Array[Dictionary]([{"name": "Great Leap", "effect": "trait", "value": "stride"}, {"name": "Spawn", "effect": "copy_rounds", "value": 1, "rises": 2}])
+masteries = Array[Dictionary]([{"name": "Swallow", "effect": "learn", "value": "swallow"}, {"name": "Spawn", "effect": "copy_rounds", "value": 1, "rises": 2}])

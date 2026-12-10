@@ -15,4 +15,4 @@ tempo = 3
 kin = &"kin_scaled"
 element = &"elem_shadow"
 signature = &"constrict"
-masteries = Array[Dictionary]([{"name": "Crushing Coils", "effect": "trait", "value": "grip"}, {"name": "Night Scales", "effect": "trait", "value": "evasive"}])
+masteries = Array[Dictionary]([{"name": "Crushing Coils", "effect": "trait", "value": "grip"}, {"name": "Death Roll", "effect": "learn", "value": "deathroll"}])

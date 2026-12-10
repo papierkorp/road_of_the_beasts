@@ -139,4 +139,4 @@ A stage adds one point. **A point of HP is 2 HP,** in a blueprint as in a Vitali
 
 The monsters stand in `godot/data/species/`; the overview of the game shows each.
 
-- **An own mastery** is a strong skill of its own (Maw, Dive, Firestorm), a passive, a change to its own skill (it holds, it gives 1 AP, 1 more damage) or something for its Statue (one more Copy, 2 Copies at the start, Copies a round sooner, 1 HP more for its Copies).
+- **An own mastery** is a strong skill of its own (16 monsters have one, such as Maw, Dive, Firestorm; it has no upgrades), a passive, a change to its own skill (it holds, it gives 1 AP, 1 more damage) or something for its Statue (one more Copy, 2 Copies at the start, Copies a round sooner, 1 HP more for its Copies).
