@@ -215,6 +215,7 @@ func _place_sprite(holder: Node2D, size: float) -> void:
 func _make_monster(u: NxUnit) -> Node2D:
 	var root := Node2D.new()
 	root.position = _stand(u.pos)
+	root.visible = u.alive
 	var base := Node2D.new()
 	base.name = "Base"
 	base.draw.connect(_draw_base.bind(base, u))

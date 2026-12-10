@@ -45,12 +45,22 @@ var _shown := 0
 ## it while “Look” is on. -1: none. It is let go when another monster's turn begins, unless “Look” is on.
 var _pinned := -1
 var _pinned_turn := -1
+## The show board: what a tap sets (`_bench_items`), of which monster and for which side.
+var _bench: OptionButton
+var _bench_species: OptionButton
+var _bench_side: OptionButton
+## Each [text, what, ...]: &"play", &"copy", &"statue", &"ground" with its terrain and the look of a Block, &"clear".
+var _bench_items: Array = []
+## AP and Tempo of a Copy on the show board, filled up after every action.
+const ENDLESS := 99
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.create()
 	_human = [not NxSession.auto, NxSession.hotseat and not NxSession.auto]
+	if NxSession.showcase:                  # every Copy on the show board is played by hand
+		_human = [true, true]
 	_build_ui()
 	_new_battle()
 
@@ -65,15 +75,18 @@ func _new_battle() -> void:
 		for i in 3:
 			NxSession.team.append(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), rank, rng))
 	var mine: Array[NxUnit] = []
-	for k in mini(NxSession.team.size(), NxSession.team_size):
-		mine.append(NxBuild.monster(NxSession.team[k], stage))
 	var foes: Array[NxUnit] = []
-	for i in NxSession.foe_size:                  # the first rises of a monster drawn for the other side learn skills
-		foes.append(NxBuild.monster(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), rank, rng, NxBuild.SKILLS_FIRST), stage))
-	NxBattle.SIZE = NxBattle.board_size(maxi(mine.size(), foes.size()))
+	if not NxSession.showcase:                    # the show board starts without monsters: they are set by hand
+		for k in mini(NxSession.team.size(), NxSession.team_size):
+			mine.append(NxBuild.monster(NxSession.team[k], stage))
+		for i in NxSession.foe_size:                  # the first rises of a monster drawn for the other side learn skills
+			foes.append(NxBuild.monster(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), rank, rng, NxBuild.SKILLS_FIRST), stage))
+	NxBattle.SIZE = 7 if NxSession.showcase else NxBattle.board_size(maxi(mine.size(), foes.size()))
 	b = NxBattle.create(mine, foes, rng.randi())
 	b.board_look = NxBoard2D.random_look(rng)
-	if NxSession.showcase and NxBattle.SIZE == 7:
+	if NxSession.showcase:
+		b.endless = true
+		b.edge_falls = false
 		_lay_showcase()
 	b.tamers[0] = NxBuild.tamer(NxSession.tamer_nodes, NxSession.tamer_carried, NxSession.tamer_rank)
 	b.tamers[1] = NxBuild.random_tamer(NxSession.tamer_rank, rng)      # as many nodes as the player's, drawn at random
@@ -81,7 +94,9 @@ func _new_battle() -> void:
 	_set_next()
 
 
-## The show board: Blocks in the look of every Element and the four Currents, row by row from the far side.
+## The show board: Blocks in the look of every Element and the four Currents, row by row from the far side. No
+## monster stands on it: the tools of the left panel set Copies, Statues, Blocks and Currents and clear squares
+## (`_bench_tap`), nothing ends the battle, and a Copy has endless AP and Tempo.
 func _lay_showcase() -> void:
 	b.terrain.fill(NxBattle.PLAIN)
 	b.block_look.clear()
@@ -171,6 +186,8 @@ func _build_ui() -> void:
 		_show_board()
 		_refresh())
 	left.add_child(poses)
+	if NxSession.showcase:
+		_build_bench(left)
 	left.add_child(_title("Order of the round"))
 	_queue = VBoxContainer.new()
 	_queue.add_theme_constant_override("separation", 2)
@@ -251,6 +268,61 @@ func _build_ui() -> void:
 	var foot := Control.new()                 # the corner below belongs to the opener of the cheat menu
 	foot.custom_minimum_size.y = 44
 	right.add_child(foot)
+
+
+## The tools of the show board: what a tap on a square sets, of which monster and for which side.
+func _build_bench(left: VBoxContainer) -> void:
+	left.add_child(_title("Show board"))
+	_bench_items = [["A tap plays", &"play"], ["A tap sets a Copy", &"copy"], ["A tap sets a Statue", &"statue"]]
+	for e in NxContent.element_ids():
+		_bench_items.append(["A tap lays a Block · %s" % NxContent.tree_name(e), &"ground", NxBattle.BLOCK, e])
+	for d in 4:
+		_bench_items.append(["A tap lays a Current %s" % NxBattle.DIR_NAMES[d], &"ground", NxBattle.CURRENT_N + d, &""])
+	_bench_items.append(["A tap lays Plain ground", &"ground", NxBattle.PLAIN, &""])
+	_bench_items.append(["A tap clears the square", &"clear"])
+	_bench = OptionButton.new()
+	_bench.fit_to_longest_item = false
+	_bench.tooltip_text = "What a tap on a square of the board does. After a Copy or a Statue is set, a tap plays again."
+	for item: Array in _bench_items:
+		_bench.add_item(item[0])
+	_bench.select(1)
+	left.add_child(_bench)
+	_bench_species = OptionButton.new()
+	_bench_species.fit_to_longest_item = false
+	_bench_species.tooltip_text = "The monster a Copy or a Statue is set of, with nodes drawn at random and every skill it knows."
+	for id in NxContent.species_ids():
+		_bench_species.add_item(NxContent.species(id).display_name)
+		_bench_species.set_item_metadata(_bench_species.item_count - 1, id)
+	left.add_child(_bench_species)
+	_bench_side = OptionButton.new()
+	_bench_side.add_item("Side 1 (yours)")
+	_bench_side.add_item("Side 2 (the other)")
+	left.add_child(_bench_side)
+
+
+## A tap on the show board while a tool is chosen: sets or clears, then shows it.
+func _bench_tap(c: Vector2i) -> void:
+	var item: Array = _bench_items[_bench.selected]
+	var done := false
+	match item[1]:
+		&"copy", &"statue":
+			var rng := RandomNumberGenerator.new()
+			rng.randomize()
+			var sp := NxContent.species(_bench_species.get_selected_metadata())
+			var m := NxBuild.monster(NxBuild.random_monster(sp, NxSession.monster_rank, rng), NxBuild.tamer_stage(NxSession.monster_rank), true)
+			done = (b.put_copy(_bench_side.selected, m, c) if item[1] == &"copy" else b.put_statue(_bench_side.selected, m, c)) != null
+			if done:
+				_bench.select(0)
+		&"ground":
+			done = b.put_ground(c, item[2], item[3])
+		&"clear":
+			done = b.take(c)
+	if done:
+		_aim_skill = -1
+		_aim_dir = -1
+		_aim_tamer = -1
+		_aim_cells = []
+		_after()
 
 
 ## What a skill button shows: a small tag of its kind (announced in red, else what it does), its name and its AP.
@@ -370,6 +442,9 @@ func _on_cell(c: Vector2i) -> void:
 		if b.place(c):
 			_set_next()
 		return
+	if NxSession.showcase and _bench.selected > 0 and not _busy and not _look_only.button_pressed:
+		_bench_tap(c)
+		return
 	if _look_only.button_pressed or (not _my_turn() and not (_quick_open and _aim_tamer >= 0)):
 		_inspect(c)
 		return
@@ -440,6 +515,9 @@ func _look_at(c: Vector2i, unit := -1) -> void:
 func _show_card() -> void:
 	var seen: int = _view.inspected
 	var shown := b.units[seen] if seen >= 0 and b.units[seen].alive else b.active()
+	if shown == null and NxSession.showcase:           # the show board while no Copy stands
+		_card.text = "[font_size=26][color=#%s]Show board[/color][/font_size]\nChoose on the left what a tap on a square sets: a [b]Copy[/b] or a [b]Statue[/b] of the chosen monster for the chosen side, a [b]Block[/b] in the look of an Element, a [b]Current[/b], Plain ground, or nothing (the square is cleared).\n\nA Copy has endless AP and Tempo and may use a skill again and again. Both sides are played here, nothing ends the battle, and a Statue calls no Copies.%s" % [UiTheme.OCHRE.to_html(false), _square_text(_look)]
+		return
 	if shown == null:                         # a statue battle before it starts: what to do, and whose Statue is set
 		var t := "[font_size=26][color=#%s]Set your Statues[/color][/font_size]\n" % UiTheme.OCHRE.to_html(false)
 		t += "The battle starts when all Statues stand. [b]Tap one of the marked squares[/b] to set the Statue named below; its Copies come beside it. The slowest monster sets first, and the other side sets its own in between.\n\n"
@@ -604,6 +682,10 @@ func _after() -> float:
 				"round", "over": colour = UiTheme.OCHRE
 				"announce", "resolve": colour = UiTheme.SIDE[b.units[e.unit].side]
 			_lines.append("[color=#%s]%s[/color]" % [colour.to_html(false), e.text])
+	if NxSession.showcase and b.active() != null:      # the show board: AP and Tempo never run out
+		b.active().ap = ENDLESS
+		b.active().pace = ENDLESS
+		b.active().used.clear()
 	var seconds: float = _view.play(b.events)
 	b.events.clear()
 	if _pinned >= 0 and not _look_only.button_pressed and b.serial != _pinned_turn:
@@ -624,7 +706,7 @@ func _after() -> float:
 		var end := create_tween()
 		end.tween_interval(seconds + 0.4)
 		end.tween_callback(_show_end)
-	elif not _busy and not _human[b.active().side]:
+	elif not _busy and b.active() != null and not _human[b.active().side]:
 		_ai_turn(seconds)
 	return seconds
 
@@ -717,6 +799,17 @@ func _show_end() -> void:
 
 func _refresh() -> void:
 	var u := b.active()
+	if u == null and b.placing.is_empty():      # the show board while no Copy stands
+		for box: Control in [_queue, _skills, _tamer_box]:
+			for c in box.get_children():
+				c.queue_free()
+		_foe.text = ""
+		_hint.text = "No Copy stands: set one."
+		_confirm.visible = false
+		_cancel.visible = false
+		_end.disabled = true
+		_view.steps = {}
+		_view.aim = {}
 	if u == null:                             # before the battle starts: `_set_next` shows what to set
 		_show_card()
 		_view.refresh()
@@ -845,7 +938,7 @@ func _refresh() -> void:
 		else:
 			_hint.text = "Tap the second square."
 	elif _aim_skill < 0:
-		_hint.text = "%d AP · %d Tempo" % [u.ap, u.pace]
+		_hint.text = "Endless AP and Tempo" if NxSession.showcase else "%d AP · %d Tempo" % [u.ap, u.pace]
 	else:
 		var picked: Dictionary = u.skills[_aim_skill]
 		_hint.text = "%s: %s\n%s" % [picked.name, NxContent.card_text(picked, true), "Tap the side it shall face." if _aim_dir < 0 else "Tap again or confirm."]
@@ -875,10 +968,13 @@ func _card_text(u: NxUnit) -> String:
 Copies: %d of %d · %s (the missing ones come after %d rounds)
 When it falls its Copies stay and no more come" % ["the next announced attack" if u.hp == 1 else "%d announced attacks" % u.hp, _plinth_text(u.mould),
 			b.copies_of(u), u.copies, left, u.copy_rounds] + _statue_traits(u)
-	if u.copy_of < 0:                         # a monster before its Statue stands
+	if not b.units.has(u):                    # a monster before its Statue stands
 		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Tempo[/b] %d\nIts Statue: stands %s · %d of %d Copies at the start · the missing ones come after %d rounds\n" % [NxBattle.copy_hp(u), u.max_ap, u.tempo, "1 announced attack" if u.statue_hits <= 1 else "%d announced attacks" % u.statue_hits, mini(u.copies_start, u.copies), u.copies, u.copy_rounds]
 	else:
-		t += "A Copy · [b]HP[/b] %d/%d · [b]AP[/b] %d/%d · [b]Tempo[/b] %d/%d\n" % [u.hp, u.max_hp, u.ap, u.max_ap, u.pace, u.tempo]
+		if NxSession.showcase:
+			t += "A Copy · [b]HP[/b] %d/%d · [b]AP[/b] endless (%d) · [b]Tempo[/b] endless (%d)\n" % [u.hp, u.max_hp, u.max_ap, u.tempo]
+		else:
+			t += "A Copy · [b]HP[/b] %d/%d · [b]AP[/b] %d/%d · [b]Tempo[/b] %d/%d\n" % [u.hp, u.max_hp, u.ap, u.max_ap, u.pace, u.tempo]
 		if u.held == 3:
 			t += "Was held: cannot be held in its next turn\n"
 		elif u.held > 0:

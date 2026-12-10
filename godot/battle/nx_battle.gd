@@ -72,6 +72,8 @@ var bolts: Array[Dictionary] = []
 ## The Copy that takes another turn at once when its turn ends (Again!). -1: none.
 var again := -1
 var edge_falls := true
+## The show board: nothing ends the battle, and a round without a Copy waits for one (`put_copy`).
+var endless := false
 var rings := 0
 ## An announced attack is acting: only then a Statue takes a hit.
 var _announced := false
@@ -253,6 +255,7 @@ func clone() -> NxBattle:
 		b.tamers.append(copy)
 	b.quick = quick
 	b.edge_falls = edge_falls
+	b.endless = endless
 	b.placing = placing.duplicate()
 	b.rings = rings
 	b.bolts = bolts.duplicate()
@@ -402,6 +405,8 @@ func _next_round() -> void:
 	_log("round", null, "Round %d" % round_no)
 	if edge_round() == round_no + 1:
 		_log("round", null, "The edge of the board falls at the start of the next round")
+	if queue.is_empty() and endless:
+		return
 	if queue.is_empty():                      # no Copy stands: the round passes
 		_next_round()
 		return
@@ -1289,6 +1294,8 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 func _check_over() -> bool:
 	if over:
 		return true
+	if endless:
+		return false
 	var a := statues_of(0).size()
 	var b := statues_of(1).size()
 	if a > 0 and b > 0:
@@ -1296,6 +1303,75 @@ func _check_over() -> bool:
 	over = true
 	winner = 2 if a == 0 and b == 0 else (0 if b == 0 else 1)
 	_log("over", null, "Draw" if winner == 2 else "Side %d wins" % (winner + 1))
+	return true
+
+
+# ---------------------------------------------------------------- the show board
+
+## Sets a Copy of the monster `m` for `side` on the free square `c`, without a Statue; it takes a turn in the
+## round that is running. Null when the square is not free.
+func put_copy(side: int, m: NxUnit, c: Vector2i) -> NxUnit:
+	if not inside(c) or ground(c) == BLOCK or unit_at(c) != null:
+		return null
+	var n := 1
+	for o in units:
+		if not o.statue and o.side == side and o.species == m.species:
+			n += 1
+	var u := m.clone()
+	u.index = units.size()
+	u.side = side
+	u.slot = 100 + units.size()
+	u.name = "%s %d" % [m.name, n]
+	u.pos = c
+	u.max_hp = copy_hp(m)
+	u.hp = u.max_hp
+	u.ap = 0
+	u.pace = u.tempo
+	units.append(u)
+	_log("summon", u, "%s stands" % u.name, 0, c, c)
+	if active() == null:
+		_next_round()
+	else:
+		queue.append(u.index)
+	return u
+
+
+## Sets a Statue of the monster `m` for `side` on the free square `c`. It calls no Copy. Null when the square is
+## not free.
+func put_statue(side: int, m: NxUnit, c: Vector2i) -> NxUnit:
+	if not inside(c) or ground(c) == BLOCK or unit_at(c) != null:
+		return null
+	_mould(m, side)
+	var st := _raise_statue(side, statues_of(side).size(), m, c)
+	_log("summon", st, "%s stands" % st.name, 0, c, c)
+	return st
+
+
+## Lays `kind` of ground on `c`; a Block in the look of `element` (the look of the board without one), and only
+## where nothing stands.
+func put_ground(c: Vector2i, kind: int, element: StringName = &"") -> bool:
+	if not inside(c) or (kind == BLOCK and unit_at(c) != null):
+		return false
+	terrain[_at(c)] = kind
+	under.erase(c)
+	block_look.erase(_at(c))
+	if kind == BLOCK and element != &"" and element != board_look:
+		block_look[_at(c)] = element
+	return true
+
+
+## Takes what stands on `c` off the board; where nothing stands, what lies there. False when the square is bare.
+func take(c: Vector2i) -> bool:
+	var u := unit_at(c) if inside(c) else null
+	if u == null:
+		return inside(c) and ground(c) != PLAIN and put_ground(c, PLAIN)
+	var acting := active() == u
+	u.alive = false
+	u.pending = {}
+	bolts = bolts.filter(func(x: Dictionary) -> bool: return x.unit != u.index)
+	_log("fall", u, "%s is taken off the board" % u.name)
+	if acting:
+		_advance()
 	return true
 
 

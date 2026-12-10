@@ -599,3 +599,34 @@ func test_the_ai_plays_battles_with_tamers_to_their_end() -> void:
 			assert_bool(x.over).is_true()
 			assert_int(x.round_no).is_less_equal(20)
 	NxBattle.SIZE = 7
+
+
+func test_the_show_board_is_set_by_hand_and_nothing_ends_its_battle() -> void:
+	NxBattle.SIZE = 7
+	var x := NxBattle.new()
+	x.terrain.resize(49)
+	x.endless = true
+	x.edge_falls = false
+	x.start()
+	assert_object(x.active()).is_null()                            # no Copy stands: the round waits
+	assert_bool(x.over).is_false()
+	var a := x.put_copy(0, _monster("A", 3, [&"ram", &"rend"]), Vector2i(3, 3))
+	assert_object(x.active()).is_same(a)
+	assert_object(x.put_copy(1, _monster("B", 1, [&"ram"]), Vector2i(3, 3))).is_null()      # the square is taken
+	var foe := x.put_copy(1, _monster("B", 1, [&"ram"]), Vector2i(3, 2))
+	assert_array(x.queue).is_equal([a.index, foe.index])           # it has its turn in the running round
+	var st := x.put_statue(1, _monster("C", 2, [&"ram"]), Vector2i(0, 0))
+	assert_bool(st.statue and st.side == 1).is_true()
+	assert_int(x.copies_of(st)).is_equal(0)
+	assert_bool(x.put_ground(Vector2i(5, 5), NxBattle.BLOCK, &"elem_fire")).is_true()
+	assert_that(x.look(Vector2i(5, 5))).is_equal(&"elem_fire")
+	assert_bool(x.put_ground(Vector2i(3, 2), NxBattle.BLOCK)).is_false()      # no Block where something stands
+	assert_bool(x.put_ground(Vector2i(1, 1), NxBattle.CURRENT_E)).is_true()
+	assert_bool(x.take(Vector2i(5, 5)) and x.ground(Vector2i(5, 5)) == NxBattle.PLAIN).is_true()
+	assert_bool(x.take(Vector2i(5, 5))).is_false()                 # a bare square
+	assert_bool(x.take(Vector2i(0, 0)) and not st.alive).is_true()
+	assert_bool(x.over).is_false()                                 # a side without a Statue has not lost here
+	assert_bool(x.take(Vector2i(3, 3))).is_true()                  # the Copy whose turn it is: the next one acts
+	assert_object(x.active()).is_same(foe)
+	x.take(Vector2i(3, 2))
+	assert_object(x.active()).is_null()

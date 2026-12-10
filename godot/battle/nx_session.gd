@@ -25,7 +25,7 @@ static var tamer_rank := 5
 static var tamer_skills: Array = []
 static var tamer_carried: Array = []
 static var tamer_nodes: Array = []
-## The battle is fought on the show board: Blocks in every look and the Currents (`NxBattleScreen`).
+## The show board instead of a battle: a board set by hand, on which nothing ends the battle (`NxBattleScreen`).
 static var showcase := false
 
 
