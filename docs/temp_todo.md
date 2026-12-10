@@ -24,11 +24,11 @@ Handover of 2026-12-10, after the rework of the progression of the monsters by t
 - **The rework, all of it a draft** (T70, “To confirm”; [monsters.md](monsters.md)): numbers as they act (a Copy has the HP of its monster, an announced attack deals its damage); start stats with HP and Tempo adding up to 6; a blueprint of one point per stage; a mastery choice at the end of every branch, the stat and the special branch too; a third skill for every Kin and Element; own skills that do one thing besides; new own masteries, four of them for the Statue; stronger Kin passives; Statue traits on one trigger; Statue nodes that cost 2 or 3 rises; Loose Plinth and Lasting Copies gone.
 - **Breadth:** about 50 nodes are open to a monster, against 15 to 17 rises.
 - **Measured** ([S065 to S069](simulation_log.md)), with the AI only: one against one takes 2.6 to 2.9 rounds at every stage, and 55 to 69 of 100 battles end in round 2 (2.62 rounds, 622 of 900 under 3, 30 over 5 at Qi Gathering 1; 2.85, 494 and 37 at Immortal 1); with tamers 73 to 77 of 100. The rework did not change that.
-- **Decided after the rework:** the order by starting Tempo and Tempo as a store of steps stay, the switch that paid steps with AP is gone; the Bolt hits no Statue (built, not measured); the Plinth stays; the share of short battles and the edge of a higher stage are right.
+- **Decided after the rework:** the order by starting Tempo and Tempo as a store of steps stay, the switch that paid steps with AP is gone; the Bolt hits no Statue (built, not measured); the Plinth stays; a point of HP is 2 HP in a Vitality node and a blueprint (built, not measured); no Copy is held back; the share of short battles and the edge of a higher stage are right.
 - **What the measuring found, with the Bolt still hitting Statues:** the side that moves first wins about 70 of 100 even battles, so the first point of Tempo is worth 25 of 100 and a point of HP 3 to 5; slow species stay behind (27 to 67 of 100 wins at Qi Gathering 1, 37 to 60 at Immortal 1); the Bulwark branch and the Sturdy blueprint are the weak ones; a monster without any Statue node loses 63 to 72 of 100; the Plinth is worth nothing; a stage up wins 58 to 69 of 100.
 - **The build:** the setup, a battle drawn at random, a battle the AI plays alone, a show board, the overview with the rule sheet ([godot/README.md](../godot/README.md)). `tools/sim.gd` has options to give one side a stat, a trait or a node ([tools/README.md](../godot/tools/README.md#measuring-series)).
 - **Next, in this order:**
-  1. **User:** plays one against one at several stages (“Waiting for the User”) and decides the questions below.
+  1. **User:** plays one against one at several stages (“Waiting for the User”) and says what holds.
   2. **Agent:** nothing without the user; a measuring series only when asked.
 - **Not checked by anyone:** the reworked content by hand (new skills, masteries, traits, the price of a node in the setup); the battle on a phone (the installed build is older); Quick Hand by hand. Agent checks were rule tests and a headless start of the three screens.
 - **Tests:** 27 cases, 0 failures (full run of `res://tests`).
@@ -38,10 +38,7 @@ Handover of 2026-12-10, after the rework of the progression of the monsters by t
 
 Only what can be decided today without a test. Every recommendation is a draft.
 
-| Rank | Question | Recommendation (draft) | Task |
-|---|---|---|---|
-| 1 | Is the stat side of HP mended, and how? | Keep the four stat branches and make HP worth more instead: every Vitality node and every HP point of a blueprint gives 2 HP (draft); fewer branches would cut the breadth the game wants | T70 |
-| 2 | Is a Copy that is held back and called on demand built? | No: a Copy on the board sooner is nearly always better, so the choice would seldom be used; it needs a button and a rule for when to call | T70 |
+None: nothing can be decided today without playing.
 
 ## Waiting for the User
 
@@ -55,7 +52,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 <!-- tasks:start -->
 | ID | Task | Status | Epic |
 |---|---|---|---|
-| T70 | [The Statue Battle](todo/to-clarify/battle/T70-the-statue-battle.md) | to-clarify | battle |
+| T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
 | T67 | [The Frame of a Collection That Lasts](todo/waiting/overworld/T67-the-frame-of-a-collection-that-lasts.md) | waiting | overworld |
 | T63 | [The Look: Ink on Paper](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
 

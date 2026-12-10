@@ -12,10 +12,10 @@ const TAMER_TREE := &"tamer"
 ## The stat blueprint of a single monster, drawn when it spawns: the one stat point each stage after the first
 ## adds, as [HP, AP, Tempo] for Foundation, Core and Immortal. `lean`: the Kin branches that draw it more often.
 const BLUEPRINTS := {
-	&"sturdy": {name = "Sturdy", growth = [[1, 0, 0], [1, 0, 0], [1, 0, 0]], lean = [&"kin_scaled", &"kin_stone"]},
-	&"swift": {name = "Swift", growth = [[0, 0, 1], [1, 0, 0], [0, 0, 1]], lean = [&"kin_winged", &"kin_swarm", &"kin_beast"]},
-	&"tireless": {name = "Tireless", growth = [[1, 0, 0], [0, 1, 0], [1, 0, 0]], lean = [&"kin_spirit"]},
-	&"even": {name = "Even", growth = [[1, 0, 0], [0, 0, 1], [1, 0, 0]], lean = [&"kin_flora", &"kin_aquatic"]},
+	&"sturdy": {name = "Sturdy", growth = [[2, 0, 0], [2, 0, 0], [2, 0, 0]], lean = [&"kin_scaled", &"kin_stone"]},
+	&"swift": {name = "Swift", growth = [[0, 0, 1], [2, 0, 0], [0, 0, 1]], lean = [&"kin_winged", &"kin_swarm", &"kin_beast"]},
+	&"tireless": {name = "Tireless", growth = [[2, 0, 0], [0, 1, 0], [2, 0, 0]], lean = [&"kin_spirit"]},
+	&"even": {name = "Even", growth = [[2, 0, 0], [0, 0, 1], [2, 0, 0]], lean = [&"kin_flora", &"kin_aquatic"]},
 }
 ## The stages of the tamer and of a monster, and the steps of each. A stage gives a skill, a slot and the next tier of upgrades; a
 ## step between two stages gives a point for one upgrade.

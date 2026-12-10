@@ -1,16 +1,12 @@
 # T70 · The Statue Battle
 
-**Decided:** the battle of Statues and Copies is the battle ([battle.md](../../../battle.md)); Copies have HP; a Statue is never moved; a skill hits the own side too; no healing; the tamer came along in the cut; twelve shapes in four families, up to three upgrades; the Statue stands in the Element branch and shares the rises with the Copies; a higher stage shall win clearly; 2 to 4 rounds are right; one against one is the main battle; the own skill of a monster is an announced attack without a push or a pull and its only skill at the start; the Statue has upgrade paths; an own mastery is one of two; the edge falls from round 6; the agent reworks the progression of the monsters with a free hand, as a draft; the order of the round stays that of the starting Tempo and the switch that paid steps with AP is gone; the Bolt hits no Statue; the Plinth stays ([decisions.md](../../../decisions.md), Battle).
+**Decided:** the battle of Statues and Copies is the battle ([battle.md](../../../battle.md)); Copies have HP; a Statue is never moved; a skill hits the own side too; no healing; the tamer came along in the cut; twelve shapes in four families, up to three upgrades; the Statue stands in the Element branch and shares the rises with the Copies; a higher stage shall win clearly; 2 to 4 rounds are right; one against one is the main battle; the own skill of a monster is an announced attack without a push or a pull and its only skill at the start; the Statue has upgrade paths; an own mastery is one of two; the edge falls from round 6; the agent reworks the progression of the monsters with a free hand, as a draft; the order of the round stays that of the starting Tempo and the switch that paid steps with AP is gone; the Bolt hits no Statue; the Plinth stays; a point of HP is 2 HP; no Copy is held back ([decisions.md](../../../decisions.md), Battle).
 **Built/Measured:** one battle in build, tests, data and rule files ([godot/README.md](../../../../godot/README.md#the-battle-in-the-code)), with tamers; the reworked progression; checked by rule tests. Measured with the AI only ([S062 to S069](../../../simulation_log.md)).
+**Waiting for:** the user plays one against one at several stages.
 **Replaces:** T66, T68.
 **Sources:** [battle.md](../../../battle.md), [monsters.md](../../../monsters.md), [tamer.md](../../../tamer.md).
 
 ## For the user to decide
-
-Today (the questions stand in [temp_todo.md](../../../temp_todo.md)):
-
-- Whether the stat side of HP is mended: the Bulwark branch and the Sturdy blueprint win least (S069).
-- Whether a Copy that is held back and called on demand is built.
 
 After playing:
 
@@ -25,7 +21,7 @@ The reworked progression ([monsters.md](../../../monsters.md)):
 
 - **Numbers as they act:** a Copy has the HP of its monster, an announced attack deals the damage on its card; every number was made smaller for it (Vitality 1 HP, Weight and Edge 1, the Bolt 3).
 - **Start stats:** HP and Tempo add up to 6, Tempo 1 to 4; 3 AP, 4 AP with a Tempo of 1 or 2 (Stoneward, Thornback, Stormhorn). **Blueprint:** one point per stage.
-- **Stat branch:** 7 nodes and a mastery, one of three; which masteries.
+- **Stat branch:** 7 nodes and a mastery, one of three; which masteries; with a point of HP at 2 HP, Giant gives 4 HP and Hale and Swift 2 HP.
 - **Special branch:** the pool has masteries too, 2 or 3 are drawn, one is taken; which they are; Swiftness of the pool gives 1.
 - **A third skill at Core** for every Kin and Element; nine are new (Rampage, Quake, Briar, Maelstrom, Poltergeist, Geyser, Rampart, Impale, Gale), the others came from the pool.
 - **Own skills:** new shapes and numbers; four do one thing besides when they act (Hook holds, Heave leaves Blocks, Undertow Currents, Searing Roar gives 1 AP). Boulder is gone.

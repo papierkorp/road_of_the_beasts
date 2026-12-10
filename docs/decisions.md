@@ -164,6 +164,8 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-10 | The Bolt hits no Statue | The Bolt strikes Copies only, as every tamer skill | the Bolt as an announced attack that hits a Statue | with tamers at Immortal 77 of 100 AI battles ended in round 2 (S069) | [tamer.md](tamer.md) |
 | 2026-12-10 | The path of the Plinth stays | The Plinth stays one of the four Statue paths | dropping it because it measured as worth nothing | it need not be chosen and offers a way to play; not every way has to be the best | [monsters.md §5](monsters.md#5-the-statue) |
 | 2026-12-10 | After the rework: what is right as it is | The share of battles under 3 rounds is right; a higher stage wins more often, which is what is wanted | — | — | T70 |
+| 2026-12-10 | A point of HP is 2 HP | Every Vitality node and every HP point of a blueprint gives 2 HP; the four stat branches stay | cutting the stat branches to two or three | HP was the weak stat (Bulwark 43 of 100 wins, Sturdy 40, S069), and fewer branches would take breadth away | [monsters.md §6](monsters.md#6-growth) |
+| 2026-12-10 | No Copy held back | A missing Copy comes by itself when its rounds are over; a Copy that is held back and called on demand is not built | a button to call a Copy later | a Copy on the board sooner is nearly always better, and it needs a button and a rule of its own | [battle.md §2](battle.md#2-statue-and-copies) |
 
 ## Overworld
 
