@@ -706,3 +706,220 @@ Damage of announced attacks counts what they deal to Trees of Life too.
 - **Less than one Copy is felled** per battle of one against one, as before.
 
 **Limits:** four seeds of 50 battles per row, other seeds than in S062 and S063; the AI plays both sides; nobody played these battles. Indications only, no approval of a rule or a number.
+
+## S065 · 2026-12-10 · before the rework of the progression: every stage, the species, the Statue nodes
+
+**Asked for by the user,** as the base for the rework of the progression of the monsters.
+
+**Setup:** `tools/sim.gd -- 1 5 <battles> <seed> <rank> [tamers] detail` at commit 8d9124f, the tool already with its new options; one against one on 5 × 5, the AI on both sides, monsters and nodes drawn at random; many processes with different seeds, summed.
+
+| Rank | Tamers | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw |
+|---|---|---|---|---|---|---|
+| 0 (Qi Gathering 1) | no | 1600 | 2.65 | 1043 | 45 | 884 / 681 / 35 |
+| 4 (Foundation 1) | no | 1600 | 2.81 | 963 | 77 | 805 / 745 / 50 |
+| 8 (Core 1) | no | 1600 | 2.92 | 894 | 104 | 827 / 714 / 59 |
+| 12 (Immortal 1) | no | 1600 | 2.87 | 899 | 83 | 732 / 822 / 46 |
+| 0 | yes | 800 | 2.56 | 558 | 17 | 406 / 374 / 20 |
+| 4 | yes | 800 | 2.69 | 536 | 31 | 402 / 375 / 23 |
+| 8 | yes | 800 | 2.69 | 514 | 33 | 413 / 370 / 17 |
+| 12 | yes | 800 | 2.53 | 582 | 27 | 391 / 398 / 11 |
+
+**What the rows show:**
+
+- **Most battles end in round 2** at every stage: 56 to 65 of 100 without tamers, up to 73 with tamers at Immortal 1, where 7 battles ended in round 1.
+- **The side of the fastest monster won** 1150 of 1600 battles at rank 0.
+- **Species by wins, rank 0:** Driftwisp 74.7 of 100, Galewing 72.9, Emberfang 67.9, Emberspit 56.6, Mirefang 50.3, all others 35 to 37: the order of their Tempo. Rank 8: Driftwisp 66, Emberfang 60, Mirefang 38.5, Brinemaw 37, Stoneward 30. Rank 12: Driftwisp 60, Stoneward 34, Brinemaw 28.
+- **Stat branches** all between 44 and 51 of 100; blueprint Swift 51 to 53, Sturdy 42 to 45.
+- **Statue nodes taken, rank 8:** none 39.9 of 100 wins, one 49.0, two 57.8, three 66.3. Rank 12: none 40.5, two 58.3, four 73.7.
+- **Single nodes, share of wins of those who took them:** Vanguard 61 to 64, Quick Call 62 to 63, Third Copy 63, Hale Call 65, Firm Stone 55 to 58, Loose Plinth 41 to 44, Sworn Plinth 43.5, Surefooted 39, Stubborn 47.
+- **Skills hardly used by the AI:** Recall never, Wall 25 uses in 390 battles that carried it, Rend 40 in 248, Slam 45 in 160.
+
+**Limits:** the AI plays both sides and looks one turn ahead; the share of a node also holds the worth of the stage and of what else was drawn; nobody played these battles. Indications only, no approval of a rule or a number.
+
+## S066 · 2026-12-10 · the worth of a point of HP, AP and Tempo; other base values tried
+
+**Asked for by the user:** measure what a point of each stat is worth before the start stats are set.
+
+**Setup:** `tools/sim.gd -- 1 5 <battles> <seed> <rank> mirror give=<what>` at commit 8d9124f: both sides fight with the same monster, one side gets the gift for nothing, the side changes with every battle. An even share is half of the battles that are no draw, 47.5 to 49 of 100. Rows with `both=` give the gift to both sides. 1200 battles per row at rank 0, 600 at rank 8.
+
+| Rank | Gift | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw | The side with the gift won (of 100) |
+|---|---|---|---|---|---|---|---|
+| 0 | none | 1200 | 2.57 | 836 | 39 | 851 / 310 / 39 | — |
+| 0 | +1 HP of a Copy | 1200 | 2.53 | 846 | 32 | 848 / 309 / 43 | 48.6 |
+| 0 | +1 AP | 1200 | 2.51 | 876 | 25 | 838 / 322 / 40 | 54.6 |
+| 0 | +1 Tempo | 1200 | 2.57 | 838 | 42 | 559 / 604 / 37 | 74.1 |
+| 0 | +2 Tempo | 1200 | 2.55 | 835 | 38 | 558 / 604 / 38 | 75.2 |
+| 0 | +1 announced damage | 1200 | 2.57 | 837 | 40 | 862 / 300 / 38 | 48.6 |
+| 0 | +1 damage at once | 1200 | 2.65 | 806 | 47 | 811 / 350 / 39 | 52.0 |
+| 8 | none | 600 | 3.33 | 271 | 68 | 380 / 193 / 27 | — |
+| 8 | +1 HP of a Copy | 600 | 3.34 | 273 | 64 | 358 / 212 / 30 | 55.3 |
+| 8 | +1 AP | 600 | 3.10 | 301 | 49 | 382 / 195 / 23 | 57.0 |
+| 8 | +1 Tempo | 600 | 3.33 | 274 | 70 | 300 / 272 / 28 | 63.8 |
+| 8 | +1 damage at once | 600 | 3.34 | 285 | 79 | 365 / 199 / 36 | 55.3 |
+| 8 | +1 announced damage | 600 | 3.31 | 271 | 67 | 383 / 190 / 27 | 48.7 |
+
+Other base values, given to both sides (the last column stays empty):
+
+| Rank | Both sides | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw | The side with the gift won (of 100) |
+|---|---|---|---|---|---|---|---|
+| 0 | a Statue stands 2 announced attacks | 600 | 3.71 | 55 | 52 | 419 / 171 / 10 | — |
+| 8 | a Statue stands 2 announced attacks | 600 | 4.59 | 42 | 177 | 384 / 169 / 47 | — |
+| 0 | +1 damage at once | 600 | 2.81 | 384 | 41 | 417 / 160 / 23 | — |
+| 0 | +2 damage at once | 600 | 3.08 | 352 | 63 | 394 / 180 / 26 | — |
+| 8 | +1 damage at once | 600 | 3.36 | 276 | 78 | 403 / 166 / 31 | — |
+| 0 | 2 Copies at the start | 600 | 2.23 | 509 | 6 | 414 / 168 / 18 | — |
+| 0 | 2 Copies at the start, monsters drawn for each side | 600 | 2.28 | 482 | 2 | 345 / 245 / 10 | — |
+
+**What the rows show:**
+
+- **The side that moves first wins about 70 of 100 even battles,** at every base value tried. The first point of Tempo decides who that is and is worth 26 of 100 at rank 0 and 16 at rank 8; a second point adds 1.
+- **A point of HP is worth nothing at Qi Gathering** (a Copy is rarely felled before the battle ends) and 7.5 of 100 at Core; **a point of AP** 6 and 9.
+- **Announced damage is worth nothing** with the AI: one hit fells a Statue whatever the number says. Damage at once is worth 3.5 and 7.
+- **A Statue that stands 2 attacks** makes the battle longer (3.7 and 4.6 rounds, 177 of 600 over 5 at Core) and leaves the first mover where it was; more damage at once changes little; 2 Copies at the start make it shorter.
+
+**Limits:** one species per battle on both sides; the AI looks one turn ahead and may waste what a player would use; nobody played these battles. Indications only, no approval of a rule or a number.
+
+## S067 · 2026-12-10 · the worth of the Kin passives, the Statue traits and the Statue nodes
+
+**Asked for by the user,** within the rework of the progression.
+
+**Setup:** as [S066](#s066--2026-12-10--the-worth-of-a-point-of-hp-ap-and-tempo-other-base-values-tried), at rank 8, on a copy with the numbers as they act (a Copy has the HP of its monster, an announced attack deals its damage) and the old content; the passive, trait or node is banned for both and given to one side. A Kin passive and a Statue trait were measured with one species of that Kin or Element on both sides.
+
+| Gift | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw | The side with the gift won (of 100) |
+|---|---|---|---|---|---|---|
+| Braced | 600 | 3.67 | 183 | 93 | 328 / 248 / 24 | 50.3 |
+| Aloft | 600 | 2.32 | 470 | 2 | 342 / 203 / 55 | 45.2 |
+| Heavy | 600 | 2.92 | 333 | 43 | 403 / 183 / 14 | 45.2 |
+| Thorned Grasp, with Snare | 600 | 3.29 | 303 | 70 | 500 / 75 / 25 | 51.8 |
+| Bodiless | 600 | 3.06 | 275 | 41 | 339 / 239 / 22 | 50.2 |
+| Skitter | 600 | 3.78 | 212 | 108 | 405 / 166 / 29 | 49.2 |
+| Blood Scent | 600 | 2.75 | 393 | 24 | 452 / 129 / 19 | 54.0 |
+| Barbed Grip | 600 | 2.97 | 304 | 32 | 365 / 206 / 29 | 51.5 |
+| Wrath | 600 | 3.83 | 173 | 107 | 332 / 243 / 25 | 48.0 |
+| Bodyguard | 600 | 3.89 | 199 | 110 | 407 / 164 / 29 | 56.5 |
+| Splinter | 600 | 3.05 | 310 | 43 | 397 / 191 / 12 | 51.5 |
+| Retaliation | 600 | 3.77 | 211 | 106 | 385 / 179 / 36 | 50.3 |
+| Far Call | 600 | 2.33 | 475 | 6 | 328 / 201 / 71 | 47.3 |
+| Last Call | 600 | 3.09 | 295 | 49 | 342 / 242 / 16 | 50.0 |
+| Fresh Call | 600 | 3.41 | 225 | 71 | 391 / 197 / 12 | 57.2 |
+| Firm Stone | 600 | 3.26 | 274 | 56 | 361 / 221 / 18 | 68.7 |
+| Firm Stone and Unbroken Stone | 600 | 3.51 | 253 | 77 | 346 / 239 / 15 | 75.7 |
+| Vanguard | 600 | 2.31 | 516 | 13 | 334 / 257 / 9 | 75.7 |
+| Vanguard and Third Copy | 600 | 2.29 | 516 | 12 | 325 / 266 / 9 | 78.8 |
+| Vanguard, Third Copy, Lasting Copies | 600 | 2.29 | 516 | 12 | 325 / 266 / 9 | 78.8 |
+| Third Copy alone | 600 | 2.94 | 347 | 35 | 354 / 227 / 19 | 58.8 |
+| Lasting Copies alone | 600 | 3.03 | 347 | 48 | 350 / 228 / 22 | 49.3 |
+| Quick Call | 600 | 2.91 | 347 | 47 | 357 / 224 / 19 | 62.0 |
+| Quick Call and Hale Call | 600 | 2.85 | 351 | 42 | 336 / 244 / 20 | 64.8 |
+| Hale Call alone | 600 | 2.99 | 349 | 47 | 334 / 247 / 19 | 53.0 |
+| Loose Plinth | 600 | 3.01 | 342 | 53 | 331 / 238 / 31 | 44.3 |
+| Loose and Sworn Plinth | 600 | 3.06 | 345 | 58 | 337 / 241 / 22 | 49.5 |
+| Loose, Sworn and Striding Plinth | 600 | 3.07 | 340 | 57 | 340 / 241 / 19 | 49.8 |
+
+How a side spends its rises (mirror; side one : side two):
+
+| Rank | Plans | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw |
+|---|---|---|---|---|---|---|
+| 8 | Statue nodes first : no Statue node | 600 | 2.73 | 383 | 31 | 484 / 104 / 12 |
+| 12 | Statue nodes first : no Statue node | 600 | 2.74 | 399 | 34 | 472 / 118 / 10 |
+| 8 | the stat branch first : no stat node | 600 | 2.78 | 351 | 18 | 359 / 231 / 10 |
+
+**What the rows show:**
+
+- **A Statue node is worth two to three stat nodes:** Firm Stone 20 of 100, Vanguard 27, Quick Call 14, a stat node 7 to 9. Rises spent on the Statue first win four of five battles against rises spent on the Copies alone; side one is ahead without any plan too, as the last row shows.
+- **Kin passives and Statue traits** are worth 0 to 9 of 100, most of them nothing with the AI.
+- **The Plinth is worth nothing,** and a Loose Plinth costs 4 of 100; Lasting Copies do nothing in one against one.
+
+**Limits:** as S066; a trait or a passive the AI does not play toward reads as worth nothing. Indications only, no approval of a rule or a number.
+
+## S068 · 2026-12-10 · the reworked progression, first state
+
+**Asked for by the user,** within the rework of the progression.
+
+**Setup:** `tools/sim.gd -- 1 5 30 <seed> <rank> …`, 20 or 30 processes per row, on the working tree after the rework and before its last step: numbers as they act, start stats with HP and Tempo adding up to 6, the blueprint of one point per stage, third skills, the new own skills and masteries, the traits on one trigger, every node of the Stone, Host and Call paths at 2 rises and their masteries at 1 (Vanguard 2). One against one on 5 × 5, the AI on both sides.
+
+| Battle | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw |
+|---|---|---|---|---|---|
+| rank 0, no tamers | 900 | 2.79 | 556 | 44 | 463 / 401 / 36 |
+| rank 4, no tamers | 900 | 2.86 | 516 | 47 | 458 / 410 / 32 |
+| rank 8, no tamers | 900 | 2.93 | 478 | 49 | 436 / 433 / 31 |
+| rank 12, no tamers | 900 | 2.83 | 501 | 36 | 451 / 420 / 29 |
+| rank 0, tamers | 600 | 2.73 | 384 | 31 | 300 / 283 / 17 |
+| rank 8, tamers | 600 | 2.63 | 419 | 24 | 319 / 274 / 7 |
+| rank 12, tamers | 600 | 2.43 | 445 | 11 | 281 / 309 / 10 |
+| rank 4 against rank 0 | 600 | 2.72 | 382 | 29 | 402 / 178 / 20 |
+| rank 0 against rank 4 | 600 | 2.78 | 369 | 35 | 238 / 347 / 15 |
+| rank 8 against rank 4 | 600 | 2.78 | 347 | 20 | 445 / 137 / 18 |
+| rank 4 against rank 8 | 600 | 2.85 | 337 | 28 | 170 / 417 / 13 |
+| rank 12 against rank 8 | 600 | 2.81 | 345 | 26 | 364 / 220 / 16 |
+| rank 8 against rank 12 | 600 | 2.84 | 324 | 26 | 257 / 332 / 11 |
+| rank 8, mirror, Statue nodes first : no Statue node | 600 | 3.10 | 274 | 46 | 438 / 149 / 13 |
+| rank 8, mirror, no Statue node : Statue nodes first | 600 | 3.15 | 310 | 58 | 221 / 362 / 17 |
+| rank 12, mirror, Statue nodes first : no Statue node | 600 | 2.94 | 334 | 45 | 463 / 125 / 12 |
+| rank 12, mirror, no Statue node : Statue nodes first | 600 | 3.06 | 325 | 56 | 204 / 384 / 12 |
+
+One side given something for nothing (mirror, as in S066):
+
+| Gift | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw | The side with the gift won (of 100) |
+|---|---|---|---|---|---|---|
+| rank 0, none | 600 | 2.68 | 405 | 26 | 419 / 154 / 27 | — |
+| rank 0, +1 HP | 600 | 2.54 | 417 | 18 | 408 / 164 / 28 | 52.7 |
+| rank 0, +1 AP | 600 | 2.40 | 466 | 8 | 404 / 177 / 19 | 61.3 |
+| rank 0, +1 Tempo | 600 | 2.69 | 398 | 26 | 295 / 279 / 26 | 72.7 |
+| rank 8, none | 600 | 3.39 | 270 | 73 | 384 / 184 / 32 | — |
+| rank 8, +1 HP | 600 | 3.29 | 276 | 65 | 383 / 188 / 29 | 50.8 |
+| rank 8, +1 AP | 600 | 3.21 | 287 | 65 | 394 / 179 / 27 | 54.3 |
+| rank 8, +1 Tempo | 600 | 3.40 | 265 | 74 | 270 / 299 / 31 | 67.3 |
+| rank 8, Firm Stone, where the Element has the path | 600 | 3.60 | 227 | 99 | 330 / 251 / 19 | 56.5 |
+| rank 8, Third Copy, where the Element has the path | 600 | 3.09 | 333 | 63 | 372 / 207 / 21 | 52.8 |
+| rank 8, Quick Call, where the Element has the path | 600 | 3.10 | 320 | 64 | 383 / 199 / 18 | 53.5 |
+| rank 8, Sworn Plinth, where the Element has the path | 600 | 3.10 | 313 | 56 | 373 / 207 / 20 | 48.8 |
+
+**What the rows show:**
+
+- **Still a race:** 53 to 62 of 100 battles end in round 2 without tamers, 64 to 74 with them; the first mover of an even battle wins 419 to 154 at rank 0.
+- **Species by wins, rank 0:** Driftwisp 70.9 of 100, Emberfang 63.7, Emberspit 63.4, Galewing 62.9, Hivemite 46.9, Mirefang 45.0, Stormhorn 38.5, Brinemaw 35.5, Stoneward 33.5, Hookvine 33.5, Thornback 32.1. Rank 12: Driftwisp 64.3, Hivemite 59.2, Galewing 55.4, the others 46 to 49, Thornback 37.3, Stoneward 28.8.
+- **A point of AP is now worth 13 of 100 at rank 0** and 7 at rank 8, a point of HP 5 and 3, the first point of Tempo 25 and 19.
+- **A stage up wins** 62 of 100 (Foundation against Qi Gathering), 72 (Core against Foundation) and 58 (Immortal against Core).
+- **Statue nodes first still beats no Statue node:** 67 of 100 at rank 8 and 71 at rank 12. A Statue node given where the Element has its path is worth 4 to 9 of 100 over all battles of the row.
+
+**Limits:** the AI plays both sides and looks one turn ahead; a thing it does not play toward reads as worth nothing; the share of a species also holds what it drew; nobody played these battles. Indications only, no approval of a rule or a number.
+
+## S069 · 2026-12-10 · the reworked progression, with prices of 2 and 3 rises and the slow species at 4 AP
+
+**Asked for by the user,** within the rework of the progression.
+
+**Setup:** as [S068](#s068--2026-12-10--the-reworked-progression-first-state), 15 to 30 processes per row, on the working tree as committed after it: Firm Stone and Vanguard cost 3 rises, Third Copy and Quick Call 2, the Statue masteries of the pool and of single monsters 2 or 3; Stoneward, Thornback and Stormhorn have 4 AP; Driftwisp has 3 HP and a Tempo of 3. Three against three on 7 × 7 with 10 battles per process.
+
+| Battle | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw |
+|---|---|---|---|---|---|
+| rank 0, no tamers | 900 | 2.62 | 622 | 30 | 451 / 415 / 34 |
+| rank 4, no tamers | 900 | 2.79 | 555 | 45 | 454 / 417 / 29 |
+| rank 8, no tamers | 900 | 2.79 | 543 | 40 | 477 / 408 / 15 |
+| rank 12, no tamers | 900 | 2.85 | 494 | 37 | 460 / 419 / 21 |
+| rank 0, tamers | 600 | 2.50 | 438 | 14 | 292 / 290 / 18 |
+| rank 12, tamers | 600 | 2.40 | 462 | 11 | 332 / 265 / 3 |
+| rank 4 against rank 0 | 450 | 2.64 | 298 | 16 | 297 / 143 / 10 |
+| rank 0 against rank 4 | 450 | 2.68 | 291 | 15 | 178 / 258 / 14 |
+| rank 8 against rank 4 | 450 | 2.76 | 274 | 16 | 323 / 113 / 14 |
+| rank 4 against rank 8 | 450 | 2.77 | 275 | 21 | 145 / 295 / 10 |
+| rank 12 against rank 8 | 450 | 2.85 | 259 | 29 | 265 / 174 / 11 |
+| rank 8 against rank 12 | 450 | 2.82 | 248 | 13 | 183 / 254 / 13 |
+| rank 8, mirror, Statue nodes first : no Statue node | 600 | 3.10 | 291 | 43 | 409 / 178 / 13 |
+| rank 8, mirror, no Statue node : Statue nodes first | 600 | 3.16 | 301 | 63 | 219 / 349 / 32 |
+| rank 12, mirror, Statue nodes first : no Statue node | 600 | 2.93 | 328 | 37 | 459 / 129 / 12 |
+| rank 12, mirror, no Statue node : Statue nodes first | 600 | 3.13 | 311 | 62 | 180 / 405 / 15 |
+| 3 against 3, rank 0 | 150 | 3.27 | 46 | 7 | 69 / 81 / 0 |
+| 3 against 3, rank 8 | 150 | 4.20 | 24 | 27 | 76 / 71 / 3 |
+
+**What the rows show:**
+
+- **The length did not change:** 2.6 to 2.9 rounds, 55 to 69 of 100 battles under 3 without tamers, 73 and 77 with them. The rework did not end the race.
+- **Species by wins, rank 0:** Driftwisp 67.4 of 100, Stormhorn 62.6, Galewing 58.9, Emberfang 58.9, Emberspit 53.6, Hivemite 43.2, Thornback 42.9, Stoneward 38.6, Mirefang 38.4, Brinemaw 32.9, Hookvine 27.5. Rank 8: from Driftwisp 60.3 to Brinemaw 38.4. Rank 12: Driftwisp 60.3, seven species between 48 and 54, Mirefang 42.9, Stoneward 40.0, Thornback 37.1. Before the rework (S065) the spread at rank 12 was 28 to 60, at rank 0 35 to 75.
+- **Statue nodes taken, share of wins:** rank 8: none 46.9, one 49.1, two 58.7; rank 12: none 46.9, one 49.0, two 53.8, three 61.9 (21 battles). In S065 the same rows ran from 40 to 66 and 74.
+- **Statue nodes first against no Statue node:** 63 of 100 at rank 8 and 72 at rank 12: a monster without any Statue node still loses clearly.
+- **A stage up wins** 62 of 100 (Foundation against Qi Gathering), 69 (Core against Foundation) and 58 (Immortal against Core).
+- **Stat branches, rank 12:** Runner 51.2, Balanced 50.8, Striker 50.5, Bulwark 42.6; blueprints Swift 52.0, Even 52.0, Tireless 51.3, Sturdy 40.4: HP is the weak stat.
+- **Three against three:** 3.3 rounds at rank 0 (46 of 150 under 3, 7 over 5) and 4.2 at rank 8 (24 and 27).
+
+**Limits:** the AI plays both sides and looks one turn ahead; a thing it does not play toward reads as worth nothing; the share of a species also holds what it drew; nobody played these battles. Indications only, no approval of a rule or a number.

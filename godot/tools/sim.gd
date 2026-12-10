@@ -1,9 +1,37 @@
 extends SceneTree
 ## Measuring tool for the battle: the AI sets the Statues and plays both sides; one line per run with the sums.
 ## See tools/README.md.
-# -- <team> <size> <battles> <seed> [<rank> [tamers]]
+# -- <team> <size> <battles> <seed> [<rank> [tamers]] [<option> ...]
 # <team>: monsters per side, or `3:1`. <size>: the side of the board, 5 or 7. <rank>: 0 to 15, or `a:b` for side
 # one at rank a against side two at rank b. `tamers`: each side has a tamer of its rank, drawn at random.
+# Options, in any order after the rank:
+#   mirror            both sides fight with the same monsters, drawn once per battle
+#   species=a[:b]     the species of every monster (of side one : of side two) instead of one drawn
+#   nature=a[:b]      the stat branch; blueprint=a[:b] the blueprint; talent=n the talent
+#   plan=a[:b]        how a side spends its rises: `any` (at random), `statue` (Statue nodes first), `copies` (no
+#                     Statue node), `stats` (the stat branch first), `nostats` (no node of the stat branch)
+#   take=id+id[:…]    nodes a side takes before all others, whatever their tier; they count as rises
+#   ban=id+id         nodes nobody takes; an id that ends in `*` bans every node that begins so (`st_*`)
+#   With `mirror`, a side two with another plan or other nodes to take keeps the monster of side one (species,
+#   talent, stat branch, blueprint, special branch) and spends its rises anew.
+#   give=what+what    what one side gets on top, for nothing; the side changes with every battle, and the row says
+#                     how often it won. `hp:2` `ap:1` `tempo:1` `copies:1` `copies_start:1` `copy_rounds:-1`
+#                     `statue_hits:1` `copy_hp_more:1` (a number added to the monster) · `flag:statue_moves` (also
+#                     statue_strides) · `trait:<name>` · `node:<id>` (a node of its
+#                     tree, with the nodes it needs) · `skill:<id>` (a skill it carries on top) ·
+#                     `instant:1`, `announced:2` (damage of all such skills)
+#   both=what+what    the same gifts, to both sides in every battle: a way to try another base value
+#   trace             prints what happens in every battle, line by line
+#   detail            lines `TALLY <group> <key> <games> <wins>` for species, Kin, Element, stat branch, blueprint,
+#                     node taken, skill carried, and `USE <skill> <uses>`; `HIST` counts the battles by rounds
+
+var opt := {}
+
+
+func _pair(key: String, fallback: String) -> Array:
+	var v: String = opt.get(key, fallback)
+	return [v.get_slice(":", 0), v.get_slice(":", 1) if ":" in v else v]
+
 
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
@@ -15,14 +43,53 @@ func _initialize() -> void:
 	var ranks: Array = [2, 2]                 # `<rank>` may be `a:b`: side one at rank a, side two at rank b
 	if a.size() > 4:
 		ranks = [int(a[4].get_slice(":", 0)), int(a[4].get_slice(":", 1)) if ":" in a[4] else int(a[4])]
-	var tamers := a.size() > 5 and a[5] == "tamers"
+	var tamers := false
+	for k in range(5, a.size()):
+		if a[k] == "tamers":
+			tamers = true
+		elif "=" in a[k]:
+			opt[a[k].get_slice("=", 0)] = a[k].get_slice("=", 1)
+		else:
+			opt[a[k]] = "1"
+	var mirror := opt.has("mirror")
+	var detail := opt.has("detail")
+	var gives: Array = Array(String(opt.get("give", "")).split("+", false))
+	var boths: Array = Array(String(opt.get("both", "")).split("+", false))
+	var species := _pair("species", "")
+	var natures := _pair("nature", "")
+	var blueprints := _pair("blueprint", "")
+	var plans := _pair("plan", "any")
+	var takes := _pair("take", "")
 	var ids := NxContent.species_ids()
-	var sum := {rounds = 0, under3 = 0, over5 = 0, win0 = 0, win1 = 0, draw = 0, open = 0, first = 0, firsts = 0, announced = 0, hits = 0, copies = 0, tamer = 0, lastwin = 0, set = 0, fastwin = 0}
+	var sum := {rounds = 0, under3 = 0, over5 = 0, win0 = 0, win1 = 0, draw = 0, open = 0, first = 0, firsts = 0, announced = 0, hits = 0, copies = 0, tamer = 0, lastwin = 0, set = 0, fastwin = 0, given = 0, givenwin = 0}
+	var tally := {}
+	var uses := {}
+	var hist := {}
 	for n in count:
 		var teams: Array = [[] as Array[NxUnit], [] as Array[NxUnit]]
+		var made: Array = [[], []]              # what each side drew, for the tallies
+		var lucky := n % 2 if not gives.is_empty() else -1      # the side that is given something
 		for side in 2:
 			for i in sizes[side]:
-				var u := NxBuild.monster(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), ranks[side], rng, NxBuild.SKILLS_FIRST), NxBuild.tamer_stage(ranks[side]))
+				var m: Dictionary
+				if mirror and side == 1 and i < made[0].size():
+					m = made[0][i].duplicate(true)
+					if plans[0] != plans[1] or takes[0] != takes[1]:
+						_spend(m, ranks[side], rng, plans[side], takes[side])
+				else:
+					var id: StringName = StringName(species[side]) if species[side] != "" else ids[rng.randi_range(0, ids.size() - 1)]
+					m = _monster(NxContent.species(id), ranks[side], rng, natures[side], blueprints[side], plans[side], takes[side])
+				if side == lucky:
+					for g: String in gives:
+						if g.begins_with("node:"):
+							_take(m, g.get_slice(":", 1))
+				made[side].append(m)
+				var u := NxBuild.monster(m, NxBuild.tamer_stage(ranks[side]))
+				for g: String in boths:
+					_give(u, g)
+				if side == lucky:
+					for g: String in gives:
+						_give(u, g)
 				teams[side].append(u)
 		var b := NxBattle.create(teams[0], teams[1], rng.randi())
 		if tamers:
@@ -35,6 +102,21 @@ func _initialize() -> void:
 		while not b.placing.is_empty():
 			last = b.placing[0].side
 			b.place(NxAi.place(b))
+		if opt.has("trace"):
+			print("BATTLE %d" % n)
+			for side in 2:
+				for u: NxUnit in teams[side]:
+					print("  side %d: %s HP %d AP %d Tempo %d · %s · %s" % [side + 1, u.name, NxBattle.copy_hp(u), u.max_ap, u.tempo, ", ".join(u.skills.map(func(c: Dictionary) -> String: return c.name)), ", ".join(u.traits)])
+			for st in b.units:
+				if st.statue:
+					print("  %s (side %d) at %s, stands %d" % [st.name, st.side + 1, st.pos, st.hp])
+			for y in NxBattle.SIZE:
+				var row := "  "
+				for x in NxBattle.SIZE:
+					var o := b.unit_at(Vector2i(x, y))
+					row += ("S%d" % (o.side + 1) if o.statue else "c%d" % (o.side + 1)) if o != null else ".#^>v<"[b.ground(Vector2i(x, y))] + " "
+					row += " "
+				print(row)
 		b.events.clear()
 		b.start()
 		var first := 0
@@ -43,12 +125,19 @@ func _initialize() -> void:
 			guard += 1
 			var me := b.serial
 			for act in NxAi.plan(b):
+				if act.type == "skill":
+					var sid := String(b.active().skills[act.i].id)
+					uses[sid] = int(uses.get(sid, 0)) + 1
 				NxAi.act(b, act)
 				if b.over or b.serial != me:
 					break
 			if not b.over and b.serial == me:
 				b.end_turn()
 			for e in b.events:
+				if opt.has("trace") and e.text != "":
+					print("    %s%s" % [e.text, (" %s→%s" % [e.from, e.to]) if e.type in ["use", "announce", "resolve", "summon"] else ""])
+				elif opt.has("trace") and e.type in ["move", "push", "teleport"] and e.unit >= 0:
+					print("      %s %s %s→%s" % [b.units[e.unit].name, e.type, e.from, e.to])
 				match e.type:
 					"announce": sum.announced += 1
 					"damage": sum.hits += 1
@@ -62,6 +151,7 @@ func _initialize() -> void:
 		sum.rounds += b.round_no
 		sum.under3 += 1 if b.round_no < 3 else 0
 		sum.over5 += 1 if b.round_no > 5 else 0
+		hist[b.round_no] = int(hist.get(b.round_no, 0)) + 1
 		if not b.over:
 			sum.open += 1
 		elif b.winner == 2:
@@ -72,13 +162,150 @@ func _initialize() -> void:
 				sum.lastwin += 1
 			if b.winner == fast:
 				sum.fastwin += 1
+		if lucky >= 0:
+			sum.given += 1
+			sum.givenwin += 1 if b.over and b.winner == lucky else 0
 		if last >= 0:
 			sum.set += 1
 		if first > 0:
 			sum.first += first
 			sum.firsts += 1
+		if detail:
+			for side in 2:
+				var won := 1 if b.over and b.winner == side else 0
+				for m: Dictionary in made[side]:
+					var sp := NxContent.species(m.species)
+					_count(tally, "species", String(m.species), won)
+					_count(tally, "kin", String(sp.kin), won)
+					_count(tally, "element", String(sp.element), won)
+					_count(tally, "nature", String(m.nature), won)
+					_count(tally, "blueprint", String(m.blueprint), won)
+					var statue_nodes := 0
+					for id in m.nodes:
+						_count(tally, "node", String(id), won)
+						if String(id).begins_with("st_") or String(id) == "elem_statue":
+							statue_nodes += 1
+					_count(tally, "statue_nodes", str(statue_nodes), won)
+					for id in m.carried:
+						_count(tally, "carried", String(id), won)
+					_count(tally, "carried_n", str(m.carried.size()), won)
 	var c := float(count)
 	# ROW | team | rank | board | tamers | battles | mean rounds | under 3 | over 5 | side one / side two / draw | not ended |
-	# first Statue falls (mean round) | announced | losses of HP and hits | Copies felled | tamer skills | last setter won | fastest side won
-	print("ROW | %s | %s | %d | %s | %d | %.1f | %d | %d | %d / %d / %d | %d | %.1f | %.1f | %.1f | %.1f | %.1f | %s | %s |" % [a[0].replace(":", " against ") if ":" in a[0] else "%s against %s" % [a[0], a[0]], a[4] if a.size() > 4 else "2", NxBattle.SIZE, "yes" if tamers else "no", count, sum.rounds / c, sum.under3, sum.over5, sum.win0, sum.win1, sum.draw, sum.open, float(sum.first) / maxi(1, sum.firsts), sum.announced / c, sum.hits / c, sum.copies / c, sum.tamer / c, ("%d of %d" % [sum.lastwin, sum.set]) if sum.set > 0 else "—", ("%d of %d" % [sum.fastwin, sum.set]) if sum.set > 0 else "—"])
+	# first Statue falls (mean round) | announced | losses of HP and hits | Copies felled | tamer skills | last setter won | fastest side won | the side given something won
+	print("ROW | %s | %s | %d | %s | %d | %.1f | %d | %d | %d / %d / %d | %d | %.1f | %.1f | %.1f | %.1f | %.1f | %s | %s | %s |" % [a[0].replace(":", " against ") if ":" in a[0] else "%s against %s" % [a[0], a[0]], a[4] if a.size() > 4 else "2", NxBattle.SIZE, "yes" if tamers else "no", count, sum.rounds / c, sum.under3, sum.over5, sum.win0, sum.win1, sum.draw, sum.open, float(sum.first) / maxi(1, sum.firsts), sum.announced / c, sum.hits / c, sum.copies / c, sum.tamer / c, ("%d of %d" % [sum.lastwin, sum.set]) if sum.set > 0 else "—", ("%d of %d" % [sum.fastwin, sum.set]) if sum.set > 0 else "—", ("%d of %d" % [sum.givenwin, sum.given]) if sum.given > 0 else "—"])
+	# SUM: the same as numbers, to be added up over several processes
+	print("SUM %d %d %d %d %d %d %d %d %d %d %d %d %d %d" % [count, sum.rounds, sum.under3, sum.over5, sum.win0, sum.win1, sum.draw, sum.open, sum.givenwin, sum.given, sum.fastwin, sum.announced, sum.copies, sum.tamer])
+	var line := "HIST"
+	for r in range(1, 14):
+		line += " %d" % int(hist.get(r, 0))
+	print(line)
+	if detail:
+		for key: String in tally:
+			print("TALLY %s %d %d" % [key, tally[key][0], tally[key][1]])
+		for key: String in uses:
+			print("USE %s %d" % [key, uses[key]])
 	quit()
+
+
+func _count(tally: Dictionary, group: String, key: String, won: int) -> void:
+	var k := "%s %s" % [group, key]
+	if not tally.has(k):
+		tally[k] = [0, 0]
+	tally[k][0] += 1
+	tally[k][1] += won
+
+
+## A monster as `NxBuild.random_monster` draws it, with what the options fix: its stat branch, its blueprint, the
+## nodes it takes first and how it spends the other rises.
+func _monster(sp: NxSpecies, rank: int, rng: RandomNumberGenerator, nature: String, blueprint: String, plan: String, take: String) -> Dictionary:
+	var talent := int(opt["talent"]) if opt.has("talent") else NxBuild.random_talent(rng)
+	var m := {species = sp.id, talent = talent, nature = StringName(nature) if nature != "" else NxBuild.random_nature(rng),
+		blueprint = StringName(blueprint) if blueprint != "" else NxBuild.random_blueprint(sp, rng),
+		specials = NxBuild.random_specials(sp, rng, talent), nodes = [], carried = []}
+	_spend(m, rank, rng, plan, take)
+	return m
+
+
+## Spends the rises of a monster anew and lets it carry skills at random.
+func _spend(m: Dictionary, rank: int, rng: RandomNumberGenerator, plan: String, take: String) -> void:
+	var sp := NxContent.species(m.species)
+	var stage := NxBuild.tamer_stage(rank)
+	var rises := NxBuild.rises(rank, m.talent)
+	var bans: Array = Array(String(opt.get("ban", "")).split("+", false))
+	m.nodes = []
+	m.carried = []
+	for id in take.split("+", false):
+		_take(m, id)
+	var own_nature: Array = NxContent.tree(m.nature).nodes.map(func(n: Dictionary) -> String: return n.id) if NxContent.tree(m.nature) != null else []
+	while NxBuild.spent(sp, m.nodes, m.nature, m.specials) < rises:
+		var left := rises - NxBuild.spent(sp, m.nodes, m.nature, m.specials)
+		var open := NxBuild.open_nodes(sp, m.nodes, m.nature, stage, m.specials).filter(func(n: Dictionary) -> bool:
+			return int(n.get("rises", 1)) <= left and not bans.any(func(x: String) -> bool: return n.id == x or (x.ends_with("*") and String(n.id).begins_with(x.trim_suffix("*")))))
+		if m.nodes.size() < NxBuild.SKILLS_FIRST:
+			var learn := open.filter(func(n: Dictionary) -> bool: return n.effect == "learn")
+			if not learn.is_empty():
+				open = learn
+		var statue := open.filter(func(n: Dictionary) -> bool: return _of_statue(n))
+		var stats := open.filter(func(n: Dictionary) -> bool: return own_nature.has(n.id))
+		match plan:
+			"statue":
+				if not statue.is_empty():
+					open = statue
+			"copies": open = open.filter(func(n: Dictionary) -> bool: return not _of_statue(n))
+			"stats":
+				if not stats.is_empty():
+					open = stats
+			"nostats": open = open.filter(func(n: Dictionary) -> bool: return not own_nature.has(n.id))
+		if open.is_empty():
+			break
+		m.nodes.append(open[rng.randi_range(0, open.size() - 1)].id)
+	var known: Array = NxBuild.monster(m, stage, true).skills.map(func(c: Dictionary) -> StringName: return c.id)
+	for s in sp.skills:
+		known.erase(s)
+	while m.carried.size() < NxBuild.skill_slots(m, stage) and not known.is_empty():
+		var k := rng.randi_range(0, known.size() - 1)
+		m.carried.append(known[k])
+		known.remove_at(k)
+
+
+func _of_statue(n: Dictionary) -> bool:
+	return n.get("statue", false) or n.has("path")
+
+
+## Takes a node of the monster's tree with every node it needs; a node that teaches a skill is carried too.
+func _take(m: Dictionary, id: String) -> void:
+	if m.nodes.has(id):
+		return
+	for n in NxContent.nodes(NxContent.species(m.species), m.nature, m.specials):
+		if n.id != id:
+			continue
+		if String(n.needs) != "":
+			_take(m, n.needs)
+		m.nodes.append(id)
+		if n.effect == "learn" and not m.carried.has(StringName(n.target)):
+			m.carried.append(StringName(n.target))
+		return
+	push_error("sim: %s has no node %s" % [m.species, id])
+
+
+## Gives the monster that fights something on top (`give=`).
+func _give(u: NxUnit, g: String) -> void:
+	var what := g.get_slice(":", 0)
+	var value := g.get_slice(":", 1)
+	match what:
+		"hp": u.max_hp += int(value); u.hp = u.max_hp
+		"ap": u.max_ap += int(value)
+		"tempo": u.tempo += int(value); u.pace = u.tempo
+		"copy_rounds": u.copy_rounds = maxi(1, u.copy_rounds + int(value))
+		"copies", "copies_start", "statue_hits", "copy_hp_more": u.set(what, int(u.get(what)) + int(value))
+		"flag": u.set(value, true)
+		"trait": u.traits.append(StringName(value))
+		"skill": u.skills.append(NxContent.card(StringName(value)))
+		"instant", "announced":
+			for c in u.skills:
+				var instant: bool = c.kind == &"strike" or c.kind == &"dash"
+				var announced: bool = c.kind == &"surge" or c.kind == &"leap"
+				if c.damage > 0 and ((what == "instant" and instant) or (what == "announced" and announced)):
+					c.damage += int(value)
+		"node": pass                            # taken before the monster was built
+		_: push_error("sim: unknown gift %s" % g)
