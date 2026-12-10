@@ -14,6 +14,9 @@ extends Node2D
 signal fell
 
 const SHEETS := "res://assets/monster/%s_sheet.png"
+## A paper figure: two cells side by side, seen from the front and from behind, cut and laid like the cells of a
+## sheet. It has no poses: every movement is made with the one picture, and it falls by tipping over.
+const PAPERS := "res://assets/monster/%s_paper.png"
 const CELL := 340.0
 const BASE := 324.0
 ## How wide a cell is laid, in squares.
@@ -29,6 +32,7 @@ var _square := 100.0
 var _back := false
 var _dir := Vector2(0, 1)
 var _pose := Pose.STAND
+var _paper := false
 var _tween: Tween
 var _time := 0.0
 ## The width of the picture while it turns: 1 at rest.
@@ -37,7 +41,7 @@ var _turning: Tween
 
 
 static func has_sheet(species: StringName) -> bool:
-	return ResourceLoader.exists(SHEETS % String(species))
+	return ResourceLoader.exists(SHEETS % String(species)) or ResourceLoader.exists(PAPERS % String(species))
 
 
 ## The figure of `species` for squares of `square` pixels; its feet stand on the node.
@@ -47,9 +51,10 @@ static func create(species: StringName, square: float) -> SheetFigure:
 	f._rig = Node2D.new()
 	f.add_child(f._rig)
 	f._pic = Sprite2D.new()
-	f._pic.texture = load(SHEETS % String(species))
-	f._pic.hframes = 3
-	f._pic.vframes = 3
+	f._paper = not ResourceLoader.exists(SHEETS % String(species))
+	f._pic.texture = load((PAPERS if f._paper else SHEETS) % String(species))
+	f._pic.hframes = 2 if f._paper else 3
+	f._pic.vframes = 1 if f._paper else 3
 	f._pic.centered = false
 	f._pic.offset = Vector2(-CELL / 2.0, -BASE)
 	f._pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -76,10 +81,11 @@ func _process(delta: float) -> void:
 
 
 func _show() -> void:
-	_pic.frame = CELLS[_pose][1 if _back else 0]
+	_pic.frame = (1 if _back else 0) if _paper else CELLS[_pose][1 if _back else 0]
 	# a pose looks to the right: one that looks down the board or to the left is mirrored
 	_pic.flip_h = _dir.x < 0.0 or (_dir.x == 0.0 and _dir.y > 0.0)
-	if _pose == Pose.DOWN:
+	_pic.rotation = (-PI / 2.0 if _pic.flip_h else PI / 2.0) if _paper and _pose == Pose.DOWN else 0.0      # paper tips over
+	if _pose == Pose.DOWN and not _paper:
 		_pic.flip_h = not _pic.flip_h          # the fallen pose looks to the left
 
 

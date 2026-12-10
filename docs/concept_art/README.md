@@ -42,6 +42,8 @@ The board of the battle is 2D. A figure on it is either a painted sheet of poses
 
 ## The Sheet of Poses
 
+A lighter form is the **paper figure:** one picture with two views side by side, seen from the front and from behind, saved as `godot/assets/monster/<species id>_paper.png` in two cells laid like those of a sheet. The game takes it when the monster has no sheet.
+
 The second prompt of a monster asks for one picture with nine poses in 3 × 3 cells: the figure of the 2D board made from pictures instead of a model ([godot/README.md](../../godot/README.md#look-ink-on-paper)). Whether the battle takes painted figures or models is open (T63).
 
 - **The cells:** top row seen from the front (standing, attacking, recoiling), middle row the same seen from behind, bottom row gathering power from the front and from behind, then fallen.
