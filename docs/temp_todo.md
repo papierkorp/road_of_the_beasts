@@ -32,7 +32,7 @@ Handover of 2026-12-10, after the rework of the progression of the monsters by t
   2. **Agent:** nothing without the user; a measuring series only when asked.
 - **Not checked by anyone:** the reworked content by hand (new skills, masteries, traits, the price of a node in the setup); the battle on a phone (the installed build is older); Quick Hand by hand. Agent checks were rule tests and a headless start of the three screens.
 - **Tests:** 27 cases, 0 failures (full run of `res://tests`).
-- **Concept art:** [concept_art/](concept_art/README.md) holds prompts for 64 monsters and for the board; the Block of Wind has no picture (T63).
+- **Concept art:** [concept_art/](concept_art/README.md) holds one prompt per monster, for its paper figure, and the prompts for the board; the Block of Wind has no picture (T63).
 
 ## Open Questions for the User
 
@@ -45,7 +45,7 @@ None: nothing can be decided today without playing.
 | Event | What to watch | Tasks |
 |---|---|---|
 | Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race, and whether the faster monster simply wins; the smaller numbers (HP 2 to 5, damage 1 to 4); own skills that hold, leave Blocks or Currents or give AP; the traits that answer an announcement (Kindle, Splinter, Retaliation, Last Call, Wrath); the price of Statue nodes against nodes for the Copies; the mastery choices of the stat and the special branch; the third skills; whether Copies come back too fast; the tamer skills on Copies, Quick Hand; the edge from round 6; whether Statues and Copies can be told apart at a glance | T70 |
-| A look through the screens, PC and phone | The Emberfang painted or as a model (switch “Painted figures”): which of the two the monsters take; the bodies at board size, the colours of the board (“Show Board”), the overview | T63 |
+| A look through the screens, PC and phone | The paper figure of the Cragboar in a battle; the bodies at board size, the colours of the board (“Show Board”), the overview | T63 |
 
 ## Tasks
 
