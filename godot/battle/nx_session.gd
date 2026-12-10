@@ -17,6 +17,8 @@ static var hotseat := false
 static var auto := false
 ## A monster with a painted sheet (`SheetFigure`) is shown from it instead of as its body.
 static var painted := true
+## A painted monster that has both a sheet of poses and a paper figure is shown from its sheet.
+static var poses := true
 ## The player's tamer: its rank (stage and step, `NxBuild.tamer_stage`), the skills it learned, which of them it
 ## carries, and the upgrades taken.
 static var tamer_rank := 5

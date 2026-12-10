@@ -162,6 +162,15 @@ func _build_ui() -> void:
 		_show_board()
 		_refresh())
 	left.add_child(painted)
+	var poses := CheckButton.new()
+	poses.text = "Pose sheets"
+	poses.tooltip_text = "On: a painted monster with a sheet of nine poses is shown from it. Off: from its paper figure of two views, if it has one."
+	poses.button_pressed = NxSession.poses
+	poses.toggled.connect(func(on: bool) -> void:
+		NxSession.poses = on
+		_show_board()
+		_refresh())
+	left.add_child(poses)
 	left.add_child(_title("Order of the round"))
 	_queue = VBoxContainer.new()
 	_queue.add_theme_constant_override("separation", 2)

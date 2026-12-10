@@ -51,7 +51,7 @@ static func create(species: StringName, square: float) -> SheetFigure:
 	f._rig = Node2D.new()
 	f.add_child(f._rig)
 	f._pic = Sprite2D.new()
-	f._paper = not ResourceLoader.exists(SHEETS % String(species))
+	f._paper = not ResourceLoader.exists(SHEETS % String(species)) or (not NxSession.poses and ResourceLoader.exists(PAPERS % String(species)))
 	f._pic.texture = load((PAPERS if f._paper else SHEETS) % String(species))
 	f._pic.hframes = 2 if f._paper else 3
 	f._pic.vframes = 1 if f._paper else 3

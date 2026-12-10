@@ -16,7 +16,7 @@
 - The Current: three strokes and a head in one blue for every board; it does not move.
 - The 2D board: the name at the top of the square and the HP as a bar at its foot; own figures seen from behind, the others from the front; no zoom or shift of the board; the plate under the board went with the 3D board.
 - Painted figures from a sheet of nine poses (the Emberfang is the first): its size on a square (1.05 squares a cell), which pose stands for which movement, the red tint of a hit, mirrored poses for the other directions; on at the start.
-- Paper figures from two views, front and back, in one picture (`<species id>_paper.png`; the Cragboar is the first, cut from a small test picture of the user): every movement is made with the one picture, it tips over when it falls; the pale paper edge is cut into the picture.
+- Paper figures from two views, front and back, in one picture (`<species id>_paper.png`; the Cragboar is the first, and it has a sheet of nine poses too; the switch “Pose sheets” in the battle chooses between the two): every movement is made with the one picture, it tips over when it falls; the pale paper edge is cut into the picture.
 - Models of monsters (the Emberfang is the first): without bones, so the legs do not move and the body moves as a whole; its size (1.15 squares long); the ink line around it.
 
 ## Open
