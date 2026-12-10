@@ -31,7 +31,6 @@ var _aim_dir := -1
 var _aim_tamer := -1
 var _aim_cells: Array[Vector2i] = []
 var _tamer_box: VBoxContainer
-var _pay: CheckButton
 var _foe: RichTextLabel
 var _busy := false
 var _human := [true, false]
@@ -231,14 +230,6 @@ func _build_ui() -> void:
 	_skills.add_theme_constant_override("h_separation", 6)
 	_skills.add_theme_constant_override("v_separation", 6)
 	right.add_child(_skills)
-	_pay = CheckButton.new()
-	_pay.text = "Save Tempo"
-	_pay.tooltip_text = "Off: a step takes 1 Tempo while the monster has any, then 1 AP. On: every step takes 1 AP and the Tempo stays. The choice holds until you change it."
-	_pay.toggled.connect(func(on: bool):
-		if _my_turn():
-			b.steps_with_ap[b.active().side] = on
-			_refresh())
-	right.add_child(_pay)
 	_tamer_box = VBoxContainer.new()
 	_tamer_box.add_theme_constant_override("separation", 4)
 	right.add_child(_tamer_box)
@@ -799,8 +790,6 @@ func _refresh() -> void:
 	_confirm.disabled = not ((_aim_skill >= 0 and _aim_dir >= 0) or _tamer_ready())
 	_cancel.visible = _aim_skill >= 0 or _aim_tamer >= 0
 	_end.disabled = not _my_turn()
-	_pay.disabled = not _my_turn()
-	_pay.set_pressed_no_signal(b.steps_with_ap[own])
 	# the board
 	_view.steps = {}
 	_view.aim = {}

@@ -10,8 +10,8 @@ How the tamer reaches into the battle of [battle.md](battle.md), and how the tam
 - **A tamer skill is used in the turn of an own Copy** and costs no AP.
 - **It is a rare intervention meant to change the battle:** it may be strong and may deal damage.
 - **Three limits, each its own number:** how many skills the tamer has learned · how many it carries into a battle · how many it may use in one battle. A single skill works once per battle, twice by an upgrade.
-- **A tamer skill acts on Copies:** it does not move, guard or still a Statue. The Bolt alone reaches one: it is an announced attack.
-- **Its damage follows the rules of the battle** ([battle.md §5](battle.md#5-skills)): at once to Copies only; the Bolt as an announced attack.
+- **A tamer skill acts on Copies:** it does not move, guard, still or hit a Statue.
+- **Its damage follows the rules of the battle** ([battle.md §5](battle.md#5-skills)): to Copies only, the Bolt at the start of a turn.
 - **Another tamer has skills too;** they are shown to the player.
 
 ## 2. Stages
@@ -46,7 +46,7 @@ The number after a name is the stage that opens the skill, the number after an u
 | Now! (3) | the announced attack of an own Copy acts at once, on Copies only: a Statue takes no hit | 1 more damage (1) · a second use (3) · every own announced attack (3) |
 | Break (3) | breaks off the announced attack of an enemy Copy | 2 damage to that Copy (1), then 4 (3) · a second use (3) · every enemy's (3) |
 | Stillness (3) | an enemy Copy sits out its next turn; its announced attack still acts | its announced attack lapses too (3) · a second use (4) |
-| Bolt (4) | announced: 3 damage to everyone on a square that is no Block, at the start of the next turn of the own Copy in whose turn it is called; it lapses when that Copy falls | 4 damage (1), then 5 (3) · with the 4 around (2) · a second use (4) |
+| Bolt (4) | announced: 3 damage to every Copy on a square that is no Block, at the start of the next turn of the own Copy in whose turn it is called; it lapses when that Copy falls | 4 damage (1), then 5 (3) · with the 4 around (2) · a second use (4) |
 
 ## 4. Passives
 

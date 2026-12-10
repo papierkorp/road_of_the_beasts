@@ -423,7 +423,6 @@ static func rules() -> String:
 		["Steps", [
 			"Onto a free neighbouring square",
 			"Costs 1 Tempo while any is left, then 1 AP · Tempo spent does not come back",
-			"Switch “Steps cost AP”: pay with AP and keep the Tempo",
 			"The order of the round stays that of the Tempo at the start",
 		]],
 		["Skills", [
@@ -466,7 +465,7 @@ static func rules() -> String:
 		]],
 		["The tamer", [
 			"A tamer skill: in the turn of an own Copy · costs no AP · a few per battle",
-			"Bolt: announced · strikes at the start of a turn, like an announced attack",
+			"Bolt: announced · strikes the Copies on its squares at the start of a turn · a Statue takes no hit",
 			"Guard: a Copy takes no damage until its next turn",
 		]],
 	]

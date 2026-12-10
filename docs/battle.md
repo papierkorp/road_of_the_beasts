@@ -51,7 +51,7 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 - **The start of a round, in this order:** the edge may fall ([§4](#4-the-board)) · due Copies come.
 - **The start of a turn, in this order:** the Copy's announced attack acts · a Bolt of its tamer strikes ([tamer.md](tamer.md)) · a Current under it carries it · it gets its AP.
 - **In a turn,** in any order and as often as the AP allow:
-  - **Step:** onto a free neighbouring square, paid with **1 Tempo while the Copy has any left, then with 1 AP;** a side may choose to pay its steps with AP and keep the Tempo. Tempo spent does not come back in the battle, and the order of the round stays that of the Tempo a Copy started with.
+  - **Step:** onto a free neighbouring square, paid with **1 Tempo while the Copy has any left, then with 1 AP;** Tempo spent does not come back in the battle, and the order of the round stays that of the Tempo a Copy started with.
   - **Skill:** the AP on its card; each skill once per turn.
   - **End the turn.** AP left over are lost.
 - **Four directions only:** steps, skills, pushes and pulls go north, east, south or west. There is no diagonal.

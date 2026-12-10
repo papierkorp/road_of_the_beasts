@@ -310,7 +310,7 @@ func test_the_passives_of_scaled_winged_flora_and_spirit() -> void:
 	var ally := x.units[3]
 	var foe := x.units[4]
 	var foe2 := x.units[5]
-	x.steps_with_ap[0] = true
+	a.pace = 0
 	a.pos = Vector2i(3, 2)
 	foe.pos = Vector2i(3, 3)
 	foe2.pos = Vector2i(6, 0)
@@ -481,15 +481,20 @@ func test_steadfast_and_evasive_take_one_off_and_the_edge_falls_with_all_on_it()
 	assert_int(x.winner).is_equal(2)
 
 
-func test_a_bolt_strikes_like_an_announced_attack_and_a_guard_keeps_a_copy() -> void:
+func test_a_bolt_strikes_copies_at_the_start_of_a_turn_and_no_statue_and_a_guard_keeps_a_copy() -> void:
 	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
 	_tamer(x, 0, &"bolt")
-	assert_bool(x.use_tamer(0, Vector2i(3, 0))).is_true()          # at the Statue of B, in the turn of A's Copy
+	var foe := x.units[3]
+	var at := foe.pos
+	assert_bool(x.use_tamer(0, at)).is_true()                      # at the Copy of B, in the turn of A's Copy
 	assert_bool(x.can_tamer(0)).is_false()                         # once per battle
 	x.end_turn()
+	foe.pos = at                                                   # it stays where the Bolt was called
 	x.end_turn()
-	assert_bool(x.over).is_true()                                  # it struck at the start of that Copy's next turn
-	assert_int(x.winner).is_equal(0)
+	assert_bool(foe.alive).is_false()                              # it struck at the start of that Copy's next turn
+	x._strike_bolt({cells = [Vector2i(3, 0)], damage = 3, name = "Bolt"})
+	assert_bool(x.over).is_false()                                 # a Statue takes no hit from a Bolt
+	assert_int(x.units[1].hp).is_equal(1)
 	var y := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
 	_tamer(y, 1, &"guard")
 	y.units[2].pos = Vector2i(2, 2)

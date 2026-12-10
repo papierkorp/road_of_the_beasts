@@ -71,8 +71,6 @@ var block_look := {}
 var bolts: Array[Dictionary] = []
 ## The Copy that takes another turn at once when its turn ends (Again!). -1: none.
 var again := -1
-## A side pays its steps with AP and keeps its Tempo; it chooses, and the choice stays until it is changed.
-var steps_with_ap: Array[bool] = [false, false]
 var edge_falls := true
 var rings := 0
 ## An announced attack is acting: only then a Statue takes a hit.
@@ -253,7 +251,6 @@ func clone() -> NxBattle:
 		var copy := t.duplicate()
 		copy.used = t.used.duplicate()
 		b.tamers.append(copy)
-	b.steps_with_ap = steps_with_ap.duplicate()
 	b.quick = quick
 	b.edge_falls = edge_falls
 	b.placing = placing.duplicate()
@@ -500,14 +497,12 @@ func end_turn() -> void:
 # ---------------------------------------------------------------- actions
 
 ## What a step of the active Copy costs in AP. A step is paid with 1 Tempo while the Copy has any left, then with
-## 1 AP, or with AP from the start when its side chose so (`steps_with_ap`). The first step of a turn with Skitter
-## and the second square of a Long Stride are free.
+## 1 AP. The first two steps of a turn with Skitter and the second square of a Long Stride are free.
 func step_cost() -> int:
 	var u := active()
 	if u.free_steps > 0 or u.stride:
 		return 0
-	var with_ap := u.pace <= 0 or steps_with_ap[u.side]
-	return 1 if with_ap else 0
+	return 1 if u.pace <= 0 else 0
 
 
 ## The Tempo the next step takes: 1 while there is any left, and the step is not a free one.
@@ -515,7 +510,7 @@ func step_tempo() -> int:
 	var u := active()
 	if u.free_steps > 0 or u.stride:
 		return 0
-	return 1 if u.pace > 0 and not steps_with_ap[u.side] else 0
+	return 1 if u.pace > 0 else 0
 
 
 func can_step(dir: int) -> bool:
@@ -817,12 +812,12 @@ func _raise_blocks(card: Dictionary, squares: Array[Vector2i]) -> void:
 		_damage(m, int(card.damage), card.name, &"skill")
 
 
-## A Bolt strikes everyone on its squares, as an announced attack does.
+## A Bolt strikes every Copy on its squares; a Statue takes no hit from it.
 func _strike_bolt(bolt: Dictionary) -> void:
 	_log("resolve", null, "%s strikes" % bolt.name, 0, bolt.cells[0], bolt.cells[0])
 	for c: Vector2i in bolt.cells:
 		var m := unit_at(c)
-		if m != null:
+		if m != null and not m.statue:
 			_damage(m, int(bolt.damage), bolt.name, &"skill")
 
 

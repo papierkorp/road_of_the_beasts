@@ -1,6 +1,6 @@
 # T70 · The Statue Battle
 
-**Decided:** the battle of Statues and Copies is the battle ([battle.md](../../../battle.md)); Copies have HP; a Statue is never moved; a skill hits the own side too; no healing; the tamer came along in the cut; twelve shapes in four families, up to three upgrades; the Statue stands in the Element branch and shares the rises with the Copies; a higher stage shall win clearly; 2 to 4 rounds are right; one against one is the main battle; the own skill of a monster is an announced attack without a push or a pull and its only skill at the start; the Statue has upgrade paths; an own mastery is one of two; the edge falls from round 6; the agent reworks the progression of the monsters with a free hand, as a draft ([decisions.md](../../../decisions.md), Battle).
+**Decided:** the battle of Statues and Copies is the battle ([battle.md](../../../battle.md)); Copies have HP; a Statue is never moved; a skill hits the own side too; no healing; the tamer came along in the cut; twelve shapes in four families, up to three upgrades; the Statue stands in the Element branch and shares the rises with the Copies; a higher stage shall win clearly; 2 to 4 rounds are right; one against one is the main battle; the own skill of a monster is an announced attack without a push or a pull and its only skill at the start; the Statue has upgrade paths; an own mastery is one of two; the edge falls from round 6; the agent reworks the progression of the monsters with a free hand, as a draft; the order of the round stays that of the starting Tempo and the switch that paid steps with AP is gone; the Bolt hits no Statue; the Plinth stays ([decisions.md](../../../decisions.md), Battle).
 **Built/Measured:** one battle in build, tests, data and rule files ([godot/README.md](../../../../godot/README.md#the-battle-in-the-code)), with tamers; the reworked progression; checked by rule tests. Measured with the AI only ([S062 to S069](../../../simulation_log.md)).
 **Replaces:** T66, T68.
 **Sources:** [battle.md](../../../battle.md), [monsters.md](../../../monsters.md), [tamer.md](../../../tamer.md).
@@ -9,14 +9,12 @@
 
 Today (the questions stand in [temp_todo.md](../../../temp_todo.md)):
 
-- Whether the order of the round stays that of the starting Tempo: with the AI the side that moves first wins about two of three even battles, and the first point of Tempo is worth three times any other stat.
-- Whether the Bolt keeps hitting a Statue: with tamers at Immortal it ends most battles in round 2.
-- Whether the path of the Plinth stays: measured it is worth nothing.
+- Whether the stat side of HP is mended: the Bulwark branch and the Sturdy blueprint win least (S069).
 - Whether a Copy that is held back and called on demand is built.
 
 After playing:
 
-- Whether one against one on 5 × 5 holds as the main battle: more than half of the AI battles end in round 2.
+- Whether one against one on 5 × 5 holds as the main battle.
 - Do Copies come back too fast or too slowly? What makes three against one stand?
 - The tamer: which skills, upgrades and passives stay, and are 12 points right for them?
 - A void to push into: wanted or not.

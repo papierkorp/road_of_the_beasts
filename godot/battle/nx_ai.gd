@@ -33,8 +33,8 @@ static func _search(b: NxBattle, me: int, side: int, path: Array[Dictionary], ct
 			continue
 		var targets := b.tamer_targets(i)
 		for c in targets:
-			if b.tamer().skills[i].kind == &"bolt" and (b.unit_at(c) == null or b.unit_at(c).side == side):
-				continue                             # a Bolt is aimed at an enemy
+			if b.tamer().skills[i].kind == &"bolt" and (b.unit_at(c) == null or b.unit_at(c).side == side or b.unit_at(c).statue):
+				continue                             # a Bolt is aimed at an enemy Copy
 			var seconds := b.tamer_second(i, c)
 			if seconds.is_empty():
 				seconds = [Vector2i(-1, -1)]
@@ -144,7 +144,7 @@ static func score(b: NxBattle, side: int) -> float:
 	for bolt in b.bolts:                        # counted like an announced attack
 		for c: Vector2i in bolt.cells:
 			var t := b.unit_at(c)
-			if t != null:
+			if t != null and not t.statue:
 				total += _held(b, t, int(bolt.damage), side) * (1.0 if t.side != side else -1.0)
 	if b.again >= 0:
 		total += 6.0 if b.units[b.again].side == side else -6.0

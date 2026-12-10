@@ -733,7 +733,7 @@ static func tamer_card_text(c: Dictionary) -> String:
 		&"rally": text = "The Copy whose turn it is gets %d AP." % c.damage
 		&"now": text = "%s at once%s, on Copies only: a Statue takes no hit." % ["Every announced attack of your Copies acts" if flags.has(&"all") else "The announced attack of an own Copy acts", (", with %d more damage" % c.damage) if c.damage > 0 else ""]
 		&"break": text = "Breaks off %s%s." % ["every announced attack of the enemies" if flags.has(&"all") else "the announced attack of an enemy", (" and deals %d damage to its Copy" % c.damage) if c.damage > 0 else ""]
-		&"bolt": text = "Announced: %d damage to every Copy and a hit to every Statue on %s, at the start of the next turn of the Copy in whose turn it is called." % [c.damage, where]
+		&"bolt": text = "Announced: %d damage to every Copy on %s; a Statue takes no hit, at the start of the next turn of the Copy in whose turn it is called." % [c.damage, where]
 		&"guard": text = "%s no damage until its next turn begins." % ("An own Copy takes" if c.shape == &"single" else "An own Copy and the own ones around it take")
 		&"trade": text = "Two of your Copies change places."
 		&"still": text = "An enemy Copy sits out its next turn."
