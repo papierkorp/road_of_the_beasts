@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"riverclaw"
+display_name = "Riverclaw"
+look_kin = 0
+look_body = "bear"
+look_color = Color(0.3, 0.5, 0.6, 1)
+hp = 3
+ap = 3
+tempo = 3
+kin = &"kin_beast"
+element = &"elem_water"
+signature = &"torrentclaw"
+masteries = Array[Dictionary]([{"name": "Fishing Paw", "effect": "trait", "value": "fierce"}, {"name": "Riverborn", "effect": "trait", "value": "sure"}])

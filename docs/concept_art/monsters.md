@@ -2,7 +2,7 @@
 
 Two prompts per monster, its 2D portrait and a sheet of nine poses for the 2D board ([README.md](README.md#the-sheet-of-poses)): a name for every square of the grid of 8 Kins by 8 Elements ([docs/monsters.md](../monsters.md)), 64 in all, then the Tree of Life and the Sprite with a portrait each. The 3D model of each is made afterwards from its picture ([README.md](README.md#from-the-picture-to-the-model)).
 
-**Built** marks the monsters the game has. All others are names and looks only, for pictures made ahead: no rule, no skill, and a name may still change. The descriptions are drafts.
+**Built** marks the monsters the game has: all 64, as data with the bodies of the test content. A name may still change. The descriptions are drafts.
 
 | | Fire | Water | Wood | Earth | Metal | Wind | Thunder | Shadow |
 |---|---|---|---|---|---|---|---|---|
@@ -33,7 +33,7 @@ Square portrait card illustration, 1024x1024, of the Emberfang, a monster of a d
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Emberfang, a monster of a wuxia fantasy game. A massive, low-slung war tiger: ember-orange fur with black stripes like cracks of glowing lava, a crest of qi flame along the spine, bronze-capped sabre fangs, a gold sigil on the forehead, heavy forepaws with dark claws. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, its ember-orange fire and its glowing eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Riverclaw · Beast, Water
+### Riverclaw · Beast, Water · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -47,7 +47,7 @@ Square portrait card illustration, 1024x1024, of the Riverclaw, a monster of a d
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Riverclaw, a monster of a wuxia fantasy game. A huge river otter-bear with a long heavy body: slick dark fur dripping water, webbed paws with hooked claws, a broad scarred muzzle with whiskers like wires, a necklace of fish bones and a bronze ring through one ear. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, a pale jade-blue shimmer of water and its eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Mossback · Beast, Wood
+### Mossback · Beast, Wood · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -61,7 +61,7 @@ Square portrait card illustration, 1024x1024, of the Mossback, a monster of a da
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Mossback, a monster of a wuxia fantasy game. An ancient bear the size of a hut: shaggy fur overgrown with moss, ferns and small mushrooms, bark-like plates on the shoulders, antler stubs like broken branches on its brow, claws like tree roots. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, its jade-green eyes and a faint glow in its growth as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Cragboar · Beast, Earth
+### Cragboar · Beast, Earth · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -75,7 +75,7 @@ Square portrait card illustration, 1024x1024, of the Cragboar, a monster of a da
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Cragboar, a monster of a wuxia fantasy game. A giant wild boar armoured in slabs of rock: tusks of cracked jade-grey stone, a ridge of standing stones along the spine, a snout scarred by digging, small eyes under a brow of basalt, hooves that split the ground. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, dull amber eyes and an ochre glow in its cracks as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Ironmane · Beast, Metal
+### Ironmane · Beast, Metal · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -89,7 +89,7 @@ Square portrait card illustration, 1024x1024, of the Ironmane, a monster of a da
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Ironmane, a monster of a wuxia fantasy game. A gaunt war wolf with a mane of long steel needles: dark grey fur, fangs plated in iron, a collar of chain links grown into the skin, claws like chisels, old sword scars across the flank. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, cold white glints on its metal and its pale eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Galehound · Beast, Wind
+### Galehound · Beast, Wind · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -117,7 +117,7 @@ Square portrait card illustration, 1024x1024, of the Stormhorn, a monster of a d
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Stormhorn, a monster of a wuxia fantasy game. A colossal storm ox: slate-blue hide over huge shoulders, two long forward-swept horns of dark bronze with lightning crawling between them, a shaggy mane, a ring through the nose, hooves that leave scorched prints. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, blue-white arcs of lightning and its eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Gloomstalker · Beast, Shadow
+### Gloomstalker · Beast, Shadow · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -147,7 +147,7 @@ Square portrait card illustration, 1024x1024, of the Emberspit, a monster of a d
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Emberspit, a monster of a wuxia fantasy game. A great night moth with a wingspan wider than a man is tall: soot-black and rust-red wings with four staring eye-spots that glow like coals, a thick furred body the colour of ash, feathered antennae, a short mouth-tube that drips sparks, scales of cinder falling from the wings. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, the glowing coal-red eye-spots and the sparks at its mouth as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Raincrane · Winged, Water
+### Raincrane · Winged, Water · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -161,7 +161,7 @@ Square portrait card illustration, 1024x1024, of the Raincrane, a monster of a d
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Raincrane, a monster of a wuxia fantasy game. A tall grey crane with a wingspan like a sail: slate and white plumage beaded with rain, a long spear-like beak, a crest of drooping feathers, thin armoured legs, water streaming from the wingtips. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, a pale jade-blue shimmer of water and its eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Bloomwing · Winged, Wood
+### Bloomwing · Winged, Wood · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -175,7 +175,7 @@ Square portrait card illustration, 1024x1024, of the Bloomwing, a monster of a d
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Bloomwing, a monster of a wuxia fantasy game. A giant butterfly-mantis: four broad wings patterned like petals and leaves, a slender green body, hooked forelegs folded like a praying mantis, long curled antennae, pollen drifting from the wings. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, its jade-green eyes and a faint glow in its growth as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Dustvulture · Winged, Earth
+### Dustvulture · Winged, Earth · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -189,7 +189,7 @@ Square portrait card illustration, 1024x1024, of the Dustvulture, a monster of a
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Dustvulture, a monster of a wuxia fantasy game. A hunched carrion bird of the wastes: a bald scarred head, a heavy hooked beak, ragged ochre and brown feathers caked in dust, a collar of stone beads, talons gripping a cracked skull-shaped rock. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, dull amber eyes and an ochre glow in its cracks as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Razorcrow · Winged, Metal
+### Razorcrow · Winged, Metal · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -217,7 +217,7 @@ Square portrait card illustration, 1024x1024, of the Galewing, a monster of a da
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Galewing, a monster of a wuxia fantasy game. A storm raptor the size of a large hound: slate-grey and bone-white plumage, long blade-like wing feathers frayed into streaks of wind at the tips, a hooked beak capped in bronze, gold talons, a crest of swept-back feathers, a torn silk ribbon knotted round one leg. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, pale storm-blue eyes and thin white wind streaks trailing from the wings as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Thunderroc · Winged, Thunder
+### Thunderroc · Winged, Thunder · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -231,7 +231,7 @@ Square portrait card illustration, 1024x1024, of the Thunderroc, a monster of a 
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Thunderroc, a monster of a wuxia fantasy game. A mighty roc with storm-dark plumage: a broad chest, wings edged with crackling light, a hooked beak of dark bronze, a crest of long feathers standing on end, talons clenched around a coil of lightning. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, blue-white arcs of lightning and its eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Duskbat · Winged, Shadow
+### Duskbat · Winged, Shadow · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -247,7 +247,7 @@ Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 
 
 ## Scaled
 
-### Magmascale · Scaled, Fire
+### Magmascale · Scaled, Fire · built
 
 **3D model:** about 6 000 triangles, 1024² texture.
 
@@ -289,7 +289,7 @@ Square portrait card illustration, 1024x1024, of the Thornback, a monster of a d
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Thornback, a monster of a wuxia fantasy game. A massive war tortoise, low and broad as a siege engine: a domed shell of dark olive plates overgrown with moss, bristling all over with long curved thorns of black horn, a hooked beak, a thick neck in ringed scale armour, heavy clawed feet that crack the ground, an aged bronze ring through the rim of the shell. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, dull amber eyes and a faint ochre glow in the cracks between the shell plates as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Dunecrawler · Scaled, Earth
+### Dunecrawler · Scaled, Earth · built
 
 **3D model:** about 6 000 triangles, 1024² texture.
 
@@ -303,7 +303,7 @@ Square portrait card illustration, 1024x1024, of the Dunecrawler, a monster of a
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Dunecrawler, a monster of a wuxia fantasy game. An armoured pangolin-lizard of the dry lands: overlapping plates of sand-coloured scale edged in ochre, a heavy digging claw on each foreleg, a long tail ending in a stone knob, a narrow tongue tasting the air. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, dull amber eyes and an ochre glow in its cracks as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Bladetail · Scaled, Metal
+### Bladetail · Scaled, Metal · built
 
 **3D model:** about 6 000 triangles, 1024² texture.
 
@@ -317,7 +317,7 @@ Square portrait card illustration, 1024x1024, of the Bladetail, a monster of a d
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Bladetail, a monster of a wuxia fantasy game. A wingless drake armoured in steel-bright scales: a long neck, a horned helm of a head, a tail that ends in a broad sword blade, claws like hooks, a bronze chain trailing from one hind leg. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, cold white glints on its metal and its pale eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Cloudserpent · Scaled, Wind
+### Cloudserpent · Scaled, Wind · built
 
 **3D model:** about 6 000 triangles, 1024² texture.
 
@@ -331,7 +331,7 @@ Square portrait card illustration, 1024x1024, of the Cloudserpent, a monster of 
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Cloudserpent, a monster of a wuxia fantasy game. A long slender serpent that swims through the air: pale blue-grey scales, a mane of white feathery fins along the back, a narrow head with long whiskers, its coils wound through streaks of cloud. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, pale storm-blue eyes and thin white streaks of wind as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Stormjiao · Scaled, Thunder
+### Stormjiao · Scaled, Thunder · built
 
 **3D model:** about 6 000 triangles, 1024² texture.
 
@@ -345,7 +345,7 @@ Square portrait card illustration, 1024x1024, of the Stormjiao, a monster of a d
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Stormjiao, a monster of a wuxia fantasy game. A horned jiao, a hornless dragon's wilder cousin: a long muscular body with dark blue scales, one branching horn, a mane like storm cloud, four short clawed legs, whiskers that end in sparks. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, blue-white arcs of lightning and its eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Nightcoil · Scaled, Shadow
+### Nightcoil · Scaled, Shadow · built
 
 **3D model:** about 6 000 triangles, 1024² texture.
 
@@ -361,7 +361,7 @@ Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 
 
 ## Aquatic
 
-### Boilcrab · Aquatic, Fire
+### Boilcrab · Aquatic, Fire · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -389,7 +389,7 @@ Square portrait card illustration, 1024x1024, of the Brinemaw, a monster of a da
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Brinemaw, a monster of a wuxia fantasy game. A giant salamander with a mouth as wide as its body: slick blue-grey skin mottled with dark spots, frilled gills like fans behind the head, a thick paddle tail, small clawed limbs, rows of needle teeth. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, a pale jade-blue shimmer of water and its eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Reedtoad · Aquatic, Wood
+### Reedtoad · Aquatic, Wood · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -403,7 +403,7 @@ Square portrait card illustration, 1024x1024, of the Reedtoad, a monster of a da
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Reedtoad, a monster of a wuxia fantasy game. A warty toad the size of a boulder: mottled green and brown skin overgrown with reeds and lotus leaves, a throat sac like a drum, wide patient eyes, a long barbed tongue half shown. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, its jade-green eyes and a faint glow in its growth as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Siltjaw · Aquatic, Earth
+### Siltjaw · Aquatic, Earth · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -417,7 +417,7 @@ Square portrait card illustration, 1024x1024, of the Siltjaw, a monster of a dar
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Siltjaw, a monster of a wuxia fantasy game. A monstrous catfish that crawls on its fins: a broad flat head caked in river mud, long whiskers like ropes, a gaping lipless mouth, plates of dried clay along the back, stones stuck in its hide. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, dull amber eyes and an ochre glow in its cracks as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Ironclaw · Aquatic, Metal
+### Ironclaw · Aquatic, Metal · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -431,7 +431,7 @@ Square portrait card illustration, 1024x1024, of the Ironclaw, a monster of a da
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Ironclaw, a monster of a wuxia fantasy game. A heavy armoured crab with a shell like a hammered iron bowl: two great pincers with serrated steel edges, rivet-like barnacles, a crest of rusted spikes, thin stalked eyes. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, cold white glints on its metal and its pale eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Mistray · Aquatic, Wind
+### Mistray · Aquatic, Wind · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -445,7 +445,7 @@ Square portrait card illustration, 1024x1024, of the Mistray, a monster of a dar
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Mistray, a monster of a wuxia fantasy game. A manta ray that glides through the air: wide pale wings with dark edges, a long whip tail, two horn-like fins at the head, a belly marked like a mask, mist trailing from the wingtips. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, pale storm-blue eyes and thin white streaks of wind as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Thundereel · Aquatic, Thunder
+### Thundereel · Aquatic, Thunder · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -459,7 +459,7 @@ Square portrait card illustration, 1024x1024, of the Thundereel, a monster of a 
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Thundereel, a monster of a wuxia fantasy game. A long thick eel coiled like a spring: dark blue-black skin with a pale belly, a row of glowing spots along the flank, a blunt head with a jaw full of hooked teeth, sparks leaping between its coils. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, blue-white arcs of lightning and its eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Abysskraken · Aquatic, Shadow
+### Abysskraken · Aquatic, Shadow · built
 
 **3D model:** about 5 000 triangles, 1024² texture.
 
@@ -475,7 +475,7 @@ Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 
 
 ## Swarm
 
-### Cinderwasps · Swarm, Fire
+### Cinderwasps · Swarm, Fire · built
 
 **3D model:** about 6 000 triangles for the whole group (some 500 per body), 1024² texture.
 
@@ -489,7 +489,7 @@ Square portrait card illustration, 1024x1024, of the Cinderwasps, a swarm monste
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Cinderwasps, a swarm monster of a wuxia fantasy game. A dense cloud of a dozen hand-sized wasps: black and ember-orange bodies, wings like sheets of hot glass, long curved stingers that glow at the tip, sparks falling from the swarm. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, its ember-orange fire and its glowing eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Leechtide · Swarm, Water
+### Leechtide · Swarm, Water · built
 
 **3D model:** about 6 000 triangles for the whole group (some 500 per body), 1024² texture.
 
@@ -503,7 +503,7 @@ Square portrait card illustration, 1024x1024, of the Leechtide, a swarm monster 
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Leechtide, a swarm monster of a wuxia fantasy game. A writhing mass of river leeches as long as a forearm: slick black bodies with pale ringed mouths, wound together like a rope of water, drops flying off them. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, a pale jade-blue shimmer of water and its eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Silkbrood · Swarm, Wood
+### Silkbrood · Swarm, Wood · built
 
 **3D model:** about 6 000 triangles for the whole group (some 500 per body), 1024² texture.
 
@@ -517,7 +517,7 @@ Square portrait card illustration, 1024x1024, of the Silkbrood, a swarm monster 
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Silkbrood, a swarm monster of a wuxia fantasy game. A cluster of nine pale-green spiders the size of dogs: long thin legs, bodies marked like leaves, strands of silk strung between them, and one larger brood-mother with a swollen abdomen carrying egg sacs. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, its jade-green eyes and a faint glow in its growth as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Dune Ants · Swarm, Earth
+### Dune Ants · Swarm, Earth · built
 
 **3D model:** about 6 000 triangles for the whole group (some 500 per body), 1024² texture.
 
@@ -545,7 +545,7 @@ Square portrait card illustration, 1024x1024, of the Hivemite, a monster of a da
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Hivemite, a monster of a wuxia fantasy game. A swarm monster: a tight cluster of nine armoured mites the size of dogs, golden-brown domed shells ridged like old bronze, six jointed legs each, curved black stingers raised over their backs, and in their midst one larger brood-mother with a swollen pale abdomen and a crown of spines. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, small cinnabar-red eyes and a faint ochre glow in the brood-mother's abdomen as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Galelocusts · Swarm, Wind
+### Galelocusts · Swarm, Wind · built
 
 **3D model:** about 6 000 triangles for the whole group (some 500 per body), 1024² texture.
 
@@ -559,7 +559,7 @@ Square portrait card illustration, 1024x1024, of the Galelocusts, a swarm monste
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Galelocusts, a swarm monster of a wuxia fantasy game. A whirling cloud of long-legged locusts: grey-green bodies, wings blurred with speed, barbed hind legs, the whole cloud shaped like a turning funnel. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, pale storm-blue eyes and thin white streaks of wind as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Sparkflies · Swarm, Thunder
+### Sparkflies · Swarm, Thunder · built
 
 **3D model:** about 6 000 triangles for the whole group (some 500 per body), 1024² texture.
 
@@ -573,7 +573,7 @@ Square portrait card illustration, 1024x1024, of the Sparkflies, a swarm monster
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Sparkflies, a swarm monster of a wuxia fantasy game. A swarm of large fireflies with dark beetle shells: abdomens that flash blue-white, thin arcs of lightning leaping from one to the next like a net. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, blue-white arcs of lightning and its eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Gravecrawler · Swarm, Shadow
+### Gravecrawler · Swarm, Shadow · built
 
 **3D model:** about 6 000 triangles for the whole group (some 500 per body), 1024² texture.
 
@@ -589,7 +589,7 @@ Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 
 
 ## Flora
 
-### Ashbloom · Flora, Fire
+### Ashbloom · Flora, Fire · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -603,7 +603,7 @@ Square portrait card illustration, 1024x1024, of the Ashbloom, a monster of a da
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Ashbloom, a monster of a wuxia fantasy game. A great flower growing from a charred stump: thick petals like burning paper, a heart of glowing embers, thorned vines that smoulder at the tips, ash drifting upward from it. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, its ember-orange fire and its glowing eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Drownlily · Flora, Water
+### Drownlily · Flora, Water · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -631,7 +631,7 @@ Square portrait card illustration, 1024x1024, of the Hookvine, a monster of a da
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Hookvine, a monster of a wuxia fantasy game. A gnarled treant of twisted dark wood, rooted deep: a hunched trunk with a split, snarling face in the bark, two long arms of braided thorny vine that end in great hooked barbs like grappling hooks, roots that grip the earth like claws, a ragged crown of jade-green leaves, strips of old red cloth tied to a branch. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, small jade-green eyes deep in the bark and a faint glow in the tips of the hooks as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Rootcrag · Flora, Earth
+### Rootcrag · Flora, Earth · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -645,7 +645,7 @@ Square portrait card illustration, 1024x1024, of the Rootcrag, a monster of a da
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Rootcrag, a monster of a wuxia fantasy game. A stunted mountain pine grown around a boulder: a twisted trunk split by the stone it carries, bark like dry riverbed, short dense needles, roots like fists gripping rubble. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, dull amber eyes and an ochre glow in its cracks as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Bladebamboo · Flora, Metal
+### Bladebamboo · Flora, Metal · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -659,7 +659,7 @@ Square portrait card illustration, 1024x1024, of the Bladebamboo, a monster of a
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Bladebamboo, a monster of a wuxia fantasy game. A stand of dark bamboo that walks on its roots: stalks jointed like spears, leaves like thin knife blades, a bronze temple bell hanging among the canes, cut stalks sharpened to points. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, cold white glints on its metal and its pale eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Seedspinner · Flora, Wind
+### Seedspinner · Flora, Wind · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -673,7 +673,7 @@ Square portrait card illustration, 1024x1024, of the Seedspinner, a monster of a
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Seedspinner, a monster of a wuxia fantasy game. A tall thistle spirit: a thin thorny stem, a head like a great dandelion clock about to scatter, leaves like outstretched arms, winged seeds spiralling off it. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, pale storm-blue eyes and thin white streaks of wind as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Stormwillow · Flora, Thunder
+### Stormwillow · Flora, Thunder · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -687,7 +687,7 @@ Square portrait card illustration, 1024x1024, of the Stormwillow, a monster of a
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Stormwillow, a monster of a wuxia fantasy game. An old willow split by lightning: a trunk blackened down one side, long hanging branches like whips, a hollow in the trunk where light flickers, bark peeling in charred curls. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, blue-white arcs of lightning and its eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Gloomcap · Flora, Shadow
+### Gloomcap · Flora, Shadow · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -703,7 +703,7 @@ Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 
 
 ## Stone
 
-### Kilnguard · Stone, Fire
+### Kilnguard · Stone, Fire · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -717,7 +717,7 @@ Square portrait card illustration, 1024x1024, of the Kilnguard, a monster of a d
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Kilnguard, a monster of a wuxia fantasy game. A squat golem built like a furnace: a body of soot-black brick bound in iron bands, a grated belly with fire behind it, short chimney stacks on the shoulders, heavy fists of slag. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, its ember-orange fire and its glowing eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Tidestele · Stone, Water
+### Tidestele · Stone, Water · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -731,7 +731,7 @@ Square portrait card illustration, 1024x1024, of the Tidestele, a monster of a d
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Tidestele, a monster of a wuxia fantasy game. A stone turtle carrying a tall carved stele on its back, as temple monuments do: weathered grey stone, a blunt wise head, moss and water stains, the stele cracked and leaning. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, a pale jade-blue shimmer of water and its eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Mossidol · Stone, Wood
+### Mossidol · Stone, Wood · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -759,7 +759,7 @@ Square portrait card illustration, 1024x1024, of the Stoneward, a monster of a d
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Stoneward, a monster of a wuxia fantasy game. A squat guardian golem built of weathered grey stone blocks bound with corroded bronze bands: a broad chest with a carved round ward seal, a small helmet-like head with a single slit, enormous forearms like gate pillars, short thick legs, moss in the joints and old chisel marks on every block. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, a steady jade glow in the ward seal and in the slit of its head as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Bronzeguard · Stone, Metal
+### Bronzeguard · Stone, Metal · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -773,7 +773,7 @@ Square portrait card illustration, 1024x1024, of the Bronzeguard, a monster of a
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Bronzeguard, a monster of a wuxia fantasy game. A guardian lion statue of green-crusted bronze come to life: a curled stylised mane, a broad chest, one paw on a ball, a wide open jaw, rivets and seams showing where it was cast. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, cold white glints on its metal and its pale eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Bellwarden · Stone, Wind
+### Bellwarden · Stone, Wind · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -787,7 +787,7 @@ Square portrait card illustration, 1024x1024, of the Bellwarden, a monster of a 
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Bellwarden, a monster of a wuxia fantasy game. A tall thin sentinel of stacked stone rings, like a pagoda finial: wind chimes and small bells hanging from every tier, a single slot for a face, long arms of jointed stone. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, pale storm-blue eyes and thin white streaks of wind as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Thunderdrum · Stone, Thunder
+### Thunderdrum · Stone, Thunder · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -801,7 +801,7 @@ Square portrait card illustration, 1024x1024, of the Thunderdrum, a monster of a
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Thunderdrum, a monster of a wuxia fantasy game. A colossus with a great war drum for a chest: thick stone limbs, drumsticks of bronze for forearms, a helmet head with horns, cracks in the drumskin where light breaks through. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, blue-white arcs of lightning and its eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Tombwarrior · Stone, Shadow
+### Tombwarrior · Stone, Shadow · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -817,7 +817,7 @@ Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 
 
 ## Spirit
 
-### Wicklight · Spirit, Fire
+### Wicklight · Spirit, Fire · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -831,7 +831,7 @@ Square portrait card illustration, 1024x1024, of the Wicklight, a monster of a d
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Wicklight, a monster of a wuxia fantasy game. A lantern ghost: a torn paper lantern with a face painted on it and a flame burning inside, long ragged strips of paper for arms, a tassel for a tail, cinders rising from it. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, its ember-orange fire and its glowing eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Wellshade · Spirit, Water
+### Wellshade · Spirit, Water · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -845,7 +845,7 @@ Square portrait card illustration, 1024x1024, of the Wellshade, a monster of a d
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Wellshade, a monster of a wuxia fantasy game. The ghost of a drowned woman: long black hair hanging over the face like weed, a pale robe that turns into running water below the waist, thin hands with long nails, droplets hanging in the air around her. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, a pale jade-blue shimmer of water and its eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Grovefox · Spirit, Wood
+### Grovefox · Spirit, Wood · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -859,7 +859,7 @@ Square portrait card illustration, 1024x1024, of the Grovefox, a monster of a da
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Grovefox, a monster of a wuxia fantasy game. A fox spirit with three tails: pale fur that turns into leaves and blossom at the tail tips, a narrow clever face with slanted eyes, a string of prayer beads round the neck, paws that do not touch the ground. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, its jade-green eyes and a faint glow in its growth as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Gravehopper · Spirit, Earth
+### Gravehopper · Spirit, Earth · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -873,7 +873,7 @@ Square portrait card illustration, 1024x1024, of the Gravehopper, a monster of a
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Gravehopper, a monster of a wuxia fantasy game. A jiangshi, a hopping corpse: a stiff body in a faded official's robe and hat, arms held straight out, grey skin, long nails, a yellow paper talisman pasted on the forehead. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, dull amber eyes and an ochre glow in its cracks as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Bladesoul · Spirit, Metal
+### Bladesoul · Spirit, Metal · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -887,7 +887,7 @@ Square portrait card illustration, 1024x1024, of the Bladesoul, a monster of a d
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Bladesoul, a monster of a wuxia fantasy game. The spirit of a broken sword: a floating cracked blade with a ghostly armoured figure rising from it like smoke, an empty helm for a head, hands on a hilt that is not there. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, cold white glints on its metal and its pale eyes as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Windwraith · Spirit, Wind
+### Windwraith · Spirit, Wind · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 
@@ -901,7 +901,7 @@ Square portrait card illustration, 1024x1024, of the Windwraith, a monster of a 
 Game sprite sheet, square 1024x1024: the same monster drawn 9 times in a strict 3 x 3 grid of equal cells, one pose per cell, no lines between cells. The monster is the Windwraith, a monster of a wuxia fantasy game. A wraith made of a torn war banner: a long ragged flag twisting upright, a pale mask where the pole should be, tatters like fingers, dust and leaves caught in its turning. Identical in every cell: same proportions, colours, markings and size, centred with empty margin on all sides, standing on the same ground line, nothing cropped, nothing reaching into a neighbouring cell. Every pose looks toward the right side of the image. Top row, front three-quarter view from slightly above, turned toward the lower right: standing ready; lunging forward in attack; recoiling backward. Middle row, the same three poses seen from behind in back three-quarter view, turned toward the upper right. Bottom row: gathering power with its glow flaring bright, seen from the front; the same seen from behind; collapsed and still with its glow gone out. Style: sumi-e ink brush lines and ink washes, deep ink black, accents in cinnabar red, jade green and ochre, powerful and fierce, pale storm-blue eyes and thin white streaks of wind as the only bright spots. Background: one flat even colour, warm rice paper (#EFE6D2), everywhere: no mist, no texture, no ground shadows, no scenery. No text, no numbers, no frame, no grid lines, no signature, no watermark.
 ```
 
-### Stormwisp · Spirit, Thunder
+### Stormwisp · Spirit, Thunder · built
 
 **3D model:** about 4 000 triangles, 1024² texture.
 

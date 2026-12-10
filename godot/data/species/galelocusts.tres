@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"galelocusts"
+display_name = "Galelocusts"
+look_kin = 3
+look_body = "wasps"
+look_color = Color(0.6, 0.75, 0.7, 1)
+hp = 2
+ap = 3
+tempo = 4
+kin = &"kin_swarm"
+element = &"elem_wind"
+signature = &"locustcloud"
+masteries = Array[Dictionary]([{"name": "Devour", "effect": "trait", "value": "bloodscent"}, {"name": "Plague", "effect": "copy_rounds", "value": 1, "rises": 2}])

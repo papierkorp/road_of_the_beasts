@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"leechtide"
+display_name = "Leech Tide"
+kind = &"surge"
+cost = 2
+damage = 1
+push = 0
+shape = &"wide"
+reach = 0
+also = &"current"
+upgrades = Array[Dictionary]([{"name": "Fierce Leech Tide", "effect": "damage", "value": 1}, {"name": "Wide Leech Tide", "effect": "shape", "value": "block"}, {"name": "Quick Leech Tide", "effect": "cost", "value": 1}])

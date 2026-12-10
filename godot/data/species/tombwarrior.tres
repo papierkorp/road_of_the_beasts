@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tombwarrior"
+display_name = "Tombwarrior"
+look_kin = 5
+look_body = "colossus"
+look_color = Color(0.4, 0.35, 0.5, 1)
+hp = 4
+ap = 4
+tempo = 2
+kin = &"kin_stone"
+element = &"elem_shadow"
+signature = &"tombcleave"
+masteries = Array[Dictionary]([{"name": "Undying", "effect": "statue_hits", "value": 1, "rises": 3}, {"name": "Grave Blade", "effect": "trait", "value": "fierce"}])

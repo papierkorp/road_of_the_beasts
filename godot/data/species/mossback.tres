@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mossback"
+display_name = "Mossback"
+look_kin = 0
+look_body = "bear"
+look_color = Color(0.35, 0.6, 0.35, 1)
+hp = 4
+ap = 4
+tempo = 2
+kin = &"kin_beast"
+element = &"elem_wood"
+signature = &"mossslam"
+masteries = Array[Dictionary]([{"name": "Mossy Hide", "effect": "trait", "value": "steadfast"}, {"name": "Deep Roots", "effect": "copy_hp", "value": 1}])

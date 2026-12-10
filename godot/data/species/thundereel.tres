@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"thundereel"
+display_name = "Thundereel"
+look_kin = 2
+look_body = "serpent"
+look_color = Color(0.5, 0.5, 0.75, 1)
+hp = 3
+ap = 3
+tempo = 3
+kin = &"kin_aquatic"
+element = &"elem_thunder"
+signature = &"discharge"
+masteries = Array[Dictionary]([{"name": "Charged", "effect": "trait", "value": "fierce"}, {"name": "Jolt Start", "effect": "trait", "value": "eager"}])

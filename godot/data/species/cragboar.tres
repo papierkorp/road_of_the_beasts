@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cragboar"
+display_name = "Cragboar"
+look_kin = 0
+look_body = "bear"
+look_color = Color(0.6, 0.5, 0.35, 1)
+hp = 4
+ap = 4
+tempo = 2
+kin = &"kin_beast"
+element = &"elem_earth"
+signature = &"tuskcharge"
+masteries = Array[Dictionary]([{"name": "Goring Tusks", "effect": "trait", "value": "juggernaut"}, {"name": "Crag Hide", "effect": "trait", "value": "heavy"}])

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"gloomcap"
+display_name = "Gloomcap"
+look_kin = 6
+look_body = "mushroom"
+look_color = Color(0.4, 0.35, 0.5, 1)
+hp = 3
+ap = 3
+tempo = 3
+kin = &"kin_flora"
+element = &"elem_shadow"
+signature = &"sporecloud"
+masteries = Array[Dictionary]([{"name": "Murk", "effect": "trait", "value": "evasive"}, {"name": "Fairy Ring", "effect": "copies_start", "value": 1, "rises": 3}])

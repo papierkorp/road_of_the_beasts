@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"gravehop"
+display_name = "Grave Hop"
+kind = &"leap"
+cost = 2
+damage = 3
+push = 0
+shape = &"front"
+reach = 2
+upgrades = Array[Dictionary]([{"name": "Fierce Grave Hop", "effect": "damage", "value": 1}, {"name": "Long Grave Hop", "effect": "reach", "value": 1}, {"name": "Quick Grave Hop", "effect": "cost", "value": 1}])

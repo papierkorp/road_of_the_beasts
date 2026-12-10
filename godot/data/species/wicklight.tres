@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"wicklight"
+display_name = "Wicklight"
+look_kin = 4
+look_body = "wisp"
+look_color = Color(0.8, 0.4, 0.2, 1)
+hp = 2
+ap = 3
+tempo = 4
+kin = &"kin_spirit"
+element = &"elem_fire"
+signature = &"candleflare"
+masteries = Array[Dictionary]([{"name": "Bright", "effect": "trait", "value": "eager"}, {"name": "Dancing Flame", "effect": "trait", "value": "relentless"}])

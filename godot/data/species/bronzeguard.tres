@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bronzeguard"
+display_name = "Bronzeguard"
+look_kin = 5
+look_body = "golem"
+look_color = Color(0.6, 0.6, 0.65, 1)
+hp = 5
+ap = 4
+tempo = 1
+kin = &"kin_stone"
+element = &"elem_metal"
+signature = &"halberd"
+masteries = Array[Dictionary]([{"name": "Bronze Plate", "effect": "trait", "value": "steadfast"}, {"name": "Shield Bash", "effect": "trait", "value": "juggernaut"}])

@@ -8,7 +8,7 @@ Prompts for an image generator, **one 2D prompt per thing of the battle, and for
 
 | File | What |
 |---|---|
-| [monsters.md](monsters.md) | 64 monsters, one for every square of the grid of Kin and Element (11 of them built), each with a portrait and a sheet of poses |
+| [monsters.md](monsters.md) | 64 monsters, one for every square of the grid of Kin and Element (all built as data, with the bodies of the test content), each with a portrait and a sheet of poses |
 | [board.md](board.md) | the two layers of the board: the ground, and what stands on it; the Block with a look for each of the 8 Elements |
 
 Only the battle so far: the overworld, screens and effects have no prompts.

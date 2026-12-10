@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ironmane"
+display_name = "Ironmane"
+look_kin = 0
+look_body = "tiger"
+look_color = Color(0.6, 0.6, 0.65, 1)
+hp = 3
+ap = 3
+tempo = 3
+kin = &"kin_beast"
+element = &"elem_metal"
+signature = &"ironroar"
+masteries = Array[Dictionary]([{"name": "Iron Mane", "effect": "trait", "value": "steadfast"}, {"name": "Pride", "effect": "trait", "value": "packleader"}])

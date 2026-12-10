@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"thunderdrum"
+display_name = "Thunderdrum"
+look_kin = 5
+look_body = "golem"
+look_color = Color(0.5, 0.5, 0.75, 1)
+hp = 4
+ap = 4
+tempo = 2
+kin = &"kin_stone"
+element = &"elem_thunder"
+signature = &"drumroll"
+masteries = Array[Dictionary]([{"name": "Drumbeat", "effect": "trait", "value": "relentless"}, {"name": "War Drum", "effect": "trait", "value": "eager"}])

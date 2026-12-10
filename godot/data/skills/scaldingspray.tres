@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"scaldingspray"
+display_name = "Scalding Spray"
+kind = &"surge"
+cost = 2
+damage = 2
+push = 0
+shape = &"arc"
+reach = 0
+also = &"gather"
+upgrades = Array[Dictionary]([{"name": "Fierce Scalding Spray", "effect": "damage", "value": 1}, {"name": "Wide Scalding Spray", "effect": "shape", "value": "wide"}, {"name": "Quick Scalding Spray", "effect": "cost", "value": 1}])

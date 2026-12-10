@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mossidol"
+display_name = "Mossidol"
+look_kin = 5
+look_body = "golem"
+look_color = Color(0.35, 0.6, 0.35, 1)
+hp = 5
+ap = 4
+tempo = 1
+kin = &"kin_stone"
+element = &"elem_wood"
+signature = &"idolgaze"
+masteries = Array[Dictionary]([{"name": "Overgrown", "effect": "copy_hp", "value": 1}, {"name": "Patient", "effect": "trait", "value": "stubborn"}])

@@ -25,7 +25,8 @@ The reworked progression ([monsters.md](../../../monsters.md)):
 - **Special branch:** the pool has masteries too, 2 or 3 are drawn, one is taken; which they are; Swiftness of the pool gives 1.
 - **A third skill at Core** for every Kin and Element; nine are new (Rampage, Quake, Briar, Maelstrom, Poltergeist, Geyser, Rampart, Impale, Gale), the others came from the pool.
 - **Own skills:** new shapes and numbers; four do one thing besides when they act (Hook holds, Heave leaves Blocks, Undertow Currents, Searing Roar gives 1 AP). Boulder is gone.
-- **Own masteries:** all eleven pairs; a plain damage mastery stayed with Emberspit alone; Galewing, Stoneward, Hivemite and Brinemaw raise their Statue.
+- **64 monsters,** one per pair of Kin and Element, with the names of the concept art: for each its start stats, its own skill (no two alike in kind, shape, cost, damage, reach and what it does besides) and its two masteries; 24 of the 53 new ones raise their Statue.
+- **Own masteries of the first eleven:** all pairs; a plain damage mastery stayed with Emberspit alone; Galewing, Stoneward, Hivemite and Brinemaw raise their Statue.
 - **Kins:** Braced and Heavy also take damage or movement off, Aloft carries 2 squares, Skitter gives two free steps; Stubborn gives 1 AP; Surefooted left the Kin masteries; Winged has Juggernaut for Long Stride.
 - **Statue traits:** one trigger, an enemy announces an attack on the Statue, for Kindle (new, for Chosen Call), Splinter, Retaliation (1 damage), Last Call; Wrath lasts while such an attack waits; Far Call always acts.
 - **Statue paths and prices:** Firm Stone and Vanguard cost 3 rises, Third Copy and Quick Call 2, the other masteries 1; Deep Stone and Brood of the pool and the Statue masteries of Galewing, Hivemite and Brinemaw cost 2 or 3; Third Copy comes before Vanguard; Hale Call gives 2 HP; Loose Plinth and Lasting Copies are gone, the Plinth moves for its own side from its first node.

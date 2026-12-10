@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"constrict"
+display_name = "Constrict"
+kind = &"surge"
+cost = 2
+damage = 3
+push = 0
+shape = &"front"
+reach = 0
+also = &"hold"
+upgrades = Array[Dictionary]([{"name": "Fierce Constrict", "effect": "damage", "value": 1}, {"name": "Long Constrict", "effect": "shape", "value": "line2"}, {"name": "Quick Constrict", "effect": "cost", "value": 1}])

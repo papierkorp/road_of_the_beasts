@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"thunderclap"
+display_name = "Thunderclap"
+kind = &"surge"
+cost = 2
+damage = 1
+push = 0
+shape = &"ring2"
+reach = 0
+also = &"gather"
+upgrades = Array[Dictionary]([{"name": "Fierce Thunderclap", "effect": "damage", "value": 1}, {"name": "Wide Thunderclap", "effect": "shape", "value": "burst"}, {"name": "Quick Thunderclap", "effect": "cost", "value": 1}])

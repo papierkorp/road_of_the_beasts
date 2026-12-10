@@ -16,7 +16,7 @@ What a monster is made of and how it grows. The battle itself: [battle.md](battl
 | **Talent, stat branch, blueprint, special branch** | what differs between two monsters of one kind | drawn when the single monster spawns, and seen when it is caught |
 
 - **A monster is the mould of a Statue** whose Copies fight as it ([battle.md §2](battle.md#2-statue-and-copies)).
-- **About 100 monsters** are the aim: 8 Kins by 8 Elements, some pairs twice and some never.
+- **64 monsters are built,** one per pair of Kin and Element; about 100 are the aim.
 - **A monster starts with its own skill alone;** every other skill is taken with a rise. **Every own skill is an announced attack without a push or a pull,** as is a skill taught by an own mastery. They differ by shape, reach or a rush, and some do **one thing besides** when they act: hold the Copies struck, leave Blocks or Currents, or give their Copy 1 AP. Pushing and pulling are learned.
 - **Start stats:** HP and Tempo add up to 6, with Tempo from 1 to 4; 3 AP, and 4 AP with a Tempo of 1 or 2. HP are the HP of a Copy.
 
@@ -137,6 +137,6 @@ A stage adds one point. **A point of HP is 2 HP,** in a blueprint as in a Vitali
 
 ## 8. The Monsters
 
-The single monsters stand in `godot/data/species/`, and the overview of the game shows each with its start stats, its own skill and its two masteries.
+The monsters stand in `godot/data/species/`; the overview of the game shows each.
 
 - **An own mastery** is a strong skill of its own (Maw, Dive, Firestorm), a passive, a change to its own skill (it holds, it gives 1 AP, 1 more damage) or something for its Statue (one more Copy, 2 Copies at the start, Copies a round sooner, 1 HP more for its Copies).

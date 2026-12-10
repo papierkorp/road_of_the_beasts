@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tidestele"
+display_name = "Tidestele"
+look_kin = 5
+look_body = "colossus"
+look_color = Color(0.3, 0.5, 0.6, 1)
+hp = 5
+ap = 4
+tempo = 1
+kin = &"kin_stone"
+element = &"elem_water"
+signature = &"tidecall"
+masteries = Array[Dictionary]([{"name": "Sea Worn", "effect": "trait", "value": "steadfast"}, {"name": "Wellspring", "effect": "copy_rounds", "value": 1, "rises": 2}])

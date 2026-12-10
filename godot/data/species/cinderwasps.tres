@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cinderwasps"
+display_name = "Cinderwasps"
+look_kin = 3
+look_body = "wasps"
+look_color = Color(0.8, 0.4, 0.2, 1)
+hp = 2
+ap = 3
+tempo = 4
+kin = &"kin_swarm"
+element = &"elem_fire"
+signature = &"cindercloud"
+masteries = Array[Dictionary]([{"name": "Hot Stingers", "effect": "trait", "value": "fierce"}, {"name": "Second Nest", "effect": "copies", "value": 1, "rises": 2}])

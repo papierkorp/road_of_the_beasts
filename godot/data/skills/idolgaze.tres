@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"idolgaze"
+display_name = "Idol Gaze"
+kind = &"surge"
+cost = 2
+damage = 1
+push = 0
+shape = &"line3"
+reach = 0
+also = &"hold"
+upgrades = Array[Dictionary]([{"name": "Fierce Idol Gaze", "effect": "damage", "value": 1}, {"name": "Quick Idol Gaze", "effect": "cost", "value": 1}])

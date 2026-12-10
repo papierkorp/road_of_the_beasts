@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"razorcrow"
+display_name = "Razorcrow"
+look_kin = 1
+look_body = "hawk"
+look_color = Color(0.6, 0.6, 0.65, 1)
+hp = 2
+ap = 3
+tempo = 4
+kin = &"kin_winged"
+element = &"elem_metal"
+signature = &"razorfeathers"
+masteries = Array[Dictionary]([{"name": "Razor Beak", "effect": "trait", "value": "fierce"}, {"name": "Murder of Crows", "effect": "copies_start", "value": 1, "rises": 3}])

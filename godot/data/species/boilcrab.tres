@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxSpecies" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://battle/nx_species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"boilcrab"
+display_name = "Boilcrab"
+look_kin = 2
+look_body = "lizard"
+look_color = Color(0.8, 0.4, 0.2, 1)
+hp = 4
+ap = 4
+tempo = 2
+kin = &"kin_aquatic"
+element = &"elem_fire"
+signature = &"scaldingspray"
+masteries = Array[Dictionary]([{"name": "Boiled Shell", "effect": "trait", "value": "steadfast"}, {"name": "Boiling Claws", "effect": "trait", "value": "fierce"}])
