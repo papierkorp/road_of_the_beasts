@@ -19,7 +19,7 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 
 **The Statue:**
 
-- It has no turn and no HP and is **never moved:** a push, a pull, a swap and a Current leave it where it stands. A mastery of its monster lets a push or a pull move it, 1 square per action ([monsters.md §5](monsters.md#5-the-statue)).
+- It has no turn and no HP and is **never moved:** a push, a pull, a swap and a Current leave it where it stands. The path of the Plinth of its monster lets a push or a pull move it ([monsters.md §5](monsters.md#5-the-statue)).
 - **It stands a number of hits.** An announced attack deals one hit, whatever its damage, and a few rare ones deal two; the last hit fells it. Nothing else hurts it.
 - **It calls Copies:** so many at the start, and after so many rounds every Copy it misses, up to so many at one time.
 - **When it falls, its Copies stay and no more come.**
@@ -43,7 +43,7 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 - **A Copy comes at the start of a round, beside its Statue:** on the first free square of north, west, south, east. While none of the four is free, no Copy comes; it stays due and is tried at the start of every round.
 - **A Copy that falls is replaced:** the set number of rounds later its Statue calls every Copy it misses by then, all at the same start of a round.
 
-**Setting the Statues:** before round 1 the sides set their Statues by hand, one at a time, on a free Plain square inside the outermost ring. The Statue of the monster with the lowest Tempo is set first, that of the highest last: who sets later has seen more. On a tie side two sets first, then the later slot. After the last Statue every Statue calls the Copies it starts with.
+**Setting the Statues:** before round 1 the sides set their Statues by hand, one at a time, on any free Plain square, the edge too. The Statue of the monster with the lowest Tempo is set first, that of the highest last: who sets later has seen more. On a tie side two sets first, then the later slot. After the last Statue every Statue calls the Copies it starts with.
 
 ## 3. Round and Turn
 

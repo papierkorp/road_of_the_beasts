@@ -15,4 +15,4 @@ tempo = 3
 kin = &"kin_scaled"
 element = &"elem_water"
 signature = &"undertow"
-mastery = {"name": "Maw", "effect": "learn", "value": "maw"}
+masteries = Array[Dictionary]([{"name": "Maw", "effect": "learn", "value": "maw"}, {"name": "Crushing Undertow", "effect": "damage", "value": 2}])

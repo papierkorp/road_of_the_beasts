@@ -173,6 +173,9 @@ static func unit(sp: NxSpecies, taken: Array, nature: StringName = &"", blueprin
 			"copy_rounds": u.copy_rounds = maxi(1, u.copy_rounds - int(n.value))
 			"statue_hits": u.statue_hits += int(n.value)
 			"statue_moves": u.statue_moves = true
+			"statue_sworn": u.statue_sworn = true
+			"statue_strides": u.statue_strides = true
+			"copy_hp": u.copy_hp_more += int(n.value)
 			"statue_lasting": u.lasting = true
 			"trait": u.traits.append(StringName(n.target))
 			"all_instant", "all_announced":

@@ -15,4 +15,4 @@ tempo = 2
 kin = &"kin_scaled"
 element = &"elem_wood"
 signature = &"shellspin"
-mastery = {"name": "Spiked Shell", "effect": "damage", "value": 2}
+masteries = Array[Dictionary]([{"name": "Spiked Shell", "effect": "damage", "value": 2}, {"name": "Thick Shell", "effect": "trait", "value": "steadfast"}])

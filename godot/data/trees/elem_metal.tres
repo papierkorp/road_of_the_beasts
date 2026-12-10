@@ -8,4 +8,4 @@ id = &"elem_metal"
 display_name = "Metal"
 skills = Array[StringName]([&"needles", &"slash"])
 statue_trait = &"retaliation"
-statue_nodes = Array[StringName]([&"st_hits", &"st_copies"])
+statue_paths = Array[StringName]([&"stone", &"call"])

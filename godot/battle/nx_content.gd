@@ -154,8 +154,8 @@ const TRAITS := {
 ## The pool the special branch of a monster is drawn from (one of `TREE_DIR`). It opens at Core; how many nodes a
 ## monster draws and how many rises it gets on top when the branch opens follow its talent (1 to 3).
 const SPECIAL_POOL := &"special_pool"
-## Every node of a Statue (one of `TREE_DIR`): an Element branch names the numbers its monsters can raise, and the
-## masteries, of which one is taken, stand in every Element branch.
+## Every node of a Statue (one of `TREE_DIR`), in four paths: an Element branch names the two its monsters can walk;
+## a path ends in a mastery, and a Statue takes one mastery.
 const STATUE_TREE := &"statue"
 const SPECIAL_STAGE := 3
 const TALENT_NODES: Array[int] = [3, 4, 6]
@@ -298,20 +298,21 @@ static func skill_nodes(id: StringName, tier: int, known: bool) -> Array[Diction
 	return out
 
 
-## The small branch of a monster itself: the three upgrades of its own skill and, at Immortal, its mastery: a strong
-## skill of its own, a passive or a change to its own skill.
+## The small branch of a monster itself: the three upgrades of its own skill and, at Immortal, its two masteries, of
+## which it takes one: a strong skill of its own, a passive or a change to its own skill.
 static func own_nodes(sp: NxSpecies) -> Array[Dictionary]:
 	var out := skill_nodes(sp.signature, 1, true)
-	if not sp.mastery.is_empty():
-		var given: bool = sp.mastery.effect in ["learn", "trait"]          # a skill or a passive of its own; else a change to its own skill
-		out.append({id = "own_mastery", name = sp.mastery.name, needs = "", effect = sp.mastery.effect, target = String(sp.mastery.value) if given else String(sp.signature),
-			value = 0 if given else sp.mastery.value, tier = 4, mastery = true})
+	for k in sp.masteries.size():              # of its own masteries it takes one
+		var m: Dictionary = sp.masteries[k]
+		var given: bool = m.effect in ["learn", "trait"]          # a skill or a passive of its own; else a change to its own skill
+		out.append({id = "own_mastery_%d" % (k + 1), name = m.name, needs = "", effect = m.effect, target = String(m.value) if given else String(sp.signature),
+			value = 0 if given else m.value, tier = 4, group = "own_mastery", mastery = true})
 	return out
 
 
 ## The nodes of a branch. A Kin: its passive, its skills (Qi Gathering, Foundation) with their upgrades, a skill
 ## slot and its masteries, of which one is taken. An Element: its skills (Qi Gathering: its announced attack;
-## Foundation) with their upgrades, and its Statue: a trait, two numbers and the Statue masteries, of which one is taken. `known`: skills the monster has from the start.
+## Foundation) with their upgrades, and its Statue: a trait and two paths, each ending in a mastery, of which one is taken. `known`: skills the monster has from the start.
 static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 	_ensure()
 	var out: Array[Dictionary] = []
@@ -332,8 +333,8 @@ static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 		if t.statue_trait != &"":
 			out.append({id = "elem_statue", name = TRAITS[t.statue_trait][0], needs = "", effect = "trait", target = String(t.statue_trait), value = 0, tier = 2, statue = true})
 		if _trees.has(STATUE_TREE):
-			for n: Dictionary in (_trees[STATUE_TREE] as NxTree).nodes:      # the numbers this Element raises, and every mastery
-				if t.statue_nodes.has(StringName(n.id)) or n.get("mastery", false):
+			for n: Dictionary in (_trees[STATUE_TREE] as NxTree).nodes:      # the two paths this Element walks
+				if t.statue_paths.has(StringName(n.get("path", ""))):
 					out.append(n)
 	else:
 		out.append_array(t.nodes)
@@ -446,9 +447,11 @@ static func problems() -> Array[String]:
 		if not kin and String(id).begins_with("elem_"):
 			if not TRAITS.has(t.statue_trait):
 				out.append("Element %s: the trait of its Statue is not known" % id)
-			for n in t.statue_nodes:
-				if not _trees.has(STATUE_TREE) or not (_trees[STATUE_TREE] as NxTree).nodes.any(func(o: Dictionary) -> bool: return StringName(o.id) == n):
-					out.append("Element %s: unknown Statue node %s" % [id, n])
+			if t.statue_paths.size() != 2:
+				out.append("Element %s: %d Statue paths instead of two" % [id, t.statue_paths.size()])
+			for n in t.statue_paths:
+				if not _trees.has(STATUE_TREE) or not (_trees[STATUE_TREE] as NxTree).nodes.any(func(o: Dictionary) -> bool: return StringName(o.get("path", "")) == n and o.get("mastery", false)):
+					out.append("Element %s: the Statue path %s is unknown or ends in no mastery" % [id, n])
 	var owners := {}
 	for id in _species:
 		var sp: NxSpecies = _species[id]
@@ -464,10 +467,13 @@ static func problems() -> Array[String]:
 			out.append("monster %s: its own skill %s is no announced attack" % [id, sp.signature])
 		elif (_skills[sp.signature] as NxSkill).damage < 1:
 			out.append("monster %s: its own skill %s deals no damage" % [id, sp.signature])
-		if sp.mastery.get("effect", "") == "learn" and not _skills.has(StringName(sp.mastery.value)):
-			out.append("monster %s: its mastery teaches an unknown skill %s" % [id, sp.mastery.value])
-		if sp.mastery.get("effect", "") == "trait" and not TRAITS.has(StringName(sp.mastery.value)):
-			out.append("monster %s: its mastery gives an unknown passive %s" % [id, sp.mastery.value])
+		if sp.masteries.size() != 2:
+			out.append("monster %s: %d masteries of its own instead of two" % [id, sp.masteries.size()])
+		for m: Dictionary in sp.masteries:
+			if m.get("effect", "") == "learn" and not _skills.has(StringName(m.value)):
+				out.append("monster %s: its mastery teaches an unknown skill %s" % [id, m.value])
+			if m.get("effect", "") == "trait" and not TRAITS.has(StringName(m.value)):
+				out.append("monster %s: its mastery gives an unknown passive %s" % [id, m.value])
 		if owners.has(sp.signature):
 			out.append("monster %s: its own skill %s is that of %s too" % [id, sp.signature, owners[sp.signature]])
 		owners[sp.signature] = id
@@ -583,7 +589,7 @@ static func node_kind(n: Dictionary) -> String:
 		"learn": return "NEW SKILL"
 		"trait": return "PASSIVE"
 		"hp", "ap", "tempo": return "STAT"
-		"copies", "copies_start", "copy_rounds", "statue_hits", "statue_moves", "statue_lasting": return "STATUE"
+		"copies", "copies_start", "copy_rounds", "statue_hits", "statue_moves", "statue_sworn", "statue_strides", "statue_lasting", "copy_hp": return "STATUE"
 		"slot": return "SKILL SLOT"
 		"all_instant", "all_announced": return "ALL SKILLS"
 	return "SKILL CHANGE"
@@ -603,7 +609,10 @@ static func node_text(n: Dictionary) -> String:
 		"copies_start": return "%d more Copy stands at the start" % n.value
 		"copy_rounds": return "a missing Copy comes %d round sooner" % n.value
 		"statue_hits": return "its Statue stands %d more announced attack" % n.value
-		"statue_moves": return "its Statue can be pushed and pulled, 1 square per action"
+		"statue_moves": return "its Statue can be pushed and pulled by either side, 1 square per action"
+		"statue_sworn": return "only its own side pushes and pulls its Statue"
+		"statue_strides": return "its Statue goes as far as the skill pushes or pulls"
+		"copy_hp": return "its Copies have %d HP more" % n.value
 		"statue_lasting": return "once its Statue has fallen, its Copies cannot be felled; the falling edge takes them all the same"
 		"learn": return card_text(card(StringName(n.target)))
 		"damage":

@@ -8,4 +8,4 @@ id = &"elem_water"
 display_name = "Water"
 skills = Array[StringName]([&"wave", &"riptide"])
 statue_trait = &"wrath"
-statue_nodes = Array[StringName]([&"st_hits", &"st_rounds"])
+statue_paths = Array[StringName]([&"stone", &"plinth"])

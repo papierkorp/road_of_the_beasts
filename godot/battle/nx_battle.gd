@@ -148,13 +148,13 @@ func _raise_statue(side: int, slot: int, m: NxUnit, at: Vector2i) -> NxUnit:
 	return st
 
 
-## Where the first Statue of `placing` may be set: the free Plain squares inside the outermost ring.
+## Where the first Statue of `placing` may be set: every free Plain square, the edge too.
 func place_squares() -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if placing.is_empty():
 		return out
-	for y in range(1, SIZE - 1):
-		for x in range(1, SIZE - 1):
+	for y in SIZE:
+		for x in SIZE:
 			if ground(Vector2i(x, y)) == PLAIN and unit_at(Vector2i(x, y)) == null:
 				out.append(Vector2i(x, y))
 	return out
@@ -187,7 +187,7 @@ func copies_of(st: NxUnit) -> int:
 
 ## The HP of a Copy of a monster.
 static func copy_hp(m: NxUnit) -> int:
-	return maxi(1, ceili(m.max_hp / float(COPY_HP_PART)))
+	return maxi(1, ceili(m.max_hp / float(COPY_HP_PART))) + m.copy_hp_more
 
 
 ## A Statue calls a Copy of its monster onto the first free square beside it, north, west, south, east. False
@@ -1078,7 +1078,8 @@ func _push(t: NxUnit, d: Vector2i, squares: int) -> void:
 		_log("hold", t, "%s stands" % t.name if t.statue else "%s holds (Guard)" % t.name)
 		return
 	if t.statue:
-		squares = 1
+		if not t.mould.statue_strides:
+			squares = 1
 		_carried[t.index] = true
 	if t.traits.has(&"heavy"):
 		squares = mini(squares, 1)
@@ -1115,9 +1116,21 @@ func _shove_on(o: NxUnit, d: Vector2i) -> bool:
 	return o.pos != c - d
 
 
-## Whether a Statue can be moved now: by the mastery of its monster, and 1 square per action.
+## Whether a Statue can be moved now: by the path of the Plinth of its monster. 1 square per action, or as far as
+## the skill moves (Striding Plinth); by the side that acts alone when it is sworn.
 func _statue_goes(st: NxUnit) -> bool:
-	return st.mould != null and st.mould.statue_moves and not _carried.has(st.index)
+	if st.mould == null or not st.mould.statue_moves:
+		return false
+	if st.mould.statue_sworn and _acting_side() != st.side:
+		return false
+	return st.mould.statue_strides or not _carried.has(st.index)
+
+
+## The side that moves things now: that of the Copy whose skill acts, else that of the Copy whose turn it is.
+func _acting_side() -> int:
+	if _by != null:
+		return _by.side
+	return active().side if active() != null else -1
 
 
 ## A push or a pull moves a Block: it is heavy and goes one square, whatever the skill says. A blocked way leaves

@@ -15,4 +15,4 @@ tempo = 3
 kin = &"kin_aquatic"
 element = &"elem_water"
 signature = &"tailsweep"
-mastery = {"name": "Tidal Sweep", "effect": "push", "value": 2}
+masteries = Array[Dictionary]([{"name": "Thick Hide", "effect": "trait", "value": "braced"}, {"name": "Crushing Tail", "effect": "damage", "value": 2}])

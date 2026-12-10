@@ -210,19 +210,26 @@ func test_the_element_raises_what_a_monster_gives_its_statue() -> void:
 	var sp := NxContent.species(&"stoneward")                      # Earth: hits and a third Copy
 	var plain := NxBuild.unit(sp, [], &"", &"", 4)
 	assert_array([plain.copies, plain.copies_start, plain.copy_rounds, plain.statue_hits]).is_equal([2, 1, 2, 1])
-	var grown := NxBuild.unit(sp, ["st_copies", "st_hits", "st_hits2"], &"", &"", 4)
-	assert_array([grown.copies, grown.copies_start, grown.copy_rounds, grown.statue_hits]).is_equal([3, 1, 2, 3])
+	var grown := NxBuild.unit(sp, ["st_start", "st_copies", "st_hits", "st_hits2"], &"", &"", 4)
+	assert_array([grown.copies, grown.copies_start, grown.copy_rounds, grown.statue_hits]).is_equal([3, 2, 2, 3])
 	var fire := NxContent.species(&"emberfang")                    # Fire: a second Copy at the start, the next sooner
 	assert_bool(NxBuild.open_nodes(fire, [], &"", 1).any(func(n: Dictionary) -> bool: return String(n.id).begins_with("st_"))).is_false()
-	for first in ["st_start", "st_hits"]:                          # the first number of every Element opens at Foundation
-		assert_int(int((NxContent.tree(NxContent.STATUE_TREE).nodes.filter(func(n: Dictionary) -> bool: return n.id == first)[0]).tier)).is_equal(2)
-	var quick := NxBuild.unit(fire, ["st_start", "st_rounds"], &"", &"", 4)
+	var quick := NxBuild.unit(fire, ["st_start", "st_rounds", "st_hale"], &"", &"", 4)
 	assert_array([quick.copies, quick.copies_start, quick.copy_rounds, quick.statue_hits]).is_equal([2, 2, 1, 1])
+	assert_int(NxBattle.copy_hp(quick)).is_equal(NxBattle.copy_hp(NxBuild.unit(fire, [], &"", &"", 4)) + 1)      # Hale Call
 	var all := NxContent.nodes(fire).map(func(n: Dictionary) -> String: return n.id)
-	assert_bool(all.has("st_hits") or all.has("st_copies")).is_false()          # two of the four numbers, no more
-	var open := NxBuild.open_nodes(sp, ["st_moves"], &"", 4).map(func(n: Dictionary) -> String: return n.id)
-	assert_bool(open.has("st_lasting") or open.has("st_hits2")).is_false()      # one mastery of three
-	assert_bool(NxBuild.open_nodes(sp, [], &"", 3).any(func(n: Dictionary) -> bool: return n.id == "st_moves")).is_false()
+	assert_bool(all.has("st_hits") or all.has("st_moves")).is_false()           # two of the four paths, no more
+	var open := NxBuild.open_nodes(sp, ["st_start", "st_copies", "st_hits"], &"", 4).map(func(n: Dictionary) -> String: return n.id)
+	assert_bool(open.has("st_lasting") and open.has("st_hits2")).is_true()      # both paths walked: a mastery of two
+	open = NxBuild.open_nodes(sp, ["st_start", "st_copies", "st_hits", "st_hits2"], &"", 4).map(func(n: Dictionary) -> String: return n.id)
+	assert_bool(open.has("st_lasting")).is_false()                              # one mastery for a Statue
+	open = NxBuild.open_nodes(sp, ["st_start"], &"", 4).map(func(n: Dictionary) -> String: return n.id)
+	assert_bool(open.has("st_lasting") or open.has("st_hits2")).is_false()      # a mastery ends its path
+	for el in NxContent.element_ids():                                          # every path starts below Immortal
+		assert_int(NxContent.tree_nodes(el).filter(func(n: Dictionary) -> bool: return n.get("group", "") == "statue_mastery").size()).is_equal(2)
+	open = NxBuild.open_nodes(fire, ["own_mastery_1"], &"", 4).map(func(n: Dictionary) -> String: return n.id)
+	assert_bool(open.has("own_mastery_2")).is_false()                           # of its two own masteries a monster takes one
+	assert_bool(NxBuild.open_nodes(fire, [], &"", 4).any(func(n: Dictionary) -> bool: return n.id == "own_mastery_2")).is_true()
 
 
 func test_a_loose_plinth_goes_one_square_per_action_and_lasting_copies_cannot_be_felled() -> void:
@@ -250,6 +257,30 @@ func test_a_loose_plinth_goes_one_square_per_action_and_lasting_copies_cannot_be
 	x._damage(copy, 2, "test", &"skill")
 	assert_int(copy.hp).is_equal(1)
 	assert_bool(copy.alive).is_true()
+
+
+func test_a_sworn_plinth_moves_for_its_own_side_alone_and_a_striding_one_goes_all_the_way() -> void:
+	var m := _monster("B", 1, [&"shove", &"rend"], 2, 2)
+	m.statue_moves = true
+	m.statue_sworn = true
+	var x := _battle(_monster("A", 3, [&"shove", &"rend"]), m)
+	var a := x.units[2]
+	var st := x.units[1]
+	var own := x.units[4]
+	x.units[3].pos = Vector2i(0, 0)
+	st.pos = Vector2i(3, 3)
+	a.pos = Vector2i(3, 4)
+	x.use_skill(0, 0)                                              # an enemy pushes: it stands
+	assert_that(st.pos).is_equal(Vector2i(3, 3))
+	own.pos = Vector2i(3, 4)
+	a.pos = Vector2i(6, 6)
+	x._apply(own, own.skills[0], 0)                                # its own side pushes: 1 square
+	assert_that(st.pos).is_equal(Vector2i(3, 2))
+	m.statue_strides = true
+	x._carried.clear()
+	own.pos = Vector2i(3, 3)
+	x._apply(own, own.skills[0], 0)                                # striding: as far as Shove pushes
+	assert_that(st.pos).is_equal(Vector2i(3, 0))
 
 
 func test_the_passives_of_scaled_winged_flora_and_spirit() -> void:
@@ -391,8 +422,9 @@ func test_statues_are_set_in_the_order_of_tempo_and_a_copy_comes_beside_in_a_fix
 	var x := NxBattle.create(a, b, 5)
 	assert_array(x.placing.map(func(p: Dictionary) -> String: return p.mould.name)).is_equal(["Slow", "Mid", "Fast"])
 	assert_int(Array(x.terrain).count(NxBattle.BLOCK)).is_equal(NxBattle.BLOCKS)
-	assert_bool(x.place(Vector2i(0, 0))).is_false()               # not on the outermost ring
 	x.terrain.fill(NxBattle.PLAIN)
+	assert_bool(x.place_squares().has(Vector2i(0, 0))).is_true()   # the edge may take a Statue
+	assert_bool(x.on_edge(NxAi.place(x))).is_false()               # the AI keeps off it
 	x.terrain[2 * 7 + 3] = NxBattle.BLOCK                          # north of (3, 3)
 	x.place(Vector2i(5, 5))
 	x.place(Vector2i(3, 3))

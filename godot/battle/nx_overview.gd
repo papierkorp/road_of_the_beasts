@@ -196,7 +196,7 @@ static func _nodes(nodes: Array, sp: NxSpecies = null) -> String:
 
 
 static func _species() -> String:
-	var t := "A monster is a member of one Kin (its body) and one Element (its power). It has five branches: its own skill, its Kin, its Element, a stat branch and a special branch, the last two drawn when it spawns. Its own skill ★ is the only skill it starts with: an announced attack with one thing of its own. It is always with it and takes no place. Its own mastery, at Immortal, is a strong skill of its own, a passive or a change to its own skill.\n"
+	var t := "A monster is a member of one Kin (its body) and one Element (its power). It has five branches: its own skill, its Kin, its Element, a stat branch and a special branch, the last two drawn when it spawns. Its own skill ★ is the only skill it starts with: an announced attack that neither pushes nor pulls. It is always with it and takes no place. At Immortal it takes one of its two own masteries: a strong skill of its own, a passive or a change to its own skill.\n"
 	# the grid: Kins down, Elements across
 	var grid: Array = []
 	var heads: Array = [""]
@@ -217,8 +217,8 @@ static func _species() -> String:
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		rows.append(["[b]%s[/b]" % sp.display_name, NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element), sp.hp, sp.ap, sp.tempo,
-			NxContent.skill(sp.signature).display_name, "%s (%s)" % [sp.mastery.get("name", "·"), {"learn": "skill", "trait": "passive"}.get(sp.mastery.get("effect", ""), "its own skill changed")]])
-	t += _head("The monsters") + _table(["Monster", "Kin", "Element", "HP", "AP", "Tempo", "Own skill ★", "Own mastery"], rows)
+			NxContent.skill(sp.signature).display_name, " or ".join(sp.masteries.map(func(m: Dictionary) -> String: return "%s (%s)" % [m.get("name", "·"), {"learn": "skill", "trait": "passive"}.get(m.get("effect", ""), "its own skill changed")]))])
+	t += _head("The monsters") + _table(["Monster", "Kin", "Element", "HP", "AP", "Tempo", "Own skill ★", "Own mastery: one of two"], rows)
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		t += _head("%s  ·  %s, %s" % [sp.display_name, NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element)])
@@ -243,7 +243,7 @@ static func _kins() -> String:
 
 
 static func _elements() -> String:
-	var t := "The Element is the power. Its branch: its skills (its announced attack from Qi Gathering, the other from Foundation) with their upgrades, and its Statue: a trait and a first number from Foundation, a second number from Core, and at Immortal one of three Statue masteries. A rise spent on the Statue is missing for the Copies.\n"
+	var t := "The Element is the power. Its branch: its skills (its announced attack from Qi Gathering, the other from Foundation) with their upgrades, and its Statue: a trait from Foundation and two of the four paths (Stone, Host, Call, Plinth). A path is a chain of two or three nodes and ends at Immortal in a mastery; a Statue takes one mastery. A rise spent on the Statue is missing for the Copies.\n"
 	for id in NxContent.element_ids():
 		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)])
 		t += _nodes(NxContent.tree_nodes(id))
@@ -400,10 +400,10 @@ static func rules() -> String:
 		]],
 		["Statue and Copies", [
 			"A Statue is never moved · it has no HP: it stands the announced attacks its monster gives it (1 at first)",
-			"[b]The Element[/b] of a monster gives its Statue a trait, raises two of these numbers and ends in a mastery: a Statue that can be pushed and pulled 1 square · Copies that cannot be felled once it fell · one more hit",
+			"[b]The Element[/b] of a monster gives its Statue a trait and two of four paths, each a chain that ends in a mastery: Stone (more hits) · Host (more Copies) · Call (Copies sooner) · Plinth (a Statue that can be pushed and pulled)",
 			"A Copy has [b]HP[/b], [b]AP[/b] and [b]Tempo[/b], the skills its monster carries and its passives",
 			"A monster says: how many Copies at one time (2 at first) · how many at the start (1) · after how many rounds the missing ones come (2)",
-			"Before round 1 the Statues are set by hand, inside the outermost ring · the slowest monster's first, the fastest's last",
+			"Before round 1 the Statues are set by hand, on any free Plain square · the slowest monster's first, the fastest's last",
 			"A Copy comes at the start of a round, beside its Statue: north, west, south, east, the first free square · none while all four are taken",
 			"When a Statue falls its Copies stay and no more come",
 		]],

@@ -15,4 +15,4 @@ tempo = 4
 kin = &"kin_spirit"
 element = &"elem_shadow"
 signature = &"ghostwind"
-mastery = {"name": "Restless Spirit", "effect": "trait", "value": "relentless"}
+masteries = Array[Dictionary]([{"name": "Restless Spirit", "effect": "trait", "value": "relentless"}, {"name": "Howling Wind", "effect": "damage", "value": 2}])

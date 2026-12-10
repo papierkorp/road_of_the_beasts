@@ -227,8 +227,8 @@ static func _way(b: NxBattle, side: int) -> PackedInt32Array:
 	return d
 
 
-## Where the side whose turn it is to set a Statue before the battle sets it (`NxBattle.placing`): as far
-## from the enemy Statues as it can, then from its own. Of equal squares the first in an order drawn from the
+## Where the side whose turn it is to set a Statue before the battle sets it (`NxBattle.placing`): off the edge,
+## which falls, while a square inside is free; then as far from the enemy Statues as it can, then from its own. Of equal squares the first in an order drawn from the
 ## board, so that it is the same for the same battle.
 static func place(b: NxBattle) -> Vector2i:
 	var p: Dictionary = b.placing[0]
@@ -245,7 +245,7 @@ static func place(b: NxBattle) -> Vector2i:
 					foe = mini(foe, d)
 				else:
 					own = mini(own, d)
-		var key := [-foe, -own, hash([c, b.units.size(), hash(b.terrain)]) % 1000]
+		var key := [1 if b.on_edge(c) else 0, -foe, -own, hash([c, b.units.size(), hash(b.terrain)]) % 1000]
 		if best_key.is_empty() or key < best_key:
 			best = c
 			best_key = key

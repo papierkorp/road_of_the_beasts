@@ -15,4 +15,4 @@ tempo = 4
 kin = &"kin_winged"
 element = &"elem_fire"
 signature = &"firespit"
-mastery = {"name": "Firestorm", "effect": "learn", "value": "firestorm"}
+masteries = Array[Dictionary]([{"name": "Firestorm", "effect": "learn", "value": "firestorm"}, {"name": "Searing Spit", "effect": "damage", "value": 2}])

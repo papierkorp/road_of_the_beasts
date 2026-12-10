@@ -8,4 +8,4 @@ id = &"elem_thunder"
 display_name = "Thunder"
 skills = Array[StringName]([&"thunderstrike", &"jolt"])
 statue_trait = &"freshcall"
-statue_nodes = Array[StringName]([&"st_start", &"st_rounds"])
+statue_paths = Array[StringName]([&"call", &"plinth"])

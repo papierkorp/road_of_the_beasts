@@ -15,4 +15,4 @@ tempo = 3
 kin = &"kin_flora"
 element = &"elem_wood"
 signature = &"hook"
-mastery = {"name": "Barbed Hook", "effect": "trait", "value": "grip"}
+masteries = Array[Dictionary]([{"name": "Barbed Hook", "effect": "trait", "value": "grip"}, {"name": "Cruel Hook", "effect": "damage", "value": 2}])

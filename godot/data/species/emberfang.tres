@@ -15,4 +15,4 @@ tempo = 4
 kin = &"kin_beast"
 element = &"elem_fire"
 signature = &"roar"
-mastery = {"name": "Deafening Roar", "effect": "damage", "value": 2}
+masteries = Array[Dictionary]([{"name": "Deafening Roar", "effect": "damage", "value": 2}, {"name": "Battle Cry", "effect": "trait", "value": "eager"}])

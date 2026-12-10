@@ -880,7 +880,7 @@ func _card_text(u: NxUnit) -> String:
 			left = "the next at the start of round %d" % maxi(u.next_copy, b.round_no + 1)
 		return t + "Falls to %s · nothing else hurts it · %s
 Copies: %d of %d · %s (the missing ones come after %d rounds)
-When it falls its Copies stay and no more come%s" % ["the next announced attack" if u.hp == 1 else "%d announced attacks" % u.hp, "can be pushed and pulled 1 square" if u.mould.statue_moves else "is never moved",
+When it falls its Copies stay and no more come%s" % ["the next announced attack" if u.hp == 1 else "%d announced attacks" % u.hp, _plinth_text(u.mould),
 			b.copies_of(u), u.copies, left, u.copy_rounds, ", and cannot be felled" if u.mould.lasting else ""] + _statue_traits(u)
 	if u.copy_of < 0:                         # a monster before its Statue stands
 		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Tempo[/b] %d\nIts Statue: stands %s · %d of %d Copies at the start · the missing ones come after %d rounds\n" % [NxBattle.copy_hp(u), u.max_ap, u.tempo, "1 announced attack" if u.statue_hits <= 1 else "%d announced attacks" % u.statue_hits, mini(u.copies_start, u.copies), u.copies, u.copy_rounds]
@@ -906,3 +906,10 @@ When it falls its Copies stay and no more come%s" % ["the next announced attack"
 	for card in u.skills:
 		t += name % card.name + "%s · %s\n" % [" ★" if NxContent.is_signature(u.species, card.id) else "", NxContent.card_text(card, true)]
 	return t
+
+
+## How a Statue of this monster can be moved, as its hover says it.
+static func _plinth_text(m: NxUnit) -> String:
+	if not m.statue_moves:
+		return "is never moved"
+	return "can be pushed and pulled %s%s" % ["as far as the skill moves" if m.statue_strides else "1 square", " by its own side alone" if m.statue_sworn else ""]

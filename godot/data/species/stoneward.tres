@@ -15,4 +15,4 @@ tempo = 1
 kin = &"kin_stone"
 element = &"elem_earth"
 signature = &"heave"
-mastery = {"name": "Boulder", "effect": "learn", "value": "boulder"}
+masteries = Array[Dictionary]([{"name": "Boulder", "effect": "learn", "value": "boulder"}, {"name": "Mighty Heave", "effect": "damage", "value": 2}])

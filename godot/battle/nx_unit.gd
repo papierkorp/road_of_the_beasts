@@ -67,8 +67,13 @@ var copies := 2
 var copies_start := 1
 var copy_rounds := 2
 var statue_hits := 1
-## By a Statue mastery: its Statue can be pushed and pulled, 1 square per action.
+## The path of the Plinth: its Statue can be pushed and pulled, 1 square per action; `statue_sworn`: by its own side
+## alone; `statue_strides`: as far as the skill moves.
 var statue_moves := false
+var statue_sworn := false
+var statue_strides := false
+## By a Statue mastery: its Copies have so many HP more.
+var copy_hp_more := 0
 ## By a Statue mastery: once its Statue has fallen, its Copies cannot be felled.
 var lasting := false
 
@@ -114,5 +119,8 @@ func clone() -> NxUnit:
 	u.copy_rounds = copy_rounds
 	u.statue_hits = statue_hits
 	u.statue_moves = statue_moves
+	u.statue_sworn = statue_sworn
+	u.statue_strides = statue_strides
+	u.copy_hp_more = copy_hp_more
 	u.lasting = lasting
 	return u

@@ -8,4 +8,4 @@ id = &"elem_wind"
 display_name = "Wind"
 skills = Array[StringName]([&"windblade", &"squall"])
 statue_trait = &"farcall"
-statue_nodes = Array[StringName]([&"st_start", &"st_copies"])
+statue_paths = Array[StringName]([&"host", &"plinth"])
