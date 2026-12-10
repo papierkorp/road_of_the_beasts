@@ -191,7 +191,7 @@ static func _nodes(nodes: Array, sp: NxSpecies = null) -> String:
 	sorted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("tier", 1)) < int(b.get("tier", 1)))
 	for n: Dictionary in sorted:
 		var star := " ★" if sp != null and n.effect == "learn" and NxContent.is_signature(sp.id, StringName(n.target)) else ""
-		rows.append([_stage(int(n.get("tier", 1))), NxContent.node_kind(n), "[b]%s[/b]%s" % [n.name, star], NxContent.node_text(n) + ("" if int(n.get("rises", 1)) == 1 else " · costs %d rises" % int(n.get("rises", 1))), names.get(n.needs, "")])
+		rows.append([_stage(int(n.get("tier", 1))), NxContent.node_kind(n), "[b]%s[/b]%s" % [n.name, star], NxContent.node_text(n) + ("" if NxBuild.price(n) == 1 else (" · costs no rise" if NxBuild.price(n) == 0 else " · costs %d rises" % NxBuild.price(n))), names.get(n.needs, "")])
 	if rows.all(func(row: Array) -> bool: return row[4] == ""):      # nothing hangs on anything: no such column
 		return _table(["From", "Kind", "Node", "What it does"], rows.map(func(row: Array) -> Array: return row.slice(0, 4)))
 	return _table(["From", "Kind", "Node", "What it does", "Needs"], rows)

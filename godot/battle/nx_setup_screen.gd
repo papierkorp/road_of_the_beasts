@@ -332,8 +332,8 @@ func _branch(parent: Control, sp: NxSpecies, m: Dictionary, nodes: Array[Diction
 	var x := Button.new()
 	var tier := int(n.get("tier", 1))
 	var stage := NxBuild.tamer_stage(NxSession.monster_rank)
-	var price := int(n.get("rises", 1))
-	x.text = "%s%s · %s%s — %s%s" % ["↳ " if depth > 0 else "", NxContent.node_kind(n), n.name, "" if price == 1 else " · %d rises" % price, NxContent.node_text(n), "" if tier <= stage else "  (from %s)" % NxContent.TAMER_STAGES[tier - 1]]
+	var price := NxBuild.price(n)
+	x.text = "%s%s · %s%s — %s%s" % ["↳ " if depth > 0 else "", NxContent.node_kind(n), n.name, "" if price == 1 else (" · free" if price == 0 else " · %d rises" % price), NxContent.node_text(n), "" if tier <= stage else "  (from %s)" % NxContent.TAMER_STAGES[tier - 1]]
 	x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	x.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	x.add_theme_font_size_override("font_size", 15)

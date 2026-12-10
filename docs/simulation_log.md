@@ -923,3 +923,30 @@ One side given something for nothing (mirror, as in S066):
 - **Three against three:** 3.3 rounds at rank 0 (46 of 150 under 3, 7 over 5) and 4.2 at rank 8 (24 and 27).
 
 **Limits:** the AI plays both sides and looks one turn ahead; a thing it does not play toward reads as worth nothing; the share of a species also holds what it drew; nobody played these battles. Indications only, no approval of a rule or a number.
+
+## S070 · 2026-12-10 · Immortal against Core, with masteries that cost a rise and with masteries that cost none
+
+**Asked for by the user:** build masteries that cost no rise and measure whether the step to Immortal weighs more.
+
+**Setup:** `tools/sim.gd -- 1 5 30 <seed> <rank a>:<rank b>`, 15 processes per row (20 for the rows of one rank), one against one on 5 × 5, the AI on both sides, no tamers, all 64 species. “Before”: commit e82dda3. “After”: the same with a mastery that costs no rise, unless it carries a price of its own (Vanguard, Deep Stone, Brood and the Statue masteries of single monsters).
+
+| Battle | State | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw |
+|---|---|---|---|---|---|---|
+| Immortal 1 against Core 1 | before | 450 | 2.71 | 271 | 16 | 259 / 178 / 13 |
+| Core 1 against Immortal 1 | before | 450 | 2.65 | 286 | 14 | 182 / 252 / 16 |
+| Immortal 1 against Core 1 | after | 450 | 2.80 | 254 | 14 | 280 / 152 / 18 |
+| Core 1 against Immortal 1 | after | 450 | 2.80 | 261 | 19 | 166 / 274 / 10 |
+| Immortal 4 against Core 4 | before | 450 | 2.80 | 253 | 18 | 263 / 176 / 11 |
+| Core 4 against Immortal 4 | before | 450 | 2.80 | 250 | 11 | 180 / 257 / 13 |
+| Immortal 4 against Core 4 | after | 450 | 2.78 | 254 | 16 | 286 / 155 / 9 |
+| Core 4 against Immortal 4 | after | 450 | 2.74 | 264 | 16 | 164 / 266 / 20 |
+| Immortal 1 against Immortal 1 | before | 600 | 2.77 | 365 | 30 | 284 / 298 / 18 |
+| Immortal 1 against Immortal 1 | after | 600 | 2.83 | 338 | 29 | 324 / 261 / 15 |
+
+**What the rows show:**
+
+- **Immortal 1 beats Core 1** in 511 of 900 battles before (57 of 100) and in 554 of 900 after (62 of 100); Immortal 4 beats Core 4 in 520 and in 552 of 900 (58 and 61 of 100). The step weighs 4 to 5 of 100 more and stays below the step from Foundation to Core (69 of 100 in S069).
+- **The length does not change:** 2.65 to 2.83 rounds in every row.
+- **Masteries by the share of wins of those who took them, Immortal 1, after:** Vanguard 69.6 (23 battles), Deep Stone 66.7 (24), Unbroken Stone 61.9, Fierce of a Kin 55.8, Relentless of the pool 55.4; at the other end Raptor of a Kin 37.7, Evasive of the pool 41.1, Overdrive 43.4, Long Stride of a Kin 43.5, Killer Instinct 44.1.
+
+**Limits:** 450 battles per row, so a share is good for about 3 of 100 either way; the AI plays both sides and looks one turn ahead; nobody played these battles. Indications only, no approval of a rule or a number.

@@ -16,12 +16,17 @@ static func open_nodes(sp: NxSpecies, taken: Array, nature: StringName = &"", st
 	return out
 
 
-## The rises the taken nodes cost: a node takes one, a node of a Statue path two (`rises` of the node).
+## The rises a node costs: one; a mastery none; what raises a Statue by a hit or a Copy its own price (`rises`).
+static func price(n: Dictionary) -> int:
+	return int(n.get("rises", 0 if n.get("mastery", false) else 1))
+
+
+## The rises the taken nodes cost.
 static func spent(sp: NxSpecies, taken: Array, nature: StringName = &"", specials: Array = []) -> int:
 	var sum := 0
 	for n in NxContent.nodes(sp, nature, specials):
 		if taken.has(n.id):
-			sum += int(n.get("rises", 1))
+			sum += price(n)
 	return sum
 
 
@@ -29,9 +34,9 @@ static func spent(sp: NxSpecies, taken: Array, nature: StringName = &"", special
 static func random_nodes(sp: NxSpecies, count: int, rng: RandomNumberGenerator, nature: StringName = &"", stage := 4, specials: Array = [], skills_first := 0) -> Array:
 	var taken := []
 	var left := count
-	while left > 0:
+	while true:                                   # a mastery that costs nothing is taken when the rises are spent, too
 		var i := taken.size()
-		var open := open_nodes(sp, taken, nature, stage, specials).filter(func(n: Dictionary) -> bool: return int(n.get("rises", 1)) <= left)
+		var open := open_nodes(sp, taken, nature, stage, specials).filter(func(n: Dictionary) -> bool: return price(n) <= left)
 		if i < skills_first:                      # its first rises learn skills, as far as one is open
 			var learn := open.filter(func(n: Dictionary) -> bool: return n.effect == "learn")
 			if not learn.is_empty():
@@ -40,7 +45,7 @@ static func random_nodes(sp: NxSpecies, count: int, rng: RandomNumberGenerator, 
 			break
 		var pick: Dictionary = open[rng.randi_range(0, open.size() - 1)]
 		taken.append(pick.id)
-		left -= int(pick.get("rises", 1))
+		left -= price(pick)
 	return taken
 
 

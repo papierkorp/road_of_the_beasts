@@ -81,11 +81,11 @@ Every skill may climb to the last step of its family.
 | **Stat branch** | 8 | 7 nodes of HP, AP, Tempo and damage, and at Immortal a mastery, **one of three;** one of four branches, drawn |
 | **Special branch** | 5 to 9 and the upgrades of its skills | drawn from the pool ([§7](#7-talent-and-the-special-pool)); opens at Core; at Immortal a mastery, **one of those drawn** |
 
-- **Every branch ends in a choice:** at Immortal it offers masteries, and the monster takes one.
+- **Every branch ends in a choice:** at Immortal it offers masteries, and the monster takes one, for no rise.
 - **The masteries of the stat branches:** Bulwark: 4 HP · Steadfast · Evasive. Runner: 2 Tempo · Long Stride · Eager. Striker: 1 more damage of both kinds · 1 AP · Raptor. Balanced: 1 AP · 2 HP and 1 Tempo · 1 more damage of both kinds.
 - **One home for every special thing;** the pool hands them out. Scaled: the rush that pushes · Winged: the leap over · Stone: the heavy push · Flora: holding · Spirit: marker and swap · Beast: damage near · Aquatic: pulls that hurt · Earth: Blocks · Water: Currents · Shadow: turning an attack · Fire: the widest announced area · Thunder: announced at a distance · Wind: the longest push · Metal: damage near · Wood: saved AP.
 - **Stats stand in the stat branch only** (and a few in the pool): Kin and Element give no stat node. A stat node is named by its stat: Vitality (HP), Swiftness (Tempo), Drive (AP), numbered inside a branch.
-- **More nodes than rises** is meant: a monster has about 50 nodes open to it and 15 to 17 rises.
+- **Far more nodes than rises** is meant: about 50 nodes against 15 to 17 rises, with room for rises earned elsewhere.
 
 ## 5. The Statue
 
@@ -93,19 +93,19 @@ A monster grows on two sides that **share its rises:** a rise spent on the Statu
 
 | Path | Foundation | Immortal: its mastery |
 |---|---|---|
-| Stone | Firm Stone (3 rises): the Statue stands 2 announced attacks | Unbroken Stone (1 rise): it stands one more |
+| Stone | Firm Stone (3 rises): the Statue stands 2 announced attacks | Unbroken Stone: it stands one more |
 | Host | Third Copy (2 rises): 3 Copies at one time | Vanguard (3 rises): 2 Copies stand at the start |
-| Call | Quick Call (2 rises): the missing Copies come after 1 round | Hale Call (1 rise): its Copies have 2 HP more |
-| Plinth | Sworn Plinth (1 rise): its own side can push and pull the Statue, 1 square per action; its own side is that of the Copy whose skill acts | Striding Plinth (1 rise): it goes as far as the skill moves |
+| Call | Quick Call (2 rises): the missing Copies come after 1 round | Hale Call: its Copies have 2 HP more |
+| Plinth | Sworn Plinth (1 rise): its own side can push and pull the Statue, 1 square per action; its own side is that of the Copy whose skill acts | Striding Plinth: it goes as far as the skill moves |
 
-- **What raises a Statue may cost 2 or 3 rises,** in a path, in the pool or as an own mastery; every other node costs 1. The node says its price.
-- **A path ends in a mastery that needs the node before it, and a Statue takes one:** the choice is one of two, among the paths walked to their end.
+- **A node costs 1 rise, a mastery none.** What raises a Statue by a hit or a Copy costs 2 or 3, as a mastery too (Vanguard, and such masteries of the pool and of single monsters). The node says its price.
+- **A path ends in a mastery that needs the node before it; a Statue takes one** of the paths walked.
 
 ## 6. Growth
 
 Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for the tamer.
 
-- **A monster starts with 3 rises:** it has begun to cultivate. **A step between two stages gives 1 rise,** 15 in all. A rise takes one node ([§5](#5-the-statue): a Statue node may take more). A wild monster has spent its first 3 rises on skills, as far as one was open.
+- **A monster starts with 3 rises:** it has begun to cultivate. **A step between two stages gives 1 rise,** 15 in all. What a node costs: [§5](#5-the-statue). A wild monster has spent its first 3 rises on skills, as far as one was open.
 - **A stage opens the next tier of every branch** and adds the stats of the blueprint.
 - **Skills carried beside its own:** 2 at Qi Gathering and Foundation, 3 at Core and Immortal; one more by the slot of its Kin, one more by the slot of the pool. **Its own skill is always with it and takes no place.** Which skills it carries is chosen before the battle.
 

@@ -237,10 +237,10 @@ func _spend(m: Dictionary, rank: int, rng: RandomNumberGenerator, plan: String, 
 	for id in take.split("+", false):
 		_take(m, id)
 	var own_nature: Array = NxContent.tree(m.nature).nodes.map(func(n: Dictionary) -> String: return n.id) if NxContent.tree(m.nature) != null else []
-	while NxBuild.spent(sp, m.nodes, m.nature, m.specials) < rises:
+	while true:
 		var left := rises - NxBuild.spent(sp, m.nodes, m.nature, m.specials)
 		var open := NxBuild.open_nodes(sp, m.nodes, m.nature, stage, m.specials).filter(func(n: Dictionary) -> bool:
-			return int(n.get("rises", 1)) <= left and not bans.any(func(x: String) -> bool: return n.id == x or (x.ends_with("*") and String(n.id).begins_with(x.trim_suffix("*")))))
+			return NxBuild.price(n) <= left and not bans.any(func(x: String) -> bool: return n.id == x or (x.ends_with("*") and String(n.id).begins_with(x.trim_suffix("*")))))
 		if m.nodes.size() < NxBuild.SKILLS_FIRST:
 			var learn := open.filter(func(n: Dictionary) -> bool: return n.effect == "learn")
 			if not learn.is_empty():

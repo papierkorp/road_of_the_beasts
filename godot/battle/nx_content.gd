@@ -323,7 +323,7 @@ static func own_nodes(sp: NxSpecies) -> Array[Dictionary]:
 		var given: bool = m.effect in ["learn", "trait"]          # a skill or a passive of its own
 		var statue: bool = m.effect in STATUE_EFFECTS             # something for its Statue; else a change to its own skill
 		out.append({id = "own_mastery_%d" % (k + 1), name = m.name, needs = "", effect = m.effect, target = String(m.value) if given else ("" if statue else String(sp.signature)),
-			value = 0 if given else m.value, tier = 4, group = "own_mastery", mastery = true, rises = int(m.get("rises", 1))})
+			value = 0 if given else m.value, tier = 4, group = "own_mastery", mastery = true, rises = int(m.get("rises", 0))})
 	return out
 
 

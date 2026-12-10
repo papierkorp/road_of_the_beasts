@@ -212,7 +212,10 @@ func test_the_element_raises_what_a_monster_gives_its_statue_and_a_path_node_cos
 	assert_array([plain.copies, plain.copies_start, plain.copy_rounds, plain.statue_hits]).is_equal([2, 1, 2, 1])
 	var grown := NxBuild.unit(sp, ["st_copies", "st_hits", "st_hits2"], &"", &"", 4)
 	assert_array([grown.copies, grown.copies_start, grown.copy_rounds, grown.statue_hits]).is_equal([3, 1, 2, 3])
-	assert_int(NxBuild.spent(sp, ["st_copies", "st_hits", "st_hits2"])).is_equal(6)      # Third Copy 2, Firm Stone 3, the mastery 1
+	assert_int(NxBuild.spent(sp, ["st_copies", "st_hits", "st_hits2"])).is_equal(5)      # Third Copy 2, Firm Stone 3, the mastery none
+	assert_int(NxBuild.spent(sp, ["st_copies", "st_start"])).is_equal(5)                 # Vanguard keeps its price
+	var kin_mastery: Dictionary = NxContent.nodes(sp).filter(func(n: Dictionary) -> bool: return n.get("group", "") == "mastery" or (n.get("mastery", false) and String(n.id).begins_with("mastery")))[0]
+	assert_int(NxBuild.price(kin_mastery)).is_equal(0)                                   # a mastery costs no rise
 	var fire := NxContent.species(&"emberfang")                    # Fire: more Copies, the next sooner
 	assert_bool(NxBuild.open_nodes(fire, [], &"", 1).any(func(n: Dictionary) -> bool: return String(n.id).begins_with("st_"))).is_false()
 	var quick := NxBuild.unit(fire, ["st_copies", "st_start", "st_rounds"], &"", &"", 4)
