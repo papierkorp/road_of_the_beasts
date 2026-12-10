@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = &"kin_spirit"
 display_name = "Spirit"
+special = "Changes places: a marker and a swap (Shift, Recall), a push from afar (Poltergeist), and the attacks of its own side do not hurt it."
 passive = &"bodiless"
 skills = Array[StringName]([&"shift", &"recall", &"poltergeist"])
 masteries = Array[StringName]([&"evasive", &"steadfast", &"stubborn"])

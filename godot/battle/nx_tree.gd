@@ -7,6 +7,8 @@ extends Resource
 
 @export var id: StringName
 @export var display_name := ""
+## Kin and Element: what sets it apart, in a sentence or two for the overview.
+@export var special := ""
 ## Kin: the passive of every member (a trait of `NxContent.TRAITS`); empty: none.
 @export var passive: StringName
 ## Element: what its Statue does, taken as a node at Foundation (a trait of `NxContent.TRAITS`); empty: nothing.

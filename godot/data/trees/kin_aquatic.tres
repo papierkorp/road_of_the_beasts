@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = &"kin_aquatic"
 display_name = "Aquatic"
+special = "Pulls enemies to it (Claw Grip, Whirlpool, Maelstrom), and what it pulls is hurt."
 passive = &"grip"
 skills = Array[StringName]([&"clawgrip", &"whirlpool", &"maelstrom"])
 masteries = Array[StringName]([&"juggernaut", &"fierce", &"evasive"])

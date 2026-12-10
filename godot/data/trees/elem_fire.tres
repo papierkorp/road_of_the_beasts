@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = &"elem_fire"
 display_name = "Fire"
+special = "The widest announced areas (Blaze). Its Statue gives its Copies AP when it is threatened and can have more Copies, sooner (Host, Call)."
 skills = Array[StringName]([&"blaze", &"spark", &"flare"])
 statue_trait = &"kindle"
 statue_paths = Array[StringName]([&"host", &"call"])

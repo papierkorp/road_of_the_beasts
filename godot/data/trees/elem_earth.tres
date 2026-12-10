@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = &"elem_earth"
 display_name = "Earth"
+special = "Blocks that shut a way (Wall, Rampart). Its Statue pushes away what stands around it when it is threatened; more hits or more Copies (Stone, Host)."
 skills = Array[StringName]([&"landslide", &"wall", &"rampart"])
 statue_trait = &"splinter"
 statue_paths = Array[StringName]([&"stone", &"host"])

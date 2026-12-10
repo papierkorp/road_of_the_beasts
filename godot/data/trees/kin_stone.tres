@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = &"kin_stone"
 display_name = "Stone"
+special = "The heavy one: big pushes for little AP (Shove, Slam, Quake), and it is itself hardly moved."
 passive = &"heavy"
 skills = Array[StringName]([&"shove", &"slam", &"quake"])
 masteries = Array[StringName]([&"stubborn", &"steadfast", &"juggernaut"])

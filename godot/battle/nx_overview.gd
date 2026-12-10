@@ -191,7 +191,7 @@ static func _nodes(nodes: Array, sp: NxSpecies = null) -> String:
 	sorted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("tier", 1)) < int(b.get("tier", 1)))
 	for n: Dictionary in sorted:
 		var star := " ★" if sp != null and n.effect == "learn" and NxContent.is_signature(sp.id, StringName(n.target)) else ""
-		rows.append([_stage(int(n.get("tier", 1))), NxContent.node_kind(n), "[b]%s[/b]%s" % [n.name, star], NxContent.node_text(n), names.get(n.needs, "")])
+		rows.append([_stage(int(n.get("tier", 1))), NxContent.node_kind(n), "[b]%s[/b]%s" % [n.name, star], NxContent.node_text(n) + ("" if int(n.get("rises", 1)) == 1 else " · costs %d rises" % int(n.get("rises", 1))), names.get(n.needs, "")])
 	if rows.all(func(row: Array) -> bool: return row[4] == ""):      # nothing hangs on anything: no such column
 		return _table(["From", "Kind", "Node", "What it does"], rows.map(func(row: Array) -> Array: return row.slice(0, 4)))
 	return _table(["From", "Kind", "Node", "What it does", "Needs"], rows)
@@ -246,15 +246,25 @@ static func _members(branch: StringName) -> String:
 
 static func _kins() -> String:
 	var t := "The Kin is the body. Its branch: the passive every member can take, its skills (from Qi Gathering, Foundation and Core) with their upgrades, one skill slot, and at Immortal its masteries, of which a monster takes one.\n"
+	t += _special(NxContent.kin_ids(), "Kin")
 	for id in NxContent.kin_ids():
-		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)]) + _nodes(NxContent.tree_nodes(id))
+		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)]) + "[i]%s[/i]\n" % NxContent.tree(id).special + _nodes(NxContent.tree_nodes(id))
 	return t
+
+
+## What sets each branch of `ids` apart, as one table at the head of a page.
+static func _special(ids: Array, what: String) -> String:
+	var rows: Array = []
+	for id: StringName in ids:
+		rows.append(["[b]%s[/b]" % NxContent.tree_name(id), NxContent.tree(id).special])
+	return _head("What sets each %s apart" % what) + _table([what, "What is special about it"], rows)
 
 
 static func _elements() -> String:
 	var t := "The Element is the power. Its branch: its skills (its announced attack from Qi Gathering, the others from Foundation and Core) with their upgrades, and its Statue: a trait from Foundation and two of the four paths (Stone, Host, Call, Plinth). A path is a node from Foundation and a mastery at Immortal; a Statue takes one mastery. A rise spent on the Statue is missing for the Copies, and what raises a Statue may cost 2 or 3 rises.\n"
+	t += _special(NxContent.element_ids(), "Element")
 	for id in NxContent.element_ids():
-		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)])
+		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)]) + "[i]%s[/i]\n" % NxContent.tree(id).special
 		t += _nodes(NxContent.tree_nodes(id))
 	return t
 

@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = &"elem_water"
 display_name = "Water"
+special = "Currents that carry Copies away (Tidal Wave, Riptide, Geyser). While its Statue is threatened its Copies deal more damage; the Statue stands more hits or can be moved by its own side (Stone, Plinth)."
 skills = Array[StringName]([&"wave", &"riptide", &"geyser"])
 statue_trait = &"wrath"
 statue_paths = Array[StringName]([&"stone", &"plinth"])

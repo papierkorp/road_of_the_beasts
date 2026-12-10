@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = &"kin_scaled"
 display_name = "Scaled"
+special = "Charges and stands its ground: rushes that push (Charge, Rampage), and while its own attack waits it is hard to hurt and hard to move."
 passive = &"braced"
 skills = Array[StringName]([&"ram", &"charge", &"rampage"])
 masteries = Array[StringName]([&"juggernaut", &"raptor", &"stubborn"])

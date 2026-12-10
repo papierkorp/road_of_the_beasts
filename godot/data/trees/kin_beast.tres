@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = &"kin_beast"
 display_name = "Beast"
+special = "Damage up close: strikes and a pounce, and more damage to a Copy that is already hurt."
 passive = &"bloodscent"
 skills = Array[StringName]([&"maul", &"pounce", &"rend"])
 masteries = Array[StringName]([&"raptor", &"fierce", &"packleader"])

@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = &"elem_metal"
 display_name = "Metal"
+special = "Plain damage near (Slash, Impale). Its Statue hurts the Copy that announces an attack on it; more hits or Copies sooner (Stone, Call)."
 skills = Array[StringName]([&"needles", &"slash", &"impale"])
 statue_trait = &"retaliation"
 statue_paths = Array[StringName]([&"stone", &"call"])

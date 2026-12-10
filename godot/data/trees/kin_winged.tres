@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = &"kin_winged"
 display_name = "Winged"
+special = "Goes where it wants: it leaps over others (Vault), cannot be held or carried by a Current, and a step it pays for carries 2 squares."
 passive = &"aloft"
 skills = Array[StringName]([&"gust", &"vault", &"swoop"])
 masteries = Array[StringName]([&"relentless", &"evasive", &"juggernaut"])

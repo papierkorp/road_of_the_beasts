@@ -6,6 +6,7 @@
 script = ExtResource("1")
 id = &"elem_wood"
 display_name = "Wood"
+special = "Saves AP and Tempo for a later turn (Gather, Second Wind) and pulls with Lash. A Copy beside its Statue falls in its place; more Copies or more hits (Host, Stone)."
 skills = Array[StringName]([&"lash", &"gather", &"secondwind"])
 statue_trait = &"bodyguard"
 statue_paths = Array[StringName]([&"host", &"stone"])
