@@ -10,8 +10,9 @@ Prompts for an image generator, **one prompt per thing of the battle**, each a c
 |---|---|
 | [monsters.md](monsters.md) | 64 monsters, one for every square of the grid of Kin and Element (all built as data; a working picture of each lies in `godot/assets/monster/`, rendered from its test body, until its painted one replaces it), each with the prompt of its paper figure |
 | [board.md](board.md) | the two layers of the board: the ground, and what stands on it; the Block with a look for each of the 8 Elements |
+| [overworld.md](overworld.md) | what the small map of the overworld shows: four grounds, tree, bush, rock, sign, house and the tamer |
 
-Only the battle so far: the overworld, screens and effects have no prompts.
+Screens and effects have no prompts.
 
 ## The Look
 

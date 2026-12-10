@@ -5,6 +5,7 @@ extends Control
 const SETUP_SCENE := "res://battle/nx_setup.tscn"
 const BATTLE_SCENE := "res://battle/nx_battle.tscn"
 const OVERVIEW_SCENE := "res://battle/nx_overview.tscn"
+const WORLD_SCENE := "res://overworld/world_demo.tscn"
 
 var _buttons: VBoxContainer
 var _settings: SettingsPanel
@@ -57,6 +58,7 @@ func _ready() -> void:
 	_add_button("Random Battle", _random_battle.bind(false)).tooltip_text = "Monsters, trees, skills, tamer and rank are drawn at random; you play at once."
 	_add_button("Auto Battle", _random_battle.bind(true)).tooltip_text = "Everything is drawn at random and the AI plays both sides: a battle to watch."
 	_add_button("Show Board", _random_battle.bind(false, true)).tooltip_text = "A board to set by hand: Copies and Statues of any monster, Blocks in every look and Currents. A Copy has endless AP and Tempo."
+	_add_button("Overworld (a look)", func(): get_tree().change_scene_to_file(WORLD_SCENE)).tooltip_text = "A small map to walk, to see the paper figures in an overworld. No rules yet."
 	_add_button("Overview", func(): get_tree().change_scene_to_file(OVERVIEW_SCENE))
 	_add_button("Settings", _show_settings)
 	_add_button("Quit", func(): get_tree().quit())

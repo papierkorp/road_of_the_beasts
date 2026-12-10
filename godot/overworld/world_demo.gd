@@ -1,0 +1,527 @@
+extends Control
+## A look at an overworld seen from above, as in Pokémon: a small map to walk, with a monster that follows and
+## wild monsters as paper figures. It is a picture to judge the look by: no rule of the overworld lives here, and
+## walking into a wild monster only says so. Every thing is drawn in code until a picture of it lies in
+## `assets/overworld/` (`ART`, the names in `_art`).
+
+const MENU_SCENE := "res://game/menu.tscn"
+const ART := "res://assets/overworld/%s.png"
+const STEP_TIME := 0.24
+## Squares of the map the window shows from top to bottom.
+const ROWS_SEEN := 8.5
+## The species shown: every one that has a paper figure, in turn.
+const FALLBACK: StringName = &"cragboar"
+
+## `.` grass, `:` tall grass, `,` path, `~` water, `T` tree, `o` bush, `R` rock, `S` sign, `H` the upper left
+## square of a house of 3 × 2 squares (the other five are `h`), `P` the player, `F` its monster, `W` a wild monster.
+const MAP: Array[String] = [
+	"TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+	"T....T....::::::....TT.....T",
+	"T.........::W:::.........o.T",
+	"T..Hhh....::::::....~~~~...T",
+	"T..hhh.....::::....~~~~~~..T",
+	"T...,..S..........~~~~~~~..T",
+	"T...,,,,,,,,,,,,,,,,,,~~~..T",
+	"T.o.....PF....,....~~,~~...T",
+	"T.............,.....~,~....T",
+	"TT....R.......,......,.....T",
+	"T....RR....T..,..::::,:::..T",
+	"T..........TT.,..::::,W::..T",
+	"T..:::::....T.,..::::,:::..T",
+	"T..::W::......,,,,,,,,.....T",
+	"T..:::::..o............Hhh.T",
+	"T.....................Shhh.T",
+	"TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+]
+const DIRS := {&"world_north": Vector2i(0, -1), &"world_south": Vector2i(0, 1), &"world_west": Vector2i(-1, 0), &"world_east": Vector2i(1, 0)}
+
+const GRASS := Color(0.62, 0.74, 0.47)
+const TALL := Color(0.36, 0.58, 0.36)
+const PATH := Color(0.84, 0.72, 0.5)
+const WATER := Color(0.36, 0.6, 0.76)
+const LEAF := Color(0.2, 0.47, 0.36)
+const EDGE := Color(0.98, 0.96, 0.92)          # the pale paper edge of everything that is cut out
+
+var _t := 96.0
+var _world: Node2D
+var _ground: Node2D
+var _stage: Node2D
+var _art := {}
+var _blocked := {}                         # square -> true: nothing walks there
+var _player: Node2D
+var _player_at := Vector2i.ZERO
+var _friend: Node2D
+var _friend_at := Vector2i.ZERO
+## Each {node, at, home}.
+var _wild: Array[Dictionary] = []
+var _moving := false
+var _route: Array[Vector2i] = []
+var _note: Label
+var _note_serial := 0
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme = UiTheme.create()
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rng.randomize()
+	var back := CanvasLayer.new()
+	back.layer = -1
+	back.add_child(UiTheme.paper_rect())
+	add_child(back)
+	_t = floorf(get_viewport_rect().size.y / ROWS_SEEN)
+	_world = Node2D.new()
+	add_child(_world)
+	_ground = Node2D.new()
+	_ground.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_ground.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_ground.draw.connect(_draw_ground)
+	_world.add_child(_ground)
+	_stage = Node2D.new()
+	_stage.y_sort_enabled = true
+	_world.add_child(_stage)
+	_build()
+	_build_ui()
+	_world.position = _camera()
+	var wander := Timer.new()
+	wander.wait_time = 0.9
+	wander.autostart = true
+	wander.timeout.connect(_wander)
+	add_child(wander)
+
+
+func _build_ui() -> void:
+	var ui := CanvasLayer.new()
+	add_child(ui)
+	var bar := HBoxContainer.new()
+	bar.theme = theme
+	bar.position = Vector2(14, 12)
+	bar.add_theme_constant_override("separation", 12)
+	ui.add_child(bar)
+	var leave := Button.new()
+	leave.text = "Leave"
+	leave.custom_minimum_size = Vector2(110, 48)
+	leave.pressed.connect(func() -> void: get_tree().change_scene_to_file(MENU_SCENE))
+	bar.add_child(leave)
+	var hint := Label.new()
+	hint.text = "Walk: %s %s %s %s, or tap a square" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east")]
+	hint.add_theme_color_override("font_color", UiTheme.INK)
+	hint.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
+	hint.add_theme_constant_override("outline_size", 8)
+	bar.add_child(hint)
+	_note = Label.new()
+	_note.theme = theme
+	_note.visible = false
+	_note.add_theme_font_size_override("font_size", 28)
+	_note.add_theme_color_override("font_color", UiTheme.INK)
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = UiTheme.PAPER_LIGHT
+	plate.border_color = UiTheme.INK
+	plate.set_border_width_all(3)
+	plate.set_content_margin_all(18)
+	_note.add_theme_stylebox_override("normal", plate)
+	_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_note.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_note.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_note.offset_bottom = -30
+	ui.add_child(_note)
+
+
+# ---------------------------------------------------------------- the map
+
+func _kind(c: Vector2i) -> String:
+	if c.y < 0 or c.y >= MAP.size() or c.x < 0 or c.x >= MAP[c.y].length():
+		return "T"
+	return MAP[c.y][c.x]
+
+
+## The ground of a square: a wild monster stands in tall grass, everything else that stands on grass.
+func _ground_of(c: Vector2i) -> String:
+	var k := _kind(c)
+	if k in [".", ":", ",", "~"]:
+		return k
+	return ":" if k == "W" else "."
+
+
+func _feet(c: Vector2i) -> Vector2:
+	return (Vector2(c) + Vector2(0.5, 0.72)) * _t
+
+
+func _build() -> void:
+	var papers: Array[StringName] = []
+	for id in NxContent.species_ids():
+		if ResourceLoader.exists(SheetFigure.PAPERS % String(id)):
+			papers.append(id)
+	if papers.is_empty():
+		papers.append(FALLBACK)
+	var next := 0
+	for y in MAP.size():
+		for x in MAP[y].length():
+			var c := Vector2i(x, y)
+			match MAP[y][x]:
+				"~":
+					_blocked[c] = true
+				"T":
+					_stand(c, "tree", 1.9, _draw_tree)
+				"o":
+					_stand(c, "bush", 0.95, _draw_bush)
+				"R":
+					_stand(c, "rock", 1.0, _draw_rock)
+				"S":
+					_stand(c, "sign", 0.9, _draw_sign)
+				"H":
+					for dy in 2:
+						for dx in 3:
+							_blocked[c + Vector2i(dx, dy)] = true
+					_stand(c + Vector2i(1, 1), "house", 3.0, _draw_house)
+				"P":
+					_player_at = c
+					_player = _figure("tamer", &"")
+					_player.position = _feet(c)
+				"F":
+					_friend_at = c
+					_friend = _figure("", papers[next % papers.size()])
+					next += 1
+					_friend.position = _feet(c)
+				"W":
+					var node := _figure("", papers[next % papers.size()])
+					next += 1
+					node.position = _feet(c)
+					_wild.append({node = node, at = c, home = c})
+
+
+## Something that stands on square `c` and takes it: its picture `name` if there is one, `wide` squares wide with
+## its foot on the square, else what `draw` paints.
+func _stand(c: Vector2i, name: String, wide: float, draw: Callable) -> void:
+	_blocked[c] = true
+	var holder := Node2D.new()
+	holder.position = _feet(c)
+	if ResourceLoader.exists(ART % name):
+		var s := Sprite2D.new()
+		s.texture = load(ART % name)
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		s.scale = Vector2.ONE * _t * wide / s.texture.get_width()
+		s.position = Vector2(0, _t * 0.18 - s.texture.get_height() * s.scale.y / 2.0)
+		holder.add_child(s)
+	else:
+		holder.draw.connect(draw.bind(holder, Vector2(c)))
+	_stage.add_child(holder)
+
+
+## A paper figure: of a species, or of the picture `name` in `assets/overworld/`; without a picture a figure
+## painted in code.
+func _figure(name: String, species: StringName) -> Node2D:
+	var f: Node2D
+	if species != &"" and ResourceLoader.exists(SheetFigure.PAPERS % String(species)):
+		f = SheetFigure.of_picture(load(SheetFigure.PAPERS % String(species)), true, _t * 1.15)
+	elif name != "" and ResourceLoader.exists(ART % (name + "_paper")):
+		f = SheetFigure.of_picture(load(ART % (name + "_paper")), true, _t * 1.25)
+	else:
+		f = PaperDoll.new()
+		(f as PaperDoll).square = _t
+	_stage.add_child(f)
+	f.face(Vector2(0, 1), true)
+	return f
+
+
+# ---------------------------------------------------------------- walking
+
+func _process(delta: float) -> void:
+	_world.position = _world.position.lerp(_camera(), minf(1.0, delta * 9.0))
+	if _moving:
+		return
+	for action: StringName in DIRS:
+		if Input.is_action_pressed(action):
+			_route.clear()
+			_step(DIRS[action])
+			return
+	if not _route.is_empty():
+		_step(_route.pop_front() - _player_at)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"world_walk") and event is InputEventMouse:
+		var c := Vector2i(((event as InputEventMouse).position - _world.position) / _t)
+		_route = _way(_player_at, c)
+		get_viewport().set_input_as_handled()
+
+
+func _camera() -> Vector2:
+	var view := get_viewport_rect().size
+	var size := Vector2(MAP[0].length(), MAP.size()) * _t
+	var at := view / 2.0 - _player.position
+	return Vector2(clampf(at.x, minf(0.0, view.x - size.x), 0.0), clampf(at.y, minf(0.0, view.y - size.y), 0.0))
+
+
+func _wild_at(c: Vector2i) -> int:
+	for k in _wild.size():
+		if _wild[k].at == c:
+			return k
+	return -1
+
+
+func _free(c: Vector2i) -> bool:
+	return not _blocked.has(c) and _wild_at(c) < 0
+
+
+func _step(d: Vector2i) -> void:
+	var to := _player_at + d
+	_player.face(Vector2(d))
+	var met := _wild_at(to)
+	if met >= 0:
+		_route.clear()
+		var w: Dictionary = _wild[met]
+		w.node.face(Vector2(-d))
+		w.node.cast()
+		_say("A wild monster! Here the battle would begin.")
+		_moving = true
+		get_tree().create_timer(0.5).timeout.connect(func() -> void: _moving = false)
+		return
+	if not _free(to):
+		_route.clear()
+		return
+	_moving = true
+	_move(_friend, _friend_at, _player_at)
+	_friend_at = _player_at
+	_move(_player, _player_at, to)
+	_player_at = to
+	get_tree().create_timer(STEP_TIME).timeout.connect(func() -> void: _moving = false)
+
+
+func _move(node: Node2D, from: Vector2i, to: Vector2i) -> void:
+	if from == to:
+		return
+	node.face(Vector2(to - from))
+	node.walk(STEP_TIME)
+	create_tween().tween_property(node, "position", _feet(to), STEP_TIME)
+
+
+## The shortest way over free squares, without the first one; empty when there is none.
+func _way(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if _blocked.has(to) or from == to:
+		return out
+	var came := {from: from}
+	var open: Array[Vector2i] = [from]
+	while not open.is_empty() and not came.has(to):
+		var c: Vector2i = open.pop_front()
+		for d: Vector2i in DIRS.values():
+			var n := c + d
+			if not came.has(n) and not _blocked.has(n) and _kind(n) != "T":
+				came[n] = c
+				open.append(n)
+	if not came.has(to):
+		return out
+	var c := to
+	while c != from:
+		out.push_front(c)
+		c = came[c]
+	return out
+
+
+## Now and then a wild monster takes a step, never far from where it lives.
+func _wander() -> void:
+	for w in _wild:
+		if _rng.randf() > 0.45:
+			continue
+		var d: Vector2i = DIRS.values()[_rng.randi_range(0, 3)]
+		var to: Vector2i = w.at + d
+		if not _free(to) or to == _player_at or to == _friend_at or absi(to.x - w.home.x) > 2 or absi(to.y - w.home.y) > 1:
+			continue
+		_move(w.node, w.at, to)
+		w.at = to
+
+
+func _say(text: String) -> void:
+	_note.text = text
+	_note.visible = true
+	_note_serial += 1
+	var serial := _note_serial
+	get_tree().create_timer(2.6).timeout.connect(func() -> void:
+		if serial == _note_serial:
+			_note.visible = false)
+
+
+# ---------------------------------------------------------------- painting
+
+func _picture(name: String) -> Texture2D:
+	if not _art.has(name):
+		_art[name] = load(ART % name) if ResourceLoader.exists(ART % name) else null
+	return _art[name]
+
+
+## A number between 0 and 1 that belongs to a square and stays.
+func _dice(c: Vector2, k: int) -> float:
+	return fposmod(sin(c.x * 12.9898 + c.y * 78.233 + k * 37.719) * 43758.5453, 1.0)
+
+
+func _draw_ground() -> void:
+	var g := _ground
+	var size := Vector2(MAP[0].length(), MAP.size())
+	var paper: Texture2D = load("res://assets/board/plain.png")
+	g.draw_texture_rect_region(paper, Rect2(Vector2.ZERO, size * _t), Rect2(Vector2.ZERO, Vector2(paper.get_size()) * size / 3.0))
+	var names := {".": "ground_grass", ":": "ground_tallgrass", ",": "ground_path", "~": "ground_water"}
+	var colours := {".": GRASS, ":": GRASS, ",": PATH, "~": WATER}
+	for y in MAP.size():
+		for x in MAP[y].length():
+			var c := Vector2i(x, y)
+			var k := _ground_of(c)
+			var r := Rect2(Vector2(c) * _t, Vector2.ONE * _t)
+			var pic := _picture(names[k])
+			if pic != null:                       # one picture lies over 3 × 3 squares
+				g.draw_texture_rect_region(pic, r, Rect2(Vector2(x % 3, y % 3) * Vector2(pic.get_size()) / 3.0, Vector2(pic.get_size()) / 3.0))
+				continue
+			g.draw_rect(r, Color(colours[k], 0.78))
+			var at := Vector2(c)
+			match k:
+				".":
+					for i in 3:
+						var p := r.position + Vector2(_dice(at, i), _dice(at, i + 9)) * _t * 0.8 + Vector2.ONE * _t * 0.1
+						for s in 3:
+							g.draw_line(p + Vector2((s - 1) * _t * 0.04, 0), p + Vector2((s - 1) * _t * 0.07, -_t * 0.09), Color(LEAF, 0.55), 2.0, true)
+				":":
+					for i in 9:
+						var p := r.position + Vector2((i % 3 + 0.25 + 0.5 * _dice(at, i)) / 3.0, (i / 3 + 0.5 + 0.4 * _dice(at, i + 5)) / 3.0) * _t
+						for s in 4:
+							var tip := p + Vector2((s - 1.5) * _t * 0.07, -_t * (0.2 + 0.08 * _dice(at, i * 4 + s)))
+							g.draw_line(p + Vector2((s - 1.5) * _t * 0.03, 0), tip, Color(TALL.darkened(0.15 * (s % 2)), 0.95), maxf(3.0, _t * 0.035), true)
+				",":
+					for i in 5:
+						g.draw_circle(r.position + Vector2(_dice(at, i), _dice(at, i + 7)) * _t, _t * 0.018, Color(UiTheme.INK, 0.3))
+				"~":
+					for i in 2:
+						var p := r.position + Vector2(0.15 + 0.4 * _dice(at, i), 0.3 + 0.45 * i) * _t
+						g.draw_arc(p + Vector2(_t * 0.1, 0), _t * 0.1, PI * 1.1, PI * 1.9, 8, Color(EDGE, 0.8), 3.0, true)
+						g.draw_arc(p + Vector2(_t * 0.28, 0), _t * 0.1, PI * 1.1, PI * 1.9, 8, Color(EDGE, 0.8), 3.0, true)
+	for y in MAP.size():                          # an ink line where one ground meets another
+		for x in MAP[y].length():
+			var k := _ground_of(Vector2i(x, y))
+			var o := Vector2(x, y) * _t
+			if k != _ground_of(Vector2i(x + 1, y)) and (k == "~" or _ground_of(Vector2i(x + 1, y)) == "~" or k == "," or _ground_of(Vector2i(x + 1, y)) == ","):
+				g.draw_line(o + Vector2(_t, 0), o + Vector2(_t, _t), Color(UiTheme.INK, 0.5), 3.0, true)
+			if k != _ground_of(Vector2i(x, y + 1)) and (k == "~" or _ground_of(Vector2i(x, y + 1)) == "~" or k == "," or _ground_of(Vector2i(x, y + 1)) == ","):
+				g.draw_line(o + Vector2(0, _t), o + Vector2(_t, _t), Color(UiTheme.INK, 0.5), 3.0, true)
+
+
+## A shape cut from paper: its pale edge, its colour, its ink line.
+func _cut(n: Node2D, points: PackedVector2Array, colour: Color, edge := true) -> void:
+	if edge:
+		var closed := points.duplicate()
+		closed.append(points[0])
+		n.draw_polyline(closed, EDGE, _t * 0.13, true)
+	n.draw_colored_polygon(points, colour)
+	var line := points.duplicate()
+	line.append(points[0])
+	n.draw_polyline(line, UiTheme.INK, maxf(2.5, _t * 0.03), true)
+
+
+func _blob(centre: Vector2, r: Vector2, seed: Vector2, bumps := 9) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in bumps * 3:
+		var a := TAU * i / (bumps * 3)
+		var wob := 1.0 + 0.1 * sin(a * bumps + _dice(seed, 3) * TAU) + 0.05 * _dice(seed, i)
+		pts.append(centre + Vector2(cos(a) * r.x, sin(a) * r.y) * wob)
+	return pts
+
+
+func _draw_tree(n: Node2D, seed: Vector2) -> void:
+	var t := _t
+	var h := 1.0 + 0.2 * _dice(seed, 1)
+	_cut(n, PackedVector2Array([Vector2(-t * 0.1, 0.1 * t), Vector2(-t * 0.07, -t * 0.6), Vector2(t * 0.07, -t * 0.6), Vector2(t * 0.1, 0.1 * t)]), Color(0.42, 0.29, 0.2))
+	_cut(n, _blob(Vector2(0, -t * 0.95 * h), Vector2(t * 0.62, t * 0.66 * h), seed), LEAF.lerp(TALL, _dice(seed, 2) * 0.6))
+	_cut(n, _blob(Vector2(-t * 0.12, -t * 1.12 * h), Vector2(t * 0.3, t * 0.26), seed + Vector2(3, 1), 6), LEAF.lightened(0.18), false)
+
+
+func _draw_bush(n: Node2D, seed: Vector2) -> void:
+	_cut(n, _blob(Vector2(0, -_t * 0.22), Vector2(_t * 0.4, _t * 0.3), seed, 7), TALL)
+	for i in 3:
+		n.draw_circle(Vector2((_dice(seed, i) - 0.5) * _t * 0.5, -_t * (0.15 + 0.2 * _dice(seed, i + 4))), _t * 0.035, UiTheme.CINNABAR)
+
+
+func _draw_rock(n: Node2D, seed: Vector2) -> void:
+	var t := _t
+	_cut(n, PackedVector2Array([Vector2(-t * 0.42, t * 0.1), Vector2(-t * 0.36, -t * 0.3), Vector2(-t * 0.1, -t * 0.52), Vector2(t * 0.26, -t * 0.42), Vector2(t * 0.44, -t * 0.08), Vector2(t * 0.38, t * 0.1)]), Color(0.56, 0.54, 0.5))
+	n.draw_polyline(PackedVector2Array([Vector2(-t * 0.1, -t * 0.52), Vector2(-t * 0.02, -t * 0.2), Vector2(t * 0.2, -t * 0.05)]), Color(UiTheme.INK, 0.6), 2.0, true)
+
+
+func _draw_sign(n: Node2D, _seed: Vector2) -> void:
+	var t := _t
+	_cut(n, PackedVector2Array([Vector2(-t * 0.04, t * 0.1), Vector2(-t * 0.04, -t * 0.3), Vector2(t * 0.04, -t * 0.3), Vector2(t * 0.04, t * 0.1)]), Color(0.42, 0.29, 0.2))
+	_cut(n, PackedVector2Array([Vector2(-t * 0.3, -t * 0.28), Vector2(-t * 0.3, -t * 0.62), Vector2(t * 0.3, -t * 0.62), Vector2(t * 0.3, -t * 0.28)]), Color(0.78, 0.62, 0.38))
+	for i in 2:
+		n.draw_line(Vector2(-t * 0.2, -t * (0.52 - 0.12 * i)), Vector2(t * 0.2, -t * (0.52 - 0.12 * i)), UiTheme.INK, 2.5, true)
+
+
+## A house of 3 × 2 squares; its node stands on the middle of its front row.
+func _draw_house(n: Node2D, _seed: Vector2) -> void:
+	var t := _t
+	var w := t * 1.38
+	_cut(n, PackedVector2Array([Vector2(-w, t * 0.22), Vector2(-w, -t * 0.95), Vector2(w, -t * 0.95), Vector2(w, t * 0.22)]), Color(0.9, 0.85, 0.74))
+	_cut(n, PackedVector2Array([Vector2(-w - t * 0.22, -t * 0.82), Vector2(-w + t * 0.25, -t * 1.75), Vector2(w - t * 0.25, -t * 1.75), Vector2(w + t * 0.22, -t * 0.82)]), UiTheme.CINNABAR.darkened(0.1))
+	for i in 5:
+		var y := -t * (0.98 + 0.16 * i)
+		var k := (y + t * 0.82) / (-t * 0.93)
+		n.draw_line(Vector2(-w - t * 0.22 + (t * 0.47) * k, y), Vector2(w + t * 0.22 - (t * 0.47) * k, y), Color(UiTheme.INK, 0.45), 2.0, true)
+	_cut(n, PackedVector2Array([Vector2(-t * 0.22, t * 0.22), Vector2(-t * 0.22, -t * 0.5), Vector2(t * 0.22, -t * 0.5), Vector2(t * 0.22, t * 0.22)]), Color(0.36, 0.25, 0.18), false)
+	for side: float in [-1.0, 1.0]:
+		var c := Vector2(side * t * 0.82, -t * 0.4)
+		_cut(n, PackedVector2Array([c + Vector2(-t * 0.2, t * 0.18), c + Vector2(-t * 0.2, -t * 0.18), c + Vector2(t * 0.2, -t * 0.18), c + Vector2(t * 0.2, t * 0.18)]), Color(0.95, 0.83, 0.5), false)
+		n.draw_line(c + Vector2(0, -t * 0.18), c + Vector2(0, t * 0.18), UiTheme.INK, 2.0, true)
+
+
+## The tamer while it has no picture: a small figure cut from paper, with the movements a paper figure has.
+class PaperDoll:
+	extends Node2D
+
+	var square := 96.0
+	var _back := false
+	var _flip := 1.0
+	var _body: Node2D
+	var _tween: Tween
+
+	func _init() -> void:
+		_body = Node2D.new()
+		_body.draw.connect(_paint)
+		add_child(_body)
+
+	func face(dir: Vector2, _at_once := false) -> void:
+		_back = dir.y < 0.0
+		if dir.x != 0.0:
+			_flip = signf(dir.x)
+		_body.scale.x = _flip
+		_body.queue_redraw()
+
+	func walk(seconds: float) -> void:
+		if _tween != null:
+			_tween.kill()
+		_body.position = Vector2.ZERO
+		_tween = create_tween()
+		_tween.tween_property(_body, "position:y", -square * 0.14, seconds * 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_tween.tween_property(_body, "position:y", 0.0, seconds * 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+	func cast() -> void:
+		pass
+
+	func _shape(points: PackedVector2Array, colour: Color, pass_no: int) -> void:
+		var closed := points.duplicate()
+		closed.append(points[0])
+		if pass_no == 0:
+			_body.draw_polyline(closed, Color(0.98, 0.96, 0.92), square * 0.13, true)
+			_body.draw_colored_polygon(points, Color(0.98, 0.96, 0.92))
+		else:
+			_body.draw_colored_polygon(points, colour)
+			_body.draw_polyline(closed, UiTheme.INK, maxf(2.5, square * 0.03), true)
+
+	func _paint() -> void:
+		var t := square
+		var head := PackedVector2Array()
+		for i in 14:
+			head.append(Vector2(cos(TAU * i / 14.0), sin(TAU * i / 14.0)) * t * 0.15 + Vector2(0, -t * 0.72))
+		for pass_no in 2:
+			_shape(PackedVector2Array([Vector2(-t * 0.2, 0), Vector2(-t * 0.14, -t * 0.6), Vector2(t * 0.14, -t * 0.6), Vector2(t * 0.24, 0)]), UiTheme.SIDE[0], pass_no)
+			_shape(head, Color(0.2, 0.18, 0.16) if _back else Color(0.9, 0.75, 0.6), pass_no)
+			_shape(PackedVector2Array([Vector2(-t * 0.34, -t * 0.78), Vector2(0, -t * 1.02), Vector2(t * 0.34, -t * 0.78)]), Color(0.8, 0.66, 0.36), pass_no)
+		if not _back:
+			_body.draw_line(Vector2(-t * 0.02, -t * 0.6), Vector2(t * 0.06, -t * 0.05), UiTheme.PAPER_LIGHT, t * 0.05, true)
+			_body.draw_circle(Vector2(t * 0.06, -t * 0.72), t * 0.022, UiTheme.INK)

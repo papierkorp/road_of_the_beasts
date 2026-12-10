@@ -46,13 +46,19 @@ static func has_sheet(species: StringName) -> bool:
 
 ## The figure of `species` for squares of `square` pixels; its feet stand on the node.
 static func create(species: StringName, square: float) -> SheetFigure:
+	var paper := not ResourceLoader.exists(SHEETS % String(species)) or (not NxSession.poses and ResourceLoader.exists(PAPERS % String(species)))
+	return of_picture(load((PAPERS if paper else SHEETS) % String(species)), paper, square)
+
+
+## The figure from a picture: a paper figure of two cells (`paper`) or a sheet of nine poses.
+static func of_picture(picture: Texture2D, paper: bool, square: float) -> SheetFigure:
 	var f := SheetFigure.new()
 	f._square = square
 	f._rig = Node2D.new()
 	f.add_child(f._rig)
 	f._pic = Sprite2D.new()
-	f._paper = not ResourceLoader.exists(SHEETS % String(species)) or (not NxSession.poses and ResourceLoader.exists(PAPERS % String(species)))
-	f._pic.texture = load((PAPERS if f._paper else SHEETS) % String(species))
+	f._paper = paper
+	f._pic.texture = picture
 	f._pic.hframes = 2 if f._paper else 3
 	f._pic.vframes = 1 if f._paper else 3
 	f._pic.centered = false
