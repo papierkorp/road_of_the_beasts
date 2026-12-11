@@ -91,7 +91,7 @@ What the list lacks is moved by the game in code (a hop, a tilt, a stretch), as 
 
 Godot imports GLB directly. The game plays the clips by name: `Idle`, `Walk` or `Hop`, `Attack`, `Hit`, `Death`; the model needs the bones `head` and `hips` to be turned the right way.
 
-**A fault of the export:** the files of the Reedtoad, the Riverclaw and the Mossback held the rotations of every clip as 16-bit whole numbers but declared them as floating point, so every program read nonsense (the model tips over, or nothing is seen). They were repaired by hand: each rotation divided by 32767 and written as floating point (a key holds four such numbers, in the first half of its place or packed without gaps). Every export is to be checked for it: the import of Godot reports quaternions that are not normalized. The file of the Mossback also named its clips in lower case and its hip bone `pelvis`; both were renamed to what the game reads.
+**A fault of the export:** the files of the Reedtoad, the Riverclaw, the Mossback, the Ashbloom, the Emberfang and the Abysskraken held the rotations of every clip as 16-bit whole numbers but declared them as floating point, so every program read nonsense (the model tips over, or nothing is seen). They were repaired by hand: each rotation divided by 32767 and written as floating point (a key holds four such numbers, in the first half of its place or packed without gaps). Every export is to be checked for it: the import of Godot reports quaternions that are not normalized. The file of the Mossback also named its clips in lower case and its hip bone `pelvis`; both were renamed to what the game reads.
 
 ## Step 6 · What to Judge
 

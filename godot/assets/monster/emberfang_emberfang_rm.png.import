@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bdqnfotdb1n6d"
-path.s3tc="res://.godot/imported/emberfang_fire_tiger_3d_model_basecolor.jpg-1dc5ae986657096e65c6927ae8ff1f76.s3tc.ctex"
-path.etc2="res://.godot/imported/emberfang_fire_tiger_3d_model_basecolor.jpg-1dc5ae986657096e65c6927ae8ff1f76.etc2.ctex"
+uid="uid://bwsxffoqb4moa"
+path.s3tc="res://.godot/imported/emberfang_emberfang_rm.png-cec2696fada1e81de78142113d336329.s3tc.ctex"
+path.etc2="res://.godot/imported/emberfang_emberfang_rm.png-cec2696fada1e81de78142113d336329.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "374e3c946eba7d68bb9fd148add30790"
+"md5": "0579a0e086ecade8f0ce683e7ade326f"
 }
 
 [deps]
 
-source_file="res://assets/monster/emberfang_fire_tiger_3d_model_basecolor.jpg"
-dest_files=["res://.godot/imported/emberfang_fire_tiger_3d_model_basecolor.jpg-1dc5ae986657096e65c6927ae8ff1f76.s3tc.ctex", "res://.godot/imported/emberfang_fire_tiger_3d_model_basecolor.jpg-1dc5ae986657096e65c6927ae8ff1f76.etc2.ctex"]
+source_file="res://assets/monster/emberfang_emberfang_rm.png"
+dest_files=["res://.godot/imported/emberfang_emberfang_rm.png-cec2696fada1e81de78142113d336329.s3tc.ctex", "res://.godot/imported/emberfang_emberfang_rm.png-cec2696fada1e81de78142113d336329.etc2.ctex"]
 
 [params]
 
@@ -41,5 +41,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=1024
 detect_3d/compress_to=0

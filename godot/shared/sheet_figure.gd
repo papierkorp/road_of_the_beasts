@@ -46,7 +46,7 @@ static func has_sheet(species: StringName) -> bool:
 
 ## The figure of `species` for squares of `square` pixels; its feet stand on the node.
 static func create(species: StringName, square: float) -> SheetFigure:
-	var paper := not ResourceLoader.exists(SHEETS % String(species)) or (not NxSession.poses and ResourceLoader.exists(PAPERS % String(species)))
+	var paper := ResourceLoader.exists(PAPERS % String(species))
 	return of_picture(load((PAPERS if paper else SHEETS) % String(species)), paper, square)
 
 

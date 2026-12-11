@@ -2,7 +2,7 @@
 
 Prompts for an image generator, **one prompt per thing of the battle**, each a complete code block to copy: it carries the shared style, so nothing has to be pasted together.
 
-**Status: trial, draft.** Nothing here is a rule. Every prompt asks for the dark, realistic look of the 3D models and is untried, except those of the Reedtoad, the Driftwisp, the Riverclaw and the Mossback, whose models are in the game, and that of the plain ground of the board. What the game shows otherwise is the ink look: pictures of the board and the overworld, the paper figures of the Cragboar and the tamer, and everything built in code ([godot/README.md](../../godot/README.md#look-ink-on-paper)).
+**Status: trial, draft.** Nothing here is a rule. Every prompt asks for the dark, realistic look of the 3D models and is untried, except those of the seven monsters whose models are in the game ([monsters.md](monsters.md) marks them), and that of the plain ground of the board. What the game shows otherwise is the ink look: pictures of the board and the overworld, the paper figures of the Cragboar and the tamer, and everything built in code ([godot/README.md](../../godot/README.md#look-ink-on-paper)).
 
 ## Files
 

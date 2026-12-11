@@ -216,7 +216,7 @@ func _make_monster(u: NxUnit) -> Node2D:
 	base.draw.connect(_draw_base.bind(base, u))
 	root.add_child(base)
 	var facing := Vector2(0, -1) if u.side == 0 else Vector2(0, 1)
-	if NxSession.painted and not u.statue and SheetFigure.has_sheet(u.species):
+	if not u.statue and not BodyFigure.has_model(u.species) and SheetFigure.has_sheet(u.species):
 		var figure := SheetFigure.create(u.species, _t)
 		figure.name = "Figure"
 		figure.face(facing, true)

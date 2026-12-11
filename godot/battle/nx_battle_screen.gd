@@ -170,23 +170,6 @@ func _build_ui() -> void:
 	back.text = "Leave"
 	back.pressed.connect(func(): get_tree().change_scene_to_file(MENU_SCENE if NxSession.auto else SETUP_SCENE))
 	left.add_child(back)
-	var painted := CheckButton.new()
-	painted.text = "Painted figures"
-	painted.button_pressed = NxSession.painted
-	painted.toggled.connect(func(on: bool) -> void:
-		NxSession.painted = on
-		_show_board()
-		_refresh())
-	left.add_child(painted)
-	var poses := CheckButton.new()
-	poses.text = "Pose sheets"
-	poses.tooltip_text = "On: a painted monster with a sheet of nine poses is shown from it. Off: from its paper figure of two views, if it has one."
-	poses.button_pressed = NxSession.poses
-	poses.toggled.connect(func(on: bool) -> void:
-		NxSession.poses = on
-		_show_board()
-		_refresh())
-	left.add_child(poses)
 	if NxSession.showcase:
 		_build_bench(left)
 	left.add_child(_title("Order of the round"))
