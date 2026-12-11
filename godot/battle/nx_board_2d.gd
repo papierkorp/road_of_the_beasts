@@ -7,11 +7,17 @@ extends Node2D
 ## The figures are the bodies of `MonsterBody`, each rendered into a picture by a small 3D view of its own, until
 ## painted figures exist. A picture drawn in `_draw` must be held (`_art`): the canvas keeps no reference to it.
 
+## The board is zoomed by `ZOOM_STEP` per turn of the wheel (the actions `camera_zoom_in`, `camera_zoom_out`), up to
+## `ZOOM_MOST` times its whole view, around the pointer; `camera_drag` shifts the zoomed board.
+const ZOOM_STEP := 1.15
+const ZOOM_MOST := 2.5
+
 signal cell_tapped(cell: Vector2i)
 signal cell_hovered(cell: Vector2i)
 
 const GAP := 0.03
 const STEP_TIME := 0.2
+const DASH_TIME := 0.12            # seconds for a square of a skill that carries its user (`dash`)
 const BODY := 0.86             # size of a figure against a square
 const VIEW_PX := BodyFigure.VIEW_PX
 const VIEW_UNITS := BodyFigure.VIEW_UNITS
@@ -49,6 +55,7 @@ var _art := {}
 var _ground: Node2D
 var _top: Node2D
 var _pieces: Array[Node2D] = []
+var _headings := {}                # unit index -> the board direction it was last turned to
 var _blocks := {}
 var _hover := Vector2i(-1, -1)
 var _notes := {}               # square -> [text, colour]
@@ -104,6 +111,8 @@ func _layout() -> void:
 
 
 func _on_resized() -> void:
+	scale = Vector2.ONE
+	position = Vector2.ZERO
 	if battle != null:
 		_layout()
 		settle()
@@ -140,6 +149,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				cell_tapped.emit(c)
 	elif event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
+	elif event.is_action_pressed(&"camera_zoom_in"):
+		_zoom_at(event, ZOOM_STEP)
+	elif event.is_action_pressed(&"camera_zoom_out"):
+		_zoom_at(event, 1.0 / ZOOM_STEP)
+	elif event is InputEventMouseMotion and Input.is_action_pressed(&"camera_drag") and scale.x > 1.0:
+		_shift(position + event.relative)
 	elif event is InputEventMouseMotion:
 		var c := cell_at_screen(make_input_local(event).position)
 		if c != _hover:
@@ -149,6 +164,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		var c := cell_at_screen(make_input_local(event).position)
 		if c.x >= 0:
 			cell_tapped.emit(c)
+
+
+## Zooms the board by `factor` around the pointer, between its whole view and `ZOOM_MOST` times as large.
+func _zoom_at(event: InputEvent, factor: float) -> void:
+	var screen := get_parent() as CanvasItem
+	var at: Vector2 = screen.make_input_local(event).position if screen != null else (event as InputEventMouse).position
+	var held := (at - position) / scale.x
+	scale = Vector2.ONE * clampf(scale.x * factor, 1.0, ZOOM_MOST)
+	_shift(at - held * scale.x)
+
+
+## Moves the zoomed board to `to`, never so far that the room of the whole view shows an empty edge.
+func _shift(to: Vector2) -> void:
+	var screen := get_parent() as Control
+	var view := screen.size if screen != null else get_viewport().get_visible_rect().size
+	position = to.clamp(view * (1.0 - scale.x), Vector2.ZERO)
 
 
 func _process(delta: float) -> void:
@@ -352,28 +383,36 @@ func play(events: Array[Dictionary]) -> float:
 			"use", "resolve", "announce":
 				var dir := Vector2(e.to - e.from)
 				var blow: bool = e.type != "announce"
-				_later(t, func() -> void:
-					_body(i).face(dir)
+				var turn := _turn(i, dir)                  # it turns first, then acts
+				_later(t, func() -> void: _body(i).face(dir))
+				_later(t + turn, func() -> void:
 					if blow:
 						_body(i).attack()
 					else:
 						_body(i).cast())
-				t += MonsterBody.strike_time() + (0.1 if blow else 0.25)
-			"move", "push":
+				t += turn + MonsterBody.strike_time() + (0.1 if blow else 0.25)
+			"move", "dash", "push":
 				var from := _stand(e.from)
 				var to := _stand(e.to)
 				var dir := Vector2(e.to - e.from)
 				var pushed: bool = e.type == "push"
+				var dash: bool = e.type == "dash"          # a square of a skill that carries its user: run, not walked
+				var secs := DASH_TIME if dash else STEP_TIME
 				var piece := _pieces[i]
+				if not pushed:
+					_turn(i, dir)                          # a walk turns as it goes
 				_later(t, func() -> void:
 					piece.position = from
 					if pushed:
-						_body(i).pushed(dir, STEP_TIME)
+						_body(i).pushed(dir, secs)
 					else:
 						_body(i).face(dir)
-						_body(i).walk(STEP_TIME)
-					create_tween().tween_property(piece, "position", to, STEP_TIME))
-				t += STEP_TIME
+						if dash and _body(i) is MonsterBody:
+							_body(i).walk(secs, true)
+						else:
+							_body(i).walk(secs)
+					create_tween().tween_property(piece, "position", to, secs))
+				t += secs
 			"teleport":
 				var to := _stand(e.to)
 				var piece := _pieces[i]
@@ -398,6 +437,17 @@ func play(events: Array[Dictionary]) -> float:
 				_later(t, func() -> void: _body(i).defeated())
 				t += 0.3
 	return t
+
+
+## Notes that unit `i` turns to `dir` and says how many seconds a model or body needs for it before it acts
+## (`MonsterBody.turn_time`); a paper figure needs none.
+func _turn(i: int, dir: Vector2) -> float:
+	if dir.length_squared() < 0.001:
+		return 0.0
+	var from: Vector2 = _headings.get(i, Vector2(0, -1) if battle.units[i].side == 0 else Vector2(0, 1))
+	_headings[i] = dir
+	var body := _body(i) as MonsterBody
+	return MonsterBody.turn_time(from, dir, body.view_yaw) if body != null else 0.0
 
 
 func _later(seconds: float, what: Callable) -> void:

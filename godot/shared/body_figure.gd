@@ -7,7 +7,9 @@ extends Node2D
 const VIEW_PX := 384
 const VIEW_UNITS := 2.1
 const CAM_PITCH := 30.0
-const CAM_YAW := 28.0
+## The angle the camera stands to the side of a body, in degrees: at 0 a body that looks down the board is seen
+## straight from the front. A little to the side, so that it looks the way it moves and still shows some depth.
+const CAM_YAW := 6.0
 const LOOK_Y := 0.6
 
 var body: MonsterBody

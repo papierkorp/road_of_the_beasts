@@ -1124,7 +1124,7 @@ func _dash(u: NxUnit, card: Dictionary, dir: int) -> void:
 			if t.alive and skill_push(u, card) > 0:
 				_push(t, DIRS[dir], skill_push(u, card))
 			return
-		_enter(u, c)
+		_enter(u, c, "dash")
 		if not u.alive:
 			return
 

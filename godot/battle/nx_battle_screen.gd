@@ -117,6 +117,7 @@ func _show_board() -> void:
 	if _view != null:
 		_view.queue_free()
 	_view = NxBoard2D.new()
+	_view.z_index = -100                  # everything of the board, its marks and plates too, lies under the panels
 	_view.side_room = _side_room()
 	add_child(_view)
 	move_child(_view, 0)

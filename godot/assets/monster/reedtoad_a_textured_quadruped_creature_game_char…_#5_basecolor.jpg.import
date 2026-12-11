@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://di6mvt70kyxyf"
-path="res://.godot/imported/reedtoad_a_textured_quadruped_creature_game_char…_#5_basecolor.jpg-c5c6d29fdcd61dad0a7b681d35c3cace.ctex"
+path.s3tc="res://.godot/imported/reedtoad_a_textured_quadruped_creature_game_char…_#5_basecolor.jpg-c5c6d29fdcd61dad0a7b681d35c3cace.s3tc.ctex"
+path.etc2="res://.godot/imported/reedtoad_a_textured_quadruped_creature_game_char…_#5_basecolor.jpg-c5c6d29fdcd61dad0a7b681d35c3cace.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "3bdd3bbbf72a858c8da5f93978d5609b"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/monster/reedtoad_a_textured_quadruped_creature_game_char…_#5_basecolor.jpg"
-dest_files=["res://.godot/imported/reedtoad_a_textured_quadruped_creature_game_char…_#5_basecolor.jpg-c5c6d29fdcd61dad0a7b681d35c3cace.ctex"]
+dest_files=["res://.godot/imported/reedtoad_a_textured_quadruped_creature_game_char…_#5_basecolor.jpg-c5c6d29fdcd61dad0a7b681d35c3cace.s3tc.ctex", "res://.godot/imported/reedtoad_a_textured_quadruped_creature_game_char…_#5_basecolor.jpg-c5c6d29fdcd61dad0a7b681d35c3cace.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=1024
-detect_3d/compress_to=1
+detect_3d/compress_to=0

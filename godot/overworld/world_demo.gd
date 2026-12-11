@@ -23,7 +23,7 @@ const MAP: Array[String] = [
 	"T....T....::::::....TT.....T",
 	"T.........::W:::.........o.T",
 	"T..Hhh....::::::....~~~~...T",
-	"T..hhh.....::::....~~~~~~..T",
+	"T..hhh.....::W:....~~~~~~..T",
 	"T...,..S..........~~~~~~~..T",
 	"T...,,,,,,,,,,,,,,,,,,~~~..T",
 	"T.o.....PF....,....~~,~~...T",
@@ -381,9 +381,12 @@ func _roam(delta: float) -> void:
 		w.heading += _rng.randf_range(-0.45, 0.45)
 		w.node.face(to - from)
 		w.node.walk(STRIDE_TIME)
-		create_tween().tween_property(w.node, "position", to, STRIDE_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		var even: bool = w.node.body.walks_evenly()      # its strides flow into one another, without a halt between
+		var move := create_tween().tween_property(w.node, "position", to, STRIDE_TIME)
+		if not even:
+			move.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		w.at = Vector2i((to / _t).floor())
-		w.rest = STRIDE_TIME + _rng.randf_range(0.0, 0.22)
+		w.rest = STRIDE_TIME + (0.0 if even else _rng.randf_range(0.0, 0.22))
 
 
 ## Whether the roaming monster `w` has room to stand with its feet at `p`: nothing that blocks under its body, and

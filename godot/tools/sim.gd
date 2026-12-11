@@ -136,7 +136,7 @@ func _initialize() -> void:
 			for e in b.events:
 				if opt.has("trace") and e.text != "":
 					print("    %s%s" % [e.text, (" %s→%s" % [e.from, e.to]) if e.type in ["use", "announce", "resolve", "summon"] else ""])
-				elif opt.has("trace") and e.type in ["move", "push", "teleport"] and e.unit >= 0:
+				elif opt.has("trace") and e.type in ["move", "dash", "push", "teleport"] and e.unit >= 0:
 					print("      %s %s %s→%s" % [b.units[e.unit].name, e.type, e.from, e.to])
 				match e.type:
 					"announce": sum.announced += 1

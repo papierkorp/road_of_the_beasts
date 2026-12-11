@@ -38,7 +38,7 @@ The Block has **a look per Element,** 8 pictures; which look a square takes is a
 
 ## Plain
 
-The sheet under all squares: nothing happens here, and it must stay quiet so everything else stands out. One picture lies over 3 × 3 squares. Saved as `godot/assets/board/plain_stone.png`; until it is there the game lays the paper of the ink look (`plain.png`) dark and cool.
+The sheet under all squares: nothing happens here, and it must stay quiet so everything else stands out. One picture lies over 3 × 3 squares. **In the game** as `godot/assets/board/plain_stone.png`; a picture from this prompt replaces it under the same name.
 
 ```text
 Seamless tileable top-down texture, 1024x1024, the ground of a board in a turn-based tactics game of a dark xianxia / wuxia fantasy world, seen straight from above, flat even lighting, no perspective. Surface: one continuous floor of old dark stone, worn smooth, cool slate grey with a faint blue-green tone, a few fine hairline cracks, faint mineral veins and specks of dust, mostly empty and very quiet. Style: realistic digital painting, hand-painted, matte, low in contrast, mid-dark in value (around #5A5E66) so that dark creatures and bright effects both stand out on it; no strong highlights, no deep shadows. The texture must tile without seams on all four sides. No separate slabs, no joints, no tiles, no border, frame, grid lines, symbols, runes or text. No moss, no water, no objects, no characters.

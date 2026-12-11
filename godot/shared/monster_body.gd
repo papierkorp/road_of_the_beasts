@@ -14,6 +14,12 @@ extends InkFigure
 signal fell
 
 const TURN_SPEED := 14.0
+## A turn is made at no more than `TURN_RATE` radians a second (twice that while walking, so a step does not drift
+## sideways) and settles within `TURN_SETTLE` seconds; a turn of more than `TURN_FROM` radians is one the body
+## steps through on the spot, and the view gives it the time (`turn_time`).
+const TURN_RATE := 7.0
+const TURN_SETTLE := 0.12
+const TURN_FROM := 0.45
 
 ## The Kins a body can be of. Look only: the Kin of a species in the battle is its Kin branch.
 enum Kin { BEAST, WINGED, SCALED, SWARM, SPIRIT, STONE, FLORA, VOID }
@@ -48,8 +54,12 @@ var _hops := false             # a body without legs hops when it walks
 var _wing_rest := 0.15
 var _time := 0.0
 var _walk := 0.0               # 0 standing … 1 walking
+var _pace := 1.0               # 1 walking, `RUN_PACE` running
+var _gait := 0.0               # 0 … 1 how far a model is into the walk of its clip `Walk`
+var _gait_left := 0.0          # seconds that walk still lasts
 var _strike := 0.0             # 0 … 1 at the height of an attack
 var _yaw_target := 0.0
+var _turn_rate := TURN_RATE     # radians a second it turns at most: twice as fast while it walks
 var _act_tween: Tween
 var _walk_tween: Tween
 
@@ -66,6 +76,15 @@ const MODEL_GROUND := 1.08
 ## brightness reaches `MODEL_TONE`. A light texture stays as painted.
 const MODEL_LIGHT := 1.45
 const MODEL_TONE := 0.3
+## A clip `Walk` is one round of all legs and is not pressed into a step like a `Hop`: a step shows half of it, at
+## most `GAIT_FASTEST` times as fast as made, and a step that follows another goes on where that one ended.
+const GAIT_FASTEST := 2.5
+## A run (a skill that carries its user) moves the legs so many times as fast as a walk, and leans into it.
+const RUN_PACE := 1.8
+const RUN_LEAN := 0.12
+const GAIT_REST := 0.12          # seconds after a step before the body stands again
+## How far the trunk turns, rolls and rises with the legs of that clip (radians, radians, units).
+const GAIT_SWAY := Vector3(0.07, 0.035, 0.018)
 static var _lights := {}
 ## The clips a model with bones may bring, by movement: the first name it has is played; without one the
 ## movement is made in code, as for a model without bones. Seconds a clip is played in: `CLIP_TIME`.
@@ -218,6 +237,8 @@ func _clip(movement: StringName, seconds: float, stay := false) -> bool:
 	if clip == &"":
 		return false
 	_anim.clear_queue()
+	_anim.speed_scale = 1.0
+	_gait_left = 0.0
 	_anim.play(clip, 0.06, _anim.get_animation(clip).length / maxf(seconds, 0.05))
 	if not stay and _clip_name(&"stand") != &"":
 		_anim.queue(_clip_name(&"stand"))
@@ -280,19 +301,53 @@ func _build(color: Color, body: String) -> void:
 
 # ---------- what the view asks for ----------
 
+## The angle a body shows for a board direction, seen with `p_view_yaw` (`view_yaw`).
+static func shown_yaw(dir: Vector2, p_view_yaw: float) -> float:
+	var yaw := atan2(dir.x, dir.y)
+	return yaw + 2.0 * p_view_yaw * maxf(0.0, -sin(yaw) * signf(p_view_yaw))
+
+
+## Seconds a standing body needs to turn from one board direction to another before it acts; 0 for a small turn.
+static func turn_time(from: Vector2, to: Vector2, p_view_yaw: float) -> float:
+	var turn := absf(angle_difference(shown_yaw(from, p_view_yaw), shown_yaw(to, p_view_yaw)))
+	return turn / TURN_RATE + TURN_SETTLE if turn > TURN_FROM else 0.0
+
+
 ## Turn to a board direction (x, y of the board = x, z of the world). `at_once` skips the turn.
 func face(dir: Vector2, at_once: bool = false) -> void:
 	if dir.length_squared() < 0.001:
 		return
-	_yaw_target = atan2(dir.x, dir.y)
-	_yaw_target += 2.0 * view_yaw * maxf(0.0, -sin(_yaw_target) * signf(view_yaw))
+	var turn := absf(angle_difference(_yaw_target, shown_yaw(dir, view_yaw)))
+	_yaw_target = shown_yaw(dir, view_yaw)
+	if not at_once and turn > TURN_FROM and is_inside_tree():
+		walk(turn / TURN_RATE + TURN_SETTLE)      # it steps around; a walk or a blow that follows takes over
+	_turn_rate = TURN_RATE
 	if at_once:
 		rotation.y = _yaw_target
 
 
-## Walk on the spot for `seconds` (the view moves the body).
-func walk(seconds: float) -> void:
-	if down or _clip(&"walk", seconds):
+## Whether the body walks with a clip of one round of its legs (`Walk`): its steps flow into one another, so the
+## view moves it evenly. Every other body takes one step at a time.
+func walks_evenly() -> bool:
+	return _anim != null and _anim.has_animation(&"Walk")
+
+
+## Walk on the spot for `seconds` (the view moves the body). `run`: the legs move faster and the body leans in.
+func walk(seconds: float, run := false) -> void:
+	if down:
+		return
+	_pace = RUN_PACE if run else 1.0
+	_turn_rate = TURN_RATE * 2.0
+	if walks_evenly():
+		var gait := _anim.get_animation(&"Walk")
+		gait.loop_mode = Animation.LOOP_LINEAR
+		_anim.clear_queue()
+		if _anim.current_animation != &"Walk":
+			_anim.play(&"Walk", 0.15)
+		_anim.speed_scale = clampf(0.5 * gait.length / maxf(seconds, 0.05), 1.0, GAIT_FASTEST) * _pace
+		_gait_left = seconds + GAIT_REST
+		return
+	if _clip(&"walk", seconds):
 		return
 	if _walk_tween != null:
 		_walk_tween.kill()
@@ -450,8 +505,9 @@ func _settle() -> void:
 # ---------- every frame ----------
 
 func _process(delta: float) -> void:
-	_time += delta * (1.0 + 1.4 * _walk)
-	rotation.y = lerp_angle(rotation.y, _yaw_target, 1.0 - exp(-TURN_SPEED * delta))
+	_time += delta * (1.0 + 1.4 * _walk * _pace)
+	var left := angle_difference(rotation.y, _yaw_target)
+	rotation.y += clampf(left * (1.0 - exp(-TURN_SPEED * delta)), -_turn_rate * delta, _turn_rate * delta)
 	_show_flash()
 	for m in _lit:
 		m.emission = _flash_color
@@ -467,9 +523,20 @@ func _process(delta: float) -> void:
 	# standing: a floating body rises and sinks, a standing one breathes; walking: it leans and bounces
 	_core.position.y += _hover * sin(_time * 2.0)
 	_core.scale = Vector3(1.0 - 0.5 * _breath * sin(_time * 2.2), 1.0 + _breath * sin(_time * 2.2), 1.0)
-	_core.rotation.x += 0.12 * _walk
+	_core.rotation.x += 0.12 * _walk + RUN_LEAN * (_pace - 1.0) / (RUN_PACE - 1.0) * maxf(_walk, _gait)
 	_core.position.y += (0.09 if _hops else 0.03) * absf(sin(_time * 9.0)) * _walk
 	_core.rotation.z += _waddle * sin(_time * 9.0) * _walk
+	if _gait_left > 0.0:
+		_gait_left -= delta
+		if _gait_left <= 0.0 and _anim.current_animation == &"Walk":
+			_anim.speed_scale = 1.0
+			_anim.play(_clip_name(&"stand"), 0.2)
+	_gait = move_toward(_gait, 1.0 if _gait_left > 0.0 else 0.0, delta * 6.0)
+	if _gait > 0.0 and _anim.current_animation == &"Walk":
+		var turn := TAU * _anim.current_animation_position / _anim.current_animation_length
+		_core.rotation.y += GAIT_SWAY.x * sin(turn) * _gait
+		_core.rotation.z += GAIT_SWAY.y * sin(turn) * _gait
+		_core.position.y += GAIT_SWAY.z * absf(sin(turn)) * _gait
 	if _waddle > 0.0:
 		_core.position.y += 0.06 * _walk      # the lean of a walk must not push its head into the ground
 	for e in _legs:
