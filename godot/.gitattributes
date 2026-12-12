@@ -1,0 +1,2 @@
+# Godot writes its import files with LF; keep them as they are, whatever core.autocrlf says
+*.import text eol=lf
