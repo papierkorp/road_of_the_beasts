@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dl0rp85g0tbbn"
-path="res://.godot/imported/magmascale_A_single_squat,_heavy_lava_lizard_stand…_#5_basecolor.jpg-4e7ce38cafc74c9f802bf70fa34dad8d.ctex"
+path.s3tc="res://.godot/imported/magmascale_A_single_squat,_heavy_lava_lizard_stand…_#5_basecolor.jpg-4e7ce38cafc74c9f802bf70fa34dad8d.s3tc.ctex"
+path.etc2="res://.godot/imported/magmascale_A_single_squat,_heavy_lava_lizard_stand…_#5_basecolor.jpg-4e7ce38cafc74c9f802bf70fa34dad8d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b31c2f4b7ca78a9fec3c7672a342bba8"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/monster/magmascale_A_single_squat,_heavy_lava_lizard_stand…_#5_basecolor.jpg"
-dest_files=["res://.godot/imported/magmascale_A_single_squat,_heavy_lava_lizard_stand…_#5_basecolor.jpg-4e7ce38cafc74c9f802bf70fa34dad8d.ctex"]
+dest_files=["res://.godot/imported/magmascale_A_single_squat,_heavy_lava_lizard_stand…_#5_basecolor.jpg-4e7ce38cafc74c9f802bf70fa34dad8d.s3tc.ctex", "res://.godot/imported/magmascale_A_single_squat,_heavy_lava_lizard_stand…_#5_basecolor.jpg-4e7ce38cafc74c9f802bf70fa34dad8d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=1024
-detect_3d/compress_to=1
+detect_3d/compress_to=0

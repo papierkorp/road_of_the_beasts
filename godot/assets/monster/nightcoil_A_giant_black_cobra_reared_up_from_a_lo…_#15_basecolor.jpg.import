@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://deso5y3uaxqax"
-path="res://.godot/imported/nightcoil_A_giant_black_cobra_reared_up_from_a_lo…_#15_basecolor.jpg-06951821064b74429ad8803c2c471afb.ctex"
+path.s3tc="res://.godot/imported/nightcoil_A_giant_black_cobra_reared_up_from_a_lo…_#15_basecolor.jpg-06951821064b74429ad8803c2c471afb.s3tc.ctex"
+path.etc2="res://.godot/imported/nightcoil_A_giant_black_cobra_reared_up_from_a_lo…_#15_basecolor.jpg-06951821064b74429ad8803c2c471afb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4b2ca1dd0e6dfb3b647ef07122b37eab"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/monster/nightcoil_A_giant_black_cobra_reared_up_from_a_lo…_#15_basecolor.jpg"
-dest_files=["res://.godot/imported/nightcoil_A_giant_black_cobra_reared_up_from_a_lo…_#15_basecolor.jpg-06951821064b74429ad8803c2c471afb.ctex"]
+dest_files=["res://.godot/imported/nightcoil_A_giant_black_cobra_reared_up_from_a_lo…_#15_basecolor.jpg-06951821064b74429ad8803c2c471afb.s3tc.ctex", "res://.godot/imported/nightcoil_A_giant_black_cobra_reared_up_from_a_lo…_#15_basecolor.jpg-06951821064b74429ad8803c2c471afb.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

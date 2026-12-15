@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://idiqwciyi3f7"
-path="res://.godot/imported/windwraith_a_single_floating_wraith_made_from_a_to…_#8_basecolor.jpg-e8798232b45184b228688ea990399e90.ctex"
+path.s3tc="res://.godot/imported/windwraith_a_single_floating_wraith_made_from_a_to…_#8_basecolor.jpg-e8798232b45184b228688ea990399e90.s3tc.ctex"
+path.etc2="res://.godot/imported/windwraith_a_single_floating_wraith_made_from_a_to…_#8_basecolor.jpg-e8798232b45184b228688ea990399e90.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a99fee86655ffb21cf9362b7b93e460b"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/monster/windwraith_a_single_floating_wraith_made_from_a_to…_#8_basecolor.jpg"
-dest_files=["res://.godot/imported/windwraith_a_single_floating_wraith_made_from_a_to…_#8_basecolor.jpg-e8798232b45184b228688ea990399e90.ctex"]
+dest_files=["res://.godot/imported/windwraith_a_single_floating_wraith_made_from_a_to…_#8_basecolor.jpg-e8798232b45184b228688ea990399e90.s3tc.ctex", "res://.godot/imported/windwraith_a_single_floating_wraith_made_from_a_to…_#8_basecolor.jpg-e8798232b45184b228688ea990399e90.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=1024
-detect_3d/compress_to=1
+detect_3d/compress_to=0
