@@ -1,0 +1,203 @@
+# Architecture of the Rebuild
+
+How the game is built anew in its own repository: modules, data, interfaces, folders, tests and what comes over from `godot/`.
+
+- **This file owns** the structure of the code. The rules stand in [battle/battle.md](battle/battle.md), [battle/monsters.md](battle/monsters.md) and [battle/tamer.md](battle/tamer.md), the frame in [vision.md](vision.md); the code follows them and this file says where each rule lives.
+- **Status:** a draft of the agent (T72); the layering was chosen without the user and stands in T72 under “To confirm”.
+- **Engine:** Godot 4.7, GDScript with static types everywhere. Offline, single player, phone in landscape and PC.
+
+---
+
+## 1. Principles
+
+1. **Four layers, dependencies one way:** `app → overworld → core ← battle`, and `look` beside them. The battle never knows the overworld, the save or a scene of the menu.
+2. **The rules know no view.** The battle is plain data and code without Nodes: it runs headless, in tests, in the AI and in `sim`.
+3. **One definition of each thing.** A species, a skill, a branch, a tamer skill exists once, as a Resource in `data/`. Nothing else holds a second copy, the overworld included.
+4. **Typed data, not dictionaries.** Every card, node, upgrade and event is a class with typed fields. Ids are `StringName`; every set of ids (kinds, effects, traits, shapes) is listed in exactly one place and checked against the data.
+5. **One rule, one place.** Each section of the rule files maps to one file of the battle ([§5](#5-battle)). A new kind of skill is one handler, not a branch in a long `match`.
+6. **Deterministic.** Randomness comes from a seeded `RandomNumberGenerator` passed in, and only while a monster spawns or a board is drawn. The battle itself rolls nothing.
+7. **Nothing left over.** What no rule, data or screen uses is deleted, not kept behind a switch. Test and show switches live in tools and tests, not in the rules.
+
+## 2. Folders
+
+```
+project/
+  project.godot           Input Map: every key and button is an action
+  core/                   shared by battle and overworld
+    content/              the definition classes and the registry that loads data/
+    progression/          the single monster, the tamer, growth and the builder
+    ids.gd                every set of ids, once
+  battle/
+    rules/                the state and the rules: no Node, no view
+    ai/                   the opponent, on the public API of the rules
+    view/                 board, screens, panels: reads the state, sends actions
+    battle_runner.gd      starts a battle from a setup, ends it with a result
+  overworld/              the map, wild monsters, catching, the collection (not defined yet)
+  look/                   theme, fonts, paper shader, bodies, figures, models
+  app/                    main menu, settings, phone layout, the flow between scenes, save and load
+  data/                   one folder per kind: species/ skills/ branches/ tamer_skills/
+  assets/                 pictures, models, sounds (Git LFS)
+  tests/                  gdUnit4: core/, battle/, look/
+  tools/                  headless tools: sim, tasks, portraits, the converter (until it has run)
+  docs/                   moves here once the rebuild stands
+```
+
+`core` imports nothing of the other folders; `battle` imports `core` only; `look` reads the look of a species and imports nothing of the rules; `app` wires the rest together.
+
+## 3. Content (core/content)
+
+The definitions, loaded once from `data/` by a registry and checked there.
+
+| Class | What it holds |
+|---|---|
+| `SpeciesDef` | id, name, `kin`, `element`, start stats (HP, AP, Tempo), its own skill, its two own masteries, a `LookDef` |
+| `LookDef` | the look alone: body, colour, model, paper figure, what its model strikes with. No rule reads it |
+| `SkillDef` | id, name, `kind`, cost, damage, push (below 0 a pull), shape, reach, hits to a Statue, `also`, what terrain it lays, up to three `UpgradeDef` |
+| `UpgradeDef` | name, `effect`, value |
+| `BranchDef` | a Kin, an Element, a stat branch, the Statue paths or the special pool: its kind and its nodes |
+| `NodeDef` | id, name, tier, `needs`, `effect`, target, value, price in rises, mastery group, the branches it shuts out |
+| `TamerSkillDef` | id, name, kind, the stage that opens it, its values; its upgrades are `NodeDef` of the tamer branch |
+| `Content` | the registry: `species(id)`, `skill(id)`, `branch(id)`, `tamer_skill(id)`, lists of ids, `problems()` |
+
+- **The nodes of a Kin and an Element** are still made from their fields by the rule of the branches ([monsters.md §4](battle/monsters.md#4-the-rule-of-the-branches)), in one function of `content/`, not written into the data.
+- **Ids** (`core/ids.gd`): the skill kinds of [battle.md §5](battle/battle.md#5-skills) (`strike`, `announced`, `rush`, `announced_rush`, `terrain`, `marker`, `swap`, `leap`, `turn`, `hold`, `self`), the effects of nodes and upgrades, the traits, the shapes, the Statue paths, the tamer kinds. The data names them as `StringName`, readable in a `.tres`; `Content.problems()` reports any id not listed. The names of the code are those of the rule files: “announced”, not “surge”.
+- **Texts** of skills, nodes and traits (card, overview) come from one file, `content/texts.gd`, never from the rules.
+- **Export fields:** never an array literal as the default of a packed array type ([godot/README.md](../godot/README.md#adding-content)); a test checks every class.
+
+## 4. Progression (core/progression)
+
+The single monster and the tamer as the save keeps them, and the builder that turns them into what fights.
+
+| Class | What it holds |
+|---|---|
+| `MonsterRecord` | species id; what it drew at spawn (talent, stat branch, blueprint, special nodes); its rank; the nodes taken, the mastery chosen per branch; the skills it carries |
+| `TamerRecord` | its rank; the skills learned and carried; the upgrades and passives taken |
+| `Growth` | stages and steps, rises and points per rank, skill slots, the tiers a stage opens ([monsters.md §6](battle/monsters.md#6-growth), [tamer.md §2](battle/tamer.md#2-stages)) |
+| `Spawner` | draws a new `MonsterRecord` for a species with a given rng: talent, stat branch, blueprint, special branch, and for a wild one its first rises |
+| `Builder` | `fighter(record) -> Fighter` and `tamer(record) -> TamerLoadout`; checks the record against growth (rises spent, slots, tiers) |
+
+**What the battle gets: `Fighter`** (immutable once built)
+
+- name, species id (for the look), HP, AP, Tempo, traits;
+- `skills: Array[SkillCard]`: each skill with its upgrades already applied (cost, damage, push, shape, reach, hits, also), its own skill first;
+- `statue: StatueProfile`: hits it stands, Copies at one time, at the start, rounds until they come, HP more for its Copies, its trait, Plinth and Striding Plinth.
+
+**`TamerLoadout`:** the carried tamer skills as `TamerCard` (upgrades applied, uses per battle), uses per battle in all, passives.
+
+The builder is the only code that reads branches and nodes; the battle reads only `Fighter` and `TamerLoadout`. A record of the save, a setup screen, a wild monster and a test all reach the battle the same way.
+
+## 5. Battle
+
+### The interface
+
+```gdscript
+class_name BattleSetup              # what the caller gives
+var sides: Array[SideSetup]         # two
+var board_size := 5                 # 5 one against one, 7 with more
+var board: BoardPreset = null       # null: Blocks and Currents drawn from the seed
+var seed := 0
+
+class_name SideSetup
+var fighters: Array[Fighter]        # 1 to 3
+var tamer: TamerLoadout             # may be empty
+var control: StringName             # &"human" or &"ai"
+
+class_name BattleResult             # what the caller gets back
+var winner := -1                    # 0, 1, or -1 for a draw
+var rounds := 0
+var fallen: Array[...]              # which Statues and Copies fell, per side
+```
+
+- `BattleRunner.start(setup)` opens the battle screen; it emits `finished(result)`. The overworld, the menu, the setup screen and `sim` all call it the same way; none of them reaches into the state.
+- **The battle changes no progression.** What a battle gives (rises, a caught monster) is decided by the caller from the result; [overworld.md](overworld/overworld.md) does not define it yet.
+
+### The rules (battle/rules)
+
+**State: `BattleState`**, plain data that can be cloned cheaply (for the AI and the preview):
+
+- the board: size, terrain per square, the look of each Block, the ring that has fallen;
+- `StatueState` and `CopyState` as two classes. A Statue has hits, its profile, Copies called and when the next comes; a Copy has HP, AP, Tempo left, the turn state (held, guarded, still, marker, used skills) and its announced attack;
+- the round, the order of turns and the number of turns in the round (to know an extra turn), the tamers (uses left, Bolts, Quick Hand);
+- `over` and `winner`.
+
+**Actions in, events out.** The view and the AI change the state only through actions:
+
+| Action | Rule |
+|---|---|
+| `PlaceStatue(square)` | setting the Statues ([battle.md §2](battle/battle.md#2-statue-and-copies)) |
+| `Step(dir)` | a step ([§3](battle/battle.md#3-round-and-turn)) |
+| `UseSkill(index, dir)` | a skill ([§5](battle/battle.md#5-skills)) |
+| `UseTamer(index, square, second)` | a tamer skill ([tamer.md](battle/tamer.md)) |
+| `EndTurn()`, `LetItAct()` | end the turn; let an enemy act without Quick Hand |
+
+`Battle.legal(state) -> Array[Action]` names every action allowed now, and `Battle.apply(state, action) -> Array[BattleEvent]` carries one out. A `BattleEvent` is typed (kind, unit, from, to, amount, text) and is all the view animates.
+
+**One file per part of the rules:**
+
+| File | Rules |
+|---|---|
+| `setup.gd` | drawing the board, setting the Statues, the first Copies |
+| `turns.gd` | the round, the order by Tempo and ties, the start of a turn in its order, extra turns, the end of the battle |
+| `movement.gd` | steps, push and pull of a row, Blocks moved, Currents, Statues and the Plinth |
+| `damage.gd` | damage and hits, Guard, Bodyguard, falling, the Copies a Statue calls again |
+| `skills/` | one handler per kind: area, preview and what it does; a table maps kind to handler |
+| `traits.gd` | the passives of Kins and masteries, the Statue traits on their one trigger |
+| `tamer.gd` | the tamer skills, their uses, the passives of the tamer, the Bolt |
+| `edge.gd` | the falling edge |
+
+A passive or a trait is looked up where its rule acts (`traits.gd` answers “how much does this Copy take”, “may it be carried”), so that a new one does not spread through every file.
+
+### AI and view
+
+- **AI (`battle/ai`)** uses only `legal`, `apply` and clones of the state; it knows no internals. Its weights are one table.
+- **View (`battle/view`)**: the board in 2D, the setup screen, the battle screen, the card, the overview with the rule sheet. It reads the state, shows the events and sends actions; it holds no rule. What a skill would do comes from `apply` on a clone.
+- **The setup screen** builds `MonsterRecord`s and a `TamerRecord` by hand or at random and calls the builder; it replaces the static session of today.
+
+## 6. Overworld
+
+Not defined beyond [overworld.md](overworld/overworld.md). What the architecture fixes:
+
+- It keeps the collection as `MonsterRecord`s and the player's `TamerRecord`, in the save.
+- A wild monster is a `MonsterRecord` the `Spawner` draws when it appears; its look comes from its `SpeciesDef`.
+- It starts a battle with a `BattleSetup` and books the `BattleResult`.
+
+## 7. Look
+
+- `look/`: the theme (`UiTheme`: palette, fonts, controls), the paper shader, `MonsterBody` (bodies from code, models, clips, movements), the figures of the board and of the overworld.
+- It reads `LookDef` and the id of a species, and the events of a battle; never a rule. The Kins of a body come from `core/ids.gd`, not from a list of its own.
+- Key names in texts come from `UiTheme.key_text(action)`; no code asks for a key.
+
+## 8. App and Save
+
+- `app/`: the main menu, the settings (autoload), the phone layout (autoload), and the flow between screens: menu → setup → battle → back; later menu → overworld → battle → overworld.
+- **Save:** one Resource in `user://` with the records and a version number. Its form is not defined beyond the records.
+
+## 9. Tests and Tools
+
+- **gdUnit4.** `tests/core`: the content is sound (`Content.problems()` is empty), the rule of the branches, growth, the builder (rises, slots, prices). `tests/battle`: one case per rule, named by the rule and its section; scenarios built by a small helper (board, units, positions) rather than by hand in every test; a battle the AI plays to its end. `tests/look`: the export fields.
+- **The rule tests of today** (`godot/tests/battle/test_battle.gd`, 32 cases) are the first list of cases: each is ported, against the new interface.
+- **Tools:** `sim.gd` (measuring series, only on request), `tasks.gd` (the task table, moves with `docs/`), `portraits.gd`.
+
+## 10. What Comes Over from `godot/`
+
+| Thing | How |
+|---|---|
+| `data/` (64 species, 129 skills, 23 branches, 9 tamer skills) | converted once into the new classes by a converter in `tools/`, which reads the old `.tres` with copies of the old classes and is deleted afterwards with them |
+| `assets/` | copied as they are, in Git LFS; `.import` files with LF |
+| `look`: `ui_theme.gd`, `monster_body.gd`, `body_figure.gd`, `sheet_figure.gd`, `ink_figure.gd`, the paper shader | taken over and cleaned: the own Kin list goes, the look fields come from `LookDef` |
+| `game/`: settings, phone layout, menu | taken over; the menu calls `BattleRunner` |
+| The Input Map, the Android preset | taken over from `project.godot` and `export_presets.cfg` |
+| The rules (`nx_battle.gd`, `nx_unit.gd`, `nx_content.gd`, `nx_build.gd`) | not copied: written anew against the rule files; the old code is the reference for edge cases |
+| Screens (`nx_setup_screen.gd`, `nx_battle_screen.gd`, `nx_board_2d.gd`, `nx_overview.gd`) | written anew on actions and events; layout and texts may be taken over |
+| `overworld/world_demo.gd` | stays behind as a look; the overworld is built once it is defined |
+
+**Left behind:** the static session (`NxSession`), cards and nodes as dictionaries, effects as free strings, the shared class for Statue and Copy, the unused fields and events of today (T72).
+
+## 11. Order of the Build
+
+1. `core/content` and the converter: the data loads, `problems()` is empty.
+2. `core/progression`: records, growth, spawner, builder, with tests.
+3. `battle/rules` by the table of [§5](#the-rules-battlerules), the rule tests ported part by part.
+4. `battle/ai` and `sim`: battles played to their end.
+5. `battle/view` and `app`: setup, battle, overview, menu; then the phone.
+6. The overworld, once [overworld.md](overworld/overworld.md) defines it.
