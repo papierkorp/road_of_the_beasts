@@ -2,9 +2,9 @@
 
 **Closed:** replaced by T70: the battle it waited to be played was taken out.
 **Decided:** the battle of announce and push is the battle of the game; the old battle and the multiplayer battle are removed ([decisions.md](../../../decisions.md), Battle).
-**Built/Measured:** the rules of [battle.md](../../../battle.md) as the game plays them ([godot/README.md](../../../../godot/README.md)): setup, a battle drawn at random, a battle the AI plays alone, the overview. Checked by rule tests and screenshots. The user's first play: announced attacks hit, and it is the pushing that makes them hit; the cause of every damage is clear. Measured: [S047](../../../simulation_log.md), [S048](../../../simulation_log.md) (1 200 AI battles: announced attacks seldom hit; 2 to 8 % do not end), [S049](../../../simulation_log.md) (with the Tree of Life).
+**Built/Measured:** the rules of [battle.md](../../../battle/battle.md) as the game plays them ([godot/README.md](../../../../godot/README.md)): setup, a battle drawn at random, a battle the AI plays alone, the overview. Checked by rule tests and screenshots. The user's first play: announced attacks hit, and it is the pushing that makes them hit; the cause of every damage is clear. Measured: [S047](../../../simulation_log.md), [S048](../../../simulation_log.md) (1 200 AI battles: announced attacks seldom hit; 2 to 8 % do not end), [S049](../../../simulation_log.md) (with the Tree of Life).
 **Waiting for:** play by the user.
-**Sources:** [battle.md](../../../battle.md).
+**Sources:** [battle.md](../../../battle/battle.md).
 
 ## For the user to decide
 
@@ -18,7 +18,7 @@ After playing:
 - The falling edge: are rounds 10, 15 and 20 right, and is it fair that a monster on the ring falls outright?
 - The board of 5 × 5 for one against one, and which board two against two takes.
 - The board: is it dangerous enough with three pairs of Blocks, three of Harm Ground and the pair of Wardens, or too full?
-- The homes of the special things ([monsters.md §4](../../../monsters.md#4-the-rule-of-the-branches)): do Kins and Elements feel different by them?
+- The homes of the special things ([monsters.md §4](../../../battle/monsters.md#4-the-rule-of-the-branches)): do Kins and Elements feel different by them?
 - Announced attacks with two steps of shape: do they hit more, and is a block of 3 × 3 too much on 5 × 5?
 - The tree without HP: are announced attacks worth using now, does the battle turn too much around the trees, and do 2 / 3 / 4 / 5 damage and 3 rounds hold?
 - The grid of Kin and Element: do the branches read well, and do monsters of one Kin or one Element still feel different? Nothing was measured since it was built.

@@ -1,6 +1,6 @@
 # Road of the Beasts — Godot project
 
-The build holds the battle alone: rules in [docs/battle.md](../docs/battle.md), [docs/monsters.md](../docs/monsters.md) and [docs/tamer.md](../docs/tamer.md), the frame of the game in [docs/vision.md](../docs/vision.md). Godot 4.7, GDScript.
+The build holds the battle alone: rules in [docs/battle/battle.md](../docs/battle/battle.md), [docs/battle/monsters.md](../docs/battle/monsters.md) and [docs/battle/tamer.md](../docs/battle/tamer.md), the frame of the game in [docs/vision.md](../docs/vision.md). Godot 4.7, GDScript.
 
 ```
 battle/      the battle
@@ -30,7 +30,7 @@ tools/       headless tools (tools/README.md): tasks.gd (the task table), sim.gd
 | Auto Battle | everything drawn at random and the AI plays both sides |
 | Show Board | a board set by hand, for looking at figures and the board: Copies and Statues of any monster for either side, Blocks in every look, Currents; a Copy has endless AP and Tempo |
 | Overworld (a look) | a small map seen from above to walk on, with a monster that follows and wild monsters as paper figures: a picture to judge the look by, without any rule of the overworld |
-| Overview | first the page “Battle rules”: every rule of the battle in short points (`NxOverview.rules()`, kept in step with [docs/battle.md](../docs/battle.md) by hand), which the button “Rules” of the battle shows too; then tables of all content, read from `data/`, with a filter (a word chosen from a list or typed: only the rows and sections that hold it are shown): the monsters in their grid of Kin and Element, the Kins, the Elements, stat branches, the Statue branch, the special pool, growth with talent and blueprints, every skill with its upgrades, the shapes on their ladders as small pictures (`NxOverview.shape_picture`), passives and the board, the tamer |
+| Overview | first the page “Battle rules”: every rule of the battle in short points (`NxOverview.rules()`, kept in step with [docs/battle/battle.md](../docs/battle/battle.md) by hand), which the button “Rules” of the battle shows too; then tables of all content, read from `data/`, with a filter (a word chosen from a list or typed: only the rows and sections that hold it are shown): the monsters in their grid of Kin and Element, the Kins, the Elements, stat branches, the Statue branch, the special pool, growth with talent and blueprints, every skill with its upgrades, the shapes on their ladders as small pictures (`NxOverview.shape_picture`), passives and the board, the tamer |
 
 ## The battle screens
 
@@ -63,7 +63,7 @@ Everything under `data/` is loaded by folder; a new file is picked up by itself,
 | **Tamer skill** | an `NxSkill` in `data/tamer_skills/` (`tier`: the stage from which it is learned); its upgrades are nodes of `data/trees/tamer.tres` with the skill as `target`, a passive of the tamer has the effect `passive` |
 | **A new kind of skill, effect or passive** | needs code: the rule in `nx_battle.gd`, its text in `nx_content.gd` |
 
-The nodes of a Kin, an Element and a monster are not written down: `NxContent.tree_nodes` and `own_nodes` make them from the fields above, by the rule of [docs/monsters.md §4](../docs/monsters.md#4-the-rule-of-the-branches). Effects of a node: hp, ap, tempo, learn, damage, push, cost, reach, shape, limit, trait, slot, all_instant, all_announced.
+The nodes of a Kin, an Element and a monster are not written down: `NxContent.tree_nodes` and `own_nodes` make them from the fields above, by the rule of [docs/battle/monsters.md §4](../docs/battle/monsters.md#4-the-rule-of-the-branches). Effects of a node: hp, ap, tempo, learn, damage, push, cost, reach, shape, limit, trait, slot, all_instant, all_announced.
 
 **Exported fields of a packed array type** (`PackedStringArray`, `PackedInt32Array`, …) never take an array literal as default (`= []`, `= ["x"]`): the export of Godot 4.7 then drops the value stored in the `.tres` or `.tscn`, and the exported game runs with the default, while the editor and the tests still read the right value. Declare such a field as a typed array (`Array[String] = []`), without a default, or with a constructor (`= PackedStringArray()`). `tests/shared/test_export_fields.gd` fails on the lossy spelling.
 

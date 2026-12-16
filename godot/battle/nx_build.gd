@@ -1,6 +1,6 @@
 class_name NxBuild
 extends RefCounted
-## From a species and the nodes taken in its tree to the monster whose Statue and Copies fight (docs/monsters.md).
+## From a species and the nodes taken in its tree to the monster whose Statue and Copies fight (docs/battle/monsters.md).
 
 
 ## The nodes that can be taken next: not taken yet, the node they need is taken, and their tier is open at `stage`.

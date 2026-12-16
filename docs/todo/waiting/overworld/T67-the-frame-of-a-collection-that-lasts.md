@@ -4,7 +4,7 @@
 **Built/Measured:** nothing; the build holds the battle alone.
 **Waiting for:** the battle and the two progressions to be settled, without regard to the overworld.
 **Prerequisites:** T70.
-**Sources:** [vision.md](../../../vision.md), [overworld.md](../../../overworld.md).
+**Sources:** [vision.md](../../../vision.md), [overworld.md](../../../overworld/overworld.md).
 
 ## For the user to decide
 
@@ -17,6 +17,6 @@ Left for when the overworld is next; each recommendation is a draft.
 
 ## To confirm (chosen without the user)
 
-- [vision.md](../../../vision.md) and [overworld.md](../../../overworld.md) were cut to what is set; everything else in them reads “not defined”. The start with three eggs was kept as not belonging to the roguelike.
+- [vision.md](../../../vision.md) and [overworld.md](../../../overworld/overworld.md) were cut to what is set; everything else in them reads “not defined”. The start with three eggs was kept as not belonging to the roguelike.
 
-**Done when:** the points are decided and written into [vision.md](../../../vision.md) and [overworld.md](../../../overworld.md).
+**Done when:** the points are decided and written into [vision.md](../../../vision.md) and [overworld.md](../../../overworld/overworld.md).

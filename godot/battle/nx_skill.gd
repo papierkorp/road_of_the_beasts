@@ -1,6 +1,6 @@
 class_name NxSkill
 extends Resource
-## A skill of the battle (docs/battle.md): one card, one kind.
+## A skill of the battle (docs/battle/battle.md): one card, one kind.
 
 @export var id: StringName
 @export var display_name := ""
@@ -20,7 +20,7 @@ extends Resource
 @export var hits := 1
 ## An announced attack: what it does besides, once it has struck (one of `NxContent.ALSO`); empty: nothing.
 @export var also: StringName = &""
-## Tamer skills (docs/tamer.md) have kinds of their own: terrain, nudge, rally, now, break, bolt, guard, trade,
+## Tamer skills (docs/battle/tamer.md) have kinds of their own: terrain, nudge, rally, now, break, bolt, guard, trade,
 ## still; `damage` is then also what a Rally gives.
 ## The three upgrades every skill has, the same for every monster that can learn it: {name, effect, value}, in the
 ## order stronger, wider, twist. The first opens with the skill, the next a stage later, the last two stages later.

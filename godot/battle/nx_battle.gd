@@ -1,6 +1,6 @@
 class_name NxBattle
 extends RefCounted
-## The rules of the battle (docs/battle.md): the whole state of a battle and every way to change it.
+## The rules of the battle (docs/battle/battle.md): the whole state of a battle and every way to change it.
 ## No view, no input: the screen and the AI call `place`, `step`, `use_skill` and `end_turn` and read `events`.
 
 ## The side of the board in squares, odd: 7, or 5 for one monster against one. Whoever starts a battle sets it

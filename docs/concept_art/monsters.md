@@ -1,6 +1,6 @@
 # Monsters
 
-One prompt per monster, complete to copy: the reference picture of its 3D model ([model_3d.md](model_3d.md) says what the picture must fulfil and what follows it). A name for every square of the grid of 8 Kins by 8 Elements ([docs/monsters.md](../monsters.md)), 64 in all.
+One prompt per monster, complete to copy: the reference picture of its 3D model ([model_3d.md](model_3d.md) says what the picture must fulfil and what follows it). A name for every square of the grid of 8 Kins by 8 Elements ([docs/monsters.md](../battle/monsters.md)), 64 in all.
 
 **Status: trial, draft.** **Model in the game** marks the monsters whose 3D model is done, rigged, animated and shown by the game: 11 of 64 (Emberfang, Riverclaw, Mossback, Bloomwing, Magmascale, Nightcoil, Reedtoad, Abysskraken, Ashbloom, Windwraith, Driftwisp). Their prompts are tried; those of the Emberfang, the Abysskraken and the Ashbloom were rewritten until the picture and the model pleased. Every other prompt is written after that of the Reedtoad and untried. **Built** marks the monsters the game has: all 64, as data with a working picture rendered from its test body. A name may still change. The descriptions are drafts.
 

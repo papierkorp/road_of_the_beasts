@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The rules of the battle (docs/battle.md): Statues, Copies, announced attacks, the row a push moves, the tamer.
+## The rules of the battle (docs/battle/battle.md): Statues, Copies, announced attacks, the row a push moves, the tamer.
 
 
 func _monster(name: String, tempo: int, skills: Array, copies := 2, at_start := 1, rounds := 2) -> NxUnit:

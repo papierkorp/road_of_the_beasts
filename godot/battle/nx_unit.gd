@@ -1,6 +1,6 @@
 class_name NxUnit
 extends RefCounted
-## What stands on the board of a battle and belongs to a side: a Statue or a Copy (docs/battle.md). A monster as
+## What stands on the board of a battle and belongs to a side: a Statue or a Copy (docs/battle/battle.md). A monster as
 ## `NxBuild` makes it is the same thing off the board: the mould its Statue makes Copies from.
 
 var index := 0

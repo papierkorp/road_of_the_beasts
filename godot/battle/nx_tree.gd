@@ -1,6 +1,6 @@
 class_name NxTree
 extends Resource
-## A branch several monsters share (docs/monsters.md). A Kin branch (`kin_*`) names a passive, its skills and
+## A branch several monsters share (docs/battle/monsters.md). A Kin branch (`kin_*`) names a passive, its skills and
 ## its masteries; an Element branch (`elem_*`) its skills and what it gives the Statue; their nodes are made from
 ## these by `NxContent.tree_nodes`. A stat branch (`nature_*`), the special pool, the tamer's tree and the list of
 ## Statue nodes (`statue`) list their nodes.

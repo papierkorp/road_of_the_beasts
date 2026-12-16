@@ -1,7 +1,7 @@
 # Vision: the Frame of the Game
 
 - **This file owns** the frame of the game: what kind of game it is, its goal and the world around the battle. Read it first.
-- **Elsewhere:** the rules ([battle.md](battle.md), [monsters.md](monsters.md), [tamer.md](tamer.md), [overworld.md](overworld.md)). Where a rule file contradicts this frame, the frame holds.
+- **Elsewhere:** the rules ([battle.md](battle/battle.md), [monsters.md](battle/monsters.md), [tamer.md](battle/tamer.md), [overworld.md](overworld/overworld.md)). Where a rule file contradicts this frame, the frame holds.
 - **Status:** what stands here was stated or decided by the user. What is “not defined” waits in task [T67](todo/waiting/overworld/T67-the-frame-of-a-collection-that-lasts.md).
 
 ---
@@ -32,12 +32,12 @@ flowchart LR
 - **No clock:** no years, no days, no points per turn, and nothing happens by itself over night.
 - **Every species is caught in the wild.** Wild monsters are seen on the map; the player walks into the one they want.
 - **A strong opponent stands at the end of each region** and opens the way onward: a monster or another tamer. The Sovereign beast is the last.
-- **Two progressions:** the monsters grow ([§3](#3-monsters)), and the tamer grows. The tamer acts in the battle with tamer skills, catching among them ([tamer.md](tamer.md)).
+- **Two progressions:** the monsters grow ([§3](#3-monsters)), and the tamer grows. The tamer acts in the battle with tamer skills, catching among them ([tamer.md](battle/tamer.md)).
 - **The battle and the two progressions are settled first;** the overworld follows them. How it looks and is built and what a battle gives are not defined.
 
 ## 3. Monsters
 
-- **A monster is a member of a Kin and of an Element,** has a skill of its own, and the single monster differs by what it drew and what the player made of it ([monsters.md](monsters.md)). About 100 monsters are the aim.
+- **A monster is a member of a Kin and of an Element,** has a skill of its own, and the single monster differs by what it drew and what the player made of it ([monsters.md](battle/monsters.md)). About 100 monsters are the aim.
 - **The collection has no limit:** the player keeps every monster caught.
 - **The start:** the player finds a nest with three eggs and chooses one; the first monster hatches from it.
 

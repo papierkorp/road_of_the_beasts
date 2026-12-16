@@ -1,5 +1,5 @@
 extends Control
-## The battle of the new draft (docs/battle.md): the board, the order of the round, the card of a monster,
+## The battle of the new draft (docs/battle/battle.md): the board, the order of the round, the card of a monster,
 ## its skills and a log that names the cause of every point of damage. The player's side is side 1 (blue, bottom).
 
 const SETUP_SCENE := "res://battle/nx_setup.tscn"

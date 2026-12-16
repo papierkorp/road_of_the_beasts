@@ -1,6 +1,6 @@
 extends Control
 ## The setup of the battle: three monsters, and for each the nodes it takes in its tree
-## (docs/battle.md §7). The opponent draws three species and its nodes at random.
+## (docs/battle/battle.md §7). The opponent draws three species and its nodes at random.
 
 const BATTLE_SCENE := "res://battle/nx_battle.tscn"
 const MENU_SCENE := "res://game/menu.tscn"

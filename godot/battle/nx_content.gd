@@ -1,7 +1,7 @@
 class_name NxContent
 extends RefCounted
 ## The content of the battle: skills, species and shared trees from res://data, and the vocabularies the rules
-## name (shapes, passives). Docs: docs/battle.md, docs/monsters.md.
+## name (shapes, passives). Docs: docs/battle/battle.md, docs/battle/monsters.md.
 
 const SKILL_DIR := "res://data/skills"
 const SPECIES_DIR := "res://data/species"

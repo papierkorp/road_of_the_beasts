@@ -1,6 +1,6 @@
 # The Board
 
-What the board shows. Rules: [docs/battle.md §4](../battle.md#4-the-board). Announced attacks and markers are lines the game lays over the squares and need no picture; neither do the plate under the board and the lines between the squares.
+What the board shows. Rules: [docs/battle.md §4](../battle/battle.md#4-the-board). Announced attacks and markers are lines the game lays over the squares and need no picture; neither do the plate under the board and the lines between the squares.
 
 **Status: trial, draft.** The prompts ask for the dark, realistic look of the 3D models ([model_3d.md](model_3d.md)) and are untried. The game still shows the pictures of the ink look until a new one replaces it.
 
@@ -19,7 +19,7 @@ The board has two layers, and a picture belongs to exactly one of them.
 
 ## The Looks
 
-The Block has **a look per Element,** 8 pictures; which look a square takes is a rule ([battle.md §4](../battle.md#4-the-board)). The materials are a draft.
+The Block has **a look per Element,** 8 pictures; which look a square takes is a rule ([battle.md §4](../battle/battle.md#4-the-board)). The materials are a draft.
 
 | Element | Block |
 |---|---|

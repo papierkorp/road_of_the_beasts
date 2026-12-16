@@ -2,7 +2,7 @@
 
 - **Road of the Beasts:** ein Monster-Sammelspiel mit deterministischen, rundenbasierten Monsterkämpfen; offline, Einzelspieler, am Handy (Querformat) wie am PC spielbar. Kein Roguelike: Der Spielstand bleibt, die Sammlung wächst.
 - **Designziel:** „Easy to learn, hard to master“: wenige, einheitliche und gut lesbare Regeln; Tiefe entsteht aus Kombinationen und Entscheidungen, nicht aus Sonderregeln. Vorschläge daran messen, Ausnahmen begründen.
-- **Der Kampf:** „Ankündigen und Schieben“; seine Idee steht in [docs/battle.md §1](docs/battle.md#1-the-idea). Regel-, Inhalts- und Zahlenvorschläge daran messen.
+- **Der Kampf:** „Ankündigen und Schieben“; seine Idee steht in [docs/battle/battle.md §1](docs/battle/battle.md#1-the-idea). Regel-, Inhalts- und Zahlenvorschläge daran messen.
 - **Rahmen:** [docs/vision.md](docs/vision.md) beschreibt das Spiel im Ganzen und geht den Regeldateien vor.
 - **Fokus:** Priorität hat der Kampf mit den beiden Progressionen (Monster, Tamer): alles, was in den Kampf eingreifen kann. Entscheidungen dazu fallen ohne Rücksicht auf die Overworld; wie sie dort eingebaut werden, wird erst entschieden, wenn Kampf und Progressionen stehen. Ein Multiplayer-Kampf ist kein Arbeitsziel.
 - **Vorsicht vor dem Zuwachs:** Jede neue Mechanik braucht einen Anlass aus dem Spielen oder einer Messung; der alte Kampf wurde durch viele einzeln begründete Ergänzungen schwer.
@@ -26,10 +26,10 @@
 | Datei | Zuständig für | Richtwert (Zeichen) |
 |---|---|---|
 | [`docs/vision.md`](docs/vision.md) | Rahmen des Spiels; geht den Regeldateien vor | 15 000 |
-| [`docs/battle.md`](docs/battle.md) | Regeln des Kampfs: Zug, Brett, Skills, wie Auren wirken, Tree of Life | 12 000 |
-| [`docs/monsters.md`](docs/monsters.md) | Die Monster: Kin und Element, die Regel der Äste, drei Upgrades je Skill, Wachstum, Talent, Blueprint, Special-Pool | 12 000 |
-| [`docs/tamer.md`](docs/tamer.md) | Der Tamer: Tamer-Skills, ihre Upgrades, Passive, Stufen | 8 000 |
-| [`docs/overworld.md`](docs/overworld.md) | Das Spiel um den Kampf; bisher nur, was gesetzt ist | 25 000 |
+| [`docs/battle/battle.md`](docs/battle/battle.md) | Regeln des Kampfs: Zug, Brett, Skills, wie Auren wirken, Tree of Life | 12 000 |
+| [`docs/battle/monsters.md`](docs/battle/monsters.md) | Die Monster: Kin und Element, die Regel der Äste, drei Upgrades je Skill, Wachstum, Talent, Blueprint, Special-Pool | 12 000 |
+| [`docs/battle/tamer.md`](docs/battle/tamer.md) | Der Tamer: Tamer-Skills, ihre Upgrades, Passive, Stufen | 8 000 |
+| [`docs/overworld/overworld.md`](docs/overworld/overworld.md) | Das Spiel um den Kampf; bisher nur, was gesetzt ist | 25 000 |
 | [`docs/decisions.md`](docs/decisions.md) | Entscheidungsprotokoll: Entscheidung, Verworfenes, Grund | wächst nur zeilenweise |
 | [`docs/temp_todo.md`](docs/temp_todo.md) | Einstieg jeder Sitzung: Stand, offene Fragen, worauf gewartet wird, Aufgabentabelle | 10 000 ohne die erzeugte Tabelle |
 | [`docs/todo/`](docs/todo/) | Eine Datei je Aufgabe, in Ordnern nach Status und Epic; der Ordner ist der Status | 6 000 je Aufgabe |

@@ -1,5 +1,5 @@
 extends Control
-## The overview: everything the battle holds, read from the content files (docs/battle.md, docs/tamer.md): species
+## The overview: everything the battle holds, read from the content files (docs/battle/battle.md, docs/battle/tamer.md): species
 ## and their branches, the Kin branches, the stat branches, the special pool, blueprints and growth, every skill,
 ## passives and terrain, and the tamer.
 
@@ -409,7 +409,7 @@ static func _rules() -> String:
 	return t
 
 
-## Every rule of the battle in short points (docs/battle.md); the battle shows it as its help.
+## Every rule of the battle in short points (docs/battle/battle.md); the battle shows it as its help.
 static func rules() -> String:
 	var parts: Array = [
 		["The aim", [

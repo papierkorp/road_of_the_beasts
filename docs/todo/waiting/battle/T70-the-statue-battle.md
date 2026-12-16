@@ -1,10 +1,10 @@
 # T70 · The Statue Battle
 
-**Decided:** the battle of Statues and Copies is the battle ([battle.md](../../../battle.md)); Copies have HP; a Statue is never moved; a skill hits the own side too; no healing; the tamer came along in the cut; twelve shapes in four families, up to three upgrades; the Statue stands in the Element branch and shares the rises with the Copies; a higher stage shall win clearly; 2 to 4 rounds are right; one against one is the main battle; the own skill of a monster is an announced attack without a push or a pull and its only skill at the start; the Statue has upgrade paths; an own mastery is one of two; the edge falls from round 6; the agent reworks the progression of the monsters with a free hand, as a draft; the order of the round stays that of the starting Tempo and the switch that paid steps with AP is gone; the Bolt hits no Statue; the Plinth stays; a point of HP is 2 HP; no Copy is held back; a mastery costs no rise ([decisions.md](../../../decisions.md), Battle).
+**Decided:** the battle of Statues and Copies is the battle ([battle.md](../../../battle/battle.md)); Copies have HP; a Statue is never moved; a skill hits the own side too; no healing; the tamer came along in the cut; twelve shapes in four families, up to three upgrades; the Statue stands in the Element branch and shares the rises with the Copies; a higher stage shall win clearly; 2 to 4 rounds are right; one against one is the main battle; the own skill of a monster is an announced attack without a push or a pull and its only skill at the start; the Statue has upgrade paths; an own mastery is one of two; the edge falls from round 6; the agent reworks the progression of the monsters with a free hand, as a draft; the order of the round stays that of the starting Tempo and the switch that paid steps with AP is gone; the Bolt hits no Statue; the Plinth stays; a point of HP is 2 HP; no Copy is held back; a mastery costs no rise ([decisions.md](../../../decisions.md), Battle).
 **Built/Measured:** one battle in build, tests, data and rule files ([godot/README.md](../../../../godot/README.md#the-battle-in-the-code)), with tamers; the reworked progression; checked by rule tests. Measured with the AI only ([S062 to S070](../../../simulation_log.md)).
 **Waiting for:** the user plays one against one at several stages.
 **Replaces:** T66, T68.
-**Sources:** [battle.md](../../../battle.md), [monsters.md](../../../monsters.md), [tamer.md](../../../tamer.md).
+**Sources:** [battle.md](../../../battle/battle.md), [monsters.md](../../../battle/monsters.md), [tamer.md](../../../battle/tamer.md).
 
 ## For the user to decide
 
@@ -17,7 +17,7 @@ After playing:
 
 ## To confirm (chosen without the user)
 
-The reworked progression ([monsters.md](../../../monsters.md)):
+The reworked progression ([monsters.md](../../../battle/monsters.md)):
 
 - **Numbers as they act:** a Copy has the HP of its monster, an announced attack deals the damage on its card; every number was made smaller for it (Vitality 1 HP, Weight and Edge 1, the Bolt 3).
 - **Start stats:** HP and Tempo add up to 6, Tempo 1 to 4; 3 AP, 4 AP with a Tempo of 1 or 2 (Stoneward, Thornback, Stormhorn). **Blueprint:** one point per stage.

@@ -1,6 +1,6 @@
 class_name NxSpecies
 extends Resource
-## A monster of the battle (docs/monsters.md): a member of one Kin and of one Element, with stats to start with
+## A monster of the battle (docs/battle/monsters.md): a member of one Kin and of one Element, with stats to start with
 ## and a skill of its own, the only one it starts with: an announced attack with one thing of its own. Its
 ## branches are those of its Kin and its Element and the small one of its own skill.
 
