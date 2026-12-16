@@ -3,14 +3,14 @@
 How the tamer reaches into the battle of [battle.md](battle.md), and how the tamer grows.
 
 - **This file owns** the tamer skills, their upgrades, the passives and the stages of the tamer.
-- **Status: working values,** built and waiting for play; what is open stands in T70. Where steps and stages come from in the overworld and how a monster is caught are not defined.
+- **Status:** the rules are decided and are the specification of the rebuild; the numbers are working values until played (T70). Where steps and stages come from in the overworld and how a monster is caught are not defined.
 
 ## 1. Using Tamer Skills
 
 - **A tamer skill is used in the turn of an own Copy** and costs no AP.
 - **It is a rare intervention meant to change the battle:** it may be strong and may deal damage.
 - **Three limits, each its own number:** how many skills the tamer has learned · how many it carries into a battle · how many it may use in one battle. A single skill works once per battle, twice by an upgrade.
-- **A tamer skill acts on Copies:** it does not move, guard, still or hit a Statue.
+- **A tamer skill acts on Copies:** it does not move, guard, still or hit a Statue. Only the row of a Nudge carries an own Statue that its Plinth lets move ([monsters.md §5](monsters.md#5-the-statue)), never an enemy's.
 - **Its damage follows the rules of the battle** ([battle.md §5](battle.md#5-skills)): to Copies only, the Bolt at the start of a turn.
 - **Another tamer has skills too;** they are shown to the player.
 
@@ -26,7 +26,7 @@ Four stages, each with 4 steps.
 | Skills used per battle | 1 | 1 | 2 | 2 |
 | Tier of upgrades opened | 1 | 2 | 3 | 4 |
 
-- **A step between two stages gives 1 point.** A point buys one upgrade of a learned skill or one passive.
+- **Each step inside a stage gives 1 point** (3 a stage; reaching a stage gives none): 12 in all. A point buys one upgrade of a learned skill or one passive.
 - **Only upgrades make a skill stronger;** its base values do not rise with the stage.
 - **A second use opens at Core,** the stage from which the tamer may use two skills in a battle.
 - **A hit on a Statue stays answerable:** no tamer skill lets an announced attack hit a Statue before the other side has had its turn.
@@ -41,7 +41,7 @@ The number after a name is the stage that opens the skill, the number after an u
 | Nudge (1) | pushes any Copy 1 square the way the tamer chooses, as a skill pushes: the row moves with it | 2 squares (1), then 3 (3) · a second use (3) |
 | Raise Rock (1) | lays a Block on a free Plain square | Rockfall: 2 damage to every Copy next to it (1), then 4 (4) · Outcrop: with the 4 around (3) · a second use (3) |
 | Rally (2) | the Copy whose turn it is gets 2 AP | 3 AP (1) · it may use its skills again in this turn (2) · a second use (3) · Again!: when its turn ends it takes another turn at once, not when it ends by announcing (4) |
-| Guard (2) | an own Copy takes no damage until its next turn begins; the falling edge takes it all the same | also the own Copies around it (2) · it is not pushed or pulled either (3) · a second use (3) |
+| Guard (2) | an own Copy takes no damage until its next turn begins; the falling edge takes it all the same, and Bodyguard lets it fall in place of a hit | also the own Copies around it (2) · it is not pushed or pulled either and ends a row like a Statue (3) · a second use (3) |
 | Trade Places (2) | two own Copies change places; both enter their new squares | the second Copy may be an enemy (3) · a second use (3) |
 | Now! (3) | the announced attack of an own Copy acts at once, on Copies only: a Statue takes no hit | 1 more damage (1) · a second use (3) · every own announced attack (3) |
 | Break (3) | breaks off the announced attack of an enemy Copy | 2 damage to that Copy (1), then 4 (3) · a second use (3) · every enemy's (3) |
@@ -57,5 +57,5 @@ Bought with the same points as the upgrades; the number is the tier.
 | First Move (1) | on a tie in Tempo the own side goes first; when both sides have it, side one does |
 | Head Start (2) | the own Copies have 1 AP more in round 1 |
 | Extra Slot (2) | one more skill is carried |
-| Bond (3) | when an own Statue is hit, the tamer may use one more skill in this battle |
-| Quick Hand (3) | once per battle a tamer skill may be used at the start of an enemy's turn, before it acts |
+| Bond (3) | every hit an announced attack deals an own Statue gives the tamer one more use of a skill in this battle, whether one was used or not; the falling edge gives none |
+| Quick Hand (3) | once per battle a tamer skill may be used in an enemy's turn, after its start (its announced attack, a Bolt and a Current have acted) and before its first action; it counts as a use |

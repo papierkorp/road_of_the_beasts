@@ -1,15 +1,8 @@
 # T72 · The Rebuild in a New Repository
 
-**Decided:** the game is rebuilt in a new repository; the battle stands apart from the overworld, takes what it needs as parameters and knows no overworld; a monster is defined once for both ([decisions.md](../../../decisions.md), Way of Working).
-**Prerequisites:** T71 (the rule files as specification).
-**Sources:** [godot/README.md](../../../../godot/README.md), the comparison in T71.
-
-## For the user to decide
-
-Every recommendation is a draft.
-
-1. **Where the documents live:** recommendation: `docs/` moves to the new repository with the rebuild, this repository stays as it is, as a reference; until then they are kept here.
-2. **Name and place of the new repository** (outside the write area of [CLAUDE.md](../../../../CLAUDE.md), which then has to name it).
+**Decided:** the game is rebuilt in a new repository; the battle stands apart from the overworld, takes what it needs as parameters and knows no overworld; a monster is defined once for both; `docs/` stays here until the rebuild stands, then moves with it; the user creates the repository and names it ([decisions.md](../../../decisions.md), Way of Working).
+**Prerequisites:** for the build: the user creates the new repository and names its path (the write area of [CLAUDE.md](../../../../CLAUDE.md) then names it). Writing the architecture needs nothing.
+**Sources:** [godot/README.md](../../../../godot/README.md), [battle.md](../../../battle/battle.md), [monsters.md](../../../battle/monsters.md), [tamer.md](../../../battle/tamer.md).
 
 ## To confirm (chosen without the user)
 
@@ -24,5 +17,6 @@ The layering the architecture is to describe:
 ## To do
 
 - Agent: write `docs/architecture.md` (modules, data types, interfaces, folders, tests, what moves over from `godot/`); a row for it in the table of documents in [CLAUDE.md](../../../../CLAUDE.md).
+- Leave behind in the rebuild what the comparison of T71 found dead or stale: `NxUnit.stepped`, the tamer `stage`, the tamer shape `square`, the event `heal`, the comments on kinds and upgrades in `nx_skill.gd`, `nx_tree.gd`, `nx_species.gd`; the own Kin list of `monster_body.gd` (no Aquatic).
 
 **Done when:** `docs/architecture.md` stands, the user has accepted it, and the new repository holds the battle built by it, passing the rule tests.

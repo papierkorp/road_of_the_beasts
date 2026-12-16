@@ -71,6 +71,11 @@ var block_look := {}
 var bolts: Array[Dictionary] = []
 ## The Copy that takes another turn at once when its turn ends (Again!). -1: none.
 var again := -1
+## The turns of the round every living Copy has; a turn after them is an extra turn (Overdrive, Last Call), in
+## which nothing can be announced: its attack would act before anyone could answer it.
+var base_turns := 0
+## The side of the tamer whose skill acts now; -1: none.
+var _tamer_acting := -1
 var edge_falls := true
 ## The show board: nothing ends the battle, and a round without a Copy waits for one (`put_copy`).
 var endless := false
@@ -260,6 +265,7 @@ func clone() -> NxBattle:
 	b.rings = rings
 	b.bolts = bolts.duplicate()
 	b.again = again
+	b.base_turns = base_turns
 	b.over = over
 	b.winner = winner
 	return b
@@ -397,6 +403,7 @@ func _next_round() -> void:
 	queue.clear()
 	for u in order:
 		queue.append(u.index)
+	base_turns = queue.size()
 	for u in order:                           # Overdrive: a second turn, after everyone has had one
 		if u.twice:
 			u.twice = false
@@ -545,9 +552,16 @@ func can_use(i: int) -> bool:
 	var u := active()
 	if over or i < 0 or i >= u.skills.size() or u.used.count(i) >= (2 if u.traits.has(&"relentless") else 1) or u.ap < int(u.skills[i].cost):
 		return false
+	if (u.skills[i].kind == &"surge" or u.skills[i].kind == &"leap") and extra_turn():
+		return false
 	if u.skills[i].kind == &"marker" and u.marker.x >= 0:        # the way back needs a free square
 		return ground(u.marker) != BLOCK and (unit_at(u.marker) == null or unit_at(u.marker) == u)
 	return true
+
+
+## Whether the turn running is an extra turn (Overdrive, Last Call), after every living Copy has had its own.
+func extra_turn() -> bool:
+	return turn >= base_turns
 
 
 ## Uses skill `i` of the active Copy in a direction. An announced attack ends the turn.
@@ -735,7 +749,9 @@ func use_tamer(i: int, c: Vector2i, c2 := Vector2i(-1, -1)) -> bool:
 		&"terrain":
 			_raise_blocks(card, squares)
 		&"nudge":
+			_tamer_acting = side                # its row may carry an own Plinth Statue, never an enemy's
 			_push(u, c2 - c, int(card.push))
+			_tamer_acting = -1
 		&"rally":
 			me.ap += int(card.damage)
 			_log("ap", me, "%s: +%d AP (%s)" % [me.name, int(card.damage), card.name])
@@ -847,9 +863,9 @@ func area(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
 				return [c]
 		return out
 	if card.kind == &"dash" or card.kind == &"leap":
-		for k in range(1, int(card.reach) + 1):
+		for k in range(1, int(card.reach) + 1):     # an announced rush breaks the Blocks on its way, a rush at once stops
 			var c := u.pos + DIRS[dir] * k
-			if not inside(c) or ground(c) == BLOCK:
+			if not inside(c) or (ground(c) == BLOCK and card.kind == &"dash"):
 				break
 			out.append(c)
 			if unit_at(c) != null:
@@ -925,7 +941,7 @@ func _apply(u: NxUnit, card: Dictionary, dir: int) -> void:
 
 
 func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
-	if card.kind == &"surge":                 # an announced attack breaks every Block in its squares, before anyone moves
+	if card.kind == &"surge" or card.kind == &"leap":      # an announced attack breaks every Block in its squares, before anyone moves
 		for c in area(u, card, dir):
 			if ground(c) == BLOCK:
 				_lift_block(c)
@@ -1184,8 +1200,11 @@ func _statue_goes(st: NxUnit) -> bool:
 	return st.mould.statue_strides or not _carried.has(st.index)
 
 
-## The side that moves things now: that of the Copy whose skill acts, else that of the Copy whose turn it is.
+## The side that moves things now: that of the tamer whose skill acts, else that of the Copy whose skill acts, else
+## that of the Copy whose turn it is.
 func _acting_side() -> int:
+	if _tamer_acting >= 0:
+		return _tamer_acting
 	if _by != null:
 		return _by.side
 	return active().side if active() != null else -1
@@ -1233,17 +1252,19 @@ func _enter(u: NxUnit, c: Vector2i, how := "move") -> void:
 	_carry(u)
 
 
-## A Current moves the Copy on it one square its way, once per action.
+## A Current moves the Copy on it one square its way, once per action. It carries the Copy alone: no row moves,
+## and a square that is not free (the edge, a Block, anyone on it) keeps it where it is.
 func _carry(u: NxUnit) -> void:
 	var g := ground(u.pos)
 	if not u.alive or u.statue or g < CURRENT_N or g > CURRENT_W or _carried.has(u.index) or u.traits.has(&"sure") or u.traits.has(&"aloft"):
 		return
 	_carried[u.index] = true
+	var c := u.pos + DIRS[g - CURRENT_N]
+	if not inside(c) or ground(c) == BLOCK or unit_at(c) != null:
+		return
 	_log("current", u, "%s is carried by a Current" % u.name)
-	var was := _pulling
-	_pulling = false
-	_push(u, DIRS[g - CURRENT_N], 1)
-	_pulling = was
+	u.shoved = true
+	_enter(u, c, "push")
 
 
 ## Skills alone hurt (`kind` &"skill"). A Copy loses HP. A Statue takes one hit from an announced attack and
@@ -1277,7 +1298,7 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 	else:
 		_log("damage", t, "%s: %s (%s)" % [t.name, ("−%d HP" % loss) if loss > 0 else "no damage", cause], loss, t.pos, t.pos)
 	if t.statue and loss > 0:
-		if tamers[t.side].passives.has(&"bond") and tamers[t.side].spent > 0:      # Bond: a hit gives a skill back
+		if tamers[t.side].passives.has(&"bond") and not sure:      # Bond: a hit by an announced attack gives one use more
 			tamers[t.side].spent -= 1
 			_log("tamer", null, "Bond: the tamer of side %d may use one more skill" % (t.side + 1))
 	if t.hp > 0:

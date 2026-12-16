@@ -3,7 +3,7 @@
 What a monster is made of and how it grows. The battle itself: [battle.md](battle.md).
 
 - **This file owns** the two axes of a monster (Kin and Element), the rule every branch is built by, the shapes and upgrades of a skill, the Statue, talent, blueprint and the skills a monster carries.
-- **Status: working values,** built and waiting for play; what is open stands in T70. Every name and number of the content is a draft.
+- **Status:** the rules are decided and are the specification of the rebuild; the numbers are working values until played (T70). Every name and number of the content is a draft.
 
 ## 1. A Monster
 
@@ -56,7 +56,7 @@ The Element gives **the skills of its power,** the first its announced attack, a
 
 ## 4. The Rule of the Branches
 
-**Every skill has up to three upgrades,** the same for every monster that can learn it: one that makes it stronger, one that makes it wider or longer, and a twist (cheaper, or something of its own); a skill has fewer where a step makes no sense. The first opens with the skill, the second a stage later, the third two stages later.
+**Every skill has up to three upgrades,** the same for every monster that can learn it, most often one that makes it stronger, one that makes it wider or longer, and a twist (cheaper, or something of its own); a skill has fewer where a step makes no sense. The first opens with the skill, the second a stage later, the third two stages later.
 
 **Twelve shapes in four families of three,** each family a ladder, the same for every skill: a shape upgrade is the next step, and every step holds the squares of the one before. A shape has a short name and a small picture.
 
@@ -67,7 +67,7 @@ The Element gives **the skills of its power,** the first its announced attack, a
 | Far | Shot: the second square ahead | Volley: the second and third | Cross: a cross, two squares ahead |
 | Around | Ring: the 4 squares around | Star: 2 squares in all 4 directions | Burst: every square within 2 steps |
 
-Every skill may climb to the last step of its family.
+A shape upgrade takes a skill one step up its family.
 
 **Two hits to a Statue** are rare: the Maw of the Mirefang deals them, and Thunderstrike by its last upgrade.
 
@@ -75,7 +75,7 @@ Every skill may climb to the last step of its family.
 
 | Branch | Nodes | What stands in it |
 |---|---|---|
-| **Kin** | up to 15 | its passive (Qi Gathering) · 3 skills with their upgrades · 1 skill slot (Foundation) · at Immortal a mastery, **one of three** |
+| **Kin** | up to 17 | its passive (Qi Gathering) · 3 skills with their upgrades · 1 skill slot (Foundation) · at Immortal a mastery, **one of three** |
 | **Element** | up to 17 | its 3 skills with their upgrades, the first an announced attack · its Statue: a trait and two paths, at Immortal a mastery, **one of two** ([§5](#5-the-statue)) |
 | **The monster itself** | up to 5 | the 3 upgrades of its own skill · its own mastery (Immortal), **one of two:** a skill of its own, a passive, a change to its own skill, or something for its Statue |
 | **Stat branch** | 8 | 7 nodes of HP, AP, Tempo and damage, and at Immortal a mastery, **one of three;** one of four branches, drawn |
@@ -98,14 +98,14 @@ A monster grows on two sides that **share its rises:** a rise spent on the Statu
 | Call | Quick Call (2 rises): the missing Copies come after 1 round | Hale Call: its Copies have 2 HP more |
 | Plinth | Sworn Plinth (1 rise): its own side can push and pull the Statue, 1 square per action; its own side is that of the Copy whose skill acts | Striding Plinth: it goes as far as the skill moves |
 
-- **A node costs 1 rise, a mastery none.** What raises a Statue by a hit or a Copy costs 2 or 3, as a mastery too (Vanguard, and such masteries of the pool and of single monsters). The node says its price.
+- **A node says its price:** most cost 1 rise and a mastery none; nodes of the Statue, and such masteries of the pool and of single monsters, may cost 2 or 3.
 - **A path ends in a mastery that needs the node before it; a Statue takes one** of the paths walked.
 
 ## 6. Growth
 
 Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for the tamer.
 
-- **A monster starts with 3 rises:** it has begun to cultivate. **A step between two stages gives 1 rise,** 15 in all. What a node costs: [§5](#5-the-statue). A wild monster has spent its first 3 rises on skills, as far as one was open.
+- **A monster starts with 3 rises:** it has begun to cultivate. **Each step inside a stage gives 1 rise** (3 a stage; reaching a stage gives none): 12, with the 3 at the start 15 in all. What a node costs: [§5](#5-the-statue). A wild monster has spent its first 3 rises on skills, as far as one was open.
 - **A stage opens the next tier of every branch** and adds the stats of the blueprint.
 - **Skills carried beside its own:** 2 at Qi Gathering and Foundation, 3 at Core and Immortal; one more by the slot of its Kin, one more by the slot of the pool. **Its own skill is always with it and takes no place.** Which skills it carries is chosen before the battle.
 
@@ -139,4 +139,4 @@ A stage adds one point. **A point of HP is 2 HP,** in a blueprint as in a Vitali
 
 The monsters stand in `godot/data/species/`; the overview of the game shows each.
 
-- **An own mastery** is a strong skill of its own (16 monsters have one, such as Maw, Dive, Firestorm; it has no upgrades), a passive, a change to its own skill (it holds, it gives 1 AP, 1 more damage) or something for its Statue (one more Copy, 2 Copies at the start, Copies a round sooner, 1 HP more for its Copies).
+- **An own mastery** is a strong skill of its own (16 monsters have one, such as Maw, Dive, Firestorm; it has no upgrades), a passive, a change to its own skill (it holds, it gives 1 AP, 1 more damage) or something for its Statue (one more hit, one more Copy, 2 Copies at the start, Copies a round sooner, 1 HP more for its Copies).

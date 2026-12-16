@@ -16,9 +16,9 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-Handover of 2026-12-11, after the seventh monster of the trial of 3D models; amended 2026-12-16.
+Handover of 2026-12-11, after the seventh monster of the trial of 3D models; amended 2026-12-17.
 
-- **Decided 2026-12-16:** the battle and both progressions stay as they are; their rule files become the specification once code and files agree (T71, eleven points, about 90 % agree today); the rule files lie in `docs/battle/` and `docs/overworld/`; the game is rebuilt in a new repository by a `docs/architecture.md`, the battle apart from the overworld and a monster defined once (T72).
+- **Decided 2026-12-16 and 17:** the rules of battle, monsters and tamer are settled and the specification of a rebuild, the numbers stay working values; the eleven points where code and files differed are decided (T71, closed; decisions.md, Battle) and four changed rules are built with rule tests; the rule files lie in `docs/battle/` and `docs/overworld/`; the game is rebuilt in a new repository the user creates, by a `docs/architecture.md`, the battle apart from the overworld and a monster defined once (T72).
 
 - **Read first:** [vision.md](vision.md), the frame of the game.
 - **One battle:** Statues and Copies ([battle.md](battle/battle.md)). **One against one is the main battle** and shall take 2 to 4 rounds.
@@ -32,30 +32,19 @@ Handover of 2026-12-11, after the seventh monster of the trial of 3D models; ame
 - **A trial of the look** (T63): seven monsters are in the game as rigged 3D models in a dark, realistic style, made with SeaArt and Tripo ([concept_art/model_3d.md](concept_art/model_3d.md)): the Reedtoad (strikes with a tongue built in code), the Driftwisp (upright; its clips cut and its arms changed with Blender, outside the project), the Riverclaw, the Mossback, the Ashbloom (a rooted Flora), the Emberfang (a new model; the old one is deleted) and the Abysskraken. They play their clips and roam the small overworld freely; the plain ground of the board is laid as dark stone. Ink on paper stays decided until the user judges it. Most Tripo exports needed repairs outside the project ([concept_art/model_3d.md](concept_art/model_3d.md)). The switches “Painted figures” and “Pose sheets” are gone: a model goes before a paper figure (chosen by the agent). On the board a figure carries no name, only the number of a Copy and the mark of an announcement at its HP.
 - **Movement on the board,** chosen by the agent and not judged (T63): a body turns on the spot before a skill; a rush is run, faster than a step.
 - **Next, in this order:**
-  1. **User:** decides the points of T71 (Open Questions).
-  2. **Agent:** writes `docs/architecture.md` (T72) and brings the rule files in line with the decisions of T71.
+  1. **Agent:** writes `docs/architecture.md` (T72).
+  2. **User:** reads it; creates the new repository and names its path.
   3. **User:** plays one against one at several stages (“Waiting for the User”) and says what holds.
   4. **User:** makes further models from the prompts, a swarm among them, and the picture of the stone ground; looks at them in a battle and in the overworld.
 - **Not checked by anyone:** the reworked content by hand (new skills, masteries, traits, the price of a node in the setup); the battle on a phone; Quick Hand by hand. Agent checks: rule tests, a headless start of the screens.
-- **Tests:** 28 cases, 0 failures (full run of `res://tests`).
+- **Tests:** 32 cases, 0 failures (full run of `res://tests`).
 - **Concept art:** every prompt in [concept_art/](concept_art/README.md) (64 monsters, board, overworld, tamer) asks for the dark, realistic look of the 3D models; only those of the seven monsters with a model ([concept_art/monsters.md](concept_art/monsters.md) marks them) and of the plain ground of the board are tried. The game loads a model for monsters only (T63).
 
 ## Open Questions for the User
 
 Only what can be decided today without a test. Every recommendation is a draft.
 
-| Rank | Question | Recommendation (draft) | Task |
-|---|---|---|---|
-| 1 | Extra turns of Overdrive and Last Call: may a Copy announce in them? | No, as for Again! | T71 |
-| 2 | Self kinds (Gather, Second Wind, Overdrive): a row in the table; what does Second Wind give? | A row “Self”; Second Wind gives AP, not Tempo | T71 |
-| 3 | Does an announced rush break the Blocks in its squares? | Yes, as every announced attack | T71 |
-| 4 | A Current carries as a push of 1 (row, Heavy, Braced, Plinth) | The rule file says so | T71 |
-| 5 | Guard: only its upgrade holds against a push, and such a Copy ends a row | The rule file says so | T71 |
-| 6 | Quick Hand acts after the enemy's start of turn and counts as a use | The rule file says so | T71 |
-| 7 | Bond: lost while nothing was used, set off by the edge | Always one use more, only on a hit by an announced attack | T71 |
-| 8 | May a Nudge move a Plinth Statue in a row? | No: a tamer skill never moves a Statue | T71 |
-| 9 | The upgrade rule and seven skills that break it | The rule stays, the data of the rebuild follows it | T71 |
-| 10 | Where the documents live during the rebuild | They move with it to the new repository; until then here | T72 |
+None: nothing can be decided today without playing.
 
 ## Waiting for the User
 
@@ -70,11 +59,10 @@ Only what can be decided today without a test. Every recommendation is a draft.
 <!-- tasks:start -->
 | ID | Task | Status | Epic |
 |---|---|---|---|
-| T71 | [Code and Rule Files Agree](todo/to-clarify/battle/T71-code-and-rule-files-agree.md) | to-clarify | battle |
-| T72 | [The Rebuild in a New Repository](todo/to-clarify/project/T72-the-rebuild-in-a-new-repository.md) | to-clarify | project |
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
 | T67 | [The Frame of a Collection That Lasts](todo/waiting/overworld/T67-the-frame-of-a-collection-that-lasts.md) | waiting | overworld |
 | T63 | [The Look: Ink on Paper](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
+| T72 | [The Rebuild in a New Repository](todo/open/project/T72-the-rebuild-in-a-new-repository.md) | open | project |
 
-Closed: T66, T68, T69 ([todo/done/](todo/done/)).
+Closed: T66, T68, T69, T71 ([todo/done/](todo/done/)).
 <!-- tasks:end -->

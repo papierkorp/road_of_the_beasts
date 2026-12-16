@@ -33,11 +33,11 @@ const TAMER_FLAGS := {
 }
 ## What the tamer has beside its skills, bought with the same points: name → [shown name, what it does].
 const TAMER_PASSIVES := {
-	&"first": ["First Move", "On a tie in Tempo your side always goes first."],
+	&"first": ["First Move", "On a tie in Tempo your side always goes first; when both sides have it, side one does."],
 	&"head": ["Head Start", "Your Copies have 1 AP more in round 1."],
 	&"slot": ["Extra Slot", "You carry one more skill into a battle."],
-	&"bond": ["Bond", "When an own Statue is hit, you may use one more skill in this battle."],
-	&"quick": ["Quick Hand", "Once per battle you may use a tamer skill at the start of an enemy's turn."],
+	&"bond": ["Bond", "Every hit an announced attack deals an own Statue gives one more use of a tamer skill in this battle."],
+	&"quick": ["Quick Hand", "Once per battle you may use a tamer skill in an enemy's turn, after its start and before its first action; it counts as a use."],
 }
 
 ## Squares of a shape as (forward, sideways) from the user.
@@ -140,7 +140,7 @@ const TRAITS := {
 	&"splinter": ["Splinter", "its Statue: when an enemy announces an attack on it, everything on the 4 squares around it is pushed 1 outward"],
 	&"farcall": ["Far Call", "its Statue: a Copy comes on the free square within 2 steps that lies nearest to an enemy Statue"],
 	&"kindle": ["Kindle", "its Statue: when an enemy announces an attack on it, each of its Copies has 1 AP more in its next turn"],
-	&"lastcall": ["Last Call", "its Statue: when an enemy announces an attack on it, it calls a Copy it misses at once, and that Copy takes a turn at the end of the round"],
+	&"lastcall": ["Last Call", "its Statue: when an enemy announces an attack on it, it calls a Copy it misses at once, and that Copy takes a turn at the end of the round, in which it announces nothing"],
 	&"freshcall": ["Fresh Call", "its Statue: a new Copy has 1 AP more in its first turn"],
 	&"wrath": ["Wrath", "its Statue: while an enemy's announced attack holds it, its Copies deal 2 more damage"],
 	&"bodiless": ["Bodiless", "takes no damage from the skills of the Copies of its own side"],
@@ -254,7 +254,7 @@ static func skill_tags(c: Dictionary) -> Dictionary:
 		&"hold": what.append("HOLD")
 		&"block", &"current": what.append("TERRAIN")
 		&"gather": what.append("SELF")
-	return {when = "ANNOUNCED" if c.kind in [&"surge", &"leap", &"overdrive"] else "AT ONCE", what = what, where = where}
+	return {when = "ANNOUNCED" if c.kind in [&"surge", &"leap"] else "AT ONCE", what = what, where = where}
 
 
 static func skill_ids() -> Array[StringName]:
@@ -588,7 +588,7 @@ static func card_text(c: Dictionary, brief := false) -> String:
 				parts.append("%d AP more in its next turn" % c.damage)
 			return " · ".join(parts)
 		&"overdrive":
-			parts.append("ends the turn · two turns in the next round, the second after every monster has had one")
+			parts.append("ends the turn · two turns in the next round, the second after every monster has had one; nothing is announced in the second")
 			if c.damage > 0:
 				parts.append("%d AP more in the first of them" % c.damage)
 			return " · ".join(parts)

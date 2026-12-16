@@ -551,7 +551,7 @@ func test_a_nudge_moves_a_row_now_lets_an_attack_act_and_break_off_ends_one() ->
 	assert_int(z.units[1].hp).is_equal(1)
 
 
-func test_bond_gives_a_skill_back_when_an_own_statue_is_hit() -> void:
+func test_bond_gives_one_use_more_for_every_hit_of_an_announced_attack_on_an_own_statue() -> void:
 	NxBattle.SIZE = 7
 	var a: Array[NxUnit] = [_monster("A1", 5, [&"ram", &"rend"]), _monster("A2", 4, [&"ram", &"rend"])]
 	var b: Array[NxUnit] = [_monster("B", 1, [&"ram", &"rend"])]
@@ -561,12 +561,73 @@ func test_bond_gives_a_skill_back_when_an_own_statue_is_hit() -> void:
 	x.place(Vector2i(1, 5))                                        # A2
 	x.place(Vector2i(5, 5))                                        # A1
 	x.tamers[0].passives = [&"bond"]
-	x.tamers[0].spent = 1
 	x.start()
+	var own := x.statues_of(0)
+	var before := x.tamer_actions(0)
 	x._announced = true
-	x._damage(x.units[1], 1, "a test", &"skill")
-	assert_int(x.tamers[0].spent).is_equal(0)
-	assert_bool(x.over).is_false()
+	x._damage(own[0], 1, "a test", &"skill")                      # one use more, though none was used yet
+	x._announced = false
+	assert_int(x.tamer_actions(0)).is_equal(before + 1)
+	x._damage(own[1], 1, "the edge", &"edge")                      # the falling edge gives nothing
+	assert_int(x.tamer_actions(0)).is_equal(before + 1)
+
+
+func test_nothing_is_announced_in_an_extra_turn() -> void:
+	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
+	var a := x.units[2]
+	assert_bool(x.can_use(1)).is_true()                            # its own turn: Rend can be announced
+	x.turn = x.queue.size()
+	x.queue.append(a.index)                                        # a turn after every Copy has had one (Overdrive, Last Call)
+	a.ap = 3
+	a.used.clear()
+	assert_bool(x.extra_turn()).is_true()
+	assert_bool(x.can_use(1)).is_false()
+	assert_bool(x.can_use(0)).is_true()                            # a skill at once still can
+
+
+func test_an_announced_rush_breaks_the_blocks_on_its_way() -> void:
+	var x := _battle(_monster("A", 3, [&"dive", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
+	var a := x.units[2]
+	x.terrain[4 * 7 + 3] = NxBattle.BLOCK                          # a Block north of A, at (3, 4)
+	x._announced = true
+	x._apply(a, a.skills[0], 0)
+	x._announced = false
+	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.PLAIN)
+	assert_that(a.pos).is_equal(Vector2i(3, 1))                    # it runs its whole reach
+
+
+func test_a_current_carries_the_copy_alone_and_a_square_not_free_keeps_it() -> void:
+	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
+	var a := x.units[2]
+	var b := x.units[3]
+	x.terrain[3 * 7 + 1] = NxBattle.CURRENT_E
+	a.pos = Vector2i(1, 4)
+	b.pos = Vector2i(2, 3)
+	a.pace = 3
+	x.step(0)                                                      # onto a Current east, whose next square is taken
+	assert_that(a.pos).is_equal(Vector2i(1, 3))
+	assert_that(b.pos).is_equal(Vector2i(2, 3))                    # no row is moved
+
+
+func test_a_nudge_moves_an_own_plinth_statue_in_its_row_and_never_an_enemy_one() -> void:
+	var m := _monster("A", 3, [&"ram", &"rend"])
+	m.statue_moves = true
+	var n := _monster("B", 1, [&"ram", &"rend"])
+	n.statue_moves = true
+	var x := _battle(m, n)
+	_tamer(x, 0, &"nudge")
+	var own := x.units[0]
+	own.pos = Vector2i(3, 3)
+	x.units[2].pos = Vector2i(3, 2)
+	assert_bool(x.use_tamer(0, Vector2i(3, 2), Vector2i(3, 3))).is_true()
+	assert_that(own.pos).is_equal(Vector2i(3, 4))                  # its own Plinth Statue goes with the row
+	assert_that(x.units[2].pos).is_equal(Vector2i(3, 3))
+	x.tamers[0].used.clear()
+	x.tamers[0].spent = 0
+	x.units[3].pos = Vector2i(2, 0)
+	assert_bool(x.use_tamer(0, Vector2i(2, 0), Vector2i(3, 0))).is_true()
+	assert_that(x.units[1].pos).is_equal(Vector2i(3, 0))           # the enemy's stands
+	assert_that(x.units[3].pos).is_equal(Vector2i(2, 0))
 
 
 func test_the_ai_plays_battles_with_tamers_to_their_end() -> void:

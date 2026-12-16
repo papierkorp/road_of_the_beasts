@@ -7,7 +7,7 @@ const MENU_SCENE := "res://game/menu.tscn"
 const TERRAIN := [
 	["Plain", "nothing"],
 	["Block", "blocks steps and pushes; skills pass over it; a push or a pull moves it 1 square; a Current carries it; an announced attack breaks it"],
-	["Current", "carries a Copy that enters 1 square its way, once per action, and again at the start of its turn"],
+	["Current", "carries a Copy that enters 1 square its way, once per action, and again at the start of its turn · the Copy alone: no row moves, and a square not free keeps it"],
 ]
 
 
@@ -418,8 +418,8 @@ static func rules() -> String:
 			"Nothing is rolled · nothing is hidden · the board shows what will happen",
 		]],
 		["Statue and Copies", [
-			"A Statue is never moved · it has no HP: it stands the announced attacks its monster gives it (1 at first)",
-			"[b]The Element[/b] of a monster gives its Statue a trait and two of four paths, each a chain that ends in a mastery: Stone (more hits) · Host (more Copies) · Call (Copies sooner) · Plinth (a Statue its own side can push and pull) · what raises a Statue may cost 2 or 3 rises",
+			"A Statue is never moved, but by the Plinth of its own side · it has no HP: it stands the announced attacks its monster gives it (1 at first)",
+			"[b]The Element[/b] of a monster gives its Statue a trait and two of four paths, each a chain that ends in a mastery: Stone (more hits) · Host (more Copies) · Call (Copies sooner) · Plinth (a Statue its own side can push and pull) · a node says its price",
 			"A Copy has [b]HP[/b], [b]AP[/b] and [b]Tempo[/b], the skills its monster carries and its passives",
 			"A monster says: how many Copies at one time (2 at first) · how many at the start (1) · after how many rounds the missing ones come (2)",
 			"Before round 1 the Statues are set by hand, on any free Plain square · the slowest monster's first, the fastest's last",
@@ -434,14 +434,15 @@ static func rules() -> String:
 			"A Copy at 0 HP falls · its Statue calls every Copy it misses when its rounds are over",
 		]],
 		["Round and turn", [
-			"A round: every Copy one turn, by Tempo · a tie: side one first",
+			"A round: every Copy one turn, by Tempo · a tie: side one first; inside a side the earlier monster, then the earlier Copy",
 			"Start of a turn, in order: its announced attack acts → a Bolt strikes → a Current carries it → it gets its AP",
 			"In a turn, in any order: step · skill · end the turn",
+			"An extra turn (Overdrive, Last Call) comes at the end of the round · nothing is announced in it",
 			"Four directions, never diagonal",
 		]],
 		["Steps", [
 			"Onto a free neighbouring square",
-			"Costs 1 Tempo while any is left, then 1 AP · Tempo spent does not come back",
+			"Costs 1 Tempo while any is left, then 1 AP",
 			"The order of the round stays that of the Tempo at the start",
 		]],
 		["Skills", [
@@ -449,13 +450,14 @@ static func rules() -> String:
 			"[b]Strike[/b] · at once · damage and a push or pull on everyone in its shape",
 			"[b]Announced attack[/b] · start of its Copy's next turn · announcing ends the turn",
 			"[b]Rush[/b] · at once · runs straight, enters every square · strikes and pushes the first in its way, then stops",
-			"[b]Announced rush[/b] · a rush that strikes hard, a turn later",
+			"[b]Announced rush[/b] · a rush that strikes hard, a turn later · breaks the Blocks on its way",
 			"[b]Terrain[/b] · at once · Plain squares become a Block or a Current",
 			"[b]Marker[/b] · first use marks the own square · next use returns there, once",
 			"[b]Swap[/b] · changes places with the first Copy in its shape",
 			"[b]Leap over[/b] · lands on the furthest free square, over Copies and Blocks",
 			"[b]Turn[/b] · announced attacks in its shape now face its way, an ally's too",
 			"[b]Hold[/b] · an enemy cannot step in its next turn · of three turns at most one is held",
+			"[b]Self[/b] · for its own Copy: AP in its next turn, its Tempo full again, or two turns in the next round",
 		]],
 		["The announced attack", [
 			"Its squares are marked with its damage until it acts",
@@ -463,19 +465,19 @@ static func rules() -> String:
 			"Push its Copy and the attack moves",
 			"Breaks every Block in its squares, before anyone is moved",
 			"Lapses when its Copy falls",
-			"The only thing that fells a Statue",
+			"Nothing else hits a Statue but the falling edge",
 		]],
 		["Push and pull", [
 			"Push: away from the user · around the user: outward · pull: toward the user",
 			"[b]A push moves the whole row[/b]: what stands in the way is pushed on, and what stands behind it",
-			"The edge, a Block and a Statue end a row · nothing hurts",
+			"The edge, a Block, a Statue and a Copy held by Guard end a row · nothing hurts",
 			"A pull moves no row: what stands between blocks",
 			"A Block in the squares of a push or pull moves too: always 1 square",
 			"Order inside a skill: damage → the fallen leave → the others move, the furthest first",
 		]],
 		["The board", [
 			"7 × 7 · one against one: 5 × 5 · no sides",
-			"A square: one terrain · at most one occupant (Statue, Copy, Block)",
+			"A square: one terrain · at most one occupant: a Statue or a Copy",
 		] + TERRAIN.map(func(r: Array) -> String: return "[b]%s[/b]: %s" % [r[0], r[1]])],
 		["The edge falls", [
 			"Start of round %d, then every %d rounds: the outermost ring falls with all on it, Statues too" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY],
@@ -485,7 +487,8 @@ static func rules() -> String:
 		["The tamer", [
 			"A tamer skill: in the turn of an own Copy · costs no AP · a few per battle",
 			"Bolt: announced · strikes the Copies on its squares at the start of a turn · a Statue takes no hit",
-			"Guard: a Copy takes no damage until its next turn",
+			"Guard: a Copy takes no damage until its next turn · by its upgrade it is not pushed or pulled either · Bodyguard still lets it fall",
+			"Quick Hand: in an enemy's turn, after its start, before its first action",
 		]],
 	]
 	var t := ""
