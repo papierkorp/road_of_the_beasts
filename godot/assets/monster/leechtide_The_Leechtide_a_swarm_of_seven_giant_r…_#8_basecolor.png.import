@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cswnkd074cuj1"
-path="res://.godot/imported/leechtide_The_Leechtide_a_swarm_of_seven_giant_r…_#8_basecolor.jpg-5fab02503c3fe464d100a0192672bc5b.ctex"
+uid="uid://dj5s4jhyrimlx"
+path="res://.godot/imported/leechtide_The_Leechtide_a_swarm_of_seven_giant_r…_#8_basecolor.png-eb1fd861cb5cbe324d9a962c7468635a.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "597d579800dcf70ec59b54901b2fc3e1"
+"md5": "dedaca82596f31ac3bcd26b4391e8093"
 }
 
 [deps]
 
-source_file="res://assets/monster/leechtide_The_Leechtide_a_swarm_of_seven_giant_r…_#8_basecolor.jpg"
-dest_files=["res://.godot/imported/leechtide_The_Leechtide_a_swarm_of_seven_giant_r…_#8_basecolor.jpg-5fab02503c3fe464d100a0192672bc5b.ctex"]
+source_file="res://assets/monster/leechtide_The_Leechtide_a_swarm_of_seven_giant_r…_#8_basecolor.png"
+dest_files=["res://.godot/imported/leechtide_The_Leechtide_a_swarm_of_seven_giant_r…_#8_basecolor.png-eb1fd861cb5cbe324d9a962c7468635a.ctex"]
 
 [params]
 
