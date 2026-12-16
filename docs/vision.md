@@ -22,7 +22,7 @@ flowchart LR
 - **The save lasts:** nothing ends a game for good, and nothing caught is taken away.
 - **Not a roguelike:** no runs, no restart, no choice at the start that shuts parts of the game out.
 - **Offline and single player.** A multiplayer part for battles alone may follow much later, or never.
-- **Playable on a phone,** in landscape, and on a PC alike.
+- **Made for the PC;** a phone in landscape is a possible addition.
 - **Genre:** xuanhuan first, with wuxia and xianxia: more fantasy than history.
 
 ## 2. The Overworld

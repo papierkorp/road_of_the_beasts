@@ -1,6 +1,6 @@
 # Project
 
-- **Road of the Beasts:** ein Monster-Sammelspiel mit deterministischen, rundenbasierten Monsterkämpfen; offline, Einzelspieler, am Handy (Querformat) wie am PC spielbar. Kein Roguelike: Der Spielstand bleibt, die Sammlung wächst.
+- **Road of the Beasts:** ein Monster-Sammelspiel mit deterministischen, rundenbasierten Monsterkämpfen; offline, Einzelspieler, gemacht für den PC; das Handy (Querformat) ist ein möglicher Zusatz. Kein Roguelike: Der Spielstand bleibt, die Sammlung wächst.
 - **Designziel:** „Easy to learn, hard to master“: wenige, einheitliche und gut lesbare Regeln; Tiefe entsteht aus Kombinationen und Entscheidungen, nicht aus Sonderregeln. Vorschläge daran messen, Ausnahmen begründen.
 - **Der Kampf:** „Ankündigen und Schieben“; seine Idee steht in [docs/battle/battle.md §1](docs/battle/battle.md#1-the-idea). Regel-, Inhalts- und Zahlenvorschläge daran messen.
 - **Rahmen:** [docs/vision.md](docs/vision.md) beschreibt das Spiel im Ganzen und geht den Regeldateien vor.

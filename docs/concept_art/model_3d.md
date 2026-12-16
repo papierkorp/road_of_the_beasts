@@ -61,7 +61,7 @@ Otherwise generate again, or go back to step 1 with a clearer picture. Two or th
 ## Step 3 · The Mesh for the Game (Tripo, Retopology)
 
 - **Output:** quads.
-- **Target:** about 8 000 faces (working value: the figure is small on a phone).
+- **Target:** about 8 000 faces (working value: the figure is small on the board).
 - **Texture:** 1024 or 2048, baked from the full model if the tool offers it.
 
 Check afterwards that the outline has not collapsed: legs, warts and reeds still read.
@@ -102,7 +102,7 @@ Godot imports GLB directly. The game plays the clips by name: `Idle`, `Walk` or 
 With the file in place the game shows the model: in a battle wherever the species fights (or set by hand in “Show Board”), and in the small overworld, where the models come first and the paper figures after them. Then judge:
 
 - **Look:** does the dark, realistic figure please in the battle and in the overworld, and does it sit on the board laid as dark stone?
-- **Readability:** is the facing clear at the size of a square, on the phone?
+- **Readability:** is the facing clear at the size of a square?
 - **Movement:** do the presets fit a toad, or does it move like a dog?
 - **Effort:** minutes and tries for this one monster, times 64.
 
