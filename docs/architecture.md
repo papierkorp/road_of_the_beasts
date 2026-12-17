@@ -3,7 +3,7 @@
 How the game is built anew in its own repository: modules, data, interfaces, folders, tests and what comes over from `godot/`.
 
 - **This file owns** the structure of the code. The rules stand in [battle/battle.md](battle/battle.md), [battle/monsters.md](battle/monsters.md) and [battle/tamer.md](battle/tamer.md), the frame in [vision.md](vision.md); the code follows them and this file says where each rule lives.
-- **Status:** a draft of the agent (T72); the layering was chosen without the user and stands in T72 under “To confirm”.
+- **Status:** decided as the plan of the rebuild (T72); the rebuild begins once the overworld is designed and built in `godot/`.
 - **Engine:** Godot 4.7, GDScript, typed throughout. Offline, single player, PC first.
 
 ---
@@ -161,7 +161,7 @@ A passive or a trait is looked up where its rule acts (`traits.gd` answers “ho
 
 ## 6. Overworld
 
-Not defined beyond [overworld.md](overworld/overworld.md). What the architecture fixes:
+Its rules stand in [overworld.md](overworld/overworld.md). It is designed and built first in `godot/`, apart from the battle in the same way, and comes over with the battle. What the architecture fixes:
 
 - It keeps the collection as `MonsterRecord`s and the player's `TamerRecord`, in the save.
 - A wild monster is a `MonsterRecord` the `Spawner` draws when it appears; its look comes from its `SpeciesDef`.
@@ -195,7 +195,7 @@ Not defined beyond [overworld.md](overworld/overworld.md). What the architecture
 | The Input Map, the Android preset | taken over from `project.godot` and `export_presets.cfg` |
 | The rules (`nx_battle.gd`, `nx_unit.gd`, `nx_content.gd`, `nx_build.gd`) | written anew against the rule files; the old code is the reference |
 | Screens (`nx_setup_screen.gd`, `nx_battle_screen.gd`, `nx_board_2d.gd`, `nx_overview.gd`) | written anew on actions and events |
-| `overworld/world_demo.gd` | stays behind as a look; the overworld is built once it is defined |
+| The overworld of `godot/` | written anew by [§6](#6-overworld), as the battle; the old code is the reference |
 
 **Left behind:** the static session (`NxSession`), cards and nodes as dictionaries, effects as free strings, the shared class for Statue and Copy, the unused fields and events of today (T72).
 
@@ -206,4 +206,4 @@ Not defined beyond [overworld.md](overworld/overworld.md). What the architecture
 3. `battle/rules` by the table of [§5](#the-rules-battlerules), the rule tests ported part by part.
 4. `battle/ai` and `sim`: battles played to their end.
 5. `battle/view` and `app`: setup, battle, overview, menu; then the phone.
-6. The overworld, once [overworld.md](overworld/overworld.md) defines it.
+6. The overworld, by what was built and played in `godot/`.
