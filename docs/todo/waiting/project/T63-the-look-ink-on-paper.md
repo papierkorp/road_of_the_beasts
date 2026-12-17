@@ -23,9 +23,9 @@
 
 - To delete, now that the paper figure is chosen: the sheets of nine poses with their code (Emberfang, Cragboar; neither is shown); the models stay while the trial of the 3D model runs. The bodies from code stay as working figures until a monster has its paper figure.
 - The same figure shall serve the overworld and the battle; the overworld is not built.
-- Not drawn: 63 monsters; their prompts (reference pictures of a 3D model) are untried; a swarm as a model too ([concept_art/monsters.md](../../../concept_art/monsters.md)). Not drawn in the new look either: the board (ground, Current, 8 Blocks); its prompts are untried, and the game loads no model of a Block or an overworld thing. Transitions between screens, sounds.
+- Not drawn: 63 monsters; their prompts are untried, a swarm as a model too ([concept_art/monsters.md](../../../concept_art/monsters.md)). Not drawn in the new look either: the board (ground, Current, 8 Blocks); its prompts are untried, and the game loads no model of a Block or an overworld thing. Transitions between screens, sounds.
 - The overworld in its bright look ([concept_art/overworld.md](../../../concept_art/overworld.md)): every ground and thing is in the game, for the user to judge. The tamer is a model (`tamer.glb`); it has no `Idle` of its own yet: a pose of its walk is held.
-- Regions: the mountains are in the demo map, east of the meadow; desert and snow prompts untried ([concept_art/overworld.md](../../../concept_art/overworld.md#regions)); not built: still ice, how a height shows. Which regions: T67.
+- Regions: the mountains are in the demo map, east of the meadow; desert, snow and inside a house (`interior_<thing>`) untried ([concept_art/overworld.md](../../../concept_art/overworld.md#regions)); not built: still ice, how a height shows. Which regions: T67.
 - Not seen on a phone since the battle was rebuilt; the installed build is older.
 
 **Done when:** the user has seen the screens and decided the points above.
