@@ -2,7 +2,7 @@
 
 Prompts for the small map of the overworld ([godot/README.md](../../godot/README.md#look-ink-on-paper)); each is a complete code block to copy. The rules of the overworld are not defined, so this list is no more than what that map shows.
 
-**Status: draft, untried.** The game shows the pictures of the ink look until a new one replaces it under the name given here in `godot/assets/overworld/`; the base tile, the transitions made in code, the standing tall grass and the model of the tamer are not built yet (T63).
+**Status: draft.** Grass, path, water and tall grass are in the game, with the transitions made in code; tree, bush, rock, sign, house and the tamer still show the ink look until a new picture replaces each under the name given here in `godot/assets/overworld/`, and the game loads no model of the tamer yet (T63).
 
 ## The Look of the Overworld
 
@@ -19,6 +19,8 @@ Prompts for the small map of the overworld ([godot/README.md](../../godot/README
 
 ## Base Tile · Grass · `ground_grass.png`
 
+**Done:** in the game.
+
 Made first; every other picture of this file is fitted to it.
 
 ```text
@@ -26,6 +28,8 @@ Seamless tileable ground texture for a top-down monster-collecting adventure gam
 ```
 
 ## Path · `ground_path.png`
+
+**Done:** in the game.
 
 With the base tile as the reference picture.
 
@@ -35,6 +39,8 @@ Seamless tileable ground texture for a top-down monster-collecting adventure gam
 
 ## Water · `ground_water.png`
 
+**Done:** in the game.
+
 With the base tile as the reference picture. The game moves it and lays the bank.
 
 ```text
@@ -42,6 +48,8 @@ Seamless tileable ground texture for a top-down monster-collecting adventure gam
 ```
 
 ## Tall Grass · `tallgrass.png`
+
+**Done:** in the game.
 
 With the base tile as the reference picture. One clump stands on each square of tall grass, on the base tile, and hides the lower half of a monster in it.
 

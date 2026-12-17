@@ -1,8 +1,8 @@
 extends Control
 ## A look at an overworld seen from above, as in Pokémon: a small map to walk, with a monster that follows and
 ## wild monsters as paper figures. It is a picture to judge the look by: no rule of the overworld lives here, and
-## walking into a wild monster only says so. Every thing is drawn in code until a picture of it lies in
-## `assets/overworld/` (`ART`, the names in `_art`).
+## walking into a wild monster only says so. The grounds are pictures laid by a shader (`_lay_ground`); every thing
+## that stands is drawn in code until a picture of it lies in `assets/overworld/` (`ART`, the names in `_art`).
 
 const MENU_SCENE := "res://game/menu.tscn"
 const ART := "res://assets/overworld/%s.png"
@@ -12,7 +12,13 @@ const STRIDE_TIME := 0.5
 ## Squares of the map the window shows from top to bottom.
 const ROWS_SEEN := 8.5
 ## Squares one picture of a ground lies over, each way.
-const GROUND_SPAN := 2
+const GROUND_SPAN := 2.0
+## The grounds, laid by `GROUND_SHADER` from the pictures `ground_grass` (the base tile), `ground_path`, `ground_water`.
+const GROUND_SHADER := "res://overworld/ground.gdshader"
+## Tall grass: two clumps a square, `CLUMP_WIDE` squares wide, their feet so far down the square, the one behind
+## the other.
+const CLUMP_WIDE := 1.25
+const CLUMP_FEET: Array[Vector2] = [Vector2(0.3, 0.5), Vector2(0.58, 0.97)]
 ## The species shown: every one that has a paper figure, in turn.
 const FALLBACK: StringName = &"cragboar"
 
@@ -39,16 +45,13 @@ const MAP: Array[String] = [
 ]
 const DIRS := {&"world_north": Vector2i(0, -1), &"world_south": Vector2i(0, 1), &"world_west": Vector2i(-1, 0), &"world_east": Vector2i(1, 0)}
 
-const GRASS := Color(0.62, 0.74, 0.47)
 const TALL := Color(0.36, 0.58, 0.36)
-const PATH := Color(0.84, 0.72, 0.5)
-const WATER := Color(0.36, 0.6, 0.76)
 const LEAF := Color(0.2, 0.47, 0.36)
 const EDGE := Color(0.98, 0.96, 0.92)          # the pale paper edge of everything that is cut out
 
 var _t := 96.0
 var _world: Node2D
-var _ground: Node2D
+var _ground: ColorRect
 var _stage: Node2D
 var _art := {}
 var _blocked := {}                         # square -> true: nothing walks there
@@ -77,10 +80,7 @@ func _ready() -> void:
 	_t = floorf(get_viewport_rect().size.y / ROWS_SEEN)
 	_world = Node2D.new()
 	add_child(_world)
-	_ground = Node2D.new()
-	_ground.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	_ground.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_ground.draw.connect(_draw_ground)
+	_ground = _lay_ground()
 	_world.add_child(_ground)
 	_stage = Node2D.new()
 	_stage.y_sort_enabled = true
@@ -169,6 +169,8 @@ func _build() -> void:
 	for y in MAP.size():
 		for x in MAP[y].length():
 			var c := Vector2i(x, y)
+			if _ground_of(c) == ":":
+				_clump(c)
 			match MAP[y][x]:
 				"~":
 					_blocked[c] = true
@@ -221,6 +223,22 @@ func _stand(c: Vector2i, name: String, wide: float, draw: Callable) -> void:
 	else:
 		holder.draw.connect(draw.bind(holder, Vector2(c)))
 	_stage.add_child(holder)
+
+
+## The tall grass on square `c`: clumps in front of the lower half of whoever stands there; it blocks nothing.
+func _clump(c: Vector2i) -> void:
+	if not ResourceLoader.exists(ART % "tallgrass"):
+		return
+	var pic: Texture2D = load(ART % "tallgrass")
+	for k in CLUMP_FEET.size():
+		var s := Sprite2D.new()
+		s.texture = pic
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		s.scale = Vector2.ONE * _t * CLUMP_WIDE * (0.9 + 0.2 * _dice(Vector2(c), 3 + k)) / pic.get_width()
+		s.flip_h = _dice(Vector2(c), 7 + k) < 0.5
+		s.offset = Vector2(0, -pic.get_height() / 2.0)
+		s.position = (Vector2(c) + CLUMP_FEET[k] + Vector2(0.16 * (_dice(Vector2(c), 11 + k) - 0.5), 0)) * _t
+		_stage.add_child(s)
 
 
 ## A figure: the model of a species, else its paper figure, or that of the picture `name` in `assets/overworld/`;
@@ -427,52 +445,28 @@ func _dice(c: Vector2, k: int) -> float:
 	return fposmod(sin(c.x * 12.9898 + c.y * 78.233 + k * 37.719) * 43758.5453, 1.0)
 
 
-func _draw_ground() -> void:
-	var g := _ground
-	var size := Vector2(MAP[0].length(), MAP.size())
-	var paper: Texture2D = load("res://assets/board/plain.png")
-	g.draw_texture_rect_region(paper, Rect2(Vector2.ZERO, size * _t), Rect2(Vector2.ZERO, Vector2(paper.get_size()) * size / 3.0))
-	var names := {".": "ground_grass", ":": "ground_tallgrass", ",": "ground_path", "~": "ground_water"}
-	var colours := {".": GRASS, ":": GRASS, ",": PATH, "~": WATER}
-	for y in MAP.size():
-		for x in MAP[y].length():
-			var c := Vector2i(x, y)
-			var k := _ground_of(c)
-			var r := Rect2(Vector2(c) * _t, Vector2.ONE * _t)
-			var pic := _picture(names[k])
-			if pic != null:
-				g.draw_texture_rect_region(pic, r, Rect2(Vector2(x % GROUND_SPAN, y % GROUND_SPAN) * Vector2(pic.get_size()) / GROUND_SPAN, Vector2(pic.get_size()) / GROUND_SPAN))
-				continue
-			g.draw_rect(r, Color(colours[k], 0.78))
-			var at := Vector2(c)
-			match k:
-				".":
-					for i in 3:
-						var p := r.position + Vector2(_dice(at, i), _dice(at, i + 9)) * _t * 0.8 + Vector2.ONE * _t * 0.1
-						for s in 3:
-							g.draw_line(p + Vector2((s - 1) * _t * 0.04, 0), p + Vector2((s - 1) * _t * 0.07, -_t * 0.09), Color(LEAF, 0.55), 2.0, true)
-				":":
-					for i in 9:
-						var p := r.position + Vector2((i % 3 + 0.25 + 0.5 * _dice(at, i)) / 3.0, (i / 3 + 0.5 + 0.4 * _dice(at, i + 5)) / 3.0) * _t
-						for s in 4:
-							var tip := p + Vector2((s - 1.5) * _t * 0.07, -_t * (0.2 + 0.08 * _dice(at, i * 4 + s)))
-							g.draw_line(p + Vector2((s - 1.5) * _t * 0.03, 0), tip, Color(TALL.darkened(0.15 * (s % 2)), 0.95), maxf(3.0, _t * 0.035), true)
-				",":
-					for i in 5:
-						g.draw_circle(r.position + Vector2(_dice(at, i), _dice(at, i + 7)) * _t, _t * 0.018, Color(UiTheme.INK, 0.3))
-				"~":
-					for i in 2:
-						var p := r.position + Vector2(0.15 + 0.4 * _dice(at, i), 0.3 + 0.45 * i) * _t
-						g.draw_arc(p + Vector2(_t * 0.1, 0), _t * 0.1, PI * 1.1, PI * 1.9, 8, Color(EDGE, 0.8), 3.0, true)
-						g.draw_arc(p + Vector2(_t * 0.28, 0), _t * 0.1, PI * 1.1, PI * 1.9, 8, Color(EDGE, 0.8), 3.0, true)
-	for y in MAP.size():                          # an ink line where one ground meets another
-		for x in MAP[y].length():
+## The grounds of the whole map as one rectangle: `GROUND_SHADER` lays the base tile, paths and water from a map
+## of one pixel per square and makes every transition.
+func _lay_ground() -> ColorRect:
+	var size := Vector2i(MAP[0].length(), MAP.size())
+	var map := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+	for y in size.y:
+		for x in size.x:
 			var k := _ground_of(Vector2i(x, y))
-			var o := Vector2(x, y) * _t
-			if k != _ground_of(Vector2i(x + 1, y)) and (k == "~" or _ground_of(Vector2i(x + 1, y)) == "~" or k == "," or _ground_of(Vector2i(x + 1, y)) == ","):
-				g.draw_line(o + Vector2(_t, 0), o + Vector2(_t, _t), Color(UiTheme.INK, 0.5), 3.0, true)
-			if k != _ground_of(Vector2i(x, y + 1)) and (k == "~" or _ground_of(Vector2i(x, y + 1)) == "~" or k == "," or _ground_of(Vector2i(x, y + 1)) == ","):
-				g.draw_line(o + Vector2(0, _t), o + Vector2(_t, _t), Color(UiTheme.INK, 0.5), 3.0, true)
+			map.set_pixel(x, y, Color(1.0 if k == "," else 0.0, 1.0 if k == "~" else 0.0, 0.0))
+	var mat := ShaderMaterial.new()
+	mat.shader = load(GROUND_SHADER)
+	mat.set_shader_parameter("grass_tex", _picture("ground_grass"))
+	mat.set_shader_parameter("path_tex", _picture("ground_path"))
+	mat.set_shader_parameter("water_tex", _picture("ground_water"))
+	mat.set_shader_parameter("map_tex", ImageTexture.create_from_image(map))
+	mat.set_shader_parameter("squares", Vector2(size))
+	mat.set_shader_parameter("span", GROUND_SPAN)
+	var g := ColorRect.new()
+	g.material = mat
+	g.size = Vector2(size) * _t
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return g
 
 
 ## A shape cut from paper: its pale edge, its colour, its ink line.

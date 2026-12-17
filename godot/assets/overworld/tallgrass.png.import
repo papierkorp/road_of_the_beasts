@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cl8o8h1q33sq5"
-path="res://.godot/imported/ground_tallgrass.png-d7333db52b8909b2a099d94fa0885c14.ctex"
+uid="uid://bksik8asnpyn2"
+path="res://.godot/imported/tallgrass.png-88671137e4c3031092c2413044679bd5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/overworld/ground_tallgrass.png"
-dest_files=["res://.godot/imported/ground_tallgrass.png-d7333db52b8909b2a099d94fa0885c14.ctex"]
+source_file="res://assets/overworld/tallgrass.png"
+dest_files=["res://.godot/imported/tallgrass.png-88671137e4c3031092c2413044679bd5.ctex"]
 
 [params]
 
