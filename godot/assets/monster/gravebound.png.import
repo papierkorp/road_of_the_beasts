@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dda8na3fy8hlj"
-path="res://.godot/imported/gravebound.png-121c05be4cd9a5d3f138c71bf467ff57.ctex"
+path="res://.godot/imported/gravebound.png-7565b98a3e9fbe0d4e5ca54deb4eb168.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/monster/gravebound.png"
-dest_files=["res://.godot/imported/gravebound.png-121c05be4cd9a5d3f138c71bf467ff57.ctex"]
+dest_files=["res://.godot/imported/gravebound.png-7565b98a3e9fbe0d4e5ca54deb4eb168.ctex"]
 
 [params]
 
