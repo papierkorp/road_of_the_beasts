@@ -1,0 +1,75 @@
+# The Overworld: Mountains
+
+Prompts of one region of the overworld; each is a complete code block to copy. The look, the base tile and how the game lays the pictures: [overworld.md](../overworld.md). The regions of the map and where this one lies are not defined (T67).
+
+**Status: draft, untried.** The game does not lay this region yet; the file names are a draft (T63).
+
+**The base tile** is short, sparse mountain grass between gravel. A Rock that stands is warm grey, clearly apart from the grey of the background, so that the grey can be cut away.
+
+## Base Tile · Mountain Ground · `mountain_ground.png`
+
+Made first; every other picture of this file is fitted to it.
+
+```text
+Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon. Ground of a high mountain meadow: short tough grass in a muted sage green, thin in places, with fine grey-brown gravel and a few small flat stones showing between the blades, and a very few tiny white and purple flowers. Every detail is small: the picture covers two by two squares of the map and one square is about one pace wide. The pattern is even over the whole picture, with no single object, patch or edge that stands out, and it repeats without a visible seam on all four edges. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast, mid-bright in value; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Light: soft daylight from straight above, no cast shadows, no light from one side. No objects, no large rocks, no water, no text, no frame, no signature, no watermark.
+```
+
+## Path · `mountain_path.png`
+
+With the base tile of this region as the reference picture.
+
+```text
+Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in exactly the same painting style, brushwork, scale and light as the reference picture. A mountain path: packed grey-brown gravel and grit with a few small flat stones set into it. Close in brightness to the base tile of the reference. Only the path, evenly over the whole picture: no grass, no edge, no border, no ruts. Every detail is small: the picture covers two by two squares of the map and one square is about one pace wide. The pattern is even over the whole picture, with no single object, patch or edge that stands out, and it repeats without a visible seam on all four edges. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast, mid-bright in value; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Light: soft daylight from straight above, no cast shadows, no light from one side. No objects, no text, no frame, no signature, no watermark.
+```
+
+## Water · `mountain_water.png`
+
+With the base tile of this region as the reference picture. The game moves it and lays the bank.
+
+```text
+Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in exactly the same painting style, brushwork, scale and light as the reference picture. Clear cold water of a mountain stream, the same depth everywhere: a clear blue-green, with soft pale bands of light on the surface and a few small streaks of white where it runs. Only open water, evenly over the whole picture: no shore, no stones, no plants, no foam. Every detail is small: the picture covers two by two squares of the map and one square is about one pace wide. The pattern is even over the whole picture, with no single object, patch or edge that stands out, and it repeats without a visible seam on all four edges. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast, mid-bright in value; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Light: soft daylight from straight above, no cast shadows, no light from one side. No objects, no text, no frame, no signature, no watermark.
+```
+
+## Tall Grass · `mountain_tallgrass.png`
+
+With the base tile of this region as the reference picture; it stands on the base tile, one or two to a square, and hides the lower half of a monster in it.
+
+```text
+Game asset for a top-down monster-collecting adventure game, one single object, square 1024x1024: one dense clump of tough tall mountain grass, about knee-high, a little wider than tall, broad upright blades in silvery sage green with a few sprigs of purple heather between them; the base of the clump is the colour of the base tile of the reference so that it grows out of it. Thick, solid blades in clear groups, no hair-thin strands. View: the whole thing in three-quarter view from the front and slightly above, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+## Tree · `mountain_tree.png`, `mountain_tree_2.png` …
+
+Two or three looks; for each further look one sentence of the shape is changed (a tall straight pine; a low pine bent by the wind; a young pine).
+
+```text
+Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a sturdy mountain pine with a straight reddish-brown trunk, a few strong roots at its foot and a crown of dense dark-green needles in large solid tiers, lighter where the sun touches the top. View: the whole thing in three-quarter view from the front and slightly above, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+## Bush · `mountain_bush.png`
+
+```text
+Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a low round juniper bush, knee-high, with dense blue-green needles in solid clumps and a few small dusty-blue berries. View: the whole thing in three-quarter view from the front and slightly above, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+## Rock · `mountain_rock.png`, `mountain_rock_2.png`
+
+```text
+Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a large boulder, waist-high, of warm grey granite with a pinkish tone, rounded edges, a few cracks and small patches of pale green and orange lichen; clearly warmer and lighter than the grey background. View: the whole thing in three-quarter view from the front and slightly above, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+## Cliff · `mountain_cliff.png`
+
+How the map shows a height is not defined (T63): this is one piece of a cliff face that stands on a square, as a draft to try.
+
+```text
+Game asset for a top-down monster-collecting adventure game, one single object, square 1024x1024: one piece of a low cliff face, one square wide and about as high as a person, a wall of warm grey layered stone with flat ledges, a few cracks and tufts of sage-green grass on its top edge; its left and right sides are cut straight so that pieces can stand side by side. View: the face seen straight on from the front and slightly above, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+## House · `mountain_house.png`
+
+A house covers 3 squares in width.
+
+```text
+Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a small mountain hut in old Chinese style, wider than tall: a low base of fitted grey stones, walls of dark weathered timber, a curved roof of grey slate tiles weighed down with a few flat stones, a wooden door in the middle and a paper window on each side, a low stone step before the door. View: the front of the house seen straight on from slightly above, the door in the middle facing the viewer, not turned to show a corner, the whole house centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
