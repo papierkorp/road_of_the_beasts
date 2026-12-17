@@ -2,11 +2,13 @@
 
 Prompts of one region of the overworld; each is a complete code block to copy. The look, the base tile and how the game lays the pictures: [overworld.md](../overworld.md). The regions of the map and where this one lies are not defined (T67).
 
-**Status: draft, untried.** The game does not lay this region yet; the file names are a draft (T63).
+**Status: draft.** Every picture of this file is in the demo map, east of the meadow; the file names are a draft (T63).
 
 **The base tile** is short, sparse mountain grass between gravel. A Rock that stands is warm grey, clearly apart from the grey of the background, so that the grey can be cut away.
 
 ## Base Tile · Mountain Ground · `mountain_ground.png`
+
+**Done:** in the game.
 
 Made first; every other picture of this file is fitted to it.
 
@@ -16,6 +18,8 @@ Seamless tileable ground texture for a top-down monster-collecting adventure gam
 
 ## Path · `mountain_path.png`
 
+**Done:** in the game.
+
 With the base tile of this region as the reference picture.
 
 ```text
@@ -23,6 +27,8 @@ Seamless tileable ground texture for a top-down monster-collecting adventure gam
 ```
 
 ## Water · `mountain_water.png`
+
+**Done:** in the game.
 
 With the base tile of this region as the reference picture. The game moves it and lays the bank.
 
@@ -32,6 +38,8 @@ Seamless tileable ground texture for a top-down monster-collecting adventure gam
 
 ## Tall Grass · `mountain_tallgrass.png`
 
+**Done:** in the game.
+
 With the base tile of this region as the reference picture; it stands on the base tile, one or two to a square, and hides the lower half of a monster in it.
 
 ```text
@@ -39,6 +47,8 @@ Game asset for a top-down monster-collecting adventure game, one single object, 
 ```
 
 ## Tree · `mountain_tree.png`, `mountain_tree_2.png` …
+
+**Done:** in the game.
 
 Two or three looks; for each further look one sentence of the shape is changed (a tall straight pine; a low pine bent by the wind; a young pine).
 
@@ -48,17 +58,23 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 
 ## Bush · `mountain_bush.png`
 
+**Done:** in the game.
+
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a low round juniper bush, knee-high, with dense blue-green needles in solid clumps and a few small dusty-blue berries. View: the whole thing in three-quarter view from the front and slightly above, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
 ```
 
 ## Rock · `mountain_rock.png`, `mountain_rock_2.png`
 
+**Done:** in the game.
+
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a large boulder, waist-high, of warm grey granite with a pinkish tone, rounded edges, a few cracks and small patches of pale green and orange lichen; clearly warmer and lighter than the grey background. View: the whole thing in three-quarter view from the front and slightly above, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
 ```
 
 ## Cliff · `mountain_cliff.png`
+
+**Done:** in the game.
 
 How the map shows a height is not defined (T63): this is one piece of a cliff face that stands on a square, as a draft to try.
 
@@ -67,6 +83,8 @@ Game asset for a top-down monster-collecting adventure game, one single object, 
 ```
 
 ## House · `mountain_house.png`
+
+**Done:** in the game.
 
 A house covers 3 squares in width.
 

@@ -17,7 +17,7 @@ What every region of the overworld shares: its look, the base tile and how the g
 - **What stands** (tall grass, tree, bush, rock, sign, house) is one thing on flat grey in three-quarter view from the front and slightly above, its foot at the bottom; the game cuts the grey away. Its colours come from the same daylight as the grounds, and they lie clearly apart from the grey, or the cut eats into it (a pale grey stone is hard to cut).
 - **A house shows its front straight on,** the door in the middle facing the viewer: a house seen over a corner stands askew on the squares.
 - **Looks:** a thing may have several looks, `<name>_2`, `<name>_3`, which the game takes in turn; for each a prompt changes one sentence of the shape.
-- **The transitions between two regions** (grass to sand, grass to snow) are made by the game like those inside a region; it does not make them yet.
+- **The transitions between two regions** (grass to gravel, grass to sand) are made by the game like those inside a region: the grounds of the two fray into each other over about three squares.
 - **The tamer** is a person for a 3D model with bones, made like a monster ([model_3d.md](model_3d.md)).
 
 ## Regions
@@ -25,7 +25,7 @@ What every region of the overworld shares: its look, the base tile and how the g
 | Region | Base tile | Prompts | In the game |
 |---|---|---|---|
 | Meadow | short grass | [overworld/meadow.md](overworld/meadow.md) | yes |
-| Mountains | sparse mountain grass and gravel | [overworld/mountain.md](overworld/mountain.md) | no |
+| Mountains | sparse mountain grass and gravel | [overworld/mountain.md](overworld/mountain.md) | yes |
 | Desert | fine sand | [overworld/desert.md](overworld/desert.md) | no |
 | Snow | snow | [overworld/snow.md](overworld/snow.md) | no |
 

@@ -3,6 +3,7 @@ extends Control
 ## wild monsters as paper figures. It is a picture to judge the look by: no rule of the overworld lives here, and
 ## walking into a wild monster only says so. The grounds are pictures laid by a shader (`_lay_ground`); every thing
 ## that stands is drawn in code until a picture of it lies in `assets/overworld/` (`ART`, the names in `_art`).
+## Two regions meet on the map: the meadow and the mountains (`MOUNTAIN_FROM`).
 
 const MENU_SCENE := "res://game/menu.tscn"
 const ART := "res://assets/overworld/%s.png"
@@ -13,7 +14,8 @@ const STRIDE_TIME := 0.5
 const ROWS_SEEN := 8.5
 ## Squares one picture of a ground lies over, each way.
 const GROUND_SPAN := 2.0
-## The grounds, laid by `GROUND_SHADER` from the pictures `ground_grass` (the base tile), `ground_path`, `ground_water`.
+## The grounds, laid by `GROUND_SHADER` from the pictures `ground_grass` (the base tile), `ground_path`, `ground_water`,
+## and in the mountains `mountain_ground`, `mountain_path`, `mountain_water`.
 const GROUND_SHADER := "res://overworld/ground.gdshader"
 ## Tall grass: two clumps a square, `CLUMP_WIDE` squares wide, their feet so far down the square, the one behind
 ## the other.
@@ -22,27 +24,37 @@ const CLUMP_FEET: Array[Vector2] = [Vector2(0.3, 0.5), Vector2(0.58, 0.97)]
 ## The species shown: every one that has a paper figure, in turn.
 const FALLBACK: StringName = &"cragboar"
 
-## `.` grass, `:` tall grass, `,` path, `~` water, `T` tree, `o` bush, `R` rock, `S` sign, `H` the upper left
-## square of a house of 3 × 2 squares (the other five are `h`), `P` the player, `F` its monster, `W` a wild monster.
+## `.` grass, `:` tall grass, `,` path, `~` water, `T` tree, `o` bush, `R` rock, `C` cliff, `S` sign, `H` the upper
+## left square of a house of 3 × 2 squares (the other five are `h`), `P` the player, `F` its monster, `W` a wild
+## monster. Each row is meadow up to the column `MOUNTAIN_FROM` names, mountains from there on.
 const MAP: Array[String] = [
-	"TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-	"T....T....::::::....TT.....T",
-	"T.........::W:::.........o.T",
-	"T..Hhh....::::::....~~~~...T",
-	"T..hhh.....::W:....~~~~~~..T",
-	"T...,..S..........~~~~~~~..T",
-	"T...,,,,,,,,,,,,,,,,,,~~~..T",
-	"T.o.....PF....,....~~,~~...T",
-	"T.............,.....~,~....T",
-	"TT....R.......,......,.....T",
-	"T....RR....T..,..::::,:::..T",
-	"T..........TT.,..::::,W::..T",
-	"T..:::::....T.,..::::,:::..T",
-	"T..::W::......,,,,,,,,.....T",
-	"T..:::::..o............Hhh.T",
-	"T.....................Shhh.T",
-	"TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+	"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+	"T....T....::::::....TT........T.....T.::::.T",
+	"T.........::W:::.........o......CCCC..:W:::T",
+	"T..Hhh....::::::....~~~~......R.......::::.T",
+	"T..hhh.....::W:....~~~~~~.........T.....o..T",
+	"T...,..S..........~~~~~~~........~~~~......T",
+	"T...,,,,,,,,,,,,,,,,,,~~~.......~~~~~~..R..T",
+	"T.o.....PF....,....~~,~~.........~~~~...T..T",
+	"T.............,.....~,~.......T......,.....T",
+	"TT....R.......,......,...............,.Hhh.T",
+	"T....RR....T..,..::::,:::.....::.....,.hhh.T",
+	"T..........TT.,..::::,W::....:W:.....,,,,..T",
+	"T..:::::....T.,..::::,:::.....::..o..,..S..T",
+	"T..::W::......,,,,,,,,,,,,,,,,,,,,,,,,.....T",
+	"T..:::::..o............Hhh....T........CCC.T",
+	"T.....................Shhh.......R.....T...T",
+	"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 ]
+const MOUNTAIN_FROM: Array[int] = [28, 28, 28, 29, 29, 28, 28, 28, 28, 29, 29, 28, 28, 28, 28, 29, 29]
+## The regions after the meadow: a picture `<region>_<thing>` stands in for `<thing>` on its squares, the meadow's
+## picture where it has none.
+const MOUNTAIN := "mountain_"
+## Squares over which the grounds of one region fade into the next.
+const BORDER_WIDE := 3.0
+## How many squares wide a picture stands: the name of the picture, else of the thing.
+const WIDE := {"tree": 1.9, "bush": 0.95, "rock": 1.0, "sign": 0.9, "house": 3.0, "cliff": 1.15,
+		"mountain_tree": 1.35, "mountain_bush": 1.0, "mountain_rock": 0.95}
 const DIRS := {&"world_north": Vector2i(0, -1), &"world_south": Vector2i(0, 1), &"world_west": Vector2i(-1, 0), &"world_east": Vector2i(1, 0)}
 
 const TALL := Color(0.36, 0.58, 0.36)
@@ -140,6 +152,18 @@ func _kind(c: Vector2i) -> String:
 	return MAP[c.y][c.x]
 
 
+## The prefix of the region square `c` lies in: "" for the meadow.
+func _region(c: Vector2i) -> String:
+	var y := clampi(c.y, 0, MOUNTAIN_FROM.size() - 1)
+	return MOUNTAIN if c.x >= MOUNTAIN_FROM[y] else ""
+
+
+## The picture of `thing` on square `c`: that of its region, else the meadow's.
+func _art_name(c: Vector2i, thing: String) -> String:
+	var own := _region(c) + thing
+	return own if ResourceLoader.exists(ART % own) else thing
+
+
 ## The ground of a square: a wild monster stands in tall grass, everything else that stands on grass.
 func _ground_of(c: Vector2i) -> String:
 	var k := _kind(c)
@@ -175,18 +199,20 @@ func _build() -> void:
 				"~":
 					_blocked[c] = true
 				"T":
-					_stand(c, "tree", 1.9, _draw_tree)
+					_stand(c, "tree", _draw_tree)
 				"o":
-					_stand(c, "bush", 0.95, _draw_bush)
+					_stand(c, "bush", _draw_bush)
 				"R":
-					_stand(c, "rock", 1.0, _draw_rock)
+					_stand(c, "rock", _draw_rock)
+				"C":
+					_stand(c, "cliff", _draw_rock)
 				"S":
-					_stand(c, "sign", 0.9, _draw_sign)
+					_stand(c, "sign", _draw_sign)
 				"H":
 					for dy in 2:
 						for dx in 3:
 							_blocked[c + Vector2i(dx, dy)] = true
-					_stand(c + Vector2i(1, 1), "house", 3.0, _draw_house)
+					_stand(c + Vector2i(1, 1), "house", _draw_house)
 				"P":
 					_player_at = c
 					_player = _figure("tamer", &"")
@@ -204,12 +230,14 @@ func _build() -> void:
 							heading = _rng.randf() * TAU, strides = 0, rest = _rng.randf_range(0.2, 1.5)})
 
 
-## Something that stands on square `c` and takes it: its picture `name` if there is one, `wide` squares wide with
-## its foot on the square, else what `draw` paints.
-func _stand(c: Vector2i, name: String, wide: float, draw: Callable) -> void:
+## Something that stands on square `c` and takes it: the picture of the `thing` in its region if there is one,
+## `WIDE` squares wide with its foot on the square, else what `draw` paints.
+func _stand(c: Vector2i, thing: String, draw: Callable) -> void:
 	_blocked[c] = true
 	var holder := Node2D.new()
 	holder.position = _feet(c)
+	var name := _art_name(c, thing)
+	var wide: float = WIDE.get(name, WIDE.get(thing, 1.0))
 	if ResourceLoader.exists(ART % name):
 		var looks: Array[String] = [name]          # more looks of a thing: `<name>_2.png`, `<name>_3.png`, ...
 		while ResourceLoader.exists(ART % ("%s_%d" % [name, looks.size() + 1])):
@@ -227,9 +255,10 @@ func _stand(c: Vector2i, name: String, wide: float, draw: Callable) -> void:
 
 ## The tall grass on square `c`: clumps in front of the lower half of whoever stands there; it blocks nothing.
 func _clump(c: Vector2i) -> void:
-	if not ResourceLoader.exists(ART % "tallgrass"):
+	var name := _art_name(c, "tallgrass")
+	if not ResourceLoader.exists(ART % name):
 		return
-	var pic: Texture2D = load(ART % "tallgrass")
+	var pic: Texture2D = _picture(name)
 	for k in CLUMP_FEET.size():
 		var s := Sprite2D.new()
 		s.texture = pic
@@ -453,12 +482,16 @@ func _lay_ground() -> ColorRect:
 	for y in size.y:
 		for x in size.x:
 			var k := _ground_of(Vector2i(x, y))
-			map.set_pixel(x, y, Color(1.0 if k == "," else 0.0, 1.0 if k == "~" else 0.0, 0.0))
+			var far := clampf((x - MOUNTAIN_FROM[y] + 0.5) / BORDER_WIDE + 0.5, 0.0, 1.0)
+			map.set_pixel(x, y, Color(1.0 if k == "," else 0.0, 1.0 if k == "~" else 0.0, far))
 	var mat := ShaderMaterial.new()
 	mat.shader = load(GROUND_SHADER)
 	mat.set_shader_parameter("grass_tex", _picture("ground_grass"))
 	mat.set_shader_parameter("path_tex", _picture("ground_path"))
 	mat.set_shader_parameter("water_tex", _picture("ground_water"))
+	for part in ["grass", "path", "water"]:                 # the mountains: their own grounds, else the meadow's
+		var own: String = MOUNTAIN + ("ground" if part == "grass" else part)
+		mat.set_shader_parameter(part + "2_tex", _picture(own) if _picture(own) != null else _picture("ground_" + part))
 	mat.set_shader_parameter("map_tex", ImageTexture.create_from_image(map))
 	mat.set_shader_parameter("squares", Vector2(size))
 	mat.set_shader_parameter("span", GROUND_SPAN)
