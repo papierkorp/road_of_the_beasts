@@ -2,7 +2,7 @@
 
 Prompts for the small map of the overworld ([godot/README.md](../../godot/README.md#look-ink-on-paper)); each is a complete code block to copy. The rules of the overworld are not defined, so this list is no more than what that map shows.
 
-**Status: draft.** Grass, path, water and tall grass are in the game, with the transitions made in code; tree, bush, rock, sign, house and the tamer still show the ink look until a new picture replaces each under the name given here in `godot/assets/overworld/`, and the game loads no model of the tamer yet (T63).
+**Status: draft.** Every ground and every thing of this file is in the game, the grounds with the transitions made in code; the tamer still shows its paper figure of the ink look, since the game loads no model of the tamer yet (T63).
 
 ## The Look of the Overworld
 
@@ -59,11 +59,15 @@ Game asset for a top-down monster-collecting adventure game, one single object, 
 
 ## Tree · `tree.png`
 
+**Done:** in the game (four looks: `tree`, `tree_2` to `tree_4`).
+
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a sturdy old broadleaf tree with a short thick trunk of warm grey-brown bark, a few strong roots at its foot and a wide round crown of fresh green leaves in large solid clumps, lighter where the sun touches the top. View: the whole thing in three-quarter view from the front and slightly above, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
 ```
 
 ## Bush · `bush.png`
+
+**Done:** in the game (two looks: `bush`, `bush_2`).
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a low round bush, knee-high, with dense fresh green leaves in solid clumps and a few bright red berries. View: the whole thing in three-quarter view from the front and slightly above, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
@@ -71,17 +75,23 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 
 ## Rock · `rock.png`
 
+**Done:** in the game (two looks: `rock`, `rock_2`).
+
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a rounded boulder, waist-high, of light warm grey stone with a few cracks and small patches of green moss on top. View: the whole thing in three-quarter view from the front and slightly above, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
 ```
 
 ## Sign · `sign.png`
 
+**Done:** in the game.
+
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a wooden signpost, a thick board of warm brown wood on a single sturdy post, with a few carved marks that are not readable letters. View: the whole thing in three-quarter view from the front and slightly above, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
 ```
 
 ## House · `house.png`
+
+**Done:** in the game.
 
 A house covers 3 squares in width.
 

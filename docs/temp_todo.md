@@ -33,7 +33,7 @@ Handover of 2026-12-11, after the seventh monster of the trial of 3D models; ame
 - **Movement on the board,** chosen by the agent and not judged (T63): a body turns on the spot before a skill; a rush is run, faster than a step.
 - **Next, in this order:**
   1. **User:** plays one against one at several stages (“Waiting for the User”) and says what holds.
-  2. **User:** makes further models from the prompts, a swarm among them, and the picture of the stone ground; looks at the new grounds and tall grass of the overworld; makes tree, bush, rock, sign and house in its look and the tamer as a model in Tripo ([concept_art/overworld.md](concept_art/overworld.md)); looks at them in a battle and in the overworld.
+  2. **User:** makes further models from the prompts, a swarm among them, and the picture of the stone ground; looks at the overworld in its new look (grounds, tall grass, trees, bushes, rocks, sign, house); makes the tamer as a model in Tripo ([concept_art/overworld.md](concept_art/overworld.md)); looks at them in a battle and in the overworld.
   3. **Agent:** once the model of the tamer is there, builds it into the overworld instead of the paper figure (T63).
   4. **User:** starts the design of the overworld (T67); it is then built in `godot/`, apart from the battle (T72), before the rebuild.
 - **Not checked by anyone:** the reworked content by hand (new skills, masteries, traits, the price of a node in the setup); the battle on a phone; Quick Hand by hand. Agent checks: rule tests, a headless start of the screens.
