@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dda8na3fy8hlj"
-path="res://.godot/imported/gravehopper.png-121c05be4cd9a5d3f138c71bf467ff57.ctex"
+path="res://.godot/imported/gravebound.png-121c05be4cd9a5d3f138c71bf467ff57.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/monster/gravehopper.png"
-dest_files=["res://.godot/imported/gravehopper.png-121c05be4cd9a5d3f138c71bf467ff57.ctex"]
+source_file="res://assets/monster/gravebound.png"
+dest_files=["res://.godot/imported/gravebound.png-121c05be4cd9a5d3f138c71bf467ff57.ctex"]
 
 [params]
 
