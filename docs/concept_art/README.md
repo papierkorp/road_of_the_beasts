@@ -10,7 +10,7 @@ Prompts for an image generator, **one prompt per thing of the battle**, each a c
 |---|---|
 | [monsters.md](monsters.md) | 64 monsters, one for every square of the grid of Kin and Element (all built as data; a working picture of each lies in `godot/assets/monster/`, rendered from its test body), each with the prompt of the reference picture of its 3D model (trial) |
 | [board.md](board.md) | the two layers of the board: the ground of dark stone, and what stands on it; the Block with a look for each of the 8 Elements |
-| [overworld.md](overworld.md) | what the small map of the overworld shows: four grounds, tree, bush, rock, sign, house and the tamer |
+| [overworld.md](overworld.md) | what the small map of the overworld shows, in a brighter look of its own: the base tile of grass and the grounds fitted to it, tall grass, tree, bush, rock, sign, house and the tamer as a 3D model |
 | [model_3d.md](model_3d.md) | a trial: a monster as a rigged 3D model instead of a paper figure; from its prompt to the file in the game, step by step with the Reedtoad |
 
 Screens and effects have no prompts.
@@ -32,5 +32,7 @@ Screens and effects have no prompts.
 | Jade | `#33806B` |
 | Old gold | `#8F6319` |
 | Stone of the board | `#5A5E66` |
+
+**The overworld is brighter:** painted realism in daylight colours, on which the dark monsters walk ([overworld.md](overworld.md#the-look-of-the-overworld)).
 
 The screens of the game keep the ink look (paper `#EFE6D2`, ink `#1F1C19`).

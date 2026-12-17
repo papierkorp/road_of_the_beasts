@@ -33,11 +33,13 @@ Handover of 2026-12-11, after the seventh monster of the trial of 3D models; ame
 - **Movement on the board,** chosen by the agent and not judged (T63): a body turns on the spot before a skill; a rush is run, faster than a step.
 - **Next, in this order:**
   1. **User:** plays one against one at several stages (“Waiting for the User”) and says what holds.
-  2. **User:** makes further models from the prompts, a swarm among them, and the picture of the stone ground; looks at them in a battle and in the overworld.
-  3. **User:** starts the design of the overworld (T67); it is then built in `godot/`, apart from the battle (T72), before the rebuild.
+  2. **User:** makes further models from the prompts, a swarm among them, and the picture of the stone ground; makes the base tile of the overworld, then its other pictures with it as the reference, and the tamer as a model ([concept_art/overworld.md](concept_art/overworld.md)); looks at them in a battle and in the overworld.
+  3. **Agent:** once overworld pictures are there, builds the transitions, the standing tall grass and the model of the tamer into `world_demo.gd` (T63).
+  4. **User:** starts the design of the overworld (T67); it is then built in `godot/`, apart from the battle (T72), before the rebuild.
 - **Not checked by anyone:** the reworked content by hand (new skills, masteries, traits, the price of a node in the setup); the battle on a phone; Quick Hand by hand. Agent checks: rule tests, a headless start of the screens.
 - **Tests:** 32 cases, 0 failures (full run of `res://tests`).
-- **Concept art:** every prompt in [concept_art/](concept_art/README.md) (64 monsters, board, overworld, tamer) asks for the dark, realistic look of the 3D models; only those of the seven monsters with a model ([concept_art/monsters.md](concept_art/monsters.md) marks them) and of the plain ground of the board are tried. The game loads a model for monsters only (T63).
+- **Overworld look, decided 2026-12-17:** bright painted realism; the short grass is the base tile and every other ground is made with it as the reference; the game makes the transitions; tall grass stands as a clump; the tamer becomes a 3D model ([concept_art/overworld.md](concept_art/overworld.md), T63).
+- **Concept art:** every prompt in [concept_art/](concept_art/README.md) (64 monsters, board) asks for the dark, realistic look of the 3D models, those of the overworld for its brighter look; only those of the seven monsters with a model ([concept_art/monsters.md](concept_art/monsters.md) marks them) and of the plain ground of the board are tried. The game loads a model for monsters only (T63).
 
 ## Open Questions for the User
 

@@ -22,7 +22,8 @@
 
 - To delete, now that the paper figure is chosen: the sheets of nine poses with their code (the Emberfang and the Cragboar have one; neither is shown any more); the models stay while the trial of the 3D model runs. The bodies from code stay as working figures until a monster has its paper figure.
 - The same figure shall serve the overworld and the battle; the overworld is not built.
-- Not drawn: 63 monsters. Their prompts ask for the reference picture of a 3D model, written after that of the Reedtoad and untried; a swarm as a model is not tried ([concept_art/monsters.md](../../../concept_art/monsters.md)). Not drawn in the new look either: the board (ground, Current, 8 Blocks) and the overworld (4 grounds, 5 things, the tamer); their prompts are untried, and the game loads no model of a Block, an overworld thing or the tamer. Transitions between screens, sounds.
+- Not drawn: 63 monsters. Their prompts ask for the reference picture of a 3D model, written after that of the Reedtoad and untried; a swarm as a model is not tried ([concept_art/monsters.md](../../../concept_art/monsters.md)). Not drawn in the new look either: the board (ground, Current, 8 Blocks); its prompts are untried, and the game loads no model of a Block or an overworld thing. Transitions between screens, sounds.
+- The overworld in its bright look ([concept_art/overworld.md](../../../concept_art/overworld.md)): the user makes the base tile first, then the other pictures with it as the reference, and the tamer as a model. To build once pictures are there: the transitions in `world_demo.gd` (grass over the edge of a path in an uneven line, a wet bank and moving water instead of the ink line), the tall grass as a clump standing on the base tile (`tallgrass.png`), the model of the tamer instead of `tamer_paper.png`.
 - Not seen on a phone since the battle was rebuilt; the installed build is older.
 
 **Done when:** the user has seen the screens and decided the points above.
