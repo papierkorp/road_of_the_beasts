@@ -24,25 +24,25 @@ How the game is built anew in its own repository: modules, data, interfaces, fol
 project/
   project.godot           Input Map: every key and button is an action
   core/                   shared by battle and overworld
-    content/              definitions and their registry
-    progression/          records, growth, builder
+    content/              the definition classes and the registry that loads data/
+    progression/          the single monster, the tamer, growth and the builder
     ids.gd                every set of ids, once
   battle/
     rules/                the state and the rules: no Node, no view
-    ai/                   the opponent
-    view/                 board and screens
-    battle_runner.gd      setup in, result out
-  overworld/              not defined yet
+    ai/                   the opponent, on the public API of the rules
+    view/                 board, screens, panels: reads the state, sends actions
+    battle_runner.gd      starts a battle from a setup, ends it with a result
+  overworld/              the map, wild monsters, catching, the collection (not defined yet)
   look/                   theme, fonts, paper shader, bodies, figures, models
-  app/                    menu, settings, flow of scenes, save
+  app/                    main menu, settings, the flow between scenes, save and load
   data/                   one folder per kind: species/ skills/ branches/ tamer_skills/
   assets/                 pictures, models, sounds (Git LFS)
   tests/                  gdUnit4: core/, battle/, look/
-  tools/                  sim, tasks, portraits, the converter
+  tools/                  headless tools: sim, tasks, portraits, the converter (until it has run)
   docs/                   moves here once the rebuild stands
 ```
 
-`core` imports no other folder, `battle` only `core`; `look` imports no rule; `app` wires the rest together.
+`core` imports nothing of the other folders; `battle` imports `core` only; `look` reads the look of a species and imports nothing of the rules; `app` wires the rest together.
 
 ## 3. Content (core/content)
 

@@ -26,7 +26,7 @@
 | Datei | Zuständig für | Richtwert (Zeichen) |
 |---|---|---|
 | [`docs/vision.md`](docs/vision.md) | Rahmen des Spiels; geht den Regeldateien vor | 15 000 |
-| [`docs/architecture.md`](docs/architecture.md) | Aufbau des Neubaus: Schichten, Daten, Schnittstellen, Ordner, Tests, was übernommen wird | 15 000 |
+| [`docs/architecture.md`](docs/architecture.md) | Aufbau des Neubaus: Schichten, Daten, Schnittstellen, Ordner, Tests, was übernommen wird; wird sie zu lang, nach Schicht teilen | 25 000 |
 | [`docs/battle/battle.md`](docs/battle/battle.md) | Regeln des Kampfs: Zug, Brett, Skills, wie Auren wirken, Tree of Life | 12 000 |
 | [`docs/battle/monsters.md`](docs/battle/monsters.md) | Die Monster: Kin und Element, die Regel der Äste, drei Upgrades je Skill, Wachstum, Talent, Blueprint, Special-Pool | 12 000 |
 | [`docs/battle/tamer.md`](docs/battle/tamer.md) | Der Tamer: Tamer-Skills, ihre Upgrades, Passive, Stufen | 8 000 |
