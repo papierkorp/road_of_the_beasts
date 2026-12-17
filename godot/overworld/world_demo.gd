@@ -7,6 +7,9 @@ extends Control
 
 const MENU_SCENE := "res://game/menu.tscn"
 const ART := "res://assets/overworld/%s.png"
+const MODEL := "res://assets/overworld/%s.glb"
+## The size of a person's model, as a figure of so many squares: the tamer stands about 1.4 squares high.
+const PERSON_SIZE := 1.7
 const STEP_TIME := 0.24
 const STRIDE := 0.62             # squares a roaming monster covers in one stride
 const STRIDE_TIME := 0.5
@@ -270,14 +273,16 @@ func _clump(c: Vector2i) -> void:
 		_stage.add_child(s)
 
 
-## A figure: the model of a species, else its paper figure, or that of the picture `name` in `assets/overworld/`;
-## without any a figure painted in code.
+## A figure: the model of a species, else its paper figure; or the model `name` in `assets/overworld/`, else its
+## paper figure `<name>_paper`; without any a figure painted in code.
 func _figure(name: String, species: StringName) -> Node2D:
 	var f: Node2D
 	if species != &"" and BodyFigure.has_model(species):
 		f = BodyFigure.create(species, _t * 1.15)
 	elif species != &"" and ResourceLoader.exists(SheetFigure.PAPERS % String(species)):
 		f = SheetFigure.of_picture(load(SheetFigure.PAPERS % String(species)), true, _t * 1.15)
+	elif name != "" and ResourceLoader.exists(MODEL % name):
+		f = BodyFigure.of_model(load(MODEL % name), _t * PERSON_SIZE)
 	elif name != "" and ResourceLoader.exists(ART % (name + "_paper")):
 		f = SheetFigure.of_picture(load(ART % (name + "_paper")), true, _t * 1.25)
 	else:

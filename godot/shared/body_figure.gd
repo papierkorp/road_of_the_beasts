@@ -22,9 +22,19 @@ static func has_model(species: StringName) -> bool:
 
 ## The body of `species` as a figure `square` pixels large.
 static func create(species: StringName, square: float) -> BodyFigure:
-	var f := BodyFigure.new()
 	var sp := NxContent.species(species)
-	f.body = MonsterBody.of_species(species, sp.look_kin as MonsterBody.Kin, sp.look_color, sp.look_body, sp.element, sp.look_strike)
+	return of_body(MonsterBody.of_species(species, sp.look_kin as MonsterBody.Kin, sp.look_color, sp.look_body,
+			sp.element, sp.look_strike), square)
+
+
+## The model `scene` as a figure `square` pixels large.
+static func of_model(scene: PackedScene, square: float) -> BodyFigure:
+	return of_body(MonsterBody.of_model(scene), square)
+
+
+static func of_body(p_body: MonsterBody, square: float) -> BodyFigure:
+	var f := BodyFigure.new()
+	f.body = p_body
 	f.body.view_yaw = deg_to_rad(CAM_YAW)
 	var view := make_view()
 	view.add_child(f.body)

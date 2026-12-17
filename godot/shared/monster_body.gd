@@ -123,12 +123,19 @@ static func of_species(id: StringName, p_kin: Kin, color: Color, body: String = 
 	var path := MODELS + String(id) + ".glb"
 	if not ResourceLoader.exists(path):
 		return create(p_kin, color, body, mark)
-	var b := MonsterBody.new()
-	b.kin = p_kin
-	b._build(color, "")
-	b._build_model(load(path))
+	var b := of_model(load(path), p_kin)
 	if strike == "tongue":
 		b._build_tongue()
+	return b
+
+
+## A body from the model `scene` alone, with the movements of every model (`_build_model`); the overworld shows the
+## tamer so.
+static func of_model(scene: PackedScene, p_kin: Kin = Kin.BEAST) -> MonsterBody:
+	var b := MonsterBody.new()
+	b.kin = p_kin
+	b._build(Color.WHITE, "")
+	b._build_model(scene)
 	return b
 
 

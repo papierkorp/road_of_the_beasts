@@ -2,7 +2,7 @@
 
 What every region of the overworld shares: its look, the base tile and how the game lays the pictures, and the tamer ([godot/README.md](../../godot/README.md#look-ink-on-paper)). The prompts of each region stand in a file of their own; each is a complete code block to copy. The rules of the overworld and its regions are not defined (T67).
 
-**Status: draft.** The meadow is in the game, its grounds with the transitions made in code; the other regions are untried; the tamer still shows its paper figure of the ink look, since the game loads no model of the tamer yet (T63).
+**Status: draft.** The meadow is in the game, its grounds with the transitions made in code; so are the mountains; desert and snow are untried; the tamer is in the game as a model (T63).
 
 ## The Look of the Overworld
 
@@ -32,6 +32,8 @@ What every region of the overworld shares: its look, the base tile and how the g
 The pictures of the meadow keep the names they have; those of another region begin with its name (`desert_ground.png`, `desert_tree_2.png`).
 
 ## Tamer · `tamer.glb`
+
+**Done:** in the game (picture 2, made a model in Tripo).
 
 The reference picture of the model of the tamer, made like a monster ([model_3d.md](model_3d.md)): rig and a clip `Walk` and one for standing.
 
