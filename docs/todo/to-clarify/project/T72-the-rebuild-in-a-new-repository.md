@@ -20,7 +20,8 @@
 - **Actions in, events out:** the view and the AI change the state only through actions; the AI knows no internals.
 - **The look of a species** in a `LookDef` of its own, read by `look/` alone.
 - **The data** converted once by a tool that is deleted afterwards; the rules written anew, not copied; the overworld demo stays behind.
-- **The save:** one Resource in `user://` with the records and a version.
+- **The save:** `SaveGame`, one Resource in `user://` with the records and a version; a script it might carry is accepted for an offline game.
+- **Three kinds of data:** definitions read-only in play, records named by id and changed through progression alone, fighters built per battle as `RefCounted`.
 
 ## To do
 
