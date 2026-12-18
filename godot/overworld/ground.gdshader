@@ -99,8 +99,8 @@ void fragment() {
 		}
 		// Two readings of the strip at different widths, so that it does not repeat square by square.
 		mask *= across;
-		vec2 u1 = vec2(at.x * 0.8, v);
-		vec2 u2 = vec2(at.x * 0.53 + 0.37, v);
+		vec2 u1 = vec2(at.x * 0.42, v);
+		vec2 u2 = vec2(at.x * 0.29 + 0.37, v);
 		float pick = smoothstep(0.4, 0.6, fbm(vec2(at.x * 0.7, 4.0)));
 		vec3 face = mix(mix(texture(ledge_tex, u1).rgb, texture(ledge_tex, u2).rgb, pick),
 				mix(texture(ledge2_tex, u1).rgb, texture(ledge2_tex, u2).rgb, pick), r);

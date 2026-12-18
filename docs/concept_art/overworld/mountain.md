@@ -74,7 +74,7 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 
 ## Ledge · `mountain_ledge.png`
 
-**Done:** in the game, as a stand-in cut from an earlier piece of cliff; this prompt is for the real one.
+**Done:** in the game.
 
 The face of rock under the edge of a rise, a square high; the game lays it in a long strip, so its left and right sides must run on without a seam, and it shows no top and no foot. The game shows the whole picture about 160 pixels wide and squeezed to some 95 pixels high, and draws the light from top to foot itself: hence few large vertical forms and an even brightness.
 

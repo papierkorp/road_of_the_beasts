@@ -42,7 +42,7 @@ const MAP: Array[String] = [
 	"T.............,.....~,~.......T......,,,...T",
 	"TT....R.......,......,...............,.Hhh.T",
 	"T....RR....T..,..::::,:::.....::.....,.hhh.T",
-	"T..........TT.,..::::,W::....:W:.....,,,,..T",
+	"T.......=..TT.,..::::,W::....:W:.....,,,,..T",
 	"T..:::::....T.,..::::,:::.....::..o..,..S..T",
 	"T..::W::......,,,,,,,,,,,,,,,,,,,,,,,,.....T",
 	"T..:::::..o............Hhh....T............T",
@@ -55,7 +55,7 @@ const MOUNTAIN_FROM: Array[int] = [28, 28, 28, 29, 29, 28, 28, 28, 28, 29, 29, 2
 const MOUNTAIN := "mountain_"
 ## Rises: each lifts the ground it covers one step, and rises on rises make terraces. The square below a step's
 ## lower edge is its face of rock, which nobody crosses but by stairs (`=`); its other edges are steep too.
-const RISES: Array[Rect2i] = [Rect2i(30, 0, 13, 4), Rect2i(33, 0, 5, 2)]
+const RISES: Array[Rect2i] = [Rect2i(30, 0, 13, 4), Rect2i(33, 0, 5, 2), Rect2i(6, 9, 5, 2)]
 ## Squares over which the grounds of one region fade into the next.
 const BORDER_WIDE := 3.0
 ## How many squares wide a picture stands: the name of the picture, else of the thing.
