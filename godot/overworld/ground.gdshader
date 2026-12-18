@@ -19,7 +19,7 @@ uniform vec4 rises[8];
 uniform int rise_count = 0;
 // r: stairs on the face under a rise; one texel per square, read exactly.
 uniform sampler2D stairs_tex : filter_nearest;
-// A strip of face, a square high, that runs on left and right without a seam; the second region's.
+// The picture of a face, seamless both ways, read at about the scale of the grounds; the second region's.
 uniform sampler2D ledge_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D ledge2_tex : source_color, filter_linear_mipmap, repeat_enable;
 // The map in squares, and the squares one picture of a ground covers each way.
@@ -123,13 +123,13 @@ void fragment() {
 			float tp = top + tufts;
 			float v = clamp((fy - top) / (foot - top), 0.0, 1.0);
 			float mask = smoothstep(0.04, 0.06, fy) * (1.0 - smoothstep(0.81, 0.83, fy));
-			// Two readings of the strip at different widths, so that it does not repeat.
-			vec2 u1 = vec2(at.x * 0.42, v);
-			vec2 u2 = vec2(at.x * 0.29 + 0.37, v);
+			// Two readings of the picture at about the scale of the grounds, so that it does not repeat.
+			vec2 u1 = at * 0.5;
+			vec2 u2 = at * 0.37 + 0.37;
 			float pick = smoothstep(0.4, 0.6, fbm(vec2(at.x * 0.7, 4.0)));
 			vec3 strip = mix(mix(texture(ledge_tex, u1).rgb, texture(ledge_tex, u2).rgb, pick),
 					mix(texture(ledge2_tex, u1).rgb, texture(ledge2_tex, u2).rgb, pick), r);
-			strip = mix(vec3(dot(strip, vec3(0.3, 0.59, 0.11))), strip, 0.72);
+			strip = mix(vec3(dot(strip, vec3(0.3, 0.59, 0.11))), strip, 0.85);
 			vec3 face = strip * mix(1.2, 0.62, pow(v, 0.8)) * (0.82 + 0.36 * fbm(vec2(at.x * 1.3, seed + 11.0)));
 			face *= mix(0.55, 1.0, smoothstep(0.0, 0.08, fy - tp));
 			face *= mix(1.12, 1.0, smoothstep(0.0, 0.3, at.x - x0)) * mix(0.62, 1.0, smoothstep(0.0, 0.45, x1 - at.x));
@@ -140,7 +140,7 @@ void fragment() {
 				// Stairs: four even steps cut into the face, each tread worn to earth and
 				// lit, each riser in shade, darker where they meet the face.
 				float k = fract(clamp((fy - 0.05) / 0.77, 0.0, 1.0) * 4.0);
-				face = (k < 0.7 ? mix(strip, earth, 0.4) * (1.15 - 0.12 * k) : strip * 0.72);
+				face = (k < 0.7 ? mix(strip, earth, 0.65) * (1.2 - 0.12 * k) : mix(strip, earth, 0.3) * 0.62);
 				face *= mix(0.7, 1.0, smoothstep(0.0, 0.06, 0.3 - wide));
 				mask = smoothstep(0.04, 0.06, fy) * (1.0 - smoothstep(0.81, 0.83, fy));
 			}
