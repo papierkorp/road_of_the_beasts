@@ -76,25 +76,30 @@ void fragment() {
 	col = mix(col, vec3(0.92, 0.97, 0.98), foam * 0.65);
 
 	// Rises, in the order of the list, so that a rise on a rise is drawn after it. The light comes from the front left:
-	// a face is lit, a step shades the ground behind it and to its right, and its foot sits in its own shade.
+	// a face is lit, a step shades the ground behind it and to its right, and its foot sits in its own shade. The
+	// outline wanders round the rectangle of squares, and the face changes its height and its light along its length.
 	for (int i = 0; i < rise_count; i++) {
 		vec4 R = rises[i];
-		float x0 = R.x, y0 = R.y, x1 = R.x + R.z, y1 = R.y + R.w;
 		float seed = float(i) * 13.7;
-		// The lower edge: grass of the top hanging over the face in tufts; an uneven foot that rises at the ends,
-		// which rounds the corners.
-		float top = 0.08 + (fbm(vec2(at.x * 2.5, 8.2 + seed)) - 0.5) * 0.16;
+		float x0 = R.x + (fbm(vec2(seed + 1.0, at.y * 1.4)) - 0.5) * 0.4;
+		float x1 = R.x + R.z + (fbm(vec2(seed + 5.0, at.y * 1.4)) - 0.5) * 0.4;
+		float y0 = R.y + (fbm(vec2(at.x * 1.2, seed + 2.0)) - 0.5) * 0.4;
+		float y1 = R.y + R.w + (fbm(vec2(at.x * 0.8, seed + 6.0)) - 0.5) * 0.3;
+		// The lower edge: grass of the top hanging over the face in tufts; an uneven foot, lower and higher along the
+		// face, that rises at the ends, which rounds the corners.
+		float top = 0.06 + (fbm(vec2(at.x * 2.5, 8.2 + seed)) - 0.5) * 0.12;
 		float tufts = pow(max(noise(vec2(at.x * 18.0, seed)) - 0.45, 0.0) / 0.55, 1.5) * 0.07;
 		float to_end = min(at.x - x0, x1 - at.x);
-		float foot = 0.82 + (fbm(vec2(at.x * 1.8, 1.7 + seed)) - 0.5) * 0.16 - 0.3 * pow(1.0 - smoothstep(0.0, 0.5, to_end), 2.0);
+		float foot = 0.8 + (fbm(vec2(at.x * 0.6, 1.7 + seed)) - 0.5) * 0.35 + (fbm(vec2(at.x * 3.0, 9.1)) - 0.5) * 0.08
+				- 0.35 * pow(1.0 - smoothstep(0.0, 0.6, to_end), 2.0);
 		float side = 0.18 + (fbm(vec2(seed + 3.0, at.y * 3.0)) - 0.5) * 0.1;
 		float bottom = y1 + foot;
 		float in_x = smoothstep(x0 - side - 0.03, x0 - side + 0.03, at.x) * (1.0 - smoothstep(x1 + side - 0.03, x1 + side + 0.03, at.x));
-		float in_y = step(y0, at.y) * (1.0 - smoothstep(bottom - 0.012, bottom + 0.012, at.y));
+		float in_y = smoothstep(y0 - 0.03, y0 + 0.03, at.y) * (1.0 - smoothstep(bottom - 0.012, bottom + 0.012, at.y));
 
 		// Its shadow behind it and to its right, on the ground outside it.
-		float sh = sd_box(at, vec2(x0 + 0.15, y0 - 0.1), vec2(x1 + side + 0.3, bottom - 0.3));
-		col *= mix(1.0, 0.8, (1.0 - smoothstep(-0.1, 0.12, sh)) * (1.0 - in_x * in_y));
+		float sh = sd_box(at, vec2(x0 + 0.15, y0 - 0.03), vec2(x1 + side + 0.3, bottom - 0.3));
+		col *= mix(1.0, 0.8, (1.0 - smoothstep(-0.06, 0.1, sh)) * (1.0 - in_x * in_y));
 		// The shade at its foot, in front.
 		float below = at.y - bottom;
 		col *= 1.0 - 0.4 * step(0.0, below) * (1.0 - smoothstep(0.0, 0.3, below)) * in_x;
@@ -107,33 +112,37 @@ void fragment() {
 		float west = (1.0 - smoothstep(x0 - 0.03, x0 + 0.03, at.x)) * in_x * in_y;
 		col = mix(col, col * 1.07, west);
 		float east = smoothstep(x1 - 0.03, x1 + 0.03, at.x) * in_x * in_y;
-		col = mix(col, col * mix(0.68, 0.8, (at.x - x1) / side), east);
+		col = mix(col, col * mix(0.68, 0.8, clamp((at.x - x1) / side, 0.0, 1.0)), east);
 
 		// The face: the strip of rock or earth from under the grass of the top down to the foot, lit at the top,
-		// darker at the foot, the overhanging grass shading it just under itself, its left end turning to the light
-		// and its right end into shade.
+		// darker at the foot, the overhanging grass shading it just under itself, lighter and darker where it
+		// bulges and recedes, its left end turning to the light and its right end into shade; its colour drawn a
+		// little toward the grey of the ground.
 		float fy = at.y - y1;
-		if (at.x >= x0 && at.x <= x1 && fy > 0.0 && fy < 1.0) {
+		if (at.x >= x0 && at.x <= x1 && fy > 0.0 && fy < 1.2) {
 			float tp = top + tufts;
 			float v = clamp((fy - top) / (foot - top), 0.0, 1.0);
-			float mask = smoothstep(tp - 0.01, tp + 0.01, fy) * (1.0 - smoothstep(foot - 0.012, foot + 0.012, fy));
+			float mask = smoothstep(0.04, 0.06, fy) * (1.0 - smoothstep(0.81, 0.83, fy));
 			// Two readings of the strip at different widths, so that it does not repeat.
 			vec2 u1 = vec2(at.x * 0.42, v);
 			vec2 u2 = vec2(at.x * 0.29 + 0.37, v);
 			float pick = smoothstep(0.4, 0.6, fbm(vec2(at.x * 0.7, 4.0)));
 			vec3 strip = mix(mix(texture(ledge_tex, u1).rgb, texture(ledge_tex, u2).rgb, pick),
 					mix(texture(ledge2_tex, u1).rgb, texture(ledge2_tex, u2).rgb, pick), r);
-			vec3 face = strip * mix(1.2, 0.62, pow(v, 0.8));
+			strip = mix(vec3(dot(strip, vec3(0.3, 0.59, 0.11))), strip, 0.72);
+			vec3 face = strip * mix(1.2, 0.62, pow(v, 0.8)) * (0.82 + 0.36 * fbm(vec2(at.x * 1.3, seed + 11.0)));
 			face *= mix(0.55, 1.0, smoothstep(0.0, 0.08, fy - tp));
 			face *= mix(1.12, 1.0, smoothstep(0.0, 0.3, at.x - x0)) * mix(0.62, 1.0, smoothstep(0.0, 0.45, x1 - at.x));
 			vec2 f = fract(at);
-			if (texelFetch(stairs_tex, ivec2(floor(at)), 0).r > 0.5 && abs(f.x - 0.5) < 0.3) {
-				// Stairs: four steps cut into the face, each tread worn to earth and lit, each riser in shade,
-				// darker where they meet the face.
-				float k = fract(clamp(fy / 0.96, 0.0, 1.0) * 4.0);
-				face = (k < 0.7 ? mix(strip, earth, 0.4) * (1.05 - 0.12 * k) : strip * 0.75);
-				face *= mix(0.6, 1.0, smoothstep(0.0, 0.06, 0.3 - abs(f.x - 0.5)));
-				mask = 1.0 - smoothstep(0.95, 0.97, fy);
+			float stairs = texelFetch(stairs_tex, ivec2(floor(vec2(at.x, R.y + R.w + 0.5))), 0).r;
+			float wide = abs(f.x - 0.5);
+			if (stairs > 0.5 && wide < 0.3) {
+				// Stairs: four even steps cut into the face, each tread worn to earth and
+				// lit, each riser in shade, darker where they meet the face.
+				float k = fract(clamp((fy - 0.05) / 0.77, 0.0, 1.0) * 4.0);
+				face = (k < 0.7 ? mix(strip, earth, 0.4) * (1.15 - 0.12 * k) : strip * 0.72);
+				face *= mix(0.7, 1.0, smoothstep(0.0, 0.06, 0.3 - wide));
+				mask = smoothstep(0.04, 0.06, fy) * (1.0 - smoothstep(0.81, 0.83, fy));
 			}
 			col = mix(col, face, mask);
 		}
