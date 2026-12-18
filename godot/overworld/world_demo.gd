@@ -53,8 +53,9 @@ const MOUNTAIN_FROM: Array[int] = [28, 28, 28, 29, 29, 28, 28, 28, 28, 29, 29, 2
 ## The regions after the meadow: a picture `<region>_<thing>` stands in for `<thing>` on its squares, the meadow's
 ## picture where it has none.
 const MOUNTAIN := "mountain_"
-## Rises: each lifts the ground it covers one step, and rises on rises make terraces. The square below a step's
-## lower edge is its face of rock, which nobody crosses but by stairs (`=`); its other edges are steep too.
+## Rises: each lifts the ground it covers one step, and rises on rises make terraces; a rise on a rise comes after it,
+## at most eight. The square below a step's lower edge is its face, which nobody crosses but by stairs (`=`); its other
+## edges are steep too.
 const RISES: Array[Rect2i] = [Rect2i(30, 0, 13, 4), Rect2i(33, 0, 5, 2), Rect2i(6, 9, 5, 2)]
 ## Squares over which the grounds of one region fade into the next.
 const BORDER_WIDE := 3.0
@@ -536,14 +537,13 @@ func _dice(c: Vector2, k: int) -> float:
 func _lay_ground() -> ColorRect:
 	var size := Vector2i(MAP[0].length(), MAP.size())
 	var map := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
-	var heights := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var stairs := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
 	for y in size.y:
 		for x in size.x:
 			var k := _ground_of(Vector2i(x, y))
 			var far := clampf((x - MOUNTAIN_FROM[y] + 0.5) / BORDER_WIDE + 0.5, 0.0, 1.0)
 			map.set_pixel(x, y, Color(1.0 if k == "," else 0.0, 1.0 if k == "~" else 0.0, far))
-			var c := Vector2i(x, y)
-			heights.set_pixel(x, y, Color(_level(c) / 4.0, 1.0 if _face(c) else 0.0, 1.0 if _kind(c) == "=" else 0.0))
+			stairs.set_pixel(x, y, Color(1.0 if _kind(Vector2i(x, y)) == "=" else 0.0, 0.0, 0.0))
 	var mat := ShaderMaterial.new()
 	mat.shader = load(GROUND_SHADER)
 	mat.set_shader_parameter("grass_tex", _picture("ground_grass"))
@@ -553,7 +553,13 @@ func _lay_ground() -> ColorRect:
 		var own: String = MOUNTAIN + ("ground" if part == "grass" else part)
 		mat.set_shader_parameter(part + "2_tex", _picture(own) if _picture(own) != null else _picture("ground_" + part))
 	mat.set_shader_parameter("map_tex", ImageTexture.create_from_image(map))
-	mat.set_shader_parameter("height_tex", ImageTexture.create_from_image(heights))
+	mat.set_shader_parameter("stairs_tex", ImageTexture.create_from_image(stairs))
+	var rises := PackedVector4Array()                       # the shader takes at most eight
+	for r in RISES:
+		rises.append(Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
+	rises.resize(8)
+	mat.set_shader_parameter("rises", rises)
+	mat.set_shader_parameter("rise_count", RISES.size())
 	var ledge := _picture("ledge") if _picture("ledge") != null else _picture(MOUNTAIN + "ledge")
 	mat.set_shader_parameter("ledge_tex", ledge)
 	mat.set_shader_parameter("ledge2_tex", _picture(MOUNTAIN + "ledge") if _picture(MOUNTAIN + "ledge") != null else ledge)
