@@ -2,8 +2,8 @@ shader_type canvas_item;
 // The grounds of the overworld in one pass: the base tile of its region everywhere, paths and water laid over it from
 // a map of one texel per square. Where two grounds meet, the line runs unevenly: grass grows over the edge of a path,
 // a wet bank and a line of foam lie round the water, the water drifts, and one region frays into the next. A rise is
-// ground a step higher: under its lower edge a face of rock or earth with round corners, or stairs, a square high;
-// steep sides, a shadow behind it and to its right, and shade at its foot.
+// ground a step higher: a lit rim round its top, under its lower edge a face of rock or earth with round corners, or
+// stairs, a square high; narrow sides of face, a shadow to its right and a dark foot.
 
 uniform sampler2D grass_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D path_tex : source_color, filter_linear_mipmap, repeat_enable;
@@ -75,9 +75,12 @@ void fragment() {
 	foam *= 0.5 + 0.5 * sin(TIME * 1.4 + fbm(at * 4.0) * 7.0);
 	col = mix(col, vec3(0.92, 0.97, 0.98), foam * 0.65);
 
-	// Rises, in the order of the list, so that a rise on a rise is drawn after it. The light comes from the front left:
-	// a face is lit, a step shades the ground behind it and to its right, and its foot sits in its own shade. The
-	// outline wanders round the rectangle of squares, and the face changes its height and its light along its length.
+	// Rises, in the order of the list, so that a rise on a rise is drawn after it. A rise reads by steps of light, from
+	// the top down: its top a little lighter than the ground; a lit rim of grass round its edge, hanging over the face
+	// in tufts; a dark line under that rim; the face, calmer than the ground, from mid light to dark; the darkest line
+	// at its foot. Its sides are narrow pieces of face, lit on the left and in shade on the right; the light comes from
+	// the front left, so it shades the ground to its right and, a little, behind it. The outline wanders round the
+	// rectangle of squares, and the face changes its height and its light along its length.
 	for (int i = 0; i < rise_count; i++) {
 		vec4 R = rises[i];
 		float seed = float(i) * 13.7;
@@ -85,63 +88,65 @@ void fragment() {
 		float x1 = R.x + R.z + (fbm(vec2(seed + 5.0, at.y * 1.4)) - 0.5) * 0.4;
 		float y0 = R.y + (fbm(vec2(at.x * 1.2, seed + 2.0)) - 0.5) * 0.4;
 		float y1 = R.y + R.w + (fbm(vec2(at.x * 0.8, seed + 6.0)) - 0.5) * 0.3;
-		// The lower edge: grass of the top hanging over the face in tufts; an uneven foot, lower and higher along the
-		// face, that rises at the ends, which rounds the corners.
-		float top = 0.06 + (fbm(vec2(at.x * 2.5, 8.2 + seed)) - 0.5) * 0.12;
-		float tufts = pow(max(noise(vec2(at.x * 18.0, seed)) - 0.45, 0.0) / 0.55, 1.5) * 0.07;
+		float top = 0.05 + (fbm(vec2(at.x * 2.5, 8.2 + seed)) - 0.5) * 0.08;
+		float tufts = pow(max(noise(vec2(at.x * 16.0, seed)) - 0.4, 0.0) / 0.6, 1.4) * 0.07;
+		float tp = top + tufts;                    // the lower edge of the rim, under the edge of the top
 		float to_end = min(at.x - x0, x1 - at.x);
-		float foot = 0.8 + (fbm(vec2(at.x * 0.6, 1.7 + seed)) - 0.5) * 0.35 + (fbm(vec2(at.x * 3.0, 9.1)) - 0.5) * 0.08
-				- 0.35 * pow(1.0 - smoothstep(0.0, 0.6, to_end), 2.0);
-		float side = 0.18 + (fbm(vec2(seed + 3.0, at.y * 3.0)) - 0.5) * 0.1;
+		float foot = 0.8 + (fbm(vec2(at.x * 0.6, 1.7 + seed)) - 0.5) * 0.3 + (fbm(vec2(at.x * 3.0, 9.1)) - 0.5) * 0.06
+				- 0.3 * pow(1.0 - smoothstep(0.0, 0.6, to_end), 2.0);
+		float side = 0.13 + (fbm(vec2(seed + 3.0, at.y * 3.0)) - 0.5) * 0.06;
 		float bottom = y1 + foot;
-		float in_x = smoothstep(x0 - side - 0.03, x0 - side + 0.03, at.x) * (1.0 - smoothstep(x1 + side - 0.03, x1 + side + 0.03, at.x));
-		float in_y = smoothstep(y0 - 0.03, y0 + 0.03, at.y) * (1.0 - smoothstep(bottom - 0.012, bottom + 0.012, at.y));
+		float in_x = smoothstep(x0 - side - 0.02, x0 - side + 0.02, at.x) * (1.0 - smoothstep(x1 + side - 0.02, x1 + side + 0.02, at.x));
+		float in_y = smoothstep(y0 - 0.02, y0 + 0.02, at.y) * (1.0 - smoothstep(bottom - 0.012, bottom + 0.012, at.y));
+		float outside = 1.0 - in_x * in_y;
 
-		// Its shadow behind it and to its right, on the ground outside it.
-		float sh = sd_box(at, vec2(x0 + 0.15, y0 - 0.03), vec2(x1 + side + 0.3, bottom - 0.3));
-		col *= mix(1.0, 0.8, (1.0 - smoothstep(-0.06, 0.1, sh)) * (1.0 - in_x * in_y));
-		// The shade at its foot, in front.
+		// Its shadow to its right and a little behind it, on the ground outside it.
+		float sh = sd_box(at, vec2(x0 + 0.2, y0 - 0.05), vec2(x1 + side + 0.3, bottom - 0.25));
+		col *= mix(1.0, 0.66, (1.0 - smoothstep(-0.05, 0.12, sh)) * outside);
+		// The shade at its foot: a dark line, then softer.
 		float below = at.y - bottom;
-		col *= 1.0 - 0.4 * step(0.0, below) * (1.0 - smoothstep(0.0, 0.3, below)) * in_x;
+		col *= 1.0 - step(0.0, below) * in_x * (0.45 * (1.0 - smoothstep(0.0, 0.05, below)) + 0.25 * (1.0 - smoothstep(0.0, 0.3, below)));
 
-		// The top: a little lighter.
-		float on_top = smoothstep(x0 - 0.03, x0 + 0.03, at.x) * (1.0 - smoothstep(x1 - 0.03, x1 + 0.03, at.x))
-				* smoothstep(y0 - 0.04, y0 + 0.04, at.y) * step(at.y, y1 + top + tufts);
-		col *= 1.0 + on_top * 0.05;
-		// The steep sides, seen almost edge on: grass, lit on the left, in shade on the right.
-		float west = (1.0 - smoothstep(x0 - 0.03, x0 + 0.03, at.x)) * in_x * in_y;
-		col = mix(col, col * 1.07, west);
-		float east = smoothstep(x1 - 0.03, x1 + 0.03, at.x) * in_x * in_y;
-		col = mix(col, col * mix(0.68, 0.8, clamp((at.x - x1) / side, 0.0, 1.0)), east);
+		// The top, lighter, with its lit rim.
+		float on_top = smoothstep(x0 - 0.02, x0 + 0.02, at.x) * (1.0 - smoothstep(x1 - 0.02, x1 + 0.02, at.x))
+				* smoothstep(y0 - 0.02, y0 + 0.02, at.y) * (1.0 - smoothstep(y1 + tp - 0.01, y1 + tp + 0.01, at.y));
+		float edge = min(min(at.x - x0, x1 - at.x), min(at.y - y0, y1 + tp - at.y));
+		float rim = 1.0 - smoothstep(0.02, 0.14, edge);
+		col *= 1.0 + on_top * (0.07 + 0.16 * rim);
+		col = mix(col, mix(vec3(dot(col, vec3(0.3, 0.59, 0.11))), col, 0.8) * vec3(1.03, 1.02, 0.94), on_top * rim);
 
-		// The face: the strip of rock or earth from under the grass of the top down to the foot, lit at the top,
-		// darker at the foot, the overhanging grass shading it just under itself, lighter and darker where it
-		// bulges and recedes, its left end turning to the light and its right end into shade; its colour drawn a
-		// little toward the grey of the ground.
+		// The face and its sides: the picture read softly and with half its contrast, so that it stays calmer than the
+		// ground, lit at the top and dark at the foot.
 		float fy = at.y - y1;
+		float wall_y = (at.y - y0) / max(bottom - y0, 0.01);
+		vec2 u1 = at * 0.5;
+		vec2 u2 = at * 0.37 + 0.37;
+		float pick = smoothstep(0.4, 0.6, fbm(vec2(at.x * 0.7, 4.0)));
+		vec3 strip = mix(mix(texture(ledge_tex, u1, 1.5).rgb, texture(ledge_tex, u2, 1.5).rgb, pick),
+				mix(texture(ledge2_tex, u1, 1.5).rgb, texture(ledge2_tex, u2, 1.5).rgb, pick), r);
+		vec3 mean = mix(textureLod(ledge_tex, vec2(0.5), 10.0).rgb, textureLod(ledge2_tex, vec2(0.5), 10.0).rgb, r);
+		strip = mix(mean, strip, 0.5);
+		float west = (1.0 - smoothstep(x0 - 0.02, x0 + 0.02, at.x)) * in_x * in_y;
+		float east = smoothstep(x1 - 0.02, x1 + 0.02, at.x) * in_x * in_y;
+		vec3 side_face = strip * mix(1.0, 0.7, clamp(wall_y, 0.0, 1.0));
+		col = mix(col, side_face * 1.05, west);
+		col = mix(col, side_face * 0.55, east);
 		if (at.x >= x0 && at.x <= x1 && fy > 0.0 && fy < 1.2) {
-			float tp = top + tufts;
-			float v = clamp((fy - top) / (foot - top), 0.0, 1.0);
-			float mask = smoothstep(0.04, 0.06, fy) * (1.0 - smoothstep(0.81, 0.83, fy));
-			// Two readings of the picture at about the scale of the grounds, so that it does not repeat.
-			vec2 u1 = at * 0.5;
-			vec2 u2 = at * 0.37 + 0.37;
-			float pick = smoothstep(0.4, 0.6, fbm(vec2(at.x * 0.7, 4.0)));
-			vec3 strip = mix(mix(texture(ledge_tex, u1).rgb, texture(ledge_tex, u2).rgb, pick),
-					mix(texture(ledge2_tex, u1).rgb, texture(ledge2_tex, u2).rgb, pick), r);
-			strip = mix(vec3(dot(strip, vec3(0.3, 0.59, 0.11))), strip, 0.85);
-			vec3 face = strip * mix(1.2, 0.62, pow(v, 0.8)) * (0.82 + 0.36 * fbm(vec2(at.x * 1.3, seed + 11.0)));
-			face *= mix(0.55, 1.0, smoothstep(0.0, 0.08, fy - tp));
-			face *= mix(1.12, 1.0, smoothstep(0.0, 0.3, at.x - x0)) * mix(0.62, 1.0, smoothstep(0.0, 0.45, x1 - at.x));
+			float v = clamp((fy - tp) / (foot - tp), 0.0, 1.0);
+			float mask = smoothstep(tp - 0.01, tp + 0.01, fy) * (1.0 - smoothstep(foot - 0.012, foot + 0.012, fy));
+			vec3 face = strip * mix(1.12, 0.5, pow(v, 0.9)) * (0.88 + 0.24 * fbm(vec2(at.x * 1.3, seed + 11.0)));
+			// The dark line under the rim.
+			face *= mix(0.35, 1.0, smoothstep(0.0, 0.06, fy - tp));
+			face *= mix(1.08, 1.0, smoothstep(0.0, 0.3, at.x - x0)) * mix(0.7, 1.0, smoothstep(0.0, 0.45, x1 - at.x));
 			vec2 f = fract(at);
 			float stairs = texelFetch(stairs_tex, ivec2(floor(vec2(at.x, R.y + R.w + 0.5))), 0).r;
 			float wide = abs(f.x - 0.5);
 			if (stairs > 0.5 && wide < 0.3) {
-				// Stairs: four even steps cut into the face, each tread worn to earth and
-				// lit, each riser in shade, darker where they meet the face.
+				// Stairs: four even steps cut into the face, each tread worn to earth and lit, each riser in shade,
+				// darker where they meet the face.
 				float k = fract(clamp((fy - 0.05) / 0.77, 0.0, 1.0) * 4.0);
-				face = (k < 0.7 ? mix(strip, earth, 0.65) * (1.2 - 0.12 * k) : mix(strip, earth, 0.3) * 0.62);
-				face *= mix(0.7, 1.0, smoothstep(0.0, 0.06, 0.3 - wide));
+				face = (k < 0.7 ? mix(strip, earth, 0.65) * (1.2 - 0.12 * k) : mix(strip, earth, 0.3) * 0.6);
+				face *= mix(0.6, 1.0, smoothstep(0.0, 0.06, 0.3 - wide));
 				mask = smoothstep(0.04, 0.06, fy) * (1.0 - smoothstep(0.81, 0.83, fy));
 			}
 			col = mix(col, face, mask);
