@@ -16,7 +16,7 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-Handover of 2026-12-11, after the seventh monster of the trial of 3D models; amended 2026-12-17.
+Handover of 2026-12-11, after the seventh monster of the trial of 3D models; amended 2026-12-17 and 18.
 
 - **Decided 2026-12-16 and 17:** the rules of battle, monsters and tamer are settled and the specification of a rebuild, the numbers stay working values; the eleven points where code and files differed are decided (T71, closed; decisions.md, Battle) and four changed rules are built with rule tests; the rule files lie in `docs/battle/` and `docs/overworld/`; the game is rebuilt in a new repository the user creates, by [architecture.md](architecture.md) (decided as the plan), the battle apart from the overworld and a monster defined once, once the overworld is designed and built in `godot/` (T72).
 
@@ -30,6 +30,7 @@ Handover of 2026-12-11, after the seventh monster of the trial of 3D models; ame
 - **What the measuring found, with the Bolt still hitting Statues:** the side that moves first wins about 70 of 100 even battles, so the first point of Tempo is worth 25 of 100 and a point of HP 3 to 5; slow species stay behind (27 to 67 of 100 wins at Qi Gathering 1, 37 to 60 at Immortal 1); the Bulwark branch and the Sturdy blueprint are the weak ones; a monster without any Statue node loses 63 to 72 of 100; the Plinth is worth nothing; a stage up wins 58 to 69 of 100.
 - **The build:** the setup, a battle drawn at random, a battle the AI plays alone, a show board, the overview with the rule sheet ([godot/README.md](../godot/README.md)). `tools/sim.gd` has options to give one side a stat, a trait or a node ([tools/README.md](../godot/tools/README.md#measuring-series)).
 - **A trial of the look** (T63): seven monsters are in the game as rigged 3D models in a dark, realistic style, made with SeaArt and Tripo ([concept_art/model_3d.md](concept_art/model_3d.md)): the Reedtoad (strikes with a tongue built in code), the Driftwisp (upright; its clips cut and its arms changed with Blender, outside the project), the Riverclaw, the Mossback, the Ashbloom (a rooted Flora), the Emberfang (a new model; the old one is deleted) and the Abysskraken. They play their clips and roam the small overworld freely; the plain ground of the board is laid as dark stone. Ink on paper stays decided until the user judges it. Most Tripo exports needed repairs outside the project ([concept_art/model_3d.md](concept_art/model_3d.md)). The switches “Painted figures” and “Pose sheets” are gone: a model goes before a paper figure (chosen by the agent). On the board a figure carries no name, only the number of a Copy and the mark of an announcement at its HP.
+- **Cragboar model (2026-12-18):** from Tripo; skin weights and `Idle` rebuilt by the agent, not yet looked at in the game.
 - **Movement on the board,** chosen by the agent and not judged (T63): a body turns on the spot before a skill; a rush is run, faster than a step.
 - **Next, in this order:**
   1. **User:** plays one against one at several stages (“Waiting for the User”) and says what holds.
