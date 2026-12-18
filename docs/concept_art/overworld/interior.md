@@ -7,7 +7,7 @@ Prompts of the rooms inside a house; each is a complete code block to copy. The 
 - **The base tile** is the wooden floor; the mat is fitted to it like a path to the grass.
 - **The houses are of old Chinese style** ([meadow.md](meadow.md#house--housepng), [mountain.md](mountain.md#house--mountain_housepng)): timber, pale plaster, paper windows, red and dark lacquer, woven reed and bamboo.
 - **What stands** is one thing on flat grey, seen like everything that stands outside: three-quarter view from the front and slightly above, its foot at the bottom. Its wood is warm and clearly apart from the grey.
-- **A wall** is a piece of the back wall of a room, one square wide, seen straight on like the cliff of the mountains; pieces stand side by side.
+- **A wall** is a piece of the back wall of a room, one square wide, seen straight on like the face of a rise; pieces stand side by side.
 - **Light:** the same soft daylight as outside, a little warmer, so that a room and the map around the house look alike.
 - **Sizes** are given in squares; a square is about one pace wide.
 
