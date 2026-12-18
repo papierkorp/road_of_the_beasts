@@ -57,7 +57,12 @@ const MOUNTAIN := "mountain_"
 const BORDER_WIDE := 3.0
 ## How many squares wide a picture stands: the name of the picture, else of the thing.
 ## How wide the soft shadow under a standing thing lies, as a share of its width; a thing not named takes 0.7.
-const SHADOW := {"tree": 0.6, "house": 0.95, "cliff": 0.95, "sign": 0.5}
+const SHADOW := {"tree": 0.6, "cliff": 0.95, "sign": 0.5}
+## A thing with straight walls lies on a soft box instead, so wide a share of its width and 0.8 squares deep.
+const BOX_SHADOW := {"house": 0.9}
+## and casts its outline, so much lower than itself and leaning so far (radians) to the right.
+const CAST_HEIGHT := 0.55
+const CAST_LEAN := 0.75
 ## Squares wide the shadow under a figure: a person, a monster.
 const SHADOW_PERSON := 0.55
 const SHADOW_MONSTER := 0.8
@@ -261,10 +266,15 @@ func _stand(c: Vector2i, thing: String, draw: Callable) -> void:
 		s.scale = Vector2.ONE * _t * wide / s.texture.get_width()
 		s.position = Vector2(0, _t * 0.18 - s.texture.get_height() * s.scale.y / 2.0)
 		holder.add_child(s)
+		if thing in BOX_SHADOW:
+			_cast(holder.position + Vector2(0, _t * 0.18), s)
 	else:
 		holder.draw.connect(draw.bind(holder, Vector2(c)))
 	_stage.add_child(holder)
-	_shadow(holder.position + Vector2(0, _t * 0.12), wide * SHADOW.get(thing, 0.7))
+	if thing in BOX_SHADOW:
+		_box_shadow(holder.position + Vector2(0, _t * 0.02), Vector2(wide * BOX_SHADOW[thing], 0.8))
+	else:
+		_shadow(holder.position + Vector2(0, _t * 0.12), wide * SHADOW.get(thing, 0.7))
 
 
 ## The tall grass on square `c`: clumps in front of the lower half of whoever stands there; it blocks nothing.
@@ -542,6 +552,42 @@ func _shadow(at: Vector2, wide: float) -> Sprite2D:
 	s.scale = Vector2(1.0, 0.36) * _t * wide / 128.0
 	_shadows.add_child(s)
 	return s
+
+
+## A soft box of shadow `size` squares, its middle at `at`: the ground darkens where straight walls stand on it.
+func _box_shadow(at: Vector2, size: Vector2) -> Sprite2D:
+	var px := Vector2i(size * 48.0)
+	var soft := 0.3 * 48.0                     # squares over which its edge fades, in pixels
+	var img := Image.create_empty(px.x, px.y, false, Image.FORMAT_RGBA8)
+	for y in px.y:
+		for x in px.x:
+			var d := Vector2(absf(x + 0.5 - px.x / 2.0), absf(y + 0.5 - px.y / 2.0)) - (Vector2(px) / 2.0 - Vector2.ONE * soft)
+			var out := Vector2(maxf(d.x, 0.0), maxf(d.y, 0.0)).length() + minf(maxf(d.x, d.y), 0.0)
+			var a := 1.0 - smoothstep(-soft, soft, out)
+			img.set_pixel(x, y, Color(0.04, 0.06, 0.03, 0.6 * a))
+	var s := Sprite2D.new()
+	s.texture = ImageTexture.create_from_image(img)
+	s.position = at
+	s.scale = Vector2.ONE * _t / 48.0
+	_shadows.add_child(s)
+	return s
+
+
+## The shadow the picture of `s` casts with its foot at `foot`: its outline laid back and to the right, as by a sun
+## low on the upper left; the picture itself hides the part behind it.
+func _cast(foot: Vector2, s: Sprite2D) -> void:
+	var lean := Node2D.new()
+	lean.position = foot
+	lean.scale = Vector2(1.0, CAST_HEIGHT)
+	lean.skew = CAST_LEAN
+	var c := Sprite2D.new()
+	c.texture = s.texture
+	c.texture_filter = s.texture_filter
+	c.scale = s.scale
+	c.offset = Vector2(0, -s.texture.get_height() / 2.0)
+	c.modulate = Color(0.0, 0.0, 0.0, 0.32)
+	lean.add_child(c)
+	_shadows.add_child(lean)
 
 
 ## A shape cut from paper: its pale edge, its colour, its ink line.

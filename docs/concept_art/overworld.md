@@ -16,7 +16,7 @@ What every region of the overworld shares: its look, the base tile and how the g
 - **No edges in a picture:** a ground shows only itself, evenly, without a border, a shore or a second ground. **The game makes every transition:** where grass meets a path the grass grows over the edge in an uneven line; where land meets water the game lays a wet bank and moves the water.
 - **What stands** (tall grass, tree, bush, rock, sign, house) is one thing on flat grey in three-quarter view from the front and slightly above, its foot at the bottom; the game cuts the grey away. Its colours come from the same daylight as the grounds, and they lie clearly apart from the grey, or the cut eats into it (a pale grey stone is hard to cut).
 - **What lies flat** on the ground or on water (a bridge, a stepping stone, lily pads) is one thing on flat grey seen straight down, at the scale of the grounds.
-- **Shadows:** the game lays a soft shadow under everything that stands and every figure; no picture brings its own.
+- **Shadows:** the game lays a soft shadow under everything that stands and every figure, and a house casts its outline as by a sun on the upper left; no picture brings its own.
 - **A house shows its front straight on,** the door in the middle facing the viewer: a house seen over a corner stands askew on the squares.
 - **Looks:** a thing may have several looks, `<name>_2`, `<name>_3`, which the game takes in turn; for each a prompt changes one sentence of the shape.
 - **The transitions between two regions** (grass to gravel, grass to sand) are made by the game like those inside a region: the grounds of the two fray into each other over about three squares.
