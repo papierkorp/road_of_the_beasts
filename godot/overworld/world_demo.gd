@@ -56,6 +56,11 @@ const MOUNTAIN := "mountain_"
 ## Squares over which the grounds of one region fade into the next.
 const BORDER_WIDE := 3.0
 ## How many squares wide a picture stands: the name of the picture, else of the thing.
+## How wide the soft shadow under a standing thing lies, as a share of its width; a thing not named takes 0.7.
+const SHADOW := {"tree": 0.6, "house": 0.95, "cliff": 0.95, "sign": 0.5}
+## Squares wide the shadow under a figure: a person, a monster.
+const SHADOW_PERSON := 0.55
+const SHADOW_MONSTER := 0.8
 const WIDE := {"tree": 1.9, "bush": 0.95, "rock": 1.0, "sign": 0.9, "house": 3.0, "cliff": 1.15,
 		"mountain_tree": 1.35, "mountain_bush": 1.0, "mountain_rock": 0.95}
 const DIRS := {&"world_north": Vector2i(0, -1), &"world_south": Vector2i(0, 1), &"world_west": Vector2i(-1, 0), &"world_east": Vector2i(1, 0)}
@@ -67,7 +72,10 @@ const EDGE := Color(0.98, 0.96, 0.92)          # the pale paper edge of everythi
 var _t := 96.0
 var _world: Node2D
 var _ground: ColorRect
+var _shadows: Node2D                       # every shadow, under all that stands
 var _stage: Node2D
+var _followers := {}                       # figure -> its shadow, which goes where it goes
+var _shadow_pic: Texture2D
 var _art := {}
 var _blocked := {}                         # square -> true: nothing walks there
 var _player: Node2D
@@ -97,6 +105,8 @@ func _ready() -> void:
 	add_child(_world)
 	_ground = _lay_ground()
 	_world.add_child(_ground)
+	_shadows = Node2D.new()
+	_world.add_child(_shadows)
 	_stage = Node2D.new()
 	_stage.y_sort_enabled = true
 	_world.add_child(_stage)
@@ -254,6 +264,7 @@ func _stand(c: Vector2i, thing: String, draw: Callable) -> void:
 	else:
 		holder.draw.connect(draw.bind(holder, Vector2(c)))
 	_stage.add_child(holder)
+	_shadow(holder.position + Vector2(0, _t * 0.12), wide * SHADOW.get(thing, 0.7))
 
 
 ## The tall grass on square `c`: clumps in front of the lower half of whoever stands there; it blocks nothing.
@@ -289,6 +300,7 @@ func _figure(name: String, species: StringName) -> Node2D:
 		f = PaperDoll.new()
 		(f as PaperDoll).square = _t
 	_stage.add_child(f)
+	_followers[f] = _shadow(Vector2.ZERO, SHADOW_PERSON if name != "" else SHADOW_MONSTER)
 	f.face(Vector2(0, 1), true)
 	return f
 
@@ -297,6 +309,8 @@ func _figure(name: String, species: StringName) -> Node2D:
 
 func _process(delta: float) -> void:
 	_world.position = _world.position.lerp(_camera(), minf(1.0, delta * 9.0))
+	for f: Node2D in _followers:
+		_followers[f].position = f.position
 	_roam(delta)
 	if _moving:
 		return
@@ -505,6 +519,29 @@ func _lay_ground() -> ColorRect:
 	g.size = Vector2(size) * _t
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return g
+
+
+## A soft round shadow `wide` squares wide, its middle at `at`, flattened as seen from above.
+func _shadow(at: Vector2, wide: float) -> Sprite2D:
+	if _shadow_pic == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(0.04, 0.06, 0.03, 0.62))
+		g.set_color(1, Color(0.04, 0.06, 0.03, 0.0))
+		g.add_point(0.6, Color(0.04, 0.06, 0.03, 0.42))
+		var t := GradientTexture2D.new()
+		t.gradient = g
+		t.fill = GradientTexture2D.FILL_RADIAL
+		t.fill_from = Vector2(0.5, 0.5)
+		t.fill_to = Vector2(1.0, 0.5)
+		t.width = 128
+		t.height = 128
+		_shadow_pic = t
+	var s := Sprite2D.new()
+	s.texture = _shadow_pic
+	s.position = at
+	s.scale = Vector2(1.0, 0.36) * _t * wide / 128.0
+	_shadows.add_child(s)
+	return s
 
 
 ## A shape cut from paper: its pale edge, its colour, its ink line.
