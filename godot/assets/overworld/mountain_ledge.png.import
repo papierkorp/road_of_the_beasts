@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ca85yfe3f6riy"
-path="res://.godot/imported/mountain_cliff.png-9bb08c7ecff5f8c3e0535ad7326f9c55.ctex"
+uid="uid://cxs06o5pelmc4"
+path="res://.godot/imported/mountain_ledge.png-34b2f5f354cb2bb2439283db5c5006ee.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/overworld/mountain_cliff.png"
-dest_files=["res://.godot/imported/mountain_cliff.png-9bb08c7ecff5f8c3e0535ad7326f9c55.ctex"]
+source_file="res://assets/overworld/mountain_ledge.png"
+dest_files=["res://.godot/imported/mountain_ledge.png-34b2f5f354cb2bb2439283db5c5006ee.ctex"]
 
 [params]
 

@@ -27,25 +27,25 @@ const CLUMP_FEET: Array[Vector2] = [Vector2(0.3, 0.5), Vector2(0.58, 0.97)]
 ## The species shown: every one that has a paper figure, in turn.
 const FALLBACK: StringName = &"cragboar"
 
-## `.` grass, `:` tall grass, `,` path, `~` water, `T` tree, `o` bush, `R` rock, `C` cliff, `S` sign, `H` the upper
-## left square of a house of 3 × 2 squares (the other five are `h`), `P` the player, `F` its monster, `W` a wild
-## monster. Each row is meadow up to the column `MOUNTAIN_FROM` names, mountains from there on.
+## `.` grass, `:` tall grass, `,` path, `~` water, `T` tree, `o` bush, `R` rock, `=` stairs up a rise, `S` sign, `H`
+## the upper left square of a house of 3 × 2 squares (the other five are `h`), `P` the player, `F` its monster, `W` a
+## wild monster. Each row is meadow up to the column `MOUNTAIN_FROM` names, mountains from there on.
 const MAP: Array[String] = [
 	"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 	"T....T....::::::....TT........T.....T.::::.T",
-	"T.........::W:::.........o......CCCC..:W:::T",
+	"T.........::W:::.........o........=...:W:::T",
 	"T..Hhh....::::::....~~~~......R.......::::.T",
-	"T..hhh.....::W:....~~~~~~.........T.....o..T",
-	"T...,..S..........~~~~~~~........~~~~......T",
-	"T...,,,,,,,,,,,,,,,,,,~~~.......~~~~~~..R..T",
-	"T.o.....PF....,....~~,~~.........~~~~...T..T",
-	"T.............,.....~,~.......T......,.....T",
+	"T..hhh.....::W:....~~~~~~..............=...T",
+	"T...,..S..........~~~~~~~........~~~~..,...T",
+	"T...,,,,,,,,,,,,,,,,,,~~~.......~~~~~~.,R..T",
+	"T.o.....PF....,....~~,~~.........~~~~..,T..T",
+	"T.............,.....~,~.......T......,,,...T",
 	"TT....R.......,......,...............,.Hhh.T",
 	"T....RR....T..,..::::,:::.....::.....,.hhh.T",
 	"T..........TT.,..::::,W::....:W:.....,,,,..T",
 	"T..:::::....T.,..::::,:::.....::..o..,..S..T",
 	"T..::W::......,,,,,,,,,,,,,,,,,,,,,,,,.....T",
-	"T..:::::..o............Hhh....T........CCC.T",
+	"T..:::::..o............Hhh....T............T",
 	"T.....................Shhh.......R.....T...T",
 	"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 ]
@@ -53,11 +53,14 @@ const MOUNTAIN_FROM: Array[int] = [28, 28, 28, 29, 29, 28, 28, 28, 28, 29, 29, 2
 ## The regions after the meadow: a picture `<region>_<thing>` stands in for `<thing>` on its squares, the meadow's
 ## picture where it has none.
 const MOUNTAIN := "mountain_"
+## Rises: each lifts the ground it covers one step, and rises on rises make terraces. The square below a step's
+## lower edge is its face of rock, which nobody crosses but by stairs (`=`); its other edges are steep too.
+const RISES: Array[Rect2i] = [Rect2i(30, 0, 13, 4), Rect2i(33, 0, 5, 2)]
 ## Squares over which the grounds of one region fade into the next.
 const BORDER_WIDE := 3.0
 ## How many squares wide a picture stands: the name of the picture, else of the thing.
 ## How wide the soft shadow under a standing thing lies, as a share of its width; a thing not named takes 0.7.
-const SHADOW := {"tree": 0.6, "cliff": 0.95, "sign": 0.5}
+const SHADOW := {"tree": 0.6, "sign": 0.5}
 ## A thing with straight walls lies on a soft box instead, so wide a share of its width and 0.8 squares deep.
 const BOX_SHADOW := {"house": 0.9}
 ## and casts its outline, so much lower than itself and leaning so far (radians) to the right.
@@ -66,8 +69,7 @@ const CAST_LEAN := 0.75
 ## Squares wide the shadow under a figure: a person, a monster.
 const SHADOW_PERSON := 0.55
 const SHADOW_MONSTER := 0.8
-const WIDE := {"tree": 1.9, "bush": 0.95, "rock": 1.0, "sign": 0.9, "house": 3.0, "cliff": 1.15,
-		"mountain_tree": 1.35, "mountain_bush": 1.0, "mountain_rock": 0.95}
+const WIDE := {"tree": 1.9, "bush": 0.95, "rock": 1.0, "sign": 0.9, "house": 3.0, "mountain_tree": 1.35, "mountain_bush": 1.0, "mountain_rock": 0.95}
 const DIRS := {&"world_north": Vector2i(0, -1), &"world_south": Vector2i(0, 1), &"world_west": Vector2i(-1, 0), &"world_east": Vector2i(1, 0)}
 
 const TALL := Color(0.36, 0.58, 0.36)
@@ -176,6 +178,28 @@ func _region(c: Vector2i) -> String:
 	return MOUNTAIN if c.x >= MOUNTAIN_FROM[y] else ""
 
 
+## How many steps up square `c` lies: the rises over it.
+func _level(c: Vector2i) -> int:
+	var n := 0
+	for r in RISES:
+		if r.has_point(Vector2i(c.x, clampi(c.y, 0, MAP.size() - 1))):
+			n += 1
+	return n
+
+
+## Whether square `c` is a face of rock: the square above it lies higher.
+func _face(c: Vector2i) -> bool:
+	return _level(c + Vector2i.UP) > _level(c)
+
+
+## Whether one may step from square `a` to its neighbour `b`: on the same level, or up and down stairs.
+func _passes(a: Vector2i, b: Vector2i) -> bool:
+	if _level(a) == _level(b):
+		return true
+	var foot := a if _level(a) < _level(b) else b
+	return _kind(foot) == "=" and a.x == b.x and absi(_level(a) - _level(b)) == 1
+
+
 ## The picture of `thing` on square `c`: that of its region, else the meadow's.
 func _art_name(c: Vector2i, thing: String) -> String:
 	var own := _region(c) + thing
@@ -187,6 +211,8 @@ func _ground_of(c: Vector2i) -> String:
 	var k := _kind(c)
 	if k in [".", ":", ",", "~"]:
 		return k
+	if k == "=":
+		return ","
 	return ":" if k == "W" else "."
 
 
@@ -213,6 +239,8 @@ func _build() -> void:
 			var c := Vector2i(x, y)
 			if _ground_of(c) == ":":
 				_clump(c)
+			if _face(c) and MAP[y][x] != "=":
+				_blocked[c] = true
 			match MAP[y][x]:
 				"~":
 					_blocked[c] = true
@@ -222,8 +250,6 @@ func _build() -> void:
 					_stand(c, "bush", _draw_bush)
 				"R":
 					_stand(c, "rock", _draw_rock)
-				"C":
-					_stand(c, "cliff", _draw_rock)
 				"S":
 					_stand(c, "sign", _draw_sign)
 				"H":
@@ -371,7 +397,7 @@ func _step(d: Vector2i) -> void:
 		_moving = true
 		get_tree().create_timer(0.5).timeout.connect(func() -> void: _moving = false)
 		return
-	if not _free(to):
+	if not _free(to) or not _passes(_player_at, to):
 		_route.clear()
 		return
 	_moving = true
@@ -401,7 +427,7 @@ func _way(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 		var c: Vector2i = open.pop_front()
 		for d: Vector2i in DIRS.values():
 			var n := c + d
-			if not came.has(n) and not _blocked.has(n) and _kind(n) != "T":
+			if not came.has(n) and not _blocked.has(n) and _kind(n) != "T" and _passes(c, n):
 				came[n] = c
 				open.append(n)
 	if not came.has(to):
@@ -420,7 +446,7 @@ func _wander() -> void:
 			continue
 		var d: Vector2i = DIRS.values()[_rng.randi_range(0, 3)]
 		var to: Vector2i = w.at + d
-		if not _free(to) or to == _player_at or to == _friend_at or absi(to.x - w.home.x) > 2 or absi(to.y - w.home.y) > 1:
+		if not _free(to) or not _passes(w.at, to) or to == _player_at or to == _friend_at or absi(to.x - w.home.x) > 2 or absi(to.y - w.home.y) > 1:
 			continue
 		_move(w.node, w.at, to)
 		w.at = to
@@ -468,8 +494,10 @@ func _roam(delta: float) -> void:
 ## Whether the roaming monster `w` has room to stand with its feet at `p`: nothing that blocks under its body, and
 ## neither the tamer, its monster nor another wild one on that square.
 func _room_at(p: Vector2, w: Dictionary) -> bool:
+	var level := _level(w.at)
 	for off: Vector2 in [Vector2(-0.32, 0), Vector2(0.32, 0), Vector2(0, -0.3), Vector2(0, 0.2)]:
-		if _blocked.has(Vector2i(((p + off * _t) / _t).floor())):
+		var under := Vector2i(((p + off * _t) / _t).floor())
+		if _blocked.has(under) or _level(under) != level or _kind(under) == "=":
 			return false
 	var c := Vector2i((p / _t).floor())
 	if c == _player_at or c == _friend_at:
@@ -508,11 +536,14 @@ func _dice(c: Vector2, k: int) -> float:
 func _lay_ground() -> ColorRect:
 	var size := Vector2i(MAP[0].length(), MAP.size())
 	var map := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+	var heights := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
 	for y in size.y:
 		for x in size.x:
 			var k := _ground_of(Vector2i(x, y))
 			var far := clampf((x - MOUNTAIN_FROM[y] + 0.5) / BORDER_WIDE + 0.5, 0.0, 1.0)
 			map.set_pixel(x, y, Color(1.0 if k == "," else 0.0, 1.0 if k == "~" else 0.0, far))
+			var c := Vector2i(x, y)
+			heights.set_pixel(x, y, Color(_level(c) / 4.0, 1.0 if _face(c) else 0.0, 1.0 if _kind(c) == "=" else 0.0))
 	var mat := ShaderMaterial.new()
 	mat.shader = load(GROUND_SHADER)
 	mat.set_shader_parameter("grass_tex", _picture("ground_grass"))
@@ -522,6 +553,10 @@ func _lay_ground() -> ColorRect:
 		var own: String = MOUNTAIN + ("ground" if part == "grass" else part)
 		mat.set_shader_parameter(part + "2_tex", _picture(own) if _picture(own) != null else _picture("ground_" + part))
 	mat.set_shader_parameter("map_tex", ImageTexture.create_from_image(map))
+	mat.set_shader_parameter("height_tex", ImageTexture.create_from_image(heights))
+	var ledge := _picture("ledge") if _picture("ledge") != null else _picture(MOUNTAIN + "ledge")
+	mat.set_shader_parameter("ledge_tex", ledge)
+	mat.set_shader_parameter("ledge2_tex", _picture(MOUNTAIN + "ledge") if _picture(MOUNTAIN + "ledge") != null else ledge)
 	mat.set_shader_parameter("squares", Vector2(size))
 	mat.set_shader_parameter("span", GROUND_SPAN)
 	var g := ColorRect.new()

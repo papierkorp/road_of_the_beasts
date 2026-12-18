@@ -76,6 +76,14 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a wooden signpost, a thick board of warm brown wood on a single sturdy post, with a few carved marks that are not readable letters. View: the whole thing in three-quarter view from the front and slightly above, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
 ```
 
+## Ledge · `ledge.png`
+
+Not yet made: until it is, the meadow takes the face of rock of the mountains. The face of earth under the edge of a rise, a square high, laid in a long strip; its left and right sides must run on without a seam.
+
+```text
+Game texture for a top-down monster-collecting adventure game, square 1024x1024, seamless and tileable from left to right: a low natural bank of warm brown earth seen straight on, filling the whole picture from edge to edge: packed soil with roots, pebbles and a few half-buried round stones, tufts of fresh green grass and small ferns hanging into it, no regular rows, no wall. The bank runs on past the top and the bottom edge: no grass top, no foot, no sky. Scale: the picture is as high as a person. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Light: soft even daylight from above so every form is readable; even brightness across the picture, no vignette, no shadow falling across it. No figures, no text, no frame, no signature, no watermark.
+```
+
 ## House · `house.png`
 
 **Done:** in the game.

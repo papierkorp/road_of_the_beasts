@@ -72,14 +72,14 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a large boulder, waist-high, of warm grey granite with a pinkish tone, rounded edges, a few cracks and small patches of pale green and orange lichen; clearly warmer and lighter than the grey background. View: the whole thing in three-quarter view from the front and slightly above, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
 ```
 
-## Cliff · `mountain_cliff.png`
+## Ledge · `mountain_ledge.png`
 
-**Done:** in the game.
+**Done:** in the game, as a stand-in cut from an earlier piece of cliff; this prompt is for the real one.
 
-How the map shows a height is not defined (T63): this is one piece of a cliff face that stands on a square, as a draft to try.
+The face of rock under the edge of a rise, a square high; the game lays it in a long strip, so its left and right sides must run on without a seam, and it shows no top and no foot.
 
 ```text
-Game asset for a top-down monster-collecting adventure game, one single object, square 1024x1024: one piece of a low cliff face, one square wide and about as high as a person, a wall of warm grey layered stone with flat ledges, a few cracks and tufts of sage-green grass on its top edge; its left and right sides are cut straight so that pieces can stand side by side. View: the face seen straight on from the front and slightly above, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+Game texture for a top-down monster-collecting adventure game, square 1024x1024, seamless and tileable from left to right: a natural face of warm grey mountain rock seen straight on, filling the whole picture from edge to edge: rough irregular blocks and slabs broken by vertical cracks and clefts, a few jutting ledges, small tufts of sage-green grass and moss in the cracks, no regular rows, no bricks, no layered courses. The rock runs on past the top and the bottom edge: no grass top, no foot, no ground, no sky. Scale: the picture is as high as a person. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Light: soft even daylight from above so every form is readable; even brightness across the picture, no vignette, no shadow falling across it. No figures, no text, no frame, no signature, no watermark.
 ```
 
 ## House · `mountain_house.png`

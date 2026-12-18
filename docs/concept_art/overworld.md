@@ -2,7 +2,7 @@
 
 What every region of the overworld shares: its look, the base tile and how the game lays the pictures, and the tamer ([godot/README.md](../../godot/README.md#look-ink-on-paper)). The prompts of each region stand in a file of their own; each is a complete code block to copy. The rules of the overworld and its regions are not defined (T67).
 
-**Status: draft.** The meadow is in the game, its grounds with the transitions made in code; so are the mountains; desert, snow and the inside of a house are untried; the tamer is in the game as a model (T63).
+**Status: draft.** The meadow is in the game, its grounds with the transitions made in code; so are the mountains, with rises as terraces; desert, snow and the inside of a house are untried; the tamer is in the game as a model (T63).
 
 ## The Look of the Overworld
 
@@ -19,6 +19,7 @@ What every region of the overworld shares: its look, the base tile and how the g
 - **Shadows:** the game lays a soft shadow under everything that stands and every figure, and a house casts its outline as by a sun on the upper left; no picture brings its own.
 - **A house shows its front straight on,** the door in the middle facing the viewer: a house seen over a corner stands askew on the squares.
 - **Looks:** a thing may have several looks, `<name>_2`, `<name>_3`, which the game takes in turn; for each a prompt changes one sentence of the shape.
+- **Heights:** a rise is ground a step higher, and rises on rises make terraces. The game draws them: the face of rock under the lower edge of a step, a square high, from the strip `<region>_ledge` (seamless from left to right, without top or foot), the steep sides and the shade, and stairs cut into the face. Nobody crosses a face or a side but by the stairs.
 - **The transitions between two regions** (grass to gravel, grass to sand) are made by the game like those inside a region: the grounds of the two fray into each other over about three squares.
 - **The tamer** is a person for a 3D model with bones, made like a monster ([model_3d.md](model_3d.md)).
 
