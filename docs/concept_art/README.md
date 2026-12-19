@@ -10,7 +10,7 @@ Prompts for an image generator, **one prompt per thing of the battle**, each a c
 |---|---|
 | [monsters.md](monsters.md) | 64 monsters, one for every square of the grid of Kin and Element (all built as data; a working picture of each lies in `godot/assets/monster/`, rendered from its test body), each with the prompt of the reference picture of its 3D model (trial) |
 | [board.md](board.md) | the two layers of the board: the ground of dark stone, and what stands on it; the Block with a look for each of the 8 Elements |
-| [overworld.md](overworld.md) | the overworld, in a brighter look of its own: what every region shares (look, base tile, how the game lays the pictures) and the tamer as a 3D model; the prompts of each region in [overworld/](overworld/meadow.md): meadow and mountains (in the game), desert, snow, and the inside of a house |
+| [overworld.md](overworld.md) | the overworld, in a brighter look of its own: what every region shares (look, base tile, how the game lays the pictures) and the tamer as a 3D model; the prompts of each region in a folder of its own under [overworld/](overworld/meadow/outside.md), outside and inside a house: meadow and mountains (outside in the game), desert, snow |
 | [model_3d.md](model_3d.md) | a trial: a monster as a rigged 3D model instead of a paper figure; from its prompt to the file in the game, step by step with the Reedtoad |
 
 Screens and effects have no prompts.

@@ -1,7 +1,7 @@
 # T73 · Ground Rules of the Overworld Look
 
 **Decided:** the ground rules as a trial, the basis of the next tests and not settled ([concept_art/overworld.md](../../../concept_art/overworld.md#ground-rules), [decisions.md](../../../decisions.md), Overworld). Everything in the overworld demo is a trial; what is built is no argument for a rule.
-**Built/Measured:** the rules in the overworld demo ([godot/README.md](../../../../godot/README.md)): figures at 45° straight from the front and stretched upright, the tamer about 1 square high, four sizes of monsters, the tamer walking freely, houses 4 × 3 and 7 × 3, outlines through houses and trees, rises without side faces, the furniture of the room at the table of sizes, the mountains in a dark stand-in look. Checked by screenshots and the tests only, not played.
+**Built/Measured:** the rules in the overworld demo ([godot/README.md](../../../../godot/README.md)): figures at 45° straight from the front and stretched upright, the tamer about 1 square high, four sizes of monsters, the tamer walking freely, houses 4 × 3 and 7 × 3, outlines through houses and trees, rises without side faces, a figure rendered at the pixels it covers so a large one stays sharp, a room of 7 × 5 squares with its furniture grouped, the mountains in a dark stand-in look. Checked by screenshots and the tests only, not played.
 **Waiting for:** the user to walk the demo and judge the rules, the sizes and the two looks.
 **Prerequisites:** none; the real build of the overworld (T67) waits for these rules.
 **Sources:** [concept_art/overworld.md](../../../concept_art/overworld.md).
@@ -16,11 +16,13 @@
 - The outline of a figure behind a house or a tree: faint and dark, cut to the picture's box, not to its shape.
 - The dark look as a grade of the mountain pictures (deeper values, cooler, less colour) and a tint of what stands there, until pictures of that look are made.
 - The small house's door on two squares (4 wide), the large house's on one.
+- The room 7 × 5 squares, its things grouped: bed and lamp on the mat, shelf and chest at the back wall, chairs behind the table, stove and jars as a kitchen corner, a screen and a plant by the door; every shadow a soft one at the foot.
+- Each region its own room; the prompts of mountains, desert and snow ([concept_art/overworld/](../../../concept_art/overworld/meadow/interior.md)) are untried: dark timber, fur and a stone hearth; clay, wool rugs and a clay oven; a brick bed platform, felt and an iron stove.
 - Which things need which views (rule 12), at their prompts; the names `_back` and `_side`, a side looking left.
 
 ## Open
 
-- The room is now large for the tamer (12 × 7 squares) and its furniture stand-ins are still seen over a corner.
+- The furniture still lacks back and side pictures; the chair, the bed and the shelf are to be made from the new prompts.
 - Paper figures and wild monsters without a model still step from square to square.
 - Behind the trees of the bottom border the tamer is mostly hidden: a map built at the new sizes needs room in front of tall things.
 

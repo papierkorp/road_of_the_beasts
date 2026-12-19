@@ -1,6 +1,6 @@
 # The Overworld: Meadow
 
-Prompts of the first region of the overworld, the meadow of the small map in the game; each is a complete code block to copy. The look, the base tile and how the game lays the pictures: [overworld.md](../overworld.md).
+Prompts of the first region of the overworld, the meadow of the small map in the game; each is a complete code block to copy. The look, the base tile and how the game lays the pictures: [overworld.md](../../overworld.md).
 
 **Status: draft.** Every ground and every thing of this file down to the house is in the game, under the names given here in `godot/assets/overworld/`; water, shore and village are untried.
 
@@ -70,10 +70,16 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 
 ## Sign · `sign.png`
 
-**Done:** in the game. Views: front and side (`sign_side.png`, [rule 12](../overworld.md#ground-rules)).
+**Done:** in the game. Views ([rule 12](../../overworld.md#ground-rules)): front and side.
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a wooden signpost, a thick board of warm brown wood on a single sturdy post, with a few carved marks that are not readable letters. View: the oblique view of a classic top-down role-playing game, its front seen straight on and its top a little from above, flat parallel projection with no perspective and no vanishing point, not turned to show a corner, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+**Side** · `sign_side.png`
+
+```text
+Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a wooden signpost, a thick board of warm brown wood on a single sturdy post, with a few carved marks that are not readable letters. View: the oblique view of a classic top-down role-playing game, the whole thing seen straight from its right side with its top a little from above, its front pointing to the left of the picture, its side facing the viewer squarely and not turned, no front and no back visible, all edges straight and parallel (flat parallel projection, no perspective, no vanishing point), centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
 ```
 
 ## Ledge · `ledge.png`
@@ -90,9 +96,9 @@ Game texture for a top-down monster-collecting adventure game, square 1024x1024,
 
 **Status: draft.** In the game: `house.png`, `house_large.png` and `shop.png` at the sizes of the ground rules (T73). The barn is to be made again.
 
-- **Sizes:** [overworld.md](../overworld.md#sizes); the door is a little taller than the tamer, so a person passes it upright.
+- **Sizes:** [overworld.md](../../overworld.md#sizes); the door is a little taller than the tamer, so a person passes it upright.
 - **One shape sentence each:** the prompts share view, style, light and background word for word; only the building changes.
-- **Several pictures per prompt,** the one chosen whose door sits in the middle and whose roof overhangs the walls least ([overworld.md](../overworld.md#one-base-tile-everything-fitted-to-it)).
+- **Several pictures per prompt,** the one chosen whose door sits in the middle and whose roof overhangs the walls least ([overworld.md](../../overworld.md#one-base-tile-everything-fitted-to-it)).
 
 ### Small House · `house.png`
 
@@ -128,10 +134,16 @@ Not in the game yet, like everything of the village below. A thing that lies fla
 
 Made (`bridge.png`); not on the map yet.
 
-One square of a bridge whose way runs up and down the map; pieces lie one after another over the water. The way running left and right (`bridge_across.png`): replace "running from the top to the bottom of the picture" by "running from the left to the right of the picture" and "along its left and right edges" by "along its top and bottom edges".
+One square of a bridge whose way runs up and down the map; pieces lie one after another over the water. The way running left and right: `bridge_across.png` below.
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object, square 1024x1024: one square piece of a simple wooden footbridge in old Chinese style, its walkway of weathered warm brown planks running from the top to the bottom of the picture, the planks laid across, a low wooden rail along its left and right edges on short posts; its top and bottom ends are cut straight so that pieces lie one after another. Every detail is small: the piece covers one square of the map and one square is about as wide as a grown person is tall. View: seen straight down from directly above, with no perspective, like the ground it lies on, centred, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft daylight from straight above, no cast shadows. Background: one flat neutral mid-grey, everywhere; no ground, no water, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+**Across** · `bridge_across.png`
+
+```text
+Game asset for a top-down monster-collecting adventure game, one single object, square 1024x1024: one square piece of a simple wooden footbridge in old Chinese style, its walkway of weathered warm brown planks running from the left to the right of the picture, the planks laid across, a low wooden rail along its top and bottom edges on short posts; its left and right ends are cut straight so that pieces lie one after another. Every detail is small: the piece covers one square of the map and one square is about as wide as a grown person is tall. View: seen straight down from directly above, with no perspective, like the ground it lies on, centred, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft daylight from straight above, no cast shadows. Background: one flat neutral mid-grey, everywhere; no ground, no water, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
 ```
 
 ### Reeds · `reeds.png`
@@ -152,28 +164,52 @@ Game asset for a top-down monster-collecting adventure game, one single object, 
 
 ### Stepping Stone · `steppingstone.png`, `steppingstone_2.png`
 
-One flat stone in water or on grass, one per square. The second look: replace "roundish" by "longish, with a soft bend".
+One flat stone in water or on grass, one per square. The second look: `steppingstone_2.png` below.
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object, square 1024x1024: one flat roundish stepping stone of warm grey-brown stone with a smooth worn top, a little moss at its edge, flat enough to step on. Every detail is small: the stone covers most of one square of the map and one square is about as wide as a grown person is tall. Its colour lies clearly apart from the grey background. View: seen straight down from directly above, with no perspective, like the ground it lies on, centred, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft daylight from straight above, no cast shadows. Background: one flat neutral mid-grey, everywhere; no ground, no water, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+**Second look** · `steppingstone_2.png`
+
+```text
+Game asset for a top-down monster-collecting adventure game, one single object, square 1024x1024: one flat longish, with a soft bend stepping stone of warm grey-brown stone with a smooth worn top, a little moss at its edge, flat enough to step on. Every detail is small: the stone covers most of one square of the map and one square is about as wide as a grown person is tall. Its colour lies clearly apart from the grey background. View: seen straight down from directly above, with no perspective, like the ground it lies on, centred, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft daylight from straight above, no cast shadows. Background: one flat neutral mid-grey, everywhere; no ground, no water, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
 ```
 
 ## Village
 
 ### Lantern · `lantern.png`, `lantern_2.png`
 
-About as high as a person. The second look (`lantern_2`): replace the shape by "a lantern of old Chinese style hanging from a curved wooden post: a round cream paper lantern with a red tassel, softly glowing, under a small wooden roof, the post on a square stone foot".
+About as high as a person. The second look: `lantern_2.png` below.
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a stone garden lantern of old Chinese style, about as high as a person: a square stone foot, a slim stone pillar, a box for the light with small square openings in which a warm light glows, and a curved stone roof with upturned corners, of warm grey stone with a little moss. View: the oblique view of a classic top-down role-playing game, its front seen straight on and its top a little from above, flat parallel projection with no perspective and no vanishing point, not turned to show a corner, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable; no rays and no glow around it. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
 ```
 
+**Second look** · `lantern_2.png`
+
+```text
+Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a lantern of old Chinese style hanging from a curved wooden post, about as high as a person: a round cream paper lantern with a red tassel, softly glowing, under a small wooden roof, the post on a square stone foot. View: the oblique view of a classic top-down role-playing game, its front seen straight on and its top a little from above, flat parallel projection with no perspective and no vanishing point, not turned to show a corner, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable; no rays and no glow around it. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
 ### Fence · `fence.png`
 
-One square wide; pieces stand side by side. Views: front and side (`fence_side.png`, a piece of a fence that runs up and down the map; [rule 12](../overworld.md#ground-rules)). A bamboo fence (`bamboo_fence.png`): replace the shape by "one piece of a bamboo fence, one square wide and hip-high: upright bamboo canes of pale green and straw yellow bound with dark cord to two crossbars" and keep the rest.
+One square wide; pieces stand side by side. Views ([rule 12](../../overworld.md#ground-rules)): the front, and `fence_side.png` for a fence that runs up and down the map. A bamboo fence: `bamboo_fence.png` below.
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object, square 1024x1024: one piece of a wooden fence of old Chinese style, one square wide and hip-high: two square posts of warm brown wood at its left and right ends, two crossbars between them and a row of upright slats, weathered; its left and right sides are cut straight through the middle of the posts so that pieces stand side by side. View: the fence seen straight on from the front and slightly above, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+**Side** · `fence_side.png`
+
+```text
+Game asset for a top-down monster-collecting adventure game, one single object, square 1024x1024: one piece of a wooden fence of old Chinese style that runs straight away from the viewer, one square long and hip-high: a square post of warm brown wood at its near end and one at its far end, the far one higher up in the picture, two crossbars and a row of slats between them seen edge-on from the end as narrow upright strips one behind the other, weathered; its near and far ends are cut straight through the middle of the posts so that pieces stand one behind the other. View: the oblique view of a classic top-down role-playing game, the fence seen straight along its length from its near end with its top a little from above, so that it runs from the bottom to the top of the picture, flat parallel projection with no perspective and no vanishing point, not turned, centred, its near foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+**Bamboo** · `bamboo_fence.png`
+
+```text
+Game asset for a top-down monster-collecting adventure game, one single object, square 1024x1024: one piece of a bamboo fence, one square wide and hip-high: upright bamboo canes of pale green and straw yellow bound with dark cord to two crossbars; its left and right sides are cut straight so that pieces stand side by side. View: the fence seen straight on from the front and slightly above, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
 ```
 
 ### Well · `well.png`
@@ -184,16 +220,28 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 
 ### Bench · `bench.png`
 
-Views: front, back and side ([rule 12](../overworld.md#ground-rules)).
+Views ([rule 12](../../overworld.md#ground-rules)): front and side; it has no back rest, so its back is its front.
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a simple wooden bench of old Chinese style for two people, a long thick seat of warm brown wood on four sturdy legs, no back, worn smooth. View: the oblique view of a classic top-down role-playing game, its front seen straight on and its top a little from above, flat parallel projection with no perspective and no vanishing point, not turned to show a corner, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
 ```
 
+**Side** · `bench_side.png`
+
+```text
+Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a simple wooden bench of old Chinese style for two people, a long thick seat of warm brown wood on four sturdy legs, no back, worn smooth. View: the oblique view of a classic top-down role-playing game, the whole thing seen straight from its right side with its top a little from above, its front pointing to the left of the picture, its side facing the viewer squarely and not turned, no front and no back visible, all edges straight and parallel (flat parallel projection, no perspective, no vanishing point), centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
 ### Barrels · `barrels.png`, `barrels_2.png`
 
-The second look (`barrels_2`): replace the shape by "a stack of three wooden crates of pale brown boards with rope handles, one lid open showing cabbages".
+The second look: `barrels_2.png` below.
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: two wooden barrels of warm brown staves with dark iron hoops standing close together, one a little taller, a wooden lid on each and a coiled rope leaning against them. View: the oblique view of a classic top-down role-playing game, its front seen straight on and its top a little from above, flat parallel projection with no perspective and no vanishing point, not turned to show a corner, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+**Second look** · `barrels_2.png`
+
+```text
+Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a stack of three wooden crates of pale brown boards with rope handles, one lid open showing cabbages. View: the oblique view of a classic top-down role-playing game, its front seen straight on and its top a little from above, flat parallel projection with no perspective and no vanishing point, not turned to show a corner, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
 ```

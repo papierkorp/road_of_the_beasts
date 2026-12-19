@@ -25,7 +25,7 @@ What every region of the overworld shares: its look, the base tile and how the g
 11. **Inside as outside:** a room keeps the view, the measure, the light and the number of rows on screen.
 12. **A thing with a direction has three views:** front, back and side, each seen straight on in the one view; the other side is the side mirrored. A round or symmetric thing has one view; a thing that only stands against a wall has the views of the walls it may stand at.
 
-**Views as files:** the front is `<name>.png`, the back `<name>_back.png`, the side `<name>_side.png`, its front pointing to the left of the picture (`<name>_2_side.png` for a second look). The prompt of a back or a side is that of the front with its view sentence replaced: for the back "seen straight from behind with its top a little from above, its back facing the viewer squarely, exactly symmetrical and not turned"; for the side "seen straight from its right side with its top a little from above, its front pointing to the left of the picture, its side facing the viewer squarely and not turned". Which things need which views stands at their prompts.
+**Views as files:** the front is `<name>.png`, the back `<name>_back.png`, the side `<name>_side.png`, its front pointing to the left of the picture (`<name>_2_side.png` for a second look). Each view has its own complete prompt at the thing, differing from the front only in its view sentence. Which things need which views stands at their prompts.
 
 ### Sizes
 
@@ -70,16 +70,16 @@ What every region of the overworld shares: its look, the base tile and how the g
 
 ## Regions
 
-| Region | Base tile | Prompts | In the game |
+| Region | Base tile | Prompts | Outside in the game |
 |---|---|---|---|
-| Meadow | short grass | [overworld/meadow.md](overworld/meadow.md) | yes |
-| Mountains | sparse mountain grass and gravel | [overworld/mountain.md](overworld/mountain.md) | yes |
-| Desert | fine sand | [overworld/desert.md](overworld/desert.md) | no |
-| Snow | snow | [overworld/snow.md](overworld/snow.md) | no |
+| Meadow | short grass | [outside](overworld/meadow/outside.md), [inside a house](overworld/meadow/interior.md) | yes |
+| Mountains | sparse mountain grass and gravel | [outside](overworld/mountain/outside.md), [inside a house](overworld/mountain/interior.md) | yes |
+| Desert | fine sand | [outside](overworld/desert/outside.md), [inside a house](overworld/desert/interior.md) | no |
+| Snow | snow | [outside](overworld/snow/outside.md), [inside a house](overworld/snow/interior.md) | no |
 
 The pictures of the meadow keep the names they have; those of another region begin with its name (`desert_ground.png`, `desert_tree_2.png`).
 
-**Inside a house:** floor, mat, wall and furniture (bed, table, chair, lamp, shelf, chest, stove, screen, plant, jar) in [overworld/interior.md](overworld/interior.md), named `interior_<thing>.png`; not in the game.
+**Inside a house:** each region has its own room: floor, rug, wall and furniture fitted to its house, in `interior.md` beside its outside prompts. The meadow's pictures are named `interior_<thing>.png` and its room is in the demo; those of another region `<region>_interior_<thing>.png`, not in the game.
 
 ## Tamer · `tamer.glb`
 
