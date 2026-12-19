@@ -85,7 +85,18 @@ const RISES: Array[Rect2i] = [Rect2i(30, 0, 13, 4), Rect2i(33, 0, 5, 2), Rect2i(
 ## `world_look` switches between this, the whole map bright and the whole map dark, to compare the two looks.
 const DARK_MOUNTAINS := true
 const DARK_TINT := Color(0.62, 0.64, 0.72)
-const LOOKS: Array[String] = ["meadow bright, mountains dark", "all bright", "all dark"]
+## The looks `world_look` shows in turn: the world (0 meadow bright and mountains dark, 1 all bright, 2 all dark) and
+## how the figures are set apart from a bright world (ground rule 10): in its light, an ink line, a stronger shadow,
+## a pale rim.
+const LOOKS: Array[Dictionary] = [
+	{name = "meadow bright, mountains dark", world = 0},
+	{name = "all bright", world = 1},
+	{name = "all bright, figures in the light of the world", world = 1, light = true},
+	{name = "all bright, figures with an ink line", world = 1, line = 2.5},
+	{name = "all bright, figures with a stronger shadow", world = 1, shadow = true},
+	{name = "all bright, figures with a pale rim", world = 1, rim = 2.5},
+	{name = "all bright, figures with all four", world = 1, light = true, line = 2.0, rim = 2.0, shadow = true},
+	{name = "all dark", world = 2}]
 ## Squares over which the grounds of one region fade into the next.
 const BORDER_WIDE := 3.0
 ## How many squares wide a picture stands: the name of the picture, else of the thing.
@@ -243,14 +254,42 @@ func _build_ui() -> void:
 
 # ---------------------------------------------------------------- the map
 
-## Look `k` of `LOOKS`: which regions are graded dark and tinted.
+## Look `k` of `LOOKS`: which regions are graded dark and tinted, and how the figures are set apart.
 func _set_look(k: int) -> void:
 	_look = k
-	_ground_mat.set_shader_parameter("dark2", 1.0 if k == 0 and DARK_MOUNTAINS else 0.0)
-	_ground_mat.set_shader_parameter("dark_all", 1.0 if k == 2 else 0.0)
+	var look: Dictionary = LOOKS[k]
+	_ground_mat.set_shader_parameter("dark2", 1.0 if look.world == 0 and DARK_MOUNTAINS else 0.0)
+	_ground_mat.set_shader_parameter("dark_all", 1.0 if look.world == 2 else 0.0)
 	for t in _things:
-		var dark: bool = k == 2 or (k == 0 and DARK_MOUNTAINS and t.mountain)
+		var dark: bool = look.world == 2 or (look.world == 0 and DARK_MOUNTAINS and t.mountain)
 		(t.node as CanvasItem).modulate = DARK_TINT if dark else Color.WHITE
+	for f: Node2D in _followers:
+		_style(f)
+
+
+## The figure `f` and its shadow in the look of now.
+func _style(f: Node2D) -> void:
+	var look: Dictionary = LOOKS[_look]
+	if f is BodyFigure:
+		(f as BodyFigure).set_look(look.get("light", false), look.get("line", 0.0), look.get("rim", 0.0))
+	var sh: Sprite2D = _followers[f]
+	if not sh.has_meta("base"):
+		sh.set_meta("base", Vector3(sh.scale.x, sh.scale.y, sh.modulate.a))
+	var base: Vector3 = sh.get_meta("base")
+	var strong: bool = look.get("shadow", false)
+	sh.scale = Vector2(base.x, base.y) * (0.85 if strong else 1.0)
+	sh.modulate.a = 1.0 if strong else base.z
+	if strong and sh.get_child_count() == 0:          # a darker core, so that the figure stands firm on the ground
+		var core := Sprite2D.new()
+		core.texture = sh.texture
+		core.scale = Vector2(0.6, 0.6)
+		sh.add_child(core)
+		var core2 := Sprite2D.new()
+		core2.texture = sh.texture
+		core2.scale = Vector2(0.4, 0.4)
+		sh.add_child(core2)
+	for n in sh.get_children():
+		(n as CanvasItem).visible = strong
 
 
 func _kind(c: Vector2i) -> String:
@@ -524,6 +563,8 @@ func _figure(name: String, species: StringName) -> Node2D:
 	_stage.add_child(f)
 	var size: float = SIZES[SPECIES_SIZE.get(species, "medium")] if species != &"" else 1.0
 	_followers[f] = _shadow(Vector2.ZERO, SHADOW_PERSON if name != "" else SHADOW_MONSTER * size)
+	if _ground_mat != null:
+		_style(f)
 	f.face(Vector2(0, 1), true)
 	return f
 
@@ -556,7 +597,7 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"world_look"):
 		_set_look((_look + 1) % LOOKS.size())
-		_say("Look: %s" % LOOKS[_look])
+		_say("Look %d of %d: %s" % [_look + 1, LOOKS.size(), LOOKS[_look].name])
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(&"world_interact"):
