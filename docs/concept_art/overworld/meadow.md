@@ -88,7 +88,7 @@ Game texture for a top-down monster-collecting adventure game, square 1024x1024,
 
 ## House · `house.png`
 
-**Done:** in the game.
+**In the game:** a stand-in seen over a corner; to be made again from this prompt.
 
 A house covers 3 squares in width.
 
