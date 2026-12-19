@@ -11,7 +11,7 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 - `open/<epic>/`: the agent can work without asking; a task that waits for another task stays here and names it under “Prerequisites”.
 - `in-progress/<epic>/`: only for work that outlasts a session.
 - `done/<epic>/`: closed, with a `Closed:` line: fulfilled, dropped or replaced. A closed task is not taken back; a new cause gets a new task.
-- **One task, one file:** `T<number>-<slug>.md`; numbers are never reused (the next free one is T73). A status change moves the file with `git mv`, then the script writes the table ([CLAUDE.md](../CLAUDE.md)).
+- **One task, one file:** `T<number>-<slug>.md`; numbers are never reused (the next free one is T74). A status change moves the file with `git mv`, then the script writes the table ([CLAUDE.md](../CLAUDE.md)).
 - **A task file holds** what is decided (as links), what is built, what it waits for, the open points and “Done when”. A decision goes to [decisions.md](decisions.md), a rule to its rule file; neither stays in the task.
 
 ## Current State
@@ -37,7 +37,14 @@ Handover of 2026-12-19, after the models of the Mistray, Silkbrood, Gravecrawler
 
 Only what can be decided today without a test. Every recommendation is a draft.
 
-None: nothing can be decided today without playing.
+| # | Decision | Draft recommendation | Task |
+|---|---|---|---|
+| 1 | 2D and 3D in the overworld | world as 2D pictures, figures as 3D models rendered into it | T73 |
+| 2 | The view | one oblique view for everything, as in classic top-down role-playing games | T73 |
+| 3 | The camera of the 3D figures | orthographic, the angle of the pictures, turned only to where it walks | T73 |
+| 4 | The one measure | the tamer, its height in squares by how it reads on screen | T73 |
+
+The other eight ground rules follow in T73.
 
 ## Waiting for the User
 
@@ -53,6 +60,7 @@ None: nothing can be decided today without playing.
 <!-- tasks:start -->
 | ID | Task | Status | Epic |
 |---|---|---|---|
+| T73 | [Ground Rules of the Overworld Look](todo/to-clarify/overworld/T73-ground-rules-of-the-overworld-look.md) | to-clarify | overworld |
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
 | T67 | [The Frame of a Collection That Lasts](todo/waiting/overworld/T67-the-frame-of-a-collection-that-lasts.md) | waiting | overworld |
 | T63 | [The Look: Ink on Paper](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
