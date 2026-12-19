@@ -24,27 +24,20 @@ Handover of 2026-12-19, after the models of the Mistray, Silkbrood, Gravecrawler
 - **Measured** ([S065 to S070](simulation_log.md)), AI only: one against one takes 2.6 to 2.9 rounds, 55 to 69 of 100 battles end in round 2 (2.85 rounds, 494 of 900 under 3, 37 over 5 at Immortal 1); with tamers 73 to 77 of 100. The side that moves first wins about 70 of 100 even battles; slow species stay behind; the Bulwark branch and the Sturdy blueprint are the weak ones. These are indications, not approvals.
 - **The build:** the setup, a battle drawn at random, a battle the AI plays alone, a show board, the overview with the rule sheet ([godot/README.md](../godot/README.md)); `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
 - **Trial of the look** (T63): 18 species are in the game as rigged 3D models (`assets/monster/*.glb`), made with SeaArt and Tripo; ink on paper stays decided until the user judges it. New: Mistray, Silkbrood, Gravecrawler, Drownlily, Kilnguard. Repaired by the agent: the Silkbrood's turn (so it faces +z), the white patches of the Gravecrawler, the Kilnguard's turn, skin weights and torn triangles at the arms. **Drownlily and Kilnguard have no Tripo clips:** their rigs are custom or could not be retargeted, so the agent built `Idle`, `Walk`, `Attack`, `Hit` and `Death` by hand; first drafts, checked by numbers only, not seen in the game. Open: the Gravecrawler's riders move with the body's wave instead of on their own (re-rig with bones for the riders, or a smaller wave); whether the Silkbrood now faces the way it walks.
-- **Overworld demo** (a picture to judge the look by, no rules): a statue for every species with a model, called with `world_interact` (E); the inside of a house (`interior_demo`), entered from below through the door of a house. The pictures of the furniture and the house are drawn in perspective and turned, so they sit askew on the squares: new prompts in [concept_art/overworld/interior.md](concept_art/overworld/interior.md) and [meadow.md](concept_art/overworld/meadow.md) (straight from the front); the pictures of the furniture cut from the first set stay until the new ones are there.
+- **Overworld demo** (a picture to judge the look by, all of it a trial): a statue for every species with a model, called with `world_interact` (E); the inside of a house (`interior_demo`). **Ground rules as a trial** for the next tests ([concept_art/overworld.md](concept_art/overworld.md#ground-rules), T73): 2D world with 3D figures, one oblique view at 45°, the tamer about 1 square high, monsters in four sizes, free movement, steps 1 square high, light from the upper left, outlines through houses, a bright and a dark look in regions of their own, rooms as outside; a table of sizes, a draft. The demo does not follow them yet, except that rises show no side faces. New house prompts (small house, large house, shop, barn); the user chose small house 1 and large house 4 of the first round.
 - **Next, in this order:**
-  1. **User:** plays one against one at several stages (“Waiting for the User”) and says what holds.
-  2. **User:** makes the house and the furniture again from the new prompts; looks at the new models and their clips in the game and says what is wrong (Silkbrood's facing, the Drownlily and Kilnguard clips, the Gravecrawler's riders, the gap under the Kilnguard's shoulder plates when it attacks).
-  3. **Agent:** cuts the new pictures out and puts them in; tunes the clips and the figures once the user has judged them.
-  4. **User:** starts the design of the overworld (T67).
-- **Not checked by anyone:** the reworked content by hand; the battle on a phone; Quick Hand by hand; the models of this session in the game. **Not looked through:** T63 (6005 characters, one over the guideline).
+  1. **Agent:** builds the ground rules into the demo and a dark region beside the meadow (T73).
+  2. **User:** sends the chosen houses in full size and makes shop, barn and furniture; looks at the demo after the ground rules and says what holds.
+  3. **User:** plays one against one at several stages (“Waiting for the User”); looks at the new models and their clips (Silkbrood's facing, the Drownlily and Kilnguard clips, the Gravecrawler's riders, the Kilnguard's shoulder plates).
+  4. **Agent:** cuts the new pictures out and puts them in; tunes the clips once the user has judged them.
+- **Not checked by anyone:** the reworked content by hand; the battle on a phone; Quick Hand by hand; the models of this session in the game. **Not looked through:** T63 (6274 characters, over the guideline).
 - **Tests:** 32 cases, 0 failures at the last full run; not run in this session. Headless checks only: scripts compile, the statue and the interior scenes start and the walk and the ways work.
 
 ## Open Questions for the User
 
 Only what can be decided today without a test. Every recommendation is a draft.
 
-| # | Decision | Draft recommendation | Task |
-|---|---|---|---|
-| 1 | 2D and 3D in the overworld | world as 2D pictures, figures as 3D models rendered into it | T73 |
-| 2 | The view | one oblique view for everything, as in classic top-down role-playing games | T73 |
-| 3 | The camera of the 3D figures | orthographic, the angle of the pictures, turned only to where it walks | T73 |
-| 4 | The one measure | the tamer, its height in squares by how it reads on screen | T73 |
-
-The other eight ground rules follow in T73.
+None: nothing can be decided today without playing or looking.
 
 ## Waiting for the User
 
@@ -60,11 +53,11 @@ The other eight ground rules follow in T73.
 <!-- tasks:start -->
 | ID | Task | Status | Epic |
 |---|---|---|---|
-| T73 | [Ground Rules of the Overworld Look](todo/to-clarify/overworld/T73-ground-rules-of-the-overworld-look.md) | to-clarify | overworld |
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
 | T67 | [The Frame of a Collection That Lasts](todo/waiting/overworld/T67-the-frame-of-a-collection-that-lasts.md) | waiting | overworld |
 | T63 | [The Look: Ink on Paper](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
 | T72 | [The Rebuild in a New Repository](todo/waiting/project/T72-the-rebuild-in-a-new-repository.md) | waiting | project |
+| T73 | [Ground Rules of the Overworld Look](todo/open/overworld/T73-ground-rules-of-the-overworld-look.md) | open | overworld |
 
 Closed: T66, T68, T69, T71 ([todo/done/](todo/done/)).
 <!-- tasks:end -->

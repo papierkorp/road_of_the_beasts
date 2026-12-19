@@ -6,18 +6,59 @@ What every region of the overworld shares: its look, the base tile and how the g
 
 ## The Look of the Overworld
 
-**Bright painted realism:** the map of a monster-collecting adventure seen from above, in fresh daylight colours, with real materials and believable forms, so that the dark, realistic 3D monsters walk on it without looking pasted in. It is brighter than the battle and the monsters ([README.md](README.md#the-look)): friendly and readable, never gloomy, never cartoon, no outlines.
+**Bright painted realism** (the first of the two looks on trial, [Ground Rules](#ground-rules) 10): the map of a monster-collecting adventure seen from above, in fresh daylight colours, with real materials and believable forms, so that the dark, realistic 3D monsters walk on it without looking pasted in. It is brighter than the battle and the monsters ([README.md](README.md#the-look)): friendly and readable, never gloomy, never cartoon, no outlines.
+
+## Ground Rules
+
+**Status: trial.** The basis of the next tests of the overworld, not settled (T73).
+
+1. **2D world, 3D figures:** grounds, heights, houses, trees and things are painted pictures; the tamer, people and monsters are 3D models rendered into the picture by one camera.
+2. **One oblique view for everything,** as in classic top-down role-playing games, at 45°: a ground and the top of anything are seen from above, what faces the viewer is seen straight on, and a front shows as high as a top of the same depth is deep. On screen a square of ground is square and a height of one square is a square high. A side or a back never shows; nothing has perspective or is turned over a corner.
+3. **The camera of the figures** is orthographic and stands straight in front at the angle of the view; a figure turns only to where it walks or looks.
+4. **One measure:** the tamer is about 1 square high, and everything is sized against it ([Sizes](#sizes)).
+5. **Monsters in four sizes:** small about 0.6 squares high, medium 1, large 1.6, huge 2.5; every species has one of them. In battle a monster still takes one square ([battle.md](../battle/battle.md)).
+6. **Free movement:** the tamer and the monsters move freely, not from square to square; the squares are the measure by which a map is built and sized.
+7. **Heights:** a step in the ground is 1 square high; steps stack to terraces, and only stairs lead up and down.
+8. **One light from the upper left** for every picture, model and shadow: short shadows to the lower right and back, left edges lighter.
+9. **What covers what:** what stands lower on the screen covers what stands higher; a figure behind a house or a large tree shows faintly through it as an outline.
+10. **The look:** two looks are tried, each in a region of its own: the bright painted world, with figures set apart by a soft shadow and the light of the world; and a world as dark and realistic as the monsters.
+11. **Inside as outside:** a room keeps the view, the measure, the light and the number of rows on screen.
+
+### Sizes
+
+**Status: draft** of the agent (T73). Heights from the ground; widths and depths of what stands on the ground, in squares. The prompts name sizes against a person (knee-high, waist-high), which this table turns into squares.
+
+| Thing | High | Wide × deep |
+|---|---|---|
+| Tamer, a person | 1 | 0.5 × 0.5 |
+| Door | 1.2 | 0.7 |
+| Small house, shop | wall 1.5, with roof about 2.5 | 4 × 3 |
+| Barn | wall 1.5, with roof about 2.5 | 5 × 3 |
+| Large house | wall 1.5, with roof about 2.8 | 6 × 3 |
+| Step in the ground | 1 | — |
+| Broadleaf tree | 3 | crown 2 |
+| Pine, fir | 3 | 1.3 |
+| Bush | 0.4 | 1 |
+| Rock | 0.5 to 1 | 1 |
+| Tall grass | 0.5, the lower half of the tamer | 0.5 a clump |
+| Sign, fence, bench | 0.6 to 0.8 | fence and bench 1 |
+| Lantern | 1 | 0.5 |
+| Well | 0.6 | 1 × 1 |
+| Table | 0.45 | 0.8 × 0.8 |
+| Chair, stool | 0.6, seat 0.25 | 0.4 × 0.4 |
+| Bed | 0.3 | 0.7 × 1.2 |
+| Shelf, screen | 1.1 | shelf 1 × 0.4, screen 1.5 |
+| Chest, stove, jar, plant | 0.3 to 0.5 | 0.5 to 1 |
 
 ## One Base Tile, Everything Fitted to It
 
 - **Every region has a base tile** (the meadow: the short grass, `ground_grass.png`): it is made first, and every other picture of the region is fitted to it.
 - **Every other ground is made with the base tile as the reference picture** of the generator (in SeaArt the picture given as a reference or for image-to-image, with a strength that keeps the style and lets the content change; the names of these settings are not checked). Its prompt asks for the same painting, scale and light, so palette, brush and grain match.
-- **One scale for all:** a picture of a ground covers 2 × 2 squares of the map, and a square is about one pace wide, so every detail of a ground is small. Grounds lie close in brightness, so that one can fade into the other.
+- **One scale for all:** a picture of a ground covers 2 × 2 squares of the map, and a square is about as wide as a grown person is tall, so every detail of a ground is small. Grounds lie close in brightness, so that one can fade into the other.
 - **No edges in a picture:** a ground shows only itself, evenly, without a border, a shore or a second ground. **The game makes every transition:** where grass meets a path the grass grows over the edge in an uneven line; where land meets water the game lays a wet bank and moves the water.
-- **One oblique view for everything,** as in classic top-down role-playing games: a ground and the top of anything is seen from above; what faces the viewer (the front of a house, a table or a shelf, the face of a rise) is seen straight on at its full height, a square of height a square of the picture; a side or a back never shows, and nothing has perspective or is turned over a corner. Depth comes only from what covers what (by the row of its foot), the front faces and one light from the upper left.
-- **What stands** (tall grass, tree, bush, rock, sign, house, furniture) is one thing on flat grey in that view, its foot at the bottom; the game cuts the grey away. Its colours come from the same daylight as the grounds, and they lie clearly apart from the grey, or the cut eats into it (a pale grey stone is hard to cut).
+- **What stands** (tall grass, tree, bush, rock, sign, house, furniture) is one thing on flat grey in the one view ([Ground Rules](#ground-rules)), its foot at the bottom; the game cuts the grey away. Its colours come from the same daylight as the grounds, and they lie clearly apart from the grey, or the cut eats into it (a pale grey stone is hard to cut).
 - **What lies flat** on the ground or on water (a bridge, a stepping stone, lily pads) is one thing on flat grey seen straight down, at the scale of the grounds.
-- **Shadows:** the game lays a soft shadow under everything that stands and every figure, and a house casts its outline as by a sun on the upper left; no picture brings its own.
+- **Shadows:** the game lays every shadow ([Ground Rules](#ground-rules)); no picture brings its own.
 - **Several pictures per prompt:** the user makes several pictures of a thing that stands and picks the one whose painting fits the others best (inside a house: the house); such a thing is made without a reference picture.
 - **Looks:** a thing may have several looks, `<name>_2`, `<name>_3`, which the game takes in turn; for each a prompt changes one sentence of the shape.
 - **Heights:** a rise is ground a step higher, and rises on rises make terraces. The game draws them: the face of rock under the lower edge of a step, a square high, from the strip `<region>_ledge` (seamless from left to right, without top or foot), its sides as no more than the edge of the top, the shade, and stairs cut into the face. Nobody crosses a face or a side but by the stairs.

@@ -6,17 +6,17 @@ Prompts of the rooms inside a house; each is a complete code block to copy. The 
 
 - **The base tile** is the wooden floor; the mat is fitted to it like a path to the grass.
 - **The houses are of old Chinese style** ([meadow.md](meadow.md#small-house--housepng), [mountain.md](mountain.md#house--mountain_housepng)): timber, pale plaster, paper windows, red and dark lacquer, woven reed and bamboo.
-- **What stands** is one thing on flat grey, seen in the one oblique view of the overworld like everything that stands outside ([overworld.md](../overworld.md#one-base-tile-everything-fitted-to-it)): front facing the viewer squarely and not turned, no perspective, its foot at the bottom. Its wood is warm and clearly apart from the grey.
+- **What stands** is one thing on flat grey, seen in the one oblique view of the overworld like everything that stands outside ([overworld.md](../overworld.md#ground-rules)): front facing the viewer squarely and not turned, no perspective, its foot at the bottom. Its wood is warm and clearly apart from the grey.
 - **A wall** is a piece of the back wall of a room, one square wide, seen straight on like the face of a rise; pieces stand side by side.
 - **Light:** the same soft daylight as outside, a little warmer, so that a room and the map around the house look alike.
-- **Sizes** are given in squares; a square is about one pace wide.
+- **Sizes:** [overworld.md](../overworld.md#sizes).
 
 ## Base Tile · Wooden Floor · `interior_floor.png`
 
 Made first; every other ground of this file is fitted to it.
 
 ```text
-Seamless tileable floor texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon. A floor of old wooden planks inside a village house in old Chinese style: long boards of warm honey-brown wood running from left to right, fine grain, soft worn spots and a few small knots, narrow dark joints between the boards. Every detail is small: the picture covers two by two squares of the map and one square is about one pace wide, so a board is about a third of a square wide. The pattern is even over the whole picture, with no single board, stain or edge that stands out, and it repeats without a visible seam on all four edges. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast, mid-bright in value; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Light: soft warm daylight from straight above, no cast shadows, no light from one side. No objects, no furniture, no rug, no text, no frame, no signature, no watermark.
+Seamless tileable floor texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon. A floor of old wooden planks inside a village house in old Chinese style: long boards of warm honey-brown wood running from left to right, fine grain, soft worn spots and a few small knots, narrow dark joints between the boards. Every detail is small: the picture covers two by two squares of the map and one square is about as wide as a grown person is tall, so a board is about a third of a square wide. The pattern is even over the whole picture, with no single board, stain or edge that stands out, and it repeats without a visible seam on all four edges. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast, mid-bright in value; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Light: soft warm daylight from straight above, no cast shadows, no light from one side. No objects, no furniture, no rug, no text, no frame, no signature, no watermark.
 ```
 
 ## Mat · `interior_mat.png`
@@ -24,7 +24,7 @@ Seamless tileable floor texture for a top-down monster-collecting adventure game
 With the base tile as the reference picture. Laid by the game like a path, under a bed or a table.
 
 ```text
-Seamless tileable floor texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in exactly the same painting style, brushwork, scale and light as the reference picture. A woven reed mat: fine straw-coloured reed woven in narrow even rows, pale golden with a soft green tint, a few slightly darker strands. Every detail is small: the picture covers two by two squares of the map and one square is about one pace wide. Close in brightness to the wooden floor of the reference. Only the mat, evenly over the whole picture: no border, no edge, no binding, no pattern that stands out; it repeats without a visible seam on all four edges. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast, mid-bright in value; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Light: soft warm daylight from straight above, no cast shadows, no light from one side. No objects, no text, no frame, no signature, no watermark.
+Seamless tileable floor texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in exactly the same painting style, brushwork, scale and light as the reference picture. A woven reed mat: fine straw-coloured reed woven in narrow even rows, pale golden with a soft green tint, a few slightly darker strands. Every detail is small: the picture covers two by two squares of the map and one square is about as wide as a grown person is tall. Close in brightness to the wooden floor of the reference. Only the mat, evenly over the whole picture: no border, no edge, no binding, no pattern that stands out; it repeats without a visible seam on all four edges. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast, mid-bright in value; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Light: soft warm daylight from straight above, no cast shadows, no light from one side. No objects, no text, no frame, no signature, no watermark.
 ```
 
 ## Wall · `interior_wall.png`, `interior_wall_2.png`
@@ -37,7 +37,7 @@ Game asset for a top-down monster-collecting adventure game, one single object, 
 
 ## Bed · `interior_bed.png`
 
-One square wide, two squares long, its head at the back.
+Its head at the back.
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as a flat game picture, square 1024x1024: a low wooden bed in old Chinese style for one person, a frame of warm reddish-brown wood with a low carved headboard at the back, a thick folded quilt of deep blue cloth with a small pale pattern and a plain white pillow at the head, about twice as long as it is wide. View: the oblique view of a classic top-down role-playing game, the whole thing seen straight from the foot end with its top a little from above, the foot end facing the viewer squarely, exactly symmetrical and not turned, the head at the back, all edges straight and parallel (flat parallel projection, no perspective, no vanishing point), centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even warm daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no floor, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
@@ -45,7 +45,7 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 
 ## Table · `interior_table.png`, `interior_table_2.png`
 
-One square. The second look (`interior_table_2`): replace "a square table" by "a long low table, twice as wide as deep," and "a teapot and two small cups" by "a few rolled scrolls, an ink stone and a brush".
+The second look (`interior_table_2`): replace "a square table" by "a long low table, twice as wide as deep," and "a teapot and two small cups" by "a few rolled scrolls, an ink stone and a brush".
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as a flat game picture, square 1024x1024: a square table of warm brown wood in old Chinese style, waist-high, sturdy straight legs joined by a low rail, a smooth top with soft grain, a teapot and two small cups of pale glazed clay standing on it. View: the oblique view of a classic top-down role-playing game, the whole thing seen straight from the front with its top a little from above, its front facing the viewer squarely, exactly symmetrical and not turned, all edges straight and parallel (flat parallel projection, no perspective, no vanishing point), centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even warm daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no floor, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
@@ -53,7 +53,7 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 
 ## Chair · `interior_chair.png`, `interior_chair_2.png`
 
-Half a square. The second look (`interior_chair_2`): replace "a wooden chair with a straight back" by "a round wooden stool without a back".
+The second look (`interior_chair_2`): replace "a wooden chair with a straight back" by "a round wooden stool without a back".
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as a flat game picture, square 1024x1024: a wooden chair with a straight back in old Chinese style, warm brown wood, a simple curved top rail, a flat seat with a thin cushion of red cloth, sturdy straight legs. View: the oblique view of a classic top-down role-playing game, the whole thing seen straight from the front with its top a little from above, its front facing the viewer squarely, exactly symmetrical and not turned, all edges straight and parallel (flat parallel projection, no perspective, no vanishing point), centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even warm daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no floor, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
@@ -61,7 +61,7 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 
 ## Lamp · `interior_lamp.png`
 
-Half a square, as high as a chair.
+As high as a chair.
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as a flat game picture, square 1024x1024: a standing paper lantern in old Chinese style, a round lantern of warm glowing cream paper stretched over thin bamboo ribs, a red tassel below it, on a short stand of dark wood with a square foot; a soft warm light shines inside the paper. View: the oblique view of a classic top-down role-playing game, the whole thing seen straight from the front with its top a little from above, its front facing the viewer squarely, exactly symmetrical and not turned, all edges straight and parallel (flat parallel projection, no perspective, no vanishing point), centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it, no rays and no glow around it. Light: soft even warm daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no floor, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
@@ -69,7 +69,7 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 
 ## Shelf · `interior_shelf.png`
 
-One square wide, against a wall.
+Against a wall.
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as a flat game picture, square 1024x1024: a tall open shelf of dark brown wood in old Chinese style, as high as a door, three shelves holding a few clay jars, a stack of bound books, a bowl and a small potted plant, everything firmly standing on the shelves. View: the oblique view of a classic top-down role-playing game, its front seen straight on and its top a little from above, flat parallel projection with no perspective, not turned to show a corner, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even warm daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no floor, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
@@ -77,15 +77,13 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 
 ## Chest · `interior_chest.png`
 
-One square.
-
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as a flat game picture, square 1024x1024: a closed wooden chest in old Chinese style, knee-high, wider than deep, lacquered deep red wood with brass corner plates, a round brass lock plate in the middle of its front and two brass handles on its sides. View: the oblique view of a classic top-down role-playing game, the whole thing seen straight from the front with its top a little from above, its front facing the viewer squarely, exactly symmetrical and not turned, all edges straight and parallel (flat parallel projection, no perspective, no vanishing point), centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even warm daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no floor, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
 ```
 
 ## Stove · `interior_stove.png`
 
-One square, against a wall.
+Against a wall.
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as a flat game picture, square 1024x1024: a small kitchen stove of old Chinese style, waist-high, built of warm reddish-brown clay bricks with a smooth plastered top, a round iron cooking pot with a wooden lid set into the top, a small arched opening at the front with a glowing fire inside, a few split logs stacked against its side. View: the oblique view of a classic top-down role-playing game, the whole thing seen straight from the front with its top a little from above, its front facing the viewer squarely, exactly symmetrical and not turned, all edges straight and parallel (flat parallel projection, no perspective, no vanishing point), centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it, no smoke, no sparks. Light: soft even warm daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no floor, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
@@ -93,7 +91,7 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 
 ## Screen · `interior_screen.png`
 
-Two squares wide, standing free in a room.
+Standing free in a room.
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as a flat game picture, square 1024x1024: a folding screen of old Chinese style with four panels standing in a gentle zigzag, frames of dark lacquered wood, each panel of pale cream paper painted with soft mountains and a branch of plum blossom, as high as a door. View: the oblique view of a classic top-down role-playing game, the whole thing seen straight from the front with its top a little from above, its front facing the viewer squarely, exactly symmetrical and not turned, all edges straight and parallel (flat parallel projection, no perspective, no vanishing point), centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even warm daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no floor, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
@@ -101,15 +99,11 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 
 ## Plant · `interior_plant.png`
 
-Half a square.
-
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as a flat game picture, square 1024x1024: a potted plant for a room, a knee-high glazed blue and white porcelain pot holding a small bushy bamboo with fresh green leaves, dense and full. View: the oblique view of a classic top-down role-playing game, the whole thing seen straight from the front with its top a little from above, its front facing the viewer squarely, exactly symmetrical and not turned, all edges straight and parallel (flat parallel projection, no perspective, no vanishing point), centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it, no falling leaves. Light: soft even warm daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no floor, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
 ```
 
 ## Jar · `interior_jar.png`
-
-Half a square.
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as a flat game picture, square 1024x1024: two large storage jars of glazed clay standing close together, knee-high and round-bellied, a warm brown glaze running into honey yellow, each closed with a round wooden lid. View: the oblique view of a classic top-down role-playing game, the whole thing seen straight from the front with its top a little from above, its front facing the viewer squarely, exactly symmetrical and not turned, all edges straight and parallel (flat parallel projection, no perspective, no vanishing point), centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even warm daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no floor, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
