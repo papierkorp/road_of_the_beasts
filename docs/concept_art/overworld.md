@@ -34,14 +34,14 @@ What every region of the overworld shares: its look, the base tile and how the g
 | Door | 1.2 | 0.7 |
 | Small house, shop | wall 1.5, with roof about 2.5 | 4 × 3 |
 | Barn | wall 1.5, with roof about 2.5 | 5 × 3 |
-| Large house | wall 1.5, with roof about 2.8 | 6 × 3 |
+| Large house | wall 1.5, with roof about 3 | 7 × 3 |
 | Step in the ground | 1 | — |
-| Broadleaf tree | 3 | crown 2 |
-| Pine, fir | 3 | 1.3 |
-| Bush | 0.4 | 1 |
+| Broadleaf tree | 2.5 | crown 2.5 |
+| Pine, fir | 3 | 2 |
+| Bush | 0.7 | 0.8 |
 | Rock | 0.5 to 1 | 1 |
 | Tall grass | 0.5, the lower half of the tamer | 0.5 a clump |
-| Sign, fence, bench | 0.6 to 0.8 | fence and bench 1 |
+| Sign, fence, bench | 0.6 to 0.8 | sign 0.5, fence and bench 1 |
 | Lantern | 1 | 0.5 |
 | Well | 0.6 | 1 × 1 |
 | Table | 0.45 | 0.8 × 0.8 |

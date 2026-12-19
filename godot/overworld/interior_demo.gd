@@ -6,9 +6,10 @@ extends Control
 const WORLD_SCENE := "res://overworld/world_demo.tscn"
 const ART := "res://assets/overworld/interior_%s.png"
 const PERSON_MODEL := "res://assets/overworld/tamer.glb"
-const PERSON_SIZE := 1.7
+## The tamer at the measure and in the view of the map outside (`world_demo.gd`).
+const PERSON_SIZE := 0.86
 const STEP_TIME := 0.24
-const ROWS_SEEN := 8.5
+const ROWS_SEEN := 7.0
 const COLS := 12
 ## The floor lies on rows `FLOOR_TOP` to `FLOOR_TOP + FLOOR_ROWS - 1`; the wall of screens is the two rows above, the
 ## front wall one row below it, with the door in the columns `DOOR`.
@@ -21,25 +22,26 @@ const TATAMI_SPAN := 3.0
 const TATAMI := Rect2i(0, 2, 4, 4)
 const WOOD := Color(0.42, 0.29, 0.2)
 ## Each: the picture, the square of its left foot, the squares it blocks along the row, how many squares wide it is
-## drawn, whether it is turned over.
+## drawn (against the tamer, about 1 square high: [the sizes](../../docs/concept_art/overworld.md#sizes)), whether it is
+## turned over.
 const THINGS: Array[Dictionary] = [
-	{pic = "bed", at = Vector2i(1, 4), blocks = 2, wide = 2.7, flip = false},
-	{pic = "shelf", at = Vector2i(6, 2), blocks = 1, wide = 1.15, flip = false},
-	{pic = "chest", at = Vector2i(8, 2), blocks = 1, wide = 1.3, flip = false},
-	{pic = "stove", at = Vector2i(10, 2), blocks = 2, wide = 2.0, flip = false},
-	{pic = "table", at = Vector2i(5, 5), blocks = 2, wide = 2.2, flip = false},
-	{pic = "chair", at = Vector2i(4, 5), blocks = 1, wide = 0.95, flip = false},
-	{pic = "chair", at = Vector2i(7, 5), blocks = 1, wide = 0.95, flip = true},
-	{pic = "lantern", at = Vector2i(3, 7), blocks = 1, wide = 0.75, flip = false},
-	{pic = "lantern", at = Vector2i(9, 7), blocks = 1, wide = 0.75, flip = false},
+	{pic = "bed", at = Vector2i(1, 4), blocks = 2, wide = 1.4, flip = false},
+	{pic = "shelf", at = Vector2i(6, 2), blocks = 1, wide = 1.0, flip = false},
+	{pic = "chest", at = Vector2i(8, 2), blocks = 1, wide = 0.8, flip = false},
+	{pic = "stove", at = Vector2i(10, 2), blocks = 2, wide = 1.2, flip = false},
+	{pic = "table", at = Vector2i(5, 5), blocks = 2, wide = 1.1, flip = false},
+	{pic = "chair", at = Vector2i(4, 5), blocks = 1, wide = 0.55, flip = false},
+	{pic = "chair", at = Vector2i(7, 5), blocks = 1, wide = 0.55, flip = true},
+	{pic = "lantern", at = Vector2i(3, 7), blocks = 1, wide = 0.5, flip = false},
+	{pic = "lantern", at = Vector2i(9, 7), blocks = 1, wide = 0.5, flip = false},
 ]
 ## The shadow of each thing lies on the ground it stands on, which is well above the lowest point of its picture
 ## (the pictures are seen from the side and above): its width and depth in squares, and how many squares above that
 ## point its middle lies.
 const SHADOWS := {
-	"bed": {wide = 2.3, deep = 0.95, up = 0.5}, "shelf": {wide = 1.0, deep = 0.4, up = 0.1}, "chest": {wide = 1.2, deep = 0.55, up = 0.2},
-	"stove": {wide = 1.8, deep = 0.8, up = 0.3}, "table": {wide = 1.8, deep = 0.9, up = 0.3}, "chair": {wide = 0.8, deep = 0.5, up = 0.2},
-	"lantern": {wide = 0.55, deep = 0.25, up = 0.08},
+	"bed": {wide = 1.19, deep = 0.49, up = 0.26}, "shelf": {wide = 0.87, deep = 0.35, up = 0.09}, "chest": {wide = 0.74, deep = 0.34, up = 0.12},
+	"stove": {wide = 1.08, deep = 0.48, up = 0.18}, "table": {wide = 0.90, deep = 0.45, up = 0.15}, "chair": {wide = 0.46, deep = 0.29, up = 0.12},
+	"lantern": {wide = 0.37, deep = 0.17, up = 0.05},
 }
 const DIRS := {&"world_north": Vector2i(0, -1), &"world_south": Vector2i(0, 1), &"world_west": Vector2i(-1, 0), &"world_east": Vector2i(1, 0)}
 
@@ -76,7 +78,7 @@ func _ready() -> void:
 	_lay_walls()
 	for thing in THINGS:
 		_place(thing)
-	_player = BodyFigure.of_model(load(PERSON_MODEL), _t * PERSON_SIZE)
+	_player = BodyFigure.of_model(load(PERSON_MODEL), _t * PERSON_SIZE, 45.0, 0.0, true)
 	_stage.add_child(_player)
 	_player_shadow = _shadow(Vector2.ZERO, 0.55, 0.36, 0.7)
 	_player.position = _feet(_player_at)

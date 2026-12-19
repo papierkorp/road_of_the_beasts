@@ -11,48 +11,68 @@ const INTERIOR_SCENE := "res://overworld/interior_demo.tscn"
 static var _outside := Vector2i(-1, -1)
 const ART := "res://assets/overworld/%s.png"
 const MODEL := "res://assets/overworld/%s.glb"
-## The size of a person's model, as a figure of so many squares: the tamer stands about 1.4 squares high.
-const PERSON_SIZE := 1.7
+## The ground rules on trial ([concept_art/overworld.md](../../docs/concept_art/overworld.md#ground-rules)): one
+## oblique view at 45°, in which the figures are rendered straight from the front and stretched upright.
+const VIEW_PITCH := 45.0
+const VIEW_YAW := 0.0
+## The size of a person's model, as a figure of so many squares: the tamer stands about 1 square high.
+const PERSON_SIZE := 0.86
+## A monster of the medium size as a figure of so many squares; the four sizes are shares of it.
+const MONSTER_SIZE := 0.9
+const SIZES := {"small": 0.6, "medium": 1.0, "large": 1.6, "huge": 2.5}
+## The size of each species with a model, a draft; a species not named is medium.
+const SPECIES_SIZE := {&"abysskraken": "huge", &"bloomwing": "small", &"driftwisp": "small", &"leechtide": "small",
+		&"reedtoad": "small", &"gravecrawler": "large", &"kilnguard": "large", &"magmascale": "large",
+		&"mistray": "large", &"mossback": "large"}
+## Squares a second the tamer walks; a clip `Walk` is played for every `STEP_TIME` it walks.
+const SPEED := 4.0
 const STEP_TIME := 0.24
+## How far behind the tamer, along its way, its monster walks, in squares.
+const FOLLOW := 0.95
+## The feet of the tamer as a box round its feet, in squares: it may stand only where all of it is free.
+const FOOT := Rect2(-0.22, -0.14, 0.44, 0.2)
 const STRIDE := 0.62             # squares a roaming monster covers in one stride
 const STRIDE_TIME := 0.5
 ## Squares of the map the window shows from top to bottom.
-const ROWS_SEEN := 8.5
+const ROWS_SEEN := 7.0
 ## Squares one picture of a ground lies over, each way.
 const GROUND_SPAN := 2.0
 ## The grounds, laid by `GROUND_SHADER` from the pictures `ground_grass` (the base tile), `ground_path`, `ground_water`,
 ## and in the mountains `mountain_ground`, `mountain_path`, `mountain_water`.
 const GROUND_SHADER := "res://overworld/ground.gdshader"
-## Tall grass: two clumps a square, `CLUMP_WIDE` squares wide, their feet so far down the square, the one behind
-## the other.
-const CLUMP_WIDE := 1.25
-const CLUMP_FEET: Array[Vector2] = [Vector2(0.3, 0.5), Vector2(0.58, 0.97)]
+## Tall grass: three clumps a square, `CLUMP_WIDE` squares wide and so about half as high as the tamer, their feet
+## so far down the square, the ones behind first.
+const CLUMP_WIDE := 0.65
+const CLUMP_FEET: Array[Vector2] = [Vector2(0.27, 0.42), Vector2(0.74, 0.62), Vector2(0.42, 0.97)]
 ## The species shown: every one that has a paper figure, in turn.
 const FALLBACK: StringName = &"cragboar"
 
 ## `.` grass, `:` tall grass, `,` path, `~` water, `T` tree, `o` bush, `R` rock, `=` stairs up a rise, `S` sign, `H`
-## the upper left square of a house of 3 × 2 squares (the other five are `h`), `P` the player, `F` its monster, `W` a
-## wild monster. Each row is meadow up to the column `MOUNTAIN_FROM` names, mountains from there on.
+## the upper left square of a small house of `HOUSES` squares (the others are `h`), `G` that of a large house (`g`),
+## `P` the player, `F` its monster, `W` a wild monster. Each row is meadow up to the column `MOUNTAIN_FROM` names, mountains from there on.
 const MAP: Array[String] = [
 	"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 	"T....T....::::::....TT........T.....T.::::.T",
 	"T.........::W:::.........o........=...:W:::T",
-	"T..Hhh....::::::....~~~~......R.......::::.T",
-	"T..hhh.....::W:....~~~~~~..............=...T",
-	"T...,..S..........~~~~~~~........~~~~..,...T",
+	"T..Hhhh...::::::....~~~~......R.......::::.T",
+	"T..hhhh....::W:....~~~~~~..............=...T",
+	"T..hhhhS..........~~~~~~~........~~~~..,...T",
 	"T...,,,,,,,,,,,,,,,,,,~~~.......~~~~~~.,R..T",
 	"T.o.....PF....,....~~,~~.........~~~~..,T..T",
-	"T.............,.....~,~.......T......,,,...T",
-	"TT....R.......,......,...............,.Hhh.T",
-	"T....RR....T..,..::::,:::.....::.....,.hhh.T",
+	"T.............,.....~,~.......T......,,HhhhT",
+	"TT....R.......,......,...............,.hhhhT",
+	"T....RR....T..,..::::,:::.....::.....,.hhhhT",
 	"T.......=..TT.,..::::,W::....:W:.....,,,,..T",
 	"T..:::::....T.,..::::,:::.....::..o..,..S..T",
 	"T..::W::......,,,,,,,,,,,,,,,,,,,,,,,,.....T",
-	"T..:::::..o............Hhh....T............T",
-	"T.....................Shhh.......R.....T...T",
+	"T..:::::..o...........Ggggggg.T............T",
+	"T.....................ggggggg....R.....T...T",
+	"T...................S.ggggggg..............T",
+	"T......................,,,,,...............T",
+	"T..........................................T",
 	"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 ]
-const MOUNTAIN_FROM: Array[int] = [28, 28, 28, 29, 29, 28, 28, 28, 28, 29, 29, 28, 28, 28, 28, 29, 29]
+const MOUNTAIN_FROM: Array[int] = [28, 28, 28, 29, 29, 28, 28, 28, 28, 29, 29, 28, 28, 28, 28, 29, 29, 28, 28, 28]
 ## The regions after the meadow: a picture `<region>_<thing>` stands in for `<thing>` on its squares, the meadow's
 ## picture where it has none.
 const MOUNTAIN := "mountain_"
@@ -60,20 +80,28 @@ const MOUNTAIN := "mountain_"
 ## at most eight. The square below a step's lower edge is its face, which nobody crosses but by stairs (`=`); its other
 ## edges are steep too.
 const RISES: Array[Rect2i] = [Rect2i(30, 0, 13, 4), Rect2i(33, 0, 5, 2), Rect2i(6, 9, 5, 2)]
+## The mountains in the dark look on trial (ground rule 10), the meadow bright beside them: the grounds graded by the
+## shader, what stands tinted with `DARK_TINT`. A stand-in until pictures of the dark look are made.
+const DARK_MOUNTAINS := true
+const DARK_TINT := Color(0.62, 0.64, 0.72)
 ## Squares over which the grounds of one region fade into the next.
 const BORDER_WIDE := 3.0
 ## How many squares wide a picture stands: the name of the picture, else of the thing.
 ## How wide the soft shadow under a standing thing lies, as a share of its width; a thing not named takes 0.7.
 const SHADOW := {"tree": 0.6, "sign": 0.5}
 ## A thing with straight walls lies on a soft box instead, so wide a share of its width and 0.8 squares deep.
-const BOX_SHADOW := {"house": 0.9}
+const BOX_SHADOW := {"house": 0.9, "house_large": 0.9}
+## The houses by their letter: the picture, its squares, and the squares of its front row that are its door.
+const HOUSES := {"H": {thing = "house", size = Vector2i(4, 3), door = [1, 2]},
+		"G": {thing = "house_large", size = Vector2i(7, 3), door = [3]}}
 ## and casts its outline, so much lower than itself and leaning so far (radians) to the right.
 const CAST_HEIGHT := 0.55
 const CAST_LEAN := 0.75
 ## Squares wide the shadow under a figure: a person, a monster.
 const SHADOW_PERSON := 0.55
 const SHADOW_MONSTER := 0.8
-const WIDE := {"tree": 1.9, "bush": 0.95, "rock": 1.0, "sign": 0.9, "house": 3.0, "mountain_tree": 1.35, "mountain_bush": 1.0, "mountain_rock": 0.95}
+const WIDE := {"tree": 2.5, "bush": 0.8, "rock": 1.0, "sign": 0.5, "house": 4.0, "house_large": 7.0, "mountain_tree": 2.0,
+		"mountain_bush": 0.8, "mountain_rock": 0.95}
 ## Statues of the species that have a model, one each, in turn: they stand on plain meadow squares in rows
 ## `STATUE_ROWS` apart, every `STATUE_GAP` squares (`_statue_squares`). Pressing `world_interact` beside one lets
 ## that monster appear on a free square next to it (a second press replaces it).
@@ -81,6 +109,20 @@ const STATUE_ROWS: Array[int] = [8, 10, 12, 14, 6]
 const STATUE_GAP := 2
 const DIRS := {&"world_north": Vector2i(0, -1), &"world_south": Vector2i(0, 1), &"world_west": Vector2i(-1, 0), &"world_east": Vector2i(1, 0)}
 
+## What a figure behind it shows through as an outline: a house or a tree.
+const COVERS: Array[String] = ["house", "house_large", "tree"]
+## The outline of a figure behind something: so dark and so strong.
+const GHOST := Color(0.08, 0.1, 0.09, 0.42)
+const GHOST_SHADER := """shader_type canvas_item;
+uniform vec4 tone : source_color;
+uniform vec4 rect;          // where the figure is covered, in the coordinates of the canvas
+varying vec2 at;
+void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy; }
+void fragment() {
+	float inside = step(rect.x, at.x) * step(at.x, rect.x + rect.z) * step(rect.y, at.y) * step(at.y, rect.y + rect.w);
+	COLOR = vec4(tone.rgb, tone.a * texture(TEXTURE, UV).a * inside);
+}
+"""
 const TALL := Color(0.36, 0.58, 0.36)
 const LEAF := Color(0.2, 0.47, 0.36)
 const EDGE := Color(0.98, 0.96, 0.92)          # the pale paper edge of everything that is cut out
@@ -90,6 +132,9 @@ var _world: Node2D
 var _ground: ColorRect
 var _shadows: Node2D                       # every shadow, under all that stands
 var _stage: Node2D
+var _ghosts: Node2D                        # the outlines of figures behind a house or a tree, over everything
+var _covers: Array[Dictionary] = []        # each {sprite, foot}: a picture a figure behind it shows through
+var _ghost_of := {}                        # figure -> its outline
 var _followers := {}                       # figure -> its shadow, which goes where it goes
 var _shadow_pic: Texture2D
 var _art := {}
@@ -97,6 +142,11 @@ var _blocked := {}
 var _doors := {}                          # square -> true: the middle of a house's front row, entered from below                         # square -> true: nothing walks there
 var _player: Node2D
 var _player_at := Vector2i.ZERO
+var _pos := Vector2.ZERO                  # the tamer's feet, in squares
+var _trail: Array[Vector2] = []           # where the tamer's feet have been, the newest last
+var _walk_clock := 0.0
+var _friend_walk_clock := 0.0
+var _met_clock := 0.0                     # while above 0 meeting a wild monster says nothing again
 var _friend: Node2D
 var _friend_at := Vector2i.ZERO
 ## Each {node, at, home}.
@@ -104,7 +154,6 @@ var _wild: Array[Dictionary] = []
 ## Each {species, at, node}: the statue's square and the monster it has called.
 var _statues: Array[Dictionary] = []
 var _facing := Vector2i(0, 1)
-var _moving := false
 var _route: Array[Vector2i] = []
 var _note: Label
 var _note_serial := 0
@@ -130,6 +179,8 @@ func _ready() -> void:
 	_stage = Node2D.new()
 	_stage.y_sort_enabled = true
 	_world.add_child(_stage)
+	_ghosts = Node2D.new()
+	_world.add_child(_ghosts)
 	_build()
 	_build_ui()
 	_world.position = _camera()
@@ -272,20 +323,23 @@ func _build() -> void:
 					_stand(c, "rock", _draw_rock)
 				"S":
 					_stand(c, "sign", _draw_sign)
-				"H":
-					for dy in 2:
-						for dx in 3:
+				"H", "G":
+					var h: Dictionary = HOUSES[MAP[y][x]]
+					for dy in h.size.y:
+						for dx in h.size.x:
 							_blocked[c + Vector2i(dx, dy)] = true
-					_doors[c + Vector2i(1, 1)] = true
-					_stand(c + Vector2i(1, 1), "house", _draw_house)
+					for dx: int in h.door:
+						_doors[c + Vector2i(dx, h.size.y - 1)] = true
+					var front := c + Vector2i(h.size.x / 2, h.size.y - 1)
+					_stand(front, h.thing, _draw_house, (Vector2(c.x + h.size.x / 2.0, c.y + h.size.y - 1 + 0.72)))
 				"P":
-					_player_at = c
 					_player = _figure("tamer", &"")
-					_player.position = _feet(c)
+					_place_player(c)
 				"F":
 					_friend_at = c
 					_friend = _figure("", friend)
 					_friend.position = _feet(c)
+					_trail = [_friend.position / _t, _pos]
 				"W":
 					var wild: StringName = papers[next % papers.size()]
 					var node := _figure("", wild)
@@ -294,11 +348,18 @@ func _build() -> void:
 					_wild.append({node = node, at = c, home = c, roams = BodyFigure.has_model(wild),
 							heading = _rng.randf() * TAU, strides = 0, rest = _rng.randf_range(0.2, 1.5)})
 	if _outside.x >= 0:                       # back from a house: in front of its door, the monster beside
-		_player_at = _outside
-		_player.position = _feet(_outside)
+		_place_player(_outside)
 		_friend_at = _outside + (Vector2i.RIGHT if _free(_outside + Vector2i.RIGHT) else Vector2i.LEFT)
 		_friend.position = _feet(_friend_at)
+		_trail = [_friend.position / _t, _pos]
 		_outside = Vector2i(-1, -1)
+
+
+func _place_player(c: Vector2i) -> void:
+	_player_at = c
+	_pos = _feet(c) / _t
+	_player.position = _pos * _t
+	_trail = [_pos]
 
 
 ## The squares the statues may take: plain meadow grass on the lowest level, left of the mountains, not next to
@@ -347,6 +408,9 @@ func _interact() -> void:
 			if is_same(_wild[k].node, s.node):
 				_wild.remove_at(k)
 				break
+		if _ghost_of.has(s.node):
+			_ghost_of[s.node].queue_free()
+			_ghost_of.erase(s.node)
 		_followers[s.node].queue_free()
 		_followers.erase(s.node)
 		s.node.queue_free()
@@ -367,10 +431,10 @@ func _interact() -> void:
 
 ## Something that stands on square `c` and takes it: the picture of the `thing` in its region if there is one,
 ## `WIDE` squares wide with its foot on the square, else what `draw` paints.
-func _stand(c: Vector2i, thing: String, draw: Callable) -> void:
+func _stand(c: Vector2i, thing: String, draw: Callable, foot := Vector2(-1, -1)) -> void:
 	_blocked[c] = true
 	var holder := Node2D.new()
-	holder.position = _feet(c)
+	holder.position = foot * _t if foot.x >= 0.0 else _feet(c)
 	var name := _art_name(c, thing)
 	var wide: float = WIDE.get(name, WIDE.get(thing, 1.0))
 	if ResourceLoader.exists(ART % name):
@@ -383,10 +447,14 @@ func _stand(c: Vector2i, thing: String, draw: Callable) -> void:
 		s.scale = Vector2.ONE * _t * wide / s.texture.get_width()
 		s.position = Vector2(0, _t * 0.18 - s.texture.get_height() * s.scale.y / 2.0)
 		holder.add_child(s)
+		if thing in COVERS:
+			_covers.append({sprite = s, foot = holder.position.y + _t * 0.18})
 		if thing in BOX_SHADOW:
 			_cast(holder.position + Vector2(0, _t * 0.18), s)
 	else:
 		holder.draw.connect(draw.bind(holder, Vector2(c)))
+	if DARK_MOUNTAINS and _region(c) == MOUNTAIN:
+		holder.modulate = DARK_TINT
 	_stage.add_child(holder)
 	if thing in BOX_SHADOW:
 		_box_shadow(holder.position + Vector2(0, _t * 0.02), Vector2(wide * BOX_SHADOW[thing], 0.8))
@@ -408,6 +476,8 @@ func _clump(c: Vector2i) -> void:
 		s.flip_h = _dice(Vector2(c), 7 + k) < 0.5
 		s.offset = Vector2(0, -pic.get_height() / 2.0)
 		s.position = (Vector2(c) + CLUMP_FEET[k] + Vector2(0.16 * (_dice(Vector2(c), 11 + k) - 0.5), 0)) * _t
+		if DARK_MOUNTAINS and _region(c) == MOUNTAIN:
+			s.modulate = DARK_TINT
 		_stage.add_child(s)
 
 
@@ -416,18 +486,20 @@ func _clump(c: Vector2i) -> void:
 func _figure(name: String, species: StringName) -> Node2D:
 	var f: Node2D
 	if species != &"" and BodyFigure.has_model(species):
-		f = BodyFigure.create(species, _t * 1.15)
+		f = BodyFigure.create(species, _t * MONSTER_SIZE * SIZES[SPECIES_SIZE.get(species, "medium")], VIEW_PITCH,
+				VIEW_YAW, true)
 	elif species != &"" and ResourceLoader.exists(SheetFigure.PAPERS % String(species)):
 		f = SheetFigure.of_picture(load(SheetFigure.PAPERS % String(species)), true, _t * 1.15)
 	elif name != "" and ResourceLoader.exists(MODEL % name):
-		f = BodyFigure.of_model(load(MODEL % name), _t * PERSON_SIZE)
+		f = BodyFigure.of_model(load(MODEL % name), _t * PERSON_SIZE, VIEW_PITCH, VIEW_YAW, true)
 	elif name != "" and ResourceLoader.exists(ART % (name + "_paper")):
 		f = SheetFigure.of_picture(load(ART % (name + "_paper")), true, _t * 1.25)
 	else:
 		f = PaperDoll.new()
 		(f as PaperDoll).square = _t
 	_stage.add_child(f)
-	_followers[f] = _shadow(Vector2.ZERO, SHADOW_PERSON if name != "" else SHADOW_MONSTER)
+	var size: float = SIZES[SPECIES_SIZE.get(species, "medium")] if species != &"" else 1.0
+	_followers[f] = _shadow(Vector2.ZERO, SHADOW_PERSON if name != "" else SHADOW_MONSTER * size)
 	f.face(Vector2(0, 1), true)
 	return f
 
@@ -439,15 +511,22 @@ func _process(delta: float) -> void:
 	for f: Node2D in _followers:
 		_followers[f].position = f.position
 	_roam(delta)
-	if _moving:
-		return
-	for action: StringName in DIRS:
-		if Input.is_action_pressed(action):
-			_route.clear()
-			_step(DIRS[action])
-			return
-	if not _route.is_empty():
-		_step(_route.pop_front() - _player_at)
+	_show_ghosts()
+	_met_clock -= delta
+	var dir := Input.get_vector(&"world_west", &"world_east", &"world_north", &"world_south")
+	if dir != Vector2.ZERO:
+		_route.clear()
+	elif not _route.is_empty():
+		var to := _feet(_route[0]) / _t
+		if _pos.distance_to(to) < 0.08:
+			_route.pop_front()
+		else:
+			dir = (to - _pos).normalized()
+	if dir == Vector2.ZERO:
+		_walk_clock = 0.0
+	else:
+		_walk(dir, delta)
+	_follow(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -456,7 +535,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(&"world_walk") and event is InputEventMouse:
-		var c := Vector2i(((event as InputEventMouse).position - _world.position) / _t)
+		var c := Vector2i((((event as InputEventMouse).position - _world.position) / _t).floor())
 		_route = _way(_player_at, c)
 		get_viewport().set_input_as_handled()
 
@@ -479,33 +558,126 @@ func _free(c: Vector2i) -> bool:
 	return not _blocked.has(c) and _wild_at(c) < 0
 
 
-func _step(d: Vector2i) -> void:
-	var to := _player_at + d
-	if _doors.has(to) and d == Vector2i.UP:
+## Every figure with a model that stands behind a house or a tree shows through it as a faint outline.
+func _show_ghosts() -> void:
+	var figures: Array[Node2D] = [_player, _friend]
+	for w in _wild:
+		figures.append(w.node)
+	for f in figures:
+		if not f is BodyFigure:
+			continue
+		var pic: Sprite2D = (f as BodyFigure)._sprite
+		var box := pic.get_global_transform() * pic.get_rect()
+		var cover := Rect2()
+		for c in _covers:
+			if f.position.y < c.foot:
+				var r: Rect2 = c.sprite.get_global_transform() * c.sprite.get_rect()
+				if r.intersects(box):
+					cover = r.intersection(box)
+					break
+		if not _ghost_of.has(f):
+			var g := Sprite2D.new()
+			var mat := ShaderMaterial.new()
+			if not _art.has("ghost"):
+				var sh := Shader.new()
+				sh.code = GHOST_SHADER
+				_art["ghost"] = sh
+			mat.shader = _art["ghost"]
+			mat.set_shader_parameter("tone", GHOST)
+			g.material = mat
+			g.texture = pic.texture
+			_ghosts.add_child(g)
+			_ghost_of[f] = g
+		var ghost: Sprite2D = _ghost_of[f]
+		ghost.visible = cover.size != Vector2.ZERO
+		if ghost.visible:
+			ghost.global_transform = pic.get_global_transform()
+			(ghost.material as ShaderMaterial).set_shader_parameter("rect", Vector4(cover.position.x, cover.position.y, cover.size.x, cover.size.y))
+
+
+## The tamer walks freely in `dir` for `delta` seconds: through a door into its house, into a wild monster, or
+## as far as its feet find room, sliding along what stops it and round the corners of stairs.
+func _walk(dir: Vector2, delta: float) -> void:
+	var main := Vector2i(int(signf(dir.x)), 0) if absf(dir.x) > absf(dir.y) else Vector2i(0, int(signf(dir.y)))
+	if main != _facing or _walk_clock <= 0.0:
+		_player.face(dir)
+	_facing = main
+	var step := dir * SPEED * delta
+	if step.y < 0.0 and _doors.has(Vector2i((_pos + Vector2(0, FOOT.position.y + step.y)).floor())):
 		_outside = _player_at
 		get_tree().change_scene_to_file(INTERIOR_SCENE)
 		return
-	_facing = d
-	_player.face(Vector2(d))
-	var met := _wild_at(to)
-	if met >= 0:
-		_route.clear()
-		var w: Dictionary = _wild[met]
-		w.node.face(Vector2(-d))
-		w.node.cast()
-		_say("A wild monster! Here the battle would begin.")
-		_moving = true
-		get_tree().create_timer(0.5).timeout.connect(func() -> void: _moving = false)
+	for w in _wild:
+		var at: Vector2 = w.node.position / _t
+		if at.distance_to(_pos + step) < 0.55 and at.distance_to(_pos + step) < at.distance_to(_pos):
+			_route.clear()
+			if _met_clock <= 0.0:
+				w.node.face(_pos - at)
+				w.node.cast()
+				_say("A wild monster! Here the battle would begin.")
+				_met_clock = 1.5
+			return
+	var was := _pos
+	if _fits(_pos + Vector2(step.x, 0)):
+		_pos.x += step.x
+	if _fits(_pos + Vector2(0, step.y)):
+		_pos.y += step.y
+	elif step.x == 0.0:                       # stopped going up or down: slide towards the middle of the square
+		var mid := floorf(_pos.x) + 0.5
+		var nudge := clampf(mid - _pos.x, -absf(step.y), absf(step.y))
+		if _fits(_pos + Vector2(nudge, step.y)):
+			_pos += Vector2(nudge, step.y)
+	if _pos == was:
+		_walk_clock = 0.0
 		return
-	if not _free(to) or not _passes(_player_at, to):
-		_route.clear()
+	_player_at = Vector2i(_pos.floor())
+	_player.position = _pos * _t
+	_walk_clock -= delta
+	if _walk_clock <= 0.0:
+		_player.walk(STEP_TIME)
+		_walk_clock = STEP_TIME
+	if _trail.is_empty() or _trail[-1].distance_to(_pos) > 0.04:
+		_trail.append(_pos)
+
+
+## Whether the tamer's feet have room at `p`: every square under them free and on its level, or a step of the
+## stairs from the square it stands on.
+func _fits(p: Vector2) -> bool:
+	var here := _player_at
+	for corner: Vector2 in [FOOT.position, FOOT.position + Vector2(FOOT.size.x, 0), FOOT.end,
+			FOOT.position + Vector2(0, FOOT.size.y)]:
+		var c := Vector2i((p + corner).floor())
+		if c == here:
+			continue
+		if _blocked.has(c) or _kind(c) == "T":
+			return false
+		if _level(c) != _level(here) and not (absi(c.x - here.x) + absi(c.y - here.y) == 1 and _passes(here, c)):
+			return false
+	return true
+
+
+## The tamer's monster walks behind it along the way it went, `FOLLOW` squares back.
+func _follow(delta: float) -> void:
+	var left := FOLLOW
+	var k := _trail.size() - 1
+	while k > 0 and left > _trail[k].distance_to(_trail[k - 1]):
+		left -= _trail[k].distance_to(_trail[k - 1])
+		k -= 1
+	if k <= 0:
 		return
-	_moving = true
-	_move(_friend, _friend_at, _player_at)
-	_friend_at = _player_at
-	_move(_player, _player_at, to)
-	_player_at = to
-	get_tree().create_timer(STEP_TIME).timeout.connect(func() -> void: _moving = false)
+	var to := _trail[k].lerp(_trail[k - 1], left / maxf(_trail[k].distance_to(_trail[k - 1]), 0.001))
+	_trail = _trail.slice(k - 1)
+	var from := _friend.position / _t
+	if from.distance_to(to) < 0.005:
+		_friend_walk_clock = 0.0
+		return
+	_friend.face(to - from)
+	_friend.position = to * _t
+	_friend_at = Vector2i(to.floor())
+	_friend_walk_clock -= delta
+	if _friend_walk_clock <= 0.0:
+		_friend.walk(STEP_TIME)
+		_friend_walk_clock = STEP_TIME
 
 
 func _move(node: Node2D, from: Vector2i, to: Vector2i) -> void:
@@ -664,6 +836,7 @@ func _lay_ground() -> ColorRect:
 	mat.set_shader_parameter("ledge2_tex", _picture(MOUNTAIN + "ledge") if _picture(MOUNTAIN + "ledge") != null else ledge)
 	mat.set_shader_parameter("squares", Vector2(size))
 	mat.set_shader_parameter("span", GROUND_SPAN)
+	mat.set_shader_parameter("dark2", 1.0 if DARK_MOUNTAINS else 0.0)
 	var g := ColorRect.new()
 	g.material = mat
 	g.size = Vector2(size) * _t

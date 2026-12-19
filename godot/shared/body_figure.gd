@@ -14,29 +14,36 @@ const LOOK_Y := 0.6
 
 var body: MonsterBody
 var _sprite: Sprite2D
+var _pitch := CAM_PITCH
+## How much taller the picture is shown than rendered: 1 on the board; in the overworld 1 / cos(pitch), so that a
+## height of one unit is as high on screen as a ground of one unit is deep.
+var _stretch := 1.0
 
 
 static func has_model(species: StringName) -> bool:
 	return ResourceLoader.exists(MonsterBody.MODELS + String(species) + ".glb")
 
 
-## The body of `species` as a figure `square` pixels large.
-static func create(species: StringName, square: float) -> BodyFigure:
+## The body of `species` as a figure `square` pixels large; `pitch` and `yaw` the camera's angles, `upright` to
+## stretch the picture to the oblique view of the overworld.
+static func create(species: StringName, square: float, pitch := CAM_PITCH, yaw := CAM_YAW, upright := false) -> BodyFigure:
 	var sp := NxContent.species(species)
 	return of_body(MonsterBody.of_species(species, sp.look_kin as MonsterBody.Kin, sp.look_color, sp.look_body,
-			sp.element, sp.look_strike), square)
+			sp.element, sp.look_strike), square, pitch, yaw, upright)
 
 
 ## The model `scene` as a figure `square` pixels large.
-static func of_model(scene: PackedScene, square: float) -> BodyFigure:
-	return of_body(MonsterBody.of_model(scene), square)
+static func of_model(scene: PackedScene, square: float, pitch := CAM_PITCH, yaw := CAM_YAW, upright := false) -> BodyFigure:
+	return of_body(MonsterBody.of_model(scene), square, pitch, yaw, upright)
 
 
-static func of_body(p_body: MonsterBody, square: float) -> BodyFigure:
+static func of_body(p_body: MonsterBody, square: float, pitch := CAM_PITCH, yaw := CAM_YAW, upright := false) -> BodyFigure:
 	var f := BodyFigure.new()
 	f.body = p_body
-	f.body.view_yaw = deg_to_rad(CAM_YAW)
-	var view := make_view()
+	f.body.view_yaw = deg_to_rad(yaw)
+	f._pitch = pitch
+	f._stretch = 1.0 / cos(deg_to_rad(pitch)) if upright else 1.0
+	var view := make_view(pitch, yaw)
 	view.add_child(f.body)
 	f.add_child(view)
 	f._sprite = Sprite2D.new()
@@ -48,8 +55,8 @@ static func of_body(p_body: MonsterBody, square: float) -> BodyFigure:
 
 
 func resize(square: float) -> void:
-	_sprite.scale = Vector2.ONE * square / (VIEW_PX / VIEW_UNITS)
-	_sprite.position = Vector2(0, -LOOK_Y * cos(deg_to_rad(CAM_PITCH)) * square)
+	_sprite.scale = Vector2(1.0, _stretch) * square / (VIEW_PX / VIEW_UNITS)
+	_sprite.position = Vector2(0, -LOOK_Y * cos(deg_to_rad(_pitch)) * _stretch * square)
 
 
 func face(dir: Vector2, at_once := false) -> void:
@@ -65,7 +72,7 @@ func cast() -> void:
 
 
 ## A small world of its own that renders one figure with a clear ground.
-static func make_view() -> SubViewport:
+static func make_view(pitch := CAM_PITCH, yaw := CAM_YAW) -> SubViewport:
 	var v := SubViewport.new()
 	v.size = Vector2i(VIEW_PX, VIEW_PX)
 	v.transparent_bg = true
@@ -92,8 +99,8 @@ static func make_view() -> SubViewport:
 	cam.near = 0.1
 	cam.far = 60.0
 	var target := Vector3(0, LOOK_Y, 0)
-	var dir := Vector3(sin(deg_to_rad(CAM_YAW)) * cos(deg_to_rad(CAM_PITCH)), sin(deg_to_rad(CAM_PITCH)),
-			cos(deg_to_rad(CAM_YAW)) * cos(deg_to_rad(CAM_PITCH)))
+	var dir := Vector3(sin(deg_to_rad(yaw)) * cos(deg_to_rad(pitch)), sin(deg_to_rad(pitch)),
+			cos(deg_to_rad(yaw)) * cos(deg_to_rad(pitch)))
 	cam.transform = Transform3D(Basis.looking_at(-dir, Vector3.UP), target + dir * 20.0)
 	cam.current = true
 	v.add_child(cam)
