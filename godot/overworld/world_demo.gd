@@ -84,6 +84,13 @@ const RISES: Array[Rect2i] = [Rect2i(30, 0, 13, 4), Rect2i(33, 0, 5, 2), Rect2i(
 ## shader, what stands tinted with `DARK_TINT`. A stand-in until pictures of the dark look are made.
 ## `world_look` switches between this, the whole map bright and the whole map dark, to compare the two looks.
 const DARK_MOUNTAINS := true
+## The sets of pictures `world_style` (K) steps through, to compare the styles of the world (T73): the pictures of
+## the game, and the two test sets in `assets/overworld/<dir>` (Day and Dark are styles, not times of day). In a test
+## set its picture of a thing stands everywhere on the map, mountains too; what it lacks keeps the game's picture, and
+## the map is not graded, so `world_look` steps only through the ways of setting the figures apart.
+const SETS: Array[Dictionary] = [{name = "the pictures of the game", dir = ""}, {name = "test set Day", dir = "day/"},
+		{name = "test set Dark", dir = "dark/"}]
+static var _set := 0
 const DARK_TINT := Color(0.62, 0.64, 0.72)
 ## The looks `world_look` shows in turn: the world (0 meadow bright and mountains dark, 1 all bright, 2 all dark) and
 ## how the figures are set apart from the world (ground rule 10): in its light, an ink line, a stronger shadow, a pale
@@ -165,6 +172,7 @@ var _blocked := {}
 var _taken := {}                          # square -> true: a thing stands there; no monster is put on it
 var _solids: Array[Rect2] = []            # the bases of the standing things, in squares
 static var _look := 0                     # kept while going in and out of a house
+static var _style_said := false           # the set was just switched: say which on arriving
 var _things: Array[Dictionary] = []      # each {node, mountain}: what stands and the tall grass, tinted in a dark look
 var _ground_mat: ShaderMaterial
 var _doors := {}                          # square -> true: the middle of a house's front row, entered from below                         # square -> true: nothing walks there
@@ -213,6 +221,9 @@ func _ready() -> void:
 	_set_look(_look)
 	_build_ui()
 	_world.position = _camera()
+	if _style_said:
+		_style_said = false
+		_say("Style %d of %d: %s" % [_set + 1, SETS.size(), SETS[_set].name])
 	var wander := Timer.new()
 	wander.wait_time = 0.9
 	wander.autostart = true
@@ -234,7 +245,7 @@ func _build_ui() -> void:
 	leave.pressed.connect(func() -> void: get_tree().change_scene_to_file(MENU_SCENE))
 	bar.add_child(leave)
 	var hint := Label.new()
-	hint.text = "Walk: %s %s %s %s, or tap a square. %s at a statue: call its monster. %s / %s: the look" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_interact"), UiTheme.key_text(&"world_look"), UiTheme.key_text(&"world_look_back")]
+	hint.text = "Walk: %s %s %s %s, or tap a square. %s at a statue: call its monster. %s / %s: the look. %s: the style" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_interact"), UiTheme.key_text(&"world_look"), UiTheme.key_text(&"world_look_back"), UiTheme.key_text(&"world_style")]
 	hint.add_theme_color_override("font_color", UiTheme.INK)
 	hint.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
 	hint.add_theme_constant_override("outline_size", 8)
@@ -262,7 +273,7 @@ func _build_ui() -> void:
 ## Look `k` of `LOOKS`: which regions are graded dark and tinted, and how the figures are set apart.
 func _set_look(k: int) -> void:
 	_look = k
-	var look: Dictionary = LOOKS[k]
+	var look: Dictionary = _looks()[k]
 	_ground_mat.set_shader_parameter("dark2", 1.0 if look.world == 0 and DARK_MOUNTAINS else 0.0)
 	_ground_mat.set_shader_parameter("dark_all", 1.0 if look.world == 2 else 0.0)
 	for t in _things:
@@ -274,7 +285,7 @@ func _set_look(k: int) -> void:
 
 ## The figure `f` and its shadow in the look of now.
 func _style(f: Node2D) -> void:
-	var look: Dictionary = LOOKS[_look]
+	var look: Dictionary = _looks()[_look]
 	if f is BodyFigure:
 		(f as BodyFigure).set_look(look.get("light", false), look.get("line", 0.0), look.get("rim", 0.0))
 	var sh: Sprite2D = _followers[f]
@@ -295,6 +306,19 @@ func _style(f: Node2D) -> void:
 		sh.add_child(core2)
 	for n in sh.get_children():
 		(n as CanvasItem).visible = strong
+
+
+## The looks `world_look` steps through: in a test set only the bright ones, the map not graded and named by the set.
+func _looks() -> Array[Dictionary]:
+	if _set == 0:
+		return LOOKS
+	var out: Array[Dictionary] = []
+	for look in LOOKS:
+		if look.world == 1:
+			var own := look.duplicate()
+			own.name = String(look.name).replace("all bright", SETS[_set].name)
+			out.append(own)
+	return out
 
 
 func _kind(c: Vector2i) -> String:
@@ -332,9 +356,24 @@ func _passes(a: Vector2i, b: Vector2i) -> bool:
 
 
 ## The picture of `thing` on square `c`: that of its region, else the meadow's.
+## In a test set its own picture of `thing` everywhere.
 func _art_name(c: Vector2i, thing: String) -> String:
+	if _in_set(thing):
+		return thing
 	var own := _region(c) + thing
 	return own if ResourceLoader.exists(ART % own) else thing
+
+
+## Whether the test set shown has a picture `name`.
+func _in_set(name: String) -> bool:
+	return SETS[_set].dir != "" and ResourceLoader.exists(ART % (SETS[_set].dir + name))
+
+
+## The path of the picture `name`: the test set's if it has one, else the game's; "" if there is none.
+func _path(name: String) -> String:
+	if _in_set(name):
+		return ART % (SETS[_set].dir + name)
+	return ART % name if ResourceLoader.exists(ART % name) else ""
 
 
 ## The ground of a square: a wild monster stands in tall grass, everything else that stands on grass.
@@ -507,12 +546,13 @@ func _stand(c: Vector2i, thing: String, draw: Callable, foot := Vector2(-1, -1))
 		var b: Vector2 = BASE.get(name, BASE.get(thing, Vector2(0.6, 0.35)))
 		_solids.append(Rect2(holder.position / _t + Vector2(0.06 - b.x / 2.0, 0.18 - b.y), b))
 	var wide: float = WIDE.get(name, WIDE.get(thing, 1.0))
-	if ResourceLoader.exists(ART % name):
-		var looks: Array[String] = [name]          # more looks of a thing: `<name>_2.png`, `<name>_3.png`, ...
-		while ResourceLoader.exists(ART % ("%s_%d" % [name, looks.size() + 1])):
-			looks.append("%s_%d" % [name, looks.size() + 1])
+	var path := _path(name)
+	if path != "":
+		var looks: Array[String] = [path]          # more looks of a thing: `<name>_2.png`, `<name>_3.png`, ...
+		while ResourceLoader.exists(path.replace(".png", "_%d.png" % (looks.size() + 1))):
+			looks.append(path.replace(".png", "_%d.png" % (looks.size() + 1)))
 		var s := Sprite2D.new()
-		s.texture = load(ART % looks[int(_dice(Vector2(c), 5) * looks.size()) % looks.size()])
+		s.texture = load(looks[int(_dice(Vector2(c), 5) * looks.size()) % looks.size()])
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		s.scale = Vector2.ONE * _t * wide / s.texture.get_width()
 		s.position = Vector2(0, _t * 0.18 - s.texture.get_height() * s.scale.y / 2.0)
@@ -534,7 +574,7 @@ func _stand(c: Vector2i, thing: String, draw: Callable, foot := Vector2(-1, -1))
 ## The tall grass on square `c`: clumps in front of the lower half of whoever stands there; it blocks nothing.
 func _clump(c: Vector2i) -> void:
 	var name := _art_name(c, "tallgrass")
-	if not ResourceLoader.exists(ART % name):
+	if _path(name) == "":
 		return
 	var pic: Texture2D = _picture(name)
 	for k in CLUMP_FEET.size():
@@ -602,9 +642,18 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"world_look_back") or event.is_action_pressed(&"world_look"):
 		var back := event.is_action_pressed(&"world_look_back")
-		_set_look((_look + (LOOKS.size() - 1 if back else 1)) % LOOKS.size())
-		_say("Look %d of %d: %s" % [_look + 1, LOOKS.size(), LOOKS[_look].name])
+		var n := _looks().size()
+		_set_look((_look + (n - 1 if back else 1)) % n)
+		_say("Look %d of %d: %s" % [_look + 1, n, _looks()[_look].name])
 		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(&"world_style"):          # another set of pictures: the map is built anew
+		_set = (_set + 1) % SETS.size()
+		_look = 0
+		_outside = _player_at
+		_style_said = true
+		get_viewport().set_input_as_handled()
+		get_tree().reload_current_scene()
 		return
 	if event.is_action_pressed(&"world_interact"):
 		_interact()
@@ -875,7 +924,8 @@ func _say(text: String) -> void:
 
 func _picture(name: String) -> Texture2D:
 	if not _art.has(name):
-		_art[name] = load(ART % name) if ResourceLoader.exists(ART % name) else null
+		var path := _path(name)
+		_art[name] = load(path) if path != "" else null
 	return _art[name]
 
 
@@ -903,7 +953,9 @@ func _lay_ground() -> ColorRect:
 	mat.set_shader_parameter("water_tex", _picture("ground_water"))
 	for part in ["grass", "path", "water"]:                 # the mountains: their own grounds, else the meadow's
 		var own: String = MOUNTAIN + ("ground" if part == "grass" else part)
-		mat.set_shader_parameter(part + "2_tex", _picture(own) if _picture(own) != null else _picture("ground_" + part))
+		if _in_set("ground_" + part) or _picture(own) == null:
+			own = "ground_" + part
+		mat.set_shader_parameter(part + "2_tex", _picture(own))
 	mat.set_shader_parameter("map_tex", ImageTexture.create_from_image(map))
 	mat.set_shader_parameter("stairs_tex", ImageTexture.create_from_image(stairs))
 	var rises := PackedVector4Array()                       # the shader takes at most eight
