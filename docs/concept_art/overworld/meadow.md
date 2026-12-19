@@ -88,7 +88,7 @@ Game texture for a top-down monster-collecting adventure game, square 1024x1024,
 
 ## Houses
 
-**Status: draft, untried.** In the game only `house.png`, a stand-in seen over a corner and drawn 3 squares wide; the game draws a house at its size ([overworld.md](../overworld.md#sizes)) once its new picture is in.
+**Status: draft.** `house.png` and `house_large.png` are made (the first of several pictures each); the game still draws a house 3 squares wide, the large one not yet, until the ground rules are built in (T73). Shop and barn untried.
 
 - **Sizes:** [overworld.md](../overworld.md#sizes); the door is a little taller than the tamer, so a person passes it upright.
 - **One shape sentence each:** the prompts share view, style, light and background word for word; only the building changes.
