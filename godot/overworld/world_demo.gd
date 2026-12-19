@@ -86,8 +86,8 @@ const RISES: Array[Rect2i] = [Rect2i(30, 0, 13, 4), Rect2i(33, 0, 5, 2), Rect2i(
 const DARK_MOUNTAINS := true
 const DARK_TINT := Color(0.62, 0.64, 0.72)
 ## The looks `world_look` shows in turn: the world (0 meadow bright and mountains dark, 1 all bright, 2 all dark) and
-## how the figures are set apart from a bright world (ground rule 10): in its light, an ink line, a stronger shadow,
-## a pale rim.
+## how the figures are set apart from the world (ground rule 10): in its light, an ink line, a stronger shadow, a pale
+## rim; in the bright world each and all four, in the dark one the lines and the light.
 const LOOKS: Array[Dictionary] = [
 	{name = "meadow bright, mountains dark", world = 0},
 	{name = "all bright", world = 1},
@@ -96,7 +96,9 @@ const LOOKS: Array[Dictionary] = [
 	{name = "all bright, figures with a stronger shadow", world = 1, shadow = true},
 	{name = "all bright, figures with a pale rim", world = 1, rim = 2.5},
 	{name = "all bright, figures with all four", world = 1, light = true, line = 2.0, rim = 2.0, shadow = true},
-	{name = "all dark", world = 2}]
+	{name = "all dark", world = 2},
+	{name = "all dark, figures with an ink line and a pale rim", world = 2, line = 2.0, rim = 2.0},
+	{name = "all dark, figures in the light of the world", world = 2, light = true}]
 ## Squares over which the grounds of one region fade into the next.
 const BORDER_WIDE := 3.0
 ## How many squares wide a picture stands: the name of the picture, else of the thing.
