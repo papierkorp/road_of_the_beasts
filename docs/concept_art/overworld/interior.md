@@ -2,10 +2,10 @@
 
 Prompts of the rooms inside a house; each is a complete code block to copy. The look, the base tile and how the game lays the pictures: [overworld.md](../overworld.md). Which houses can be entered, what a room holds and how the game shows a room are not defined (T67).
 
-**Status: draft.** The room of the demo (`interior_demo`) shows stand-ins seen over a corner; they are to be made again from these prompts, the house first ([meadow.md](meadow.md#house--housepng)), then several pictures of each thing, the one fitting the house best chosen ([overworld.md](../overworld.md#one-base-tile-everything-fitted-to-it)). The file names are a draft (T63).
+**Status: draft.** The room of the demo (`interior_demo`) shows stand-ins seen over a corner; they are to be made again from these prompts, the house first ([meadow.md](meadow.md#small-house--housepng)), then several pictures of each thing, the one fitting the house best chosen ([overworld.md](../overworld.md#one-base-tile-everything-fitted-to-it)). The file names are a draft (T63).
 
 - **The base tile** is the wooden floor; the mat is fitted to it like a path to the grass.
-- **The houses are of old Chinese style** ([meadow.md](meadow.md#house--housepng), [mountain.md](mountain.md#house--mountain_housepng)): timber, pale plaster, paper windows, red and dark lacquer, woven reed and bamboo.
+- **The houses are of old Chinese style** ([meadow.md](meadow.md#small-house--housepng), [mountain.md](mountain.md#house--mountain_housepng)): timber, pale plaster, paper windows, red and dark lacquer, woven reed and bamboo.
 - **What stands** is one thing on flat grey, seen like everything that stands outside: seen straight from the front and a little from above, front facing the viewer squarely and not turned, no perspective, its foot at the bottom. Its wood is warm and clearly apart from the grey.
 - **A wall** is a piece of the back wall of a room, one square wide, seen straight on like the face of a rise; pieces stand side by side.
 - **Light:** the same soft daylight as outside, a little warmer, so that a room and the map around the house look alike.
