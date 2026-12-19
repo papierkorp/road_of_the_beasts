@@ -18,6 +18,9 @@ var _pitch := CAM_PITCH
 ## How much taller the picture is shown than rendered: 1 on the board; in the overworld 1 / cos(pitch), so that a
 ## height of one unit is as high on screen as a ground of one unit is deep.
 var _stretch := 1.0
+## Pixels of the picture it is rendered into, each way: in the overworld as many as it covers on screen, stretched,
+## so that a large figure stays sharp.
+var _px := VIEW_PX
 
 
 static func has_model(species: StringName) -> bool:
@@ -43,7 +46,9 @@ static func of_body(p_body: MonsterBody, square: float, pitch := CAM_PITCH, yaw 
 	f.body.view_yaw = deg_to_rad(yaw)
 	f._pitch = pitch
 	f._stretch = 1.0 / cos(deg_to_rad(pitch)) if upright else 1.0
-	var view := make_view(pitch, yaw)
+	if upright:
+		f._px = clampi(ceili(square * VIEW_UNITS * f._stretch), VIEW_PX, 2048)
+	var view := make_view(pitch, yaw, f._px)
 	view.add_child(f.body)
 	f.add_child(view)
 	f._sprite = Sprite2D.new()
@@ -55,7 +60,7 @@ static func of_body(p_body: MonsterBody, square: float, pitch := CAM_PITCH, yaw 
 
 
 func resize(square: float) -> void:
-	_sprite.scale = Vector2(1.0, _stretch) * square / (VIEW_PX / VIEW_UNITS)
+	_sprite.scale = Vector2(1.0, _stretch) * square / (_px / VIEW_UNITS)
 	_sprite.position = Vector2(0, -LOOK_Y * cos(deg_to_rad(_pitch)) * _stretch * square)
 
 
@@ -72,9 +77,9 @@ func cast() -> void:
 
 
 ## A small world of its own that renders one figure with a clear ground.
-static func make_view(pitch := CAM_PITCH, yaw := CAM_YAW) -> SubViewport:
+static func make_view(pitch := CAM_PITCH, yaw := CAM_YAW, px := VIEW_PX) -> SubViewport:
 	var v := SubViewport.new()
-	v.size = Vector2i(VIEW_PX, VIEW_PX)
+	v.size = Vector2i(px, px)
 	v.transparent_bg = true
 	v.own_world_3d = true
 	v.msaa_3d = Viewport.MSAA_4X

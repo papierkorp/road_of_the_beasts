@@ -1,6 +1,6 @@
 extends Control
-## The inside of a house seen from above, as the overworld is: a room of 12 × 7 squares with a wooden floor, a mat of
-## tatami round the bed, a wall of paper panels at the back and the door in the front wall. It is a picture to judge
+## The inside of a house seen from above, as the overworld is: a room of 7 × 5 squares with a wooden floor, a mat of
+## tatami under the bed, a wall of paper panels at the back and the door in the front wall. It is a picture to judge
 ## the look by, like `world_demo.gd`: nothing in it has a rule. Walking onto the door leaves the house.
 
 const WORLD_SCENE := "res://overworld/world_demo.tscn"
@@ -10,43 +10,37 @@ const PERSON_MODEL := "res://assets/overworld/tamer.glb"
 const PERSON_SIZE := 0.86
 const STEP_TIME := 0.24
 const ROWS_SEEN := 7.0
-const COLS := 12
+## A little larger than the small house is outside (4 × 3), so that its things stand close, as in a lived-in room.
+const COLS := 7
 ## The floor lies on rows `FLOOR_TOP` to `FLOOR_TOP + FLOOR_ROWS - 1`; the wall of screens is the two rows above, the
 ## front wall one row below it, with the door in the columns `DOOR`.
 const FLOOR_TOP := 2
-const FLOOR_ROWS := 7
-const DOOR: Array[int] = [5, 6]
+const FLOOR_ROWS := 5
+const DOOR: Array[int] = [3]
 ## Squares of the floor one picture of it lies over, each way.
 const WOOD_SPAN := 4.0
 const TATAMI_SPAN := 3.0
-const TATAMI := Rect2i(0, 2, 4, 4)
+const TATAMI := Rect2i(0, 2, 2, 3)
 const WOOD := Color(0.42, 0.29, 0.2)
 ## Each: the picture, the square of its left foot, the squares it blocks along the row, how many squares wide it is
 ## drawn (against the tamer, about 1 square high: [the sizes](../../docs/concept_art/overworld.md#sizes)), whether it is
 ## turned over.
 const THINGS: Array[Dictionary] = [
-	{pic = "bed", at = Vector2i(1, 4), blocks = 1, wide = 0.9, flip = false},
-	{pic = "shelf", at = Vector2i(6, 2), blocks = 1, wide = 1.0, flip = false},
-	{pic = "chest", at = Vector2i(8, 2), blocks = 1, wide = 0.8, flip = false},
-	{pic = "stove", at = Vector2i(10, 2), blocks = 1, wide = 1.0, flip = false},
-	{pic = "table", at = Vector2i(5, 5), blocks = 2, wide = 1.0, flip = false},
-	{pic = "chair", at = Vector2i(4, 5), blocks = 1, wide = 0.45, flip = false},
-	{pic = "chair", at = Vector2i(7, 5), blocks = 1, wide = 0.45, flip = false},
-	{pic = "lantern", at = Vector2i(3, 7), blocks = 1, wide = 0.55, flip = false},
-	{pic = "lantern", at = Vector2i(9, 7), blocks = 1, wide = 0.55, flip = false},
-	{pic = "screen", at = Vector2i(9, 4), blocks = 2, wide = 1.3, flip = false},
-	{pic = "plant", at = Vector2i(11, 8), blocks = 1, wide = 0.5, flip = false},
-	{pic = "jar", at = Vector2i(0, 8), blocks = 1, wide = 0.8, flip = false},
+	{pic = "bed", at = Vector2i(0, 3), blocks = 1, wide = 0.9, flip = false},
+	{pic = "lantern", at = Vector2i(1, 2), blocks = 1, wide = 0.5, flip = false},
+	{pic = "shelf", at = Vector2i(2, 2), blocks = 1, wide = 0.95, flip = false},
+	{pic = "chair", at = Vector2i(3, 3), blocks = 1, wide = 0.45, flip = false},
+	{pic = "chair", at = Vector2i(4, 3), blocks = 1, wide = 0.45, flip = false},
+	{pic = "table", at = Vector2i(3, 4), blocks = 2, wide = 1.05, flip = false},
+	{pic = "chest", at = Vector2i(4, 2), blocks = 1, wide = 0.8, flip = false},
+	{pic = "stove", at = Vector2i(6, 2), blocks = 1, wide = 0.95, flip = false},
+	{pic = "jar", at = Vector2i(6, 3), blocks = 1, wide = 0.75, flip = false},
+	{pic = "lantern", at = Vector2i(5, 4), blocks = 1, wide = 0.5, flip = false},
+	{pic = "screen", at = Vector2i(0, 5), blocks = 2, wide = 1.2, flip = false},
+	{pic = "plant", at = Vector2i(6, 6), blocks = 1, wide = 0.45, flip = false},
 ]
-## The shadow of each thing lies on the ground it stands on, which is well above the lowest point of its picture
-## (the pictures are seen from the side and above): its width and depth in squares, and how many squares above that
-## point its middle lies.
-const SHADOWS := {
-	"bed": {wide = 0.8, deep = 0.5, up = 0.15}, "shelf": {wide = 0.87, deep = 0.35, up = 0.09}, "chest": {wide = 0.75, deep = 0.35, up = 0.05},
-	"stove": {wide = 0.95, deep = 0.45, up = 0.05}, "table": {wide = 0.9, deep = 0.45, up = 0.05}, "chair": {wide = 0.42, deep = 0.25, up = 0.04},
-	"lantern": {wide = 0.35, deep = 0.17, up = 0.03}, "screen": {wide = 1.2, deep = 0.3, up = 0.03}, "plant": {wide = 0.4, deep = 0.2, up = 0.03},
-	"jar": {wide = 0.75, deep = 0.3, up = 0.03},
-}
+## The bed is longer than a square: it blocks the square behind its foot too.
+const DEEP := {"bed": 2}
 const DIRS := {&"world_north": Vector2i(0, -1), &"world_south": Vector2i(0, 1), &"world_west": Vector2i(-1, 0), &"world_east": Vector2i(1, 0)}
 
 var _t := 96.0
@@ -57,7 +51,7 @@ var _shadow_pic: Texture2D
 var _blocked := {}
 var _player: Node2D
 var _player_shadow: Sprite2D
-var _player_at := Vector2i(5, 7)
+var _player_at := Vector2i(3, 6)
 var _moving := false
 var _route: Array[Vector2i] = []
 
@@ -161,13 +155,14 @@ func _lay_floor() -> void:
 ## The wall of paper panels at the back, wood along the sides and the front with the door left open.
 func _lay_walls() -> void:
 	var pic: Texture2D = load(ART % "wall")
-	var wide := 2.0
-	for k in COLS / 2:
+	var pieces := ceili(COLS / 2.0)
+	var wide := float(COLS) / pieces
+	for k in pieces:
 		var s := Sprite2D.new()
 		s.texture = pic
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		s.scale = Vector2.ONE * _t * wide / pic.get_width()
-		s.position = Vector2((k * 2 + 1) * _t, FLOOR_TOP * _t - pic.get_height() * s.scale.y / 2.0 + _t * 0.04)
+		s.position = Vector2((k + 0.5) * wide * _t, FLOOR_TOP * _t - pic.get_height() * s.scale.y / 2.0 + _t * 0.04)
 		var holder := Node2D.new()                # behind everything that stands
 		holder.z_index = -1
 		holder.add_child(s)
@@ -192,7 +187,8 @@ func _lay_walls() -> void:
 func _place(thing: Dictionary) -> void:
 	var at: Vector2i = thing.at
 	for k in int(thing.blocks):
-		_blocked[at + Vector2i(k, 0)] = true
+		for d in int(DEEP.get(thing.pic, 1)):
+			_blocked[at + Vector2i(k, -d)] = true
 	var pic: Texture2D = load(ART % thing.pic)
 	var holder := Node2D.new()
 	holder.position = Vector2(at.x + float(thing.blocks) / 2.0, at.y + 0.85) * _t
@@ -204,8 +200,8 @@ func _place(thing: Dictionary) -> void:
 	s.position = Vector2(0, _t * 0.12 - pic.get_height() * s.scale.y / 2.0)
 	holder.add_child(s)
 	_stage.add_child(holder)
-	var sh: Dictionary = SHADOWS[thing.pic]
-	_shadow(holder.position + Vector2(0, _t * (0.12 - float(sh.up))), float(sh.wide), float(sh.deep) / float(sh.wide), 1.0)
+	# A soft shadow at its foot, as outside: the pictures are seen from the front, so the foot is their lowest line.
+	_shadow(holder.position + Vector2(0, _t * 0.08), float(thing.wide) * 0.95, 0.3, 0.7)
 
 
 ## A soft round shadow `wide` squares wide, its middle at `at`, flattened as seen from above.
