@@ -3,7 +3,8 @@ shader_type canvas_item;
 // a map of one texel per square. Where two grounds meet, the line runs unevenly: grass grows over the edge of a path,
 // a wet bank and a line of foam lie round the water, the water drifts, and one region frays into the next. A rise is
 // ground a step higher: a lit rim round its top, under its lower edge a face of rock or earth with round corners, or
-// stairs, a square high; narrow sides of face, a shadow to its right and a dark foot.
+// stairs, a square high; in the one oblique view of the overworld its sides show no face, only the edge of its top; a
+// shadow to its right and a dark foot.
 
 uniform sampler2D grass_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D path_tex : source_color, filter_linear_mipmap, repeat_enable;
@@ -78,9 +79,10 @@ void fragment() {
 	// Rises, in the order of the list, so that a rise on a rise is drawn after it. A rise reads by steps of light, from
 	// the top down: its top a little lighter than the ground; a lit rim of grass round its edge, hanging over the face
 	// in tufts; a dark line under that rim; the face, calmer than the ground, from mid light to dark; the darkest line
-	// at its foot. Its sides are narrow pieces of face, lit on the left and in shade on the right; the light comes from
-	// the front left, so it shades the ground to its right and, a little, behind it. The outline wanders round the
-	// rectangle of squares, and the face changes its height and its light along its length.
+	// at its foot. Its sides show no face: the overworld is seen in one oblique view, in which only what faces the
+	// viewer shows its height, so a side is only the edge of the top, drawn as a thin dark line. The light comes from the
+	// front left, so it shades the ground to its right and, a little, behind it. The outline wanders round the rectangle
+	// of squares, and the face changes its height and its light along its length.
 	for (int i = 0; i < rise_count; i++) {
 		vec4 R = rises[i];
 		float seed = float(i) * 13.7;
@@ -94,18 +96,21 @@ void fragment() {
 		float to_end = min(at.x - x0, x1 - at.x);
 		float foot = 0.8 + (fbm(vec2(at.x * 0.6, 1.7 + seed)) - 0.5) * 0.3 + (fbm(vec2(at.x * 3.0, 9.1)) - 0.5) * 0.06
 				- 0.3 * pow(1.0 - smoothstep(0.0, 0.6, to_end), 2.0);
-		float side = 0.13 + (fbm(vec2(seed + 3.0, at.y * 3.0)) - 0.5) * 0.06;
 		float bottom = y1 + foot;
-		float in_x = smoothstep(x0 - side - 0.02, x0 - side + 0.02, at.x) * (1.0 - smoothstep(x1 + side - 0.02, x1 + side + 0.02, at.x));
+		float in_x = smoothstep(x0 - 0.02, x0 + 0.02, at.x) * (1.0 - smoothstep(x1 - 0.02, x1 + 0.02, at.x));
 		float in_y = smoothstep(y0 - 0.02, y0 + 0.02, at.y) * (1.0 - smoothstep(bottom - 0.012, bottom + 0.012, at.y));
 		float outside = 1.0 - in_x * in_y;
 
 		// Its shadow to its right and a little behind it, on the ground outside it.
-		float sh = sd_box(at, vec2(x0 + 0.2, y0 - 0.05), vec2(x1 + side + 0.3, bottom - 0.25));
+		float sh = sd_box(at, vec2(x0 + 0.2, y0 - 0.05), vec2(x1 + 0.3, bottom - 0.25));
 		col *= mix(1.0, 0.66, (1.0 - smoothstep(-0.05, 0.12, sh)) * outside);
 		// The shade at its foot: a dark line, then softer.
 		float below = at.y - bottom;
 		col *= 1.0 - step(0.0, below) * in_x * (0.45 * (1.0 - smoothstep(0.0, 0.05, below)) + 0.25 * (1.0 - smoothstep(0.0, 0.3, below)));
+		// The edge of each side: a thin dark line on the ground beside the top.
+		float by_side = min(abs(at.x - x0), abs(at.x - x1));
+		float along = smoothstep(y0 - 0.02, y0 + 0.02, at.y) * (1.0 - smoothstep(bottom - 0.02, bottom + 0.02, at.y));
+		col *= 1.0 - 0.4 * (1.0 - smoothstep(0.015, 0.05, by_side)) * along;
 
 		// The top, lighter, with its lit rim.
 		float on_top = smoothstep(x0 - 0.02, x0 + 0.02, at.x) * (1.0 - smoothstep(x1 - 0.02, x1 + 0.02, at.x))
@@ -115,10 +120,9 @@ void fragment() {
 		col *= 1.0 + on_top * (0.07 + 0.16 * rim);
 		col = mix(col, mix(vec3(dot(col, vec3(0.3, 0.59, 0.11))), col, 0.8) * vec3(1.03, 1.02, 0.94), on_top * rim);
 
-		// The face and its sides: the picture read softly and with half its contrast, so that it stays calmer than the
+		// The face: the picture read softly and with half its contrast, so that it stays calmer than the
 		// ground, lit at the top and dark at the foot.
 		float fy = at.y - y1;
-		float wall_y = (at.y - y0) / max(bottom - y0, 0.01);
 		vec2 u1 = at * 0.5;
 		vec2 u2 = at * 0.37 + 0.37;
 		float pick = smoothstep(0.4, 0.6, fbm(vec2(at.x * 0.7, 4.0)));
@@ -126,11 +130,6 @@ void fragment() {
 				mix(texture(ledge2_tex, u1, 1.5).rgb, texture(ledge2_tex, u2, 1.5).rgb, pick), r);
 		vec3 mean = mix(textureLod(ledge_tex, vec2(0.5), 10.0).rgb, textureLod(ledge2_tex, vec2(0.5), 10.0).rgb, r);
 		strip = mix(mean, strip, 0.5);
-		float west = (1.0 - smoothstep(x0 - 0.02, x0 + 0.02, at.x)) * in_x * in_y;
-		float east = smoothstep(x1 - 0.02, x1 + 0.02, at.x) * in_x * in_y;
-		vec3 side_face = strip * mix(1.0, 0.7, clamp(wall_y, 0.0, 1.0));
-		col = mix(col, side_face * 1.05, west);
-		col = mix(col, side_face * 0.55, east);
 		if (at.x >= x0 && at.x <= x1 && fy > 0.0 && fy < 1.2) {
 			float v = clamp((fy - tp) / (foot - tp), 0.0, 1.0);
 			float mask = smoothstep(tp - 0.01, tp + 0.01, fy) * (1.0 - smoothstep(foot - 0.012, foot + 0.012, fy));
