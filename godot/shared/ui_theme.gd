@@ -236,7 +236,8 @@ static func key_text(action: StringName) -> String:
 		return "?"
 	for e in InputMap.action_get_events(action):
 		if e is InputEventKey:
-			var code: Key = e.physical_keycode if e.physical_keycode != KEY_NONE else e.keycode
+			var key := e as InputEventKey
+			var code: Key = key.get_physical_keycode_with_modifiers() if key.physical_keycode != KEY_NONE else key.get_keycode_with_modifiers()
 			return OS.get_keycode_string(code)        # the key of the US layout for a physical key: the same on every display server
 		if e is InputEventMouseButton:
 			return {MOUSE_BUTTON_LEFT: "Left click", MOUSE_BUTTON_RIGHT: "Right click", MOUSE_BUTTON_MIDDLE: "Middle button",

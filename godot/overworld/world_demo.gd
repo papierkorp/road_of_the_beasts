@@ -87,7 +87,8 @@ const DARK_MOUNTAINS := true
 const DARK_TINT := Color(0.62, 0.64, 0.72)
 ## The looks `world_look` shows in turn: the world (0 meadow bright and mountains dark, 1 all bright, 2 all dark) and
 ## how the figures are set apart from the world (ground rule 10): in its light, an ink line, a stronger shadow, a pale
-## rim; in the bright world each and all four, in the dark one the lines and the light.
+## rim; in the bright world each and all four, in the dark one the lines and the light, alone and together.
+## `world_look_back` steps back.
 const LOOKS: Array[Dictionary] = [
 	{name = "meadow bright, mountains dark", world = 0},
 	{name = "all bright", world = 1},
@@ -98,7 +99,9 @@ const LOOKS: Array[Dictionary] = [
 	{name = "all bright, figures with all four", world = 1, light = true, line = 2.0, rim = 2.0, shadow = true},
 	{name = "all dark", world = 2},
 	{name = "all dark, figures with an ink line and a pale rim", world = 2, line = 2.0, rim = 2.0},
-	{name = "all dark, figures in the light of the world", world = 2, light = true}]
+	{name = "all dark, figures in the light of the world", world = 2, light = true},
+	{name = "all dark, figures in the light of the world with an ink line", world = 2, light = true, line = 2.5},
+	{name = "all dark, figures in the light of the world with a pale rim", world = 2, light = true, rim = 2.5}]
 ## Squares over which the grounds of one region fade into the next.
 const BORDER_WIDE := 3.0
 ## How many squares wide a picture stands: the name of the picture, else of the thing.
@@ -231,7 +234,7 @@ func _build_ui() -> void:
 	leave.pressed.connect(func() -> void: get_tree().change_scene_to_file(MENU_SCENE))
 	bar.add_child(leave)
 	var hint := Label.new()
-	hint.text = "Walk: %s %s %s %s, or tap a square. %s at a statue: call its monster. %s: the look" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_interact"), UiTheme.key_text(&"world_look")]
+	hint.text = "Walk: %s %s %s %s, or tap a square. %s at a statue: call its monster. %s / %s: the look" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_interact"), UiTheme.key_text(&"world_look"), UiTheme.key_text(&"world_look_back")]
 	hint.add_theme_color_override("font_color", UiTheme.INK)
 	hint.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
 	hint.add_theme_constant_override("outline_size", 8)
@@ -597,8 +600,9 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"world_look"):
-		_set_look((_look + 1) % LOOKS.size())
+	if event.is_action_pressed(&"world_look_back") or event.is_action_pressed(&"world_look"):
+		var back := event.is_action_pressed(&"world_look_back")
+		_set_look((_look + (LOOKS.size() - 1 if back else 1)) % LOOKS.size())
 		_say("Look %d of %d: %s" % [_look + 1, LOOKS.size(), LOOKS[_look].name])
 		get_viewport().set_input_as_handled()
 		return
