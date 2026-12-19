@@ -17,27 +17,35 @@ What every region of the overworld shares: its look, the base tile and how the g
 3. **The camera of the figures** is orthographic and stands straight in front at the angle of the view; a figure turns only to where it walks or looks.
 4. **One measure:** the tamer is about 1 square high, and everything is sized against it ([Sizes](#sizes)).
 5. **Monsters in four sizes:** small about 0.6 squares high, medium 1, large 1.6, huge 2.5; every species has one of them. In battle a monster still takes one square ([battle.md](../battle/battle.md)).
-6. **Free movement:** the tamer and the monsters move freely, not from square to square; the squares are the measure by which a map is built and sized.
+6. **Free movement:** the tamer and the monsters move freely, not from square to square; the squares are the measure by which a map is built and sized; inside as outside. A thing that stands stops only its base (a trunk, a plinth, the legs of a table), so that one walks close round it and behind what is tall.
 7. **Heights:** a step in the ground is 1 square high; steps stack to terraces, and only stairs lead up and down.
 8. **One light from the upper left** for every picture, model and shadow: short shadows to the lower right and back, left edges lighter.
 9. **What covers what:** what stands lower on the screen covers what stands higher; a figure behind a house or a large tree shows faintly through it as an outline.
 10. **The look:** two looks are tried, each in a region of its own: the bright painted world, with figures set apart by a soft shadow and the light of the world; and a world as dark and realistic as the monsters.
 11. **Inside as outside:** a room keeps the view, the measure, the light and the number of rows on screen.
 12. **A thing with a direction has three views:** front, back and side, each seen straight on in the one view; the other side is the side mirrored. A round or symmetric thing has one view; a thing that only stands against a wall has the views of the walls it may stand at.
+13. **A xianxia and wuxia world, not Japan,** outside and inside: grand old Chinese architecture of a fantasy world ([buildings](overworld/buildings/outside.md)). In a town the buildings stand wall to wall in streets; what impresses are a few landmarks much larger than the houses, walled compounds of clans and schools, and wide stairs and squares before the great buildings, while the streets stay short.
 
 **Views as files:** the front is `<name>.png`, the back `<name>_back.png`, the side `<name>_side.png`, its front pointing to the left of the picture (`<name>_2_side.png` for a second look). Each view has its own complete prompt at the thing, differing from the front only in its view sentence. Which things need which views stands at their prompts.
 
 ### Sizes
 
-**Status: draft** of the agent (T73). Heights from the ground; widths and depths of what stands on the ground, in squares. The prompts name sizes against a person (knee-high, waist-high), which this table turns into squares.
+**Status: draft** of the agent (T73; the buildings T74). Heights from the ground; widths and depths of what stands on the ground, in squares. The prompts name sizes against a person (knee-high, waist-high), which this table turns into squares.
 
 | Thing | High | Wide × deep |
 |---|---|---|
 | Tamer, a person | 1 | 0.5 × 0.5 |
 | Door | 1.2 | 0.7 |
-| Small house, shop | wall 1.5, with roof about 2.5 | 4 × 3 |
-| Barn | wall 1.5, with roof about 2.5 | 5 × 3 |
-| Large house | wall 1.5, with roof about 3 | 7 × 3 |
+| Street house, small shop, alchemist | eaves 1.6 a storey, two storeys about 3.5 with the roof | 2, 3 or 4 × 2, wall to wall |
+| Smithy | eaves 1.6, with roof about 2.5 | 4 × 2 |
+| House on its own, barn | eaves 1.5, with roof about 2.5 | 3 × 2 |
+| Bazaar stall | 1.3 | 1 × 1 |
+| Training hall, trading house | about 3, the trading house about 5 | 6 × 3 |
+| Auction hall | about 4 | 8 × 4 |
+| Compound wall, its gate | wall 2; gate about 3.5 | 1 a piece; gate 4 × 2 |
+| Main hall of a clan | about 6 with its terrace | 10 × 5 |
+| City gate | about 5 | 9 × 3 |
+| Pagoda, colossal statue | about 9; about 7 | 4 × 4; 3 × 3 |
 | Step in the ground | 1 | — |
 | Broadleaf tree | 2.5 | crown 2.5 |
 | Pine, fir | 3 | 2 |
@@ -77,9 +85,11 @@ What every region of the overworld shares: its look, the base tile and how the g
 | Desert | fine sand | [outside](overworld/desert/outside.md), [inside a house](overworld/desert/interior.md) | no |
 | Snow | snow | [outside](overworld/snow/outside.md), [inside a house](overworld/snow/interior.md) | no |
 
+**Buildings** of every region until a region has its own: [overworld/buildings/](overworld/buildings/outside.md): the street houses, the workshops, the buildings of trade, training halls, compounds and landmarks outside; inside a training hall ([training](overworld/buildings/training.md)), a workshop ([workshop](overworld/buildings/workshop.md)) and a building of trade ([trade](overworld/buildings/trade.md)). The dwelling is furnished by region.
+
 The pictures of the meadow keep the names they have; those of another region begin with its name (`desert_ground.png`, `desert_tree_2.png`).
 
-**Inside a house:** each region has its own room: floor, rug, wall and furniture fitted to its house, in `interior.md` beside its outside prompts. The meadow's pictures are named `interior_<thing>.png` and its room is in the demo; those of another region `<region>_interior_<thing>.png`, not in the game.
+**Inside a dwelling:** each region has its own room: floor, rug, wall and furniture fitted to its house, in `interior.md` beside its outside prompts. The meadow's pictures are named `interior_<thing>.png` and its room is in the demo; those of another region `<region>_interior_<thing>.png`, not in the game.
 
 ## Tamer · `tamer.glb`
 

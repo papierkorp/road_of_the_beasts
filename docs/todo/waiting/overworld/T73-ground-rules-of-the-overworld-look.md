@@ -1,8 +1,8 @@
 # T73 · Ground Rules of the Overworld Look
 
 **Decided:** the ground rules as a trial, the basis of the next tests and not settled ([concept_art/overworld.md](../../../concept_art/overworld.md#ground-rules), [decisions.md](../../../decisions.md), Overworld). Everything in the overworld demo is a trial; what is built is no argument for a rule.
-**Built/Measured:** the rules in the overworld demo ([godot/README.md](../../../../godot/README.md)): figures at 45° straight from the front and stretched upright, the tamer about 1 square high, four sizes of monsters, the tamer walking freely, houses 4 × 3 and 7 × 3, outlines through houses and trees, rises without side faces, a figure rendered at the pixels it covers so a large one stays sharp, a room of 7 × 5 squares with its furniture grouped, the mountains in a dark stand-in look. Checked by screenshots and the tests only, not played.
-**Waiting for:** the user to walk the demo and judge the rules, the sizes and the two looks.
+**Built/Measured:** the rules in the overworld demo ([godot/README.md](../../../../godot/README.md)): figures at 45° straight from the front and stretched upright, the tamer about 1 square high, four sizes of monsters, the tamer walking freely, houses 4 × 3 and 7 × 3, outlines through houses and trees, rises without side faces, a figure rendered at the pixels it covers so a large one stays sharp, a room of 7 × 5 squares with its furniture grouped, the mountains in a dark stand-in look, switched with `world_look` (L) to the whole map bright or dark; a standing thing stops only its base, and the room is walked freely. Checked by screenshots and the tests only, not played.
+**Waiting for:** the user to compare the two looks with `world_look` and choose one for the next tests; to walk the demo and judge the rules and the sizes.
 **Prerequisites:** none; the real build of the overworld (T67) waits for these rules.
 **Sources:** [concept_art/overworld.md](../../../concept_art/overworld.md).
 
@@ -14,8 +14,8 @@
 - 7 rows on screen instead of 8.5, as the tamer is smaller; the tamer's speed of 4 squares a second; its monster 0.95 squares behind it.
 - Tall grass as three clumps a square, about 0.6 high.
 - The outline of a figure behind a house or a tree: faint and dark, cut to the picture's box, not to its shape.
+- The base that stops: a tree 0.5 × 0.3, a bush 0.65 × 0.35, a rock 0.8 × 0.45, a sign 0.3 × 0.2, a statue 0.75 × 0.45; inside 0.85 of a thing's width and a depth for each (the bed 1.85, the table 0.75).
 - The dark look as a grade of the mountain pictures (deeper values, cooler, less colour) and a tint of what stands there, until pictures of that look are made.
-- The small house's door on two squares (4 wide), the large house's on one.
 - The room 7 × 5 squares, its things grouped: bed and lamp on the mat, shelf and chest at the back wall, chairs behind the table, stove and jars as a kitchen corner, a screen and a plant by the door; every shadow a soft one at the foot.
 - Each region its own room; the prompts of mountains, desert and snow ([concept_art/overworld/](../../../concept_art/overworld/meadow/interior.md)) are untried: dark timber, fur and a stone hearth; clay, wool rugs and a clay oven; a brick bed platform, felt and an iron stove.
 - Which things need which views (rule 12), at their prompts; the names `_back` and `_side`, a side looking left.

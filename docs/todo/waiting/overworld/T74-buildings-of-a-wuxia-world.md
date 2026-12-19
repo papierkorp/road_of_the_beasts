@@ -1,0 +1,23 @@
+# T74 · Buildings of a Wuxia World
+
+**Decided:** a xianxia and wuxia world, not Japan; dwellings, training halls, workshops and buildings of trade, all four first; town houses wall to wall, country houses on their own; landmarks, walled compounds and wide stairs and squares for size ([concept_art/overworld.md](../../../concept_art/overworld.md#ground-rules), rule 13; [decisions.md](../../../decisions.md), Overworld).
+**Built/Measured:** prompts only ([buildings](../../../concept_art/overworld/buildings/outside.md), [training](../../../concept_art/overworld/buildings/training.md), [workshop](../../../concept_art/overworld/buildings/workshop.md), [trade](../../../concept_art/overworld/buildings/trade.md); the dwelling of the meadow with rugs, divider, moon gate, canopy bed). No picture made, nothing in the demo.
+**Waiting for:** the user to make pictures from the prompts and pick; and the choice of the look (T73), as the prompts are in the bright look.
+**Prerequisites:** T73 (the look: bright or dark changes the style sentence of every prompt).
+**Sources:** [concept_art/overworld.md](../../../concept_art/overworld.md#sizes).
+
+## To confirm (chosen without the user)
+
+- The sizes of the buildings in the table ([Sizes](../../../concept_art/overworld.md#sizes)): street houses 2, 3 or 4 × 2; a house on its own 3 × 2; training hall and trading house 6 × 3; auction hall 8 × 4; main hall 10 × 5; city gate 9 × 3; pagoda 4 × 4, about 9 high; colossal statue 3 × 3, about 7 high.
+- The stepped whitewashed firewall at both ends of a street house, so that any two stand side by side.
+- What each building holds inside: the training hall a dummy, weapon rack, drum, cushions, incense, weights; the alchemist a cauldron, herb cabinet, drying rack, work table; the smithy a forge, a basin of lava as a spirit fire, anvil, trough, bellows; trade a counter, shelves, a treasure stand, an auction stage, seats, a money chest, a rug.
+- Rugs as pictures seen from above with a border, laid under a group of things, instead of a seamless mat.
+- The names of the pictures (`townhouse`, `training_<thing>`, `alchemy_<thing>`, `smithy_<thing>`, `trade_<thing>`).
+- The houses of mountains, desert and snow as houses on their own, 3 × 2.
+
+## To do
+
+- Build a street, a square with stalls and a compound into the demo once pictures are in, and a room of each kind.
+- Regional looks of the buildings, once one region's are chosen.
+
+**Done when:** the user has judged a street, a compound and the rooms of each kind in the demo, and the prompts are kept or changed.

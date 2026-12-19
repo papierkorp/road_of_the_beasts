@@ -1,7 +1,8 @@
 extends Control
 ## The inside of a house seen from above, as the overworld is: a room of 7 × 5 squares with a wooden floor, a mat of
 ## tatami under the bed, a wall of paper panels at the back and the door in the front wall. It is a picture to judge
-## the look by, like `world_demo.gd`: nothing in it has a rule. Walking onto the door leaves the house.
+## the look by, like `world_demo.gd`: nothing in it has a rule. The tamer walks freely, as outside; walking out
+## through the door leaves the house.
 
 const WORLD_SCENE := "res://overworld/world_demo.tscn"
 const ART := "res://assets/overworld/interior_%s.png"
@@ -9,6 +10,9 @@ const PERSON_MODEL := "res://assets/overworld/tamer.glb"
 ## The tamer at the measure and in the view of the map outside (`world_demo.gd`).
 const PERSON_SIZE := 0.86
 const STEP_TIME := 0.24
+const SPEED := 4.0
+## The tamer's feet as a box round its feet, in squares, as outside.
+const FOOT := Rect2(-0.22, -0.14, 0.44, 0.2)
 const ROWS_SEEN := 7.0
 ## A little larger than the small house is outside (4 × 3), so that its things stand close, as in a lived-in room.
 const COLS := 7
@@ -22,7 +26,7 @@ const WOOD_SPAN := 4.0
 const TATAMI_SPAN := 3.0
 const TATAMI := Rect2i(0, 2, 2, 3)
 const WOOD := Color(0.42, 0.29, 0.2)
-## Each: the picture, the square of its left foot, the squares it blocks along the row, how many squares wide it is
+## Each: the picture, the square of its left foot, the squares along the row its foot is centred on, how many squares wide it is
 ## drawn (against the tamer, about 1 square high: [the sizes](../../docs/concept_art/overworld.md#sizes)), whether it is
 ## turned over.
 const THINGS: Array[Dictionary] = [
@@ -39,8 +43,10 @@ const THINGS: Array[Dictionary] = [
 	{pic = "screen", at = Vector2i(0, 5), blocks = 2, wide = 1.2, flip = false},
 	{pic = "plant", at = Vector2i(6, 6), blocks = 1, wide = 0.45, flip = false},
 ]
-## The bed is longer than a square: it blocks the square behind its foot too.
-const DEEP := {"bed": 2}
+## How deep each thing stops the feet behind its foot line, in squares; it stops 0.85 of its width. Only its base
+## stops, so that one walks close round it; the bed is longer than a square.
+const DEEP := {"bed": 1.85, "table": 0.75, "chair": 0.4, "lantern": 0.3, "shelf": 0.4, "chest": 0.5, "stove": 0.6,
+		"jar": 0.45, "screen": 0.25, "plant": 0.35}
 const DIRS := {&"world_north": Vector2i(0, -1), &"world_south": Vector2i(0, 1), &"world_west": Vector2i(-1, 0), &"world_east": Vector2i(1, 0)}
 
 var _t := 96.0
@@ -48,11 +54,13 @@ var _world: Node2D
 var _shadows: Node2D
 var _stage: Node2D
 var _shadow_pic: Texture2D
-var _blocked := {}
+var _solids: Array[Rect2] = []            # the bases of the things, in squares
 var _player: Node2D
 var _player_shadow: Sprite2D
 var _player_at := Vector2i(3, 6)
-var _moving := false
+var _pos := Vector2.ZERO                  # the tamer's feet, in squares
+var _walk_clock := 0.0
+var _heading := Vector2.ZERO
 var _route: Array[Vector2i] = []
 
 
@@ -79,7 +87,8 @@ func _ready() -> void:
 	_player = BodyFigure.of_model(load(PERSON_MODEL), _t * PERSON_SIZE, 45.0, 0.0, true)
 	_stage.add_child(_player)
 	_player_shadow = _shadow(Vector2.ZERO, 0.55, 0.36, 0.7)
-	_player.position = _feet(_player_at)
+	_pos = _feet(_player_at) / _t
+	_player.position = _pos * _t
 	_player.face(Vector2(0, -1), true)
 	_build_ui()
 	_world.position = _camera()
@@ -116,10 +125,33 @@ func _feet(c: Vector2i) -> Vector2:
 	return (Vector2(c) + Vector2(0.5, 0.72)) * _t
 
 
+## Whether square `c` is floor or the door and the tamer's feet have room on its middle (for a way to a tapped square).
 func _walkable(c: Vector2i) -> bool:
-	if c.y == FLOOR_TOP + FLOOR_ROWS and c.x in DOOR:
-		return true
-	return c.x >= 0 and c.x < COLS and c.y >= FLOOR_TOP and c.y < FLOOR_TOP + FLOOR_ROWS and not _blocked.has(c)
+	if not (c.y == FLOOR_TOP + FLOOR_ROWS and c.x in DOOR) and not (c.x >= 0 and c.x < COLS and c.y >= FLOOR_TOP and c.y < FLOOR_TOP + FLOOR_ROWS):
+		return false
+	var feet := Rect2(_feet(c) / _t + FOOT.position, FOOT.size)
+	for b in _solids:
+		if b.intersects(feet):
+			return false
+	return true
+
+
+## Whether the tamer's feet have room at `p`: on the floor or in the door, clear of the base of every thing (one it
+## already stands in does not hold it).
+func _fits(p: Vector2) -> bool:
+	var feet := Rect2(p + FOOT.position, FOOT.size)
+	var bottom := float(FLOOR_TOP + FLOOR_ROWS)
+	if feet.position.x < 0.0 or feet.end.x > COLS or feet.position.y < FLOOR_TOP + 0.1:
+		return false
+	if feet.end.y > bottom:
+		for x in [feet.position.x, feet.end.x - 0.001]:
+			if int(floorf(x)) not in DOOR:
+				return false
+	var now := Rect2(_pos + FOOT.position, FOOT.size)
+	for b in _solids:
+		if b.intersects(feet) and not b.intersects(now):
+			return false
+	return true
 
 
 ## A floor picture tiled over `rect` (in squares), `span` squares to a tile.
@@ -183,12 +215,9 @@ func _lay_walls() -> void:
 	_world.add_child(wall)
 
 
-## One piece of furniture: its picture with the middle of its foot on the squares it blocks.
+## One piece of furniture: its picture with the middle of its foot on its squares; its base stops the feet (`DEEP`).
 func _place(thing: Dictionary) -> void:
 	var at: Vector2i = thing.at
-	for k in int(thing.blocks):
-		for d in int(DEEP.get(thing.pic, 1)):
-			_blocked[at + Vector2i(k, -d)] = true
 	var pic: Texture2D = load(ART % thing.pic)
 	var holder := Node2D.new()
 	holder.position = Vector2(at.x + float(thing.blocks) / 2.0, at.y + 0.85) * _t
@@ -200,6 +229,8 @@ func _place(thing: Dictionary) -> void:
 	s.position = Vector2(0, _t * 0.12 - pic.get_height() * s.scale.y / 2.0)
 	holder.add_child(s)
 	_stage.add_child(holder)
+	var base := Vector2(float(thing.wide) * 0.85, DEEP.get(thing.pic, 0.4))
+	_solids.append(Rect2(holder.position / _t + Vector2(-base.x / 2.0, 0.12 - base.y), base))
 	# A soft shadow at its foot, as outside: the pictures are seen from the front, so the foot is their lowest line.
 	_shadow(holder.position + Vector2(0, _t * 0.08), float(thing.wide) * 0.95, 0.3, 0.7)
 
@@ -243,38 +274,56 @@ func _camera() -> Vector2:
 func _process(delta: float) -> void:
 	_world.position = _world.position.lerp(_camera(), minf(1.0, delta * 9.0))
 	_player_shadow.position = _player.position
-	if _moving:
+	var dir := Input.get_vector(&"world_west", &"world_east", &"world_north", &"world_south")
+	if dir != Vector2.ZERO:
+		_route.clear()
+	elif not _route.is_empty():
+		var to := _feet(_route[0]) / _t
+		if _pos.distance_to(to) < 0.08:
+			_route.pop_front()
+		else:
+			dir = (to - _pos).normalized()
+	if dir == Vector2.ZERO:
+		_walk_clock = 0.0
 		return
-	for action: StringName in DIRS:
-		if Input.is_action_pressed(action):
-			_route.clear()
-			_step(DIRS[action])
-			return
-	if not _route.is_empty():
-		_step(_route.pop_front() - _player_at)
+	_walk(dir, delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"world_walk") and event is InputEventMouse:
-		var c := Vector2i(((event as InputEventMouse).position - _world.position) / _t)
+		var c := Vector2i((((event as InputEventMouse).position - _world.position) / _t).floor())
 		_route = _way(_player_at, c)
 		get_viewport().set_input_as_handled()
 
 
-func _step(d: Vector2i) -> void:
-	var to := _player_at + d
-	_player.face(Vector2(d))
-	if not _walkable(to):
+## The tamer walks freely in `dir` for `delta` seconds, sliding along what stops it; out through the door it leaves.
+func _walk(dir: Vector2, delta: float) -> void:
+	if dir.normalized().dot(_heading) < 0.7 or _walk_clock <= 0.0:
+		_player.face(dir)
+		_heading = dir.normalized()
+	var step := dir * SPEED * delta
+	var was := _pos
+	if _fits(_pos + Vector2(step.x, 0)):
+		_pos.x += step.x
+	if _fits(_pos + Vector2(0, step.y)):
+		_pos.y += step.y
+	elif step.x == 0.0:                       # stopped going up or down: slide towards the middle of the square
+		var nudge := clampf(floorf(_pos.x) + 0.5 - _pos.x, -absf(step.y), absf(step.y))
+		if _fits(_pos + Vector2(nudge, step.y)):
+			_pos += Vector2(nudge, step.y)
+	if _pos == was:
+		_walk_clock = 0.0
 		_route.clear()
 		return
-	_moving = true
-	_player.walk(STEP_TIME)
-	create_tween().tween_property(_player, "position", _feet(to), STEP_TIME)
-	_player_at = to
-	get_tree().create_timer(STEP_TIME).timeout.connect(func() -> void:
-		_moving = false
-		if to.y == FLOOR_TOP + FLOOR_ROWS:
-			_leave())
+	_player_at = Vector2i(_pos.floor())
+	_player.position = _pos * _t
+	_walk_clock -= delta
+	if _walk_clock <= 0.0:
+		_player.walk(STEP_TIME)
+		_walk_clock = STEP_TIME
+	if _pos.y > FLOOR_TOP + FLOOR_ROWS + 0.5:
+		set_process(false)
+		_leave()
 
 
 ## The shortest way over free squares, without the first one; empty when there is none.

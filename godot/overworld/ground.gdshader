@@ -27,6 +27,7 @@ uniform sampler2D ledge2_tex : source_color, filter_linear_mipmap, repeat_enable
 uniform vec2 squares = vec2(1.0);
 // How far the second region is shown in the dark look on trial, as dark as the monsters: 0 bright, 1 dark.
 uniform float dark2 = 0.0;
+uniform float dark_all = 0.0;
 uniform float span = 2.0;
 
 float hash(vec2 p) {
@@ -157,6 +158,6 @@ void fragment() {
 	// The dark look: deeper values, a cooler light, a little less colour.
 	vec3 deep = pow(col, vec3(1.45)) * vec3(0.8, 0.82, 0.9);
 	deep = mix(vec3(dot(deep, vec3(0.3, 0.59, 0.11))), deep, 0.85);
-	col = mix(col, deep, dark2 * r);
+	col = mix(col, deep, max(dark2 * r, dark_all));
 	COLOR = vec4(col, 1.0);
 }
