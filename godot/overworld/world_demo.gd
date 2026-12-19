@@ -49,7 +49,7 @@ const FALLBACK: StringName = &"cragboar"
 
 ## `.` grass, `:` tall grass, `,` path, `~` water, `T` tree, `o` bush, `R` rock, `=` stairs up a rise, `S` sign, `H`
 ## the upper left square of a small house of `HOUSES` squares (the others are `h`), `G` that of a large house (`g`),
-## `P` the player, `F` its monster, `W` a wild monster. Each row is meadow up to the column `MOUNTAIN_FROM` names, mountains from there on.
+## `K` that of a shop (`k`), `P` the player, `F` its monster, `W` a wild monster. Each row is meadow up to the column `MOUNTAIN_FROM` names, mountains from there on.
 const MAP: Array[String] = [
 	"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 	"T....T....::::::....TT........T.....T.::::.T",
@@ -65,9 +65,9 @@ const MAP: Array[String] = [
 	"T.......=..TT.,..::::,W::....:W:.....,,,,..T",
 	"T..:::::....T.,..::::,:::.....::..o..,..S..T",
 	"T..::W::......,,,,,,,,,,,,,,,,,,,,,,,,.....T",
-	"T..:::::..o...........Ggggggg.T............T",
-	"T.....................ggggggg....R.....T...T",
-	"T...................S.ggggggg..............T",
+	"T..:::::..o.Kkkk......Ggggggg.T............T",
+	"T...........kkkk......ggggggg....R.....T...T",
+	"T...........kkkk....S.ggggggg..............T",
 	"T......................,,,,,...............T",
 	"T..........................................T",
 	"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
@@ -90,17 +90,18 @@ const BORDER_WIDE := 3.0
 ## How wide the soft shadow under a standing thing lies, as a share of its width; a thing not named takes 0.7.
 const SHADOW := {"tree": 0.6, "sign": 0.5}
 ## A thing with straight walls lies on a soft box instead, so wide a share of its width and 0.8 squares deep.
-const BOX_SHADOW := {"house": 0.9, "house_large": 0.9}
+const BOX_SHADOW := {"house": 0.9, "house_large": 0.9, "shop": 0.9}
 ## The houses by their letter: the picture, its squares, and the squares of its front row that are its door.
 const HOUSES := {"H": {thing = "house", size = Vector2i(4, 3), door = [1, 2]},
-		"G": {thing = "house_large", size = Vector2i(7, 3), door = [3]}}
+		"G": {thing = "house_large", size = Vector2i(7, 3), door = [3]},
+		"K": {thing = "shop", size = Vector2i(4, 3), door = [1, 2]}}
 ## and casts its outline, so much lower than itself and leaning so far (radians) to the right.
 const CAST_HEIGHT := 0.55
 const CAST_LEAN := 0.75
 ## Squares wide the shadow under a figure: a person, a monster.
 const SHADOW_PERSON := 0.55
 const SHADOW_MONSTER := 0.8
-const WIDE := {"tree": 2.5, "bush": 0.8, "rock": 1.0, "sign": 0.5, "house": 4.0, "house_large": 7.0, "mountain_tree": 2.0,
+const WIDE := {"tree": 2.5, "bush": 0.8, "rock": 1.0, "sign": 0.5, "house": 4.0, "house_large": 7.0, "shop": 4.0, "mountain_tree": 2.0,
 		"mountain_bush": 0.8, "mountain_rock": 0.95}
 ## Statues of the species that have a model, one each, in turn: they stand on plain meadow squares in rows
 ## `STATUE_ROWS` apart, every `STATUE_GAP` squares (`_statue_squares`). Pressing `world_interact` beside one lets
@@ -110,7 +111,7 @@ const STATUE_GAP := 2
 const DIRS := {&"world_north": Vector2i(0, -1), &"world_south": Vector2i(0, 1), &"world_west": Vector2i(-1, 0), &"world_east": Vector2i(1, 0)}
 
 ## What a figure behind it shows through as an outline: a house or a tree.
-const COVERS: Array[String] = ["house", "house_large", "tree"]
+const COVERS: Array[String] = ["house", "house_large", "shop", "tree"]
 ## The outline of a figure behind something: so dark and so strong.
 const GHOST := Color(0.08, 0.1, 0.09, 0.42)
 const GHOST_SHADER := """shader_type canvas_item;
@@ -323,7 +324,7 @@ func _build() -> void:
 					_stand(c, "rock", _draw_rock)
 				"S":
 					_stand(c, "sign", _draw_sign)
-				"H", "G":
+				"H", "G", "K":
 					var h: Dictionary = HOUSES[MAP[y][x]]
 					for dy in h.size.y:
 						for dx in h.size.x:

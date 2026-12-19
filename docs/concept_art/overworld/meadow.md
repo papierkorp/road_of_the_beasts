@@ -88,7 +88,7 @@ Game texture for a top-down monster-collecting adventure game, square 1024x1024,
 
 ## Houses
 
-**Status: draft.** `house.png` and `house_large.png` are made (the first of several pictures each); the game still draws a house 3 squares wide, the large one not yet, until the ground rules are built in (T73). Shop and barn untried.
+**Status: draft.** In the game: `house.png`, `house_large.png` and `shop.png` at the sizes of the ground rules (T73). The barn is to be made again.
 
 - **Sizes:** [overworld.md](../overworld.md#sizes); the door is a little taller than the tamer, so a person passes it upright.
 - **One shape sentence each:** the prompts share view, style, light and background word for word; only the building changes.
@@ -125,6 +125,8 @@ Game asset for a top-down monster-collecting adventure game, one single object, 
 Not in the game yet, like everything of the village below. A thing that lies flat on the ground or on water (a bridge, a stepping stone, lily pads) is seen straight down like the grounds, at their scale; the game cuts the grey away.
 
 ### Bridge · `bridge.png`
+
+Made (`bridge.png`); not on the map yet.
 
 One square of a bridge whose way runs up and down the map; pieces lie one after another over the water. The way running left and right (`bridge_across.png`): replace "running from the top to the bottom of the picture" by "running from the left to the right of the picture" and "along its left and right edges" by "along its top and bottom edges".
 
