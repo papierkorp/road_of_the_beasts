@@ -16,6 +16,7 @@
 - The outline of a figure behind a house or a tree: faint and dark, cut to the picture's box, not to its shape.
 - The dark look as a grade of the mountain pictures (deeper values, cooler, less colour) and a tint of what stands there, until pictures of that look are made.
 - The small house's door on two squares (4 wide), the large house's on one.
+- Which things need which views (rule 12), at their prompts; the names `_back` and `_side`, a side looking left.
 
 ## Open
 

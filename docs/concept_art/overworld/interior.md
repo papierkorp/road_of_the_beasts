@@ -10,6 +10,7 @@ Prompts of the rooms inside a house; each is a complete code block to copy. The 
 - **A wall** is a piece of the back wall of a room, one square wide, seen straight on like the face of a rise; pieces stand side by side.
 - **Light:** the same soft daylight as outside, a little warmer, so that a room and the map around the house look alike.
 - **Sizes:** [overworld.md](../overworld.md#sizes).
+- **Views** ([overworld.md](../overworld.md#ground-rules), rule 12): front, back and side for the chair, the bed and the long table (`interior_table_2`, front and side only, its back like its front); front and side for the chest, the shelf, the stove and the screen, which stand against a wall; one view for the square table, the lamp, the plant and the jar.
 
 ## Base Tile · Wooden Floor · `interior_floor.png`
 

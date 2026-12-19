@@ -70,7 +70,7 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 
 ## Sign · `sign.png`
 
-**Done:** in the game.
+**Done:** in the game. Views: front and side (`sign_side.png`, [rule 12](../overworld.md#ground-rules)).
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a wooden signpost, a thick board of warm brown wood on a single sturdy post, with a few carved marks that are not readable letters. View: the oblique view of a classic top-down role-playing game, its front seen straight on and its top a little from above, flat parallel projection with no perspective and no vanishing point, not turned to show a corner, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
@@ -168,7 +168,7 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 
 ### Fence · `fence.png`
 
-One square wide; pieces stand side by side. A bamboo fence (`bamboo_fence.png`): replace the shape by "one piece of a bamboo fence, one square wide and hip-high: upright bamboo canes of pale green and straw yellow bound with dark cord to two crossbars" and keep the rest.
+One square wide; pieces stand side by side. Views: front and side (`fence_side.png`, a piece of a fence that runs up and down the map; [rule 12](../overworld.md#ground-rules)). A bamboo fence (`bamboo_fence.png`): replace the shape by "one piece of a bamboo fence, one square wide and hip-high: upright bamboo canes of pale green and straw yellow bound with dark cord to two crossbars" and keep the rest.
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object, square 1024x1024: one piece of a wooden fence of old Chinese style, one square wide and hip-high: two square posts of warm brown wood at its left and right ends, two crossbars between them and a row of upright slats, weathered; its left and right sides are cut straight through the middle of the posts so that pieces stand side by side. View: the fence seen straight on from the front and slightly above, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
@@ -181,6 +181,8 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 ```
 
 ### Bench · `bench.png`
+
+Views: front, back and side ([rule 12](../overworld.md#ground-rules)).
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a simple wooden bench of old Chinese style for two people, a long thick seat of warm brown wood on four sturdy legs, no back, worn smooth. View: the oblique view of a classic top-down role-playing game, its front seen straight on and its top a little from above, flat parallel projection with no perspective and no vanishing point, not turned to show a corner, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
