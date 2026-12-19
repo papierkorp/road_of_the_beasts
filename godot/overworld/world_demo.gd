@@ -1,9 +1,9 @@
 extends Control
 ## A look at an overworld seen from above, as in Pokémon: a small map to walk, with a monster that follows and
-## wild monsters as paper figures. It is a picture to judge the look by: no rule of the overworld lives here, and
-## walking into a wild monster only says so. The grounds are pictures laid by a shader (`_lay_ground`); every thing
-## that stands is drawn in code until a picture of it lies in `assets/overworld/` (`ART`, the names in `_art`).
-## Two regions meet on the map: the meadow and the mountains (`MOUNTAIN_FROM`).
+## wild monsters. It is a picture to judge the look by: no rule of the overworld lives here, and walking into a wild
+## monster only says so. The map is laid out in the editor, in the child `Map` of the scene (`WorldMap`: grounds,
+## styles, rises, what stands, the markers); this script reads it and builds the world at the size of the window.
+## Three styles of pictures stand side by side to compare them (T73): the game's and the test sets Day and Dark.
 
 const MENU_SCENE := "res://game/menu.tscn"
 const INTERIOR_SCENE := "res://overworld/interior_demo.tscn"
@@ -35,11 +35,6 @@ const STRIDE := 0.62             # squares a roaming monster covers in one strid
 const STRIDE_TIME := 0.5
 ## Squares of the map the window shows from top to bottom.
 const ROWS_SEEN := 7.0
-## Squares one picture of a ground lies over, each way.
-const GROUND_SPAN := 2.0
-## The grounds, laid by `GROUND_SHADER` from the pictures `ground_grass` (the base tile), `ground_path`, `ground_water`,
-## and in the mountains `mountain_ground`, `mountain_path`, `mountain_water`.
-const GROUND_SHADER := "res://overworld/ground.gdshader"
 ## Tall grass: three clumps a square, `CLUMP_WIDE` squares wide and so about half as high as the tamer, their feet
 ## so far down the square, the ones behind first.
 const CLUMP_WIDE := 0.65
@@ -47,96 +42,35 @@ const CLUMP_FEET: Array[Vector2] = [Vector2(0.27, 0.42), Vector2(0.74, 0.62), Ve
 ## The species shown: every one that has a paper figure, in turn.
 const FALLBACK: StringName = &"cragboar"
 
-## `.` grass, `:` tall grass, `,` path, `~` water, `T` tree, `o` bush, `R` rock, `=` stairs up a rise, `S` sign, `H`
-## the upper left square of a small house of `HOUSES` squares (the others are `h`), `G` that of a large house (`g`),
-## `K` that of a shop (`k`), `P` the player, `F` its monster, `W` a wild monster. Each row is meadow up to the column `MOUNTAIN_FROM` names, mountains from there on.
-const MAP: Array[String] = [
-	"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-	"T....T....::::::....TT........T.....T.::::.T",
-	"T.........::W:::.........o........=...:W:::T",
-	"T..Hhhh...::::::....~~~~......R.......::::.T",
-	"T..hhhh....::W:....~~~~~~..............=...T",
-	"T..hhhhS..........~~~~~~~........~~~~..,...T",
-	"T...,,,,,,,,,,,,,,,,,,~~~.......~~~~~~.,R..T",
-	"T.o.....PF....,....~~,~~.........~~~~..,T..T",
-	"T.............,.....~,~.......T......,,HhhhT",
-	"TT....R.......,......,...............,.hhhhT",
-	"T....RR....T..,..::::,:::.....::.....,.hhhhT",
-	"T.......=..TT.,..::::,W::....:W:.....,,,,..T",
-	"T..:::::....T.,..::::,:::.....::..o..,..S..T",
-	"T..::W::......,,,,,,,,,,,,,,,,,,,,,,,,.....T",
-	"T..:::::..o.Kkkk......Ggggggg.T............T",
-	"T...........kkkk......ggggggg....R.....T...T",
-	"T...........kkkk....S.ggggggg..............T",
-	"T......................,,,,,...............T",
-	"T..........................................T",
-	"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-]
-const MOUNTAIN_FROM: Array[int] = [28, 28, 28, 29, 29, 28, 28, 28, 28, 29, 29, 28, 28, 28, 28, 29, 29, 28, 28, 28]
-## The regions after the meadow: a picture `<region>_<thing>` stands in for `<thing>` on its squares, the meadow's
-## picture where it has none.
-const MOUNTAIN := "mountain_"
-## Rises: each lifts the ground it covers one step, and rises on rises make terraces; a rise on a rise comes after it,
-## at most eight. The square below a step's lower edge is its face, which nobody crosses but by stairs (`=`); its other
-## edges are steep too.
-const RISES: Array[Rect2i] = [Rect2i(30, 0, 13, 4), Rect2i(33, 0, 5, 2), Rect2i(6, 9, 5, 2)]
-## The mountains in the dark look on trial (ground rule 10), the meadow bright beside them: the grounds graded by the
-## shader, what stands tinted with `DARK_TINT`. A stand-in until pictures of the dark look are made.
-## `world_look` switches between this, the whole map bright and the whole map dark, to compare the two looks.
-const DARK_MOUNTAINS := true
-## The sets of pictures `world_style` (K) steps through, to compare the styles of the world (T73): the pictures of
-## the game, and the two test sets in `assets/overworld/<dir>` (Day and Dark are styles, not times of day). In a test
-## set its picture of a thing stands everywhere on the map, mountains too; what it lacks keeps the game's picture, and
-## the map is not graded, so `world_look` steps only through the ways of setting the figures apart.
-const SETS: Array[Dictionary] = [{name = "the pictures of the game", dir = ""}, {name = "test set Day", dir = "day/"},
-		{name = "test set Dark", dir = "dark/"}]
-static var _set := 0
-const DARK_TINT := Color(0.62, 0.64, 0.72)
-## The looks `world_look` shows in turn: the world (0 meadow bright and mountains dark, 1 all bright, 2 all dark) and
-## how the figures are set apart from the world (ground rule 10): in its light, an ink line, a stronger shadow, a pale
-## rim; in the bright world each and all four, in the dark one the lines and the light, alone and together.
+## The looks `world_look` shows in turn: how the figures are set apart from the world (ground rule 10): not at all,
+## in its light, an ink line, a stronger shadow, a pale rim, an ink line with a pale rim, and all four.
 ## `world_look_back` steps back.
 const LOOKS: Array[Dictionary] = [
-	{name = "meadow bright, mountains dark", world = 0},
-	{name = "all bright", world = 1},
-	{name = "all bright, figures in the light of the world", world = 1, light = true},
-	{name = "all bright, figures with an ink line", world = 1, line = 2.5},
-	{name = "all bright, figures with a stronger shadow", world = 1, shadow = true},
-	{name = "all bright, figures with a pale rim", world = 1, rim = 2.5},
-	{name = "all bright, figures with all four", world = 1, light = true, line = 2.0, rim = 2.0, shadow = true},
-	{name = "all dark", world = 2},
-	{name = "all dark, figures with an ink line and a pale rim", world = 2, line = 2.0, rim = 2.0},
-	{name = "all dark, figures in the light of the world", world = 2, light = true},
-	{name = "all dark, figures in the light of the world with an ink line", world = 2, light = true, line = 2.5},
-	{name = "all dark, figures in the light of the world with a pale rim", world = 2, light = true, rim = 2.5}]
-## Squares over which the grounds of one region fade into the next.
-const BORDER_WIDE := 3.0
-## How many squares wide a picture stands: the name of the picture, else of the thing.
+	{name = "figures as they are"},
+	{name = "figures in the light of the world", light = true},
+	{name = "figures with an ink line", line = 2.5},
+	{name = "figures with a stronger shadow", shadow = true},
+	{name = "figures with a pale rim", rim = 2.5},
+	{name = "figures with an ink line and a pale rim", line = 2.0, rim = 2.0},
+	{name = "figures with all four", light = true, line = 2.0, rim = 2.0, shadow = true}]
 ## How wide the soft shadow under a standing thing lies, as a share of its width; a thing not named takes 0.7.
 const SHADOW := {"tree": 0.6, "sign": 0.5}
 ## What stops the feet of a standing thing, in squares (wide, deep) round its foot: only its trunk or its base, so
 ## that one walks close round it and behind it. A thing not named stops 0.6 × 0.35.
-const BASE := {"tree": Vector2(0.5, 0.3), "mountain_tree": Vector2(0.45, 0.3), "bush": Vector2(0.65, 0.35),
+const BASE := {"tree": Vector2(0.5, 0.3), "bush": Vector2(0.65, 0.35),
 		"rock": Vector2(0.8, 0.45), "sign": Vector2(0.3, 0.2), "statue": Vector2(0.75, 0.45)}
 ## A thing with straight walls lies on a soft box instead, so wide a share of its width and 0.8 squares deep.
 const BOX_SHADOW := {"house": 0.9, "house_large": 0.9, "shop": 0.9}
-## The houses by their letter: the picture, its squares, and the squares of its front row that are its door.
-const HOUSES := {"H": {thing = "house", size = Vector2i(4, 3), door = [1, 2]},
-		"G": {thing = "house_large", size = Vector2i(7, 3), door = [3]},
-		"K": {thing = "shop", size = Vector2i(4, 3), door = [1, 2]}}
+## The houses by their kind: their squares, the middle of their front row on the foot of the picture, and the
+## squares of the front row that are the door.
+const HOUSES := {"house": {size = Vector2i(4, 3), door = [1, 2]}, "house_large": {size = Vector2i(7, 3), door = [3]},
+		"shop": {size = Vector2i(4, 3), door = [1, 2]}}
 ## and casts its outline, so much lower than itself and leaning so far (radians) to the right.
 const CAST_HEIGHT := 0.55
 const CAST_LEAN := 0.75
 ## Squares wide the shadow under a figure: a person, a monster.
 const SHADOW_PERSON := 0.55
 const SHADOW_MONSTER := 0.8
-const WIDE := {"tree": 2.5, "bush": 0.8, "rock": 1.0, "sign": 0.5, "house": 4.0, "house_large": 7.0, "shop": 4.0, "mountain_tree": 2.0,
-		"mountain_bush": 0.8, "mountain_rock": 0.95}
-## Statues of the species that have a model, one each, in turn: they stand on plain meadow squares in rows
-## `STATUE_ROWS` apart, every `STATUE_GAP` squares (`_statue_squares`). Pressing `world_interact` beside one lets
-## that monster appear on a free square next to it (a second press replaces it).
-const STATUE_ROWS: Array[int] = [8, 10, 12, 14, 6]
-const STATUE_GAP := 2
 const DIRS := {&"world_north": Vector2i(0, -1), &"world_south": Vector2i(0, 1), &"world_west": Vector2i(-1, 0), &"world_east": Vector2i(1, 0)}
 
 ## What a figure behind it shows through as an outline: a house or a tree.
@@ -153,8 +87,6 @@ void fragment() {
 	COLOR = vec4(tone.rgb, tone.a * texture(TEXTURE, UV).a * inside);
 }
 """
-const TALL := Color(0.36, 0.58, 0.36)
-const LEAF := Color(0.2, 0.47, 0.36)
 const EDGE := Color(0.98, 0.96, 0.92)          # the pale paper edge of everything that is cut out
 
 var _t := 96.0
@@ -168,14 +100,13 @@ var _ghost_of := {}                        # figure -> its outline
 var _followers := {}                       # figure -> its shadow, which goes where it goes
 var _shadow_pic: Texture2D
 var _art := {}
-var _blocked := {}
+var _map: WorldMap
+var _rises: Array[Rect2i] = []
+var _blocked := {}                        # square -> true: nothing walks there
 var _taken := {}                          # square -> true: a thing stands there; no monster is put on it
 var _solids: Array[Rect2] = []            # the bases of the standing things, in squares
 static var _look := 0                     # kept while going in and out of a house
-static var _style_said := false           # the set was just switched: say which on arriving
-var _things: Array[Dictionary] = []      # each {node, mountain}: what stands and the tall grass, tinted in a dark look
-var _ground_mat: ShaderMaterial
-var _doors := {}                          # square -> true: the middle of a house's front row, entered from below                         # square -> true: nothing walks there
+var _doors := {}                          # square -> true: the door of a house's front row, entered from below
 var _player: Node2D
 var _player_at := Vector2i.ZERO
 var _pos := Vector2.ZERO                  # the tamer's feet, in squares
@@ -187,7 +118,9 @@ var _friend: Node2D
 var _friend_at := Vector2i.ZERO
 ## Each {node, at, home}.
 var _wild: Array[Dictionary] = []
-## Each {species, at, node}: the statue's square and the monster it has called.
+## Each {species, at, node}: the statue's square and the monster it has called. Statues of the species that have a
+## model, one each, in turn, on the markers `Statues` of the map; pressing `world_interact` beside one lets that
+## monster appear on a free square next to it (a second press replaces it).
 var _statues: Array[Dictionary] = []
 var _facing := Vector2i(0, 1)
 var _route: Array[Vector2i] = []
@@ -206,6 +139,9 @@ func _ready() -> void:
 	back.add_child(UiTheme.paper_rect())
 	add_child(back)
 	_t = floorf(get_viewport_rect().size.y / ROWS_SEEN)
+	_map = $Map
+	_map.visible = false
+	_rises = _map.rises()
 	_world = Node2D.new()
 	add_child(_world)
 	_ground = _lay_ground()
@@ -221,9 +157,6 @@ func _ready() -> void:
 	_set_look(_look)
 	_build_ui()
 	_world.position = _camera()
-	if _style_said:
-		_style_said = false
-		_say("Style %d of %d: %s" % [_set + 1, SETS.size(), SETS[_set].name])
 	var wander := Timer.new()
 	wander.wait_time = 0.9
 	wander.autostart = true
@@ -245,7 +178,7 @@ func _build_ui() -> void:
 	leave.pressed.connect(func() -> void: get_tree().change_scene_to_file(MENU_SCENE))
 	bar.add_child(leave)
 	var hint := Label.new()
-	hint.text = "Walk: %s %s %s %s, or tap a square. %s at a statue: call its monster. %s / %s: the look. %s: the style" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_interact"), UiTheme.key_text(&"world_look"), UiTheme.key_text(&"world_look_back"), UiTheme.key_text(&"world_style")]
+	hint.text = "Walk: %s %s %s %s, or tap a square. %s at a statue: call its monster. %s / %s: the look" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_interact"), UiTheme.key_text(&"world_look"), UiTheme.key_text(&"world_look_back")]
 	hint.add_theme_color_override("font_color", UiTheme.INK)
 	hint.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
 	hint.add_theme_constant_override("outline_size", 8)
@@ -270,22 +203,16 @@ func _build_ui() -> void:
 
 # ---------------------------------------------------------------- the map
 
-## Look `k` of `LOOKS`: which regions are graded dark and tinted, and how the figures are set apart.
+## Look `k` of `LOOKS`: how the figures are set apart.
 func _set_look(k: int) -> void:
 	_look = k
-	var look: Dictionary = _looks()[k]
-	_ground_mat.set_shader_parameter("dark2", 1.0 if look.world == 0 and DARK_MOUNTAINS else 0.0)
-	_ground_mat.set_shader_parameter("dark_all", 1.0 if look.world == 2 else 0.0)
-	for t in _things:
-		var dark: bool = look.world == 2 or (look.world == 0 and DARK_MOUNTAINS and t.mountain)
-		(t.node as CanvasItem).modulate = DARK_TINT if dark else Color.WHITE
 	for f: Node2D in _followers:
 		_style(f)
 
 
 ## The figure `f` and its shadow in the look of now.
 func _style(f: Node2D) -> void:
-	var look: Dictionary = _looks()[_look]
+	var look: Dictionary = LOOKS[_look]
 	if f is BodyFigure:
 		(f as BodyFigure).set_look(look.get("light", false), look.get("line", 0.0), look.get("rim", 0.0))
 	var sh: Sprite2D = _followers[f]
@@ -308,36 +235,11 @@ func _style(f: Node2D) -> void:
 		(n as CanvasItem).visible = strong
 
 
-## The looks `world_look` steps through: in a test set only the bright ones, the map not graded and named by the set.
-func _looks() -> Array[Dictionary]:
-	if _set == 0:
-		return LOOKS
-	var out: Array[Dictionary] = []
-	for look in LOOKS:
-		if look.world == 1:
-			var own := look.duplicate()
-			own.name = String(look.name).replace("all bright", SETS[_set].name)
-			out.append(own)
-	return out
-
-
-func _kind(c: Vector2i) -> String:
-	if c.y < 0 or c.y >= MAP.size() or c.x < 0 or c.x >= MAP[c.y].length():
-		return "T"
-	return MAP[c.y][c.x]
-
-
-## The prefix of the region square `c` lies in: "" for the meadow.
-func _region(c: Vector2i) -> String:
-	var y := clampi(c.y, 0, MOUNTAIN_FROM.size() - 1)
-	return MOUNTAIN if c.x >= MOUNTAIN_FROM[y] else ""
-
-
 ## How many steps up square `c` lies: the rises over it.
 func _level(c: Vector2i) -> int:
 	var n := 0
-	for r in RISES:
-		if r.has_point(Vector2i(c.x, clampi(c.y, 0, MAP.size() - 1))):
+	for r in _rises:
+		if r.has_point(Vector2i(c.x, clampi(c.y, 0, _map.size().y - 1))):
 			n += 1
 	return n
 
@@ -352,38 +254,13 @@ func _passes(a: Vector2i, b: Vector2i) -> bool:
 	if _level(a) == _level(b):
 		return true
 	var foot := a if _level(a) < _level(b) else b
-	return _kind(foot) == "=" and a.x == b.x and absi(_level(a) - _level(b)) == 1
+	return _map.ground_at(foot) == "=" and a.x == b.x and absi(_level(a) - _level(b)) == 1
 
 
 ## The picture of `thing` on square `c`: that of its region, else the meadow's.
-## In a test set its own picture of `thing` everywhere.
-func _art_name(c: Vector2i, thing: String) -> String:
-	if _in_set(thing):
-		return thing
-	var own := _region(c) + thing
-	return own if ResourceLoader.exists(ART % own) else thing
-
-
-## Whether the test set shown has a picture `name`.
-func _in_set(name: String) -> bool:
-	return SETS[_set].dir != "" and ResourceLoader.exists(ART % (SETS[_set].dir + name))
-
-
-## The path of the picture `name`: the test set's if it has one, else the game's; "" if there is none.
-func _path(name: String) -> String:
-	if _in_set(name):
-		return ART % (SETS[_set].dir + name)
-	return ART % name if ResourceLoader.exists(ART % name) else ""
-
-
-## The ground of a square: a wild monster stands in tall grass, everything else that stands on grass.
-func _ground_of(c: Vector2i) -> String:
-	var k := _kind(c)
-	if k in [".", ":", ",", "~"]:
-		return k
-	if k == "=":
-		return ","
-	return ":" if k == "W" else "."
+## Whether nobody may stand on square `c`: off the map, water, or the face of a rise without stairs.
+func _off(c: Vector2i) -> bool:
+	return not _map.inside(c) or _map.ground_at(c) == "~" or (_face(c) and _map.ground_at(c) != "=")
 
 
 func _feet(c: Vector2i) -> Vector2:
@@ -407,52 +284,44 @@ func _build() -> void:
 	for id in NxContent.species_ids():
 		if BodyFigure.has_model(id):
 			models.append(id)
-	var squares := _statue_squares()
+	var squares := _map.squares("Statues")
 	for k in mini(models.size(), squares.size()):
 		_statue(squares[k], models[k])
-	var next := 0
-	for y in MAP.size():
-		for x in MAP[y].length():
+	for y in _map.size().y:
+		for x in _map.size().x:
 			var c := Vector2i(x, y)
-			if _ground_of(c) == ":":
+			if _map.ground_at(c) == ":":
 				_clump(c)
-			if _face(c) and MAP[y][x] != "=":
+			if _off(c):
 				_blocked[c] = true
-			match MAP[y][x]:
-				"~":
-					_blocked[c] = true
-				"T":
-					_stand(c, "tree", _draw_tree)
-				"o":
-					_stand(c, "bush", _draw_bush)
-				"R":
-					_stand(c, "rock", _draw_rock)
-				"S":
-					_stand(c, "sign", _draw_sign)
-				"H", "G", "K":
-					var h: Dictionary = HOUSES[MAP[y][x]]
-					for dy in h.size.y:
-						for dx in h.size.x:
-							_blocked[c + Vector2i(dx, dy)] = true
-					for dx: int in h.door:
-						_doors[c + Vector2i(dx, h.size.y - 1)] = true
-					var front := c + Vector2i(h.size.x / 2, h.size.y - 1)
-					_stand(front, h.thing, _draw_house, (Vector2(c.x + h.size.x / 2.0, c.y + h.size.y - 1 + 0.72)))
-				"P":
-					_player = _figure("tamer", &"")
-					_place_player(c)
-				"F":
-					_friend_at = c
-					_friend = _figure("", friend)
-					_friend.position = _feet(c)
-					_trail = [_friend.position / _t, _pos]
-				"W":
-					var wild: StringName = papers[next % papers.size()]
-					var node := _figure("", wild)
-					next += 1
-					node.position = _feet(c)
-					_wild.append({node = node, at = c, home = c, roams = BodyFigure.has_model(wild),
-							heading = _rng.randf() * TAU, strides = 0, rest = _rng.randf_range(0.2, 1.5)})
+	for thing in _map.things():
+		var kind := thing.kind()
+		var foot := thing.foot()
+		if HOUSES.has(kind):
+			var h: Dictionary = HOUSES[kind]
+			var corner := Vector2i(roundi(foot.x - h.size.x / 2.0), roundi(foot.y - 0.72) - (h.size.y - 1))
+			for dy in h.size.y:
+				for dx in h.size.x:
+					_blocked[corner + Vector2i(dx, dy)] = true
+			for dx: int in h.door:
+				_doors[corner + Vector2i(dx, h.size.y - 1)] = true
+		_stand(thing)
+	var start: Array[Vector2i] = _map.squares("Start")
+	_player = _figure("tamer", &"")
+	_place_player(start[0] if not start.is_empty() else Vector2i.ONE)
+	var beside: Array[Vector2i] = _map.squares("Friend")
+	_friend_at = beside[0] if not beside.is_empty() else _player_at + Vector2i.RIGHT
+	_friend = _figure("", friend)
+	_friend.position = _feet(_friend_at)
+	_trail = [_friend.position / _t, _pos]
+	var next := 0
+	for c in _map.squares("Wild"):
+		var wild: StringName = papers[next % papers.size()]
+		var node := _figure("", wild)
+		next += 1
+		node.position = _feet(c)
+		_wild.append({node = node, at = c, home = c, roams = BodyFigure.has_model(wild),
+				heading = _rng.randf() * TAU, strides = 0, rest = _rng.randf_range(0.2, 1.5)})
 	if _outside.x >= 0:                       # back from a house: in front of its door, the monster beside
 		_place_player(_outside)
 		_friend_at = _outside + (Vector2i.RIGHT if _free(_outside + Vector2i.RIGHT) else Vector2i.LEFT)
@@ -468,21 +337,9 @@ func _place_player(c: Vector2i) -> void:
 	_trail = [_pos]
 
 
-## The squares the statues may take: plain meadow grass on the lowest level, left of the mountains, not next to
-## the tamer's start, with a free square beside them.
-func _statue_squares() -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	for y in STATUE_ROWS:
-		for x in range(2, MOUNTAIN_FROM[y] - 1, STATUE_GAP):
-			var c := Vector2i(x, y)
-			if _kind(c) == "." and _level(c) == 0 and _kind(c + Vector2i.DOWN) == "." and absi(x - 8) + absi(y - 7) > 2:
-				out.append(c)
-	return out
-
-
 ## A statue of `species` on square `c`: a stone plinth with its name; it takes the square.
 func _statue(c: Vector2i, species: StringName) -> void:
-	_stand(c, "statue", _draw_statue)
+	_stand_drawn(c, _draw_statue)
 	var name := Label.new()
 	name.text = NxContent.species(species).display_name
 	name.add_theme_font_size_override("font_size", maxi(12, int(_t * 0.17)))
@@ -535,48 +392,51 @@ func _interact() -> void:
 	_say("No room beside the statue.")
 
 
-## Something that stands on square `c` and takes it: the picture of the `thing` in its region if there is one,
-## `WIDE` squares wide with its foot on the square, else what `draw` paints.
-func _stand(c: Vector2i, thing: String, draw: Callable, foot := Vector2(-1, -1)) -> void:
+## Something that stands, as laid out on the map: its picture `wide` squares wide with its foot on its foot.
+func _stand(thing: WorldThing) -> void:
+	var kind := thing.kind()
 	var holder := Node2D.new()
-	holder.position = foot * _t if foot.x >= 0.0 else _feet(c)
-	var name := _art_name(c, thing)
-	if thing not in BOX_SHADOW:
+	holder.position = thing.foot() * _t
+	var c := Vector2i((thing.foot() - Vector2(0.5, 0.72)).round())
+	if kind not in BOX_SHADOW:
 		_taken[c] = true
-		var b: Vector2 = BASE.get(name, BASE.get(thing, Vector2(0.6, 0.35)))
+		var b: Vector2 = BASE.get(kind, Vector2(0.6, 0.35))
 		_solids.append(Rect2(holder.position / _t + Vector2(0.06 - b.x / 2.0, 0.18 - b.y), b))
-	var wide: float = WIDE.get(name, WIDE.get(thing, 1.0))
-	var path := _path(name)
-	if path != "":
-		var looks: Array[String] = [path]          # more looks of a thing: `<name>_2.png`, `<name>_3.png`, ...
-		while ResourceLoader.exists(path.replace(".png", "_%d.png" % (looks.size() + 1))):
-			looks.append(path.replace(".png", "_%d.png" % (looks.size() + 1)))
-		var s := Sprite2D.new()
-		s.texture = load(looks[int(_dice(Vector2(c), 5) * looks.size()) % looks.size()])
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		s.scale = Vector2.ONE * _t * wide / s.texture.get_width()
-		s.position = Vector2(0, _t * 0.18 - s.texture.get_height() * s.scale.y / 2.0)
-		holder.add_child(s)
-		if thing in COVERS:
-			_covers.append({sprite = s, foot = holder.position.y + _t * 0.18})
-		if thing in BOX_SHADOW:
-			_cast(holder.position + Vector2(0, _t * 0.18), s)
-	else:
-		holder.draw.connect(draw.bind(holder, Vector2(c)))
-	_things.append({node = holder, mountain = _region(c) == MOUNTAIN})
+	var wide := thing.squares_wide()
+	var s := Sprite2D.new()
+	s.texture = thing.texture
+	s.flip_h = thing.flip_h
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	s.scale = Vector2.ONE * _t * wide / s.texture.get_width()
+	s.position = Vector2(0, _t * WorldThing.DROP - s.texture.get_height() * s.scale.y / 2.0)
+	holder.add_child(s)
+	if kind in COVERS:
+		_covers.append({sprite = s, foot = holder.position.y + _t * WorldThing.DROP})
 	_stage.add_child(holder)
-	if thing in BOX_SHADOW:
-		_box_shadow(holder.position + Vector2(0, _t * 0.02), Vector2(wide * BOX_SHADOW[thing], 0.8))
+	if kind in BOX_SHADOW:
+		_cast(holder.position + Vector2(0, _t * WorldThing.DROP), s)
+		_box_shadow(holder.position + Vector2(0, _t * 0.02), Vector2(wide * BOX_SHADOW[kind], 0.8))
 	else:
-		_shadow(holder.position + Vector2(0, _t * 0.12), wide * SHADOW.get(thing, 0.7))
+		_shadow(holder.position + Vector2(0, _t * 0.12), wide * SHADOW.get(kind, 0.7))
+
+
+## Something drawn in code that stands on square `c` and takes it.
+func _stand_drawn(c: Vector2i, draw: Callable) -> void:
+	var holder := Node2D.new()
+	holder.position = _feet(c)
+	_taken[c] = true
+	var b := Vector2(0.75, 0.45)
+	_solids.append(Rect2(holder.position / _t + Vector2(0.06 - b.x / 2.0, 0.18 - b.y), b))
+	holder.draw.connect(draw.bind(holder, Vector2(c)))
+	_stage.add_child(holder)
+	_shadow(holder.position + Vector2(0, _t * 0.12), 0.7)
 
 
 ## The tall grass on square `c`: clumps in front of the lower half of whoever stands there; it blocks nothing.
 func _clump(c: Vector2i) -> void:
-	var name := _art_name(c, "tallgrass")
-	if _path(name) == "":
+	var pic: Texture2D = _picture("tallgrass", _map.style_at(c))
+	if pic == null:
 		return
-	var pic: Texture2D = _picture(name)
 	for k in CLUMP_FEET.size():
 		var s := Sprite2D.new()
 		s.texture = pic
@@ -586,7 +446,6 @@ func _clump(c: Vector2i) -> void:
 		s.offset = Vector2(0, -pic.get_height() / 2.0)
 		s.position = (Vector2(c) + CLUMP_FEET[k] + Vector2(0.16 * (_dice(Vector2(c), 11 + k) - 0.5), 0)) * _t
 		_stage.add_child(s)
-		_things.append({node = s, mountain = _region(c) == MOUNTAIN})
 
 
 ## A figure: the model of a species, else its paper figure; or the model `name` in `assets/overworld/`, else its
@@ -608,8 +467,7 @@ func _figure(name: String, species: StringName) -> Node2D:
 	_stage.add_child(f)
 	var size: float = SIZES[SPECIES_SIZE.get(species, "medium")] if species != &"" else 1.0
 	_followers[f] = _shadow(Vector2.ZERO, SHADOW_PERSON if name != "" else SHADOW_MONSTER * size)
-	if _ground_mat != null:
-		_style(f)
+	_style(f)
 	f.face(Vector2(0, 1), true)
 	return f
 
@@ -642,18 +500,9 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"world_look_back") or event.is_action_pressed(&"world_look"):
 		var back := event.is_action_pressed(&"world_look_back")
-		var n := _looks().size()
-		_set_look((_look + (n - 1 if back else 1)) % n)
-		_say("Look %d of %d: %s" % [_look + 1, n, _looks()[_look].name])
+		_set_look((_look + (LOOKS.size() - 1 if back else 1)) % LOOKS.size())
+		_say("Look %d of %d: %s" % [_look + 1, LOOKS.size(), LOOKS[_look].name])
 		get_viewport().set_input_as_handled()
-		return
-	if event.is_action_pressed(&"world_style"):          # another set of pictures: the map is built anew
-		_set = (_set + 1) % SETS.size()
-		_look = 0
-		_outside = _player_at
-		_style_said = true
-		get_viewport().set_input_as_handled()
-		get_tree().reload_current_scene()
 		return
 	if event.is_action_pressed(&"world_interact"):
 		_interact()
@@ -667,7 +516,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _camera() -> Vector2:
 	var view := get_viewport_rect().size
-	var size := Vector2(MAP[0].length(), MAP.size()) * _t
+	var size := Vector2(_map.size()) * _t
 	var at := view / 2.0 - _player.position
 	return Vector2(clampf(at.x, minf(0.0, view.x - size.x), 0.0), clampf(at.y, minf(0.0, view.y - size.y), 0.0))
 
@@ -774,7 +623,7 @@ func _fits(p: Vector2) -> bool:
 		var c := Vector2i((p + corner).floor())
 		if c == here:
 			continue
-		if _blocked.has(c) or c.y < 0 or c.y >= MAP.size() or c.x < 0 or c.x >= MAP[c.y].length():
+		if _blocked.has(c) or not _map.inside(c):
 			return false
 		if _level(c) != _level(here) and not (absi(c.x - here.x) + absi(c.y - here.y) == 1 and _passes(here, c)):
 			return false
@@ -829,7 +678,7 @@ func _way(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 		var c: Vector2i = open.pop_front()
 		for d: Vector2i in DIRS.values():
 			var n := c + d
-			if not came.has(n) and not _blocked.has(n) and not _taken.has(n) and _kind(n) != "T" and _passes(c, n):
+			if not came.has(n) and not _blocked.has(n) and not _taken.has(n) and _map.inside(n) and _passes(c, n):
 				came[n] = c
 				open.append(n)
 	if not came.has(to):
@@ -899,7 +748,7 @@ func _room_at(p: Vector2, w: Dictionary) -> bool:
 	var level := _level(w.at)
 	for off: Vector2 in [Vector2(-0.32, 0), Vector2(0.32, 0), Vector2(0, -0.3), Vector2(0, 0.2)]:
 		var under := Vector2i(((p + off * _t) / _t).floor())
-		if _blocked.has(under) or _taken.has(under) or _level(under) != level or _kind(under) == "=":
+		if _blocked.has(under) or _taken.has(under) or _level(under) != level or _map.ground_at(under) == "=":
 			return false
 	var c := Vector2i((p / _t).floor())
 	if c == _player_at or c == _friend_at:
@@ -922,11 +771,12 @@ func _say(text: String) -> void:
 
 # ---------------------------------------------------------------- painting
 
-func _picture(name: String) -> Texture2D:
-	if not _art.has(name):
-		var path := _path(name)
-		_art[name] = load(path) if path != "" else null
-	return _art[name]
+## The picture `name` in the style `style` of the map, else the game's.
+func _picture(name: String, style := 0) -> Texture2D:
+	var key := "%s@%d" % [name, style]
+	if not _art.has(key):
+		_art[key] = WorldMap.picture(name, style)
+	return _art[key]
 
 
 ## A number between 0 and 1 that belongs to a square and stays.
@@ -934,45 +784,11 @@ func _dice(c: Vector2, k: int) -> float:
 	return fposmod(sin(c.x * 12.9898 + c.y * 78.233 + k * 37.719) * 43758.5453, 1.0)
 
 
-## The grounds of the whole map as one rectangle: `GROUND_SHADER` lays the base tile, paths and water from a map
-## of one pixel per square and makes every transition.
+## The grounds of the whole map as one rectangle, drawn by the shader of the map (`WorldMap.ground_material`).
 func _lay_ground() -> ColorRect:
-	var size := Vector2i(MAP[0].length(), MAP.size())
-	var map := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
-	var stairs := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
-	for y in size.y:
-		for x in size.x:
-			var k := _ground_of(Vector2i(x, y))
-			var far := clampf((x - MOUNTAIN_FROM[y] + 0.5) / BORDER_WIDE + 0.5, 0.0, 1.0)
-			map.set_pixel(x, y, Color(1.0 if k == "," else 0.0, 1.0 if k == "~" else 0.0, far))
-			stairs.set_pixel(x, y, Color(1.0 if _kind(Vector2i(x, y)) == "=" else 0.0, 0.0, 0.0))
-	var mat := ShaderMaterial.new()
-	mat.shader = load(GROUND_SHADER)
-	mat.set_shader_parameter("grass_tex", _picture("ground_grass"))
-	mat.set_shader_parameter("path_tex", _picture("ground_path"))
-	mat.set_shader_parameter("water_tex", _picture("ground_water"))
-	for part in ["grass", "path", "water"]:                 # the mountains: their own grounds, else the meadow's
-		var own: String = MOUNTAIN + ("ground" if part == "grass" else part)
-		if _in_set("ground_" + part) or _picture(own) == null:
-			own = "ground_" + part
-		mat.set_shader_parameter(part + "2_tex", _picture(own))
-	mat.set_shader_parameter("map_tex", ImageTexture.create_from_image(map))
-	mat.set_shader_parameter("stairs_tex", ImageTexture.create_from_image(stairs))
-	var rises := PackedVector4Array()                       # the shader takes at most eight
-	for r in RISES:
-		rises.append(Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
-	rises.resize(8)
-	mat.set_shader_parameter("rises", rises)
-	mat.set_shader_parameter("rise_count", RISES.size())
-	var ledge := _picture("ledge") if _picture("ledge") != null else _picture(MOUNTAIN + "ledge")
-	mat.set_shader_parameter("ledge_tex", ledge)
-	mat.set_shader_parameter("ledge2_tex", _picture(MOUNTAIN + "ledge") if _picture(MOUNTAIN + "ledge") != null else ledge)
-	mat.set_shader_parameter("squares", Vector2(size))
-	mat.set_shader_parameter("span", GROUND_SPAN)
-	_ground_mat = mat
 	var g := ColorRect.new()
-	g.material = mat
-	g.size = Vector2(size) * _t
+	g.material = _map.ground_material()
+	g.size = Vector2(_map.size()) * _t
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return g
 
@@ -1048,66 +864,12 @@ func _cut(n: Node2D, points: PackedVector2Array, colour: Color, edge := true) ->
 	n.draw_polyline(line, UiTheme.INK, maxf(2.5, _t * 0.03), true)
 
 
-func _blob(centre: Vector2, r: Vector2, seed: Vector2, bumps := 9) -> PackedVector2Array:
-	var pts := PackedVector2Array()
-	for i in bumps * 3:
-		var a := TAU * i / (bumps * 3)
-		var wob := 1.0 + 0.1 * sin(a * bumps + _dice(seed, 3) * TAU) + 0.05 * _dice(seed, i)
-		pts.append(centre + Vector2(cos(a) * r.x, sin(a) * r.y) * wob)
-	return pts
-
-
-func _draw_tree(n: Node2D, seed: Vector2) -> void:
-	var t := _t
-	var h := 1.0 + 0.2 * _dice(seed, 1)
-	_cut(n, PackedVector2Array([Vector2(-t * 0.1, 0.1 * t), Vector2(-t * 0.07, -t * 0.6), Vector2(t * 0.07, -t * 0.6), Vector2(t * 0.1, 0.1 * t)]), Color(0.42, 0.29, 0.2))
-	_cut(n, _blob(Vector2(0, -t * 0.95 * h), Vector2(t * 0.62, t * 0.66 * h), seed), LEAF.lerp(TALL, _dice(seed, 2) * 0.6))
-	_cut(n, _blob(Vector2(-t * 0.12, -t * 1.12 * h), Vector2(t * 0.3, t * 0.26), seed + Vector2(3, 1), 6), LEAF.lightened(0.18), false)
-
-
-func _draw_bush(n: Node2D, seed: Vector2) -> void:
-	_cut(n, _blob(Vector2(0, -_t * 0.22), Vector2(_t * 0.4, _t * 0.3), seed, 7), TALL)
-	for i in 3:
-		n.draw_circle(Vector2((_dice(seed, i) - 0.5) * _t * 0.5, -_t * (0.15 + 0.2 * _dice(seed, i + 4))), _t * 0.035, UiTheme.CINNABAR)
-
-
-func _draw_rock(n: Node2D, seed: Vector2) -> void:
-	var t := _t
-	_cut(n, PackedVector2Array([Vector2(-t * 0.42, t * 0.1), Vector2(-t * 0.36, -t * 0.3), Vector2(-t * 0.1, -t * 0.52), Vector2(t * 0.26, -t * 0.42), Vector2(t * 0.44, -t * 0.08), Vector2(t * 0.38, t * 0.1)]), Color(0.56, 0.54, 0.5))
-	n.draw_polyline(PackedVector2Array([Vector2(-t * 0.1, -t * 0.52), Vector2(-t * 0.02, -t * 0.2), Vector2(t * 0.2, -t * 0.05)]), Color(UiTheme.INK, 0.6), 2.0, true)
-
-
 func _draw_statue(n: Node2D, _seed: Vector2) -> void:
 	var t := _t
 	_cut(n, PackedVector2Array([Vector2(-t * 0.36, t * 0.12), Vector2(-t * 0.3, -t * 0.16), Vector2(t * 0.3, -t * 0.16), Vector2(t * 0.36, t * 0.12)]), Color(0.6, 0.58, 0.54))
 	_cut(n, PackedVector2Array([Vector2(-t * 0.26, -t * 0.16), Vector2(-t * 0.24, -t * 0.62), Vector2(t * 0.24, -t * 0.62), Vector2(t * 0.26, -t * 0.16)]), Color(0.72, 0.7, 0.66))
 	n.draw_circle(Vector2(0, -t * 0.4), t * 0.1, UiTheme.CINNABAR)
 	n.draw_arc(Vector2(0, -t * 0.4), t * 0.1, 0.0, TAU, 20, UiTheme.INK, 2.5, true)
-
-
-func _draw_sign(n: Node2D, _seed: Vector2) -> void:
-	var t := _t
-	_cut(n, PackedVector2Array([Vector2(-t * 0.04, t * 0.1), Vector2(-t * 0.04, -t * 0.3), Vector2(t * 0.04, -t * 0.3), Vector2(t * 0.04, t * 0.1)]), Color(0.42, 0.29, 0.2))
-	_cut(n, PackedVector2Array([Vector2(-t * 0.3, -t * 0.28), Vector2(-t * 0.3, -t * 0.62), Vector2(t * 0.3, -t * 0.62), Vector2(t * 0.3, -t * 0.28)]), Color(0.78, 0.62, 0.38))
-	for i in 2:
-		n.draw_line(Vector2(-t * 0.2, -t * (0.52 - 0.12 * i)), Vector2(t * 0.2, -t * (0.52 - 0.12 * i)), UiTheme.INK, 2.5, true)
-
-
-## A house of 3 × 2 squares; its node stands on the middle of its front row.
-func _draw_house(n: Node2D, _seed: Vector2) -> void:
-	var t := _t
-	var w := t * 1.38
-	_cut(n, PackedVector2Array([Vector2(-w, t * 0.22), Vector2(-w, -t * 0.95), Vector2(w, -t * 0.95), Vector2(w, t * 0.22)]), Color(0.9, 0.85, 0.74))
-	_cut(n, PackedVector2Array([Vector2(-w - t * 0.22, -t * 0.82), Vector2(-w + t * 0.25, -t * 1.75), Vector2(w - t * 0.25, -t * 1.75), Vector2(w + t * 0.22, -t * 0.82)]), UiTheme.CINNABAR.darkened(0.1))
-	for i in 5:
-		var y := -t * (0.98 + 0.16 * i)
-		var k := (y + t * 0.82) / (-t * 0.93)
-		n.draw_line(Vector2(-w - t * 0.22 + (t * 0.47) * k, y), Vector2(w + t * 0.22 - (t * 0.47) * k, y), Color(UiTheme.INK, 0.45), 2.0, true)
-	_cut(n, PackedVector2Array([Vector2(-t * 0.22, t * 0.22), Vector2(-t * 0.22, -t * 0.5), Vector2(t * 0.22, -t * 0.5), Vector2(t * 0.22, t * 0.22)]), Color(0.36, 0.25, 0.18), false)
-	for side: float in [-1.0, 1.0]:
-		var c := Vector2(side * t * 0.82, -t * 0.4)
-		_cut(n, PackedVector2Array([c + Vector2(-t * 0.2, t * 0.18), c + Vector2(-t * 0.2, -t * 0.18), c + Vector2(t * 0.2, -t * 0.18), c + Vector2(t * 0.2, t * 0.18)]), Color(0.95, 0.83, 0.5), false)
-		n.draw_line(c + Vector2(0, -t * 0.18), c + Vector2(0, t * 0.18), UiTheme.INK, 2.0, true)
 
 
 ## The tamer while it has no picture: a small figure cut from paper, with the movements a paper figure has.

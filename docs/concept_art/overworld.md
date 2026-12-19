@@ -2,7 +2,7 @@
 
 What every region of the overworld shares: its look, the base tile and how the game lays the pictures, and the tamer ([godot/README.md](../../godot/README.md#look-ink-on-paper)). The prompts of each region stand in a file of their own; each is a complete code block to copy. The rules of the overworld and its regions are not defined (T67).
 
-**Status: draft.** The meadow is in the game, its grounds with the transitions made in code; so are the mountains, with rises as terraces; desert, snow and the inside of a house are untried; the tamer is in the game as a model (T63).
+**Status: draft.** The meadow is in the game, its grounds with the transitions made in code; the mountains have pictures but are not on the map of the style test; desert, snow and the inside of a house are untried; the tamer is in the game as a model (T63).
 
 ## The Look of the Overworld
 
@@ -81,7 +81,7 @@ What every region of the overworld shares: its look, the base tile and how the g
 | Region | Base tile | Prompts | Outside in the game |
 |---|---|---|---|
 | Meadow | short grass | [outside](overworld/meadow/outside.md), [inside a house](overworld/meadow/interior.md) | yes |
-| Mountains | sparse mountain grass and gravel | [outside](overworld/mountain/outside.md), [inside a house](overworld/mountain/interior.md) | yes |
+| Mountains | sparse mountain grass and gravel | [outside](overworld/mountain/outside.md), [inside a house](overworld/mountain/interior.md) | pictures made, not on the map |
 | Desert | fine sand | [outside](overworld/desert/outside.md), [inside a house](overworld/desert/interior.md) | no |
 | Snow | snow | [outside](overworld/snow/outside.md), [inside a house](overworld/snow/interior.md) | no |
 

@@ -2,7 +2,7 @@
 
 Two small sets of the same things, to find the style of the world beside the realistic monsters (T73): **Day**, realistic in daylight, and **Dark**, as dark and realistic as the monsters. Day and Dark are two candidate styles for the whole world, not times of day: there is no day and night, and one of them is chosen. Each prompt is a complete code block to copy.
 
-**Status: draft, untried.** The pictures of the game now are softer, smoother and more colourful than the monsters, made before the monsters were models. The game shows a set with `world_style` (K) in place of its own pictures once they are in `assets/overworld/day/` or `assets/overworld/dark/` under the names below.
+**Status: draft, untried.** The pictures of the game now are softer, smoother and more colourful than the monsters, made before the monsters were models. The map of the game shows the game's pictures and the two sets side by side; a set's pictures lie in `assets/overworld/day/` or `assets/overworld/dark/` under the names below.
 
 - **Made in turn:** the grass first in each set, then path and water with it as the reference picture, then what stands.
 - **A monster as a style reference:** add the picture of a monster made for its model (as the Reedtoad's) as a style reference, so that the world and the monsters share one hand.

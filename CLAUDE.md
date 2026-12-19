@@ -17,6 +17,7 @@
 - **Validierung:** Dokumentprüfung, Rechenproben, Tests und Bot-Läufe sind keine Gameplay-Validierung.
 - **Daten:** genau ein Datenordner `godot/data/` mit einem Unterordner je Art; keine zweiten Sätze von Skills, Arten oder Bäumen; keine Python- oder JSON-Dateien im Projekt. Nicht mehr Gebrauchtes löschen.
 - **CPU:** volle Auslastung ist erlaubt.
+- **Szenen der Welt:** Karten und Räume, die der Nutzer sehen und von Hand ändern könnte, werden mit Godot-Werkzeugen im Editor angelegt (Szene mit TileMapLayer, ein Knoten je Ding, Marker), nicht als Buchstabenkarten oder Positionen im Code; Varianten stehen nebeneinander statt hinter einer Umschalttaste.
 - **Tasten:** Jede Taste und jeder Mausknopf ist eine Aktion in der Input Map (`godot/project.godot`). Im Code nie Tasten abfragen (`KEY_…`, `MOUSE_BUTTON_…`), sondern Aktionen; Tastennamen in Texten kommen aus `UiTheme.key_text(aktion)`.
 - **Export-Felder:** Ein `@export`-Feld mit Packed-Array-Typ bekommt nie ein Array-Literal als Startwert (`= []`): Der Godot-Export verwirft sonst den gespeicherten Wert, und nur der exportierte Build zeigt es. Stattdessen `Array[String] = []` oder kein Startwert; Details in [godot/README.md](godot/README.md#adding-content). Datenfehler, die nur am Handy auftreten, zuerst gegen das exportierte Paket prüfen.
 - **Werkzeuge:** [godot/tools/README.md](godot/tools/README.md); Build und Schalter: [godot/README.md](godot/README.md).

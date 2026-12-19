@@ -1,8 +1,8 @@
 # T73 · Ground Rules of the Overworld Look
 
 **Decided:** the ground rules as a trial, the basis of the next tests and not settled ([concept_art/overworld.md](../../../concept_art/overworld.md#ground-rules), [decisions.md](../../../decisions.md), Overworld). Everything in the overworld demo is a trial; what is built is no argument for a rule.
-**Built/Measured:** the rules in the overworld demo ([godot/README.md](../../../../godot/README.md)): figures at 45° straight from the front and stretched upright, the tamer about 1 square high, four sizes of monsters, the tamer walking freely, houses 4 × 3 and 7 × 3, outlines through houses and trees, rises without side faces, a figure rendered at the pixels it covers so a large one stays sharp, a room of 7 × 5 squares with its furniture grouped, the mountains in a dark stand-in look, switched with `world_look` (L) to the whole map bright, the bright map with the figures set apart (in the light of the world, an ink line, a stronger shadow, a pale rim, all four), or the whole map dark (alone, with ink line and pale rim, with the figures in its light alone, with an ink line and with a pale rim), Shift + L a step back; `world_style` (K) switches between the pictures of the game and the test sets Day and Dark (so far grass, path and tree each); a standing thing stops only its base, and the room is walked freely. Checked by screenshots and the tests only, not played.
-**Waiting for:** the user to make the two test sets of the style ([style_test.md](../../../concept_art/overworld/style_test.md)); to compare the looks with `world_look`, the ways of setting the figures apart among them, and choose one for the next tests; to walk the demo and judge the rules and the sizes.
+**Built/Measured:** the rules in the overworld demo ([godot/README.md](../../../../godot/README.md)): figures at 45° straight from the front and stretched upright, the tamer about 1 square high, four sizes of monsters, the tamer walking freely, houses 4 × 3 and 7 × 3, outlines through houses and trees, rises without side faces, a figure rendered at the pixels it covers so a large one stays sharp, a room of 7 × 5 squares with its furniture grouped; the map laid out in the editor (`world_demo.tscn`, tiles and nodes) as three like blocks side by side in the game's pictures and the test sets Day and Dark (so far grass, path and tree each); `world_look` (L, Shift + L back) steps through the ways of setting the figures apart (as they are, in the light of the world, an ink line, a stronger shadow, a pale rim, ink line and pale rim, all four); a standing thing stops only its base, and the room is walked freely. Checked by screenshots and the tests only, not played.
+**Waiting for:** the user to make the two test sets of the style ([style_test.md](../../../concept_art/overworld/style_test.md)); to compare the styles side by side and the ways of setting the figures apart (`world_look`), and choose one for the next tests; to walk the demo and judge the rules and the sizes.
 **Prerequisites:** none; the real build of the overworld (T67) waits for these rules.
 **Sources:** [concept_art/overworld.md](../../../concept_art/overworld.md).
 
@@ -17,14 +17,15 @@
 - The base that stops: a tree 0.5 × 0.3, a bush 0.65 × 0.35, a rock 0.8 × 0.45, a sign 0.3 × 0.2, a statue 0.75 × 0.45; inside 0.85 of a thing's width and a depth for each (the bed 1.85, the table 0.75).
 - How the figures are set apart in the bright look: brighter and warmer with a rim light from behind on the left; an ink line 2.5 pixels; a shadow with a darker core; a pale rim 2.5 pixels.
 - The style sentences of the two test sets (Day: realistic in daylight, muted colours, firm shading; Dark: as the monsters; two candidate styles, not times of day) and that a monster's picture is added as a style reference.
-- The dark look as a grade of the mountain pictures (deeper values, cooler, less colour) and a tint of what stands there, until pictures of that look are made.
+- The map of the style test: three like blocks of 16 × 14 squares (a house with a sign, a pond, a path across all three, tall grass with a wild monster twice, a rise with stairs, trees, bushes, rocks), a row of statues below, trees round the edge, the tamer starting in the Day block; the grounds of two styles meet within about a square; the Day and Dark blocks take the game's picture where their set has none (water, bush, rock, house, sign, tall grass, the face of a rise); the mountains are not on the map and their pictures `mountain_*` are unused.
 - The room 7 × 5 squares, its things grouped: bed and lamp on the mat, shelf and chest at the back wall, chairs behind the table, stove and jars as a kitchen corner, a screen and a plant by the door; every shadow a soft one at the foot.
 - Each region its own room; the prompts of mountains, desert and snow ([concept_art/overworld/](../../../concept_art/overworld/meadow/interior.md)) are untried: dark timber, fur and a stone hearth; clay, wool rugs and a clay oven; a brick bed platform, felt and an iron stove.
 - Which things need which views (rule 12), at their prompts; the names `_back` and `_side`, a side looking left.
 
 ## To do
 
-- Put in the rest of the test sets (water, bush, rock, townhouse) once made, cut out and imported as the others; they show by themselves under `world_style`.
+- Put in the rest of the test sets (water, bush, rock, townhouse) once made, cut out and imported as the others: grounds take their place by themselves; a thing gets its picture on the map (`Things` in `world_demo.tscn`).
+- Lay out the room (`interior_demo.gd`, its things placed in code) in its scene in the editor, like the map.
 
 ## Open
 
