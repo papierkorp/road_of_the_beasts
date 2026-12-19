@@ -1,6 +1,6 @@
 # T73 · Ground Rules of the Overworld Look
 
-**Decided:** nothing for good. Everything in the overworld demo and its prompts is a trial and may change; what is built is no argument for a rule. The trial lines of 2026-12-19 in [decisions.md](../../../decisions.md) (the view of houses and furniture, the size of a house, depth in the overworld) are inputs, not settled.
+**Decided:** nothing for good. Everything in the overworld demo and its prompts is a trial and may change; what is built is no argument for a rule. The trial lines in [decisions.md](../../../decisions.md) (the view of houses and furniture, the size of a house, depth in the overworld) are inputs, not settled.
 **Built/Measured:** the overworld demo in `godot/overworld/` and the prompts in [concept_art/overworld.md](../../../concept_art/overworld.md), all of it for trying.
 **Prerequisites:** none; the real build of the overworld (T67) waits for these rules.
 **Sources:** [concept_art/overworld.md](../../../concept_art/overworld.md), [overworld.md](../../../overworld/overworld.md).
@@ -26,4 +26,4 @@ A few ground rules, so that the overworld looks of one piece before it is really
 
 - After each answer: the rule into [concept_art/overworld.md](../../../concept_art/overworld.md), the prompts and the demo after it.
 
-Done when: the twelve points are decided and written down once.
+**Done when:** the twelve points are decided and written down once.
