@@ -6,6 +6,9 @@ extends Control
 ## Two regions meet on the map: the meadow and the mountains (`MOUNTAIN_FROM`).
 
 const MENU_SCENE := "res://game/menu.tscn"
+const INTERIOR_SCENE := "res://overworld/interior_demo.tscn"
+## The square the tamer stands on when it comes out of a house: in front of the door it went in by.
+static var _outside := Vector2i(-1, -1)
 const ART := "res://assets/overworld/%s.png"
 const MODEL := "res://assets/overworld/%s.glb"
 ## The size of a person's model, as a figure of so many squares: the tamer stands about 1.4 squares high.
@@ -71,6 +74,11 @@ const CAST_LEAN := 0.75
 const SHADOW_PERSON := 0.55
 const SHADOW_MONSTER := 0.8
 const WIDE := {"tree": 1.9, "bush": 0.95, "rock": 1.0, "sign": 0.9, "house": 3.0, "mountain_tree": 1.35, "mountain_bush": 1.0, "mountain_rock": 0.95}
+## Statues of the species that have a model, one each, in turn: they stand on plain meadow squares in rows
+## `STATUE_ROWS` apart, every `STATUE_GAP` squares (`_statue_squares`). Pressing `world_interact` beside one lets
+## that monster appear on a free square next to it (a second press replaces it).
+const STATUE_ROWS: Array[int] = [8, 10, 12, 14, 6]
+const STATUE_GAP := 2
 const DIRS := {&"world_north": Vector2i(0, -1), &"world_south": Vector2i(0, 1), &"world_west": Vector2i(-1, 0), &"world_east": Vector2i(1, 0)}
 
 const TALL := Color(0.36, 0.58, 0.36)
@@ -85,13 +93,17 @@ var _stage: Node2D
 var _followers := {}                       # figure -> its shadow, which goes where it goes
 var _shadow_pic: Texture2D
 var _art := {}
-var _blocked := {}                         # square -> true: nothing walks there
+var _blocked := {}
+var _doors := {}                          # square -> true: the middle of a house's front row, entered from below                         # square -> true: nothing walks there
 var _player: Node2D
 var _player_at := Vector2i.ZERO
 var _friend: Node2D
 var _friend_at := Vector2i.ZERO
 ## Each {node, at, home}.
 var _wild: Array[Dictionary] = []
+## Each {species, at, node}: the statue's square and the monster it has called.
+var _statues: Array[Dictionary] = []
+var _facing := Vector2i(0, 1)
 var _moving := false
 var _route: Array[Vector2i] = []
 var _note: Label
@@ -142,7 +154,7 @@ func _build_ui() -> void:
 	leave.pressed.connect(func() -> void: get_tree().change_scene_to_file(MENU_SCENE))
 	bar.add_child(leave)
 	var hint := Label.new()
-	hint.text = "Walk: %s %s %s %s, or tap a square" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east")]
+	hint.text = "Walk: %s %s %s %s, or tap a square. %s at a statue: call its monster" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_interact")]
 	hint.add_theme_color_override("font_color", UiTheme.INK)
 	hint.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
 	hint.add_theme_constant_override("outline_size", 8)
@@ -234,6 +246,13 @@ func _build() -> void:
 			papers.append(id)
 	if papers.is_empty():
 		papers.append(FALLBACK)
+	var models: Array[StringName] = []
+	for id in NxContent.species_ids():
+		if BodyFigure.has_model(id):
+			models.append(id)
+	var squares := _statue_squares()
+	for k in mini(models.size(), squares.size()):
+		_statue(squares[k], models[k])
 	var next := 0
 	for y in MAP.size():
 		for x in MAP[y].length():
@@ -257,6 +276,7 @@ func _build() -> void:
 					for dy in 2:
 						for dx in 3:
 							_blocked[c + Vector2i(dx, dy)] = true
+					_doors[c + Vector2i(1, 1)] = true
 					_stand(c + Vector2i(1, 1), "house", _draw_house)
 				"P":
 					_player_at = c
@@ -273,6 +293,76 @@ func _build() -> void:
 					node.position = _feet(c)
 					_wild.append({node = node, at = c, home = c, roams = BodyFigure.has_model(wild),
 							heading = _rng.randf() * TAU, strides = 0, rest = _rng.randf_range(0.2, 1.5)})
+	if _outside.x >= 0:                       # back from a house: in front of its door, the monster beside
+		_player_at = _outside
+		_player.position = _feet(_outside)
+		_friend_at = _outside + (Vector2i.RIGHT if _free(_outside + Vector2i.RIGHT) else Vector2i.LEFT)
+		_friend.position = _feet(_friend_at)
+		_outside = Vector2i(-1, -1)
+
+
+## The squares the statues may take: plain meadow grass on the lowest level, left of the mountains, not next to
+## the tamer's start, with a free square beside them.
+func _statue_squares() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for y in STATUE_ROWS:
+		for x in range(2, MOUNTAIN_FROM[y] - 1, STATUE_GAP):
+			var c := Vector2i(x, y)
+			if _kind(c) == "." and _level(c) == 0 and _kind(c + Vector2i.DOWN) == "." and absi(x - 8) + absi(y - 7) > 2:
+				out.append(c)
+	return out
+
+
+## A statue of `species` on square `c`: a stone plinth with its name; it takes the square.
+func _statue(c: Vector2i, species: StringName) -> void:
+	_stand(c, "statue", _draw_statue)
+	var name := Label.new()
+	name.text = NxContent.species(species).display_name
+	name.add_theme_font_size_override("font_size", maxi(12, int(_t * 0.17)))
+	name.add_theme_color_override("font_color", UiTheme.INK)
+	name.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
+	name.add_theme_constant_override("outline_size", 6)
+	name.size = Vector2(_t * 1.6, _t * 0.3)
+	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name.position = _feet(c) + Vector2(-_t * 0.8, _t * 0.12)
+	_stage.add_child(name)
+	_statues.append({species = species, at = c, node = null})
+
+
+## Whoever stands beside a statue and presses the key: the one it faces, else any next to it.
+func _interact() -> void:
+	var pick := -1
+	for k in _statues.size():
+		var d: Vector2i = _statues[k].at - _player_at
+		if d == _facing:
+			pick = k
+			break
+		if pick < 0 and absi(d.x) + absi(d.y) == 1:
+			pick = k
+	if pick < 0:
+		return
+	var s: Dictionary = _statues[pick]
+	if s.node != null:
+		for k in _wild.size():
+			if is_same(_wild[k].node, s.node):
+				_wild.remove_at(k)
+				break
+		_followers[s.node].queue_free()
+		_followers.erase(s.node)
+		s.node.queue_free()
+		s.node = null
+	for d: Vector2i in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]:
+		var c: Vector2i = s.at + d
+		if not _free(c) or c == _player_at or c == _friend_at or _level(c) != _level(s.at):
+			continue
+		var node := _figure("", s.species)
+		node.position = _feet(c)
+		_wild.append({node = node, at = c, home = c, roams = true,
+				heading = _rng.randf() * TAU, strides = 0, rest = _rng.randf_range(0.2, 1.5)})
+		s.node = node
+		_say("%s appears." % NxContent.species(s.species).display_name)
+		return
+	_say("No room beside the statue.")
 
 
 ## Something that stands on square `c` and takes it: the picture of the `thing` in its region if there is one,
@@ -361,6 +451,10 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"world_interact"):
+		_interact()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed(&"world_walk") and event is InputEventMouse:
 		var c := Vector2i(((event as InputEventMouse).position - _world.position) / _t)
 		_route = _way(_player_at, c)
@@ -387,6 +481,11 @@ func _free(c: Vector2i) -> bool:
 
 func _step(d: Vector2i) -> void:
 	var to := _player_at + d
+	if _doors.has(to) and d == Vector2i.UP:
+		_outside = _player_at
+		get_tree().change_scene_to_file(INTERIOR_SCENE)
+		return
+	_facing = d
 	_player.face(Vector2(d))
 	var met := _wild_at(to)
 	if met >= 0:
@@ -670,6 +769,14 @@ func _draw_rock(n: Node2D, seed: Vector2) -> void:
 	var t := _t
 	_cut(n, PackedVector2Array([Vector2(-t * 0.42, t * 0.1), Vector2(-t * 0.36, -t * 0.3), Vector2(-t * 0.1, -t * 0.52), Vector2(t * 0.26, -t * 0.42), Vector2(t * 0.44, -t * 0.08), Vector2(t * 0.38, t * 0.1)]), Color(0.56, 0.54, 0.5))
 	n.draw_polyline(PackedVector2Array([Vector2(-t * 0.1, -t * 0.52), Vector2(-t * 0.02, -t * 0.2), Vector2(t * 0.2, -t * 0.05)]), Color(UiTheme.INK, 0.6), 2.0, true)
+
+
+func _draw_statue(n: Node2D, _seed: Vector2) -> void:
+	var t := _t
+	_cut(n, PackedVector2Array([Vector2(-t * 0.36, t * 0.12), Vector2(-t * 0.3, -t * 0.16), Vector2(t * 0.3, -t * 0.16), Vector2(t * 0.36, t * 0.12)]), Color(0.6, 0.58, 0.54))
+	_cut(n, PackedVector2Array([Vector2(-t * 0.26, -t * 0.16), Vector2(-t * 0.24, -t * 0.62), Vector2(t * 0.24, -t * 0.62), Vector2(t * 0.26, -t * 0.16)]), Color(0.72, 0.7, 0.66))
+	n.draw_circle(Vector2(0, -t * 0.4), t * 0.1, UiTheme.CINNABAR)
+	n.draw_arc(Vector2(0, -t * 0.4), t * 0.1, 0.0, TAU, 20, UiTheme.INK, 2.5, true)
 
 
 func _draw_sign(n: Node2D, _seed: Vector2) -> void:

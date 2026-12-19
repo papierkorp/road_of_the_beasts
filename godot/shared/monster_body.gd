@@ -33,6 +33,9 @@ var down := false
 var view_yaw := 0.0
 
 var _act: Node3D
+var _model: Node3D            # the model of a body from a model, else null
+var _tip := 0.0                 # the tip of the model toward the camera, in radians (`MODEL_PITCH`)
+var _model_yaw := 0.0
 var _core: Node3D
 var _rest := {}                # joint -> [position, rotation]
 var _legs: Array = []          # [joint, phase, swing in radians]
@@ -72,6 +75,13 @@ const MODEL_SIZE := 1.15
 ## The ground a model of `MODEL_SIZE` takes, as the diagonal of its length and width: a broad model is made
 ## smaller until it takes no more.
 const MODEL_GROUND := 1.08
+## A model that lies flat shows only its rim to the camera, which stands low. It is tipped toward the camera by these
+## degrees, whichever way it faces, so that its back with the markings shows; and lifted by the height its near end
+## would sink.
+const MODEL_PITCH := {&"mistray": 20.0}
+## The width of the ink line of a model, where the line of every body (`ink_outline.gdshader`) is too thick for it: the
+## line then covers the markings on a body of many folds.
+const MODEL_LINE := {&"mistray": 0.006}
 ## A dark texture of a model is shown brighter than painted, up to `MODEL_LIGHT` times: until its mean
 ## brightness reaches `MODEL_TONE`. A light texture stays as painted.
 const MODEL_LIGHT := 1.45
@@ -124,6 +134,10 @@ static func of_species(id: StringName, p_kin: Kin, color: Color, body: String = 
 	if not ResourceLoader.exists(path):
 		return create(p_kin, color, body, mark)
 	var b := of_model(load(path), p_kin)
+	if MODEL_LINE.has(id):
+		b._thin_lines(float(MODEL_LINE[id]))
+	if MODEL_PITCH.has(id):
+		b._tip_model(deg_to_rad(float(MODEL_PITCH[id])))
 	if strike == "tongue":
 		b._build_tongue()
 	return b
@@ -164,6 +178,7 @@ func _build_tongue() -> void:
 ## toward +z of its bone `hips`; an upright one, its head above its hips, faces +z as it is.
 func _build_model(scene: PackedScene) -> void:
 	var model: Node3D = scene.instantiate()
+	_model = model
 	_core.add_child(model)
 	var box := AABB()
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
@@ -210,6 +225,31 @@ func _build_model(scene: PackedScene) -> void:
 		_anim.get_animation(stand).loop_mode = Animation.LOOP_LINEAR
 		_anim.play(stand)
 		_anim.seek(fmod(_time, _anim.get_animation(stand).length))        # bodies do not move in step
+
+
+## Tips the model toward the camera by `angle` (radians) and lifts it by the sink of its near end, half its length
+## times the sine. The tip is kept about the axis of the camera, so `_process` renews it as the body turns.
+func _tip_model(angle: float) -> void:
+	var length := 0.0
+	for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+		length = maxf(length, (Transform3D(_model.basis, Vector3.ZERO) * mi.get_aabb()).size.z)
+	_tip = angle
+	_model_yaw = _model.rotation.y
+	_model.position.y += 0.5 * length * sin(angle)
+	_keep_tip()
+
+
+## Gives the ink lines of the model their own material of the width `width`.
+func _thin_lines(width: float) -> void:
+	for mi: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+		var o := mi.material_override as ShaderMaterial
+		if o != null:
+			o = o.duplicate() as ShaderMaterial
+			o.set_shader_parameter("width", width)
+			mi.material_override = o
+
+func _keep_tip() -> void:
+	_model.basis = Basis(Vector3.UP, -rotation.y) * Basis(Vector3.RIGHT, _tip) * Basis(Vector3.UP, rotation.y + _model_yaw) * Basis.from_scale(_model.scale)
 
 
 ## How much brighter than painted a texture is shown (`MODEL_TONE`, `MODEL_LIGHT`), measured once per texture.
@@ -515,6 +555,8 @@ func _process(delta: float) -> void:
 	_time += delta * (1.0 + 1.4 * _walk * _pace)
 	var left := angle_difference(rotation.y, _yaw_target)
 	rotation.y += clampf(left * (1.0 - exp(-TURN_SPEED * delta)), -_turn_rate * delta, _turn_rate * delta)
+	if _tip != 0.0:
+		_keep_tip()
 	_show_flash()
 	for m in _lit:
 		m.emission = _flash_color
