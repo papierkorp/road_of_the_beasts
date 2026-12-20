@@ -13,7 +13,7 @@
 - The size of each species with a model: small Bloomwing, Driftwisp, Leechtide, Reedtoad; large Gravecrawler, Kilnguard, Magmascale, Mistray, Mossback; huge Abysskraken; the others medium.
 - 7 rows on screen instead of 8.5, as the tamer is smaller; the tamer's speed of 4 squares a second; its monster 0.95 squares behind it.
 - Tall grass as three clumps a square, about 0.6 high.
-- The outline of a figure behind a house or a tree: faint and dark, cut to the picture's box, not to its shape.
+- The outline of a figure behind a house or a tree: faint and dark, only where the picture in front is not clear, so what stands beside it stays as it is.
 - The base that stops: a tree 0.5 × 0.3, a bush 0.65 × 0.35, a rock 0.8 × 0.45, a sign 0.3 × 0.2, a statue 0.75 × 0.45; inside 0.85 of a thing's width and a depth for each (the bed 1.85, the table 0.75).
 - The shadow of a figure: 0.85 the size of the soft shadow, fully dark, with two darker cores at 0.6 and 0.4.
 - The map: one block of Bright (a house with a sign, a pond, a path across, tall grass with two wild monsters, a rise with stairs, trees, bushes, rocks), trees round the edge, the two trees and the two rocks in turn; the house and the sign are still the earlier pictures; the mountains are not on the map.

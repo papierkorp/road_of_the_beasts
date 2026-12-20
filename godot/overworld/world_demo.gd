@@ -67,14 +67,25 @@ const DIRS := {&"world_north": Vector2i(0, -1), &"world_south": Vector2i(0, 1), 
 const COVERS: Array[String] = ["house", "house_large", "shop", "tree"]
 ## The outline of a figure behind something: so dark and so strong.
 const GHOST := Color(0.08, 0.1, 0.09, 0.42)
+## Draws the figure as an outline only where the picture in front of it is not clear: the covering picture is read at
+## each point through the inverse of its transform (`to_cover`) and the rectangle of its picture (`cover_rect`).
 const GHOST_SHADER := """shader_type canvas_item;
 uniform vec4 tone : source_color;
-uniform vec4 rect;          // where the figure is covered, in the coordinates of the canvas
+uniform sampler2D cover_tex : filter_linear;
+uniform vec2 to_cover_x;
+uniform vec2 to_cover_y;
+uniform vec2 to_cover_o;
+uniform vec4 cover_rect;    // the rectangle of the covering picture in its own coordinates
+uniform float cover_flip = 0.0;
 varying vec2 at;
 void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy; }
 void fragment() {
-	float inside = step(rect.x, at.x) * step(at.x, rect.x + rect.z) * step(rect.y, at.y) * step(at.y, rect.y + rect.w);
-	COLOR = vec4(tone.rgb, tone.a * texture(TEXTURE, UV).a * inside);
+	vec2 local = to_cover_x * at.x + to_cover_y * at.y + to_cover_o;
+	vec2 uv = (local - cover_rect.xy) / cover_rect.zw;
+	uv.x = mix(uv.x, 1.0 - uv.x, cover_flip);
+	float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+	float covered = texture(cover_tex, clamp(uv, 0.0, 1.0)).a * inside;
+	COLOR = vec4(tone.rgb, tone.a * texture(TEXTURE, UV).a * covered);
 }
 """
 
@@ -457,12 +468,12 @@ func _show_ghosts() -> void:
 			continue
 		var pic: Sprite2D = (f as BodyFigure)._sprite
 		var box := pic.get_global_transform() * pic.get_rect()
-		var cover := Rect2()
+		var cover: Sprite2D = null
 		for c in _covers:
 			if f.position.y < c.foot:
 				var r: Rect2 = c.sprite.get_global_transform() * c.sprite.get_rect()
 				if r.intersects(box):
-					cover = r.intersection(box)
+					cover = c.sprite
 					break
 		if not _ghost_of.has(f):
 			var g := Sprite2D.new()
@@ -478,10 +489,18 @@ func _show_ghosts() -> void:
 			_ghosts.add_child(g)
 			_ghost_of[f] = g
 		var ghost: Sprite2D = _ghost_of[f]
-		ghost.visible = cover.size != Vector2.ZERO
+		ghost.visible = cover != null
 		if ghost.visible:
 			ghost.global_transform = pic.get_global_transform()
-			(ghost.material as ShaderMaterial).set_shader_parameter("rect", Vector4(cover.position.x, cover.position.y, cover.size.x, cover.size.y))
+			var mat := ghost.material as ShaderMaterial
+			var inv := cover.get_global_transform().affine_inverse()
+			var rect := cover.get_rect()
+			mat.set_shader_parameter("cover_tex", cover.texture)
+			mat.set_shader_parameter("to_cover_x", inv.x)
+			mat.set_shader_parameter("to_cover_y", inv.y)
+			mat.set_shader_parameter("to_cover_o", inv.origin)
+			mat.set_shader_parameter("cover_rect", Vector4(rect.position.x, rect.position.y, rect.size.x, rect.size.y))
+			mat.set_shader_parameter("cover_flip", 1.0 if cover.flip_h else 0.0)
 
 
 ## The tamer walks freely in `dir` for `delta` seconds: through a door into its house, into a wild monster, or
