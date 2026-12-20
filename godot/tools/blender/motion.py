@@ -7,7 +7,7 @@ import os
 import sys
 
 import bpy
-from mathutils import Quaternion, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 
 
@@ -21,6 +21,15 @@ def load(path):
     bpy.ops.import_scene.gltf(filepath=path)
     arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     return arm
+
+
+def unturn(arm):
+    """Takes the turn off the armature that comes from its parents (Tripo turns some by -90° about the up), and so
+    turns the posed model by it. Only for a model that looks to the side because of that turn (windwraith); a model
+    that already looks along -y keeps it (abysskraken, ashbloom: their box at rest has x and z swapped after the
+    export, the posed model is the same)."""
+    loc, _, size = arm.matrix_world.decompose()
+    arm.matrix_world = Matrix.LocRotScale(loc, None, size)
 
 
 def save(path):
@@ -153,3 +162,56 @@ def hang(arm, lift, bob=0.0, walk_beats=1):
 def flap_sign(arm, name, fwd):
     """+1 or -1: the sign of a turn about `fwd` that lifts the bone `name` (a wing out to the side)."""
     return 1.0 if fwd.cross(bone_dir(arm, name)).dot(up_in_armature(arm)) > 0 else -1.0
+
+
+def world_dir(arm, v):
+    """A direction of the world as a direction in the space of the armature."""
+    return (arm.matrix_world.to_3x3().inverted() @ Vector(v)).normalized()
+
+
+def forward(arm):
+    """Where the model looks: -y of the world, +z of the game."""
+    return world_dir(arm, (0, -1, 0))
+
+
+def lean_axis(arm, fwd=None):
+    """The axis of a lean: a positive turn about it tips a bone that points up forward and one that hangs down back.
+    `fwd`: where the model looks as a direction of the world, if not -y (a model that is turned by `face` later)."""
+    ahead = forward(arm) if fwd is None else world_dir(arm, fwd)
+    return up_in_armature(arm).cross(ahead).normalized()
+
+
+def still(arm, src, name, frames):
+    """A new clip `name`, `frames` long, in which every bone holds the pose of the first frame of the clip `src`; the
+    clip to shape with `rekey` or `sway`. Every bone is keyed, so no bone keeps the pose of the clip before."""
+    _reset(arm)
+    act = bpy.data.actions[src]
+    arm.animation_data.action = act
+    bpy.context.scene.frame_set(int(act.frame_range[0]))
+    pose = {pb.name: (pb.location.copy(), pb.rotation_quaternion.copy(), pb.scale.copy()) for pb in arm.pose.bones}
+    new = bpy.data.actions.new(name)
+    new.use_fake_user = True
+    _reset(arm)
+    arm.animation_data.action = new
+    for f in (0, frames):
+        for pb in arm.pose.bones:
+            pb.location, pb.rotation_quaternion, pb.scale = pose[pb.name]
+            for path in ("location", "rotation_quaternion", "scale"):
+                pb.keyframe_insert(path, frame=f, group=pb.name)
+    return new
+
+
+def sway(arm, act, parts, cycles=1, fwd=None):
+    """Turns bones in `act` on top of its keys: parts[name] = (lean, wave, lag, side) in degrees and radians. Each bone
+    leans by `lean` about `lean_axis`, swings by `wave` about it with a phase lag of `lag`, and sways by `side` about
+    the up of the world with the same phase; `cycles` waves a clip, so it loops. `fwd` as in `lean_axis`."""
+    names = list(parts)
+    base, f0, f1 = sample(arm, act, names)
+    tip, up = lean_axis(arm, fwd), up_in_armature(arm)
+
+    def delta(name, t, f):
+        lean, wave, lag, side = parts[name]
+        s = math.sin(2 * math.pi * cycles * t - lag)
+        return turn(bone_axis(arm, name, tip), lean + wave * s) @ turn(bone_axis(arm, name, up), side * s)
+
+    rekey(arm, act, base, names, delta)

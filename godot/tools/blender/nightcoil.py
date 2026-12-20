@@ -1,5 +1,6 @@
 """nightcoil: a snake. Slither becomes Walk: a wave runs through the body and tail. Idle: the tail tip curls.
-Bite becomes Attack."""
+Bite becomes Attack. Death is new: the raised neck rears once, falls forward to the ground, the head rolls on its side
+and the tail twitches."""
 import math
 import os
 import sys
@@ -54,4 +55,48 @@ def curl(name, t, f):
 
 
 motion.rekey(arm, idle, base, tail, curl)
+
+# death: 36 frames (1.5 s; the game plays it within 0.8 s and holds the last frame)
+NECK = ["Neck_06", "Neck_05", "Neck_04", "Neck_03", "Neck_02", "Neck_01", "Neck_00", "Head"]
+SHARE = [0.25, 0.2, 0.15, 0.12, 0.1, 0.08, 0.05, 0.05]      # of the fall, from the root of the neck to the head
+FALL, BASE, REAR, ROLL, TWITCH = 45.0, 80.0, 10.0, 70.0, 6.0  # degrees
+# The upright column of the neck follows the bone Root, the parent of everything: Root tips by BASE and Body_00 turns
+# back by as much about the same point, so the coils stay where they lie.
+death = motion.still(arm, "Idle", "Death", 36)
+names = ["Root", "Body_00"] + NECK + tail
+base, f0, f1 = motion.sample(arm, death, names)
+tip, ahead = motion.lean_axis(arm), motion.forward(arm)
+
+
+def ease(a, b, t):
+    k = min(1.0, max(0.0, (t - a) / (b - a)))
+    return k * k * (3 - 2 * k)
+
+
+def fall(t):
+    """0 standing, 1 lying: a short rear, a fall that speeds up, a small bounce."""
+    if t < 0.15:
+        return -REAR / FALL * ease(0.0, 0.15, t)
+    if t < 0.65:
+        k = (t - 0.15) / 0.5
+        return -REAR / FALL + (1 + REAR / FALL) * k * k
+    if t < 0.78:
+        return 1.0 - 0.08 * ease(0.65, 0.78, t)
+    return 0.92 + 0.08 * ease(0.78, 1.0, t)
+
+
+def die(name, t, f):
+    if name in ("Root", "Body_00"):
+        return motion.turn(motion.bone_axis(arm, name, tip), (BASE if name == "Root" else -BASE) * fall(t))
+    if name in tail:
+        i = tail.index(name)
+        k = i / max(1, len(tail) - 1)
+        return motion.turn(motion.bone_axis(arm, name, up), TWITCH * k * (1 - t) * math.sin(4 * math.pi * t - 0.5 * i))
+    q = motion.turn(motion.bone_axis(arm, name, tip), FALL * SHARE[NECK.index(name)] * fall(t))
+    if name == "Head":
+        q = q @ motion.turn(motion.bone_axis(arm, name, ahead), ROLL * ease(0.4, 0.9, t))
+    return q
+
+
+motion.rekey(arm, death, base, names, die)
 motion.save(dst)
