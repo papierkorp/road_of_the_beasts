@@ -240,6 +240,8 @@ func _make_monster(u: NxUnit) -> Node2D:
 		body.fell.connect(func() -> void: root.visible = false)
 		var view := BodyFigure.make_view()
 		view.add_child(body)
+		if not u.pending.is_empty():
+			body.charge()
 		root.add_child(view)
 		root.set_meta(&"body", body)
 		root.set_meta(&"size", size)
@@ -373,6 +375,17 @@ func _draw_aim_mark(n: Node2D, u: NxUnit, y: float) -> void:
 
 # ---------------------------------------------------------------- the events of the battle
 
+## How a body acts out a skill event (T80): `attack` for a blow (a strike, a rush, an announced attack that acts),
+## `charge` for announcing an attack, `cast` for a skill without damage.
+static func _how(e: Dictionary) -> StringName:
+	var kind: StringName = e.get("kind", &"")
+	if e.type == "resolve" or kind in [&"strike", &"dash"]:
+		return &"attack"
+	if e.type == "announce" and kind in [&"surge", &"leap"]:
+		return &"charge"
+	return &"cast"
+
+
 func play(events: Array[Dictionary]) -> float:
 	while _pieces.size() < battle.units.size():
 		_pieces.append(_make_monster(battle.units[_pieces.size()]))
@@ -385,11 +398,15 @@ func play(events: Array[Dictionary]) -> float:
 				var blow: bool = e.type != "announce"
 				var turn := _turn(i, dir)                  # it turns first, then acts
 				_later(t, func() -> void: _body(i).face(dir))
+				var how := _how(e)
 				_later(t + turn, func() -> void:
-					if blow:
-						_body(i).attack()
+					var body := _body(i)
+					if how == &"attack":
+						body.attack()
+					elif how == &"charge" and body is MonsterBody:
+						body.charge()
 					else:
-						_body(i).cast())
+						body.cast())
 				t += turn + MonsterBody.strike_time() + (0.1 if blow else 0.25)
 			"move", "dash", "push":
 				var from := _stand(e.from)
@@ -433,6 +450,12 @@ func play(events: Array[Dictionary]) -> float:
 					_body(i).healed()
 					_floating(at, "+%d" % e.amount, UiTheme.JADE))
 				t += 0.12
+			"hold":
+				if e.get("kind", &"") == &"lapse" and _body(i) is MonsterBody:   # an announced attack came to nothing
+					_later(t, func() -> void: _body(i).uncharge())
+				elif e.get("kind", &"") == &"turned":            # it faces the way its attack now goes
+					var dir := Vector2(e.to - e.from)
+					_later(t, func() -> void: _body(i).face(dir))
 			"fall":
 				_later(t, func() -> void: _body(i).defeated())
 				t += 0.3

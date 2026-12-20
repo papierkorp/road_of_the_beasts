@@ -438,6 +438,7 @@ func _begin_turn() -> void:
 	u.still = 0
 	if still == 2 and not u.pending.is_empty():
 		_log("hold", u, "%s: %s lapses (Stillness)" % [u.name, u.skills[u.pending.skill].name])
+		events[-1].kind = &"lapse"
 		u.pending = {}
 	if not u.pending.is_empty():
 		var p := u.pending
@@ -577,18 +578,21 @@ func use_skill(i: int, dir: int) -> bool:
 	if card.kind == &"gather":
 		u.boost += int(card.damage)
 		_log("use", u, "%s uses %s: +%d AP in its next turn" % [u.name, card.name, int(card.damage)], 0, u.pos, u.pos)
+		events[-1].kind = card.kind
 		_after_action()
 		return true
 	if card.kind == &"wind":
 		u.pace = u.tempo
 		u.boost += int(card.damage)
 		_log("announce", u, "%s uses %s: its Tempo is full again" % [u.name, card.name], 0, u.pos, u.pos)
+		events[-1].kind = card.kind
 		_advance()
 		return true
 	if card.kind == &"overdrive":
 		u.twice = true
 		u.boost += int(card.damage)
 		_log("announce", u, "%s uses %s: two turns in the next round" % [u.name, card.name], 0, u.pos, u.pos)
+		events[-1].kind = card.kind
 		_advance()
 		return true
 	if card.kind == &"surge" or card.kind == &"leap":
@@ -596,11 +600,13 @@ func use_skill(i: int, dir: int) -> bool:
 		if again == u.index:                    # Again! gives no turn after an announcement: the attack would act unanswered
 			again = -1
 		_log("announce", u, "%s announces %s" % [u.name, card.name], 0, u.pos, u.pos + DIRS[dir])
+		events[-1].kind = card.kind
 		_threat(u)
 		if not _check_over():
 			_advance()
 		return true
 	_log("use", u, "%s uses %s" % [u.name, card.name], 0, u.pos, u.pos + DIRS[dir])
+	events[-1].kind = card.kind
 	_apply(u, card, dir)
 	_after_action()
 	return true
@@ -772,6 +778,7 @@ func use_tamer(i: int, c: Vector2i, c2 := Vector2i(-1, -1)) -> bool:
 			for m in units:
 				if m.alive and m.side != side and not m.pending.is_empty() and (m == u or flags.has(&"all")):
 					_log("hold", m, "%s: %s is broken off" % [m.name, m.skills[m.pending.skill].name])
+					events[-1].kind = &"lapse"
 					m.pending = {}
 					if int(card.damage) > 0:
 						_damage(m, int(card.damage), card.name, &"skill")
@@ -988,6 +995,7 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 				if t != null and t != u and not t.pending.is_empty():
 					t.pending.dir = dir
 					_log("hold", t, "%s: %s is turned" % [t.name, t.skills[t.pending.skill].name], 0, t.pos, t.pos + DIRS[dir])
+					events[-1].kind = &"turned"
 			_strike(u, card, dir)
 		&"hold":
 			_hold(u, card, dir)

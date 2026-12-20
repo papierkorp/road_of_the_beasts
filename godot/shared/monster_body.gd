@@ -51,6 +51,7 @@ var _breath := 0.02
 var _waddle := 0.0             # how far a body without legs rocks from side to side as it walks
 var _lit: Array[BaseMaterial3D] = []      # the materials of a model: a flash lights them
 var _anim: AnimationPlayer     # the clips of a model with bones, else null
+var _charged := false          # an announced attack waits: a model holds its clip `Charge` in place of `Idle`
 var _hops := false             # a body without legs hops when it walks
 var _wing_rest := 0.15
 var _time := 0.0
@@ -96,8 +97,8 @@ const GAIT_SWAY := Vector3(0.07, 0.035, 0.018)
 static var _lights := {}
 ## The clips a model with bones may bring, by movement: the first name it has is played; without one the
 ## movement is made in code, as for a model without bones. Seconds a clip is played in: `CLIP_TIME`.
-const CLIPS := {&"stand": [&"Idle"], &"walk": [&"Walk", &"Hop"], &"attack": [&"Attack"], &"hit": [&"Hit", &"Hit_Reaction"], &"fall": [&"Death", &"Death_Fall"]}
-const CLIP_TIME := {&"attack": 0.42, &"hit": 0.4, &"fall": 0.8}
+const CLIPS := {&"stand": [&"Idle"], &"walk": [&"Walk", &"Hop"], &"attack": [&"Attack"], &"cast": [&"Cast"], &"charge": [&"Charge"], &"hit": [&"Hit", &"Hit_Reaction"], &"fall": [&"Death", &"Death_Fall"]}
+const CLIP_TIME := {&"attack": 0.42, &"cast": 0.42, &"hit": 0.4, &"fall": 0.8}
 const BODIES := {
 	Kin.BEAST: ["tiger", "wolf", "bear"],
 	Kin.WINGED: ["hawk", "moth"],
@@ -194,6 +195,8 @@ func _build_model(scene: PackedScene) -> void:
 		var ahead := to_model * sk.get_bone_global_rest(head).origin - to_model * sk.get_bone_global_rest(hips).origin
 		if Vector2(ahead.x, ahead.z).length() > 0.5 * absf(ahead.y):
 			model.rotation.y = -atan2(ahead.x, ahead.z)
+	if _anim.has_animation(&"Charge"):
+		_anim.get_animation(&"Charge").loop_mode = Animation.LOOP_LINEAR
 	var stand := _clip_name(&"stand")
 	if stand != &"":
 		_anim.get_animation(stand).loop_mode = Animation.LOOP_LINEAR
@@ -245,6 +248,8 @@ static func _light_of(texture: Texture2D) -> float:
 
 ## The clip of this body for a movement of `CLIPS`, or nothing.
 func _clip_name(movement: StringName) -> StringName:
+	if movement == &"stand" and _charged and _anim != null and _anim.has_animation(&"Charge"):
+		return &"Charge"
 	if _anim != null:
 		for clip: StringName in CLIPS[movement]:
 			if _anim.has_animation(clip):
@@ -384,6 +389,7 @@ func attack() -> void:
 	var tw := _begin()
 	if tw == null:
 		return
+	_charged = false
 	if _clip(&"attack", CLIP_TIME.attack):   # a model strikes and lunges in its own clip
 		tw.tween_interval(CLIP_TIME.attack)
 		return
@@ -402,11 +408,49 @@ static func strike_time() -> float:
 	return 0.15
 
 
-## A skill that is no blow: gather, rise and swell, settle.
+## A skill that is no blow: a model plays its clip `Cast`; a body from code gathers, rises and swells, settles.
 func cast() -> void:
 	var tw := _begin()
 	if tw == null:
 		return
+	if _clip(&"cast", CLIP_TIME.cast):
+		tw.tween_interval(CLIP_TIME.cast)
+		return
+	_cast_in_code(tw)
+
+
+## An attack is announced: a model holds its clip `Charge` until the attack acts (`attack`) or comes to nothing
+## (`uncharge`); a body from code casts.
+func charge() -> void:
+	if _anim == null or not _anim.has_animation(&"Charge"):
+		cast()
+		return
+	_charged = true
+	_restand(0.15)
+
+
+## The announced attack came to nothing: back to standing.
+func uncharge() -> void:
+	if not _charged:
+		return
+	_charged = false
+	_restand(0.2)
+
+
+## After `_charged` changed: standing turns to the clip it now stands with, at once or after the clip that plays (a
+## walk ends in `_process`).
+func _restand(blend: float) -> void:
+	if down or _anim == null:
+		return
+	var now := _anim.current_animation
+	if now in [&"Idle", &"Charge", &""]:
+		_anim.play(_clip_name(&"stand"), blend)
+	elif now != &"Walk":
+		_anim.clear_queue()
+		_anim.queue(_clip_name(&"stand"))
+
+
+func _cast_in_code(tw: Tween) -> void:
 	tw.tween_property(_act, "scale", Vector3(1.08, 0.86, 1.08), 0.1)
 	tw.tween_property(_act, "scale", Vector3(0.94, 1.14, 0.94), 0.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(_act, "position:y", 0.14, 0.1)
@@ -472,6 +516,7 @@ func defeated(delay: float = 0.0) -> void:
 	if tw == null:
 		return
 	down = true
+	_charged = false
 	flash(UiTheme.CINNABAR, delay)
 	if _clip_name(&"fall") != &"":           # it falls with its own clip and lies
 		tw.tween_callback(_clip.bind(&"fall", CLIP_TIME.fall, true))
