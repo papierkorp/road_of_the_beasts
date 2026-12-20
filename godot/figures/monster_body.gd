@@ -71,9 +71,6 @@ const THORNBUSH := "res://figures/warden_wood.png"
 ## Models of species, one file per species id; a species without one is built from code.
 const MODELS := "res://figures/monsters/"
 const MODEL_SIZE := 1.15
-## The ground a model of `MODEL_SIZE` takes, as the diagonal of its length and width: a broad model is made
-## smaller until it takes no more.
-const MODEL_GROUND := 1.08
 ## A model that lies flat shows only its rim to the camera, which stands low. It is tipped toward the camera by these
 ## degrees, whichever way it faces, so that its back with the markings shows; and lifted by the height its near end
 ## would sink.
@@ -158,7 +155,8 @@ func _build_model(scene: PackedScene) -> void:
 	var box := AABB()
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		box = mi.get_aabb() if box.size == Vector3.ZERO else box.merge(mi.get_aabb())
-	model.scale = Vector3.ONE * MODEL_SIZE * minf(1.0, MODEL_GROUND / maxf(0.01, Vector2(box.size.x, box.size.z).length()))
+	# every model as large as every other: its largest extent (length, width or height) is `MODEL_SIZE`
+	model.scale = Vector3.ONE * MODEL_SIZE / maxf(0.01, maxf(box.size.x, maxf(box.size.y, box.size.z)))
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		var mat := mi.get_active_material(0).duplicate() as BaseMaterial3D
 		var light := _light_of(mat.albedo_texture)
