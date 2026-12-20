@@ -6,7 +6,6 @@ extends Control
 ## has a rule: it is a picture to judge the models by.
 
 const MENU_SCENE := "res://game/menu.tscn"
-const World := preload("res://overworld/world_demo.gd")
 ## One square in the units of the scene.
 const UNIT := 64.0
 ## Squares a monster keeps off the edge of the floor, and off another monster.
@@ -42,7 +41,7 @@ func _ready() -> void:
 	back.layer = -1
 	back.add_child(UiTheme.paper_rect())
 	add_child(back)
-	_t = floorf(get_viewport_rect().size.y / World.ROWS_SEEN)
+	_t = floorf(get_viewport_rect().size.y / WorldMeasure.ROWS_SEEN)
 	_scale = _t / UNIT
 	_room = $Room
 	_floor = $Room/Floor
@@ -135,12 +134,12 @@ func _load_kin(k: int) -> void:
 	var species := _species_of(k)
 	for i in species.size():
 		var id := species[i]
-		var f := BodyFigure.create(id, _t * World.MONSTER_SIZE * World.SIZES[World.SPECIES_SIZE.get(id, "medium")],
-				World.VIEW_PITCH, World.VIEW_YAW, true)
+		var f := BodyFigure.create(id, _t * WorldMeasure.MONSTER_SIZE * WorldMeasure.SIZES[WorldMeasure.SPECIES_SIZE.get(id, "medium")],
+				WorldMeasure.VIEW_PITCH, WorldMeasure.VIEW_YAW, true)
 		_stage.add_child(f)
 		f.position = _clamp_in(spots[i % spots.size()] + Vector2(floorf(float(i) / spots.size()), 0) * _t * 0.7, rect)
 		f.face(Vector2(0, 1), true)
-		var shadow := _shadow(World.SHADOW_MONSTER * World.SIZES[World.SPECIES_SIZE.get(id, "medium")])
+		var shadow := _shadow(WorldMeasure.SHADOW_MONSTER * WorldMeasure.SIZES[WorldMeasure.SPECIES_SIZE.get(id, "medium")])
 		_shadows.add_child(shadow)
 		var label := Label.new()
 		label.text = NxContent.species(id).display_name
@@ -151,8 +150,9 @@ func _load_kin(k: int) -> void:
 		label.size = Vector2(_t * 1.8, _t * 0.3)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_labels.add_child(label)
-		_herd.append({species = id, node = f, shadow = shadow, label = label, heading = _rng.randf() * TAU,
-				strides = 0, rest = _rng.randf_range(0.2, 1.5), to = f.position})
+		var w := Roamer.fresh(_rng)
+		w.merge({species = id, node = f, shadow = shadow, label = label, to = f.position})
+		_herd.append(w)
 	_select(0)
 	_room.position = _camera()
 
@@ -218,41 +218,11 @@ func _camera() -> Vector2:
 	return Vector2(clampf(at.x, minf(0.0, view.x - _floor.size.x), 0.0), clampf(at.y, minf(0.0, view.y - _floor.size.y), 0.0))
 
 
-## As on the map (`world_demo.gd`, `_roam`): a few strides in a row, each a little off the way of the last, then a
-## rest; a stride that would leave the floor or meet another monster turns it aside.
+## As on the map (`Roamer`); a stride that would leave the floor or meet another monster turns it aside.
 func _roam(delta: float) -> void:
 	var rect := _walkable()
 	for w in _herd:
-		w.rest -= delta
-		if w.rest > 0.0:
-			continue
-		if w.strides <= 0:
-			w.strides = _rng.randi_range(2, 5)
-			w.heading += _rng.randf_range(-1.8, 1.8)
-			w.rest = _rng.randf_range(0.7, 2.4)
-			continue
-		w.strides -= 1
-		var from: Vector2 = w.node.position
-		var to := from
-		var found := false
-		for attempt in 6:
-			to = from + Vector2.from_angle(w.heading) * _t * World.STRIDE
-			if rect.has_point(to) and _apart(w, to):
-				found = true
-				break
-			w.heading += _rng.randf_range(0.9, 2.2) * (1.0 if _rng.randf() < 0.5 else -1.0)
-		if not found:
-			w.rest = 0.6
-			continue
-		w.heading += _rng.randf_range(-0.45, 0.45)
-		w.node.face(to - from)
-		w.node.walk(World.STRIDE_TIME)
-		var even: bool = w.node.body.walks_evenly()
-		var move := create_tween().tween_property(w.node, "position", to, World.STRIDE_TIME)
-		if not even:
-			move.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		w.to = to
-		w.rest = World.STRIDE_TIME + (0.0 if even else _rng.randf_range(0.0, 0.22))
+		Roamer.roam(w, delta, _rng, _t, func(p: Vector2, me: Dictionary) -> bool: return rect.has_point(p) and _apart(me, p))
 
 
 ## Whether the monster `w` keeps its distance from every other one at `p`.

@@ -7,13 +7,6 @@ extends Control
 const WORLD_SCENE := "res://overworld/world_demo.tscn"
 const ART := "res://assets/overworld/interior_%s.png"
 const PERSON_MODEL := "res://assets/overworld/tamer.glb"
-## The tamer at the measure and in the view of the map outside (`world_demo.gd`).
-const PERSON_SIZE := 0.86
-const STEP_TIME := 0.24
-const SPEED := 4.0
-## The tamer's feet as a box round its feet, in squares, as outside.
-const FOOT := Rect2(-0.22, -0.14, 0.44, 0.2)
-const ROWS_SEEN := 7.0
 ## A little larger than the small house is outside (4 × 3), so that its things stand close, as in a lived-in room.
 const COLS := 7
 ## The floor lies on rows `FLOOR_TOP` to `FLOOR_TOP + FLOOR_ROWS - 1`; the wall of screens is the two rows above, the
@@ -21,6 +14,8 @@ const COLS := 7
 const FLOOR_TOP := 2
 const FLOOR_ROWS := 5
 const DOOR: Array[int] = [3]
+## The square the tamer stands on when it comes in.
+const DOOR_IN := Vector2i(3, 6)
 ## Squares of the floor one picture of it lies over, each way.
 const WOOD_SPAN := 4.0
 const TATAMI_SPAN := 3.0
@@ -47,7 +42,6 @@ const THINGS: Array[Dictionary] = [
 ## stops, so that one walks close round it; the bed is longer than a square.
 const DEEP := {"bed": 1.85, "table": 0.75, "chair": 0.4, "lantern": 0.3, "shelf": 0.4, "chest": 0.5, "stove": 0.6,
 		"jar": 0.45, "screen": 0.25, "plant": 0.35}
-const DIRS := {&"world_north": Vector2i(0, -1), &"world_south": Vector2i(0, 1), &"world_west": Vector2i(-1, 0), &"world_east": Vector2i(1, 0)}
 
 var _t := 96.0
 var _world: Node2D
@@ -57,11 +51,7 @@ var _shadow_pic: Texture2D
 var _solids: Array[Rect2] = []            # the bases of the things, in squares
 var _player: Node2D
 var _player_shadow: Sprite2D
-var _player_at := Vector2i(3, 6)
-var _pos := Vector2.ZERO                  # the tamer's feet, in squares
-var _walk_clock := 0.0
-var _heading := Vector2.ZERO
-var _route: Array[Vector2i] = []
+var _walker: Walker                       # the tamer's feet and how they walk, as outside
 
 
 func _ready() -> void:
@@ -72,7 +62,7 @@ func _ready() -> void:
 	back.layer = -1
 	back.add_child(UiTheme.paper_rect())
 	add_child(back)
-	_t = floorf(get_viewport_rect().size.y / ROWS_SEEN)
+	_t = floorf(get_viewport_rect().size.y / WorldMeasure.ROWS_SEEN)
 	_world = Node2D.new()
 	add_child(_world)
 	_lay_floor()
@@ -84,11 +74,12 @@ func _ready() -> void:
 	_lay_walls()
 	for thing in THINGS:
 		_place(thing)
-	_player = BodyFigure.of_model(load(PERSON_MODEL), _t * PERSON_SIZE, 45.0, 0.0, true)
+	_player = BodyFigure.of_model(load(PERSON_MODEL), _t * WorldMeasure.PERSON_SIZE, WorldMeasure.VIEW_PITCH, WorldMeasure.VIEW_YAW, true)
 	_stage.add_child(_player)
 	_player_shadow = _shadow(Vector2.ZERO, 0.55, 0.36, 0.7)
-	_pos = _feet(_player_at) / _t
-	_player.position = _pos * _t
+	_walker = Walker.new(_player, _fits)
+	_walker.pos = Walker.feet_of(DOOR_IN)
+	_player.position = _walker.pos * _t
 	_player.face(Vector2(0, -1), true)
 	_build_ui()
 	_world.position = _camera()
@@ -108,7 +99,7 @@ func _build_ui() -> void:
 	leave.pressed.connect(_leave)
 	bar.add_child(leave)
 	var hint := Label.new()
-	hint.text = "Walk: %s %s %s %s, or tap a square. The door is at the bottom" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east")]
+	hint.text = "Walk: %s %s %s %s (faster with %s), or tap a square. The door is at the bottom" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run")]
 	hint.add_theme_color_override("font_color", UiTheme.INK)
 	hint.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
 	hint.add_theme_constant_override("outline_size", 8)
@@ -121,15 +112,11 @@ func _leave() -> void:
 
 # ---------------------------------------------------------------- the room
 
-func _feet(c: Vector2i) -> Vector2:
-	return (Vector2(c) + Vector2(0.5, 0.72)) * _t
-
-
 ## Whether square `c` is floor or the door and the tamer's feet have room on its middle (for a way to a tapped square).
 func _walkable(c: Vector2i) -> bool:
 	if not (c.y == FLOOR_TOP + FLOOR_ROWS and c.x in DOOR) and not (c.x >= 0 and c.x < COLS and c.y >= FLOOR_TOP and c.y < FLOOR_TOP + FLOOR_ROWS):
 		return false
-	var feet := Rect2(_feet(c) / _t + FOOT.position, FOOT.size)
+	var feet := Walker.box(Walker.feet_of(c))
 	for b in _solids:
 		if b.intersects(feet):
 			return false
@@ -139,7 +126,7 @@ func _walkable(c: Vector2i) -> bool:
 ## Whether the tamer's feet have room at `p`: on the floor or in the door, clear of the base of every thing (one it
 ## already stands in does not hold it).
 func _fits(p: Vector2) -> bool:
-	var feet := Rect2(p + FOOT.position, FOOT.size)
+	var feet := Walker.box(p)
 	var bottom := float(FLOOR_TOP + FLOOR_ROWS)
 	if feet.position.x < 0.0 or feet.end.x > COLS or feet.position.y < FLOOR_TOP + 0.1:
 		return false
@@ -147,7 +134,7 @@ func _fits(p: Vector2) -> bool:
 		for x in [feet.position.x, feet.end.x - 0.001]:
 			if int(floorf(x)) not in DOOR:
 				return false
-	var now := Rect2(_pos + FOOT.position, FOOT.size)
+	var now := Walker.box(_walker.pos)
 	for b in _solids:
 		if b.intersects(feet) and not b.intersects(now):
 			return false
@@ -274,17 +261,8 @@ func _camera() -> Vector2:
 func _process(delta: float) -> void:
 	_world.position = _world.position.lerp(_camera(), minf(1.0, delta * 9.0))
 	_player_shadow.position = _player.position
-	var dir := Input.get_vector(&"world_west", &"world_east", &"world_north", &"world_south")
-	if dir != Vector2.ZERO:
-		_route.clear()
-	elif not _route.is_empty():
-		var to := _feet(_route[0]) / _t
-		if _pos.distance_to(to) < 0.08:
-			_route.pop_front()
-		else:
-			dir = (to - _pos).normalized()
+	var dir := _walker.wanted()
 	if dir == Vector2.ZERO:
-		_walk_clock = 0.0
 		return
 	_walk(dir, delta)
 
@@ -292,58 +270,22 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"world_walk") and event is InputEventMouse:
 		var c := Vector2i((((event as InputEventMouse).position - _world.position) / _t).floor())
-		_route = _way(_player_at, c)
+		_walker.route = _way(_walker.square(), c)
 		get_viewport().set_input_as_handled()
 
 
-## The tamer walks freely in `dir` for `delta` seconds, sliding along what stops it; out through the door it leaves.
+## The tamer walks in `dir` for `delta` seconds (`Walker`); out through the door it leaves.
 func _walk(dir: Vector2, delta: float) -> void:
-	if dir.normalized().dot(_heading) < 0.7 or _walk_clock <= 0.0:
-		_player.face(dir)
-		_heading = dir.normalized()
-	var step := dir * SPEED * delta
-	var was := _pos
-	if _fits(_pos + Vector2(step.x, 0)):
-		_pos.x += step.x
-	if _fits(_pos + Vector2(0, step.y)):
-		_pos.y += step.y
-	elif step.x == 0.0:                       # stopped going up or down: slide towards the middle of the square
-		var nudge := clampf(floorf(_pos.x) + 0.5 - _pos.x, -absf(step.y), absf(step.y))
-		if _fits(_pos + Vector2(nudge, step.y)):
-			_pos += Vector2(nudge, step.y)
-	if _pos == was:
-		_walk_clock = 0.0
-		_route.clear()
+	if not _walker.walk(dir, delta):
 		return
-	_player_at = Vector2i(_pos.floor())
-	_player.position = _pos * _t
-	_walk_clock -= delta
-	if _walk_clock <= 0.0:
-		_player.walk(STEP_TIME)
-		_walk_clock = STEP_TIME
-	if _pos.y > FLOOR_TOP + FLOOR_ROWS + 0.5:
+	_player.position = _walker.pos * _t
+	if _walker.pos.y > FLOOR_TOP + FLOOR_ROWS + 0.5:
 		set_process(false)
 		_leave()
 
 
-## The shortest way over free squares, without the first one; empty when there is none.
+## The shortest way over free squares to `to` (`Walker.way`).
 func _way(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	if not _walkable(to) or from == to:
-		return out
-	var came := {from: from}
-	var open: Array[Vector2i] = [from]
-	while not open.is_empty() and not came.has(to):
-		var c: Vector2i = open.pop_front()
-		for d: Vector2i in DIRS.values():
-			var n := c + d
-			if not came.has(n) and _walkable(n):
-				came[n] = c
-				open.append(n)
-	if not came.has(to):
-		return out
-	var c := to
-	while c != from:
-		out.push_front(c)
-		c = came[c]
-	return out
+	if not _walkable(to):
+		return []
+	return Walker.way(from, to, func(_a: Vector2i, b: Vector2i) -> bool: return _walkable(b))

@@ -10,32 +10,10 @@ const INTERIOR_SCENE := "res://overworld/interior_demo.tscn"
 static var _outside := Vector2i(-1, -1)
 const ART := "res://assets/overworld/%s.png"
 const MODEL := "res://assets/overworld/%s.glb"
-## The ground rules on trial ([concept_art/overworld.md](../../docs/concept_art/overworld.md#ground-rules)): one
-## oblique view at 45°, in which the figures are rendered straight from the front and stretched upright.
-const VIEW_PITCH := 45.0
-const VIEW_YAW := 0.0
-## The size of a person's model, as a figure of so many squares: the tamer stands about 1 square high.
-const PERSON_SIZE := 0.86
-## A monster of the medium size as a figure of so many squares; the four sizes are shares of it.
-const MONSTER_SIZE := 0.9
-const SIZES := {"small": 0.6, "medium": 1.0, "large": 1.6, "huge": 2.5}
-## The size of each species with a model, a draft; a species not named is medium.
-const SPECIES_SIZE := {&"abysskraken": "huge", &"bloomwing": "small", &"driftwisp": "small", &"leechtide": "small",
-		&"reedtoad": "small", &"gravecrawler": "large", &"kilnguard": "large", &"magmascale": "large",
-		&"mistray": "large", &"mossback": "large"}
-## Squares a second the tamer walks; a clip `Walk` is played for every `STEP_TIME` it walks.
-const SPEED := 4.0
-const RUN := 2.0                 # the speed while `world_run` is held, times `SPEED`
-const FLY_SPEED := 9.0           # squares a second of the free flight (cheat menu); held `world_run`, times `RUN`
-const STEP_TIME := 0.24
+## How the tamer walks: `Walker`, as in every place of the overworld.
+const FLY_SPEED := 9.0           # squares a second of the free flight (cheat menu); held `world_run`, times `Walker.RUN`
 ## How far behind the tamer, along its way, its monster walks, in squares.
 const FOLLOW := 0.95
-## The feet of the tamer as a box round its feet, in squares: it may stand only where all of it is free.
-const FOOT := Rect2(-0.22, -0.14, 0.44, 0.2)
-const STRIDE := 0.62             # squares a roaming monster covers in one stride
-const STRIDE_TIME := 0.5
-## Squares of the map the window shows from top to bottom.
-const ROWS_SEEN := 7.0
 ## Tall grass: three clumps a square, `CLUMP_WIDE` squares wide and so about half as high as the tamer, their feet
 ## so far down the square, the ones behind first.
 const CLUMP_WIDE := 0.65
@@ -58,10 +36,7 @@ const HOUSES := {"house": {size = Vector2i(4, 3), door = [1, 2]}, "house_large":
 ## and casts its outline, so much lower than itself and leaning so far (radians) to the right.
 const CAST_HEIGHT := 0.55
 const CAST_LEAN := 0.75
-## Squares wide the shadow under a figure: a person, a monster.
-const SHADOW_PERSON := 0.55
-const SHADOW_MONSTER := 0.8
-const DIRS := {&"world_north": Vector2i(0, -1), &"world_south": Vector2i(0, 1), &"world_west": Vector2i(-1, 0), &"world_east": Vector2i(1, 0)}
+const DIRS := Walker.DIRS
 
 ## What a figure behind it shows through as an outline: a house or a tree.
 const COVERS: Array[String] = ["house", "house_large", "shop", "tree"]
@@ -133,18 +108,14 @@ var _taken := {}                          # square -> true: a thing stands there
 var _solids: Array[Rect2] = []            # the bases of the standing things, in squares
 var _doors := {}                          # square -> true: the door of a house's front row, entered from below
 var _player: Node2D
-var _player_at := Vector2i.ZERO
-var _pos := Vector2.ZERO                  # the tamer's feet, in squares
+var _walker: Walker                       # the tamer's feet and how they walk
 var _trail: Array[Vector2] = []           # where the tamer's feet have been, the newest last
-var _walk_clock := 0.0
 var _friend_walk_clock := 0.0
 var _met_clock := 0.0                     # while above 0 meeting a wild monster says nothing again
 var _friend: Node2D
 var _friend_at := Vector2i.ZERO
 ## Each {node, at, home}.
 var _wild: Array[Dictionary] = []
-var _facing := Vector2i(0, 1)
-var _route: Array[Vector2i] = []
 var _flying := false                      # the cheat `Free flight`: the view goes where the keys send it, the tamer stands
 var _fly_at := Vector2.ZERO               # the middle of the view while flying, in squares
 var _note: Label
@@ -161,7 +132,7 @@ func _ready() -> void:
 	back.layer = -1
 	back.add_child(UiTheme.paper_rect())
 	add_child(back)
-	_t = floorf(get_viewport_rect().size.y / ROWS_SEEN)
+	_t = floorf(get_viewport_rect().size.y / WorldMeasure.ROWS_SEEN)
 	_map = $Map
 	_map.visible = false
 	_rises = _map.rises()
@@ -305,33 +276,34 @@ func _build() -> void:
 		_stand(thing)
 	var start: Array[Vector2i] = _map.squares("Start")
 	_player = _figure("tamer", &"")
+	_walker = Walker.new(_player, _fits)
 	_place_player(start[0] if not start.is_empty() else Vector2i.ONE)
 	var beside: Array[Vector2i] = _map.squares("Friend")
-	_friend_at = beside[0] if not beside.is_empty() else _player_at + Vector2i.RIGHT
+	_friend_at = beside[0] if not beside.is_empty() else _walker.square() + Vector2i.RIGHT
 	_friend = _figure("", friend)
 	_friend.position = _feet(_friend_at)
-	_trail = [_friend.position / _t, _pos]
+	_trail = [_friend.position / _t, _walker.pos]
 	var next := 0
 	for c in _map.squares("Wild"):
 		var wild: StringName = papers[next % papers.size()]
 		var node := _figure("", wild)
 		next += 1
 		node.position = _feet(c)
-		_wild.append({node = node, at = c, home = c, roams = BodyFigure.has_model(wild),
-				heading = _rng.randf() * TAU, strides = 0, rest = _rng.randf_range(0.2, 1.5)})
+		var w := Roamer.fresh(_rng)
+		w.merge({node = node, at = c, home = c, roams = BodyFigure.has_model(wild)})
+		_wild.append(w)
 	if _outside.x >= 0:                       # back from a house: in front of its door, the monster beside
 		_place_player(_outside)
 		_friend_at = _outside + (Vector2i.RIGHT if _free(_outside + Vector2i.RIGHT) else Vector2i.LEFT)
 		_friend.position = _feet(_friend_at)
-		_trail = [_friend.position / _t, _pos]
+		_trail = [_friend.position / _t, _walker.pos]
 		_outside = Vector2i(-1, -1)
 
 
 func _place_player(c: Vector2i) -> void:
-	_player_at = c
-	_pos = _feet(c) / _t
-	_player.position = _pos * _t
-	_trail = [_pos]
+	_walker.pos = Walker.feet_of(c)
+	_player.position = _walker.pos * _t
+	_trail = [_walker.pos]
 
 
 ## Something that stands, as laid out on the map: its picture `wide` squares wide with its foot on its foot.
@@ -383,20 +355,20 @@ func _clump(c: Vector2i) -> void:
 func _figure(name: String, species: StringName) -> Node2D:
 	var f: Node2D
 	if species != &"" and BodyFigure.has_model(species):
-		f = BodyFigure.create(species, _t * MONSTER_SIZE * SIZES[SPECIES_SIZE.get(species, "medium")], VIEW_PITCH,
-				VIEW_YAW, true)
+		f = BodyFigure.create(species, _t * WorldMeasure.MONSTER_SIZE * WorldMeasure.SIZES[WorldMeasure.SPECIES_SIZE.get(species, "medium")], WorldMeasure.VIEW_PITCH,
+				WorldMeasure.VIEW_YAW, true)
 	elif species != &"" and ResourceLoader.exists(SheetFigure.PAPERS % String(species)):
 		f = SheetFigure.of_picture(load(SheetFigure.PAPERS % String(species)), true, _t * 1.15)
 	elif name != "" and ResourceLoader.exists(MODEL % name):
-		f = BodyFigure.of_model(load(MODEL % name), _t * PERSON_SIZE, VIEW_PITCH, VIEW_YAW, true)
+		f = BodyFigure.of_model(load(MODEL % name), _t * WorldMeasure.PERSON_SIZE, WorldMeasure.VIEW_PITCH, WorldMeasure.VIEW_YAW, true)
 	elif name != "" and ResourceLoader.exists(ART % (name + "_paper")):
 		f = SheetFigure.of_picture(load(ART % (name + "_paper")), true, _t * 1.25)
 	else:
 		f = PaperDoll.new()
 		(f as PaperDoll).square = _t
 	_stage.add_child(f)
-	var size: float = SIZES[SPECIES_SIZE.get(species, "medium")] if species != &"" else 1.0
-	_followers[f] = _shadow(Vector2.ZERO, SHADOW_PERSON if name != "" else SHADOW_MONSTER * size)
+	var size: float = WorldMeasure.SIZES[WorldMeasure.SPECIES_SIZE.get(species, "medium")] if species != &"" else 1.0
+	_followers[f] = _shadow(Vector2.ZERO, WorldMeasure.SHADOW_PERSON if name != "" else WorldMeasure.SHADOW_MONSTER * size)
 	_firm_shadow(f)
 	f.face(Vector2(0, 1), true)
 	return f
@@ -413,15 +385,15 @@ func _build_cheats() -> void:
 ## Switches the free flight: the view leaves the tamer, who stands still, and comes back to him when it ends.
 func _set_flying(on: bool) -> void:
 	_flying = on
-	_route.clear()
-	_fly_at = _pos
+	_walker.route.clear()
+	_fly_at = _walker.pos
 	_say("Free flight: %s %s %s %s, faster with %s" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run")] if on else "Free flight ends.")
 
 
 ## The view of the free flight moves, kept inside the map.
 func _fly(delta: float) -> void:
 	var dir := Input.get_vector(&"world_west", &"world_east", &"world_north", &"world_south")
-	var speed := FLY_SPEED * (RUN if Input.is_action_pressed(&"world_run") else 1.0)
+	var speed := FLY_SPEED * (Walker.RUN if Input.is_action_pressed(&"world_run") else 1.0)
 	_fly_at = (_fly_at + dir * speed * delta).clamp(Vector2.ZERO, Vector2(_map.size()))
 
 
@@ -441,18 +413,8 @@ func _process(delta: float) -> void:
 	_roam(delta)
 	_show_ghosts()
 	_met_clock -= delta
-	var dir := Input.get_vector(&"world_west", &"world_east", &"world_north", &"world_south")
+	var dir := _walker.wanted()
 	if dir != Vector2.ZERO:
-		_route.clear()
-	elif not _route.is_empty():
-		var to := _feet(_route[0]) / _t
-		if _pos.distance_to(to) < 0.08:
-			_route.pop_front()
-		else:
-			dir = (to - _pos).normalized()
-	if dir == Vector2.ZERO:
-		_walk_clock = 0.0
-	else:
 		_walk(dir, delta)
 	_follow(delta)
 
@@ -462,7 +424,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"world_walk") and event is InputEventMouse:
 		var c := Vector2i((((event as InputEventMouse).position - _world.position) / _t).floor())
-		_route = _way(_player_at, c)
+		_walker.route = _way(_walker.square(), c)
 		get_viewport().set_input_as_handled()
 
 
@@ -546,58 +508,39 @@ func _show_ghosts() -> void:
 			mat.set_shader_parameter("flip", flips)
 
 
-## The tamer walks freely in `dir` for `delta` seconds: through a door into its house, into a wild monster, or
-## as far as its feet find room, sliding along what stops it and round the corners of stairs.
+## The tamer walks in `dir` for `delta` seconds (`Walker`): through a door into its house, into a wild monster, or
+## as far as its feet find room, round the corners of stairs.
 func _walk(dir: Vector2, delta: float) -> void:
-	var main := Vector2i(int(signf(dir.x)), 0) if absf(dir.x) > absf(dir.y) else Vector2i(0, int(signf(dir.y)))
-	if main != _facing or _walk_clock <= 0.0:
-		_player.face(dir)
-	_facing = main
-	var run := RUN if Input.is_action_pressed(&"world_run") else 1.0
-	var step := dir * SPEED * run * delta
-	if step.y < 0.0 and _doors.has(Vector2i((_pos + Vector2(0, FOOT.position.y + step.y)).floor())):
-		_outside = _player_at
+	var pos := _walker.pos
+	var step := _walker.stride(dir, delta)
+	if step.y < 0.0 and _doors.has(Vector2i((pos + Vector2(0, Walker.FOOT.position.y + step.y)).floor())):
+		_outside = _walker.square()
 		get_tree().change_scene_to_file(INTERIOR_SCENE)
 		return
 	for w in _wild:
 		var at: Vector2 = w.node.position / _t
-		if at.distance_to(_pos + step) < 0.55 and at.distance_to(_pos + step) < at.distance_to(_pos):
-			_route.clear()
+		if at.distance_to(pos + step) < 0.55 and at.distance_to(pos + step) < at.distance_to(pos):
+			_walker.route.clear()
 			if _met_clock <= 0.0:
-				w.node.face(_pos - at)
+				w.node.face(pos - at)
 				w.node.cast()
 				_say("A wild monster! Here the battle would begin.")
 				_met_clock = 1.5
 			return
-	var was := _pos
-	if _fits(_pos + Vector2(step.x, 0)):
-		_pos.x += step.x
-	if _fits(_pos + Vector2(0, step.y)):
-		_pos.y += step.y
-	elif step.x == 0.0:                       # stopped going up or down: slide towards the middle of the square
-		var mid := floorf(_pos.x) + 0.5
-		var nudge := clampf(mid - _pos.x, -absf(step.y), absf(step.y))
-		if _fits(_pos + Vector2(nudge, step.y)):
-			_pos += Vector2(nudge, step.y)
-	if _pos == was:
-		_walk_clock = 0.0
+	if not _walker.walk(dir, delta):
 		return
-	_player_at = Vector2i(_pos.floor())
-	_player.position = _pos * _t
-	_walk_clock -= delta
-	if _walk_clock <= 0.0:
-		_player.walk(STEP_TIME / run)
-		_walk_clock = STEP_TIME / run
-	if _trail.is_empty() or _trail[-1].distance_to(_pos) > 0.04:
-		_trail.append(_pos)
+	_player.position = _walker.pos * _t
+	if _trail.is_empty() or _trail[-1].distance_to(_walker.pos) > 0.04:
+		_trail.append(_walker.pos)
 
 
 ## Whether the tamer's feet have room at `p`: every square under them free and on its level, or a step of the
 ## stairs from the square it stands on.
 func _fits(p: Vector2) -> bool:
-	var here := _player_at
-	for corner: Vector2 in [FOOT.position, FOOT.position + Vector2(FOOT.size.x, 0), FOOT.end,
-			FOOT.position + Vector2(0, FOOT.size.y)]:
+	var here := _walker.square()
+	var foot := Walker.FOOT
+	for corner: Vector2 in [foot.position, foot.position + Vector2(foot.size.x, 0), foot.end,
+			foot.position + Vector2(0, foot.size.y)]:
 		var c := Vector2i((p + corner).floor())
 		if c == here:
 			continue
@@ -605,8 +548,8 @@ func _fits(p: Vector2) -> bool:
 			return false
 		if _level(c) != _level(here) and not (absi(c.x - here.x) + absi(c.y - here.y) == 1 and _passes(here, c)):
 			return false
-	var feet := Rect2(p + FOOT.position, FOOT.size)
-	var now := Rect2(_pos + FOOT.position, FOOT.size)
+	var feet := Walker.box(p)
+	var now := Walker.box(_walker.pos)
 	for b in _solids:
 		if b.intersects(feet) and not b.intersects(now):
 			return false
@@ -633,39 +576,24 @@ func _follow(delta: float) -> void:
 	_friend_at = Vector2i(to.floor())
 	_friend_walk_clock -= delta
 	if _friend_walk_clock <= 0.0:
-		_friend.walk(STEP_TIME)
-		_friend_walk_clock = STEP_TIME
+		_friend.walk(Walker.STEP_TIME)
+		_friend_walk_clock = Walker.STEP_TIME
 
 
 func _move(node: Node2D, from: Vector2i, to: Vector2i) -> void:
 	if from == to:
 		return
 	node.face(Vector2(to - from))
-	node.walk(STEP_TIME)
-	create_tween().tween_property(node, "position", _feet(to), STEP_TIME)
+	node.walk(Walker.STEP_TIME)
+	create_tween().tween_property(node, "position", _feet(to), Walker.STEP_TIME)
 
 
-## The shortest way over free squares, without the first one; empty when there is none.
+## The shortest way over free squares to `to` (`Walker.way`).
 func _way(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	if _blocked.has(to) or from == to:
-		return out
-	var came := {from: from}
-	var open: Array[Vector2i] = [from]
-	while not open.is_empty() and not came.has(to):
-		var c: Vector2i = open.pop_front()
-		for d: Vector2i in DIRS.values():
-			var n := c + d
-			if not came.has(n) and not _blocked.has(n) and not _taken.has(n) and _map.inside(n) and _passes(c, n):
-				came[n] = c
-				open.append(n)
-	if not came.has(to):
-		return out
-	var c := to
-	while c != from:
-		out.push_front(c)
-		c = came[c]
-	return out
+	if _blocked.has(to):
+		return []
+	return Walker.way(from, to, func(a: Vector2i, b: Vector2i) -> bool:
+		return not _blocked.has(b) and not _taken.has(b) and _map.inside(b) and _passes(a, b))
 
 
 ## Now and then a wild paper figure takes a step, never far from where it lives. A model roams (`_roam`).
@@ -673,51 +601,19 @@ func _wander() -> void:
 	for w in _wild:
 		if w.roams or _rng.randf() > 0.45:
 			continue
-		var d: Vector2i = DIRS.values()[_rng.randi_range(0, 3)]
+		var d: Vector2i = DIRS[_rng.randi_range(0, 3)]
 		var to: Vector2i = w.at + d
-		if not _free(to) or not _passes(w.at, to) or to == _player_at or to == _friend_at or absi(to.x - w.home.x) > 2 or absi(to.y - w.home.y) > 1:
+		if not _free(to) or not _passes(w.at, to) or to == _walker.square() or to == _friend_at or absi(to.x - w.home.x) > 2 or absi(to.y - w.home.y) > 1:
 			continue
 		_move(w.node, w.at, to)
 		w.at = to
 
 
-## A wild model walks freely over the map, not from square to square: a few strides in a row, each a little off
-## the way of the last, then it rests and goes on another way. A stride that would end where something stands
-## turns it aside. `at` is the square its feet are on: there the tamer meets it.
+## A wild model roams the map (`Roamer`); `at` is the square its feet are on: there the tamer meets it.
 func _roam(delta: float) -> void:
 	for w in _wild:
-		if not w.roams:
-			continue
-		w.rest -= delta
-		if w.rest > 0.0:
-			continue
-		if w.strides <= 0:
-			w.strides = _rng.randi_range(2, 5)
-			w.heading += _rng.randf_range(-1.8, 1.8)
-			w.rest = _rng.randf_range(0.7, 2.4)
-			continue
-		w.strides -= 1
-		var from: Vector2 = w.node.position
-		var to := from
-		var found := false
-		for attempt in 6:
-			to = from + Vector2.from_angle(w.heading) * _t * STRIDE
-			if _room_at(to, w):
-				found = true
-				break
-			w.heading += _rng.randf_range(0.9, 2.2) * (1.0 if _rng.randf() < 0.5 else -1.0)
-		if not found:
-			w.rest = 0.6
-			continue
-		w.heading += _rng.randf_range(-0.45, 0.45)
-		w.node.face(to - from)
-		w.node.walk(STRIDE_TIME)
-		var even: bool = w.node.body.walks_evenly()      # its strides flow into one another, without a halt between
-		var move := create_tween().tween_property(w.node, "position", to, STRIDE_TIME)
-		if not even:
-			move.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-		w.at = Vector2i((to / _t).floor())
-		w.rest = STRIDE_TIME + (0.0 if even else _rng.randf_range(0.0, 0.22))
+		if w.roams and Roamer.roam(w, delta, _rng, _t, _room_at):
+			w.at = Vector2i((w.to / _t).floor())
 
 
 ## Whether the roaming monster `w` has room to stand with its feet at `p`: nothing that blocks under its body, and
@@ -729,7 +625,7 @@ func _room_at(p: Vector2, w: Dictionary) -> bool:
 		if _blocked.has(under) or _taken.has(under) or _level(under) != level or _map.ground_at(under) == "=":
 			return false
 	var c := Vector2i((p / _t).floor())
-	if c == _player_at or c == _friend_at:
+	if c == _walker.square() or c == _friend_at:
 		return false
 	for other in _wild:
 		if not is_same(other, w) and other.at == c:
