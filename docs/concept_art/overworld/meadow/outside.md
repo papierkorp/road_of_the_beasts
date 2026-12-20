@@ -2,7 +2,7 @@
 
 Prompts of the first region of the overworld, the meadow of the map in the game; each is a complete code block to copy. The look, the base tile and how the game lays the pictures: [overworld.md](../../overworld.md).
 
-**Status: draft.** Grass, path, water, tall grass, the trees, the bush, the rocks and the ledge are in the game, in the look of the overworld, under the names given here in `godot/assets/overworld/`; the sign in the game is an earlier picture; everything from the houses on is untried.
+**Status: draft.** Grass, path, water, tall grass, the trees, the bush, the rocks and the ledge are in the game, in the look of the overworld, under the names given here in `godot/overworld/map/pictures/`; the sign in the game is an earlier picture; everything from the houses on is untried.
 
 | Reference | What |
 |---|---|

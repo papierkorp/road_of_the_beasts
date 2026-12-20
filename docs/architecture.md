@@ -10,10 +10,10 @@ How the game is built anew in its own repository: modules, data, interfaces, fol
 
 ## 1. Principles
 
-1. **Four layers, dependencies one way:** `app → overworld → core ← battle`, and `look` beside them. The battle knows no overworld, save or menu.
+1. **One folder per system, dependencies one way:** `main_menu → overworld, battle → progression → content`, with `figures`, `ui` and `cheats` beside them. A folder holds everything of its system (scripts, scenes, pictures, models) and could be taken into another project with the folders it names. Battle and overworld know nothing of each other and each starts on its own scene: the overworld changes the data, the battle reads them and hands back only a result. The battle knows no overworld, save or menu.
 2. **The rules know no view.** The battle is plain data and code without Nodes: it runs headless, in tests, in the AI and in `sim`.
 3. **One definition of each thing.** Each species, skill, branch and tamer skill is one Resource in `data/`, and nothing holds a second copy.
-4. **Typed data, not dictionaries.** Cards, nodes, upgrades and events are classes with typed fields; ids are `StringName`, each set listed once ([§3](#3-content-corecontent)).
+4. **Typed data, not dictionaries.** Cards, nodes, upgrades and events are classes with typed fields; ids are `StringName`, each set listed once ([§3](#3-content-content)).
 5. **One rule, one place.** Each section of the rule files maps to one file of the battle ([§5](#5-battle)). A new kind of skill is one handler, not a branch in a long `match`.
 6. **Deterministic.** A seeded `RandomNumberGenerator` is passed in, only for spawning a monster and drawing a board; the battle rolls nothing.
 7. **Nothing left over.** What nothing uses is deleted; test switches live in tools and tests.
@@ -22,35 +22,36 @@ How the game is built anew in its own repository: modules, data, interfaces, fol
 
 ```
 project/
-  project.godot           Input Map: every key and button is an action
-  core/                   shared by battle and overworld
-    content/              the definition classes and the registry that loads data/
-    progression/          the single monster, the tamer, growth and the builder
-    ids.gd                every set of ids, once
+  project.godot           Input Map: every key and button is an action; .gitattributes: pictures, models, sounds in Git LFS
+  app/                    the autoloads (settings, phone layout, the save) and the flow between scenes
+  main_menu/              the start scene; the one place that knows both battle and overworld
+  ui/                     theme, fonts, icons, paper shader, the settings panel, the one pause menu
+  cheats/                 the panel of switches for testing
+  content/                the definition classes, every set of ids (ids.gd) and the registry that loads data/
+  progression/            the single monster, the tamer, growth and the builder; shared by battle and overworld
+  data/                   one folder per kind: monsters/ skills/ branches/ tamer_skills/
+  figures/                bodies, figures and the models and pictures of every monster
   battle/
     rules/                the state and the rules: no Node, no view
     ai/                   the opponent, on the public API of the rules
-    view/                 board, screens, panels: reads the state, sends actions
+    board/                the board and its pictures: reads the state, sends actions
+    setup/ screen/ overview/   the screens, each with its scene
     battle_runner.gd      starts a battle from a setup, ends it with a result
-  overworld/              the map, wild monsters, catching, the collection (not defined yet)
-  look/                   theme, fonts, paper shader, bodies, figures, models
-  app/                    main menu, settings, the flow between scenes, save and load
-  data/                   one folder per kind: species/ skills/ branches/ tamer_skills/
-  assets/                 pictures, models, sounds (Git LFS)
-  tests/                  gdUnit4: core/, battle/, look/
+  overworld/              world/ map/ player/ monsters/ interior/ …: one folder per part, each with its pictures
+  tests/                  gdUnit4: content/, progression/, battle/
   tools/                  headless tools: sim, tasks, portraits, the converter (until it has run)
   docs/                   moves here once the rebuild stands
 ```
 
-`core` imports nothing of the other folders; `battle` imports `core` only; `look` reads the look of a species and imports nothing of the rules; `app` wires the rest together.
+`content` imports nothing of the other folders; `progression` imports `content` only; `battle` imports `progression` and `content`, never `overworld` or `main_menu`, and the overworld does the same in turn; `figures` reads the look of a monster and imports nothing of the rules; `ui` imports nothing but its own; `main_menu` and `app` wire the rest together. A picture or model lies in the folder of the system that shows it.
 
-## 3. Content (core/content)
+## 3. Content (content/)
 
 The definitions, loaded once from `data/` by a registry and checked there.
 
 | Class | What it holds |
 |---|---|
-| `SpeciesDef` | id, name, `kin`, `element`, start stats (HP, AP, Tempo), its own skill, its two own masteries, a `LookDef` |
+| `MonsterDef` | id, name, `kin`, `element`, start stats (HP, AP, Tempo), its own skill, its two own masteries, a `LookDef` |
 | `LookDef` | the look alone: body, colour, model, paper figure, what its model strikes with. No rule reads it |
 | `SkillDef` | id, name, `kind`, cost, damage, push (below 0 a pull), shape, reach, hits to a Statue, `also`, what terrain it lays, up to three `UpgradeDef` |
 | `UpgradeDef` | name, `effect`, value |
@@ -60,12 +61,12 @@ The definitions, loaded once from `data/` by a registry and checked there.
 | `Content` | the registry: `species(id)`, `skill(id)`, `branch(id)`, `tamer_skill(id)`, lists of ids, `problems()` |
 
 - **The nodes of a Kin and an Element** are still made from their fields by the rule of the branches ([monsters.md §4](battle/monsters.md#4-the-rule-of-the-branches)), in one function of `content/`, not written into the data.
-- **Ids** (`core/ids.gd`): the skill kinds of [battle.md §5](battle/battle.md#5-skills) (`strike`, `announced`, `rush`, `announced_rush`, `terrain`, `marker`, `swap`, `leap`, `turn`, `hold`, `self`), the effects of nodes and upgrades, the traits, the shapes, the Statue paths, the tamer kinds. The data names them as `StringName`, readable in a `.tres`; `Content.problems()` reports any id not listed. The names of the code are those of the rule files: “announced”, not “surge”.
-- **Read-only in play:** Godot keeps one instance of a loaded Resource, so a change to a loaded `SpeciesDef` would change it for everyone; what changes in play lives in a record ([§4](#4-progression-coreprogression)). The registry loads a folder with `ResourceLoader.list_directory`, which works in an exported build too.
+- **Ids** (`content/ids.gd`): the skill kinds of [battle.md §5](battle/battle.md#5-skills) (`strike`, `announced`, `rush`, `announced_rush`, `terrain`, `marker`, `swap`, `leap`, `turn`, `hold`, `self`), the effects of nodes and upgrades, the traits, the shapes, the Statue paths, the tamer kinds. The data names them as `StringName`, readable in a `.tres`; `Content.problems()` reports any id not listed. The names of the code are those of the rule files: “announced”, not “surge”.
+- **Read-only in play:** Godot keeps one instance of a loaded Resource, so a change to a loaded `MonsterDef` would change it for everyone; what changes in play lives in a record ([§4](#4-progression-progression)). The registry loads a folder with `ResourceLoader.list_directory`, which works in an exported build too.
 - **Texts** of skills, nodes and traits (card, overview) come from one file, `content/texts.gd`, never from the rules.
 - **Export fields:** never an array literal as the default of a packed array type ([godot/README.md](../godot/README.md#adding-content)); a test checks every class.
 
-## 4. Progression (core/progression)
+## 4. Progression (progression/)
 
 The single monster and the tamer as the save keeps them, and the builder that turns them into what fights.
 
@@ -156,7 +157,7 @@ A passive or a trait is looked up where its rule acts (`traits.gd` answers “ho
 ### AI and view
 
 - **AI (`battle/ai`)** uses only `legal`, `apply` and clones of the state; it knows no internals. Its weights are one table.
-- **View (`battle/view`)**: board, setup, battle screen, card, overview. It reads the state, shows events, sends actions; a preview is `apply` on a clone.
+- **View (`battle/board`, `battle/setup`, `battle/screen`, `battle/overview`)**: board, setup, battle screen, card, overview. It reads the state, shows events, sends actions; a preview is `apply` on a clone.
 - **The setup screen** builds `MonsterRecord`s and a `TamerRecord` by hand or at random and calls the builder; it replaces the static session of today.
 
 ## 6. Overworld
@@ -164,23 +165,23 @@ A passive or a trait is looked up where its rule acts (`traits.gd` answers “ho
 Its rules stand in [overworld.md](overworld/overworld.md). It is designed and built first in `godot/`, apart from the battle in the same way, and comes over with the battle. What the architecture fixes:
 
 - It keeps the collection as `MonsterRecord`s and the player's `TamerRecord`, in the save.
-- A wild monster is a `MonsterRecord` the `Spawner` draws when it appears; its look comes from its `SpeciesDef`.
+- A wild monster is a `MonsterRecord` the `Spawner` draws when it appears; its look comes from its `MonsterDef`.
 - It starts a battle with a `BattleSetup` and books the `BattleResult`.
 
-## 7. Look
+## 7. Figures and UI
 
-- `look/`: the theme (`UiTheme`: palette, fonts, controls), the paper shader, `MonsterBody` (bodies from code, models, clips, movements), the figures of the board and of the overworld.
-- It reads `LookDef`, species ids and battle events, never a rule. The Kins of a body come from `core/ids.gd`, not from a list of its own.
+- `figures/`: `MonsterBody` (bodies from code, models, clips, movements), the figures of the board and of the overworld, the models and pictures of every monster. It reads `LookDef`, monster ids and battle events, never a rule. The Kins of a body come from `content/ids.gd`, not from a list of its own.
+- `ui/`: the theme (`UiTheme`: palette, fonts, controls), the paper shader, the settings panel and the one pause menu, which every scene of play adds and fills with its own entries.
 - Key names in texts come from `UiTheme.key_text(action)`; no code asks for a key.
 
 ## 8. App and Save
 
-- `app/`: the main menu, the settings (autoload), the phone layout (autoload), and the flow between screens: menu → setup → battle → back; later menu → overworld → battle → overworld.
+- `app/` and `main_menu/`: the main menu, the settings (autoload), the phone layout (autoload), and the flow between screens: menu → setup → battle → back; later menu → overworld → battle → overworld.
 - **Save:** `SaveGame`, a Resource with `version`, `Array[MonsterRecord]` and the `TamerRecord`, written with `ResourceSaver.save` and read with `ResourceLoader.load` in `user://`; an older version is rewritten on loading. `app` holds it (autoload); the battle never reads it. A `.tres` in `user://` can carry a script that runs on loading, accepted for an offline game.
 
 ## 9. Tests and Tools
 
-- **gdUnit4.** `tests/core`: sound content, the rule of the branches, growth, the builder. `tests/battle`: one case per rule, named by its section, scenarios from a small helper; a battle the AI plays to its end. `tests/look`: the export fields.
+- **gdUnit4.** `tests/content`: sound content, the rule of the branches, the export fields. `tests/progression`: growth, the builder. `tests/battle`: one case per rule, named by its section, scenarios from a small helper; a battle the AI plays to its end.
 - **The rule tests of today** (`godot/tests/battle/test_battle.gd`, 32 cases) are the first cases to port.
 - **Tools:** `sim.gd` (measuring series, only on request), `tasks.gd` (the task table, moves with `docs/`), `portraits.gd`.
 
@@ -188,10 +189,10 @@ Its rules stand in [overworld.md](overworld/overworld.md). It is designed and bu
 
 | Thing | How |
 |---|---|
-| `data/` (64 species, 129 skills, 23 branches, 9 tamer skills) | converted once by a tool that reads the old `.tres` with copies of the old classes; both are deleted afterwards |
-| `assets/` | copied as they are, in Git LFS; `.import` files with LF |
-| `look`: `ui_theme.gd`, `monster_body.gd`, `body_figure.gd`, `sheet_figure.gd`, `ink_figure.gd`, the paper shader | taken over and cleaned; the look fields come from `LookDef` |
-| `game/`: settings, phone layout, menu | taken over; the menu calls `BattleRunner` |
+| `data/` (64 monsters, 129 skills, 23 branches, 9 tamer skills) | converted once by a tool that reads the old `.tres` with copies of the old classes; both are deleted afterwards |
+| Pictures, models, sounds | copied as they are with their folders, in Git LFS; `.import` files with LF |
+| `figures/` and `ui/` | taken over and cleaned; the look fields come from `LookDef` |
+| `app/`, `main_menu/`, `cheats/` | taken over; the menu calls `BattleRunner` |
 | The Input Map, the Android preset | taken over from `project.godot` and `export_presets.cfg` |
 | The rules (`nx_battle.gd`, `nx_unit.gd`, `nx_content.gd`, `nx_build.gd`) | written anew against the rule files; the old code is the reference |
 | Screens (`nx_setup_screen.gd`, `nx_battle_screen.gd`, `nx_board_2d.gd`, `nx_overview.gd`) | written anew on actions and events |
@@ -201,9 +202,9 @@ Its rules stand in [overworld.md](overworld/overworld.md). It is designed and bu
 
 ## 11. Order of the Build
 
-1. `core/content` and the converter: the data loads, `problems()` is empty.
-2. `core/progression`: records, growth, spawner, builder, with tests.
+1. `content/` and the converter: the data loads, `problems()` is empty.
+2. `progression/`: records, growth, spawner, builder, with tests.
 3. `battle/rules` by the table of [§5](#the-rules-battlerules), the rule tests ported part by part.
 4. `battle/ai` and `sim`: battles played to their end.
-5. `battle/view` and `app`: setup, battle, overview, menu; then the phone.
+5. `battle/board`, the screens and `main_menu`: setup, battle, overview, menu; then the phone.
 6. The overworld, by what was built and played in `godot/`.

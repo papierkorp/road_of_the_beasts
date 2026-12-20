@@ -1,6 +1,6 @@
 extends SceneTree
 ## Working pictures of the monsters: renders the body of every species (`MonsterBody`, with the sign of its
-## Element) on paper and saves it as `assets/monster/<id>.png`. A picture that is already there stays, unless the
+## Element) on paper and saves it as `figures/monsters/<id>.png`. A picture that is already there stays, unless the
 ## word `all` is given: painted pictures are not overwritten. Needs a real renderer; see tools/README.md.
 # -- [all]
 
@@ -11,7 +11,7 @@ func _initialize() -> void:
 	var all := OS.get_cmdline_user_args().has("all")
 	var made := 0
 	for id in NxContent.species_ids():
-		var path := "res://assets/monster/%s.png" % String(id)
+		var path := "res://figures/monsters/%s.png" % String(id)
 		if FileAccess.file_exists(path) and not all:
 			continue
 		var sp := NxContent.species(id)

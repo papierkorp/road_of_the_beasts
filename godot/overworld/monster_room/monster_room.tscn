@@ -1,0 +1,48 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://overworld/monster_room/monster_room.gd" id="1_room"]
+
+[node name="MonsterRoom" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_room")
+
+[node name="Room" type="Node2D" parent="."]
+
+[node name="Floor" type="ColorRect" parent="Room"]
+offset_right = 1024.0
+offset_bottom = 640.0
+color = Color(0.36, 0.46, 0.27, 1)
+
+[node name="Spots" type="Node2D" parent="Room"]
+
+[node name="Spot1" type="Marker2D" parent="Room/Spots"]
+position = Vector2(256, 192)
+
+[node name="Spot2" type="Marker2D" parent="Room/Spots"]
+position = Vector2(512, 192)
+
+[node name="Spot3" type="Marker2D" parent="Room/Spots"]
+position = Vector2(768, 192)
+
+[node name="Spot4" type="Marker2D" parent="Room/Spots"]
+position = Vector2(256, 320)
+
+[node name="Spot5" type="Marker2D" parent="Room/Spots"]
+position = Vector2(512, 320)
+
+[node name="Spot6" type="Marker2D" parent="Room/Spots"]
+position = Vector2(768, 320)
+
+[node name="Spot7" type="Marker2D" parent="Room/Spots"]
+position = Vector2(256, 448)
+
+[node name="Spot8" type="Marker2D" parent="Room/Spots"]
+position = Vector2(512, 448)
+
+[node name="Spot9" type="Marker2D" parent="Room/Spots"]
+position = Vector2(768, 448)

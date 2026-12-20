@@ -1,5 +1,5 @@
 """Prints the rig and the clips of a .glb as Blender reads it.
-blender -b --python tools/blender/inspect_glb.py -- assets/monster/nightcoil.glb"""
+blender -b --python tools/blender/inspect_glb.py -- figures/monsters/nightcoil.glb"""
 import sys
 import bpy
 

@@ -11,23 +11,24 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 - `open/<epic>/`: the agent can work without asking; a task that waits for another task stays here and names it under “Prerequisites”.
 - `in-progress/<epic>/`: only for work that outlasts a session.
 - `done/<epic>/`: closed, with a `Closed:` line: fulfilled, dropped or replaced. A closed task is not taken back; a new cause gets a new task.
-- **One task, one file:** `T<number>-<slug>.md`; numbers are never reused (the next free one is T82). A status change moves the file with `git mv`, then the script writes the table ([CLAUDE.md](../CLAUDE.md)).
+- **One task, one file:** `T<number>-<slug>.md`; numbers are never reused (the next free one is T83). A status change moves the file with `git mv`, then the script writes the table ([CLAUDE.md](../CLAUDE.md)).
 - **A task file holds** what is decided (as links), what is built, what it waits for, the open points and “Done when”. A decision goes to [decisions.md](decisions.md), a rule to its rule file; neither stays in the task.
 
 ## Current State
 
-Handover of 2026-12-20, after the audit of the 24 3D models, the first motion made in the model files and the weak and missing clips (T78).
+Handover of 2026-12-20, after `godot/` was laid out by system (one folder per system, [godot/README.md](../godot/README.md)), one pause menu, one way of walking and `data/monsters/`.
 
 - **Read first:** [vision.md](vision.md). The rules of battle, monsters and tamer are settled, the numbers stay working values (decided 2026-12-16 and 17); the game is rebuilt in a new repository the user creates, by [architecture.md](architecture.md), once the overworld is designed and built in `godot/` (T72, T67). The priority is the battle and the two progressions, without regard to the overworld.
 - **The rework is a draft** (T70, “To confirm”; [monsters.md](battle/monsters.md)): 64 monsters (one per pair of Kin and Element), the 53 new ones not measured and not played. Measured ([S065 to S070](simulation_log.md)), AI only: one against one takes 2.6 to 2.9 rounds, 55 to 69 of 100 end in round 2; the side that moves first wins about 70 of 100. Indications, not approvals.
-- **The build:** setup, random battle, an AI battle, a show board, the overview ([godot/README.md](../godot/README.md)); `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
-- **The models** (T63, T75, T79): 24 species are 3D models (`assets/monster/*.glb`, Git LFS); ink on paper stays decided until the user judges it. **Motion is made in the model file with Blender, Godot code for it is kept small** ([tools/README.md](../godot/tools/README.md#models-in-blender), [decisions.md](decisions.md)). Done: seven fliers and floaters hang in the air (emberspit, bloomwing, mistray, driftwisp, windwraith, bladesoul, duskbat), nightcoil sways, bloomwing and duskbat fly with their wings, duskbat's wing cuffs are cut off, bloomwing and nightcoil have a `Death`; the three spirits glide as `Walk`, abysskraken, gravecrawler, ashbloom and silkbrood walk more strongly, thornback has a `Hit` of its own (T78); every model attacks in its own style from its file, the code lunge is gone for models (T76); the Reedtoad's tongue is in its model. every model has a `Cast` for skills without damage and holds a `Charge` while its announced attack waits (T80). Originals lie in `C:\Users\markus\Documents\road_of_the_beasts_model_sources\` and in Git LFS (commits in [tools/README.md](../godot/tools/README.md#models-in-blender)). All checked by numbers and by rendered pictures, none played. Every new model is checked on arrival: facing +z, hover, weak clips, mesh faults.
-- **Overworld demo** (a trial, T73): ground rules 1–13 ([concept_art/overworld.md](concept_art/overworld.md#ground-rules)), the map laid out in the editor (`world_demo.tscn`), one block in the look **Bright**, decided as the direction on 2026-12-20: bright hand-painted fantasy, the figures set apart by a stronger shadow; every other style and its pictures are removed. The prompts outside the meadow's grounds and plants are still in the earlier look (T81); prompts for buildings and rooms are written, untried (T74).
+- **The build:** setup, random battle, an AI battle, a show board, the overview, the overworld demo ([godot/README.md](../godot/README.md)); one folder per system (`app`, `main_menu`, `ui`, `cheats`, `content`, `data`, `figures`, `battle/…`, `overworld/…`), battle and overworld apart, each startable on its own scene; one pause menu (`pause`, Escape) for both; [architecture.md](architecture.md) plans the rebuild in the same folders; `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
+- **The models** (T63, T75, T79): 24 species are 3D models (`figures/monsters/*.glb`, Git LFS); ink on paper stays decided until the user judges it. **Motion is made in the model file with Blender, Godot code for it is kept small** ([tools/README.md](../godot/tools/README.md#models-in-blender), [decisions.md](decisions.md)). Done: seven fliers and floaters hang in the air (emberspit, bloomwing, mistray, driftwisp, windwraith, bladesoul, duskbat), nightcoil sways, bloomwing and duskbat fly with their wings, duskbat's wing cuffs are cut off, bloomwing and nightcoil have a `Death`; the three spirits glide as `Walk`, abysskraken, gravecrawler, ashbloom and silkbrood walk more strongly, thornback has a `Hit` of its own (T78); every model attacks in its own style from its file, the code lunge is gone for models (T76); the Reedtoad's tongue is in its model. every model has a `Cast` for skills without damage and holds a `Charge` while its announced attack waits (T80). Originals lie in `C:\Users\markus\Documents\road_of_the_beasts_model_sources\` and in Git LFS (commits in [tools/README.md](../godot/tools/README.md#models-in-blender)). All checked by numbers and by rendered pictures, none played. Every new model is checked on arrival: facing +z, hover, weak clips, mesh faults.
+- **Overworld demo** (a trial, T73): ground rules 1–13 ([concept_art/overworld.md](concept_art/overworld.md#ground-rules)), the map laid out in the editor (`world_demo.tscn`), one block in the look **Bright** (stylized hand-painted fantasy), the figures set apart by a stronger shadow; every prompt of the overworld is written in it; the tamer walks and runs the same way outside and inside a house (`Walker`); prompts for buildings and rooms are written, untried (T74).
 - **Next, in this order:**
-  1. **User:** makes the board's pictures again from the sharpened prompts with Z Image Turbo ([concept_art/board.md](concept_art/board.md)); if the Blocks stay realistic, with NanoBanana and a reference.
-  2. **User:** makes houses and a town from the prompts in the look of the overworld (T74), then judges the ground rules with them (T73); plays one against one.
+  1. **User:** decides the name of the Current (T82).
+  2. **User:** makes the board's pictures again with NanoBanana and a reference ([concept_art/board.md](concept_art/board.md)): Z Image Turbo tiled the ground and made the wooden Blocks cubes twice.
+  3. **User:** makes houses and a town from the prompts in the look of the overworld (T74), then judges the ground rules with them (T73); plays one against one.
 - **Not looked through:** T63, T67, T70 and T72 were not touched this session. **Nobody checked:** the reworked content by hand; the battle on a phone; the overworld demo played; the new motions in the game.
-- **Tests:** 32 cases, 0 failures, run on 2026-12-20, headless only.
+- **Tests:** 32 cases, 0 failures, run on 2026-12-20 after the new folders, headless; every scene starts without an error, the pause menu opened and closed in the battle and on the map (pictures). The setup leaves 4 MarginContainers unfreed on quitting (seen, not touched).
 
 ## Open Questions for the User
 
@@ -35,7 +36,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| — | none open | — | — |
+| 1 | The name of the Current (Arrow, Gale and Current do not fit) and whether the three peaks become its picture | Drift; the picture stays the sweep in code until a picture fits the board | T82 |
 
 ## Waiting for the User
 
@@ -53,6 +54,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 <!-- tasks:start -->
 | ID | Task | Status | Epic |
 |---|---|---|---|
+| T82 | [The Name of the Current](todo/to-clarify/battle/T82-the-name-of-the-current.md) | to-clarify | battle |
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
 | T67 | [The Frame of a Collection That Lasts](todo/waiting/overworld/T67-the-frame-of-a-collection-that-lasts.md) | waiting | overworld |
 | T73 | [Ground Rules of the Overworld Look](todo/waiting/overworld/T73-ground-rules-of-the-overworld-look.md) | waiting | overworld |

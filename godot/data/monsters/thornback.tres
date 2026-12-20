@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://content/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"thornback"
+display_name = "Thornback"
+look_kin = 2
+look_body = "turtle"
+look_color = Color(0.45, 0.5, 0.3, 1)
+hp = 4
+ap = 4
+tempo = 2
+kin = &"kin_scaled"
+element = &"elem_wood"
+signature = &"shellspin"
+masteries = Array[Dictionary]([{"name": "Thick Shell", "effect": "trait", "value": "steadfast"}, {"name": "Spiked Shell", "effect": "also", "value": "hold"}])

@@ -87,7 +87,7 @@ What the list lacks is moved by the game in code (a hop, a tilt, a stretch), as 
 ## Step 5 · Export
 
 - **Format:** GLB, with skeleton, all animations and the texture embedded.
-- **File:** `godot/assets/monster/reedtoad.glb` (the species id, as with `<species id>_paper.png`).
+- **File:** `godot/figures/monsters/reedtoad.glb` (the species id, as with `<species id>_paper.png`).
 
 Godot imports GLB directly. The game plays the clips by name: `Idle`, `Walk` or `Hop`, `Attack`, `Hit`, `Death`; the model needs the bones `head` and `hips` to be turned the right way.
 

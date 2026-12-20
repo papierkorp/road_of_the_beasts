@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://content/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stoneward"
+display_name = "Stoneward"
+look_kin = 5
+look_body = "golem"
+look_color = Color(0.55, 0.5, 0.45, 1)
+hp = 5
+ap = 4
+tempo = 1
+kin = &"kin_stone"
+element = &"elem_earth"
+signature = &"heave"
+masteries = Array[Dictionary]([{"name": "Bedrock", "effect": "copy_hp", "value": 1}, {"name": "Crushing Weight", "effect": "trait", "value": "fierce"}])

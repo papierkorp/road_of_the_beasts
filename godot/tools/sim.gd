@@ -217,7 +217,7 @@ func _count(tally: Dictionary, group: String, key: String, won: int) -> void:
 
 ## A monster as `NxBuild.random_monster` draws it, with what the options fix: its stat branch, its blueprint, the
 ## nodes it takes first and how it spends the other rises.
-func _monster(sp: NxSpecies, rank: int, rng: RandomNumberGenerator, nature: String, blueprint: String, plan: String, take: String) -> Dictionary:
+func _monster(sp: NxMonster, rank: int, rng: RandomNumberGenerator, nature: String, blueprint: String, plan: String, take: String) -> Dictionary:
 	var talent := int(opt["talent"]) if opt.has("talent") else NxBuild.random_talent(rng)
 	var m := {species = sp.id, talent = talent, nature = StringName(nature) if nature != "" else NxBuild.random_nature(rng),
 		blueprint = StringName(blueprint) if blueprint != "" else NxBuild.random_blueprint(sp, rng),

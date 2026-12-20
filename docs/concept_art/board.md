@@ -36,11 +36,11 @@ The Block has **a look per Element,** 8 pictures; which look a square takes is a
 
 **So that the Block is known in every look,** its form stays and only the material changes: one single squat block, about as wide as it is tall, loose on the ground so it can be pushed and broken; never rooted, never a wall.
 
-**In the game** a Block is a picture, `godot/assets/board/block_<element>.png`, its ground cut away and its foot near the bottom edge; every Element but Wind has one in the ink look, and an Element without a picture is shown in the look of Earth. A picture from these prompts replaces it under the same name. A model of a Block is not loaded by the game.
+**In the game** a Block is a picture, `godot/battle/board/pictures/block_<element>.png`, its ground cut away and its foot near the bottom edge; every Element but Wind has one in the ink look, and an Element without a picture is shown in the look of Earth. A picture from these prompts replaces it under the same name. A model of a Block is not loaded by the game.
 
 ## Plain
 
-The sheet under all squares: nothing happens here, and it must stay quiet so everything else stands out. One picture lies over 3 × 3 squares. **In the game** as `godot/assets/board/plain_stone.png`; a picture from this prompt replaces it under the same name.
+The sheet under all squares: nothing happens here, and it must stay quiet so everything else stands out. One picture lies over 3 × 3 squares. **In the game** as `godot/battle/board/pictures/plain_stone.png`; a picture from this prompt replaces it under the same name.
 
 ```text
 Seamless tileable top-down texture, 1024x1024, the ground of a board in a turn-based tactics game of a xianxia / wuxia fantasy world, seen straight down from directly above, no perspective, no horizon, in the painting style, colours and brushwork of the reference picture. Surface: one single continuous sheet of old weathered bedrock worn smooth, without any slabs, tiles, joints or grid of lines, a soft warm grey with a faint sage-green tone, a few soft patches of lighter and darker stone, a few short fine cracks drawn with thin dark lines, a few tiny tufts of moss and specks of sand, mostly empty and very quiet. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, soft painted brushwork, matte, low in contrast, of a middle brightness (around #8A8C84) so that dark creatures and bright effects both stand out on it; warm, even daylight; no strong highlights, no deep shadows. The game draws the grid of the board itself, so the picture has none. The texture must tile without seams on all four sides. No separate slabs, no joints, no tiles, no border, frame, grid lines, symbols, runes or text. No moss, no water, no objects, no characters.
@@ -48,7 +48,7 @@ Seamless tileable top-down texture, 1024x1024, the ground of a board in a turn-b
 
 ## Current
 
-**In the game** as a sweep drawn in code (three strokes and a head); a picture is not loaded, one from this prompt would be laid as `godot/assets/board/current.png`.
+**In the game** as a sweep drawn in code (three strokes and a head); a picture is not loaded, one from this prompt would be laid as `godot/battle/board/pictures/current.png`.
 
 Carries a monster that enters one square on. No water: a mark whose form is the way it carries, so nothing is laid over it. The game turns the picture; in the picture it points to the top. One picture in the middle of its square, the same for every Element.
 
