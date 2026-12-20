@@ -2,7 +2,7 @@
 
 One picture of a whole screen per candidate style, to judge the feel of the world before its tiles are made (T73). A single tile of grass, a path and a tree cannot show light, colour accents and small details together; a screen can. Each prompt is a complete code block to copy.
 
-**Status: draft, untried.** The four directions grow from the sets liked best on the map (the game's pictures and Mineral, then Ink and Painted): stylised, clean shapes and rich colour rather than realism. The figures in these pictures are only for scale: in the game the tamer and the monsters are realistic 3D models, so judge the world, not the figures.
+**Status: done; Bright chosen** ([bright/set.md](bright/set.md), its two screens there as references). The four directions grow from the sets liked best on the map (the game's pictures and Mineral, then Ink and Painted): stylised, clean shapes and rich colour rather than realism. The figures in these pictures are only for scale: in the game the tamer and the monsters are realistic 3D models, so judge the world, not the figures.
 
 - **Several pictures per prompt;** the one with the most feel is the reference for the tiles of its style.
 - **A style reference** is not needed; the Mineral tree may be added to the first prompt.
