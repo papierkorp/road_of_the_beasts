@@ -2,7 +2,7 @@
 
 What the board shows. Rules: [docs/battle.md §4](../battle/battle.md#4-the-board). Announced attacks and markers are lines the game lays over the squares and need no picture; neither do the plate under the board and the lines between the squares.
 
-**Status: draft, untried.** The prompts ask for the look of the overworld, stylized hand-painted fantasy ([overworld.md](overworld.md#the-look-of-the-overworld)), so that a battle happens in the same world the tamer walks; the monsters keep the look of their models. The game still shows the pictures of the ink look until a new one replaces it.
+**Status: draft.** The prompts ask for the look of the overworld, stylized hand-painted fantasy ([overworld.md](overworld.md#the-look-of-the-overworld)), so that a battle happens in the same world the tamer walks; the monsters keep the look of their models. In the game: the plain ground, the Current and the Block of the meadow (Nano Banana 2 with a reference); the other Blocks are untried.
 
 **Every prompt with a reference picture** of the overworld as the style reference: [the sunny screen](overworld/reference_sunny.png) or [the glade](overworld/reference_glade.png); the Blocks also with the plain ground once it is made.
 
@@ -21,22 +21,19 @@ The board has two layers, and a picture belongs to exactly one of them.
 
 ## The Looks
 
-**One look per board:** every Block of a battle looks the same ([battle.md §4](../battle/battle.md#4-the-board)); the look follows the place of the battle (meadow, snow, desert, mountain …), so the board changes from region to region and never within a battle. Which look belongs to which region is not defined; until then a battle draws one of the looks below. The materials are a draft; the first picture needed is one Block for the meadow.
+**One look per board:** every Block of a battle looks the same ([battle.md §4](../battle/battle.md#4-the-board)); the look follows the region the battle takes place in, so the board changes from region to region and never within a battle. Which Block belongs to which region is a draft (T83); the materials without a region wait for a place that needs them.
 
-| Look | Block |
+| Region | Block |
 |---|---|
-| Wood | root knot |
-| Fire | basalt block |
-| Water | ice block |
-| Earth | rock |
-| Metal | iron block |
-| Wind | wind-worn rock |
-| Shadow | black obelisk |
-| Thunder | fused stone |
+| Meadow | root knot |
+| Snow | ice block |
+| Desert | wind-worn rock |
+| Mountain | rock |
+| — | basalt block, iron block, black obelisk, fused stone |
 
 **So that the Block is known in every look,** its form stays and only the material changes: one single squat block, about as wide as it is tall, loose on the ground so it can be pushed and broken; never rooted, never a wall.
 
-**In the game** a Block is a picture, `godot/battle/board/pictures/block_<element>.png`, its ground cut away and its foot near the bottom edge; so far only the root knot (wood) is in, and a look without a picture is shown as wood. A picture from these prompts is laid under the same name. A model of a Block is not loaded by the game.
+**In the game** a Block is a picture in `godot/battle/board/pictures/`, its ground cut away and its foot near the bottom edge; so far only the root knot is in (`block_wood.png`), and every board shows it. A model of a Block is not loaded by the game.
 
 ## Plain
 
@@ -60,7 +57,7 @@ Flat top-down game icon, 1024x1024, for the board of a turn-based tactics game o
 
 Blocks steps and pushes; it can be pushed and an announced attack breaks it. It stands on its square on a stone-grey disc.
 
-### Block: Wood (root knot)
+### Block: Meadow: root knot
 
 **Done:** in the game as `block_wood.png` (Nano Banana 2), the Block of the meadow.
 
@@ -68,43 +65,43 @@ Blocks steps and pushes; it can be pushed and an announced attack breaks it. It 
 Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: a block (root knot) for the board. A massive knot of old roots torn out of the ground, as round and heavy as a boulder, made only of wood, with no stone and no cube inside: thick roots wound tight into a single round lump, bark split by deep cracks, moss in the hollows, the cut root ends pale. It is about as wide as it is tall, with a flat base, and lies loose on the ground: one heavy piece that could be pushed, not rooted and not part of a wall. View: the whole block in three-quarter view from slightly above, centred, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, like a painted 2D illustration, not a photograph and not a 3D render: soft painted forms with bold clear simple shapes, a clear dark outline round the block and fine dark lines on its main parts, flat areas of fresh saturated colour with soft painted shading, its material readable at a glance; heavy and solid, not cute, not gloomy, not photographic. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: warm sunlight from the upper left, the block lighter on its upper left and darker on its lower right; every form readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark. Nothing under the block: no base, no disc, no rubble.
 ```
 
-### Block: Fire (basalt block)
-
-```text
-Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: a block (basalt block) for the board. A squat block of black basalt columns fused together, cracked by heat, with dull red lava showing deep in two or three seams and ash on its top. It is about as wide as it is tall, with a flat base, and lies loose on the ground: one heavy piece that could be pushed, not rooted and not part of a wall. View: the whole block in three-quarter view from slightly above, centred, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, like a painted 2D illustration, not a photograph and not a 3D render: soft painted forms with bold clear simple shapes, a clear dark outline round the block and fine dark lines on its main parts, flat areas of fresh saturated colour with soft painted shading, its material readable at a glance; heavy and solid, not cute, not gloomy, not photographic. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: warm sunlight from the upper left, the block lighter on its upper left and darker on its lower right; every form readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark. Nothing under the block: no base, no disc, no rubble.
-```
-
-### Block: Water (ice block)
+### Block: Snow: ice block
 
 ```text
 Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: a block (ice block) for the board. A squat block of old ice, clouded and cracked, with frozen air bubbles, a rim of frost and a few short thick icicles on its edges. It is about as wide as it is tall, with a flat base, and lies loose on the ground: one heavy piece that could be pushed, not rooted and not part of a wall. View: the whole block in three-quarter view from slightly above, centred, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, like a painted 2D illustration, not a photograph and not a 3D render: soft painted forms with bold clear simple shapes, a clear dark outline round the block and fine dark lines on its main parts, flat areas of fresh saturated colour with soft painted shading, its material readable at a glance; heavy and solid, not cute, not gloomy, not photographic. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: warm sunlight from the upper left, the block lighter on its upper left and darker on its lower right; every form readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark. Nothing under the block: no base, no disc, no rubble.
 ```
 
-### Block: Earth (rock)
-
-```text
-Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: a block (rock) for the board. A squat, weathered boulder: dark grey-brown stone split by deep cracks, moss in the hollows, old chisel marks on one face. It is about as wide as it is tall, with a flat base, and lies loose on the ground: one heavy piece that could be pushed, not rooted and not part of a wall. View: the whole block in three-quarter view from slightly above, centred, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, like a painted 2D illustration, not a photograph and not a 3D render: soft painted forms with bold clear simple shapes, a clear dark outline round the block and fine dark lines on its main parts, flat areas of fresh saturated colour with soft painted shading, its material readable at a glance; heavy and solid, not cute, not gloomy, not photographic. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: warm sunlight from the upper left, the block lighter on its upper left and darker on its lower right; every form readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark. Nothing under the block: no base, no disc, no rubble.
-```
-
-### Block: Metal (iron block)
-
-```text
-Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: a block (iron block) for the board. A squat cast block of old iron like a huge ingot: pitted and rusted, with a row of heavy rivets, a broken lifting ring on top and hammer dents on one face. It is about as wide as it is tall, with a flat base, and lies loose on the ground: one heavy piece that could be pushed, not rooted and not part of a wall. View: the whole block in three-quarter view from slightly above, centred, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, like a painted 2D illustration, not a photograph and not a 3D render: soft painted forms with bold clear simple shapes, a clear dark outline round the block and fine dark lines on its main parts, flat areas of fresh saturated colour with soft painted shading, its material readable at a glance; heavy and solid, not cute, not gloomy, not photographic. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: warm sunlight from the upper left, the block lighter on its upper left and darker on its lower right; every form readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark. Nothing under the block: no base, no disc, no rubble.
-```
-
-### Block: Wind (wind-worn rock)
+### Block: Desert: wind-worn rock
 
 ```text
 Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: a block (wind-worn rock) for the board. A squat mushroom rock worn by the wind: a broad, heavy cap of hard grey stone on a short thick neck that the blowing sand has eaten thin, its windward side polished smooth and its lee side rough, long streaks scoured across it all in one direction, and three short prayer ribbons in grey-teal and faded cinnabar red knotted close around the neck. Not a cube and not sandstone layers; no hole through it. It is about as wide as it is tall, with a flat base, and lies loose on the ground: one heavy piece that could be pushed, not rooted and not part of a wall. View: the whole block in three-quarter view from slightly above, centred, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, like a painted 2D illustration, not a photograph and not a 3D render: soft painted forms with bold clear simple shapes, a clear dark outline round the block and fine dark lines on its main parts, flat areas of fresh saturated colour with soft painted shading, its material readable at a glance; heavy and solid, not cute, not gloomy, not photographic. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: warm sunlight from the upper left, the block lighter on its upper left and darker on its lower right; every form readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark. Nothing under the block: no base, no disc, no rubble.
 ```
 
-### Block: Shadow (black obelisk)
+### Block: Mountain: rock
+
+```text
+Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: a block (rock) for the board. A squat, weathered boulder: dark grey-brown stone split by deep cracks, moss in the hollows, old chisel marks on one face. It is about as wide as it is tall, with a flat base, and lies loose on the ground: one heavy piece that could be pushed, not rooted and not part of a wall. View: the whole block in three-quarter view from slightly above, centred, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, like a painted 2D illustration, not a photograph and not a 3D render: soft painted forms with bold clear simple shapes, a clear dark outline round the block and fine dark lines on its main parts, flat areas of fresh saturated colour with soft painted shading, its material readable at a glance; heavy and solid, not cute, not gloomy, not photographic. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: warm sunlight from the upper left, the block lighter on its upper left and darker on its lower right; every form readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark. Nothing under the block: no base, no disc, no rubble.
+```
+
+### Block: basalt block
+
+```text
+Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: a block (basalt block) for the board. A squat block of black basalt columns fused together, cracked by heat, with dull red lava showing deep in two or three seams and ash on its top. It is about as wide as it is tall, with a flat base, and lies loose on the ground: one heavy piece that could be pushed, not rooted and not part of a wall. View: the whole block in three-quarter view from slightly above, centred, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, like a painted 2D illustration, not a photograph and not a 3D render: soft painted forms with bold clear simple shapes, a clear dark outline round the block and fine dark lines on its main parts, flat areas of fresh saturated colour with soft painted shading, its material readable at a glance; heavy and solid, not cute, not gloomy, not photographic. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: warm sunlight from the upper left, the block lighter on its upper left and darker on its lower right; every form readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark. Nothing under the block: no base, no disc, no rubble.
+```
+
+### Block: iron block
+
+```text
+Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: a block (iron block) for the board. A squat cast block of old iron like a huge ingot: pitted and rusted, with a row of heavy rivets, a broken lifting ring on top and hammer dents on one face. It is about as wide as it is tall, with a flat base, and lies loose on the ground: one heavy piece that could be pushed, not rooted and not part of a wall. View: the whole block in three-quarter view from slightly above, centred, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, like a painted 2D illustration, not a photograph and not a 3D render: soft painted forms with bold clear simple shapes, a clear dark outline round the block and fine dark lines on its main parts, flat areas of fresh saturated colour with soft painted shading, its material readable at a glance; heavy and solid, not cute, not gloomy, not photographic. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: warm sunlight from the upper left, the block lighter on its upper left and darker on its lower right; every form readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark. Nothing under the block: no base, no disc, no rubble.
+```
+
+### Block: black obelisk
 
 ```text
 Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: a block (black obelisk) for the board. A squat broken obelisk of black stone, its top snapped off at a slant, worn carvings on its faces, hairline cracks with a faint dull violet light deep inside. It is about as wide as it is tall, with a flat base, and lies loose on the ground: one heavy piece that could be pushed, not rooted and not part of a wall. View: the whole block in three-quarter view from slightly above, centred, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, like a painted 2D illustration, not a photograph and not a 3D render: soft painted forms with bold clear simple shapes, a clear dark outline round the block and fine dark lines on its main parts, flat areas of fresh saturated colour with soft painted shading, its material readable at a glance; heavy and solid, not cute, not gloomy, not photographic. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: warm sunlight from the upper left, the block lighter on its upper left and darker on its lower right; every form readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark. Nothing under the block: no base, no disc, no rubble.
 ```
 
-### Block: Thunder (fused stone)
+### Block: fused stone
 
 ```text
 Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: a block (fused stone) for the board. A squat lump of stone fused to dark glass by lightning: a blistered, glossy surface, branching pale blue-white scorch veins running down from its top, a split through the middle. It is about as wide as it is tall, with a flat base, and lies loose on the ground: one heavy piece that could be pushed, not rooted and not part of a wall. View: the whole block in three-quarter view from slightly above, centred, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, like a painted 2D illustration, not a photograph and not a 3D render: soft painted forms with bold clear simple shapes, a clear dark outline round the block and fine dark lines on its main parts, flat areas of fresh saturated colour with soft painted shading, its material readable at a glance; heavy and solid, not cute, not gloomy, not photographic. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: warm sunlight from the upper left, the block lighter on its upper left and darker on its lower right; every form readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark. Nothing under the block: no base, no disc, no rubble.
