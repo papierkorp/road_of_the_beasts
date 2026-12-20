@@ -3,7 +3,7 @@ extends Control
 ## wild monsters. It is a picture to judge the look by: no rule of the overworld lives here, and walking into a wild
 ## monster only says so. The map is laid out in the editor, in the child `Map` of the scene (`WorldMap`: grounds,
 ## styles, rises, what stands, the markers); this script reads it and builds the world at the size of the window.
-## Three styles of pictures stand side by side to compare them (T73): the game's and the test sets Day and Dark.
+## Eight styles of pictures stand side by side to compare them (T73): the game's and the test sets (`WorldMap.STYLES`).
 
 const MENU_SCENE := "res://game/menu.tscn"
 const INTERIOR_SCENE := "res://overworld/interior_demo.tscn"

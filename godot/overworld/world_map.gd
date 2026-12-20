@@ -6,7 +6,7 @@ extends Node2D
 ## - `Ground`, a TileMapLayer of `world_tiles.tres`: grass (also where nothing is painted), tall grass, path, water,
 ##   stairs; the map runs from square (0, 0) to the last painted square.
 ## - `Style`, a TileMapLayer: which pictures a square takes (`STYLES`): the game's (also where nothing is painted),
-##   or one of the test sets Day, Dark, Ink, Painted, Mineral, Autumn; the grounds fray into each other where styles meet.
+##   or one of the test sets Day, Dark, Ink, Painted, Mineral, Autumn, Bright; the grounds fray into each other where styles meet.
 ## - `Rises`: a ReferenceRect each, a rectangle of squares one step higher; a rise on a rise comes after it, at most
 ##   eight. Stairs (`Ground`) lie on the square below a rise's lower edge.
 ## - `Things`: what stands, a `WorldThing` each, its picture and its foot.
@@ -22,7 +22,7 @@ const GROUND_SHADER := "res://overworld/ground.gdshader"
 ## Squares one picture of a ground lies over, each way.
 const GROUND_SPAN := 2.0
 ## The styles by their tile in `Style`: the folder of their pictures in `assets/overworld/`.
-const STYLES: Array[String] = ["", "day/", "dark/", "ink/", "painted/", "mineral/", "autumn/"]
+const STYLES: Array[String] = ["", "day/", "dark/", "ink/", "painted/", "mineral/", "autumn/", "bright/"]
 ## The side in pixels every picture of a ground is brought to, so that the pictures of all styles make one array.
 const GROUND_SIDE := 1024
 ## The grounds by the column of their tile in `Ground`.
@@ -170,7 +170,7 @@ func ground_material() -> ShaderMaterial:
 	var n := size()
 	var map := Image.create_empty(n.x, n.y, false, Image.FORMAT_RGBA8)
 	var styles_a := Image.create_empty(n.x, n.y, false, Image.FORMAT_RGBA8)   # styles 1 to 4, one channel each
-	var styles_b := Image.create_empty(n.x, n.y, false, Image.FORMAT_RGBA8)   # styles 5 and 6
+	var styles_b := Image.create_empty(n.x, n.y, false, Image.FORMAT_RGBA8)   # styles 5 to 7
 	var stairs := Image.create_empty(n.x, n.y, false, Image.FORMAT_RGBA8)
 	for y in n.y:
 		for x in n.x:

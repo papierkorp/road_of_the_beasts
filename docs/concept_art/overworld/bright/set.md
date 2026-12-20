@@ -2,7 +2,7 @@
 
 The pictures of the style Bright, the direction the user liked best of the whole screens ([style_mockups.md](../style_mockups.md#bright--mockup_brightpng)): bright hand-painted fantasy, fresh saturated greens, fine dark outlines, warm sunlight, small lively details. Each prompt is a complete code block to copy. A picture goes to `godot/assets/overworld/bright/` under its name.
 
-**Status: draft, untried.**
+**Status: done; all eight made and on the map as the Bright block (two trees and two rocks kept).**
 
 | Reference | What |
 |---|---|

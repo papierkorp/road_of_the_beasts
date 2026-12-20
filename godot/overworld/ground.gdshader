@@ -7,13 +7,13 @@ shader_type canvas_item;
 // shadow to its right and a dark foot.
 
 // Each ground in every style of pictures, a layer each: the game's, then the test sets Day, Dark, Ink, Painted,
-// Mineral and Autumn.
+// Mineral, Autumn and Bright.
 uniform sampler2DArray grass_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2DArray path_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2DArray water_tex : source_color, filter_linear_mipmap, repeat_enable;
 // r: path, g: water; one texel per square, read between the squares so that a ground fades to the next.
 uniform sampler2D map_tex : filter_linear;
-// The styles 1 to 4 (r, g, b, a) and 5 and 6 (r, g) of each square, read between the squares in the same way.
+// The styles 1 to 4 (r, g, b, a) and 5 to 7 (r, g, b) of each square, read between the squares in the same way.
 uniform sampler2D styles_a_tex : filter_linear;
 uniform sampler2D styles_b_tex : filter_linear;
 // The rises, each a rectangle of squares (x, y, width, height), a rise on a rise after it; at most eight.
@@ -42,14 +42,14 @@ float fbm(vec2 p) {
 	return 0.55 * noise(p) + 0.3 * noise(p * 2.3 + 5.1) + 0.15 * noise(p * 5.7 + 9.3);
 }
 
-// A picture in every style, mixed by the share of each: `wa` styles 0 to 3, `wb` styles 4 to 6; a style without a
+// A picture in every style, mixed by the share of each: `wa` styles 0 to 3, `wb` styles 4 to 7; a style without a
 // share is not read.
 vec3 styled(sampler2DArray t, vec2 uv, vec4 wa, vec4 wb) {
 	vec3 c = vec3(0.0);
 	for (int i = 0; i < 4; i++) {
 		if (wa[i] > 0.001) c += texture(t, vec3(uv, float(i))).rgb * wa[i];
 	}
-	for (int i = 0; i < 3; i++) {
+	for (int i = 0; i < 4; i++) {
 		if (wb[i] > 0.001) c += texture(t, vec3(uv, float(i + 4))).rgb * wb[i];
 	}
 	return c;
@@ -60,7 +60,7 @@ vec3 styled_soft(sampler2DArray t, vec2 uv, float bias, vec4 wa, vec4 wb) {
 	for (int i = 0; i < 4; i++) {
 		if (wa[i] > 0.001) c += texture(t, vec3(uv, float(i)), bias).rgb * wa[i];
 	}
-	for (int i = 0; i < 3; i++) {
+	for (int i = 0; i < 4; i++) {
 		if (wb[i] > 0.001) c += texture(t, vec3(uv, float(i + 4)), bias).rgb * wb[i];
 	}
 	return c;
@@ -71,7 +71,7 @@ vec3 styled_mean(sampler2DArray t, vec4 wa, vec4 wb) {
 	for (int i = 0; i < 4; i++) {
 		if (wa[i] > 0.001) c += textureLod(t, vec3(0.5, 0.5, float(i)), 10.0).rgb * wa[i];
 	}
-	for (int i = 0; i < 3; i++) {
+	for (int i = 0; i < 4; i++) {
 		if (wb[i] > 0.001) c += textureLod(t, vec3(0.5, 0.5, float(i + 4)), 10.0).rgb * wb[i];
 	}
 	return c;
@@ -98,8 +98,8 @@ void fragment() {
 	vec4 sa = texture(styles_a_tex, UV);
 	vec4 sb = texture(styles_b_tex, UV);
 	vec4 wa = vec4(0.0, share(sa.r, 31.0, at), share(sa.g, 57.0, at), share(sa.b, 83.0, at));
-	vec4 wb = vec4(share(sa.a, 109.0, at), share(sb.r, 135.0, at), share(sb.g, 161.0, at), 0.0);
-	float sum = wa.y + wa.z + wa.w + wb.x + wb.y + wb.z;
+	vec4 wb = vec4(share(sa.a, 109.0, at), share(sb.r, 135.0, at), share(sb.g, 161.0, at), share(sb.b, 187.0, at));
+	float sum = wa.y + wa.z + wa.w + wb.x + wb.y + wb.z + wb.w;
 	wa /= max(1.0, sum);
 	wb /= max(1.0, sum);
 	wa.x = 1.0 - min(sum, 1.0);
