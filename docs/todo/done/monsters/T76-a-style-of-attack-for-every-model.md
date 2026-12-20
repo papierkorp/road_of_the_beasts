@@ -1,8 +1,8 @@
 # T76 · A Style of Attack for Every Model
 
+**Closed:** fulfilled: the user accepted the motions as built; what strikes later gets a new task.
 **Decided:** every monster gets an attack of its own, made in its model file ([T79](../../open/monsters/T79-motion-baked-into-the-models.md)), in the style of the table below; the lunge forward and back goes into each clip, the code lunge of `attack()` is taken out ([decisions.md](../../../decisions.md), Way of Working).
 **Built/Measured:** all 24 strike in their style from their file (the scripts of the fliers and spirits, `attacks.py` for the rest; [tools/README.md](../../../../godot/tools/README.md#models-in-blender)); `MonsterBody.attack()` plays the clip alone, the code lunge is left only for bodies without a model and the tongue of the reedtoad. Each looked at as pictures from the front and the side at wind-up, blow and after; not played.
-**Waiting for:** the user sees the attacks in the game.
 **Prerequisites:** —
 **Sources:** audit of the 24 models
 
