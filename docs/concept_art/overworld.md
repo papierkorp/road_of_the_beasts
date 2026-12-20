@@ -85,7 +85,7 @@ What every region of the overworld shares: its look, the base tile and how the g
 | Desert | fine sand | [outside](overworld/desert/outside.md), [inside a house](overworld/desert/interior.md) | no |
 | Snow | snow | [outside](overworld/snow/outside.md), [inside a house](overworld/snow/interior.md) | no |
 
-**A test of the style:** [overworld/style_test.md](overworld/style_test.md), the same few things realistic in daylight and dark as the monsters.
+**A test of the style:** [overworld/style_test.md](overworld/style_test.md), the same few things realistic in daylight and dark as the monsters. Four further styles (ink wash, gouache, blue-and-green mineral colours, autumn colours): [overworld/more_styles.md](overworld/more_styles.md).
 
 **Buildings** of every region until a region has its own: [overworld/buildings/](overworld/buildings/outside.md): the street houses, the workshops, the buildings of trade, training halls, compounds and landmarks outside; inside a training hall ([training](overworld/buildings/training.md)), a workshop ([workshop](overworld/buildings/workshop.md)) and a building of trade ([trade](overworld/buildings/trade.md)). The dwelling is furnished by region.
 
