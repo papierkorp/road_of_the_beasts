@@ -65,27 +65,53 @@ const DIRS := {&"world_north": Vector2i(0, -1), &"world_south": Vector2i(0, 1), 
 
 ## What a figure behind it shows through as an outline: a house or a tree.
 const COVERS: Array[String] = ["house", "house_large", "shop", "tree"]
-## The outline of a figure behind something: so dark and so strong.
-const GHOST := Color(0.08, 0.1, 0.09, 0.42)
-## Draws the figure as an outline only where the picture in front of it is not clear: the covering picture is read at
-## each point through the inverse of its transform (`to_cover`) and the rectangle of its picture (`cover_rect`).
+## The figure behind something: a pale line round it and a faint dark fill, so that it reads on light leaves and
+## on a dark trunk alike; the line so many pixels of the figure's picture wide.
+const GHOST := Color(0.08, 0.1, 0.09, 0.3)
+const GHOST_LINE := Color(0.97, 0.95, 0.85, 0.95)
+const GHOST_WIDTH := 3.0
+## How many pictures in front of a figure its outline is cut to; more are left out.
+const GHOST_COVERS := 4
+## Draws the figure as an outline only where a picture in front of it is not clear: each covering picture is read
+## at each point through the inverse of its transform (`to_x`, `to_y`, `to_o`) and the rectangle of its picture
+## (`rect_at`, `rect_size`), and the outline takes the most covered of them.
 const GHOST_SHADER := """shader_type canvas_item;
 uniform vec4 tone : source_color;
-uniform sampler2D cover_tex : filter_linear;
-uniform vec2 to_cover_x;
-uniform vec2 to_cover_y;
-uniform vec2 to_cover_o;
-uniform vec4 cover_rect;    // the rectangle of the covering picture in its own coordinates
-uniform float cover_flip = 0.0;
+uniform vec4 line : source_color;
+uniform float width = 3.0;
+uniform sampler2D cover_0 : filter_linear;
+uniform sampler2D cover_1 : filter_linear;
+uniform sampler2D cover_2 : filter_linear;
+uniform sampler2D cover_3 : filter_linear;
+uniform int count = 0;
+uniform vec2 to_x[4];
+uniform vec2 to_y[4];
+uniform vec2 to_o[4];
+uniform vec2 rect_at[4];    // the rectangle of each covering picture in its own coordinates
+uniform vec2 rect_size[4];
+uniform float flip[4];
 varying vec2 at;
 void vertex() { at = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy; }
+vec2 cover_uv(int k) {
+	vec2 uv = ((to_x[k] * at.x + to_y[k] * at.y + to_o[k]) - rect_at[k]) / rect_size[k];
+	uv.x = mix(uv.x, 1.0 - uv.x, flip[k]);
+	return uv;
+}
+float inside(vec2 uv) { return step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0); }
 void fragment() {
-	vec2 local = to_cover_x * at.x + to_cover_y * at.y + to_cover_o;
-	vec2 uv = (local - cover_rect.xy) / cover_rect.zw;
-	uv.x = mix(uv.x, 1.0 - uv.x, cover_flip);
-	float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
-	float covered = texture(cover_tex, clamp(uv, 0.0, 1.0)).a * inside;
-	COLOR = vec4(tone.rgb, tone.a * texture(TEXTURE, UV).a * covered);
+	float covered = 0.0;
+	vec2 uv;
+	if (count > 0) { uv = cover_uv(0); covered = max(covered, texture(cover_0, clamp(uv, 0.0, 1.0)).a * inside(uv)); }
+	if (count > 1) { uv = cover_uv(1); covered = max(covered, texture(cover_1, clamp(uv, 0.0, 1.0)).a * inside(uv)); }
+	if (count > 2) { uv = cover_uv(2); covered = max(covered, texture(cover_2, clamp(uv, 0.0, 1.0)).a * inside(uv)); }
+	if (count > 3) { uv = cover_uv(3); covered = max(covered, texture(cover_3, clamp(uv, 0.0, 1.0)).a * inside(uv)); }
+	float a = texture(TEXTURE, UV).a;
+	vec2 d = TEXTURE_PIXEL_SIZE * width;
+	float least = min(min(texture(TEXTURE, UV + vec2(d.x, 0.0)).a, texture(TEXTURE, UV - vec2(d.x, 0.0)).a),
+			min(texture(TEXTURE, UV + vec2(0.0, d.y)).a, texture(TEXTURE, UV - vec2(0.0, d.y)).a));
+	float edge = clamp(a - least, 0.0, 1.0);
+	vec4 c = mix(vec4(tone.rgb, tone.a * a), vec4(line.rgb, line.a * edge), step(0.5, edge));
+	COLOR = vec4(c.rgb, c.a * covered);
 }
 """
 
@@ -468,13 +494,12 @@ func _show_ghosts() -> void:
 			continue
 		var pic: Sprite2D = (f as BodyFigure)._sprite
 		var box := pic.get_global_transform() * pic.get_rect()
-		var cover: Sprite2D = null
+		var covers: Array[Sprite2D] = []
 		for c in _covers:
-			if f.position.y < c.foot:
+			if f.position.y < c.foot and covers.size() < GHOST_COVERS:
 				var r: Rect2 = c.sprite.get_global_transform() * c.sprite.get_rect()
 				if r.intersects(box):
-					cover = c.sprite
-					break
+					covers.append(c.sprite)
 		if not _ghost_of.has(f):
 			var g := Sprite2D.new()
 			var mat := ShaderMaterial.new()
@@ -484,23 +509,41 @@ func _show_ghosts() -> void:
 				_art["ghost"] = sh
 			mat.shader = _art["ghost"]
 			mat.set_shader_parameter("tone", GHOST)
+			mat.set_shader_parameter("line", GHOST_LINE)
+			mat.set_shader_parameter("width", GHOST_WIDTH)
 			g.material = mat
 			g.texture = pic.texture
 			_ghosts.add_child(g)
 			_ghost_of[f] = g
 		var ghost: Sprite2D = _ghost_of[f]
-		ghost.visible = cover != null
+		ghost.visible = not covers.is_empty()
 		if ghost.visible:
 			ghost.global_transform = pic.get_global_transform()
 			var mat := ghost.material as ShaderMaterial
-			var inv := cover.get_global_transform().affine_inverse()
-			var rect := cover.get_rect()
-			mat.set_shader_parameter("cover_tex", cover.texture)
-			mat.set_shader_parameter("to_cover_x", inv.x)
-			mat.set_shader_parameter("to_cover_y", inv.y)
-			mat.set_shader_parameter("to_cover_o", inv.origin)
-			mat.set_shader_parameter("cover_rect", Vector4(rect.position.x, rect.position.y, rect.size.x, rect.size.y))
-			mat.set_shader_parameter("cover_flip", 1.0 if cover.flip_h else 0.0)
+			var to_x := PackedVector2Array()
+			var to_y := PackedVector2Array()
+			var to_o := PackedVector2Array()
+			var rect_at := PackedVector2Array()
+			var rect_size := PackedVector2Array()
+			var flips := PackedFloat32Array()
+			for k in GHOST_COVERS:
+				var cover: Sprite2D = covers[mini(k, covers.size() - 1)]
+				var inv := cover.get_global_transform().affine_inverse()
+				var rect := cover.get_rect()
+				mat.set_shader_parameter("cover_%d" % k, cover.texture)
+				to_x.append(inv.x)
+				to_y.append(inv.y)
+				to_o.append(inv.origin)
+				rect_at.append(rect.position)
+				rect_size.append(rect.size)
+				flips.append(1.0 if cover.flip_h else 0.0)
+			mat.set_shader_parameter("count", covers.size())
+			mat.set_shader_parameter("to_x", to_x)
+			mat.set_shader_parameter("to_y", to_y)
+			mat.set_shader_parameter("to_o", to_o)
+			mat.set_shader_parameter("rect_at", rect_at)
+			mat.set_shader_parameter("rect_size", rect_size)
+			mat.set_shader_parameter("flip", flips)
 
 
 ## The tamer walks freely in `dir` for `delta` seconds: through a door into its house, into a wild monster, or

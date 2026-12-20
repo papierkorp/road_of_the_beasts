@@ -566,6 +566,9 @@ func _square_text(c: Vector2i) -> String:
 ## whose squares hold it.
 func _dir_for(c: Vector2i) -> int:
 	var u := b.active()
+	var here := _own_square(u.skills[_aim_skill])
+	if here.x >= 0:
+		return 0 if c == here else -1
 	var d := c - u.pos
 	if d == Vector2i.ZERO:
 		return -1
@@ -579,6 +582,16 @@ func _dir_for(c: Vector2i) -> int:
 	return 1 if d.x > 0 else 3
 
 
+## The one square a skill that faces nowhere is tapped on: the monster's own square for a skill on itself (Gather,
+## Wind, Overdrive), the square of the mark for a Marker; (-1, -1) for a skill that is aimed to a side.
+func _own_square(card: Dictionary) -> Vector2i:
+	if card.kind in [&"gather", &"overdrive", &"wind"]:
+		return b.active().pos
+	if card.kind == &"marker":
+		return b.area(b.active(), card, 0)[0]
+	return Vector2i(-1, -1)
+
+
 func _pick_skill(i: int) -> void:
 	if not _my_turn() or i < 0 or i >= b.active().skills.size():
 		return
@@ -587,7 +600,7 @@ func _pick_skill(i: int) -> void:
 		return
 	_aim_tamer = -1
 	_aim_skill = i
-	_aim_dir = 0 if b.active().skills[i].kind == &"marker" else -1          # a marker faces nowhere
+	_aim_dir = 0 if _own_square(b.active().skills[i]).x >= 0 else -1          # it faces nowhere
 	_refresh()
 
 
@@ -902,10 +915,11 @@ func _refresh() -> void:
 	if mine and _aim_skill >= 0:
 		var card: Dictionary = u.skills[_aim_skill]
 		var aim := {dirs = [], cells = [], hits = {}, moves = {}, falls = []}
+		var here := _own_square(card)
 		for dir in 4:
-			aim.dirs.append(b.area(u, card, dir))
+			aim.dirs.append([here] if here.x >= 0 and dir == 0 else ([] if here.x >= 0 else b.area(u, card, dir)))
 		if _aim_dir >= 0:
-			aim.cells = b.area(u, card, _aim_dir)
+			aim.cells = [here] if here.x >= 0 else b.area(u, card, _aim_dir)
 			_foresee(b.preview(_aim_skill, _aim_dir), aim)
 		_view.aim = aim
 	if b.over:
@@ -925,7 +939,7 @@ func _refresh() -> void:
 		_hint.text = "Endless AP and Tempo" if NxSession.showcase else "%d AP · %d Tempo" % [u.ap, u.pace]
 	else:
 		var picked: Dictionary = u.skills[_aim_skill]
-		_hint.text = "%s: %s\n%s" % [picked.name, NxContent.card_text(picked, true), "Tap the side it shall face." if _aim_dir < 0 else "Tap again or confirm."]
+		_hint.text = "%s: %s\n%s" % [picked.name, NxContent.card_text(picked, true), "Tap the side it shall face." if _aim_dir < 0 else ("Tap the marked square or confirm." if _own_square(picked).x >= 0 else "Tap again or confirm.")]
 	_view.refresh()
 
 

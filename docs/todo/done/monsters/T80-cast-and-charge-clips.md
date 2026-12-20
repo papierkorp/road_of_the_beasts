@@ -1,5 +1,6 @@
 # T80 · Cast and Charge Clips for Every Model
 
+**Closed:** fulfilled: the user saw Cast and Charge in a battle and likes them; the styles stand as built.
 **Decided:** a model moves by what a skill does, in three clips made in its file: `Attack` for a skill that deals damage (a strike, an announced attack when it acts); `Cast` for a skill without damage (Self, Terrain, Marker, Turn, Hold); `Charge`, a loop held from announcing an attack until it acts. Every model gets a `Cast` of its own, in the style of the table below ([decisions.md](../../../decisions.md), Way of Working).
 **Built/Measured:** all 24 have `Cast` and `Charge` (`tools/blender/casts.py`); the board plays `attack` for a strike, a rush and an announced attack that acts, `charge` for announcing an attack, `cast` for every other skill; a charged body goes back to `Charge` after a hit, ends it when its attack acts, lapses or is broken off, and turns with a Turn skill. Each Cast looked at as pictures at rest, its height and Charge; the change of clips checked headless on the 24 and an auto battle run 40 s without errors; not played.
 **Waiting for:** the user sees Cast and Charge in a battle.
