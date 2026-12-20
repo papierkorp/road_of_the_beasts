@@ -10,7 +10,7 @@
 ## Safety
 
 - **Branch:** `main`. Vor Änderungen Branch und Git-Status prüfen; bei anderem Branch anhalten und nachfragen, nicht selbst wechseln.
-- **Schreibbereich:** `docs/`, diese `CLAUDE.md` und der Ordner `godot/`. Keine Änderungen an anderen Pfaden.
+- **Schreibbereich:** `docs/`, diese `CLAUDE.md`, `AGENTS.md` (verweist nur hierher) und der Ordner `godot/`. Keine Änderungen an anderen Pfaden.
 - **Git:** keine Commits, Branchwechsel, Pulls oder Resets ohne ausdrücklichen Auftrag. Nutzeränderungen erhalten.
 - **Simulationsläufe nur auf ausdrücklichen Auftrag:** keine Messreihen (`godot/tools/sim.gd`) aus eigenem Antrieb, auch nicht zur Absicherung und nicht als stiller Teil einer Rückfrage-Option. Abgesichert wird mit den Regeltests (gdUnit) und kurzen gezielten Prüfungen; eine Serie höchstens vorschlagen.
 - **Ergebnisse von Läufen:** immer mittlere Runden und die Zahl der Kämpfe unter 3 und über 5 Runden nennen. Läufe liefern Indizien, keine Freigabe von Regeln, Preisen oder Balance.
