@@ -25,6 +25,8 @@ var route: Array[Vector2i] = []
 ## The main direction it faces.
 var facing := Vector2i(0, 1)
 var _clock := 0.0
+## The direction the figure was last turned to.
+var _faced := Vector2.ZERO
 
 
 func _init(who: Node2D, room: Callable) -> void:
@@ -75,8 +77,9 @@ func stride(dir: Vector2, delta: float) -> Vector2:
 ## Walks in `dir` for `delta` seconds as far as the feet find room; whether it moved.
 func walk(dir: Vector2, delta: float) -> bool:
 	var main := Vector2i(int(signf(dir.x)), 0) if absf(dir.x) > absf(dir.y) else Vector2i(0, int(signf(dir.y)))
-	if main != facing or _clock <= 0.0:
+	if dir != _faced or _clock <= 0.0:          # every change of direction, also from a slant back to straight
 		figure.face(dir)
+		_faced = dir
 	facing = main
 	var step := stride(dir, delta)
 	var was := pos

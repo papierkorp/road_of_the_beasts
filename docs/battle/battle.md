@@ -69,7 +69,7 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 | Current | has a direction. A Copy that enters is carried 1 square that way, at once; **a Current carries a Copy once per action.** It carries the Copy alone: no row moves, and a square that is not free (the edge, a Block, anyone on it) keeps the Copy where it is. A Copy still standing on it at the start of its own turn is carried again. A Current carries no Statue |
 
 - **What lies on a board** (working values): 6 Blocks and 4 Currents on 7 × 7, 2 and 2 on 5 × 5, each on a square drawn for it alone, anywhere.
-- **A Block has a look by Element** ([concept_art/board.md](../concept_art/board.md#the-looks)): one a Copy lays takes the look of its monster's Element, every other the look drawn for the board. A look changes no rule.
+- **Every Block of a board has the same look,** the look of the board ([concept_art/board.md](../concept_art/board.md#the-looks)), whoever laid it. A look changes no rule.
 
 **The edge falls:** at the start of round 6 and of every third round after it the outermost ring of the board falls, with all that stands on it, Statues too, whatever guards it: 7 × 7 becomes 5 × 5, then 3 × 3, then one square; 5 × 5 becomes 3 × 3, then one square. The ring is marked in the round before. The new edge blocks like the old one. So no battle outlasts round 12; when the last Statues of both sides fall together, it is a draw.
 

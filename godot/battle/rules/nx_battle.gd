@@ -61,10 +61,10 @@ var tamers: Array[Dictionary] = [new_tamer(), new_tamer()]
 var quick := -1
 ## What a moved Block stands on: square → the terrain under it. A Block on Plain has no entry.
 var under := {}
-## The Element whose look the board has. A look changes no rule.
+## The Element whose look the board has, and every Block on it. A look changes no rule.
 var board_look: StringName = &""
-## The look of a Block that a Copy laid: index of the square → the Element of its monster. A square without an
-## entry takes the look of the board.
+## The look of a Block set in another look on the show board (`put_ground`): index of the square → the Element.
+## A square without an entry takes the look of the board; in a battle every Block does.
 var block_look := {}
 ## Bolts a tamer has announced: {cells, damage, unit, side, name}; each strikes at the start of the next turn of
 ## the Copy in whose turn it was called.
@@ -333,15 +333,6 @@ func _at(c: Vector2i) -> int:
 ## The Element whose look the Block on `c` takes.
 func look(c: Vector2i) -> StringName:
 	return block_look.get(_at(c), board_look)
-
-
-## Notes whose look the Block just laid on `c` takes: `by` laid it, or the board (a tamer) with null.
-func _set_look(c: Vector2i, by: NxUnit = null) -> void:
-	var sp := NxContent.species(by.species) if by != null else null
-	if sp == null or sp.element == board_look:
-		block_look.erase(_at(c))
-	else:
-		block_look[_at(c)] = sp.element
 
 
 func ground(c: Vector2i) -> int:
@@ -825,7 +816,6 @@ func _raise_blocks(card: Dictionary, squares: Array[Vector2i]) -> void:
 	for sq in squares:
 		if ground(sq) == PLAIN and unit_at(sq) == null:
 			terrain[_at(sq)] = BLOCK
-			_set_look(sq)
 			laid.append(sq)
 			_log("terrain", null, "", 0, sq, sq)
 	if int(card.damage) <= 0:
@@ -966,8 +956,6 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 				if not block and card.shape == &"cup":       # a cup of Currents carries toward the square it stands around
 					kind = CURRENT_N + DIRS.find(centre - c)
 				terrain[_at(c)] = kind
-				if block:
-					_set_look(c, u)
 				_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[kind]], 0, c, c)
 				var on := unit_at(c)
 				if on != null and on.side != u.side and int(card.damage) > 0:      # by its upgrades it hurts who stands there
@@ -1033,7 +1021,6 @@ func _also(u: NxUnit, card: Dictionary, dir: int) -> void:
 			for c in area(u, card, dir):
 				if ground(c) == PLAIN and unit_at(c) == null:
 					terrain[_at(c)] = BLOCK
-					_set_look(c, u)
 					_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[BLOCK]], 0, c, c)
 		&"current":
 			var kind := CURRENT_N + (dir + 2) % 4       # toward the Copy

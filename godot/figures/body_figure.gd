@@ -11,6 +11,8 @@ const CAM_PITCH := 30.0
 ## straight from the front. A little to the side, so that it looks the way it moves and still shows some depth.
 const CAM_YAW := 6.0
 const LOOK_Y := 0.6
+## How far toward the front of its ground a figure in the overworld is sorted: 0 its feet, 1 the front.
+const SORT_AHEAD := 0.5
 
 var body: MonsterBody
 var _sprite: Sprite2D
@@ -21,6 +23,14 @@ var _stretch := 1.0
 ## Pixels of the picture it is rendered into, each way: in the overworld as many as it covers on screen, stretched,
 ## so that a large figure stays sharp.
 var _px := VIEW_PX
+## In the overworld (`upright`): the corners of the body's ground at rest, as (x, z) in units. The picture is sorted
+## among the things of the overworld halfway between its feet and the front of this ground as the body now turns
+## (`SORT_AHEAD`): a long body's front legs are seldom drawn behind grass they stand before, and it still stands in
+## the grass of its own square.
+var _ground := PackedVector2Array()
+## Pixels on screen of one unit, and where the picture stands above the feet.
+var _unit := 0.0
+var _lift := 0.0
 
 
 static func has_model(species: StringName) -> bool:
@@ -56,12 +66,49 @@ static func of_body(p_body: MonsterBody, square: float, pitch := CAM_PITCH, yaw 
 	f._sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	f.add_child(f._sprite)
 	f.resize(square)
+	if upright:
+		f._ground = _ground_of(f.body)
+		f.y_sort_enabled = true
+	f.set_process(upright)
 	return f
 
 
 func resize(square: float) -> void:
 	_sprite.scale = Vector2(1.0, _stretch) * square / (_px / VIEW_UNITS)
-	_sprite.position = Vector2(0, -LOOK_Y * cos(deg_to_rad(_pitch)) * _stretch * square)
+	_unit = square
+	_lift = -LOOK_Y * cos(deg_to_rad(_pitch)) * _stretch * square
+	_sprite.position = Vector2(0, _lift)
+	_sprite.offset = Vector2.ZERO
+
+
+## The picture stands `SORT_AHEAD` of the way to the front of the body's ground and is drawn up from there, so that it
+## sorts by that point.
+func _process(_delta: float) -> void:
+	var yaw := body.rotation.y
+	var front := 0.0
+	for g in _ground:
+		front = maxf(front, -g.x * sin(yaw) + g.y * cos(yaw))
+	var ahead := SORT_AHEAD * front * _unit * sin(deg_to_rad(_pitch)) * _stretch
+	_sprite.position = Vector2(0, ahead)
+	_sprite.offset = Vector2(0, (_lift - ahead) / _sprite.scale.y)
+
+
+## The corners of the box round every mesh of `b` at rest, on the ground: (x, z) in the body's own units.
+static func _ground_of(b: MonsterBody) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for mi: MeshInstance3D in b.find_children("*", "MeshInstance3D", true, false):
+		if mi.get_parent() is MeshInstance3D:      # an ink line on its mesh
+			continue
+		var to_body := Transform3D.IDENTITY
+		var n: Node3D = mi
+		while n != b:
+			to_body = n.transform * to_body
+			n = n.get_parent()
+		var box := mi.get_aabb()
+		for i in 8:
+			var p := to_body * box.get_endpoint(i)
+			out.append(Vector2(p.x, p.z))
+	return out
 
 
 func face(dir: Vector2, at_once := false) -> void:

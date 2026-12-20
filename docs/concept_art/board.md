@@ -21,9 +21,9 @@ The board has two layers, and a picture belongs to exactly one of them.
 
 ## The Looks
 
-The Block has **a look per Element,** 8 pictures; which look a square takes is a rule ([battle.md §4](../battle/battle.md#4-the-board)). The materials are a draft.
+**One look per board:** every Block of a battle looks the same ([battle.md §4](../battle/battle.md#4-the-board)); the look follows the place of the battle (meadow, snow, desert, mountain …), so the board changes from region to region and never within a battle. Which look belongs to which region is not defined; until then a battle draws one of the looks below. The materials are a draft; the first picture needed is one Block for the meadow.
 
-| Element | Block |
+| Look | Block |
 |---|---|
 | Wood | root knot |
 | Fire | basalt block |

@@ -460,7 +460,7 @@ func _show_ghosts() -> void:
 		var box := pic.get_global_transform() * pic.get_rect()
 		var covers: Array[Sprite2D] = []
 		for c in _covers:
-			if f.position.y < c.foot and covers.size() < GHOST_COVERS:
+			if f.position.y + pic.position.y < c.foot and covers.size() < GHOST_COVERS:   # the picture sorts at its own point
 				var r: Rect2 = c.sprite.get_global_transform() * c.sprite.get_rect()
 				if r.intersects(box):
 					covers.append(c.sprite)
@@ -483,6 +483,7 @@ func _show_ghosts() -> void:
 		ghost.visible = not covers.is_empty()
 		if ghost.visible:
 			ghost.global_transform = pic.get_global_transform()
+			ghost.offset = pic.offset
 			var mat := ghost.material as ShaderMaterial
 			var to_x := PackedVector2Array()
 			var to_y := PackedVector2Array()
