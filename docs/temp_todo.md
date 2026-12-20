@@ -21,11 +21,12 @@ Handover of 2026-12-20, after the audit of the 24 3D models, the first motion ma
 - **Read first:** [vision.md](vision.md). The rules of battle, monsters and tamer are settled, the numbers stay working values (decided 2026-12-16 and 17); the game is rebuilt in a new repository the user creates, by [architecture.md](architecture.md), once the overworld is designed and built in `godot/` (T72, T67). The priority is the battle and the two progressions, without regard to the overworld.
 - **The rework is a draft** (T70, “To confirm”; [monsters.md](battle/monsters.md)): 64 monsters (one per pair of Kin and Element), the 53 new ones not measured and not played. Measured ([S065 to S070](simulation_log.md)), AI only: one against one takes 2.6 to 2.9 rounds, 55 to 69 of 100 end in round 2; the side that moves first wins about 70 of 100. Indications, not approvals.
 - **The build:** setup, random battle, an AI battle, a show board, the overview ([godot/README.md](../godot/README.md)); `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
-- **The models** (T63, T75, T79): 24 species are 3D models (`assets/monster/*.glb`, Git LFS); ink on paper stays decided until the user judges it. **Motion is made in the model file with Blender, Godot code for it is kept small** ([tools/README.md](../godot/tools/README.md#models-in-blender), [decisions.md](decisions.md)). Done: seven fliers and floaters hang in the air (emberspit, bloomwing, mistray, driftwisp, windwraith, bladesoul, duskbat), nightcoil sways, bloomwing and duskbat fly with their wings, duskbat's wing cuffs are cut off, bloomwing and nightcoil have a `Death`; the three spirits glide as `Walk`, abysskraken, gravecrawler, ashbloom and silkbrood walk more strongly, thornback has a `Hit` of its own (T78); every model attacks in its own style from its file, the code lunge is gone for models (T76). Originals lie in `C:\Users\markus\Documents\road_of_the_beasts_model_sources\` and in Git LFS (commits in [tools/README.md](../godot/tools/README.md#models-in-blender)). All checked by numbers and by rendered pictures, none played. Every new model is checked on arrival: facing +z, hover, weak clips, mesh faults.
+- **The models** (T63, T75, T79): 24 species are 3D models (`assets/monster/*.glb`, Git LFS); ink on paper stays decided until the user judges it. **Motion is made in the model file with Blender, Godot code for it is kept small** ([tools/README.md](../godot/tools/README.md#models-in-blender), [decisions.md](decisions.md)). Done: seven fliers and floaters hang in the air (emberspit, bloomwing, mistray, driftwisp, windwraith, bladesoul, duskbat), nightcoil sways, bloomwing and duskbat fly with their wings, duskbat's wing cuffs are cut off, bloomwing and nightcoil have a `Death`; the three spirits glide as `Walk`, abysskraken, gravecrawler, ashbloom and silkbrood walk more strongly, thornback has a `Hit` of its own (T78); every model attacks in its own style from its file, the code lunge is gone for models (T76); the Reedtoad's tongue is in its model. Next: a `Cast` and a `Charge` clip for every model (T80). Originals lie in `C:\Users\markus\Documents\road_of_the_beasts_model_sources\` and in Git LFS (commits in [tools/README.md](../godot/tools/README.md#models-in-blender)). All checked by numbers and by rendered pictures, none played. Every new model is checked on arrival: facing +z, hover, weak clips, mesh faults.
 - **Overworld demo** (a trial, T73): ground rules 1–13 ([concept_art/overworld.md](concept_art/overworld.md#ground-rules)), the map laid out in the editor (`world_demo.tscn`) in seven blocks (the game's pictures, Day, Dark, Ink, Painted, Mineral, Autumn); `world_look` (L) steps through 7 ways of setting the figures apart. Day and Dark are two candidate styles for the whole world ([style_test.md](concept_art/overworld/style_test.md)); grass, path and tree of both stand on the map. Prompts for buildings and rooms are written, untried (T74).
 - **Next, in this order:**
-  1. **Agent:** a movement for announcing a skill (T77): a held wind-up of each model's `Attack` or a gathering per Kin.
-  2. **User:** makes the rest of the test sets Day and Dark and chooses the style (T73); makes buildings (T74); plays one against one.
+  1. **User:** goes through the `Cast` styles of T80.
+  2. **Agent:** builds `Cast` and `Charge` for the 24 and the choice of clip by the kind of skill (T80).
+  3. **User:** makes the rest of the test sets Day and Dark and chooses the style (T73); makes buildings (T74); plays one against one.
 - **Not looked through:** T63, T67, T70, T72, T73 and T74 were not touched this session. **Nobody checked:** the reworked content by hand; the battle on a phone; the overworld demo played; the new motions in the game.
 - **Tests:** 32 cases, 0 failures, run on 2026-12-20, headless only.
 
@@ -35,7 +36,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| — | none open | — | — |
+| 1 | The `Cast` style of each of the 24 models (roar, swell, hood up, spread …) | the table in T80 as drafted | T80 |
 
 ## Waiting for the User
 
@@ -53,14 +54,14 @@ Only what can be decided today without a test. Every recommendation is a draft.
 <!-- tasks:start -->
 | ID | Task | Status | Epic |
 |---|---|---|---|
+| T80 | [Cast and Charge Clips for Every Model](todo/to-clarify/monsters/T80-cast-and-charge-clips.md) | to-clarify | monsters |
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
 | T67 | [The Frame of a Collection That Lasts](todo/waiting/overworld/T67-the-frame-of-a-collection-that-lasts.md) | waiting | overworld |
 | T73 | [Ground Rules of the Overworld Look](todo/waiting/overworld/T73-ground-rules-of-the-overworld-look.md) | waiting | overworld |
 | T74 | [Buildings of a Wuxia World](todo/waiting/overworld/T74-buildings-of-a-wuxia-world.md) | waiting | overworld |
 | T63 | [The Look: Ink on Paper](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
 | T72 | [The Rebuild in a New Repository](todo/waiting/project/T72-the-rebuild-in-a-new-repository.md) | waiting | project |
-| T77 | [A Movement for Announcing a Skill](todo/open/monsters/T77-a-movement-for-announcing.md) | open | monsters |
 | T79 | [Motion Baked into the Model Files](todo/open/monsters/T79-motion-baked-into-the-models.md) | open | monsters |
 
-Closed: T66, T68, T69, T71, T75, T76, T78 ([todo/done/](todo/done/)).
+Closed: T66, T68, T69, T71, T75–T78 ([todo/done/](todo/done/)).
 <!-- tasks:end -->

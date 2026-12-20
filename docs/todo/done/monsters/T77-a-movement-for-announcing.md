@@ -1,5 +1,6 @@
 # T77 · A Movement for Announcing a Skill
 
+**Closed:** replaced by T80 (a `Charge` loop from announcing until the attack acts, and a `Cast` for skills without damage).
 **Decided:** —
 **Prerequisites:** — (every model has an `Attack` of its own, T76)
 **Sources:** audit of the 22 models; `nx_board_2d.gd` (`announce` calls `cast()`)
