@@ -2,13 +2,13 @@
 
 What every region of the overworld shares: its look, the base tile and how the game lays the pictures, and the tamer ([godot/README.md](../../godot/README.md#look-ink-on-paper)). The prompts of each region stand in a file of their own; each is a complete code block to copy. The rules of the overworld and its regions are not defined (T67).
 
-**Status: draft.** The meadow's grounds and what grows on them are in the game in the look below, the transitions made in code; its sign, houses and room, the buildings and the other regions are prompts in an earlier look, to be rewritten (T81); the tamer is in the game as a model (T63).
+**Status: draft.** The meadow's grounds and what grows on them are in the game in the look below, the transitions made in code; every other prompt is written in this look and untried; the sign, the houses and the room in the game are earlier pictures; the tamer is in the game as a model (T63).
 
 ## The Look of the Overworld
 
 **Status: decided** as the direction of the overworld.
 
-**Bright,** in the usual term **stylized hand-painted fantasy:** the map of a monster-collecting adventure seen from above, in fresh saturated greens and warm sunlight from the upper left, softly painted with fine dark outlines round every thing, with small lively details (a few flowers, berries, moss, a little magic); friendly and readable, never gloomy. The grounds are calmer than what stands on them, as they repeat over the whole map. The 3D monsters and the tamer keep their own look; each stands on a firm shadow ([Ground Rules](#ground-rules) 10). The references of the look: [the sunny screen](overworld/reference_sunny.png) and [the glade](overworld/reference_glade.png).
+**Bright,** in the usual term **stylized hand-painted fantasy:** the map of a monster-collecting adventure seen from above, in fresh saturated greens and warm sunlight from the upper left, softly painted with fine dark outlines round every thing, with small lively details (a few flowers, berries, moss, a little magic); friendly and readable, never gloomy. The grounds are calmer than what stands on them, as they repeat over the whole map. The 3D monsters and the tamer keep their own look; each stands on a firm shadow ([Ground Rules](#ground-rules) 10). The references of the look: [the sunny screen](overworld/reference_sunny.png) and [the glade](overworld/reference_glade.png); a generator that takes reference pictures gets one of them with every prompt, and each prompt also names the look in words, so that it holds without them.
 
 ## Ground Rules
 

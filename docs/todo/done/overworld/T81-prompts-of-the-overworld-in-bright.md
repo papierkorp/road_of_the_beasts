@@ -1,5 +1,6 @@
 # T81 · Prompts of the Overworld in Bright
 
+**Closed:** fulfilled: every prompt of the overworld names stylized hand-painted fantasy in words, so it holds with or without the reference pictures; the earlier pictures in the game (sign, houses, room) stay until new ones are made (T73, T74).
 **Decided:** Bright is the one look of the overworld ([concept_art/overworld.md](../../../concept_art/overworld.md#the-look-of-the-overworld), [decisions.md](../../../decisions.md), Overworld).
 **Built/Measured:** the meadow's grounds, tall grass, trees, bush, rocks and ledge are made in Bright and in the game ([meadow/outside.md](../../../concept_art/overworld/meadow/outside.md)); every other prompt of the overworld is written in the earlier look (painted realism, no outlines).
 **Prerequisites:** none.

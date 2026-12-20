@@ -24,8 +24,8 @@ Handover of 2026-12-20, after the audit of the 24 3D models, the first motion ma
 - **The models** (T63, T75, T79): 24 species are 3D models (`assets/monster/*.glb`, Git LFS); ink on paper stays decided until the user judges it. **Motion is made in the model file with Blender, Godot code for it is kept small** ([tools/README.md](../godot/tools/README.md#models-in-blender), [decisions.md](decisions.md)). Done: seven fliers and floaters hang in the air (emberspit, bloomwing, mistray, driftwisp, windwraith, bladesoul, duskbat), nightcoil sways, bloomwing and duskbat fly with their wings, duskbat's wing cuffs are cut off, bloomwing and nightcoil have a `Death`; the three spirits glide as `Walk`, abysskraken, gravecrawler, ashbloom and silkbrood walk more strongly, thornback has a `Hit` of its own (T78); every model attacks in its own style from its file, the code lunge is gone for models (T76); the Reedtoad's tongue is in its model. every model has a `Cast` for skills without damage and holds a `Charge` while its announced attack waits (T80). Originals lie in `C:\Users\markus\Documents\road_of_the_beasts_model_sources\` and in Git LFS (commits in [tools/README.md](../godot/tools/README.md#models-in-blender)). All checked by numbers and by rendered pictures, none played. Every new model is checked on arrival: facing +z, hover, weak clips, mesh faults.
 - **Overworld demo** (a trial, T73): ground rules 1–13 ([concept_art/overworld.md](concept_art/overworld.md#ground-rules)), the map laid out in the editor (`world_demo.tscn`), one block in the look **Bright**, decided as the direction on 2026-12-20: bright hand-painted fantasy, the figures set apart by a stronger shadow; every other style and its pictures are removed. The prompts outside the meadow's grounds and plants are still in the earlier look (T81); prompts for buildings and rooms are written, untried (T74).
 - **Next, in this order:**
-  1. **Agent:** rewrites the prompts of the overworld in Bright (T81).
-  2. **User:** makes the pictures of the board from its prompts in the overworld's look ([concept_art/board.md](concept_art/board.md)); walks the overworld demo and judges the rules (T73); makes buildings from the rewritten prompts (T74); plays one against one.
+  1. **User:** makes the board's pictures again from the sharpened prompts with Z Image Turbo ([concept_art/board.md](concept_art/board.md)); if the Blocks stay realistic, with NanoBanana and a reference.
+  2. **User:** makes houses and a town from the prompts in the look of the overworld (T74), then judges the ground rules with them (T73); plays one against one.
 - **Not looked through:** T63, T67, T70 and T72 were not touched this session. **Nobody checked:** the reworked content by hand; the battle on a phone; the overworld demo played; the new motions in the game.
 - **Tests:** 32 cases, 0 failures, run on 2026-12-20, headless only.
 
@@ -60,7 +60,6 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T63 | [The Look: Ink on Paper](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
 | T72 | [The Rebuild in a New Repository](todo/waiting/project/T72-the-rebuild-in-a-new-repository.md) | waiting | project |
 | T79 | [Motion Baked into the Model Files](todo/open/monsters/T79-motion-baked-into-the-models.md) | open | monsters |
-| T81 | [Prompts of the Overworld in Bright](todo/open/overworld/T81-prompts-of-the-overworld-in-bright.md) | open | overworld |
 
-Closed: T66, T68, T69, T71, T75–T78, T80 ([todo/done/](todo/done/)).
+Closed: T66, T68, T69, T71, T75–T78, T80, T81 ([todo/done/](todo/done/)).
 <!-- tasks:end -->
