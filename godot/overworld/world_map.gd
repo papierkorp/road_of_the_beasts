@@ -6,7 +6,7 @@ extends Node2D
 ## - `Ground`, a TileMapLayer of `world_tiles.tres`: grass (also where nothing is painted), tall grass, path, water,
 ##   stairs; the map runs from square (0, 0) to the last painted square.
 ## - `Style`, a TileMapLayer: which pictures a square takes (`STYLES`): the game's (also where nothing is painted),
-##   the test set Day or the test set Dark; the grounds fray into each other where styles meet.
+##   or one of the test sets Day, Dark, Ink, Painted, Mineral, Autumn; the grounds fray into each other where styles meet.
 ## - `Rises`: a ReferenceRect each, a rectangle of squares one step higher; a rise on a rise comes after it, at most
 ##   eight. Stairs (`Ground`) lie on the square below a rise's lower edge.
 ## - `Things`: what stands, a `WorldThing` each, its picture and its foot.
@@ -21,9 +21,14 @@ const GROUND_SHADER := "res://overworld/ground.gdshader"
 ## Squares one picture of a ground lies over, each way.
 const GROUND_SPAN := 2.0
 ## The styles by their tile in `Style`: the folder of their pictures in `assets/overworld/`.
-const STYLES: Array[String] = ["", "day/", "dark/"]
+const STYLES: Array[String] = ["", "day/", "dark/", "ink/", "painted/", "mineral/", "autumn/"]
+## The side in pixels every picture of a ground is brought to, so that the pictures of all styles make one array.
+const GROUND_SIDE := 1024
 ## The grounds by the column of their tile in `Ground`.
 const GROUNDS: Array[String] = [".", ":", ",", "~", "="]
+
+## The pictures of each ground in all styles as one array each (`_ground_array`), made once.
+static var _arrays := {}
 
 var _preview: ColorRect
 var _seen := PackedByteArray()
@@ -146,28 +151,38 @@ static func picture(name: String, style: int) -> Texture2D:
 	return load(path) if path != "" else null
 
 
-## The grounds of the whole map for `GROUND_SHADER`: the pictures of each style and a map of one pixel per square,
-## from which the shader lays them and makes every transition. The material does not depend on the size it is drawn at.
+## The grounds of the whole map for `GROUND_SHADER`: the pictures of each ground in all styles as an array, and maps
+## of one pixel per square, from which the shader lays them and makes every transition. The material does not depend
+## on the size it is drawn at.
 func ground_material() -> ShaderMaterial:
 	var n := size()
 	var map := Image.create_empty(n.x, n.y, false, Image.FORMAT_RGBA8)
+	var styles_a := Image.create_empty(n.x, n.y, false, Image.FORMAT_RGBA8)   # styles 1 to 4, one channel each
+	var styles_b := Image.create_empty(n.x, n.y, false, Image.FORMAT_RGBA8)   # styles 5 and 6
 	var stairs := Image.create_empty(n.x, n.y, false, Image.FORMAT_RGBA8)
 	for y in n.y:
 		for x in n.x:
 			var c := Vector2i(x, y)
 			var k := ground_at(c)
 			var s := style_at(c)
-			map.set_pixel(x, y, Color(1.0 if k in [",", "="] else 0.0, 1.0 if k == "~" else 0.0, 1.0 if s == 1 else 0.0,
-					1.0 if s == 2 else 0.0))
+			map.set_pixel(x, y, Color(1.0 if k in [",", "="] else 0.0, 1.0 if k == "~" else 0.0, 0.0))
+			var a := Color(0, 0, 0, 0)
+			var b := Color(0, 0, 0, 0)
+			if s >= 1 and s <= 4:
+				a[s - 1] = 1.0
+			elif s >= 5:
+				b[s - 5] = 1.0
+			styles_a.set_pixel(x, y, a)
+			styles_b.set_pixel(x, y, b)
 			stairs.set_pixel(x, y, Color(1.0 if k == "=" else 0.0, 0.0, 0.0))
 	var mat := ShaderMaterial.new()
 	mat.shader = load(GROUND_SHADER)
-	var suffix := ["", "2", "3"]
-	for s in STYLES.size():
-		for part in ["grass", "path", "water"]:
-			mat.set_shader_parameter(part + suffix[s] + "_tex", picture("ground_" + part, s))
-		mat.set_shader_parameter("ledge" + suffix[s] + "_tex", picture("ledge", s))
+	for part in ["grass", "path", "water"]:
+		mat.set_shader_parameter(part + "_tex", _ground_array("ground_" + part))
+	mat.set_shader_parameter("ledge_tex", _ground_array("ledge"))
 	mat.set_shader_parameter("map_tex", ImageTexture.create_from_image(map))
+	mat.set_shader_parameter("styles_a_tex", ImageTexture.create_from_image(styles_a))
+	mat.set_shader_parameter("styles_b_tex", ImageTexture.create_from_image(styles_b))
 	mat.set_shader_parameter("stairs_tex", ImageTexture.create_from_image(stairs))
 	var list := rises()
 	var packed := PackedVector4Array()                       # the shader takes at most eight
@@ -179,3 +194,26 @@ func ground_material() -> ShaderMaterial:
 	mat.set_shader_parameter("squares", Vector2(n))
 	mat.set_shader_parameter("span", GROUND_SPAN)
 	return mat
+
+
+## The picture `name` in every style, a layer each in the order of `STYLES` (a style without it takes the game's),
+## each brought to `GROUND_SIDE` with its mipmaps.
+static func _ground_array(name: String) -> Texture2DArray:
+	if _arrays.has(name):
+		return _arrays[name]
+	var images: Array[Image] = []
+	for s in STYLES.size():
+		var tex := picture(name, s)
+		var img := tex.get_image() if tex != null else Image.create_empty(4, 4, false, Image.FORMAT_RGBA8)
+		if img.is_compressed():
+			img.decompress()
+		img.clear_mipmaps()
+		img.convert(Image.FORMAT_RGBA8)
+		if img.get_size() != Vector2i(GROUND_SIDE, GROUND_SIDE):
+			img.resize(GROUND_SIDE, GROUND_SIDE, Image.INTERPOLATE_BILINEAR)
+		img.generate_mipmaps()
+		images.append(img)
+	var array := Texture2DArray.new()
+	array.create_from_images(images)
+	_arrays[name] = array
+	return array

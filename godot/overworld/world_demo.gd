@@ -60,7 +60,7 @@ const SHADOW := {"tree": 0.6, "sign": 0.5}
 ## What stops the feet of a standing thing, in squares (wide, deep) round its foot: only its trunk or its base, so
 ## that one walks close round it and behind it. A thing not named stops 0.6 × 0.35.
 const BASE := {"tree": Vector2(0.5, 0.3), "bush": Vector2(0.65, 0.35),
-		"rock": Vector2(0.8, 0.45), "sign": Vector2(0.3, 0.2), "statue": Vector2(0.75, 0.45)}
+		"rock": Vector2(0.8, 0.45), "sign": Vector2(0.3, 0.2)}
 ## A thing with straight walls lies on a soft box instead, so wide a share of its width and 0.8 squares deep.
 const BOX_SHADOW := {"house": 0.9, "house_large": 0.9, "shop": 0.9}
 ## The houses by their kind: their squares, the middle of their front row on the foot of the picture, and the
@@ -89,7 +89,6 @@ void fragment() {
 	COLOR = vec4(tone.rgb, tone.a * texture(TEXTURE, UV).a * inside);
 }
 """
-const EDGE := Color(0.98, 0.96, 0.92)          # the pale paper edge of everything that is cut out
 
 var _t := 96.0
 var _world: Node2D
@@ -120,10 +119,6 @@ var _friend: Node2D
 var _friend_at := Vector2i.ZERO
 ## Each {node, at, home}.
 var _wild: Array[Dictionary] = []
-## Each {species, at, node}: the statue's square and the monster it has called. Statues of the species that have a
-## model, one each, in turn, on the markers `Statues` of the map; pressing `world_interact` beside one lets that
-## monster appear on a free square next to it (a second press replaces it).
-var _statues: Array[Dictionary] = []
 var _facing := Vector2i(0, 1)
 var _route: Array[Vector2i] = []
 var _flying := false                      # the cheat `Free flight`: the view goes where the keys send it, the tamer stands
@@ -183,7 +178,7 @@ func _build_ui() -> void:
 	leave.pressed.connect(func() -> void: get_tree().change_scene_to_file(MENU_SCENE))
 	bar.add_child(leave)
 	var hint := Label.new()
-	hint.text = "Walk: %s %s %s %s (faster with %s), or tap a square. %s at a statue: call its monster. %s / %s: the look. %s: cheats" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run"), UiTheme.key_text(&"world_interact"), UiTheme.key_text(&"world_look"), UiTheme.key_text(&"world_look_back"), UiTheme.key_text(&"toggle_cheats")]
+	hint.text = "Walk: %s %s %s %s (faster with %s), or tap a square. %s / %s: the look. %s: cheats" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run"), UiTheme.key_text(&"world_look"), UiTheme.key_text(&"world_look_back"), UiTheme.key_text(&"toggle_cheats")]
 	hint.add_theme_color_override("font_color", UiTheme.INK)
 	hint.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
 	hint.add_theme_constant_override("outline_size", 8)
@@ -285,13 +280,6 @@ func _build() -> void:
 			papers.append(id)
 	if papers.is_empty():
 		papers.append(FALLBACK)
-	var models: Array[StringName] = []
-	for id in NxContent.species_ids():
-		if BodyFigure.has_model(id):
-			models.append(id)
-	var squares := _map.squares("Statues")
-	for k in mini(models.size(), squares.size()):
-		_statue(squares[k], models[k])
 	for y in _map.size().y:
 		for x in _map.size().x:
 			var c := Vector2i(x, y)
@@ -342,62 +330,6 @@ func _place_player(c: Vector2i) -> void:
 	_trail = [_pos]
 
 
-## A statue of `species` on square `c`: a stone plinth with its name; it takes the square.
-func _statue(c: Vector2i, species: StringName) -> void:
-	_stand_drawn(c, _draw_statue)
-	var name := Label.new()
-	name.text = NxContent.species(species).display_name
-	name.add_theme_font_size_override("font_size", maxi(12, int(_t * 0.17)))
-	name.add_theme_color_override("font_color", UiTheme.INK)
-	name.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
-	name.add_theme_constant_override("outline_size", 6)
-	name.size = Vector2(_t * 1.6, _t * 0.3)
-	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name.position = _feet(c) + Vector2(-_t * 0.8, _t * 0.12)
-	name.z_index = 100                         # above every tree and roof: the name is always readable
-	_stage.add_child(name)
-	_statues.append({species = species, at = c, node = null})
-
-
-## Whoever stands beside a statue and presses the key: the one it faces, else any next to it.
-func _interact() -> void:
-	var pick := -1
-	for k in _statues.size():
-		var d: Vector2i = _statues[k].at - _player_at
-		if d == _facing:
-			pick = k
-			break
-		if pick < 0 and absi(d.x) + absi(d.y) == 1:
-			pick = k
-	if pick < 0:
-		return
-	var s: Dictionary = _statues[pick]
-	if s.node != null:
-		for k in _wild.size():
-			if is_same(_wild[k].node, s.node):
-				_wild.remove_at(k)
-				break
-		if _ghost_of.has(s.node):
-			_ghost_of[s.node].queue_free()
-			_ghost_of.erase(s.node)
-		_followers[s.node].queue_free()
-		_followers.erase(s.node)
-		s.node.queue_free()
-		s.node = null
-	for d: Vector2i in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]:
-		var c: Vector2i = s.at + d
-		if not _free(c) or c == _player_at or c == _friend_at or _level(c) != _level(s.at):
-			continue
-		var node := _figure("", s.species)
-		node.position = _feet(c)
-		_wild.append({node = node, at = c, home = c, roams = true,
-				heading = _rng.randf() * TAU, strides = 0, rest = _rng.randf_range(0.2, 1.5)})
-		s.node = node
-		_say("%s appears." % NxContent.species(s.species).display_name)
-		return
-	_say("No room beside the statue.")
-
-
 ## Something that stands, as laid out on the map: its picture `wide` squares wide with its foot on its foot.
 func _stand(thing: WorldThing) -> void:
 	var kind := thing.kind()
@@ -424,18 +356,6 @@ func _stand(thing: WorldThing) -> void:
 		_box_shadow(holder.position + Vector2(0, _t * 0.02), Vector2(wide * BOX_SHADOW[kind], 0.8))
 	else:
 		_shadow(holder.position + Vector2(0, _t * 0.12), wide * SHADOW.get(kind, 0.7))
-
-
-## Something drawn in code that stands on square `c` and takes it.
-func _stand_drawn(c: Vector2i, draw: Callable) -> void:
-	var holder := Node2D.new()
-	holder.position = _feet(c)
-	_taken[c] = true
-	var b := Vector2(0.75, 0.45)
-	_solids.append(Rect2(holder.position / _t + Vector2(0.06 - b.x / 2.0, 0.18 - b.y), b))
-	holder.draw.connect(draw.bind(holder, Vector2(c)))
-	_stage.add_child(holder)
-	_shadow(holder.position + Vector2(0, _t * 0.12), 0.7)
 
 
 ## The tall grass on square `c`: clumps in front of the lower half of whoever stands there; it blocks nothing.
@@ -541,10 +461,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if _flying:
-		return
-	if event.is_action_pressed(&"world_interact"):
-		_interact()
-		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(&"world_walk") and event is InputEventMouse:
 		var c := Vector2i((((event as InputEventMouse).position - _world.position) / _t).floor())
@@ -889,26 +805,6 @@ func _cast(foot: Vector2, s: Sprite2D) -> void:
 	c.modulate = Color(0.0, 0.0, 0.0, 0.32)
 	lean.add_child(c)
 	_shadows.add_child(lean)
-
-
-## A shape cut from paper: its pale edge, its colour, its ink line.
-func _cut(n: Node2D, points: PackedVector2Array, colour: Color, edge := true) -> void:
-	if edge:
-		var closed := points.duplicate()
-		closed.append(points[0])
-		n.draw_polyline(closed, EDGE, _t * 0.13, true)
-	n.draw_colored_polygon(points, colour)
-	var line := points.duplicate()
-	line.append(points[0])
-	n.draw_polyline(line, UiTheme.INK, maxf(2.5, _t * 0.03), true)
-
-
-func _draw_statue(n: Node2D, _seed: Vector2) -> void:
-	var t := _t
-	_cut(n, PackedVector2Array([Vector2(-t * 0.36, t * 0.12), Vector2(-t * 0.3, -t * 0.16), Vector2(t * 0.3, -t * 0.16), Vector2(t * 0.36, t * 0.12)]), Color(0.6, 0.58, 0.54))
-	_cut(n, PackedVector2Array([Vector2(-t * 0.26, -t * 0.16), Vector2(-t * 0.24, -t * 0.62), Vector2(t * 0.24, -t * 0.62), Vector2(t * 0.26, -t * 0.16)]), Color(0.72, 0.7, 0.66))
-	n.draw_circle(Vector2(0, -t * 0.4), t * 0.1, UiTheme.CINNABAR)
-	n.draw_arc(Vector2(0, -t * 0.4), t * 0.1, 0.0, TAU, 20, UiTheme.INK, 2.5, true)
 
 
 ## The tamer while it has no picture: a small figure cut from paper, with the movements a paper figure has.

@@ -6,28 +6,23 @@ shader_type canvas_item;
 // stairs, a square high; in the one oblique view of the overworld its sides show no face, only the edge of its top; a
 // shadow to its right and a dark foot.
 
-uniform sampler2D grass_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D path_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D water_tex : source_color, filter_linear_mipmap, repeat_enable;
-// The same three grounds in the second and the third style of pictures (the test sets Day and Dark).
-uniform sampler2D grass2_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D path2_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D water2_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D grass3_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D path3_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D water3_tex : source_color, filter_linear_mipmap, repeat_enable;
-// r: path, g: water, b: the second style, a: the third; one texel per square, read between the squares so that a
-// ground fades to the next.
+// Each ground in every style of pictures, a layer each: the game's, then the test sets Day, Dark, Ink, Painted,
+// Mineral and Autumn.
+uniform sampler2DArray grass_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray path_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray water_tex : source_color, filter_linear_mipmap, repeat_enable;
+// r: path, g: water; one texel per square, read between the squares so that a ground fades to the next.
 uniform sampler2D map_tex : filter_linear;
+// The styles 1 to 4 (r, g, b, a) and 5 and 6 (r, g) of each square, read between the squares in the same way.
+uniform sampler2D styles_a_tex : filter_linear;
+uniform sampler2D styles_b_tex : filter_linear;
 // The rises, each a rectangle of squares (x, y, width, height), a rise on a rise after it; at most eight.
 uniform vec4 rises[8];
 uniform int rise_count = 0;
 // r: stairs on the face under a rise; one texel per square, read exactly.
 uniform sampler2D stairs_tex : filter_nearest;
-// The picture of a face, seamless both ways, read at about the scale of the grounds; in each style.
-uniform sampler2D ledge_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D ledge2_tex : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D ledge3_tex : source_color, filter_linear_mipmap, repeat_enable;
+// The picture of a face, seamless both ways, read at about the scale of the grounds; in every style.
+uniform sampler2DArray ledge_tex : source_color, filter_linear_mipmap, repeat_enable;
 // The map in squares, and the squares one picture of a ground covers each way.
 uniform vec2 squares = vec2(1.0);
 uniform float span = 2.0;
@@ -47,18 +42,44 @@ float fbm(vec2 p) {
 	return 0.55 * noise(p) + 0.3 * noise(p * 2.3 + 5.1) + 0.15 * noise(p * 5.7 + 9.3);
 }
 
-// A picture in the three styles, mixed by the share `s` of the second and the third.
-vec3 styled(sampler2D a, sampler2D b, sampler2D c, vec2 uv, vec2 s) {
-	return texture(a, uv).rgb * (1.0 - s.x - s.y) + texture(b, uv).rgb * s.x + texture(c, uv).rgb * s.y;
+// A picture in every style, mixed by the share of each: `wa` styles 0 to 3, `wb` styles 4 to 6; a style without a
+// share is not read.
+vec3 styled(sampler2DArray t, vec2 uv, vec4 wa, vec4 wb) {
+	vec3 c = vec3(0.0);
+	for (int i = 0; i < 4; i++) {
+		if (wa[i] > 0.001) c += texture(t, vec3(uv, float(i))).rgb * wa[i];
+	}
+	for (int i = 0; i < 3; i++) {
+		if (wb[i] > 0.001) c += texture(t, vec3(uv, float(i + 4))).rgb * wb[i];
+	}
+	return c;
 }
 
-vec3 styled_soft(sampler2D a, sampler2D b, sampler2D c, vec2 uv, float bias, vec2 s) {
-	return texture(a, uv, bias).rgb * (1.0 - s.x - s.y) + texture(b, uv, bias).rgb * s.x + texture(c, uv, bias).rgb * s.y;
+vec3 styled_soft(sampler2DArray t, vec2 uv, float bias, vec4 wa, vec4 wb) {
+	vec3 c = vec3(0.0);
+	for (int i = 0; i < 4; i++) {
+		if (wa[i] > 0.001) c += texture(t, vec3(uv, float(i)), bias).rgb * wa[i];
+	}
+	for (int i = 0; i < 3; i++) {
+		if (wb[i] > 0.001) c += texture(t, vec3(uv, float(i + 4)), bias).rgb * wb[i];
+	}
+	return c;
 }
 
-vec3 styled_mean(sampler2D a, sampler2D b, sampler2D c, vec2 s) {
-	return textureLod(a, vec2(0.5), 10.0).rgb * (1.0 - s.x - s.y) + textureLod(b, vec2(0.5), 10.0).rgb * s.x
-			+ textureLod(c, vec2(0.5), 10.0).rgb * s.y;
+vec3 styled_mean(sampler2DArray t, vec4 wa, vec4 wb) {
+	vec3 c = vec3(0.0);
+	for (int i = 0; i < 4; i++) {
+		if (wa[i] > 0.001) c += textureLod(t, vec3(0.5, 0.5, float(i)), 10.0).rgb * wa[i];
+	}
+	for (int i = 0; i < 3; i++) {
+		if (wb[i] > 0.001) c += textureLod(t, vec3(0.5, 0.5, float(i + 4)), 10.0).rgb * wb[i];
+	}
+	return c;
+}
+
+// The share of a style from its channel: a wide, frayed border.
+float share(float v, float seed, vec2 at) {
+	return v > 0.0 ? smoothstep(0.3, 0.7, v + (fbm(at * 1.3 + seed) - 0.5) * 0.7) : 0.0;
 }
 
 // The distance from `p` to the box from `lo` to `hi`, negative inside.
@@ -73,23 +94,28 @@ void fragment() {
 	vec4 m = texture(map_tex, UV);
 	float p = m.r + (fbm(at * 3.0) - 0.5) * 0.4;
 	float w = m.g + (fbm(at * 2.2 + 17.0) - 0.5) * 0.3;
-	// How much of the second and the third style: a wide, frayed border.
-	vec2 st = vec2(smoothstep(0.3, 0.7, m.b + (fbm(at * 1.3 + 31.0) - 0.5) * 0.7),
-			smoothstep(0.3, 0.7, m.a + (fbm(at * 1.3 + 57.0) - 0.5) * 0.7));
-	st /= max(1.0, st.x + st.y);
+	// How much of each style: the game's takes what the test sets leave.
+	vec4 sa = texture(styles_a_tex, UV);
+	vec4 sb = texture(styles_b_tex, UV);
+	vec4 wa = vec4(0.0, share(sa.r, 31.0, at), share(sa.g, 57.0, at), share(sa.b, 83.0, at));
+	vec4 wb = vec4(share(sa.a, 109.0, at), share(sb.r, 135.0, at), share(sb.g, 161.0, at), 0.0);
+	float sum = wa.y + wa.z + wa.w + wb.x + wb.y + wb.z;
+	wa /= max(1.0, sum);
+	wb /= max(1.0, sum);
+	wa.x = 1.0 - min(sum, 1.0);
 
-	vec3 col = styled(grass_tex, grass2_tex, grass3_tex, tuv, st);
+	vec3 col = styled(grass_tex, tuv, wa, wb);
 	// The path: the grass over its edge shades the earth just inside it.
-	vec3 earth = styled(path_tex, path2_tex, path3_tex, tuv, st);
+	vec3 earth = styled(path_tex, tuv, wa, wb);
 	earth *= mix(0.8, 1.0, smoothstep(0.5, 0.62, p));
 	col = mix(col, earth, smoothstep(0.48, 0.52, p));
 	// The bank: wet earth round the water.
-	vec3 wet = styled(path_tex, path2_tex, path3_tex, tuv * 1.3, st) * vec3(0.7, 0.68, 0.64);
+	vec3 wet = styled(path_tex, tuv * 1.3, wa, wb) * vec3(0.7, 0.68, 0.64);
 	col = mix(col, wet, smoothstep(0.31, 0.35, w));
 	// The water: two layers drifting against each other, deeper away from the bank.
 	vec2 drift = vec2(TIME * 0.025, TIME * 0.01);
-	vec3 water = mix(styled(water_tex, water2_tex, water3_tex, tuv + drift, st),
-			styled(water_tex, water2_tex, water3_tex, tuv * 1.27 - drift * 0.7 + 0.37, st), 0.45);
+	vec3 water = mix(styled(water_tex, tuv + drift, wa, wb),
+			styled(water_tex, tuv * 1.27 - drift * 0.7 + 0.37, wa, wb), 0.45);
 	water *= mix(1.04, 0.84, smoothstep(0.5, 0.95, w));
 	col = mix(col, water, smoothstep(0.46, 0.5, w));
 	// Foam where water meets the bank, coming and going.
@@ -147,9 +173,9 @@ void fragment() {
 		vec2 u1 = at * 0.5;
 		vec2 u2 = at * 0.37 + 0.37;
 		float pick = smoothstep(0.4, 0.6, fbm(vec2(at.x * 0.7, 4.0)));
-		vec3 strip = mix(styled_soft(ledge_tex, ledge2_tex, ledge3_tex, u1, 1.5, st),
-				styled_soft(ledge_tex, ledge2_tex, ledge3_tex, u2, 1.5, st), pick);
-		vec3 mean = styled_mean(ledge_tex, ledge2_tex, ledge3_tex, st);
+		vec3 strip = mix(styled_soft(ledge_tex, u1, 1.5, wa, wb),
+				styled_soft(ledge_tex, u2, 1.5, wa, wb), pick);
+		vec3 mean = styled_mean(ledge_tex, wa, wb);
 		strip = mix(mean, strip, 0.5);
 		if (at.x >= x0 && at.x <= x1 && fy > 0.0 && fy < 1.2) {
 			float v = clamp((fy - tp) / (foot - tp), 0.0, 1.0);
