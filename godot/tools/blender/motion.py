@@ -215,3 +215,43 @@ def sway(arm, act, parts, cycles=1, fwd=None):
         return turn(bone_axis(arm, name, tip), lean + wave * s) @ turn(bone_axis(arm, name, up), side * s)
 
     rekey(arm, act, base, names, delta)
+
+
+def _curve(keys, t):
+    """The value at `t` of keys [(t, value), …], eased between them (smoothstep) and held before the first and
+    after the last."""
+    if t <= keys[0][0]:
+        return keys[0][1]
+    for (t0, v0), (t1, v1) in zip(keys, keys[1:]):
+        if t <= t1:
+            k = (t - t0) / max(1e-6, t1 - t0)
+            k = k * k * (3 - 2 * k)
+            return v0 + (v1 - v0) * k
+    return keys[-1][1]
+
+
+def posed(arm, src, name, frames, bones, root=None, fwd=None, root_fwd=None):
+    """A new clip `name` from the first pose of `src` (see `still`), shaped by key poses. bones[name] = {"lean": keys,
+    "side": keys, "roll": keys}, each keys [(t, degrees), …]: a lean about `lean_axis`, a turn about the up of the
+    world, a roll about the line the model looks along. root = {"ahead": keys, "up": keys} moves the bone at the root,
+    in units of the model. A clip that should start and end at rest gives 0 at t 0 and 1. `fwd` as in `lean_axis`;
+    `root_fwd` where the root moves ahead, if not along `fwd` (a model turned by `face`: its root moves along -y)."""
+    act = still(arm, src, name, frames)
+    tip, up = lean_axis(arm, fwd), up_in_armature(arm)
+    ahead = forward(arm) if fwd is None else world_dir(arm, fwd)
+    axes = {"lean": tip, "side": up, "roll": ahead}
+    names = list(bones)
+    base, f0, f1 = sample(arm, act, names)
+
+    def delta(n, t, f):
+        q = Quaternion()
+        for key, keys in bones[n].items():
+            q = q @ turn(bone_axis(arm, n, axes[key]), _curve(keys, t))
+        return q
+
+    rekey(arm, act, base, names, delta)
+    if root:
+        r = root_bone(arm)
+        go = ahead if root_fwd is None else world_dir(arm, root_fwd)
+        move(arm, act, r, lambda t: go * _curve(root.get("ahead", [(0, 0.0)]), t) + up * _curve(root.get("up", [(0, 0.0)]), t))
+    return act

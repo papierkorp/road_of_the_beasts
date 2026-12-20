@@ -1,5 +1,6 @@
 """bloomwing: a moth that hangs in the air. Idle beats its wings gently, Walk beats them hard with the legs still,
-Death is new (it rolls over and comes down), and every clip is lifted (motion.hang)."""
+Death is new (it rolls over and comes down), Attack is new (T76: a scythe, both strike arms rise and cross in front of
+the body), and every clip is lifted (motion.hang)."""
 import math
 import os
 import sys
@@ -57,5 +58,16 @@ for f, deg in ((1, 0.0), (12, 40.0), (24, 85.0)):
     pb.location = (0, 0, 0)
     pb.keyframe_insert("location", frame=f, group=root)
 
+# attack: 24 frames (1 s); the strike arms cross at 36 %, where the game shows the blow
+bpy.data.actions.remove(bpy.data.actions["Attack"])
+RISE = [(0, 0), (0.25, -60), (0.36, 25), (0.55, 20), (1, 0)]
+motion.posed(arm, "Idle", "Attack", 24, {
+    "chest": {"lean": [(0, 0), (0.25, -12), (0.36, 15), (0.6, 8), (1, 0)]},
+    "head": {"lean": [(0, 0), (0.25, 8), (0.36, -10), (1, 0)]},
+    "strike_upper.L": {"lean": RISE, "side": [(0, 0), (0.25, 15), (0.36, -35), (0.55, -30), (1, 0)]},
+    "strike_upper.R": {"lean": RISE, "side": [(0, 0), (0.25, -15), (0.36, 35), (0.55, 30), (1, 0)]},
+    "strike_forearm.L": {"lean": [(0, 0), (0.25, -40), (0.36, 30), (0.55, 20), (1, 0)]},
+    "strike_forearm.R": {"lean": [(0, 0), (0.25, -40), (0.36, 30), (0.55, 20), (1, 0)]},
+}, root={"ahead": [(0, 0), (0.25, -0.05), (0.36, 0.2), (0.6, 0.15), (1, 0)]})
 motion.hang(arm, LIFT, BOB, 2)
 motion.save(dst)
