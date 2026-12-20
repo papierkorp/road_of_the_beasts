@@ -145,6 +145,7 @@ func _ready() -> void:
 	add_child(_world)
 	_ground = _lay_ground()
 	_world.add_child(_ground)
+	_write_names()
 	_shadows = Node2D.new()
 	_world.add_child(_shadows)
 	_stage = Node2D.new()
@@ -746,6 +747,24 @@ func _lay_ground() -> ColorRect:
 	g.size = Vector2(_map.size()) * _t
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return g
+
+
+## The names of the map (`WorldMap.names`) written on the ground, under everything that stands.
+func _write_names() -> void:
+	for n in _map.names():
+		var label := Label.new()
+		label.text = n.text
+		label.add_theme_font_override("font", UiTheme.title_font())
+		label.add_theme_font_size_override("font_size", maxi(14, int(_t * 0.4)))
+		label.add_theme_color_override("font_color", UiTheme.INK)
+		label.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
+		label.add_theme_constant_override("outline_size", maxi(4, int(_t * 0.08)))
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.size = Vector2(_t * 4.0, _t * 0.7)
+		label.position = n.at * _t - label.size / 2.0
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_world.add_child(label)
 
 
 ## A soft round shadow `wide` squares wide, its middle at `at`, flattened as seen from above.

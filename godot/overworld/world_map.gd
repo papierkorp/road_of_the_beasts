@@ -10,8 +10,9 @@ extends Node2D
 ## - `Rises`: a ReferenceRect each, a rectangle of squares one step higher; a rise on a rise comes after it, at most
 ##   eight. Stairs (`Ground`) lie on the square below a rise's lower edge.
 ## - `Things`: what stands, a `WorldThing` each, its picture and its foot.
-## - `Statues`, `Wild`: a Marker2D each, the square of a statue and of a wild monster; `Start` and `Friend`, the
+## - `Wild`: a Marker2D each, the square of a wild monster; `Start` and `Friend`, the
 ##   squares of the tamer and its monster.
+## - `Names`: a Marker2D each, a name written on the ground (the name of the node) with its middle at the marker.
 ## In the editor the grounds are drawn as in the game, under the tiles (`_preview`).
 
 ## Pixels of a square in the editor.
@@ -120,6 +121,17 @@ func things() -> Array[WorldThing]:
 		for n in holder.get_children():
 			if n is WorldThing and (n as WorldThing).texture != null:
 				out.append(n)
+	return out
+
+
+## The names written on the ground: each {text, at}, `at` in squares.
+func names() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var holder := get_node_or_null("Names")
+	if holder != null:
+		for n in holder.get_children():
+			if n is Node2D:
+				out.append({text = String(n.name), at = (n as Node2D).position / SQUARE})
 	return out
 
 

@@ -2083,6 +2083,29 @@ texture = ExtResource("15_30vn7")
 offset = Vector2(0, -262.3)
 script = ExtResource("5_fljpt")
 
+[node name="Names" type="Node2D" parent="Map" unique_id=74661019]
+
+[node name="Game" type="Marker2D" parent="Map/Names" unique_id=1392855319]
+position = Vector2(608, 537.6)
+
+[node name="Day" type="Marker2D" parent="Map/Names" unique_id=88203482]
+position = Vector2(1632, 537.6)
+
+[node name="Dark" type="Marker2D" parent="Map/Names" unique_id=604599123]
+position = Vector2(2656, 537.6)
+
+[node name="Ink" type="Marker2D" parent="Map/Names" unique_id=1810565608]
+position = Vector2(3680, 537.6)
+
+[node name="Painted" type="Marker2D" parent="Map/Names" unique_id=1846161799]
+position = Vector2(4704, 537.6)
+
+[node name="Mineral" type="Marker2D" parent="Map/Names" unique_id=1996486109]
+position = Vector2(5728, 537.6)
+
+[node name="Autumn" type="Marker2D" parent="Map/Names" unique_id=564333966]
+position = Vector2(6752, 537.6)
+
 [node name="Wild" type="Node2D" parent="Map" unique_id=1646781190]
 
 [node name="Wild_14_3" type="Marker2D" parent="Map/Wild" unique_id=872858682]
