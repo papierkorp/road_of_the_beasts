@@ -8,6 +8,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy
+import attacks
 import motion
 
 src, dst = motion.args()
@@ -99,4 +100,5 @@ def die(name, t, f):
 
 
 motion.rekey(arm, death, base, names, die)
+attacks.make(arm, "nightcoil")  # Attack (T76): its style in attacks.py
 motion.save(dst)

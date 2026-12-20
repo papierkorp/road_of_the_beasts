@@ -1,7 +1,8 @@
 """silkbrood: a mother spider with an egg sac and four small spiders, each of them one bone. Its Walk moved them by
 18° at most: on top of it each small spider scurries on its own (hops, turns to the sides, leans), with a phase and a
 pace of its own, and the mother rocks with her steps.
-blender -b --python tools/blender/silkbrood.py -- <original.glb> <out.glb>"""
+blender -b --python tools/blender/silkbrood.py -- <original.glb> <out.glb>
+Attack: the style of attacks.py."""
 import math
 import os
 import sys
@@ -9,6 +10,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy
+import attacks
 import motion
 
 # phase (radians), hops a clip, degrees of the turn to the sides, height of a hop (units of the model)
@@ -36,4 +38,5 @@ def scurry(name, t, f):
 motion.rekey(arm, walk, base, names, scurry)
 for name, (phase, hops, _, height) in SPIDERS.items():
     motion.move(arm, walk, name, lambda t, p=phase, h=hops, y=height: up * (y * abs(math.sin(math.pi * h * t + p))))
+attacks.make(arm, "silkbrood")  # Attack (T76): its style in attacks.py
 motion.save(dst)

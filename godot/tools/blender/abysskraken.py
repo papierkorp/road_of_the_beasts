@@ -1,6 +1,7 @@
 """abysskraken: a kraken on the ground. Its Walk moved the arms by 11° at most: on top of it a wave lifts each arm from
 the root to the tip, the even and the odd arms by turns, as a crawl; the mantle rocks with them.
-blender -b --python tools/blender/abysskraken.py -- <original.glb> <out.glb>"""
+blender -b --python tools/blender/abysskraken.py -- <original.glb> <out.glb>
+Attack: the style of attacks.py."""
 import math
 import os
 import sys
@@ -8,6 +9,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy
+import attacks
 import motion
 
 LIFT = [9.0, 14.0, 17.0, 20.0]    # degrees a bone of an arm, from the root to the tip
@@ -39,4 +41,5 @@ def crawl(name, t, f):
 
 
 motion.rekey(arm, walk, base, names, crawl)
+attacks.make(arm, "abysskraken")  # Attack (T76): its style in attacks.py
 motion.save(dst)

@@ -404,7 +404,8 @@ func walk(seconds: float, run := false) -> void:
 	_walk_tween.tween_property(self, "_walk", 0.0, 0.08)
 
 
-## Draw back, lunge forward and return. The blow lands `strike_time()` after the start.
+## Draw back, lunge forward and return; a model with a clip `Attack` does all of it in its clip (T76), a tongue in code.
+## The blow lands `strike_time()` after the start.
 func attack() -> void:
 	var tw := _begin()
 	if tw == null:
@@ -420,7 +421,9 @@ func attack() -> void:
 		tw.parallel().tween_property(_act, "position", Vector3.ZERO, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw.parallel().tween_property(_act, "scale", Vector3.ONE, 0.2)
 		return
-	_clip(&"attack", CLIP_TIME.attack)
+	if _clip(&"attack", CLIP_TIME.attack):   # a model strikes and lunges in its own clip
+		tw.tween_interval(CLIP_TIME.attack)
+		return
 	tw.tween_property(_act, "position", Vector3(0, 0.02, -0.1), 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(_act, "rotation:x", -0.16, 0.09)
 	tw.tween_property(_act, "position", Vector3(0, 0.04, 0.3), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

@@ -1,6 +1,7 @@
 """ashbloom: a flower on a stem of roots. Its Walk moved the vines by 8° at most: on top of it the stem rocks from side
 to side twice a clip (a step each), the bloom nods and leans against it, and the vines swing by turns, as arms.
-blender -b --python tools/blender/ashbloom.py -- <original.glb> <out.glb>"""
+blender -b --python tools/blender/ashbloom.py -- <original.glb> <out.glb>
+Attack: the style of attacks.py."""
 import math
 import os
 import sys
@@ -8,6 +9,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy
+import attacks
 import motion
 
 ROCK, NOD, VINE = 11.0, 8.0, 24.0           # degrees
@@ -36,4 +38,5 @@ def waddle(name, t, f):
 
 
 motion.rekey(arm, walk, base, names, waddle)
+attacks.make(arm, "ashbloom")  # Attack (T76): its style in attacks.py
 motion.save(dst)

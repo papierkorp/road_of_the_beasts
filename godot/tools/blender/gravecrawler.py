@@ -1,7 +1,8 @@
 """gravecrawler: a centipede with three riders. Its Walk moved the head by 10° at most: on top of it a wave runs from
 the head back along the body, side to side, and each rider sways on its own, with a phase and a pace of its own.
 The chain of bones begins at the tail (its root), so the turns of a bone carry everything toward the head; the wave is
-a few degrees a bone. blender -b --python tools/blender/gravecrawler.py -- <original.glb> <out.glb>"""
+a few degrees a bone. blender -b --python tools/blender/gravecrawler.py -- <original.glb> <out.glb>
+Attack: the style of attacks.py."""
 import math
 import os
 import sys
@@ -9,6 +10,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import bpy
+import attacks
 import motion
 
 BODY = ["tail", "body_01", "body_02", "body_03", "body_04", "hips", "body_06", "body_07", "body_08", "head"]
@@ -35,4 +37,5 @@ def crawl(name, t, f):
 
 
 motion.rekey(arm, walk, base, names, crawl)
+attacks.make(arm, "gravecrawler")  # Attack (T76): its style in attacks.py
 motion.save(dst)

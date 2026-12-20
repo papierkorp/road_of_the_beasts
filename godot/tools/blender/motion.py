@@ -174,6 +174,20 @@ def forward(arm):
     return world_dir(arm, (0, -1, 0))
 
 
+def looks(arm):
+    """Where the model looks in the game, as a direction of the world: from the bone `hips` (or `hip`) to `head`, when
+    that runs more to the side than up (the game turns such a model so, `MonsterBody._build_model`); else -y."""
+    bones = arm.data.bones
+    hips = bones.get("hips") or bones.get("hip")
+    head = bones.get("head")
+    if hips and head:
+        d = arm.matrix_world.to_3x3() @ (head.head_local - hips.head_local)
+        flat = Vector((d.x, d.y, 0.0))
+        if flat.length > 0.5 * abs(d.z):
+            return tuple(flat.normalized())
+    return (0.0, -1.0, 0.0)
+
+
 def lean_axis(arm, fwd=None):
     """The axis of a lean: a positive turn about it tips a bone that points up forward and one that hangs down back.
     `fwd`: where the model looks as a direction of the world, if not -y (a model that is turned by `face` later)."""
@@ -233,7 +247,8 @@ def _curve(keys, t):
 def posed(arm, src, name, frames, bones, root=None, fwd=None, root_fwd=None):
     """A new clip `name` from the first pose of `src` (see `still`), shaped by key poses. bones[name] = {"lean": keys,
     "side": keys, "roll": keys}, each keys [(t, degrees), …]: a lean about `lean_axis`, a turn about the up of the
-    world, a roll about the line the model looks along. root = {"ahead": keys, "up": keys} moves the bone at the root,
+    world, a roll about the line the model looks along; a key that is a direction of the armature (a tuple) turns about
+    it. root = {"ahead": keys, "up": keys} moves the bone at the root,
     in units of the model. A clip that should start and end at rest gives 0 at t 0 and 1. `fwd` as in `lean_axis`;
     `root_fwd` where the root moves ahead, if not along `fwd` (a model turned by `face`: its root moves along -y)."""
     act = still(arm, src, name, frames)
@@ -246,7 +261,8 @@ def posed(arm, src, name, frames, bones, root=None, fwd=None, root_fwd=None):
     def delta(n, t, f):
         q = Quaternion()
         for key, keys in bones[n].items():
-            q = q @ turn(bone_axis(arm, n, axes[key]), _curve(keys, t))
+            axis = axes[key] if isinstance(key, str) else Vector(key)
+            q = q @ turn(bone_axis(arm, n, axis), _curve(keys, t))
         return q
 
     rekey(arm, act, base, names, delta)

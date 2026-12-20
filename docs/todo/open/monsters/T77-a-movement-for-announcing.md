@@ -1,7 +1,7 @@
 # T77 · A Movement for Announcing a Skill
 
 **Decided:** —
-**Prerequisites:** T76
+**Prerequisites:** — (every model has an `Attack` of its own, T76)
 **Sources:** audit of the 22 models; `nx_board_2d.gd` (`announce` calls `cast()`)
 
 `MonsterBody.cast()` never plays a clip: every announcement of every monster is the same squash and hop. Only the event `announce` uses it.
