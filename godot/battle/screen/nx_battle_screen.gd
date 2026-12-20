@@ -89,7 +89,7 @@ func _new_battle() -> void:
 			foes.append(NxBuild.monster(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), rank, rng, NxBuild.SKILLS_FIRST), stage))
 	NxBattle.SIZE = 7 if NxSession.showcase else NxBattle.board_size(maxi(mine.size(), foes.size()))
 	b = NxBattle.create(mine, foes, rng.randi())
-	b.board_look = NxBoard2D.random_look(rng)
+	b.board_look = NxBoard2D.LOOK_DEFAULT          # the region of a battle is not known yet
 	if NxSession.showcase:
 		b.endless = true
 		b.edge_falls = false
@@ -100,7 +100,7 @@ func _new_battle() -> void:
 	_set_next()
 
 
-## The show board: Blocks in the look of every Element and the four Currents, row by row from the far side. No
+## The show board: the Block of every region and the four Currents, row by row from the far side. No
 ## monster stands on it: the tools of the left panel set Copies, Statues, Blocks and Currents and clear squares
 ## (`_bench_tap`), nothing ends the battle, and a Copy has endless AP and Tempo.
 func _lay_showcase() -> void:
@@ -111,10 +111,10 @@ func _lay_showcase() -> void:
 		for x in NxBattle.SIZE:
 			if x == 0 or y == 0 or x == NxBattle.SIZE - 1 or y == NxBattle.SIZE - 1:      # the ring no Statue is set on
 				free.append(Vector2i(x, y))
-	for e in NxContent.element_ids():
+	for look in NxBoard2D.LOOKS:
 		var at: Vector2i = free.pop_front()
 		b.terrain[b._at(at)] = NxBattle.BLOCK
-		b.block_look[b._at(at)] = e
+		b.block_look[b._at(at)] = look
 	for d in 4:
 		b.terrain[b._at(free.pop_front())] = NxBattle.CURRENT_N + d
 
@@ -264,8 +264,8 @@ func _build_ui() -> void:
 func _build_bench(left: VBoxContainer) -> void:
 	left.add_child(_title("Show board"))
 	_bench_items = [["A tap plays", &"play"], ["A tap sets a Copy", &"copy"], ["A tap sets a Statue", &"statue"]]
-	for e in NxContent.element_ids():
-		_bench_items.append(["A tap lays a Block · %s" % NxContent.tree_name(e), &"ground", NxBattle.BLOCK, e])
+	for look in NxBoard2D.LOOKS:
+		_bench_items.append(["A tap lays a Block · %s" % String(look).capitalize(), &"ground", NxBattle.BLOCK, look])
 	for d in 4:
 		_bench_items.append(["A tap lays a Current %s" % NxBattle.DIR_NAMES[d], &"ground", NxBattle.CURRENT_N + d, &""])
 	_bench_items.append(["A tap lays Plain ground", &"ground", NxBattle.PLAIN, &""])
@@ -506,7 +506,7 @@ func _show_card() -> void:
 	var seen: int = _view.inspected
 	var shown := b.units[seen] if seen >= 0 and b.units[seen].alive else b.active()
 	if shown == null and NxSession.showcase:           # the show board while no Copy stands
-		_card.text = "[font_size=26][color=#%s]Show board[/color][/font_size]\nChoose on the left what a tap on a square sets: a [b]Copy[/b] or a [b]Statue[/b] of the chosen monster for the chosen side, a [b]Block[/b] in the look of an Element, a [b]Current[/b], Plain ground, or nothing (the square is cleared).\n\nA Copy has endless AP and Tempo and may use a skill again and again. Both sides are played here, nothing ends the battle, and a Statue calls no Copies.%s" % [UiTheme.OCHRE.to_html(false), _square_text(_look)]
+		_card.text = "[font_size=26][color=#%s]Show board[/color][/font_size]\nChoose on the left what a tap on a square sets: a [b]Copy[/b] or a [b]Statue[/b] of the chosen monster for the chosen side, a [b]Block[/b] of a region, a [b]Current[/b], Plain ground, or nothing (the square is cleared).\n\nA Copy has endless AP and Tempo and may use a skill again and again. Both sides are played here, nothing ends the battle, and a Statue calls no Copies.%s" % [UiTheme.OCHRE.to_html(false), _square_text(_look)]
 		return
 	if shown == null:                         # a statue battle before it starts: what to do, and whose Statue is set
 		var t := "[font_size=26][color=#%s]Set your Statues[/color][/font_size]\n" % UiTheme.OCHRE.to_html(false)

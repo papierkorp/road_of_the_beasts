@@ -61,9 +61,9 @@ var tamers: Array[Dictionary] = [new_tamer(), new_tamer()]
 var quick := -1
 ## What a moved Block stands on: square → the terrain under it. A Block on Plain has no entry.
 var under := {}
-## The Element whose look the board has, and every Block on it. A look changes no rule.
+## The look of the board, a region, and of every Block on it. A look changes no rule.
 var board_look: StringName = &""
-## The look of a Block set in another look on the show board (`put_ground`): index of the square → the Element.
+## The look of a Block set in another look on the show board (`put_ground`): index of the square → the look.
 ## A square without an entry takes the look of the board; in a battle every Block does.
 var block_look := {}
 ## Bolts a tamer has announced: {cells, damage, unit, side, name}; each strikes at the start of the next turn of
@@ -330,7 +330,7 @@ func _at(c: Vector2i) -> int:
 	return c.y * SIZE + c.x
 
 
-## The Element whose look the Block on `c` takes.
+## The look the Block on `c` takes.
 func look(c: Vector2i) -> StringName:
 	return block_look.get(_at(c), board_look)
 
@@ -1363,7 +1363,7 @@ func put_statue(side: int, m: NxUnit, c: Vector2i) -> NxUnit:
 	return st
 
 
-## Lays `kind` of ground on `c`; a Block in the look of `element` (the look of the board without one), and only
+## Lays `kind` of ground on `c`; a Block in the look `element` (the look of the board without one), and only
 ## where nothing stands.
 func put_ground(c: Vector2i, kind: int, element: StringName = &"") -> bool:
 	if not inside(c) or (kind == BLOCK and unit_at(c) != null):

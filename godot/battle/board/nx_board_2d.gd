@@ -27,8 +27,10 @@ const GROUND_LINE := Color(0.2, 0.19, 0.17, 0.22)     # the lines between the sq
 const ART_DIR := "res://battle/board/pictures/"
 const PLAIN_SPAN := 7.0          # squares one picture of the plain ground lies over: the largest board, so it never repeats
 const DISC_TEETH := 14            # the points of the disc under a figure of the opponent
-## The look of a Block for an Element without a picture of its own.
-const LOOK_DEFAULT := "wood"
+## The looks of a board, one per region, each with its Block `block_<look>.png`.
+const LOOKS: Array[StringName] = [&"meadow", &"snow", &"desert", &"mountain"]
+## The look of a board while a battle does not know its region, and of a look without a picture.
+const LOOK_DEFAULT := &"meadow"
 const BLOCK_SIZE := 0.84         # the width of the picture of a Block against a square
 const CURRENT_SIZE := 0.8        # the picture of a Current against a square
 const STONE := Color(0.62, 0.58, 0.52)      # the disc under what stands and belongs to no side
@@ -653,21 +655,11 @@ func _draw_ground() -> void:
 	g.draw_rect(sheet, Color(UiTheme.INK, 0.85), false, 3.0)
 
 
-## The picture of a Block in the look of `element`; an Element without a picture of its own, and a board without
-## a look, take `LOOK_DEFAULT`.
-func _block_picture(element: StringName) -> Texture2D:
-	var name := String(element).trim_prefix("elem_")
-	return _picture("block_" + (name if element != &"" and ResourceLoader.exists(ART_DIR + "block_" + name + ".png") else LOOK_DEFAULT))
-
-
-## An Element at random among those with a picture of their own: the look of a board without an Element.
-static func random_look(rng: RandomNumberGenerator) -> StringName:
-	var with: Array[StringName] = []
-	for id in NxContent.element_ids():
-		var name := String(id).trim_prefix("elem_")
-		if ResourceLoader.exists(ART_DIR + "block_" + name + ".png"):
-			with.append(id)
-	return with[rng.randi_range(0, with.size() - 1)] if not with.is_empty() else &""
+## The picture of the Block of `look` (a region); a look without a picture, and a board without a look, take
+## `LOOK_DEFAULT`.
+func _block_picture(look: StringName) -> Texture2D:
+	var name := String(look) if look != &"" and ResourceLoader.exists(ART_DIR + "block_" + String(look) + ".png") else String(LOOK_DEFAULT)
+	return _picture("block_" + name)
 
 
 func _picture(name: String) -> Texture2D:

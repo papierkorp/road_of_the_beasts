@@ -30,7 +30,7 @@ The board has two layers, and a picture belongs to exactly one of them.
 | Desert | barrel cactus |
 | Mountain | broken stone lantern |
 
-**In the game** a Block is a picture in `godot/battle/board/pictures/`, its ground cut away and its foot near the bottom edge; all four are made; the meadow's trunk (`block_wood.png`) is shown on every board until a battle knows its region. A model of a Block is not loaded by the game.
+**In the game** a Block is a picture in `godot/battle/board/pictures/`, its ground cut away and its foot near the bottom edge; all four are made; each is `block_<region>.png`; a battle shows the meadow's until it knows its region, the show board all four. A model of a Block is not loaded by the game.
 
 ## Plain
 
@@ -56,7 +56,7 @@ Blocks steps and pushes; it can be pushed and an announced attack breaks it. It 
 
 ### Block: Meadow: broken tree trunk
 
-**Done:** in the game as `block_wood.png` (Nano Banana 2).
+**Done:** in the game as `block_meadow.png` (Nano Banana 2).
 
 ```text
 Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: an obstacle for the board, a broken old tree trunk. A short, thick piece of an old fallen trunk lying on its side, broken off at both ends into jagged pale splinters, hollow at one end, the bark grey-brown and deeply furrowed, green moss on its top, a small shelf fungus and a few blades of grass growing from a crack. About one and a half times as wide as it is tall, heavy, lying on its own: it could be rolled or shoved, it is not rooted. View: the whole object in three-quarter view from slightly above, centred, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, like a painted 2D illustration, not a photograph and not a 3D render: soft painted forms with bold clear simple shapes, a clear dark outline round the object and fine dark lines on its main parts, flat areas of fresh saturated colour with soft painted shading, its material readable at a glance; heavy and solid, not cute, not gloomy, not photographic. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: warm sunlight from the upper left, the object lighter on its upper left and darker on its lower right; every form readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark. Nothing under the object: no base, no disc, no rubble.
@@ -64,7 +64,7 @@ Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one
 
 ### Block: Snow: ice shards
 
-**Done:** made, `block_snow.png` (Nano Banana 2); shown once a battle knows its region (T83).
+**Done:** in the game as `block_snow.png` (Nano Banana 2), on the show board; in a battle once it knows its region (T83).
 
 ```text
 Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: an obstacle for the board, a cluster of ice shards. A tight cluster of thick, jagged ice crystals pointing up and outward from one frozen lump, clear pale blue with white frosted edges, cloudy inside with frozen air bubbles, a cap of snow in the hollows between the shards. About as wide as it is tall, heavy, standing on its own: one solid piece that could be shoved, not a wall. View: the whole object in three-quarter view from slightly above, centred, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, like a painted 2D illustration, not a photograph and not a 3D render: soft painted forms with bold clear simple shapes, a clear dark outline round the object and fine dark lines on its main parts, flat areas of fresh saturated colour with soft painted shading, its material readable at a glance; heavy and solid, not cute, not gloomy, not photographic. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: warm sunlight from the upper left, the object lighter on its upper left and darker on its lower right; every form readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark. Nothing under the object: no base, no disc, no rubble.
@@ -72,7 +72,7 @@ Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one
 
 ### Block: Desert: barrel cactus
 
-**Done:** made, `block_desert.png` (Nano Banana 2); shown once a battle knows its region (T83).
+**Done:** in the game as `block_desert.png` (Nano Banana 2), on the show board; in a battle once it knows its region (T83).
 
 ```text
 Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: an obstacle for the board, a barrel cactus. One fat, squat barrel cactus of three or four round lobes pressed together, deep green with paler ribs, long pale yellow spines in neat rows, two or three small red flowers on its crown. About as wide as it is tall, heavy, standing on its own with no pot and no sand: one solid piece. View: the whole object in three-quarter view from slightly above, centred, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, like a painted 2D illustration, not a photograph and not a 3D render: soft painted forms with bold clear simple shapes, a clear dark outline round the object and fine dark lines on its main parts, flat areas of fresh saturated colour with soft painted shading, its material readable at a glance; heavy and solid, not cute, not gloomy, not photographic. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: warm sunlight from the upper left, the object lighter on its upper left and darker on its lower right; every form readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark. Nothing under the object: no base, no disc, no rubble.
@@ -80,7 +80,7 @@ Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one
 
 ### Block: Mountain: broken stone lantern
 
-**Done:** made, `block_mountain.png` (Nano Banana 2); shown once a battle knows its region (T83).
+**Done:** in the game as `block_mountain.png` (Nano Banana 2), on the show board; in a battle once it knows its region (T83).
 
 ```text
 Game asset for a turn-based tactics game of a xianxia / wuxia fantasy world, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: an obstacle for the board, a broken stone lantern. An old Chinese stone lantern of grey granite, its roof cracked and one corner broken off, the light chamber empty and dark, lichen in yellow-green patches, its foot a heavy square plinth. Squat and solid, about one and a quarter times as tall as it is wide, standing on its own: one heavy piece that could be shoved, not a wall. View: the whole object in three-quarter view from slightly above, centred, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, like a painted 2D illustration, not a photograph and not a 3D render: soft painted forms with bold clear simple shapes, a clear dark outline round the object and fine dark lines on its main parts, flat areas of fresh saturated colour with soft painted shading, its material readable at a glance; heavy and solid, not cute, not gloomy, not photographic. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: warm sunlight from the upper left, the object lighter on its upper left and darker on its lower right; every form readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark. Nothing under the object: no base, no disc, no rubble.

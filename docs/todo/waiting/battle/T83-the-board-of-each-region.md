@@ -14,6 +14,6 @@
 
 ## To do
 
-- Once a battle knows its region: the board takes its look from the region instead of drawing an Element (`NxBattle.board_look`, `NxBoard2D.random_look`), the pictures named by region.
+- Once a battle knows its region: the board takes its look from the region (`NxBattle.board_look`, `NxBoard2D.LOOKS`) instead of `LOOK_DEFAULT`.
 
 **Done when:** every region with battles has its Block (and, if decided, its ground) in the game, and the board takes its look from the region.

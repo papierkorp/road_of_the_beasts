@@ -679,8 +679,8 @@ func test_the_show_board_is_set_by_hand_and_nothing_ends_its_battle() -> void:
 	var st := x.put_statue(1, _monster("C", 2, [&"ram"]), Vector2i(0, 0))
 	assert_bool(st.statue and st.side == 1).is_true()
 	assert_int(x.copies_of(st)).is_equal(0)
-	assert_bool(x.put_ground(Vector2i(5, 5), NxBattle.BLOCK, &"elem_fire")).is_true()
-	assert_that(x.look(Vector2i(5, 5))).is_equal(&"elem_fire")
+	assert_bool(x.put_ground(Vector2i(5, 5), NxBattle.BLOCK, &"desert")).is_true()
+	assert_that(x.look(Vector2i(5, 5))).is_equal(&"desert")
 	assert_bool(x.put_ground(Vector2i(3, 2), NxBattle.BLOCK)).is_false()      # no Block where something stands
 	assert_bool(x.put_ground(Vector2i(1, 1), NxBattle.CURRENT_E)).is_true()
 	assert_bool(x.take(Vector2i(5, 5)) and x.ground(Vector2i(5, 5)) == NxBattle.PLAIN).is_true()
