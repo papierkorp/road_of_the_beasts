@@ -36,7 +36,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | The name of the Current (Arrow, Gale and Current do not fit) and whether the three peaks become its picture | Drift; the picture stays the sweep in code until a picture fits the board | T82 |
+| 1 | The master's artifact: what defeats the beast with the legacy as its use, or an extra, harder to reach, that makes the last battle easier | an extra (b); then how many regions, what a piece gives | T84 |
+| 2 | The name of the Current (Arrow, Gale and Current do not fit) and whether the three peaks become its picture | Drift; the picture stays the sweep in code until a picture fits the board | T82 |
 
 ## Waiting for the User
 
@@ -55,6 +56,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | ID | Task | Status | Epic |
 |---|---|---|---|
 | T82 | [The Name of the Current](todo/to-clarify/battle/T82-the-name-of-the-current.md) | to-clarify | battle |
+| T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
 | T83 | [The Board of Each Region](todo/waiting/battle/T83-the-board-of-each-region.md) | waiting | battle |
 | T67 | [The Frame of a Collection That Lasts](todo/waiting/overworld/T67-the-frame-of-a-collection-that-lasts.md) | waiting | overworld |

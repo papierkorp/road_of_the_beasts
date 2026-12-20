@@ -44,3 +44,4 @@ flowchart LR
 ## 4. The Goal
 
 - **The Sovereign beast:** a great monster that terrorises everyone. **Defeating it is the goal of the game,** and the save goes on after it.
+- **The way to it: the legacy of the first beast master,** who once tamed the Sovereign beast. His legacy was torn apart and scattered; **each region holds one piece of it,** and the player gathers them to face the beast. The sects of the world are rivals who want it for themselves. What the pieces are and give is not defined (T84).
