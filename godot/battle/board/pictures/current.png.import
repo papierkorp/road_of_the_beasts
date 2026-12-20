@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cgfxk8ngtfmi2"
-path="res://.godot/imported/block_thunder.png-447036b3eaee8d860cf7ae165db8704a.ctex"
+uid="uid://xa8auywx1im7"
+path="res://.godot/imported/current.png-41083431e935a30a6c02a5516b21f126.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://battle/board/pictures/block_thunder.png"
-dest_files=["res://.godot/imported/block_thunder.png-447036b3eaee8d860cf7ae165db8704a.ctex"]
+source_file="res://battle/board/pictures/current.png"
+dest_files=["res://.godot/imported/current.png-41083431e935a30a6c02a5516b21f126.ctex"]
 
 [params]
 

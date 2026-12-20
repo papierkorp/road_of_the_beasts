@@ -23,14 +23,14 @@ const VIEW_PX := BodyFigure.VIEW_PX
 const VIEW_UNITS := BodyFigure.VIEW_UNITS
 const CAM_PITCH := BodyFigure.CAM_PITCH
 const LOOK_Y := BodyFigure.LOOK_Y
-const GROUND_TINT := Color(0.43, 0.45, 0.49)       # the plain ground: its paper laid as dark, cool stone
-const GROUND_LINE := Color(0.86, 0.84, 0.78, 0.22)   # the lines between the squares, pale on the dark ground
+const GROUND_LINE := Color(0.2, 0.19, 0.17, 0.22)     # the lines between the squares, dark on the light ground
 const ART_DIR := "res://battle/board/pictures/"
-const PLAIN_SPAN := 3.0          # squares one picture of the plain ground lies over
+const PLAIN_SPAN := 7.0          # squares one picture of the plain ground lies over: the largest board, so it never repeats
 const DISC_TEETH := 14            # the points of the disc under a figure of the opponent
 ## The look of a Block for an Element without a picture of its own.
-const LOOK_DEFAULT := "earth"
+const LOOK_DEFAULT := "wood"
 const BLOCK_SIZE := 0.84         # the width of the picture of a Block against a square
+const CURRENT_SIZE := 0.8        # the picture of a Current against a square
 const STONE := Color(0.62, 0.58, 0.52)      # the disc under what stands and belongs to no side
 const WATER := Color(0.45, 0.7, 0.9)
 const MUTE := Color(0.5, 0.45, 0.38)
@@ -635,9 +635,8 @@ func _draw_ground() -> void:
 	g.draw_rect(Rect2(plate.position + Vector2(0, _t * 0.14), plate.size), Color(UiTheme.INK, 0.85))
 	g.draw_rect(plate, Color(0.33, 0.30, 0.27))
 	g.draw_rect(plate, UiTheme.INK, false, 3.0)
-	var stone := ResourceLoader.exists(ART_DIR + "plain_stone.png")      # painted dark; else the paper, tinted
-	var tex := _picture("plain_stone" if stone else "plain")
-	g.draw_texture_rect_region(tex, sheet, Rect2(Vector2.ZERO, Vector2(tex.get_size()) * n / PLAIN_SPAN), Color.WHITE if stone else GROUND_TINT)
+	var tex := _picture("plain")
+	g.draw_texture_rect_region(tex, sheet, Rect2(Vector2.ZERO, Vector2(tex.get_size()) * n / PLAIN_SPAN))
 	if battle.edge_round() > 0 and battle.edge_round() - battle.round_no <= 1:
 		for y in n:
 			for x in n:
@@ -681,11 +680,19 @@ func _is_current(p: Vector2i) -> bool:
 	return battle.inside(p) and battle.ground(p) >= NxBattle.CURRENT_N and battle.ground(p) <= NxBattle.CURRENT_W
 
 
-## A Current: a sweep of the brush whose form is the way it carries. Three strokes set in thin and pale and
-## swell toward the front, the middle one ahead of the others and ending in a head.
+## A Current: its picture (`current.png`, pointing north) turned the way it carries; without one, a sweep of the
+## brush drawn here: three strokes set in thin and pale and swell toward the front, the middle one ahead of the
+## others and ending in a head.
 func _draw_current(p: Vector2i) -> void:
 	var g := _ground
 	var d := Vector2(NxBattle.DIRS[battle.ground(p) - NxBattle.CURRENT_N])
+	if ResourceLoader.exists(ART_DIR + "current.png"):
+		var pic := _picture("current")
+		var size := Vector2(pic.get_size()) * (_t * CURRENT_SIZE / maxf(pic.get_width(), pic.get_height()))
+		g.draw_set_transform(_centre(p), d.angle() + PI / 2.0)
+		g.draw_texture_rect(pic, Rect2(-size / 2.0, size), false)
+		g.draw_set_transform(Vector2.ZERO)
+		return
 	var side := Vector2(-d.y, d.x)
 	var c := _centre(p)
 	var bend := 0.05 if (p.x + p.y) % 2 == 0 else -0.05

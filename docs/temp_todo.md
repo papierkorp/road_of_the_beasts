@@ -25,7 +25,7 @@ Handover of 2026-12-20, after `godot/` was laid out by system (one folder per sy
 - **Overworld demo** (a trial, T73): ground rules 1–13 ([concept_art/overworld.md](concept_art/overworld.md#ground-rules)), the map laid out in the editor (`world_demo.tscn`), one block in the look **Bright** (stylized hand-painted fantasy), the figures set apart by a stronger shadow; every prompt of the overworld is written in it; the tamer walks and runs the same way outside and inside a house (`Walker`); prompts for buildings and rooms are written, untried (T74).
 - **Next, in this order:**
   1. **User:** decides the name of the Current (T82).
-  2. **User:** makes the board's pictures again with NanoBanana and a reference ([concept_art/board.md](concept_art/board.md)): Plain and one Block for the meadow first (one Block look per board, decided 2026-12-21); Z Image Turbo tiled the ground and made the wooden Blocks cubes twice.
+  2. **User:** looks at the new board in a battle (painted ground, root-knot Blocks, arrowheads as Currents; Nano Banana 2 with a reference is the tool for pictures of the game).
   3. **User:** makes houses and a town from the prompts in the look of the overworld (T74), then judges the ground rules with them (T73); plays one against one.
 - **Not looked through:** T63, T67, T70 and T72 were not touched this session. **Nobody checked:** the reworked content by hand; the battle on a phone; the overworld demo played; the new motions in the game.
 - **Tests:** 32 cases, 0 failures, run on 2026-12-20 after the new folders, headless; every scene starts without an error, the pause menu opened and closed in the battle and on the map (pictures). The setup leaves 4 MarginContainers unfreed on quitting (seen, not touched).
