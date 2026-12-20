@@ -27,3 +27,15 @@ Headless tools of the Godot project. Call them from the project folder:
 - **Only on request** of the user, and reported with the mean rounds and the number of battles under 3 and over 5 rounds ([CLAUDE.md](../../CLAUDE.md)); entries go to [docs/simulation_log.md](../../docs/simulation_log.md).
 - **What it cannot show:** the AI lays no terrain with tamer skills, sets no marker, keeps no Copy back as a guard and does not use Quick Hand. A thing it does not use reads as the cost of carrying it.
 - **Indications only:** no approval of a rule or a number.
+
+## Models in Blender
+
+`tools/blender/` makes the motion of a monster in its `.glb` ([T79](../../docs/todo/open/monsters/T79-motion-baked-into-the-models.md)). `motion.py` holds the helpers (read the clips, turn bones about a direction of the world, write new keys, export); one script per model sits beside it (`nightcoil.py`).
+
+- Make: `blender -b --python tools/blender/<model>.py -- assets/monster/<model>.glb <out.glb>`; write to a temporary file first, never over the original before the check.
+- Look: `blender -b --python tools/blender/preview.py -- <glb> <clip> <out_prefix> top|side <frames>` renders frames of a clip.
+- Check: `godot --headless --path godot --script res://tools/blender/check_glb.gd -- <a.glb> <b.glb>` prints bones, size, textures and the clips with their biggest turn; the size, bones and texture must stay as they were, the clips must carry the standard names (`MonsterBody.CLIPS`).
+- Then copy over the model, run `godot --headless --path godot --import`, look at it in the game.
+- `hang.py` lifts a model that flies or floats (`-- <in> <out> <lift> <bob> [walk_beats]`); `lift_check.gd -- <original> <new>` shows the lift per clip.
+- `tip_path.py` measures how far the end of a bone travels in a clip; use it to keep a wave small (the turns of a chain add up).
+- The original of a model is the input of its script; a script run on its own result applies the motion twice. The originals of the models made so far lie in `C:\Users\markus\Documents\road_of_the_beasts_model_sources\` (outside the repository); the committed ones also in Git LFS: `git show HEAD:<path> | git lfs smudge > <file>`. Copy a model there before its script runs over it.

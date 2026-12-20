@@ -15,7 +15,7 @@
 - **Simulationsläufe nur auf ausdrücklichen Auftrag:** keine Messreihen (`godot/tools/sim.gd`) aus eigenem Antrieb, auch nicht zur Absicherung und nicht als stiller Teil einer Rückfrage-Option. Abgesichert wird mit den Regeltests (gdUnit) und kurzen gezielten Prüfungen; eine Serie höchstens vorschlagen.
 - **Ergebnisse von Läufen:** immer mittlere Runden und die Zahl der Kämpfe unter 3 und über 5 Runden nennen. Läufe liefern Indizien, keine Freigabe von Regeln, Preisen oder Balance.
 - **Validierung:** Dokumentprüfung, Rechenproben, Tests und Bot-Läufe sind keine Gameplay-Validierung.
-- **Daten:** genau ein Datenordner `godot/data/` mit einem Unterordner je Art; keine zweiten Sätze von Skills, Arten oder Bäumen; keine Python- oder JSON-Dateien im Projekt. Nicht mehr Gebrauchtes löschen.
+- **Daten:** genau ein Datenordner `godot/data/` mit einem Unterordner je Art; keine zweiten Sätze von Skills, Arten oder Bäumen; keine JSON-Dateien im Projekt (Python nur für die Blender-Skripte unter `godot/tools/blender/`). Nicht mehr Gebrauchtes löschen.
 - **CPU:** volle Auslastung ist erlaubt.
 - **Szenen der Welt:** Karten und Räume, die der Nutzer sehen und von Hand ändern könnte, werden mit Godot-Werkzeugen im Editor angelegt (Szene mit TileMapLayer, ein Knoten je Ding, Marker), nicht als Buchstabenkarten oder Positionen im Code; Varianten stehen nebeneinander statt hinter einer Umschalttaste.
 - **Tasten:** Jede Taste und jeder Mausknopf ist eine Aktion in der Input Map (`godot/project.godot`). Im Code nie Tasten abfragen (`KEY_…`, `MOUSE_BUTTON_…`), sondern Aktionen; Tastennamen in Texten kommen aus `UiTheme.key_text(aktion)`.
@@ -88,6 +88,7 @@ Der Ordner unter `docs/todo/` ist der Status und sagt, wer als Nächstes handeln
 - **Priorität:** aktuelle Nutzeranweisung vor älterer Übergabe.
 - **Entscheidungen:** grundlegendes Gameplay mit dem Nutzer klären; Beschlossenes nur bei neuem Anlass erneut öffnen.
 - **Rückfragen:** für Nutzerentscheidungen das AskUserQuestion-Tool verwenden (Empfehlung zuerst, gebündelt). Nicht nach dem nächsten Arbeitsschritt fragen: Er kommt aus „Next, in this order“; steht dort kein Agentenschritt, das sagen und auf den Nutzer warten.
+- **Modelle und Animationen:** Bewegung, Schwebehöhe, Clips und Netzkorrekturen gehören in die `.glb` (Blender, `godot/tools/blender/`), nicht in den Godot-Code; Godot-Code für Modelle und Animationen so gering wie möglich, nur was vom Augenblick abhängt (Drehung zum Ziel, Rückstoß, Aufleuchten). Vor dem Einbau einer Bewegung Bilder rendern und ansehen; das Original eines Modells vorher sichern (`godot/tools/README.md`).
 - **Tempo:** Der Nutzer will Änderungen in der Regel schnell umgesetzt haben; keine ungefragten Nebenarbeiten.
 - **Entwürfe:** neue Zahlen und Empfehlungen als Entwurf kennzeichnen; daraus keine Freigabe ableiten.
 - **Lücken:** fehlende Regeln und Widersprüche benennen und gebündelt vorlegen, keine Standardannahmen erfinden.
