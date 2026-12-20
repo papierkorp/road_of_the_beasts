@@ -1,76 +1,71 @@
 # The Overworld: Meadow
 
-Prompts of the first region of the overworld, the meadow of the small map in the game; each is a complete code block to copy. The look, the base tile and how the game lays the pictures: [overworld.md](../../overworld.md).
+Prompts of the first region of the overworld, the meadow of the map in the game; each is a complete code block to copy. The look, the base tile and how the game lays the pictures: [overworld.md](../../overworld.md).
 
-**Status: draft.** Every ground and every thing of this file down to the house is in the game, under the names given here in `godot/assets/overworld/`; water, shore and village are untried.
+**Status: draft.** Grass, path, water, tall grass, the trees, the bush, the rocks and the ledge are in the game, in the look of the overworld, under the names given here in `godot/assets/overworld/`; the sign and everything from the houses on are still written in an earlier look and wait to be rewritten (T81).
+
+| Reference | What |
+|---|---|
+| [reference_sunny.png](../reference_sunny.png) | the sunny screen: path, pond with a jetty, rise with stairs, the jade shrine |
+| [reference_glade.png](../reference_glade.png) | the glade: deeper greens, light falling from the upper left, drifting motes, the shrine on a rise |
+
+- **Every prompt with a reference as the style reference,** the one liked more; both are about the feel, not the view (the screens are seen at an angle, the game straight from the front).
+- **Made in turn:** the grass first, then everything else with the grass as a second reference.
+- **Calmer than the screens:** a ground repeats over the whole map, so it carries fewer flowers and details than the screens; the life comes from what stands on it.
 
 ## Base Tile · Grass · `ground_grass.png`
 
-**Done:** in the game.
-
-Made first; every other picture of this file is fitted to it.
-
 ```text
-Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon. Short lush meadow grass: a calm even lawn of fresh medium green, with fine variation between lighter yellow-green and deeper green blades, a few tiny clover leaves and a very few tiny white and yellow flowers, all small: the picture covers two by two squares of the map and one square is about as wide as a grown person is tall. The pattern is even over the whole picture, with no single object, patch or path that stands out, and it repeats without a visible seam on all four edges. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast, mid-bright in value; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Light: soft daylight from straight above, no cast shadows, no light from one side. No objects, no stones, no dirt, no water, no text, no frame, no signature, no watermark.
+Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in the painting style, colours and brushwork of the reference picture. Short fresh meadow grass: soft painted clumps of blades in two or three fresh saturated greens, a few lighter tips catching the sun, very few tiny wild flowers in cinnabar red and gold scattered far apart. Every detail is small: the picture covers two by two squares of the map and one square is about as wide as a grown person is tall. The pattern is even and calm over the whole picture, with no single part that stands out, and it repeats without a visible seam on all four edges. Style: bright hand-painted fantasy illustration as in a beloved classic adventure game: fresh saturated colours, clean painted shapes, fine dark outlines only where a form needs one, warm and lively; never cute, not chibi, not glossy, not photographic. Light: warm sunlight from straight above, no cast shadows. No objects, no stones, no border, no text, no frame, no signature, no watermark.
 ```
 
 ## Path · `ground_path.png`
 
-**Done:** in the game.
-
-With the base tile as the reference picture.
-
 ```text
-Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in exactly the same painting style, brushwork, scale and light as the reference picture. A trodden dirt path: packed light warm brown earth with a sandy tone, fine grain, a few very small pebbles and a few faint darker patches, all small: the picture covers two by two squares of the map and one square is about as wide as a grown person is tall. Close in brightness to the grass of the reference. Only earth, evenly over the whole picture: no grass, no edge, no border, no footprints, no ruts, no single stone that stands out; it repeats without a visible seam on all four edges. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast, mid-bright in value; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Light: soft daylight from straight above, no cast shadows, no light from one side. No objects, no text, no frame, no signature, no watermark.
+Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in the painting style, colours and brushwork of the reference pictures. A trodden earth path that fills the whole picture from edge to edge, with no grass at its sides: warm sandy light-brown earth, softly painted, with a few small flat grey stones, each with a fine dark outline, and a few faint worn tracks running from left to right. Every detail is small: the picture covers two by two squares of the map and one square is about as wide as a grown person is tall. The pattern is even and calm over the whole picture, with no single part that stands out, and it repeats without a visible seam on all four edges. Style: bright hand-painted fantasy illustration as in a beloved classic adventure game: fresh saturated colours, clean painted shapes, fine dark outlines only where a form needs one, warm and lively; never cute, not chibi, not glossy, not photographic. Light: warm sunlight from straight above, no cast shadows. No grass, no objects, no border, no text, no frame, no signature, no watermark.
 ```
 
 ## Water · `ground_water.png`
 
-**Done:** in the game.
-
-With the base tile as the reference picture. The game moves it and lays the bank.
-
 ```text
-Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in exactly the same painting style, brushwork, scale and light as the reference picture. Clear water of a pond, the same depth everywhere: a clean turquoise to teal blue, with soft lighter bands of light rippling on the surface and a faint sparkle of the sky, all small: the picture covers two by two squares of the map and one square is about as wide as a grown person is tall. Only open water, evenly over the whole picture: no shore, no sand, no stones, no plants, no fish, no reflection of anything, no foam; it repeats without a visible seam on all four edges. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast, mid-bright in value; it reads clearly as water; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Light: soft daylight from straight above, no cast shadows. No text, no frame, no signature, no watermark.
+Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in the painting style, colours and brushwork of the reference pictures. The still water of a clear pond filling the whole picture: a deep fresh blue-teal, lighter where the sky shows, a few soft painted ripple rings and light streaks, no shore, no plants, no leaves. Every detail is small: the picture covers two by two squares of the map and one square is about as wide as a grown person is tall. The pattern is even and calm over the whole picture, with no single part that stands out, and it repeats without a visible seam on all four edges. Style: bright hand-painted fantasy illustration as in a beloved classic adventure game: fresh saturated colours, clean painted shapes, warm and lively; never cute, not chibi, not glossy, not photographic. Light: warm sunlight from straight above. No objects, no border, no text, no frame, no signature, no watermark.
 ```
 
 ## Tall Grass · `tallgrass.png`
 
-**Done:** in the game.
-
-With the base tile as the reference picture. One clump stands on each square of tall grass, on the base tile, and hides the lower half of a monster in it.
+One clump stands on each square of tall grass and hides the lower half of a monster in it.
 
 ```text
-Game asset for a top-down monster-collecting adventure game, one single object, square 1024x1024: one dense clump of tall wild grass, about knee-high, a little wider than tall, made of many broad upright blades that bend slightly outward, in the same fresh greens as the reference picture, a little deeper green at the base and lighter at the tips; the base of the clump is the colour of the short grass of the reference so that it grows out of it. Thick, solid blades in clear groups, no hair-thin strands. View: the oblique view of a classic top-down role-playing game, the clump seen straight from the front, flat parallel projection with no perspective, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no other plants, no flowers, no scenery. No text, no frame, no signature, no watermark.
+Game asset for a top-down monster-collecting adventure game, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: one dense clump of tall wild grass, about knee-high, a little wider than tall, made of many broad blades that bend slightly outward, fresh saturated greens, deeper at the base and lighter at the sunlit tips, fine dark outlines on the outer blades; its base the green of the short grass so that it grows out of it. Thick, solid blades in clear groups, no hair-thin strands. View: the oblique view of a classic top-down role-playing game, the clump seen straight from the front, flat parallel projection with no perspective, centred, its foot at the bottom, nothing cropped. Style: bright hand-painted fantasy illustration as in a beloved classic adventure game: fresh saturated colours, clean painted shapes, warm and lively; never cute, not chibi, not glossy, not photographic. Light: warm sunlight from the upper left. Background: one flat even neutral mid-grey, everywhere; no ground, no shadow under it, no flowers, no other plants, no scenery. No text, no frame, no signature, no watermark.
 ```
 
-## Tree · `tree.png`
+## Tree · `tree.png`, `tree_2.png`
 
-**Done:** in the game (four looks: `tree`, `tree_2` to `tree_4`).
+2.5 squares high and about as wide.
 
 ```text
-Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a sturdy old broadleaf tree with a short thick trunk of warm grey-brown bark, a few strong roots at its foot and a wide round crown of fresh green leaves in large solid clumps, lighter where the sun touches the top. View: the oblique view of a classic top-down role-playing game, its front seen straight on and its top a little from above, flat parallel projection with no perspective and no vanishing point, not turned to show a corner, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+Game asset for a top-down monster-collecting adventure game, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: one old broadleaf tree of a xianxia and wuxia world, a gnarled brown trunk with a few roots at its foot, a broad crown of several rounded masses of leaves in fresh saturated greens, lit and lighter on their upper left, deeper green underneath, fine dark outlines round the masses and the trunk; about two and a half times as high as a grown person. View: the oblique view of a classic top-down role-playing game, the whole thing seen straight from the front with its top a little from above, its front facing the viewer squarely, not turned (flat parallel projection, no perspective, no vanishing point), centred, its foot at the bottom, nothing cropped. Style: bright hand-painted fantasy illustration as in a beloved classic adventure game: fresh saturated colours, clean painted shapes, warm and lively; never cute, not chibi, not glossy, not photographic. Every part thick, solid and attached: nothing loose, no leaves drifting off it. Light: warm sunlight from the upper left, soft shadows in the hollows. Background: one flat even neutral mid-grey, everywhere, the same tone at the edges as in the middle; no ground, no grass, no shadow under it, no scenery, no figures. No text, no frame, no signature, no watermark.
 ```
 
 ## Bush · `bush.png`
 
-**Done:** in the game (two looks: `bush`, `bush_2`).
+0.7 high, 0.8 wide.
 
 ```text
-Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a low round bush, knee-high, with dense fresh green leaves in solid clumps and a few bright red berries. View: the oblique view of a classic top-down role-playing game, its front seen straight on and its top a little from above, flat parallel projection with no perspective and no vanishing point, not turned to show a corner, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+Game asset for a top-down monster-collecting adventure game, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: one low round bush of dense leaves in fresh saturated greens, a few tiny cinnabar-red berries, lit on its upper left, fine dark outline; a little lower than waist-high, about as wide as a grown person is tall. View: the oblique view of a classic top-down role-playing game, seen straight from the front with its top a little from above, flat parallel projection with no perspective, centred, its foot at the bottom, nothing cropped. Style: bright hand-painted fantasy illustration as in a beloved classic adventure game: fresh saturated colours, clean painted shapes, warm and lively; never cute, not chibi, not glossy, not photographic. Every part thick, solid and attached: nothing loose. Light: warm sunlight from the upper left, soft shadows in the hollows. Background: one flat even neutral mid-grey, everywhere; no ground, no shadow under it, no scenery. No text, no frame, no signature, no watermark.
 ```
 
-## Rock · `rock.png`
+## Rock · `rock.png`, `rock_2.png`
 
-**Done:** in the game (two looks: `rock`, `rock_2`).
+About 0.7 high, 1 wide.
 
 ```text
-Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a rounded boulder, waist-high, of light warm grey stone with a few cracks and small patches of green moss on top. View: the oblique view of a classic top-down role-playing game, its front seen straight on and its top a little from above, flat parallel projection with no perspective and no vanishing point, not turned to show a corner, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
+Game asset for a top-down monster-collecting adventure game, one single object, square 1024x1024, in the painting style, colours and brushwork of the reference pictures: one rounded grey boulder with a few cracks, a little bright moss on its top and a tuft of grass at its foot, lit on its upper left, fine dark outline; about knee-high and as wide as a grown person is tall. View: the oblique view of a classic top-down role-playing game, seen straight from the front with its top a little from above, flat parallel projection with no perspective, centred, its foot at the bottom, nothing cropped. Style: bright hand-painted fantasy illustration as in a beloved classic adventure game: fresh saturated colours, clean painted shapes, warm and lively; never cute, not chibi, not glossy, not photographic. Every part thick, solid and attached: nothing loose. Light: warm sunlight from the upper left, soft shadows in the cracks. Background: one flat even neutral mid-grey, everywhere; no ground, no shadow under it, no scenery. No text, no frame, no signature, no watermark.
 ```
 
 ## Sign · `sign.png`
 
-**Done:** in the game. Views ([rule 12](../../overworld.md#ground-rules)): front and side.
+**In the game,** in an earlier look. Views ([rule 12](../../overworld.md#ground-rules)): front and side.
 
 ```text
 Game asset for a top-down monster-collecting adventure game, one single object as the reference for a 3D model, square 1024x1024: a wooden signpost, a thick board of warm brown wood on a single sturdy post, with a few carved marks that are not readable letters. View: the oblique view of a classic top-down role-playing game, its front seen straight on and its top a little from above, flat parallel projection with no perspective and no vanishing point, not turned to show a corner, centred, its foot at the bottom, nothing cropped. Style: painted realism, soft hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, no outlines. Every part thick, solid and attached: nothing loose, nothing drifting off it. Light: soft even daylight from above so every form is readable. Background: one flat neutral mid-grey, everywhere; no ground, no shadow under it, no mist, no scenery, no figures. No text, no frame, no signature, no watermark.
@@ -84,12 +79,10 @@ Game asset for a top-down monster-collecting adventure game, one single object a
 
 ## Ledge · `ledge.png`
 
-**Done:** in the game.
-
-The face of the meadow under the edge of a rise, a square high, laid in a long strip; its left and right sides must run on without a seam. The game draws the edge, the foot and the light from top to foot itself, and reads the picture at about the scale of the grounds, not squeezed: hence the same detail as a ground, seamless also from top to bottom, and an even brightness.
+The face under the edge of a rise, a square high, laid in a long strip; the game draws its edge, foot and light itself, so the picture is seamless both ways and evenly bright.
 
 ```text
-Game texture for a top-down monster-collecting adventure game, square 1024x1024, seamless and tileable in both directions, left to right and top to bottom: a steep natural bank of a meadow seen straight on, filling the whole picture from edge to edge, painted at the same scale and with the same fine detail as a ground texture of grass. About two thirds of it short fresh green grass and a little clover in uneven patches; between them warm brown earth shows through, with crumbs of soil, small roots and a few small grey stones. The patches of grass and earth are of many sizes and spread unevenly over the whole picture: no band of grass, no stripes across, no layers, no rows, no denser part at the top or the bottom, no large smooth bulges. Colour: the green of a sunny meadow and a muted mid brown, not red, not orange. The bank runs on past every edge: no top edge, no foot, no sky. Style: painted realism, hand-painted digital painting with real materials and natural daylight colours, clear and fresh, gentle contrast; friendly and readable, not dark, not gloomy, not cartoon, not smooth like clay or plastic, no outlines. Light: soft flat daylight from the front; the same brightness at the top, the bottom, the left and the right, no lit top, no dark foot, no vignette, no shadow falling across it. No figures, no text, no frame, no signature, no watermark.
+Game texture for a top-down monster-collecting adventure game, square 1024x1024, seamless and tileable in both directions, left to right and top to bottom, in the painting style, colours and brushwork of the reference pictures: a steep natural bank of a meadow seen straight on, filling the whole picture from edge to edge, painted at the scale of a ground texture: warm brown earth with roots and a few small grey stones, uneven patches of fresh green grass and moss of many sizes spread over all of it; no band of grass, no stripes, no layers, no denser part at the top or the bottom. The bank runs on past every edge: no top edge, no foot, no sky. Style: bright hand-painted fantasy illustration as in a beloved classic adventure game: fresh saturated colours, clean painted shapes, warm and lively; never cute, not chibi, not glossy, not photographic. Light: soft flat light from the front, the same brightness everywhere, no lit top, no dark foot, no vignette. No figures, no text, no frame, no signature, no watermark.
 ```
 
 ## Houses
@@ -102,7 +95,7 @@ Not in the game yet, like everything of the village below. A thing that lies fla
 
 ### Bridge · `bridge.png`
 
-Made (`bridge.png`); not on the map yet.
+Made in an earlier look and removed; to be made again in Bright (T81).
 
 One square of a bridge whose way runs up and down the map; pieces lie one after another over the water. The way running left and right: `bridge_across.png` below.
 

@@ -25,7 +25,7 @@ func _ready() -> void:
 	_fit()
 
 
-## What the thing is: the name of its picture without the folder of its style and without a number of a look.
+## What the thing is: the name of its picture without a number of a look.
 func kind() -> String:
 	if texture == null:
 		return ""

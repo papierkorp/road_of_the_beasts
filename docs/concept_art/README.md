@@ -33,6 +33,6 @@ Screens and effects have no prompts.
 | Old gold | `#8F6319` |
 | Stone of the board | `#5A5E66` |
 
-**The overworld is brighter:** painted realism in daylight colours, on which the dark monsters walk ([overworld.md](overworld.md#the-look-of-the-overworld)).
+**The overworld is brighter:** Bright, a hand-painted fantasy look in fresh colours with fine dark outlines, on which the monsters walk ([overworld.md](overworld.md#the-look-of-the-overworld)).
 
 The screens of the game keep the ink look (paper `#EFE6D2`, ink `#1F1C19`).

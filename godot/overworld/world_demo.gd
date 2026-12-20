@@ -2,8 +2,7 @@ extends Control
 ## A look at an overworld seen from above, as in Pokémon: a small map to walk, with a monster that follows and
 ## wild monsters. It is a picture to judge the look by: no rule of the overworld lives here, and walking into a wild
 ## monster only says so. The map is laid out in the editor, in the child `Map` of the scene (`WorldMap`: grounds,
-## styles, rises, what stands, the markers); this script reads it and builds the world at the size of the window.
-## Eight styles of pictures stand side by side to compare them (T73): the game's and the test sets (`WorldMap.STYLES`).
+## rises, what stands, the markers); this script reads it and builds the world at the size of the window.
 
 const MENU_SCENE := "res://game/menu.tscn"
 const INTERIOR_SCENE := "res://overworld/interior_demo.tscn"
@@ -44,17 +43,6 @@ const CLUMP_FEET: Array[Vector2] = [Vector2(0.27, 0.42), Vector2(0.74, 0.62), Ve
 ## The species shown: every one that has a paper figure, in turn.
 const FALLBACK: StringName = &"cragboar"
 
-## The looks `world_look` shows in turn: how the figures are set apart from the world (ground rule 10): not at all,
-## in its light, an ink line, a stronger shadow, a pale rim, an ink line with a pale rim, and all four.
-## `world_look_back` steps back.
-const LOOKS: Array[Dictionary] = [
-	{name = "figures as they are"},
-	{name = "figures in the light of the world", light = true},
-	{name = "figures with an ink line", line = 2.5},
-	{name = "figures with a stronger shadow", shadow = true},
-	{name = "figures with a pale rim", rim = 2.5},
-	{name = "figures with an ink line and a pale rim", line = 2.0, rim = 2.0},
-	{name = "figures with all four", light = true, line = 2.0, rim = 2.0, shadow = true}]
 ## How wide the soft shadow under a standing thing lies, as a share of its width; a thing not named takes 0.7.
 const SHADOW := {"tree": 0.6, "sign": 0.5}
 ## What stops the feet of a standing thing, in squares (wide, deep) round its foot: only its trunk or its base, so
@@ -106,7 +94,6 @@ var _rises: Array[Rect2i] = []
 var _blocked := {}                        # square -> true: nothing walks there
 var _taken := {}                          # square -> true: a thing stands there; no monster is put on it
 var _solids: Array[Rect2] = []            # the bases of the standing things, in squares
-static var _look := 0                     # kept while going in and out of a house
 var _doors := {}                          # square -> true: the door of a house's front row, entered from below
 var _player: Node2D
 var _player_at := Vector2i.ZERO
@@ -145,7 +132,6 @@ func _ready() -> void:
 	add_child(_world)
 	_ground = _lay_ground()
 	_world.add_child(_ground)
-	_write_names()
 	_shadows = Node2D.new()
 	_world.add_child(_shadows)
 	_stage = Node2D.new()
@@ -154,7 +140,6 @@ func _ready() -> void:
 	_ghosts = Node2D.new()
 	_world.add_child(_ghosts)
 	_build()
-	_set_look(_look)
 	_build_ui()
 	_build_cheats()
 	_world.position = _camera()
@@ -179,7 +164,7 @@ func _build_ui() -> void:
 	leave.pressed.connect(func() -> void: get_tree().change_scene_to_file(MENU_SCENE))
 	bar.add_child(leave)
 	var hint := Label.new()
-	hint.text = "Walk: %s %s %s %s (faster with %s), or tap a square. %s / %s: the look. %s: cheats" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run"), UiTheme.key_text(&"world_look"), UiTheme.key_text(&"world_look_back"), UiTheme.key_text(&"toggle_cheats")]
+	hint.text = "Walk: %s %s %s %s (faster with %s), or tap a square. %s: cheats" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run"), UiTheme.key_text(&"toggle_cheats")]
 	hint.add_theme_color_override("font_color", UiTheme.INK)
 	hint.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
 	hint.add_theme_constant_override("outline_size", 8)
@@ -204,36 +189,17 @@ func _build_ui() -> void:
 
 # ---------------------------------------------------------------- the map
 
-## Look `k` of `LOOKS`: how the figures are set apart.
-func _set_look(k: int) -> void:
-	_look = k
-	for f: Node2D in _followers:
-		_style(f)
-
-
-## The figure `f` and its shadow in the look of now.
-func _style(f: Node2D) -> void:
-	var look: Dictionary = LOOKS[_look]
-	if f is BodyFigure:
-		(f as BodyFigure).set_look(look.get("light", false), look.get("line", 0.0), look.get("rim", 0.0))
+## The shadow of figure `f`, which sets it apart from the painted world (ground rule 10): darker than that of a
+## thing, a little smaller, with a darker core, so that the figure stands firm on the ground.
+func _firm_shadow(f: Node2D) -> void:
 	var sh: Sprite2D = _followers[f]
-	if not sh.has_meta("base"):
-		sh.set_meta("base", Vector3(sh.scale.x, sh.scale.y, sh.modulate.a))
-	var base: Vector3 = sh.get_meta("base")
-	var strong: bool = look.get("shadow", false)
-	sh.scale = Vector2(base.x, base.y) * (0.85 if strong else 1.0)
-	sh.modulate.a = 1.0 if strong else base.z
-	if strong and sh.get_child_count() == 0:          # a darker core, so that the figure stands firm on the ground
+	sh.scale *= 0.85
+	sh.modulate.a = 1.0
+	for k in [0.6, 0.4]:
 		var core := Sprite2D.new()
 		core.texture = sh.texture
-		core.scale = Vector2(0.6, 0.6)
+		core.scale = Vector2(k, k)
 		sh.add_child(core)
-		var core2 := Sprite2D.new()
-		core2.texture = sh.texture
-		core2.scale = Vector2(0.4, 0.4)
-		sh.add_child(core2)
-	for n in sh.get_children():
-		(n as CanvasItem).visible = strong
 
 
 ## How many steps up square `c` lies: the rises over it.
@@ -361,7 +327,7 @@ func _stand(thing: WorldThing) -> void:
 
 ## The tall grass on square `c`: clumps in front of the lower half of whoever stands there; it blocks nothing.
 func _clump(c: Vector2i) -> void:
-	var pic: Texture2D = _picture("tallgrass", _map.style_at(c))
+	var pic: Texture2D = _picture("tallgrass")
 	if pic == null:
 		return
 	for k in CLUMP_FEET.size():
@@ -394,7 +360,7 @@ func _figure(name: String, species: StringName) -> Node2D:
 	_stage.add_child(f)
 	var size: float = SIZES[SPECIES_SIZE.get(species, "medium")] if species != &"" else 1.0
 	_followers[f] = _shadow(Vector2.ZERO, SHADOW_PERSON if name != "" else SHADOW_MONSTER * size)
-	_style(f)
+	_firm_shadow(f)
 	f.face(Vector2(0, 1), true)
 	return f
 
@@ -455,12 +421,6 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"world_look_back") or event.is_action_pressed(&"world_look"):
-		var back := event.is_action_pressed(&"world_look_back")
-		_set_look((_look + (LOOKS.size() - 1 if back else 1)) % LOOKS.size())
-		_say("Look %d of %d: %s" % [_look + 1, LOOKS.size(), LOOKS[_look].name])
-		get_viewport().set_input_as_handled()
-		return
 	if _flying:
 		return
 	if event.is_action_pressed(&"world_walk") and event is InputEventMouse:
@@ -727,12 +687,11 @@ func _say(text: String) -> void:
 
 # ---------------------------------------------------------------- painting
 
-## The picture `name` in the style `style` of the map, else the game's.
-func _picture(name: String, style := 0) -> Texture2D:
-	var key := "%s@%d" % [name, style]
-	if not _art.has(key):
-		_art[key] = WorldMap.picture(name, style)
-	return _art[key]
+## The picture `name` of `assets/overworld/`, or null.
+func _picture(name: String) -> Texture2D:
+	if not _art.has(name):
+		_art[name] = WorldMap.picture(name)
+	return _art[name]
 
 
 ## A number between 0 and 1 that belongs to a square and stays.
@@ -747,24 +706,6 @@ func _lay_ground() -> ColorRect:
 	g.size = Vector2(_map.size()) * _t
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return g
-
-
-## The names of the map (`WorldMap.names`) written on the ground, under everything that stands.
-func _write_names() -> void:
-	for n in _map.names():
-		var label := Label.new()
-		label.text = n.text
-		label.add_theme_font_override("font", UiTheme.title_font())
-		label.add_theme_font_size_override("font_size", maxi(14, int(_t * 0.4)))
-		label.add_theme_color_override("font_color", UiTheme.INK)
-		label.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
-		label.add_theme_constant_override("outline_size", maxi(4, int(_t * 0.08)))
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.size = Vector2(_t * 4.0, _t * 0.7)
-		label.position = n.at * _t - label.size / 2.0
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_world.add_child(label)
 
 
 ## A soft round shadow `wide` squares wide, its middle at `at`, flattened as seen from above.

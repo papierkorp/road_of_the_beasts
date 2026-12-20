@@ -11,7 +11,6 @@ const CAM_PITCH := 30.0
 ## straight from the front. A little to the side, so that it looks the way it moves and still shows some depth.
 const CAM_YAW := 6.0
 const LOOK_Y := 0.6
-const EDGE_SHADER := "res://shared/figure_edge.gdshader"
 
 var body: MonsterBody
 var _sprite: Sprite2D
@@ -65,33 +64,6 @@ func resize(square: float) -> void:
 	_sprite.position = Vector2(0, -LOOK_Y * cos(deg_to_rad(_pitch)) * _stretch * square)
 
 
-## For the trial of the looks in the overworld: `world_light` lights the figure brighter and warmer, as the painted
-## world is lit, with a rim of light from the upper left behind it; `line` and `rim` draw an ink line and a pale rim
-## round its picture, so many pixels on screen wide (0: none).
-func set_look(world_light: bool, line: float, rim: float) -> void:
-	var view: SubViewport = null
-	for n in get_children():
-		if n is SubViewport:
-			view = n
-	if view != null:
-		for n in view.get_children():
-			if n is WorldEnvironment:
-				(n as WorldEnvironment).environment.ambient_light_energy = 0.85 if world_light else 0.6
-			elif n is DirectionalLight3D and n.name == &"Sun":
-				(n as DirectionalLight3D).light_energy = 0.8 if world_light else 0.45
-			elif n is DirectionalLight3D and n.name == &"Rim":
-				n.visible = world_light
-	if line <= 0.0 and rim <= 0.0:
-		_sprite.material = null
-		return
-	var mat := ShaderMaterial.new()
-	mat.shader = load(EDGE_SHADER)
-	var per_px := 1.0 / maxf(_sprite.scale.x, 0.0001)
-	mat.set_shader_parameter("inner_px", line * per_px)
-	mat.set_shader_parameter("outer_px", rim * per_px)
-	_sprite.material = mat
-
-
 func face(dir: Vector2, at_once := false) -> void:
 	body.face(dir, at_once)
 
@@ -125,15 +97,7 @@ static func make_view(pitch := CAM_PITCH, yaw := CAM_YAW, px := VIEW_PX) -> SubV
 	sun.rotation_degrees = Vector3(-50, 40, 0)
 	sun.light_energy = 0.45
 	sun.light_color = Color(1.0, 0.96, 0.9)
-	sun.name = "Sun"
 	v.add_child(sun)
-	var rim := DirectionalLight3D.new()        # off but in the trial of the looks (`set_look`)
-	rim.name = "Rim"
-	rim.rotation_degrees = Vector3(-35, -135, 0)
-	rim.light_energy = 1.1
-	rim.light_color = Color(1.0, 0.95, 0.85)
-	rim.visible = false
-	v.add_child(rim)
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.size = VIEW_UNITS

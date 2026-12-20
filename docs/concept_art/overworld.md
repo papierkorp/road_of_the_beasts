@@ -2,11 +2,13 @@
 
 What every region of the overworld shares: its look, the base tile and how the game lays the pictures, and the tamer ([godot/README.md](../../godot/README.md#look-ink-on-paper)). The prompts of each region stand in a file of their own; each is a complete code block to copy. The rules of the overworld and its regions are not defined (T67).
 
-**Status: draft.** The meadow is in the game, its grounds with the transitions made in code; the mountains have pictures but are not on the map of the style test; desert, snow and the inside of a house are untried; the tamer is in the game as a model (T63).
+**Status: draft.** The meadow's grounds and what grows on them are in the game in the look below, the transitions made in code; its sign, houses and room, the buildings and the other regions are prompts in an earlier look, to be rewritten (T81); the tamer is in the game as a model (T63).
 
 ## The Look of the Overworld
 
-**Bright painted realism** (the first of the two looks on trial, [Ground Rules](#ground-rules) 10): the map of a monster-collecting adventure seen from above, in fresh daylight colours, with real materials and believable forms, so that the dark, realistic 3D monsters walk on it without looking pasted in. It is brighter than the battle and the monsters ([README.md](README.md#the-look)): friendly and readable, never gloomy, never cartoon, no outlines.
+**Status: decided** as the direction of the overworld.
+
+**Bright:** bright hand-painted fantasy, the map of a monster-collecting adventure seen from above, in fresh saturated greens and warm sunlight from the upper left, softly painted with fine dark outlines round every thing, with small lively details (a few flowers, berries, moss, a little magic); friendly and readable, never gloomy. The grounds are calmer than what stands on them, as they repeat over the whole map. The 3D monsters and the tamer keep their own look; each stands on a firm shadow ([Ground Rules](#ground-rules) 10). The references of the look: [the sunny screen](overworld/reference_sunny.png) and [the glade](overworld/reference_glade.png).
 
 ## Ground Rules
 
@@ -21,7 +23,7 @@ What every region of the overworld shares: its look, the base tile and how the g
 7. **Heights:** a step in the ground is 1 square high; steps stack to terraces, and only stairs lead up and down.
 8. **One light from the upper left** for every picture, model and shadow: short shadows to the lower right and back, left edges lighter.
 9. **What covers what:** what stands lower on the screen covers what stands higher; a figure behind a house or a large tree shows faintly through it as an outline.
-10. **The look:** two looks are tried, each in a region of its own: the bright painted world, with figures set apart by a soft shadow and the light of the world; and a world as dark and realistic as the monsters.
+10. **The look:** one look, Bright ([The Look of the Overworld](#the-look-of-the-overworld)); a figure is set apart from the world by its shadow alone: darker than that of a thing, a little smaller, with a darker core; no outline, rim or light of its own.
 11. **Inside as outside:** a room keeps the view, the measure, the light and the number of rows on screen.
 12. **A thing with a direction has three views:** front, back and side, each seen straight on in the one view; the other side is the side mirrored. A round or symmetric thing has one view; a thing that only stands against a wall has the views of the walls it may stand at.
 13. **A xianxia and wuxia world, not Japan,** outside and inside: grand old Chinese architecture of a fantasy world ([buildings](overworld/buildings/outside.md)). In a town the buildings stand wall to wall in streets; what impresses are a few landmarks much larger than the houses, walled compounds of clans and schools, and wide stairs and squares before the great buildings, while the streets stay short.
@@ -81,11 +83,9 @@ What every region of the overworld shares: its look, the base tile and how the g
 | Region | Base tile | Prompts | Outside in the game |
 |---|---|---|---|
 | Meadow | short grass | [outside](overworld/meadow/outside.md), [inside a house](overworld/meadow/interior.md) | yes |
-| Mountains | sparse mountain grass and gravel | [outside](overworld/mountain/outside.md), [inside a house](overworld/mountain/interior.md) | pictures made, not on the map |
+| Mountains | sparse mountain grass and gravel | [outside](overworld/mountain/outside.md), [inside a house](overworld/mountain/interior.md) | no |
 | Desert | fine sand | [outside](overworld/desert/outside.md), [inside a house](overworld/desert/interior.md) | no |
 | Snow | snow | [outside](overworld/snow/outside.md), [inside a house](overworld/snow/interior.md) | no |
-
-**A test of the style:** [overworld/style_test.md](overworld/style_test.md), the same few things realistic in daylight and dark as the monsters. Four further styles (ink wash, gouache, blue-and-green mineral colours, autumn colours): [overworld/more_styles.md](overworld/more_styles.md). Whole screens in four directions grown from those liked best: [overworld/style_mockups.md](overworld/style_mockups.md). The direction chosen, Bright, and its set: [overworld/bright/set.md](overworld/bright/set.md).
 
 **Buildings** of every region until a region has its own: [overworld/buildings/](overworld/buildings/outside.md): the street houses, the workshops, the buildings of trade, training halls, compounds and landmarks outside; inside a training hall ([training](overworld/buildings/training.md)), a workshop ([workshop](overworld/buildings/workshop.md)) and a building of trade ([trade](overworld/buildings/trade.md)). The dwelling is furnished by region.
 
