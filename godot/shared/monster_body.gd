@@ -51,8 +51,6 @@ var _breath := 0.02
 var _waddle := 0.0             # how far a body without legs rocks from side to side as it walks
 var _lit: Array[BaseMaterial3D] = []      # the materials of a model: a flash lights them
 var _anim: AnimationPlayer     # the clips of a model with bones, else null
-var _tongue: Node3D            # the tongue of a model that strikes with it, else null
-var _lash := 0.0               # 0 … 1 how far the tongue is out
 var _hops := false             # a body without legs hops when it walks
 var _wing_rest := 0.15
 var _time := 0.0
@@ -100,10 +98,6 @@ static var _lights := {}
 ## movement is made in code, as for a model without bones. Seconds a clip is played in: `CLIP_TIME`.
 const CLIPS := {&"stand": [&"Idle"], &"walk": [&"Walk", &"Hop"], &"attack": [&"Attack"], &"hit": [&"Hit", &"Hit_Reaction"], &"fall": [&"Death", &"Death_Fall"]}
 const CLIP_TIME := {&"attack": 0.42, &"hit": 0.4, &"fall": 0.8}
-## What a model may strike with in place of its clip of an attack (`NxSpecies.look_strike`).
-const STRIKES: Array[String] = ["tongue"]
-const TONGUE := Color(0.82, 0.3, 0.36)
-const TONGUE_LENGTH := 0.62
 const BODIES := {
 	Kin.BEAST: ["tiger", "wolf", "bear"],
 	Kin.WINGED: ["hawk", "moth"],
@@ -127,9 +121,7 @@ static func create(p_kin: Kin, color: Color, body: String = "auto", mark: String
 
 
 ## The body of a species: its model if `MODELS` holds one under its id, else the body built from code.
-## `strike`: what a model strikes with in place of its clip (`STRIKES`), or nothing.
-static func of_species(id: StringName, p_kin: Kin, color: Color, body: String = "auto", mark: StringName = &"",
-		strike: String = "") -> MonsterBody:
+static func of_species(id: StringName, p_kin: Kin, color: Color, body: String = "auto", mark: StringName = &"") -> MonsterBody:
 	var path := MODELS + String(id) + ".glb"
 	if not ResourceLoader.exists(path):
 		return create(p_kin, color, body, mark)
@@ -138,8 +130,6 @@ static func of_species(id: StringName, p_kin: Kin, color: Color, body: String = 
 		b._thin_lines(float(MODEL_LINE[id]))
 	if MODEL_PITCH.has(id):
 		b._tip_model(deg_to_rad(float(MODEL_PITCH[id])))
-	if strike == "tongue":
-		b._build_tongue()
 	return b
 
 
@@ -151,22 +141,6 @@ static func of_model(scene: PackedScene, p_kin: Kin = Kin.BEAST) -> MonsterBody:
 	b._build(Color.WHITE, "")
 	b._build_model(scene)
 	return b
-
-
-## A tongue for a model with a bone `head`: it lies in the mouth, a little ahead of and below that bone, and
-## shoots out along the way the body looks when it attacks (`_lash`).
-func _build_tongue() -> void:
-	var model: Node3D = _core.get_child(0)
-	var mouth := Vector3(0.0, 0.3, 0.4)
-	for sk: Skeleton3D in model.find_children("*", "Skeleton3D", true, false):
-		if sk.find_bone("head") >= 0:
-			var head := sk.get_bone_global_rest(sk.find_bone("head")).origin
-			mouth = Vector3(0.0, head.y - 0.05, head.z + 0.15) * model.scale.x
-	_material(&"tongue", TONGUE)
-	_tongue = _joint(_core, mouth)
-	_part(_tongue, _capsule(0.035, TONGUE_LENGTH), &"tongue", Vector3(0, 0, TONGUE_LENGTH * 0.5), Vector3(90, 0, 0))
-	_part(_tongue, _ball(0.06), &"tongue", Vector3(0, 0, TONGUE_LENGTH))
-	_tongue.visible = false
 
 
 ## A body from a model (1 unit long, its foot at 0). A hit lights it up instead of tinting it, since its colours
@@ -404,22 +378,11 @@ func walk(seconds: float, run := false) -> void:
 	_walk_tween.tween_property(self, "_walk", 0.0, 0.08)
 
 
-## Draw back, lunge forward and return; a model with a clip `Attack` does all of it in its clip (T76), a tongue in code.
+## Draw back, lunge forward and return; a model with a clip `Attack` does all of it in its clip (T76).
 ## The blow lands `strike_time()` after the start.
 func attack() -> void:
 	var tw := _begin()
 	if tw == null:
-		return
-	if _tongue != null:                      # it stays where it stands and lashes out with its tongue
-		tw.tween_property(_act, "position", Vector3(0, 0.0, -0.06), 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(_act, "scale", Vector3(1.05, 0.93, 1.05), 0.09)
-		tw.tween_property(self, "_lash", 1.0, 0.07).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(_act, "position", Vector3(0, 0.02, 0.1), 0.07)
-		tw.parallel().tween_property(_act, "scale", Vector3(0.97, 1.05, 0.97), 0.07)
-		tw.tween_interval(0.06)
-		tw.tween_property(self, "_lash", 0.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.parallel().tween_property(_act, "position", Vector3.ZERO, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(_act, "scale", Vector3.ONE, 0.2)
 		return
 	if _clip(&"attack", CLIP_TIME.attack):   # a model strikes and lunges in its own clip
 		tw.tween_interval(CLIP_TIME.attack)
@@ -549,7 +512,6 @@ func _settle() -> void:
 	_act.rotation = Vector3.ZERO
 	_act.scale = Vector3.ONE
 	_strike = 0.0
-	_lash = 0.0
 
 
 # ---------- every frame ----------
@@ -564,9 +526,6 @@ func _process(delta: float) -> void:
 	for m in _lit:
 		m.emission = _flash_color
 		m.emission_energy_multiplier = _flash * 0.7
-	if _tongue != null:
-		_tongue.visible = _lash > 0.02 and not down
-		_tongue.scale.z = maxf(0.02, _lash)
 	if down:
 		return
 	for j in _rest:

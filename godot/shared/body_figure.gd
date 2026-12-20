@@ -33,7 +33,7 @@ static func has_model(species: StringName) -> bool:
 static func create(species: StringName, square: float, pitch := CAM_PITCH, yaw := CAM_YAW, upright := false) -> BodyFigure:
 	var sp := NxContent.species(species)
 	return of_body(MonsterBody.of_species(species, sp.look_kin as MonsterBody.Kin, sp.look_color, sp.look_body,
-			sp.element, sp.look_strike), square, pitch, yaw, upright)
+			sp.element), square, pitch, yaw, upright)
 
 
 ## The model `scene` as a figure `square` pixels large.

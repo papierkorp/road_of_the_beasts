@@ -112,7 +112,7 @@ def magmascale(arm):
 
 
 def reedtoad(arm):
-    """Tongue lash: crouch, the mouth opens, the head thrusts (the tongue itself is drawn by the code)."""
+    """Tongue lash: crouch, the head thrusts; the tongue is a mesh of its own, keyed by reedtoad.py."""
     return {
         "spine": {"lean": rest((0.25, 10), (0.36, -5))},
         "neck": {"lean": rest((0.25, -10), (0.36, 10))},
