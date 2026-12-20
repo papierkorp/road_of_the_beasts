@@ -1,12 +1,12 @@
 # T83 · The Board of Each Region
 
-**Decided:** one Block look per board, following the region of the battle ([concept_art/board.md](../../../concept_art/board.md#the-looks)); the plain ground, the Current and the root knot of the meadow are in the game.
+**Decided:** one Block look per board, following the region of the battle ([concept_art/board.md](../../../concept_art/board.md#the-looks)); each region its own obstacle with its own form; the plain ground and the Current are in the game, a root knot stands in for the meadow's broken trunk.
 **Waiting for:** the regions of the overworld (T67, T73): until a battle is fought in a region, every board shows the meadow.
 **Prerequisites:** T67.
 
 ## To confirm (chosen without the user)
 
-- Which Block belongs to which region: meadow root knot, snow ice block, desert wind-worn rock, mountain rock; basalt, iron, obelisk and fused stone without a region.
+- The obstacles of snow (ice shards) and mountain (a broken stone lantern); the meadow's broken trunk and the desert's cactus are the user's.
 
 ## For the user to decide
 
