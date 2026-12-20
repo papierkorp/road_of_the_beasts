@@ -8,7 +8,7 @@ What every region of the overworld shares: its look, the base tile and how the g
 
 **Status: decided** as the direction of the overworld.
 
-**Bright:** bright hand-painted fantasy, the map of a monster-collecting adventure seen from above, in fresh saturated greens and warm sunlight from the upper left, softly painted with fine dark outlines round every thing, with small lively details (a few flowers, berries, moss, a little magic); friendly and readable, never gloomy. The grounds are calmer than what stands on them, as they repeat over the whole map. The 3D monsters and the tamer keep their own look; each stands on a firm shadow ([Ground Rules](#ground-rules) 10). The references of the look: [the sunny screen](overworld/reference_sunny.png) and [the glade](overworld/reference_glade.png).
+**Bright,** in the usual term **stylized hand-painted fantasy:** the map of a monster-collecting adventure seen from above, in fresh saturated greens and warm sunlight from the upper left, softly painted with fine dark outlines round every thing, with small lively details (a few flowers, berries, moss, a little magic); friendly and readable, never gloomy. The grounds are calmer than what stands on them, as they repeat over the whole map. The 3D monsters and the tamer keep their own look; each stands on a firm shadow ([Ground Rules](#ground-rules) 10). The references of the look: [the sunny screen](overworld/reference_sunny.png) and [the glade](overworld/reference_glade.png).
 
 ## Ground Rules
 

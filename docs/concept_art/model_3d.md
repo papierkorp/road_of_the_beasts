@@ -11,7 +11,7 @@ A picture for a 3D model is built for the generator of the model, not for the ey
 - **One view, one monster:** no second view in the same picture.
 - **A calm pose:** standing at rest, all limbs visible and apart from the body, mouth closed. What hides behind the body is guessed by the generator.
 - **Thick shapes:** thin things (single reed blades, whiskers, a tongue, loose hair) become lumps or holes. Few and chunky instead.
-- **The style of the trial is not the ink look:** a dark, realistic creature painting with strong colour accents, which the user preferred among generated examples for this trial. The picture becomes the texture of the model, so clear forms and real surfaces carry over best. The look of the game ([README.md](README.md#the-look)) is unchanged.
+- **The style of the trial is not the ink look:** a dark, realistic creature painting with strong colour accents, which the user preferred among generated examples for this trial. The picture becomes the texture of the model, so clear forms and real surfaces carry over best. The look of the game ([README.md](README.md#the-look-of-the-monsters)) is unchanged.
 - **Even light, a grey ground:** shadows in the picture are baked into the texture, and a dark creature on a dark ground cannot be cut out; the dark mood comes from the light in the game.
 - **Nothing around the figure:** water, mist and ground become part of the model.
 

@@ -26,7 +26,7 @@ Handover of 2026-12-20, after the audit of the 24 3D models, the first motion ma
 - **Next, in this order:**
   1. **User:** looks at Cast and Charge in a battle (T80).
   2. **Agent:** rewrites the prompts of the overworld in Bright (T81).
-  3. **User:** walks the overworld demo and judges the rules (T73); makes buildings from the rewritten prompts (T74); plays one against one.
+  3. **User:** makes the pictures of the board from its prompts in the overworld's look ([concept_art/board.md](concept_art/board.md)); walks the overworld demo and judges the rules (T73); makes buildings from the rewritten prompts (T74); plays one against one.
 - **Not looked through:** T63, T67, T70 and T72 were not touched this session. **Nobody checked:** the reworked content by hand; the battle on a phone; the overworld demo played; the new motions in the game.
 - **Tests:** 32 cases, 0 failures, run on 2026-12-20, headless only.
 
