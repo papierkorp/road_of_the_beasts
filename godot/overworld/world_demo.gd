@@ -26,6 +26,8 @@ const SPECIES_SIZE := {&"abysskraken": "huge", &"bloomwing": "small", &"driftwis
 		&"mistray": "large", &"mossback": "large"}
 ## Squares a second the tamer walks; a clip `Walk` is played for every `STEP_TIME` it walks.
 const SPEED := 4.0
+const RUN := 2.0                 # the speed while `world_run` is held, times `SPEED`
+const FLY_SPEED := 9.0           # squares a second of the free flight (cheat menu); held `world_run`, times `RUN`
 const STEP_TIME := 0.24
 ## How far behind the tamer, along its way, its monster walks, in squares.
 const FOLLOW := 0.95
@@ -124,6 +126,8 @@ var _wild: Array[Dictionary] = []
 var _statues: Array[Dictionary] = []
 var _facing := Vector2i(0, 1)
 var _route: Array[Vector2i] = []
+var _flying := false                      # the cheat `Free flight`: the view goes where the keys send it, the tamer stands
+var _fly_at := Vector2.ZERO               # the middle of the view while flying, in squares
 var _note: Label
 var _note_serial := 0
 var _rng := RandomNumberGenerator.new()
@@ -156,6 +160,7 @@ func _ready() -> void:
 	_build()
 	_set_look(_look)
 	_build_ui()
+	_build_cheats()
 	_world.position = _camera()
 	var wander := Timer.new()
 	wander.wait_time = 0.9
@@ -178,7 +183,7 @@ func _build_ui() -> void:
 	leave.pressed.connect(func() -> void: get_tree().change_scene_to_file(MENU_SCENE))
 	bar.add_child(leave)
 	var hint := Label.new()
-	hint.text = "Walk: %s %s %s %s, or tap a square. %s at a statue: call its monster. %s / %s: the look" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_interact"), UiTheme.key_text(&"world_look"), UiTheme.key_text(&"world_look_back")]
+	hint.text = "Walk: %s %s %s %s (faster with %s), or tap a square. %s at a statue: call its monster. %s / %s: the look. %s: cheats" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run"), UiTheme.key_text(&"world_interact"), UiTheme.key_text(&"world_look"), UiTheme.key_text(&"world_look_back"), UiTheme.key_text(&"toggle_cheats")]
 	hint.add_theme_color_override("font_color", UiTheme.INK)
 	hint.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
 	hint.add_theme_constant_override("outline_size", 8)
@@ -349,6 +354,7 @@ func _statue(c: Vector2i, species: StringName) -> void:
 	name.size = Vector2(_t * 1.6, _t * 0.3)
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name.position = _feet(c) + Vector2(-_t * 0.8, _t * 0.12)
+	name.z_index = 100                         # above every tree and roof: the name is always readable
 	_stage.add_child(name)
 	_statues.append({species = species, at = c, node = null})
 
@@ -472,10 +478,40 @@ func _figure(name: String, species: StringName) -> Node2D:
 	return f
 
 
+# ---------------------------------------------------------------- cheats
+
+func _build_cheats() -> void:
+	var cheats := CheatMenu.new()
+	add_child(cheats)
+	cheats.add_switch("Free flight", _set_flying)
+
+
+## Switches the free flight: the view leaves the tamer, who stands still, and comes back to him when it ends.
+func _set_flying(on: bool) -> void:
+	_flying = on
+	_route.clear()
+	_fly_at = _pos
+	_say("Free flight: %s %s %s %s, faster with %s" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run")] if on else "Free flight ends.")
+
+
+## The view of the free flight moves, kept inside the map.
+func _fly(delta: float) -> void:
+	var dir := Input.get_vector(&"world_west", &"world_east", &"world_north", &"world_south")
+	var speed := FLY_SPEED * (RUN if Input.is_action_pressed(&"world_run") else 1.0)
+	_fly_at = (_fly_at + dir * speed * delta).clamp(Vector2.ZERO, Vector2(_map.size()))
+
+
 # ---------------------------------------------------------------- walking
 
 func _process(delta: float) -> void:
 	_world.position = _world.position.lerp(_camera(), minf(1.0, delta * 9.0))
+	if _flying:
+		_fly(delta)
+		for f: Node2D in _followers:
+			_followers[f].position = f.position
+		_roam(delta)
+		_show_ghosts()
+		return
 	for f: Node2D in _followers:
 		_followers[f].position = f.position
 	_roam(delta)
@@ -504,6 +540,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_say("Look %d of %d: %s" % [_look + 1, LOOKS.size(), LOOKS[_look].name])
 		get_viewport().set_input_as_handled()
 		return
+	if _flying:
+		return
 	if event.is_action_pressed(&"world_interact"):
 		_interact()
 		get_viewport().set_input_as_handled()
@@ -517,7 +555,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _camera() -> Vector2:
 	var view := get_viewport_rect().size
 	var size := Vector2(_map.size()) * _t
-	var at := view / 2.0 - _player.position
+	var at := view / 2.0 - (_fly_at * _t if _flying else _player.position)
 	return Vector2(clampf(at.x, minf(0.0, view.x - size.x), 0.0), clampf(at.y, minf(0.0, view.y - size.y), 0.0))
 
 
@@ -576,7 +614,8 @@ func _walk(dir: Vector2, delta: float) -> void:
 	if main != _facing or _walk_clock <= 0.0:
 		_player.face(dir)
 	_facing = main
-	var step := dir * SPEED * delta
+	var run := RUN if Input.is_action_pressed(&"world_run") else 1.0
+	var step := dir * SPEED * run * delta
 	if step.y < 0.0 and _doors.has(Vector2i((_pos + Vector2(0, FOOT.position.y + step.y)).floor())):
 		_outside = _player_at
 		get_tree().change_scene_to_file(INTERIOR_SCENE)
@@ -608,8 +647,8 @@ func _walk(dir: Vector2, delta: float) -> void:
 	_player.position = _pos * _t
 	_walk_clock -= delta
 	if _walk_clock <= 0.0:
-		_player.walk(STEP_TIME)
-		_walk_clock = STEP_TIME
+		_player.walk(STEP_TIME / run)
+		_walk_clock = STEP_TIME / run
 	if _trail.is_empty() or _trail[-1].distance_to(_pos) > 0.04:
 		_trail.append(_pos)
 

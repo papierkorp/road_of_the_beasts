@@ -98,7 +98,7 @@ const GAIT_SWAY := Vector3(0.07, 0.035, 0.018)
 static var _lights := {}
 ## The clips a model with bones may bring, by movement: the first name it has is played; without one the
 ## movement is made in code, as for a model without bones. Seconds a clip is played in: `CLIP_TIME`.
-const CLIPS := {&"stand": [&"Idle"], &"walk": [&"Walk", &"Hop"], &"attack": [&"Attack"], &"hit": [&"Hit"], &"fall": [&"Death"]}
+const CLIPS := {&"stand": [&"Idle"], &"walk": [&"Walk", &"Hop"], &"attack": [&"Attack"], &"hit": [&"Hit", &"Hit_Reaction"], &"fall": [&"Death", &"Death_Fall"]}
 const CLIP_TIME := {&"attack": 0.42, &"hit": 0.4, &"fall": 0.8}
 ## What a model may strike with in place of its clip of an attack (`NxSpecies.look_strike`).
 const STRIKES: Array[String] = ["tongue"]
@@ -209,7 +209,7 @@ func _build_model(scene: PackedScene) -> void:
 	_breath = 0.0
 	for sk: Skeleton3D in model.find_children("*", "Skeleton3D", true, false):
 		var head := sk.find_bone("head")
-		var hips := sk.find_bone("hips")
+		var hips := maxi(sk.find_bone("hips"), sk.find_bone("hip"))
 		if head < 0 or hips < 0:
 			continue
 		var to_model := Transform3D.IDENTITY

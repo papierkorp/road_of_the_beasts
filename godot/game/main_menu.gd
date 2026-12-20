@@ -1,81 +1,45 @@
+@tool
 extends Control
-## Start menu: the battle with its setup, a battle with everything drawn at random, a battle the AI plays alone, a battle on the show board,
-## the overview of the content, settings, quit.
+## Start menu (`menu.tscn`, laid out in the editor): the main menu, with a submenu for the battles (the battle with
+## its setup, one with everything drawn at random, one the AI plays alone, one on the show board) and one for the
+## overworld (the map, the monster rooms), the overview of the content, settings, quit. Only one menu is shown.
 
 const SETUP_SCENE := "res://battle/nx_setup.tscn"
 const BATTLE_SCENE := "res://battle/nx_battle.tscn"
 const OVERVIEW_SCENE := "res://battle/nx_overview.tscn"
 const WORLD_SCENE := "res://overworld/world_demo.tscn"
+const ROOM_SCENE := "res://overworld/monster_room.tscn"
 
-var _buttons: VBoxContainer
-var _settings: SettingsPanel
+## The submenu that was open when the menu was left, so that coming back to it lands there: "battle", "world" or "".
+static var _open := ""
+
+@onready var _buttons: VBoxContainer = %MainMenu
+@onready var _battle_menu: VBoxContainer = %BattleMenu
+@onready var _world_menu: VBoxContainer = %WorldMenu
+@onready var _settings: SettingsPanel = %Settings
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.create()
-
-	var bg := ColorRect.new()
-	bg.color = UiTheme.BG
-	bg.material = UiTheme.paper_material()
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
-
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 14)
-	center.add_child(col)
-
-	# the name in the title font, signed with a cinnabar seal
-	var head := HBoxContainer.new()
-	head.alignment = BoxContainer.ALIGNMENT_CENTER
-	head.add_theme_constant_override("separation", 22)
-	col.add_child(head)
-	var title := Label.new()
-	title.text = "Road of the Beasts"
-	title.add_theme_font_size_override("font_size", 84)
-	title.add_theme_color_override("font_color", UiTheme.INK)
-	if UiTheme.title_font() != null:
-		title.add_theme_font_override("font", UiTheme.title_font())
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	head.add_child(title)
-	head.add_child(UiTheme.icon_rect("seal", 78, UiTheme.CINNABAR))
-	var sub := Label.new()
-	sub.text = "Battle prototype"
-	sub.add_theme_color_override("font_color", UiTheme.DIM)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(sub)
-	col.add_child(Control.new())
-
-	_buttons = VBoxContainer.new()
-	_buttons.add_theme_constant_override("separation", 10)
-	col.add_child(_buttons)
-	_add_button("Battle", func():
+	if Engine.is_editor_hint():                # in the editor only the look of the scene is shown, no menu is switched
+		return
+	%BattleButton.pressed.connect(_show_menu.bind(_battle_menu))
+	%OverworldButton.pressed.connect(_show_menu.bind(_world_menu))
+	%OverviewButton.pressed.connect(func(): get_tree().change_scene_to_file(OVERVIEW_SCENE))
+	%SettingsButton.pressed.connect(_show_settings)
+	%QuitButton.pressed.connect(func(): get_tree().quit())
+	%SetupButton.pressed.connect(func():
 		NxSession.showcase = false
-		get_tree().change_scene_to_file(SETUP_SCENE)).tooltip_text = "Choose the monsters, their trees and the tamer, then fight."
-	_add_button("Random Battle", _random_battle.bind(false)).tooltip_text = "Monsters, trees, skills, tamer and rank are drawn at random; you play at once."
-	_add_button("Auto Battle", _random_battle.bind(true)).tooltip_text = "Everything is drawn at random and the AI plays both sides: a battle to watch."
-	_add_button("Show Board", _random_battle.bind(false, true)).tooltip_text = "A board to set by hand: Copies and Statues of any monster, Blocks in every look and Currents. A Copy has endless AP and Tempo."
-	_add_button("Overworld (a look)", func(): get_tree().change_scene_to_file(WORLD_SCENE)).tooltip_text = "A small map to walk, to see the paper figures in an overworld. No rules yet."
-	_add_button("Overview", func(): get_tree().change_scene_to_file(OVERVIEW_SCENE))
-	_add_button("Settings", _show_settings)
-	_add_button("Quit", func(): get_tree().quit())
-
-	_settings = SettingsPanel.new(true)
-	_settings.visible = false
-	_settings.back_pressed.connect(_show_buttons)
-	col.add_child(_settings)
-
-
-func _add_button(text: String, action: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(320, 60)
-	b.pressed.connect(action)
-	_buttons.add_child(b)
-	return b
+		get_tree().change_scene_to_file(SETUP_SCENE))
+	%RandomButton.pressed.connect(_random_battle.bind(false))
+	%AutoButton.pressed.connect(_random_battle.bind(true))
+	%ShowBoardButton.pressed.connect(_random_battle.bind(false, true))
+	%BattleBackButton.pressed.connect(_show_menu.bind(_buttons))
+	%LookButton.pressed.connect(func(): get_tree().change_scene_to_file(WORLD_SCENE))
+	%RoomsButton.pressed.connect(func(): get_tree().change_scene_to_file(ROOM_SCENE))
+	%WorldBackButton.pressed.connect(_show_menu.bind(_buttons))
+	_settings.back_pressed.connect(_show_menu.bind(_buttons))
+	_show_menu(_battle_menu if _open == "battle" else _world_menu if _open == "world" else _buttons)
 
 
 func _random_battle(auto: bool, showcase := false) -> void:
@@ -87,10 +51,13 @@ func _random_battle(auto: bool, showcase := false) -> void:
 
 
 func _show_settings() -> void:
-	_buttons.visible = false
+	_show_menu(null)
 	_settings.visible = true
 
 
-func _show_buttons() -> void:
+## Shows one menu (the main one or a submenu) and hides the others; `null` hides them all.
+func _show_menu(menu: VBoxContainer) -> void:
+	_open = "battle" if menu == _battle_menu else "world" if menu == _world_menu else ""
+	for m: VBoxContainer in [_buttons, _battle_menu, _world_menu]:
+		m.visible = m == menu
 	_settings.visible = false
-	_buttons.visible = true
