@@ -11,8 +11,9 @@ The tamer's own world, beside the overworld.
 - **Only the tamer and its own monsters** enter it; no other person.
 - **Every monster the tamer has caught lives there.** A monster with a home roams the land, seen; the others live on a pasture (or in a hall) and are not on the land.
 - **Homes offered by the land:** a connected patch of at least 8 squares of one Kin ground, or of one Element zone, is offered as a possible home; a ground without a zone counts too.
+- **A home is 8 connected squares** the player marks inside such a patch, so a patch of 16 holds two homes. A home lying both on its Kin's ground and in its Element's zone gives both gains.
 - **A home's squares are taken:** once a home is filled, its squares count for no other home, so the same squares serve the Kin or the Element, not both as two homes.
-- **Any monster may live in any home;** what it gains differs by whether the ground fits its Kin, the zone its Element, or both. What each gives and how many monsters a home holds: not defined (T90).
+- **Any monster may live in any home;** what it gains differs by whether the ground fits its Kin, the zone its Element, or both. What each gives: not defined (T90).
 - **Breeding:** two monsters share one home, by a certain array or landmark; not worked out (T92).
 
 ## 2. Building It Out
