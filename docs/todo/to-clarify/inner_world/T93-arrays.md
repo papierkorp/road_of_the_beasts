@@ -1,13 +1,13 @@
 # T93 · Arrays and the Zones of Plots
 
-**Decided:** working values ([inner_world.md §2](../../../inner_world/inner_world.md#2-building-it-out)): three layers (ground, zone of a plot, buildings and things); one array a plot sets its zone, an Element (sky and home) or another; an Element is made stronger by the grade of its array, a Kin by its landmark; arrays are the third craft (T94).
+**Decided:** working values ([inner_world.md §2](../../../inner_world/inner_world.md#2-building-it-out)): the zones as the eight Elements and zones of other kinds; three layers (ground, zone of a plot, buildings and things); one array a plot sets its zone, an Element (sky and home) or another; an Element is made stronger by the grade of its array, a Kin by its landmark; arrays are the third craft (T94).
 **Prerequisites:** none; T90, T91 and T92 build on it.
 
 ## For the user to decide
 
 Each a draft.
 
-1. **The zones (draft, 10 and a plot without one):**
+1. **The uses of the zones (draft):** every Element zone is a home and has buildings that wish for it.
 
    | Zone | Its sky | What it does |
    |---|---|---|
@@ -16,8 +16,8 @@ Each a draft.
    | Wood | drifting pollen, green light | home of Wood monsters; wished for by the Spirit Field |
    | Earth | dust in low sun | home of Earth monsters; wished for by the Storehouse, the Heart |
    | Metal | glints, clear cold light | home of Metal monsters; wished for by the Forge, the Array Workshop |
-   | Wind | leaves on the wind, moving clouds | home of Wind monsters |
-   | Thunder | flickers in low clouds | home of Thunder monsters |
+   | Wind | leaves on the wind, moving clouds | home of Wind monsters; the Drying Loft (herbs dried here gain a grade for alchemy); a Wind Gate (a place to travel back to in the overworld) |
+   | Thunder | flickers in low clouds | home of Thunder monsters; the Tempering Pit (smithing, a forged piece gains a grade); array plates charged here are stronger |
    | Shadow | dusk, fireflies | home of Shadow monsters; wished for by the Meditation Pavilion |
    | Time | a slow shimmer, light that changes | time runs here (T92), faster by the grade |
    | Seclusion | still air, falling petals | the tamer refines Qi cheaper here; enlightenment taken here gives more |

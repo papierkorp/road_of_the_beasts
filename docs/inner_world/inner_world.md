@@ -20,8 +20,8 @@ The tamer's own world, beside the overworld.
 - **It grows larger with every stage rise of the tamer;** a larger world is also one of the upgrades to choose, and pills may widen it.
 - **The land is made of plots** of 4 × 4 squares; a new plot is added where the player wants, touching the land, so two worlds of one size differ in shape. It starts with 6 plots round the heart of the world; every stage rise adds 2, the upgrade Wide Heaven 2, a World-Widening Pill 1, at most one such pill a stage.
 - **Upgrades and improvements are made there.**
-- **Three layers:** the ground; the zone of a plot; the buildings and things. Each has more than one job; what the ground does beyond its look and the soil of plants: not defined (T90).
-- **A plot's zone is laid by its array:** one array a plot, which sets one zone, either an Element (its sky, and the home of monsters of that Element) or another zone (time …); nothing lies over free rectangles. Which zones: not defined (T93).
+- **Three layers:** the ground; the zone of a plot; the buildings and things. Each has more than one job. What the ground does, apart from the zone, and how far a landmark reaches: not defined (T90).
+- **A plot's zone is laid by its array:** one array a plot, which sets one zone, either an Element (its sky, and the home of monsters of that Element) or another zone (time …); nothing lies over free rectangles. The zones: the eight Elements and zones of other kinds (time, seclusion); their uses beyond the homes: not defined (T93).
 - **An Element is made stronger by the grade of its array** (made from better materials), a Kin by its landmark (T91).
 - **Systems open with the tamer's stages,** so that the start is easy to learn; alchemy and smithing are there from the start, as materials are. The order of the rest: not defined (T86).
 - **Decoration** may be placed beside what has a function.

@@ -7,7 +7,7 @@
 
 Each recommendation is a draft; every building carries a phase (T90). Kin and Element are shown apart ([decisions.md](../../../decisions.md)).
 
-1. **A home: the Element by the sky of a plot, the Kin by a landmark (recommended, after the user's idea).**
+1. **A home: the Element by the zone of a plot, the Kin by a landmark** (or by the ground, T90 way 1). A landmark reaches its plot: it serves the monsters of its Kin in that plot's zone.
    - **Element:** a plot (4 × 4) takes one of the eight Elements by its array (T93); the whole plot then has its air: Fire embers and warm light, Water mist, Wood drifting pollen, Earth dust, Metal glints, Wind leaves on the wind, Thunder flickers in low clouds, Shadow dusk. The ground stays free and serves feng shui.
    - **Kin:** a landmark, 2 × 2, one per Kin: an ancient spirit tree (Flora), a cliff aerie (Winged), a rock arch (Stone), a spring basin with its own water (Aquatic), a hive mound (Swarm), a den under roots (Beast), a stone gate shrine (Spirit), sunning stones (Scaled).
    - **A monster's home** is a landmark of its Kin in a plot of its Element; a landmark holds 2 monsters; a plot may hold several landmarks, so one plot can be the home of several Kins of one Element.
