@@ -38,14 +38,14 @@ Only what can be decided today without a test. Every recommendation is a draft.
 |---|---|---|---|
 | 1 | The artifact in detail: a bell found in the master's tomb, three more stages from beast kings, each weakening the Sovereign beast in the last battle only | as drafted; then what a piece of the legacy gives, how many regions | T84 |
 | 2 | The name of the Current (Arrow, Gale and Current do not fit) and whether the three peaks become its picture | Drift; the picture stays the sweep in code until a picture fits the board | T82 |
-| 3 | Inner world: three layers, a plot's zone laid by its array (an Element or time), an Element made stronger by the array's grade | as drafted | T93 |
-| 4 | Inner world: which way of feng shui | wish lists on every card; the five phases only as the writers' guide | T90 |
-| 5 | Steps and stages: 64 milestones from 16, Qi also from places of enlightenment and pills, a monster above the tamer | Kin and Element met in one battle; places once per monster; freely | T67 |
-| 6 | Inner world: time from play time inside a time zone | as drafted | T92 |
-| 7 | Inner world: a home, Element by the plot's sky and Kin by a landmark | as drafted | T91 |
-| 8 | Inner world: what opens at which stage | crafts from the start, deepening by grade | T86 |
-| 9 | Inner world: the other buildings; crafting there only | as drafted | T91 |
-| 10 | Inner world: the upgrade pairs at a stage rise | as drafted | T86 |
+| 3 | Inner world: the zones (8 Elements, Time, Seclusion, none) | as drafted; no Growth zone | T93 |
+| 4 | Inner world: grounds of the eight Elements and resonance with the zone | as drafted; realms left out | T90 |
+| 5 | Inner world: the wishes of each building | as drafted | T90 |
+| 6 | Crafts: rising by an organisation's trials, joining one school of three | as drafted | T94 |
+| 7 | Steps and stages: 64 milestones from 16, a monster above the tamer | as drafted; freely | T67 |
+| 8 | Inner world: time from play time inside a time zone | as drafted | T92 |
+| 9 | Inner world: a home, Element by the plot's zone and Kin by a landmark; the other buildings | as drafted | T91 |
+| 10 | Inner world: what opens at which stage; the upgrade pairs | crafts from the start, deepening by grade | T86 |
 
 ## Waiting for the User
 
@@ -72,6 +72,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T91 | [Buildings of the Inner World](todo/to-clarify/inner_world/T91-buildings-of-the-inner-world.md) | to-clarify | inner_world |
 | T92 | [Life in the Inner World](todo/to-clarify/inner_world/T92-life-in-the-inner-world.md) | to-clarify | inner_world |
 | T93 | [Arrays and the Zones of Plots](todo/to-clarify/inner_world/T93-arrays.md) | to-clarify | inner_world |
+| T94 | [Crafts as Occupations](todo/to-clarify/inner_world/T94-crafts-as-occupations.md) | to-clarify | inner_world |
 | T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |

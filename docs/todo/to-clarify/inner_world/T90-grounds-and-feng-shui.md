@@ -1,28 +1,28 @@
 # T90 · Grounds and Feng Shui of the Inner World
 
-**Decided:** working values ([inner_world.md §3](../../../inner_world/inner_world.md#3-feng-shui)): a neighbour touches an edge; harmony changes only how well a building works, never a battle number; arrows show every neighbour while placing; the sky of a plot and the monsters take no part; the ground under a building and each touching building or thing count once. The rule of the five phases is open again: the user finds it too hard to read.
-**Prerequisites:** T93 (what a plot's zone is).
+**Decided:** working values ([inner_world.md §3](../../../inner_world/inner_world.md#3-feng-shui)): feng shui by wish lists (each building and thing names what it likes and dislikes: a zone, a ground, a touching neighbour); harmony changes only how well a building works; arrows while placing; sky and monsters have no wishes; the five phases only guide the writing. The ground's jobs are too weak as the look and the soil of plants alone.
+**Prerequisites:** T93 (the zones).
 
 ## For the user to decide
 
-Each a draft. The layers are cut to three (see T93): the ground, the zone of a plot, the buildings and things. Feng shui is one of these ways:
+Each a draft.
 
-1. **Wish lists (recommended).** No cycle to learn: every building and thing names one to three wishes on its card, a good and a bad, for instance the Alchemy Furnace: “in a Fire zone +1 · beside a Spirit Field +1 · beside a Spirit Spring −1”. A wish may name a zone, a ground, a building or a thing. The five phases stay as the designer's guide for writing the wishes, so a player who knows them sees them, and nobody must. One rule (“each says what it likes”), depth from wishes that pull against each other; about 30 short lists to write. Proven in building games (Islanders, Anno).
-2. **Zone match only.** No neighbours: a building works better in a zone of its own Element and worse in an opposed one. Easiest of all; the puzzle is only which plot gets which zone. Likely too thin.
-3. **Like strengthens like, at the scale of plots.** Plots of one Element side by side form a realm; a home is as strong as its realm is large (1 to 4 plots). Wide realms against many Elements is the trade; buildings have no feng shui. Simple and readable; feng shui touches only homes.
-4. **Yin and Yang.** Everything is light (yang) or dark (yin), shown by its colour; a building thrives with both round it and suffers with one side only. Two colours, a checkerboard puzzle; little to learn, less depth, less of the five phases.
-5. **The five phases, kept (as now).** Every ground, building and thing has a phase; feeding +1, overcoming −1, a wheel always shown. The most authentic and deepest; the cycle has to be learned, and with grounds it is the most counting.
+1. **The wishes of each building and thing,** written by the five phases, for instance: Alchemy Furnace: in a Fire zone +1 · beside a Spirit Field +1 · beside a Spirit Spring −1. Forge: in a Metal zone +1 · on rock +1 · beside water −1. Spirit Field: in a Wood zone +1 · beside a Spirit Spring +1 · beside the Forge −1. Meditation Pavilion: in a Shadow or Seclusion zone +1 · beside a pine +1 · beside the Forge −1 (noise). Harmony from −3 to +3; a penalty weakens, never stops.
+2. **Grounds of the eight Elements (recommended):** the grounds follow the zones, not the five phases, two each, from the regions where they are found, and a path for nothing:
 
-What harmony gives in every option: a step costs less Qi in a home, a field yields more, the cauldron and the forge make a better grade more often, an array works stronger. At most ±3, and a penalty only weakens, never stops.
+   | Element | Plain | Rich |
+   |---|---|---|
+   | Fire | ash soil | ember earth |
+   | Water | water | ice |
+   | Wood | grass | bamboo floor |
+   | Earth | loam | yellow loess |
+   | Metal | bare rock | ore-veined stone |
+   | Wind | high meadow | cloud stone |
+   | Thunder | scorched rock | lightning glass |
+   | Shadow | dark moss | night mire |
 
-6. **The grounds, with fewer jobs (recommended):** a ground is the soil of a plant (T92) and the look; in options 1 and 5 it also counts under a building. Two per phase, from the regions:
+3. **A second, smaller play: resonance (recommended).** A zone is stronger when its plot is laid with its own ground: half the squares or more, +1 to the array's grade; all, +2. So the ground gets a real job, it is seen at once (the plot is painted in its colour), and a player chooses between a pure plot and paths, water or a plant's soil in it.
+4. **Realms, maybe:** plots of one zone side by side each give +1 more (at most +1). Adds the choice wide realm or many Elements; one rule more. Draft: left out until resonance is played.
+5. **What a strong zone gives:** a home's step costs less Qi, a time zone runs faster, the buildings in it meet their zone wish twice (+2). The strength is a number on the plot, never on a monster in battle.
 
-   | Phase | Plain | Rich | Found in |
-   |---|---|---|---|
-   | Wood | grass | bamboo grove floor | the meadow |
-   | Fire | ash soil | ember earth | a volcanic region |
-   | Earth | loam / path | yellow loess | the desert |
-   | Metal | bare rock | ore-veined stone | the mountains |
-   | Water | water | snow and ice | the snow |
-
-**Done when:** one way is chosen as a working value and written into [inner_world.md](../../../inner_world/inner_world.md).
+**Done when:** the wishes and the grounds are chosen as working values and written into [inner_world.md](../../../inner_world/inner_world.md).

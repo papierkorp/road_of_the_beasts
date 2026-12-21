@@ -7,18 +7,13 @@
 
 ## For the user to decide
 
-Each a draft. Working values already: Qi from battles by the strength of the opponent; a breakthrough at every stage; a monster's breakthroughs as milestones, one set per Kin and per Element, a species' own as an extra ([overworld.md §1](../../../overworld/overworld.md#1-what-is-set)).
+Each a draft. Working values already ([overworld.md §1](../../../overworld/overworld.md#1-what-is-set)): Qi from battles by the opponent's strength; a breakthrough at every stage; a monster's breakthroughs as milestones per Kin (where or how) and per Element (with what), a species' own as an extra, not always a battle; places of enlightenment give Qi once to whom the player chooses, a monster or the tamer; there are pills.
 
-1. **64 milestones from 16 (recommended):** the Kin's milestone names where or how (a Winged: in the mountains; a Swarm: with two others of its side alive), the Element's names against whom or with what (Fire: against a Water monster; Shadow: at night or in a cave); a monster meets both in one battle, so a Fire Winged must beat a Water monster in the mountains. 16 parts written, 64 different tasks; one per stage, so 4 sets of 16. Or both separately, two tasks a breakthrough.
-2. **Where else Qi comes from:** battles (set); places of enlightenment in the overworld (a waterfall, an old battlefield, a dao stone) that give Qi once to each monster of a fitting Kin or Element, a reward for exploring that cannot be repeated (recommended); pills (T87), with pill poison that builds up and must be cleared by meditating, as in the genre, or simply one pill of a kind a stage.
-3. **Steps by Qi without waiting:** Qi is refined into a step at once, in the monster's home (T91) or by the tamer in its pavilion.
-4. **Can a monster stand above the tamer's stage?** No; one stage at most; or freely, the milestones being the limit. Draft: freely.
-5. **What does a battle give** besides Qi: materials, parts of monsters (T87, T88), spirit stones?
-6. **Do more points come from the overworld** (a milestone that gives a rise), so that the trees may hold more than the stages pay for?
-7. **Skills for the overworld:** does the tamer get some beside those for the battle?
-
-## To confirm (chosen without the user)
-
-- [vision.md](../../../vision.md) and [overworld.md](../../../overworld/overworld.md) were cut to what is set; everything else in them reads “not defined”. The start with three eggs was kept as not belonging to the roguelike.
+1. **64 milestones from 16 (recommended):** a monster meets its Kin's and its Element's milestone together, so the 16 parts give 64 tasks; one set per stage. Examples: Winged (where): the peak of a mountain; Aquatic: the bottom of a lake; Beast: a hunt with its mate; Fire (with what): a Fire pill taken; Water: a battle won in rain; Shadow: a night in an old tomb. A Fire Winged then takes a Fire pill on the peak.
+2. **Steps by Qi without waiting:** Qi is refined into a step at once, in the monster's home (T91) or by the tamer in the pavilion.
+3. **Can a monster stand above the tamer's stage?** No; one stage at most; or freely, the milestones being the limit. Draft: freely.
+4. **What does a battle give** besides Qi: materials, parts of monsters (T87, T88), spirit stones?
+5. **Do more points come from the overworld** (a milestone that gives a rise), so that the trees may hold more than the stages pay for?
+6. **Skills for the overworld:** does the tamer get some beside those for the battle?
 
 **Done when:** the points are decided and written into [vision.md](../../../vision.md) and [overworld.md](../../../overworld/overworld.md).

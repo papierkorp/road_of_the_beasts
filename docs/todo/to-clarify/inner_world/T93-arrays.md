@@ -1,25 +1,31 @@
 # T93 · Arrays and the Zones of Plots
 
-**Decided:** working values ([inner_world.md](../../../inner_world/inner_world.md)): arrays are the third craft; whatever touches an area belongs to a plot, which has at most one zone and one array.
+**Decided:** working values ([inner_world.md §2](../../../inner_world/inner_world.md#2-building-it-out)): three layers (ground, zone of a plot, buildings and things); one array a plot sets its zone, an Element (sky and home) or another; an Element is made stronger by the grade of its array, a Kin by its landmark; arrays are the third craft (T94).
 **Prerequisites:** none; T90, T91 and T92 build on it.
 
 ## For the user to decide
 
 Each a draft.
 
-1. **Three layers, each with two jobs (recommended):**
+1. **The zones (draft, 10 and a plot without one):**
 
-   | Layer | Job one | Job two |
+   | Zone | Its sky | What it does |
    |---|---|---|
-   | Ground | the look of the land | the soil a plant needs (T92) |
-   | Zone of a plot, laid by an array | the Element of the homes in it (its sky) | what buildings of that Element want (T90) |
-   | Buildings and things | their function (home, furnace, field …) | feng shui for their neighbours (T90) |
+   | Fire | embers, warm light | home of Fire monsters; wished for by the Alchemy Furnace |
+   | Water | mist, cool light | home of Water monsters; wished for by the Spirit Spring, the Lotus Pool |
+   | Wood | drifting pollen, green light | home of Wood monsters; wished for by the Spirit Field |
+   | Earth | dust in low sun | home of Earth monsters; wished for by the Storehouse, the Heart |
+   | Metal | glints, clear cold light | home of Metal monsters; wished for by the Forge, the Array Workshop |
+   | Wind | leaves on the wind, moving clouds | home of Wind monsters |
+   | Thunder | flickers in low clouds | home of Thunder monsters |
+   | Shadow | dusk, fireflies | home of Shadow monsters; wished for by the Meditation Pavilion |
+   | Time | a slow shimmer, light that changes | time runs here (T92), faster by the grade |
+   | Seclusion | still air, falling petals | the tamer refines Qi cheaper here; enlightenment taken here gives more |
+   | none | the plain sky | any building stands, no zone wish is met |
 
-   The Element stone of T91 and the free rectangle are gone: the array is the zone.
-2. **An array sets the zone of a plot (the user's idea, recommended):** one array a plot, of one kind: an Element array (8, one per Element: the sky, and the home of that Element), a Time array (time runs there, T92), a Growth array (fields yield more). A plot is either a home of an Element or a zone of time: that is the trade, and a good one, as both want room.
-3. **How an Element is made stronger, if arrays only set it:** by the grade of the array (a better Element array, crafted from better materials, makes a stronger home), by the size of its realm (plots of one Element side by side, T90 option 3), or not at all, the Kin's landmark carrying the strength (a raised landmark holds more or refines cheaper). Draft: the grade of the array; so arrays strengthen Elements, landmarks Kins.
-4. **A time zone and a home in one plot?** No (recommended): the choice is the point. Or a higher grade array holds both.
-5. **Arrays in the overworld:** a carried array disc that opens a sealed place, or none (smithing already opens places).
-6. **Patterns found whole,** not found by trying as in alchemy (T87), so one craft stays plain.
+   An Element zone thus has two jobs: the home of monsters and what buildings of its kind want. A Growth zone was left out, as a field wishing for Wood does the same.
+2. **A time zone and a home in one plot?** No (recommended): the choice is the point; or an array of a high grade holds both.
+3. **Arrays in the overworld:** a carried array disc that opens a sealed place, or none (smithing already opens places).
+4. **Patterns found whole,** not by trying as in alchemy, so one craft stays plain; the array's grade comes from its materials.
 
 **Done when:** the points are decided as working values and written into [inner_world.md](../../../inner_world/inner_world.md).
