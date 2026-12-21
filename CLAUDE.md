@@ -32,6 +32,7 @@
 | [`docs/battle/monsters.md`](docs/battle/monsters.md) | Die Monster: Kin und Element, die Regel der Äste, drei Upgrades je Skill, Wachstum, Talent, Blueprint, Special-Pool | 12 000 |
 | [`docs/battle/tamer.md`](docs/battle/tamer.md) | Der Tamer: Tamer-Skills, ihre Upgrades, Passive, Stufen | 8 000 |
 | [`docs/overworld/overworld.md`](docs/overworld/overworld.md) | Das Spiel um den Kampf; bisher nur, was gesetzt ist | 25 000 |
+| [`docs/inner_world/inner_world.md`](docs/inner_world/inner_world.md) | Die innere Welt: Bewohner, Ausbau und Wachstum, Böden, Gebäude, Feng Shui, Handwerk | 12 000 |
 | [`docs/decisions.md`](docs/decisions.md) | Entscheidungsprotokoll: Entscheidung, Verworfenes, Grund | wächst nur zeilenweise |
 | [`docs/temp_todo.md`](docs/temp_todo.md) | Einstieg jeder Sitzung: Stand, offene Fragen, worauf gewartet wird, Aufgabentabelle | 10 000 ohne die erzeugte Tabelle |
 | [`docs/todo/`](docs/todo/) | Eine Datei je Aufgabe, in Ordnern nach Status und Epic; der Ordner ist der Status | 6 000 je Aufgabe |
@@ -66,7 +67,7 @@ Der Ordner unter `docs/todo/` ist der Status und sagt, wer als Nächstes handeln
 | `in-progress/<epic>/` | Nur für Arbeit über eine Sitzung hinaus; sonst nach jeder Übergabe leer |
 | `done/<epic>/` | Geschlossen: erfüllt, aufgegeben oder ersetzt, mit einer Zeile `Closed:` |
 
-- **Epics:** `battle`, `skills`, `monsters`, `overworld`, `project`; eine Aufgabe hat genau eines.
+- **Epics:** `battle`, `skills`, `monsters`, `overworld`, `inner_world`, `project`; eine Aufgabe hat genau eines.
 - **Datei:** `T<Nummer>-<slug>.md`, erste Zeile `# T<Nummer> · <Titel>` (Thema, kein Datum). Kopfzeilen: `Decided`, wahlweise `Built/Measured`, `Waiting for` (Pflicht in `waiting/`), `Prerequisites`, wahlweise `Replaces`, `Sources`. Abschnitte: „For the user to decide“, „To confirm (chosen without the user)“, „To do“; am Ende `Done when`. Aufgaben nennen einander mit der ID, ohne Pfad.
 - **Nur das Offene:** Die Datei enthält, was offen ist, und den Stand in den Kopfzeilen; keine Daten, keine Geschichte.
 - **Schließen, Teilen, Wiederöffnen:** Eine geschlossene Aufgabe wird nicht zurückgeholt; ein neuer Anlass bekommt eine neue Aufgabe mit `Replaces`. Teile einer geteilten Aufgabe bekommen neue Nummern, die alte wird mit `Closed: split into T…` geschlossen.

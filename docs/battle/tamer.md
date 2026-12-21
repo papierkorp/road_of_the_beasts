@@ -31,7 +31,7 @@ Four stages, each with 4 steps.
 - **A second use opens at Core,** the stage from which the tamer may use two skills in a battle.
 - **A hit on a Statue stays answerable:** no tamer skill lets an announced attack hit a Statue before the other side has had its turn.
 - **An upgrade has a tier,** the stage that opens it; the points do not reach for all.
-- **A stage rise also offers upgrades of the inner world** ([vision.md §5](../vision.md#5-the-inner-world)) in the tamer's tree, as choices: one picked shuts out the other. Which they are is not defined (T86).
+- **A stage rise also offers upgrades of the inner world** in the tamer's tree, as choices: one picked shuts out the other; a working value, to be tried ([inner_world.md §2](../inner_world/inner_world.md#2-building-it-out)).
 
 ## 3. Skills and Their Upgrades
 

@@ -4,7 +4,7 @@ The entry point of every session. Rules live in the rule files ([battle.md](batt
 
 ## How the Task Folder Works
 
-The folder under `docs/todo/` is the status of a task and says who can act next. Epics: `battle`, `skills`, `monsters`, `overworld`, `project`.
+The folder under `docs/todo/` is the status of a task and says who can act next. Epics: `battle`, `skills`, `monsters`, `overworld`, `inner_world`, `project`.
 
 - `to-clarify/<epic>/`: the user can decide at least one point today.
 - `waiting/<epic>/`: nothing can be decided or worked on; all of it waits for a test by the user, a measurement or something outside.
@@ -38,10 +38,13 @@ Only what can be decided today without a test. Every recommendation is a draft.
 |---|---|---|---|
 | 1 | The artifact in detail: a bell found in the master's tomb, three more stages from beast kings, each weakening the Sovereign beast in the last battle only | as drafted; then what a piece of the legacy gives, how many regions | T84 |
 | 2 | The name of the Current (Arrow, Gale and Current do not fit) and whether the three peaks become its picture | Drift; the picture stays the sweep in code until a picture fits the board | T82 |
-| 3 | Inner world: whether and by what the land grows | by the upgrades of the inner world at the tamer's stage rises | T86 |
-| 4 | Inner world: which upgrades stand as choices at a stage rise | more land, more monsters growing at once, a stronger feng shui | T86 |
-| 5 | Inner world: how a section for a Kin and an Element is made, and what growth there gives | a habitat building on a fitting ground | T86 |
-| 6 | Inner world: what the bonus and the penalty of feng shui change | the speed of growth and the yield of cauldron and forge; only direct neighbours | T86 |
+| 3 | How a monster and the tamer gain a step and a stage, now without a clock | Qi from battles, refined in the inner world; a stage by a breakthrough | T67 |
+| 4 | Inner world: the grounds | two per phase, found in the regions; the eight Elements folded into the five phases | T90 |
+| 5 | Inner world: how feng shui counts and what it changes | ±1 per touching neighbour, −3 to +3; how well a building works, never a battle number | T90 |
+| 6 | Inner world: a section for a monster | eight habitats by Kin on a ground of the Element's phase; no growth without one | T91 |
+| 7 | Inner world: the set of buildings, where the tamer rises, whether crafting is in the inner world only | about 20 buildings; the Meditation Pavilion; crafting there only | T91 |
+| 8 | Inner world: how the land grows | plots of 4 × 4 the player chooses; 2 a stage, 2 by upgrade, 1 by pill | T86 |
+| 9 | Inner world: what makes plants and eggs grow without a clock, planting by phase, breeding | a tick per battle fought; plants by phase; breeding held back | T92 |
 
 ## Waiting for the User
 
@@ -55,7 +58,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | A look through the screens, PC and phone | The paper figure of the Cragboar in a battle; the bodies at board size, the colours of the board (“Show Board”), the overview | T63 |
 | The overworld demo after the ground rules | The map in Bright with the figures on their stronger shadow; the map in the editor (`world_demo.tscn`: painting grounds, moving things); whether the 45° view (and the views of things with a direction, rule 12, once their pictures are in), the tamer at 1 square, the four sizes of monsters, free walking and the outlines behind houses hold; free walking round the base of things, inside and out; the table of sizes | T73 |
 | Pictures of the buildings and rooms | Whether the street houses stand side by side, the landmarks impress, the rooms of training, workshops and trade feel of a wuxia world and their things belong together | T74 |
-| Further 3D models and the picture of the stone ground | Whether the dark, realistic models replace the paper figure; whether a swarm and a floating or rooted monster work as a model; whether the export of Tripo is broken again; the Reedtoad, the Driftwisp, the Riverclaw and the Mossback in a battle and roaming the overworld; whether a turn before a skill and the run of a rush look natural and do not slow the battle; whether the marks of the zoomed board stay under the panels; whether the number at the HP is enough without a name; the Nightcoil swaying, the Duskbat flying; anything in the motions of the models that strikes the eye; Cast and Charge, and whether a charged monster is seen at a glance | T63, T79, T80 |
+| Further 3D models | Whether the dark models replace the paper figure; a swarm, a floating and a rooted monster as a model; the Reedtoad, Driftwisp, Riverclaw and Mossback in battle and overworld; turns, rushes, Cast and Charge natural and quick; the HP number enough without a name | T63, T79 |
 
 ## Tasks
 
@@ -63,16 +66,19 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | ID | Task | Status | Epic |
 |---|---|---|---|
 | T82 | [The Name of the Current](todo/to-clarify/battle/T82-the-name-of-the-current.md) | to-clarify | battle |
+| T86 | [The Inner World](todo/to-clarify/inner_world/T86-the-inner-world.md) | to-clarify | inner_world |
+| T90 | [Grounds and Feng Shui of the Inner World](todo/to-clarify/inner_world/T90-grounds-and-feng-shui.md) | to-clarify | inner_world |
+| T91 | [Buildings of the Inner World](todo/to-clarify/inner_world/T91-buildings-of-the-inner-world.md) | to-clarify | inner_world |
+| T92 | [Life in the Inner World](todo/to-clarify/inner_world/T92-life-in-the-inner-world.md) | to-clarify | inner_world |
+| T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
-| T86 | [The Inner World](todo/to-clarify/overworld/T86-the-inner-world.md) | to-clarify | overworld |
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
 | T83 | [The Board of Each Region](todo/waiting/battle/T83-the-board-of-each-region.md) | waiting | battle |
-| T67 | [The Frame of a Collection That Lasts](todo/waiting/overworld/T67-the-frame-of-a-collection-that-lasts.md) | waiting | overworld |
+| T87 | [Alchemy](todo/waiting/inner_world/T87-alchemy.md) | waiting | inner_world |
+| T88 | [Smithing](todo/waiting/inner_world/T88-smithing.md) | waiting | inner_world |
 | T73 | [Ground Rules of the Overworld Look](todo/waiting/overworld/T73-ground-rules-of-the-overworld-look.md) | waiting | overworld |
 | T74 | [Buildings of a Wuxia World](todo/waiting/overworld/T74-buildings-of-a-wuxia-world.md) | waiting | overworld |
 | T85 | [The First Wild Battle](todo/waiting/overworld/T85-the-first-wild-battle.md) | waiting | overworld |
-| T87 | [Alchemy](todo/waiting/overworld/T87-alchemy.md) | waiting | overworld |
-| T88 | [Smithing](todo/waiting/overworld/T88-smithing.md) | waiting | overworld |
 | T63 | [The Look: Ink on Paper](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
 | T72 | [The Rebuild in a New Repository](todo/waiting/project/T72-the-rebuild-in-a-new-repository.md) | waiting | project |
 | T89 | [Keys in the Settings](todo/waiting/project/T89-keys-in-the-settings.md) | waiting | project |

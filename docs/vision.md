@@ -49,9 +49,6 @@ flowchart LR
 
 ## 5. The Inner World
 
-- **The tamer's own world,** which it enters from the overworld. **Nobody else comes in:** only the tamer and its own monsters.
-- **Every monster the tamer has caught lives and roams there.**
-- **A monster grows only with a fitting section** of the inner world: its Kin and its Element both count. What a section of each is, is not defined (T86).
-- **The tamer builds it out alone:** grounds, things and buildings. They come from the overworld as blueprints built with materials found there, or are bought; upgrades of the inner world come with the tamer's stage rises, as choices in its tree ([tamer.md §2](battle/tamer.md#2-stages)).
-- **Upgrades and improvements are made there,** and the crafts of alchemy (T87) and smithing (T88) have their place there.
-- **Neighbours matter, as in feng shui, by the five phases:** every building and ground carries one of Wood, Fire, Earth, Metal and Water; a neighbour that feeds it (Wood → Fire → Earth → Metal → Water → Wood) gives a bonus, one that overcomes it (Wood over Earth, Earth over Water, Water over Fire, Fire over Metal, Metal over Wood) a penalty. What the bonus and the penalty are is not defined (T86).
+- **The tamer's own world,** which it enters from the overworld; only the tamer and its own monsters come in, and every monster caught roams there.
+- **The tamer builds it out alone** with what it finds and buys in the overworld, and its monsters grow there; so the overworld feeds the inner world, and the inner world gives the overworld its purpose.
+- **Its rules are working values** to be tried in the game: [inner_world.md](inner_world/inner_world.md).

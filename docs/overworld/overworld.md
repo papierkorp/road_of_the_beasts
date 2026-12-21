@@ -15,7 +15,7 @@ The game around the battle.
 - The tamer has a progression of its own beside that of the monsters, with tamer skills for the battle.
 - The first monster hatches from one of three eggs.
 - The goal is to defeat the Sovereign beast; the save goes on after it.
-- The tamer has an inner world of its own ([vision.md §5](../vision.md#5-the-inner-world)).
+- The tamer has an inner world of its own ([inner_world.md](../inner_world/inner_world.md)).
 
 ## 2. Not Defined
 
