@@ -10,7 +10,7 @@ The tamer's own world, beside the overworld.
 
 - **Only the tamer and its own monsters** enter it; no other person.
 - **Every monster the tamer has caught lives there.** A monster with a home roams the land, seen; the others live on a pasture (or in a hall) and are not on the land.
-- **A monster grows only with a home:** a section that fits its Kin and its Element. A home holds 2 monsters. How a home is made: not defined (T91).
+- **A monster grows only with a home:** a habitat of its Kin or a zone of its Element; whether one is enough and what both give: not defined (T90).
 
 ## 2. Building It Out
 
@@ -20,9 +20,28 @@ The tamer's own world, beside the overworld.
 - **It grows larger with every stage rise of the tamer;** a larger world is also one of the upgrades to choose, and pills may widen it.
 - **The land is made of plots** of 4 × 4 squares; a new plot is added where the player wants, touching the land, so two worlds of one size differ in shape. It starts with 6 plots round the heart of the world; every stage rise adds 2, the upgrade Wide Heaven 2, a World-Widening Pill 1, at most one such pill a stage.
 - **Upgrades and improvements are made there.**
-- **Three layers:** the ground; the zone of a plot; the buildings and things. Each has more than one job. What the ground does, apart from the zone, and how far a landmark reaches: not defined (T90).
-- **A plot's zone is laid by its array:** one array a plot, which sets one zone, either an Element (its sky, and the home of monsters of that Element) or another zone (time …); nothing lies over free rectangles. The zones: the eight Elements and zones of other kinds (time, seclusion); their uses beyond the homes: not defined (T93).
-- **An Element is made stronger by the grade of its array** (made from better materials), a Kin by its landmark (T91).
+- **Three layers, each its own job:** the zone (in the air) says the Element, the ground says who lives there, the buildings and things work.
+- **A plot's zone is laid by its array:** one array a plot, which sets one zone, either an Element or another kind (table below); nothing lies over free rectangles. Room for the array: not defined (T90).
+- **The ground holds the Kin:** eight Kin grounds; a connected patch of one is a habitat. A few plain grounds hold no Kin (path …; which ones: T90).
+- **A landmark** stands one per habitat and is its upgrade: more monsters, stronger ones; its reach is its habitat (T91).
+- **An Element is made stronger by the grade of its array** (made from better materials), a Kin by a better ground and by its landmark.
+- **Grounds also yield** materials for the crafts; which and how much: not defined (T90).
+
+| Zone | Its sky | Wished for by |
+|---|---|---|
+| Fire | embers, warm light | the Alchemy Furnace |
+| Water | mist, cool light | the Spirit Spring, the Lotus Pool |
+| Wood | drifting pollen, green light | the Spirit Field |
+| Earth | dust in low sun | the Storehouse, the Heart |
+| Metal | glints, clear cold light | the Forge, the Array Workshop |
+| Wind | leaves on the wind, moving clouds | the Drying Loft (herbs dried here gain a grade); the Wind Gate (a place to travel back to in the overworld) |
+| Thunder | flickers in low clouds | the Tempering Pit (a forged piece gains a grade); array plates charged here are stronger |
+| Shadow | dusk, fireflies | the Meditation Pavilion |
+| Time | a slow shimmer | time runs here, faster by the grade (T92) |
+| Seclusion | still air, falling petals | the tamer refines Qi cheaper here; enlightenment taken here gives more |
+| none | the plain sky | nothing |
+
+Each Element zone is also a home of monsters of its Element.
 - **Systems open with the tamer's stages,** so that the start is easy to learn; alchemy and smithing are there from the start, as materials are. The order of the rest: not defined (T86).
 - **Decoration** may be placed beside what has a function.
 

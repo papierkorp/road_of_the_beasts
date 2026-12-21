@@ -38,12 +38,12 @@ Only what can be decided today without a test. Every recommendation is a draft.
 |---|---|---|---|
 | 1 | The artifact in detail: a bell found in the master's tomb, three more stages from beast kings, each weakening the Sovereign beast in the last battle only | as drafted; then what a piece of the legacy gives, how many regions | T84 |
 | 2 | The name of the Current (Arrow, Gale and Current do not fit) and whether the three peaks become its picture | Drift; the picture stays the sweep in code until a picture fits the board | T82 |
-| 3 | Inner world: who does what: ground, zone, landmark | Element in the air (zone), Kin on the ground (habitats), landmark optional as booster | T90 |
-| 4 | Inner world: the uses of Wind and Thunder zones | Drying Loft, Wind Gate; Tempering Pit, charging plates | T93 |
-| 5 | Inner world: the wishes of each building | after the choice of question 3 | T90 |
+| 3 | Inner world: room for arrays: plots of 6 × 6, pieces of different shapes, or the array under the ground | pieces, a better pill a larger piece | T90 |
+| 4 | Inner world: home by Kin habitat or Element zone, both better | either gives a home, both better; how much open | T90 |
+| 5 | Inner world: plain grounds, fences, what each ground yields | a few plain grounds; fences as decoration; each Kin ground yields a material | T90 |
 | 6 | Crafts: rising by an organisation's trials, joining one school of three | as drafted | T94 |
 | 7 | Steps and stages: a monster above the tamer | freely | T67 |
-| 8 | Inner world: time from play time inside a time zone | as drafted | T92 |
+| 8 | Inner world: time zones: time from play time inside one; not a home in the same plot | as drafted | T92, T93 |
 | 9 | Inner world: the other buildings | as drafted | T91 |
 | 10 | Inner world: what opens at which stage; the upgrade pairs | crafts from the start, deepening by grade | T86 |
 
