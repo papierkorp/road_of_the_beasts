@@ -8,19 +8,19 @@
 
 ## For the user to decide
 
-Each a draft. Working values: the size by plots, systems opening with the tamer's stages, alchemy and smithing from the start ([inner_world.md §2](../../../inner_world/inner_world.md#2-building-it-out)).
+Each a draft. Working values: the land by pieces, systems opening with the tamer's stages, alchemy and smithing from the start ([inner_world.md §2](../../../inner_world/inner_world.md#2-building-it-out)).
 
 1. **What opens when (draft):**
 
    | Stage | Opens |
    |---|---|
-   | Qi Gathering | plots, homes (Element arrays and landmarks), the pavilion, the furnace and the forge with the plain materials, feng shui shown and counted |
+   | Qi Gathering | pieces of land, homes (Element arrays and landmarks), the pavilion, the furnace and the forge with the plain materials, feng shui shown and counted |
    | Foundation | Time and Growth arrays, Spirit Fields and planting; the second grade of materials and arrays |
    | Core | the Incubation Pagoda (if breeding comes); the third grade |
    | Immortal | the fourth grade; the strongest upgrade pairs |
 
    The crafts deepen by the grade of their materials rather than open late.
-2. **The upgrades of the inner world** at a stage rise, one of two each: Wide Heaven (2 plots) or Deep Roots (every field yields one more); Second Hearth (a cauldron and a forge may stand twice) or Old Arrays (every array one grade higher); Tamed Wilds (a home holds one more monster) or Swift Current (time runs faster in the zones of time).
+2. **The upgrades of the inner world** at a stage rise, one of two each: Wide Heaven (2 pieces) or Deep Roots (every field yields one more); Second Hearth (a cauldron and a forge may stand twice) or Old Arrays (every array one grade higher); Tamed Wilds (a home holds one more monster) or Swift Current (time runs faster in the zones of time).
 3. **The name in the game:** “Inner World”, or Grotto Heaven (dongtian), Sea of Consciousness, Mustard-Seed World.
 
 ## To confirm (chosen without the user)

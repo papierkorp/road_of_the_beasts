@@ -18,14 +18,14 @@ The tamer's own world, beside the overworld.
 - **They come from the overworld:** as blueprints, built with materials found there, or bought.
 - **Upgrades of the inner world** come with the tamer's stage rises, as choices in its tree: one picked shuts out the other ([tamer.md §2](../battle/tamer.md#2-stages)). Which they are: not defined (T86).
 - **It grows larger with every stage rise of the tamer;** a larger world is also one of the upgrades to choose, and pills may widen it.
-- **The land is made of plots** of 4 × 4 squares; a new plot is added where the player wants, touching the land, so two worlds of one size differ in shape. It starts with 6 plots round the heart of the world; every stage rise adds 2, the upgrade Wide Heaven 2, a World-Widening Pill 1, at most one such pill a stage.
+- **The land grows by pieces** of different shapes, as in Tetris, each laid where the player wants, touching the land, so two worlds of one size differ in shape; a better pill gives a larger piece. How many and which shapes at the start, at a stage rise, by an upgrade or a pill: not defined (T90).
 - **Upgrades and improvements are made there.**
 - **Three layers, each its own job:** the zone (in the air) says the Element, the ground says who lives there, the buildings and things work.
-- **A plot's zone is laid by its array:** one array a plot, which sets one zone, either an Element or another kind (table below); nothing lies over free rectangles. Room for the array: not defined (T90).
+- **An array lays a zone,** an Element or another kind (table below), independent of the pieces of land: it has four anchors (cores), and where the player sets them makes the area of the zone. Whether anchors can be moved, or break when moved, and how areas of two arrays meet: not defined (T93).
 - **The ground holds the Kin:** eight Kin grounds; a connected patch of one is a habitat. A few plain grounds hold no Kin (path …; which ones: T90).
 - **A landmark** stands one per habitat and is its upgrade: more monsters, stronger ones; its reach is its habitat (T91).
 - **An Element is made stronger by the grade of its array** (made from better materials), a Kin by a better ground and by its landmark.
-- **Grounds also yield** materials for the crafts; which and how much: not defined (T90).
+- **Grounds also yield** materials for the crafts; rare grounds found in the overworld yield without a monster; which and how much, and whether a habitat yields only through its monsters: not defined (T90).
 
 | Zone | Its sky | Wished for by |
 |---|---|---|
@@ -49,7 +49,7 @@ Each Element zone is also a home of monsters of its Element.
 
 - **Wish lists:** every building and thing names on its card what it likes and what it does not, one to three wishes, each +1 or −1; a wish may name a zone, a ground, or a building or thing that touches it. The sum is its harmony.
 - **A neighbour touches an edge,** not only a corner; each counts once.
-- **The sky of a plot and the monsters have no wishes** and are no neighbours.
+- **The sky of a zone and the monsters have no wishes** and are no neighbours.
 - **Harmony never changes a number of the battle:** it changes how well a building works (its yield, the quality of what it makes, the Qi refined there).
 - **Nothing is hidden:** while a building is placed, every wish it meets shows an arrow.
 - **The five phases** are the guide by which the wishes are written; a player need not know them.

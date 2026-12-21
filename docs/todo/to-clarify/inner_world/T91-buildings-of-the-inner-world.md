@@ -1,7 +1,7 @@
 # T91 · Buildings of the Inner World
 
 **Decided:** working values ([inner_world.md](../../../inner_world/inner_world.md)): a monster grows only with a home, by Kin and Element, shown apart; monsters without a home live on a pasture; upgrades are made in the inner world.
-**Prerequisites:** T93 (the zone of a plot); T67 (how a step is gained).
+**Prerequisites:** T93 (the zone of an array); T67 (how a step is gained).
 
 ## For the user to decide
 
