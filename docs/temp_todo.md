@@ -39,7 +39,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | 1 | The artifact in detail: a bell found in the master's tomb, three more stages from beast kings, each weakening the Sovereign beast in the last battle only | as drafted; then what a piece of the legacy gives, how many regions | T84 |
 | 2 | The name of the Current (Arrow, Gale and Current do not fit) and whether the three peaks become its picture | Drift; the picture stays the sweep in code until a picture fits the board | T82 |
 | 3 | Steps and stages: steps by Qi, a monster's breakthroughs as milestones of its own; may a monster stand above the tamer | steps by Qi without waiting; milestones by Kin, Element and species; freely above the tamer | T67 |
-| 4 | Inner world: time, a zone of time and its source | play time, running only inside a Time Array; 10 minutes a day, faster by grade and upgrade | T92 |
+| 4 | Inner world: time, a zone of time and its source | play time, running only inside a Time Array; faster by grade and upgrade | T92 |
 | 5 | Inner world: a monster's home, Element by the sky of a plot and Kin by a landmark | as drafted; the Aquatic landmark brings its own water | T91 |
 | 6 | Inner world: arrays as the third craft | four flags round a rectangle; Time, Qi Gathering, Verdant, Five Phases, Furnace | T93 |
 | 7 | Inner world: the grounds and how much a neighbour gives | two per phase from the regions; ±1, harmony −3 to +3 | T90 |
