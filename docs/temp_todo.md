@@ -38,14 +38,14 @@ Only what can be decided today without a test. Every recommendation is a draft.
 |---|---|---|---|
 | 1 | The artifact in detail: a bell found in the master's tomb, three more stages from beast kings, each weakening the Sovereign beast in the last battle only | as drafted; then what a piece of the legacy gives, how many regions | T84 |
 | 2 | The name of the Current (Arrow, Gale and Current do not fit) and whether the three peaks become its picture | Drift; the picture stays the sweep in code until a picture fits the board | T82 |
-| 3 | Inner world: home by Kin habitat or Element zone, both better | either gives a home, both better; how much open | T90 |
-| 4 | Inner world: plain grounds (path, paving, gravel, garden grass) and fences as decoration | as drafted | T90 |
-| 5 | Inner world: moving array anchors; arrays in the overworld | the user decides later; none in the overworld | T93 |
-| 6 | Crafts: rising by an organisation's trials, joining one school of three | as drafted | T94 |
-| 7 | Steps and stages: a monster above the tamer | freely | T67 |
-| 8 | Inner world: time zones: time from play time inside one; not a home in the same area | as drafted | T92, T93 |
-| 9 | Inner world: the other buildings | as drafted | T91 |
-| 10 | Inner world: what opens at which stage; the upgrade pairs | crafts from the start, deepening by grade | T86 |
+| 3 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
+| 4 | Inner world: a home of 8 marked squares, one monster, both gains when both fit | as drafted | T90 |
+| 5 | Inner world: plain grounds (path, paving, gravel, garden grass) and fences on edges as decoration | as drafted | T90 |
+| 6 | Crafts: the four ranks and their challenge; joining one school of three | as drafted | T94 |
+| 7 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
+| 8 | Inner world: what a landmark gives; buildings with levels or second blueprints | with question 3 | T91 |
+| 9 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
+| 10 | Frame: what a battle gives besides Qi, and the 64 milestones from 16 | as drafted | T67 |
 
 ## Waiting for the User
 

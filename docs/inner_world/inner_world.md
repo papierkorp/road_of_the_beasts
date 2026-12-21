@@ -10,23 +10,26 @@ The tamer's own world, beside the overworld.
 
 - **Only the tamer and its own monsters** enter it; no other person.
 - **Every monster the tamer has caught lives there.** A monster with a home roams the land, seen; the others live on a pasture (or in a hall) and are not on the land.
-- **A monster grows only with a home:** a habitat of its Kin or a zone of its Element; whether one is enough and what both give: not defined (T90).
+- **Homes offered by the land:** a connected patch of at least 8 squares of one Kin ground, or of one Element zone, is offered as a possible home; a ground without a zone counts too.
+- **A home's squares are taken:** once a home is filled, its squares count for no other home, so the same squares serve the Kin or the Element, not both as two homes.
+- **Any monster may live in any home;** what it gains differs by whether the ground fits its Kin, the zone its Element, or both. What each gives and how many monsters a home holds: not defined (T90).
+- **Breeding:** two monsters share one home, by a certain array or landmark; not worked out (T92).
 
 ## 2. Building It Out
 
 - **The tamer builds it out alone:** grounds, things and buildings.
 - **They come from the overworld:** as blueprints, built with materials found there, or bought.
-- **Upgrades of the inner world** come with the tamer's stage rises, as choices in its tree: one picked shuts out the other ([tamer.md §2](../battle/tamer.md#2-stages)). Which they are: not defined (T86).
+- **Upgrades of the inner world** come with the tamer's stage rises, as choices in its tree: one picked shuts out the other ([tamer.md §2](../battle/tamer.md#2-stages)); which they are: §6.
 - **Upgrades and improvements are made there.**
-- **Systems open with the tamer's stages,** so that the start is easy to learn; alchemy and smithing are there from the start, as materials are. The order of the rest: not defined (T86).
+- **Systems open with the tamer's stages,** so that the start is easy to learn; alchemy and smithing are there from the start, as materials are (§6).
 - **Decoration** may be placed beside what has a function.
-- **Three layers, each its own job:** the zone (in the air) says the Element, the ground says who lives there, the buildings and things work.
+- **Three layers, each its own job:** the zone (in the air) says the Element, the ground says who lives there, the buildings and things work (§5).
 
 ### The Land
 
 - **The land grows by pieces** of different shapes, as in Tetris, each laid where the player wants, touching the land, so two worlds of one size differ in shape.
 - **A piece** has 4 to 8 cells of 2 × 2 squares; the player picks one of three pieces offered.
-- **6 pieces at the start** round the heart of the world; 2 at every stage rise; 2 by the upgrade Wide Heaven; 1 by a World-Widening Pill, larger by the pill's quality, at most one such pill a stage.
+- **6 pieces at the start** round the heart of the world; 2 at every stage rise; 2 by the upgrade Wide Heaven; 1 by a World-Widening Pill, larger by the pill's quality.
 
 ### Zones and Arrays
 
@@ -52,10 +55,10 @@ The tamer's own world, beside the overworld.
 
 ### Grounds, Habitats and Landmarks
 
-- **The ground holds the Kin:** eight Kin grounds; a connected patch of one is a habitat of that Kin. A few plain grounds hold no Kin (path …; which ones, and fences: T90).
-- **A landmark** stands one per habitat and is its upgrade: more monsters, stronger ones; its reach is its habitat (T91).
+- **The ground holds the Kin:** eight Kin grounds; a connected patch of one is a habitat of that Kin. A few plain grounds hold no Kin (which ones, and fences: T90).
+- **A landmark** stands one per home and is its upgrade: more monsters, stronger ones; its reach is that home (T91).
 - **A Kin is made stronger** by a better ground and by its landmark.
-- **A habitat yields** materials for the crafts only while a monster lives there; what it yields comes from the monster's Kin (the material) and its Element (its kind or grade), the same for every species of that pair; a species may add an extra. Which materials and how much: not defined (T90).
+- **A home yields** materials for the crafts only while a monster lives there; what it yields comes from the monster's Kin (the material) and its Element (its kind or grade), the same for every species of that pair; a species may add an extra. Which materials and how much: not defined (T90).
 - **Rare grounds** found in the overworld yield materials without a monster and hold no Kin.
 
 ## 3. Feng Shui
@@ -72,7 +75,41 @@ The tamer's own world, beside the overworld.
 
 - **Alchemy** makes pills that make monsters and the tamer stronger (T87).
 - **Smithing** makes pieces worn in the overworld, for its effects there (as places only a piece opens), none in a battle (T88).
-- **Arrays** are the third craft (T93).
+- **Arrays** are the third craft (T93); they are also laid in the overworld, where they can open places; how: not defined (T93).
 - **Each craft is an occupation of its own,** taken or not: it has its own tree. Learning it is never given: alchemy, for instance, by finding out ingredients and their properties.
 - **Everything a craft makes can also be bought;** making it oneself, once learned, is cheaper.
-- **Three organisations for each craft** (nine in all) stand in the world, with branches in most towns, as the sects and halls of the genre. How a craft rises (by quests?) and what the organisations do: not defined (T94).
+- **Three organisations for each craft** (nine in all) stand in the world, with branches in most towns, as the sects and halls of the genre.
+- **A craft rises by quests;** a new rank is won by a challenge. What the organisations do: not defined (T94).
+
+## 5. Buildings
+
+| Building | Wishes for (zone) | What it does |
+|---|---|---|
+| Heart of the World | Earth | the centre, fixed; the land grows from it; the pasture of the monsters without a home |
+| Meditation Pavilion | Shadow | the tamer's stage rises, its tree and the choices of the inner world; Qi refined |
+| Alchemy Furnace | Fire | pills (T87) |
+| Drying Loft | Wind | herbs dried here gain a grade |
+| Forge | Metal | worn pieces (T88) |
+| Tempering Pit | Thunder | a forged piece gains a grade |
+| Array Workshop | Metal | anchors and parts of arrays (T93) |
+| Spirit Field | Wood | herbs grown from seeds (T92) |
+| Spirit Spring | Water | spirit water for the crafts |
+| Lotus Pool | Water | a monster's talent can be read there |
+| Storehouse | Earth | holds materials; without it the store is small |
+| Wind Gate | Wind | travel back to a place visited in the overworld |
+| Incubation Pagoda | Fire | eggs from breeding (T92) |
+| Hall of the Legacy | Earth | the pieces of the master's legacy and the artifact (T84) |
+
+- **A landmark for each Kin,** 2 × 2: an ancient spirit tree (Flora), a cliff aerie (Winged), a rock arch (Stone), a spring basin (Aquatic), a hive mound (Swarm), a den under roots (Beast), a stone gate shrine (Spirit), sunning stones (Scaled).
+- **Crafts are made only in the inner world;** it is entered anywhere.
+
+## 6. What Opens When
+
+| Tamer stage | Opens |
+|---|---|
+| Qi Gathering | pieces of land, homes, Element arrays and landmarks, the pavilion, the furnace and the forge with plain materials, feng shui |
+| Foundation | Time arrays, Spirit Fields and planting; the second grade of materials and arrays |
+| Core | the Incubation Pagoda; the third grade |
+| Immortal | the fourth grade; the strongest upgrade pairs |
+
+**The upgrades of the inner world** at a stage rise, one of two each: Wide Heaven (2 pieces of land) or Deep Roots (every home yields one more); Second Hearth (a furnace and a forge may stand twice) or Old Arrays (every array one grade higher); Tamed Wilds (a home needs 6 squares, not 8) or Swift Current (time runs faster in Time zones).
