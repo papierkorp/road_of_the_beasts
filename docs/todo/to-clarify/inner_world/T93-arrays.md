@@ -9,6 +9,7 @@ Each a draft. Left open until the user has played it: whether anchors can be mov
 
 1. **Arrays built of parts (the user's idea):** four anchors set the area; parts set into them decide what it is: one part its kind (an Element, Time, Seclusion), one its grade, others what else it does. Draft: the grade gives the number of free slots, so a high array can be a Fire home and a Time zone at once (this answers “a time zone and a home in one area”); the largest size of the area is one more part (Wide Bounds), so it is no longer tied to the grade. Talked over with time (T92).
 2. **Arrays in the overworld (working value: yes):** how: a carried set of anchors laid round a sealed or barren place to open it, a Shadow array to see what hides at night, a Wind array to cross a gap.
-3. **Patterns found whole,** not by trying as in alchemy, so one craft stays plain.
+3. **Anchors by grade:** the ten anchor pictures (one per zone, grade 1, stone) are made from [the prompts](../../../concept_art/inner_world/arrays.md); the grade of an array is to show by the anchor's material (stone, bronze, jade, gold), made from the first picture as a reference. Draft: the grades once the grades are defined.
+4. **Patterns found whole,** not by trying as in alchemy, so one craft stays plain.
 
 **Done when:** the points are decided as working values and written into [inner_world.md](../../../inner_world/inner_world.md).

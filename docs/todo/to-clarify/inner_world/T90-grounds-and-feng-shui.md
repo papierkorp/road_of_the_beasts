@@ -8,10 +8,10 @@
 Each a draft.
 
 1. **What a fitting home gives (draft, to talk over with time, T92):** the ground is the economy, the zone is growth. A monster on the ground of its Kin tends it and makes the home yield; a monster in the zone of its Element grows there (a step costs less Qi, or it gathers Qi there over time); both at once, both; neither, it only lives there.
-2. **The plain grounds:** not one but a few, each plain for the Kin and different for feng shui: path (the tamer walks faster), paving (buildings stand on it), gravel, garden grass. Wishes may name them (“Forge on paving +1”), so plain grounds give feng shui more to work with, not less.
+2. **The plain grounds:** not one but a few, each plain for the Kin and different for feng shui: path (the tamer walks faster), paving (buildings stand on it), gravel, garden grass. Wishes may name them (“Forging Furnace on paving +1”), so plain grounds give feng shui more to work with, not less.
 3. **Fences:** draft: a monster roams only its own habitat, so no fence is needed for a rule; fences and walls are decoration, set on the edge between squares so no square is lost. Or a fence as a thing on a square that also cuts a habitat.
 4. **A better ground:** each Kin ground in grades (rich soil, spirit soil …), the higher holding more monsters or making them stronger.
 5. **The sky over a ground is only a look:** a ground under a zone takes that zone's tint (water under a Fire sky steams, under a Shadow sky turns black). One overlay per zone over any ground, so 8 grounds and 8 overlays, not 64 pictures; no rule.
-6. **The wishes of buildings** follow: “Forge in a Metal zone +1 · on paving +1 · beside water −1”.
+6. **The wishes of buildings** follow: “Forging Furnace in a Metal zone +1 · on paving +1 · beside water −1”.
 
 **Done when:** the points are decided as working values and written into [inner_world.md](../../../inner_world/inner_world.md).

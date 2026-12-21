@@ -1,0 +1,67 @@
+# The Inner World: Landmarks
+
+The landmark of each Kin, 2 × 2 squares. **In the build.** Each is a complete code block to copy; how to make them: [README.md](README.md).
+
+## 1. Den under Roots · `landmark_beast.png`
+
+**Done:** in the game.
+
+```text
+Game asset for a top-down monster-collecting adventure game in a xianxia and wuxia fantasy world (Chinese, not Japanese), one single object as a flat game picture, square 1024x1024, in the painting style and colours of the reference picture: a beast den under the thick twisting roots of an old broad tree stump: a dark arched entrance, mossy earth mound, a few claw-marked stones. A landmark of a monster's home: it takes a footprint of two by two squares and is about two to two and a half times as tall as a person. View: straight from the front and raised, as in a classic top-down role-playing game, NOT isometric and NOT a three-quarter view: the front faces the viewer flat, every edge along the front is an exactly horizontal line, the top or roof is seen from above directly behind the front, no left or right side face is visible, flat parallel projection with no perspective and no vanishing point, centred, its foot at the bottom, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game: soft painted forms with clear simple shapes, fresh saturated colours, warm and lively, fine dark outlines round the thing and its main parts; friendly and readable, not gloomy, not cute, not chibi, not photographic. Every part thick, solid and attached: nothing loose, floating or drifting off it, no smoke, no sparks, no mist. Light: soft warm daylight from the upper left. Background: one flat even neutral mid-grey, everywhere; no ground, no shadow under it, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+## 2. Ancient Spirit Tree · `landmark_flora.png`
+
+**Done:** in the game.
+
+```text
+Game asset for a top-down monster-collecting adventure game in a xianxia and wuxia fantasy world (Chinese, not Japanese), one single object as a flat game picture, square 1024x1024, in the painting style and colours of the reference picture: an ancient spirit tree with a broad gnarled trunk and a full round crown of jade-green leaves and small glowing pink blossoms, red silk ribbons tied tightly round the trunk. A landmark of a monster's home: it takes a footprint of two by two squares and is about two to two and a half times as tall as a person. View: straight from the front and raised, as in a classic top-down role-playing game, NOT isometric and NOT a three-quarter view: the front faces the viewer flat, every edge along the front is an exactly horizontal line, the top or roof is seen from above directly behind the front, no left or right side face is visible, flat parallel projection with no perspective and no vanishing point, centred, its foot at the bottom, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game: soft painted forms with clear simple shapes, fresh saturated colours, warm and lively, fine dark outlines round the thing and its main parts; friendly and readable, not gloomy, not cute, not chibi, not photographic. Every part thick, solid and attached: nothing loose, floating or drifting off it, no smoke, no sparks, no mist. Light: soft warm daylight from the upper left. Background: one flat even neutral mid-grey, everywhere; no ground, no shadow under it, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+## 3. Sunning Stones · `landmark_scaled.png`
+
+**Done:** in the game.
+
+```text
+Game asset for a top-down monster-collecting adventure game in a xianxia and wuxia fantasy world (Chinese, not Japanese), one single object as a flat game picture, square 1024x1024, in the painting style and colours of the reference picture: a group of large smooth flat stones in warm ochre and terracotta, stacked in low steps for reptiles to lie on, one tilted slab on top with a carved sun disc. A landmark of a monster's home: it takes a footprint of two by two squares and is about two to two and a half times as tall as a person. View: straight from the front and raised, as in a classic top-down role-playing game, NOT isometric and NOT a three-quarter view: the front faces the viewer flat, every edge along the front is an exactly horizontal line, the top or roof is seen from above directly behind the front, no left or right side face is visible, flat parallel projection with no perspective and no vanishing point, centred, its foot at the bottom, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game: soft painted forms with clear simple shapes, fresh saturated colours, warm and lively, fine dark outlines round the thing and its main parts; friendly and readable, not gloomy, not cute, not chibi, not photographic. Every part thick, solid and attached: nothing loose, floating or drifting off it, no smoke, no sparks, no mist. Light: soft warm daylight from the upper left. Background: one flat even neutral mid-grey, everywhere; no ground, no shadow under it, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+## 4. Rock Arch · `landmark_stone.png`
+
+**Open.**
+
+```text
+Game asset for a top-down monster-collecting adventure game in a xianxia and wuxia fantasy world (Chinese, not Japanese), one single object as a flat game picture, square 1024x1024, in the painting style and colours of the reference picture: a massive natural arch of weathered grey-brown rock with layered bands, a few crystals growing at its feet. A landmark of a monster's home: it takes a footprint of two by two squares and is about two to two and a half times as tall as a person. View: straight from the front and raised, as in a classic top-down role-playing game, NOT isometric and NOT a three-quarter view: the front faces the viewer flat, every edge along the front is an exactly horizontal line, the top or roof is seen from above directly behind the front, no left or right side face is visible, flat parallel projection with no perspective and no vanishing point, centred, its foot at the bottom, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game: soft painted forms with clear simple shapes, fresh saturated colours, warm and lively, fine dark outlines round the thing and its main parts; friendly and readable, not gloomy, not cute, not chibi, not photographic. Every part thick, solid and attached: nothing loose, floating or drifting off it, no smoke, no sparks, no mist. Light: soft warm daylight from the upper left. Background: one flat even neutral mid-grey, everywhere; no ground, no shadow under it, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+## 5. Cliff Aerie · `landmark_winged.png`
+
+**Open.**
+
+```text
+Game asset for a top-down monster-collecting adventure game in a xianxia and wuxia fantasy world (Chinese, not Japanese), one single object as a flat game picture, square 1024x1024, in the painting style and colours of the reference picture: a tall narrow crag of pale blue-grey rock with ledges, a large woven nest of thick branches on its top, a few big feathers stuck firmly in the nest. A landmark of a monster's home: it takes a footprint of two by two squares and is about two to two and a half times as tall as a person. View: straight from the front and raised, as in a classic top-down role-playing game, NOT isometric and NOT a three-quarter view: the front faces the viewer flat, every edge along the front is an exactly horizontal line, the top or roof is seen from above directly behind the front, no left or right side face is visible, flat parallel projection with no perspective and no vanishing point, centred, its foot at the bottom, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game: soft painted forms with clear simple shapes, fresh saturated colours, warm and lively, fine dark outlines round the thing and its main parts; friendly and readable, not gloomy, not cute, not chibi, not photographic. Every part thick, solid and attached: nothing loose, floating or drifting off it, no smoke, no sparks, no mist. Light: soft warm daylight from the upper left. Background: one flat even neutral mid-grey, everywhere; no ground, no shadow under it, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+## 6. Hive Mound · `landmark_swarm.png`
+
+**Open.**
+
+```text
+Game asset for a top-down monster-collecting adventure game in a xianxia and wuxia fantasy world (Chinese, not Japanese), one single object as a flat game picture, square 1024x1024, in the painting style and colours of the reference picture: a tall mound of amber wax and earth with many round openings and honeycomb plates, golden light in the openings, purple heath flowers growing at its foot; no insects. A landmark of a monster's home: it takes a footprint of two by two squares and is about two to two and a half times as tall as a person. View: straight from the front and raised, as in a classic top-down role-playing game, NOT isometric and NOT a three-quarter view: the front faces the viewer flat, every edge along the front is an exactly horizontal line, the top or roof is seen from above directly behind the front, no left or right side face is visible, flat parallel projection with no perspective and no vanishing point, centred, its foot at the bottom, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game: soft painted forms with clear simple shapes, fresh saturated colours, warm and lively, fine dark outlines round the thing and its main parts; friendly and readable, not gloomy, not cute, not chibi, not photographic. Every part thick, solid and attached: nothing loose, floating or drifting off it, no smoke, no sparks, no mist. Light: soft warm daylight from the upper left. Background: one flat even neutral mid-grey, everywhere; no ground, no shadow under it, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+## 7. Stone Gate Shrine · `landmark_spirit.png`
+
+**Open.**
+
+```text
+Game asset for a top-down monster-collecting adventure game in a xianxia and wuxia fantasy world (Chinese, not Japanese), one single object as a flat game picture, square 1024x1024, in the painting style and colours of the reference picture: a small shrine gate of two weathered pale stone pillars and a curved Chinese tiled roof, a stone lantern with a pale-cyan flame between the pillars, carved talisman signs. A landmark of a monster's home: it takes a footprint of two by two squares and is about two to two and a half times as tall as a person. View: straight from the front and raised, as in a classic top-down role-playing game, NOT isometric and NOT a three-quarter view: the front faces the viewer flat, every edge along the front is an exactly horizontal line, the top or roof is seen from above directly behind the front, no left or right side face is visible, flat parallel projection with no perspective and no vanishing point, centred, its foot at the bottom, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game: soft painted forms with clear simple shapes, fresh saturated colours, warm and lively, fine dark outlines round the thing and its main parts; friendly and readable, not gloomy, not cute, not chibi, not photographic. Every part thick, solid and attached: nothing loose, floating or drifting off it, no smoke, no sparks, no mist. Light: soft warm daylight from the upper left. Background: one flat even neutral mid-grey, everywhere; no ground, no shadow under it, no scenery, no figures. No text, no frame, no signature, no watermark.
+```
+
+## 8. Spring Basin · `landmark_aquatic.png`
+
+**Open.**
+
+```text
+Game asset for a top-down monster-collecting adventure game in a xianxia and wuxia fantasy world (Chinese, not Japanese), one single object as a flat game picture, square 1024x1024, in the painting style and colours of the reference picture: a round carved stone basin filled with clear blue-teal water, a spring rising from a stacked rock at its back, lotus leaves and two pink lotus flowers lying on the water. A landmark of a monster's home: it takes a footprint of two by two squares and is about two to two and a half times as tall as a person. View: straight from the front and raised, as in a classic top-down role-playing game, NOT isometric and NOT a three-quarter view: the front faces the viewer flat, every edge along the front is an exactly horizontal line, the top or roof is seen from above directly behind the front, no left or right side face is visible, flat parallel projection with no perspective and no vanishing point, centred, its foot at the bottom, nothing cropped. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game: soft painted forms with clear simple shapes, fresh saturated colours, warm and lively, fine dark outlines round the thing and its main parts; friendly and readable, not gloomy, not cute, not chibi, not photographic. Every part thick, solid and attached: nothing loose, floating or drifting off it, no smoke, no sparks, no mist. Light: soft warm daylight from the upper left. Background: one flat even neutral mid-grey, everywhere; no ground, no shadow under it, no scenery, no figures. No text, no frame, no signature, no watermark.
+```

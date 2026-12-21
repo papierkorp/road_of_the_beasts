@@ -1,3 +1,4 @@
+class_name WorldDemo
 extends Control
 ## A look at an overworld seen from above, as in Pokémon: a small map to walk, with a monster that follows and
 ## wild monsters. It is a picture to judge the look by: no rule of the overworld lives here. Walking into a wild

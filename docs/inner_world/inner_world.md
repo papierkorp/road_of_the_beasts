@@ -11,7 +11,8 @@ The tamer's own world, beside the overworld.
 - **Only the tamer and its own monsters** enter it; no other person.
 - **Every monster the tamer has caught lives there.** A monster with a home roams the land, seen; the others live on a pasture (or in a hall) and are not on the land.
 - **Homes offered by the land:** a connected patch of at least 8 squares of one Kin ground, or of one Element zone, is offered as a possible home; a ground without a zone counts too.
-- **A home is 8 connected squares** the player marks inside such a patch, so a patch of 16 holds two homes. A home lying both on its Kin's ground and in its Element's zone gives both gains.
+- **A home is the whole connected patch** the player chooses, 8 squares at least. A home lying both on its Kin's ground and in its Element's zone gives both gains.
+- **One monster for each full 8 squares:** 8 to 15 squares hold one, 16 to 23 two, and so on.
 - **A home's squares are taken:** once a home is filled, its squares count for no other home, so the same squares serve the Kin or the Element, not both as two homes.
 - **Any monster may live in any home;** what it gains differs by whether the ground fits its Kin, the zone its Element, or both. What each gives: not defined (T90).
 - **Breeding:** two monsters share one home, by a certain array or landmark; not worked out (T92).
@@ -42,11 +43,11 @@ The tamer's own world, beside the overworld.
 
 | Zone | Its sky | Wished for by |
 |---|---|---|
-| Fire | embers, warm light | the Alchemy Furnace |
+| Fire | embers, warm light | the Alchemy Cauldron |
 | Water | mist, cool light | the Spirit Spring, the Lotus Pool |
 | Wood | drifting pollen, green light | the Spirit Field |
 | Earth | dust in low sun | the Storehouse, the Heart |
-| Metal | glints, clear cold light | the Forge, the Array Workshop |
+| Metal | glints, clear cold light | the Forging Furnace, the Array Workshop |
 | Wind | leaves on the wind, moving clouds | the Drying Loft (herbs dried here gain a grade); the Wind Gate (a place to travel back to in the overworld) |
 | Thunder | flickers in low clouds | the Tempering Pit (a forged piece gains a grade); array plates charged here are stronger |
 | Shadow | dusk, fireflies | the Meditation Pavilion |
@@ -88,9 +89,9 @@ The tamer's own world, beside the overworld.
 |---|---|---|
 | Heart of the World | Earth | the centre, fixed; the land grows from it; the pasture of the monsters without a home |
 | Meditation Pavilion | Shadow | the tamer's stage rises, its tree and the choices of the inner world; Qi refined |
-| Alchemy Furnace | Fire | pills (T87) |
+| Alchemy Cauldron | Fire | pills (T87) |
 | Drying Loft | Wind | herbs dried here gain a grade |
-| Forge | Metal | worn pieces (T88) |
+| Forging Furnace | Metal | worn pieces (T88) |
 | Tempering Pit | Thunder | a forged piece gains a grade |
 | Array Workshop | Metal | anchors and parts of arrays (T93) |
 | Spirit Field | Wood | herbs grown from seeds (T92) |
@@ -108,9 +109,9 @@ The tamer's own world, beside the overworld.
 
 | Tamer stage | Opens |
 |---|---|
-| Qi Gathering | pieces of land, homes, Element arrays and landmarks, the pavilion, the furnace and the forge with plain materials, feng shui |
+| Qi Gathering | pieces of land, homes, Element arrays and landmarks, the pavilion, the cauldron and the forging furnace with plain materials, feng shui |
 | Foundation | Time arrays, Spirit Fields and planting; the second grade of materials and arrays |
 | Core | the Incubation Pagoda; the third grade |
 | Immortal | the fourth grade; the strongest upgrade pairs |
 
-**The upgrades of the inner world** at a stage rise, one of two each: Wide Heaven (2 pieces of land) or Deep Roots (every home yields one more); Second Hearth (a furnace and a forge may stand twice) or Old Arrays (every array one grade higher); Tamed Wilds (a home needs 6 squares, not 8) or Swift Current (time runs faster in Time zones).
+**The upgrades of the inner world** at a stage rise, one of two each: Wide Heaven (2 pieces of land) or Deep Roots (every home yields one more); Second Hearth (a cauldron and a forging furnace may stand twice) or Old Arrays (every array one grade higher); Tamed Wilds (a home needs 6 squares, not 8) or Swift Current (time runs faster in Time zones).

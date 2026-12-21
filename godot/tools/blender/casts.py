@@ -23,7 +23,7 @@ FACING = {"bloomwing": (None, None), "emberspit": (None, None), "bladesoul": (No
           "duskbat": ((-1, 0, 0), (0, -1, 0))}
 # the end of the wind-up of each attack, a share of the clip
 WIND = {"emberfang": 0.2, "cragboar": 0.2, "kilnguard": 0.3, "driftwisp": 0.22, "windwraith": 0.12, "duskbat": 0.2,
-        "mistray": 0.28}
+        "mistray": 0.28, "dunecrawler": 0.36, "dustvulture": 0.36, "razorcrow": 0.36}
 TREMBLE = 0.006                       # units of the model, up and down
 TREMBLE_BEATS = 4                     # a second
 SWELL = {"reedtoad": 1.08}            # the root grows by so much at the height of its Cast
@@ -275,10 +275,28 @@ def abysskraken(c):
     return b, None
 
 
+def dunecrawler(c):
+    """Bristle: the head comes up, the club rises behind; the paws stay planted."""
+    b = {"neck": {"lean": peak(-10)}, "head": {"lean": peak(-18)}}
+    for n, v in (("tail_01", 8), ("tail_02", 6), ("tail_03", 5), ("tail_04", 4)):
+        b[n] = {"lean": peak(v)}
+    return b, None
+
+
+def dustvulture(c):
+    """Mantle: the wings rise high over the back, the head drops forward between them."""
+    b = {"neck": {"lean": peak(10)}, "head": {"lean": peak(-14)}}
+    for s in (".L", ".R"):
+        for n, v in (("wing_upper", 18), ("wing_forearm", 12), ("wing_hand", 14)):
+            b[n + s] = c.lift(n + s, peak(v))
+    return b, None
+
+
 STYLES = {f.__name__: f for f in (emberfang, riverclaw, mossback, cragboar, thornback, tidestele, magmascale, reedtoad,
                                   nightcoil, duskbat, bloomwing, emberspit, raincrane, mistray, bladesoul, windwraith,
                                   driftwisp, kilnguard, drownlily, ashbloom, gravecrawler, silkbrood, leechtide,
-                                  abysskraken)}
+                                  abysskraken, dunecrawler, dustvulture)}
+STYLES["razorcrow"] = dustvulture  # the same bones (razorcrow.py)
 
 
 def _drop(name):

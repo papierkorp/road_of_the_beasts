@@ -9,6 +9,8 @@ const BATTLE_SCENE := "res://battle/screen/battle.tscn"
 const OVERVIEW_SCENE := "res://battle/overview/overview.tscn"
 const WORLD_SCENE := "res://overworld/world/world_demo.tscn"
 const ROOM_SCENE := "res://overworld/monster_room/monster_room.tscn"
+const INNER_SCENE := "res://overworld/inner_world/inner_world.tscn"
+const MENU_SCENE := "res://main_menu/main_menu.tscn"
 
 ## The submenu that was open when the menu was left, so that coming back to it lands there: "battle", "world" or "".
 static var _open := ""
@@ -38,6 +40,10 @@ func _ready() -> void:
 	%BattleBackButton.pressed.connect(_show_menu.bind(_buttons))
 	%LookButton.pressed.connect(func(): get_tree().change_scene_to_file(WORLD_SCENE))
 	%RoomsButton.pressed.connect(func(): get_tree().change_scene_to_file(ROOM_SCENE))
+	%InnerWorldButton.pressed.connect(func():
+		InnerWorld.back = MENU_SCENE
+		InnerWorld.random_seed = 0
+		get_tree().change_scene_to_file(INNER_SCENE))
 	%WorldBackButton.pressed.connect(_show_menu.bind(_buttons))
 	_settings.back_pressed.connect(_show_menu.bind(_buttons))
 	_show_menu(_battle_menu if _open == "battle" else _world_menu if _open == "world" else _buttons)

@@ -1,6 +1,6 @@
 class_name CheatMenu
 extends CanvasLayer
-## A small panel in the top right corner with switches for testing, opened and closed with `toggle_cheats`. A screen
+## A small panel in the top right corner with switches and buttons for testing, opened and closed with `toggle_cheats`. A screen
 ## makes one, adds its switches with `add_switch` and reads what they do from the callback. It is closed at first.
 
 var _list: VBoxContainer
@@ -35,6 +35,16 @@ func add_switch(text: String, on_toggle: Callable) -> CheckButton:
 	box.toggled.connect(on_toggle)
 	_list.add_child(box)
 	return box
+
+
+## A button with its text, for something done once.
+func add_button(text: String, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(on_press)
+	_list.add_child(b)
+	return b
 
 
 func _unhandled_input(event: InputEvent) -> void:

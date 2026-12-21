@@ -1,21 +1,32 @@
 class_name InnerWorld
 extends Control
 ## The tamer's inner world, a second build (docs/inner_world/inner_world.md): land grown by pieces, grounds, arrays
-## that lay zones, homes of 8 squares with a monster each, landmarks and two buildings. Everything is laid for free,
+## that lay zones, homes of 8 squares or more with a monster for every 8, landmarks and two buildings. Everything is laid for free,
 ## to try the layout; nothing has an effect yet. Reached with `inner_world` (or the pause menu) from the map and from
 ## a house and left the same way, back to where the tamer was.
 ## The land the world starts with is the child `Map` of `inner_world.tscn`, laid out in the editor: its `Ground`
 ## (`inner_tiles.tres`, a tile per ground of `GROUNDS`) says which squares are land, `Start` the tamer's square.
 ## What the tamer changes is kept in `SAVE` and laid over it. The bar at the bottom chooses what is laid;
 ## `inner_place` lays it, `inner_remove` takes away what is under the pointer, `inner_rotate` turns a piece of land.
-## Without a choice the tamer walks, as outside (`Walker`). Nobody else comes here.
+## It has two views, switched with `inner_view`: in the walk view, entered first, the tamer walks as outside
+## (`Walker`) and the camera follows; in the build view the land is seen whole, the tools lie at the bottom and the
+## walk keys or `camera_drag` move the view. Both zoom with `camera_zoom_in` and `camera_zoom_out`. Nobody else
+## comes here.
 
 const SAVE := "user://inner_world.cfg"
 ## The version of what is kept; an older one is not read.
 const SAVE_VERSION := 2
 const PERSON_MODEL := "res://overworld/player/tamer.glb"
-## Pixels of a square before the whole land is scaled into view.
-const T := 64.0
+## Pixels of a square of the tiles in `inner_tiles.tres` and of the positions in the scene `Map`.
+const TILE := 64.0
+## One turn of the wheel zooms by so much.
+const ZOOM_STEP := 1.15
+## The walk view, as a share of its size on entering (`WorldMeasure.ROWS_SEEN` rows, as outside).
+const WALK_ZOOM := Vector2(0.5, 2.0)
+## The most the build view zooms in, as a share of the walk view's size on entering.
+const BUILD_ZOOM_MOST := 1.5
+## Pixels of the screen a second the walk keys move the build view.
+const PAN_SPEED := 900.0
 ## Room kept free for the bar at the top and the one at the bottom, in pixels.
 const BARS := 170.0
 ## Squares round the land kept in view, so that a piece can be laid beside it.
@@ -35,6 +46,18 @@ const GROUNDS: Array[Dictionary] = [
 	{id = "sand", name = "Warm sand", kin = &"kin_scaled"},
 	{id = "moss", name = "Mist moss", kin = &"kin_spirit"},
 ]
+## The pictures of the grounds, each laid over 2 x 2 squares; a ground without one shows the colour of its tile.
+const PICTURES := "res://overworld/inner_world/pictures/"
+const MEADOW := "res://overworld/map/pictures/"
+const GROUND_PICTURES := {"garden": MEADOW + "ground_grass.png", "path": MEADOW + "ground_path.png",
+		"water": MEADOW + "ground_water.png", "forest": PICTURES + "inner_forest.png",
+		"soil": PICTURES + "inner_soil.png", "sand": PICTURES + "inner_sand.png",
+		"scree": PICTURES + "inner_scree.png", "cliff": PICTURES + "inner_cliff.png",
+		"moss": PICTURES + "inner_moss.png", "heath": PICTURES + "inner_heath.png",
+		"paving": PICTURES + "inner_paving.png", "gravel": PICTURES + "inner_gravel.png"}
+## Which ground grows over the edge of which: the higher over the lower, in an uneven line.
+const PRIORITY := {"water": 0, "cliff": 1, "scree": 2, "sand": 3, "gravel": 4, "paving": 5, "path": 6, "forest": 7,
+		"moss": 8, "soil": 9, "heath": 10, "garden": 11}
 ## The column of water in `GROUNDS`: nobody walks on it, nothing stands on it.
 const WATER := 4
 ## The zones an array can lay: the eight Elements and two other kinds; their tint over the land.
@@ -53,7 +76,18 @@ const ZONES: Array[Dictionary] = [
 ## The sides of an array's rectangle, in squares, drafts.
 const ARRAY_MIN := 3
 const ARRAY_MAX := 8
-## The squares of a home.
+## What stops the feet of a thing: its base is this share of the depth of its footprint, at most BASE_MOST squares
+## deep, and BASE_INSET narrower on each side; an anchor's base in squares.
+const BASE_DEPTH := 0.55
+const BASE_MOST := 1.6
+const BASE_INSET := 0.15
+const ANCHOR_BASE := Vector2(0.4, 0.3)
+## The squares wide the picture of an anchor stands, and how much of its zone's colour it takes.
+const ANCHOR_WIDE := 0.55
+const ANCHOR_TINT := 0.5
+## Ids of the home's list from here on send a monster away.
+const SEND_AWAY := 1000
+## The least squares of a home, and the squares each of its monsters needs.
 const HOME_SIZE := 8
 ## The landmark of each Kin, 2 x 2.
 const LANDMARKS: Array[Dictionary] = [
@@ -66,10 +100,21 @@ const LANDMARKS: Array[Dictionary] = [
 	{id = "kin_spirit", name = "Stone Gate Shrine", color = Color(0.7, 0.75, 0.85)},
 	{id = "kin_scaled", name = "Sunning Stones", color = Color(0.8, 0.6, 0.4)},
 ]
-## The buildings, placeholders without a function, each once.
+## The buildings, without a function, each once; one without a picture in `PICTURES` is a coloured block.
 const BUILDINGS: Array[Dictionary] = [
-	{id = "furnace", name = "Alchemy Furnace", size = Vector2i(2, 2), color = Color(0.66, 0.36, 0.27)},
-	{id = "forge", name = "Forge", size = Vector2i(2, 2), color = Color(0.45, 0.48, 0.55)},
+	{id = "heart", name = "Heart of the World", size = Vector2i(3, 3), color = Color(0.85, 0.75, 0.45)},
+	{id = "pavilion", name = "Meditation Pavilion", size = Vector2i(2, 2), color = Color(0.45, 0.35, 0.65)},
+	{id = "cauldron", name = "Alchemy Cauldron", size = Vector2i(2, 2), color = Color(0.66, 0.36, 0.27)},
+	{id = "drying_loft", name = "Drying Loft", size = Vector2i(2, 2), color = Color(0.75, 0.6, 0.3)},
+	{id = "forge", name = "Forging Furnace", size = Vector2i(2, 2), color = Color(0.45, 0.48, 0.55)},
+	{id = "spirit_spring", name = "Spirit Spring", size = Vector2i(2, 2), color = Color(0.3, 0.7, 0.75)},
+	{id = "spirit_field", name = "Spirit Field", size = Vector2i(2, 2), color = Color(0.4, 0.6, 0.3)},
+	{id = "lotus_pool", name = "Lotus Pool", size = Vector2i(2, 2), color = Color(0.4, 0.65, 0.8)},
+	{id = "storehouse", name = "Storehouse", size = Vector2i(3, 2), color = Color(0.7, 0.65, 0.55)},
+	{id = "tempering_pit", name = "Tempering Pit", size = Vector2i(2, 2), color = Color(0.35, 0.3, 0.55)},
+	{id = "wind_gate", name = "Wind Gate", size = Vector2i(2, 1), color = Color(0.8, 0.8, 0.75)},
+	{id = "pagoda", name = "Incubation Pagoda", size = Vector2i(2, 2), color = Color(0.8, 0.45, 0.25)},
+	{id = "legacy_hall", name = "Hall of the Legacy", size = Vector2i(4, 3), color = Color(0.35, 0.25, 0.2)},
 ]
 ## A piece of land: cells of CELL x CELL squares, between these many.
 const PIECE_CELLS := Vector2i(4, 8)
@@ -77,13 +122,31 @@ const CELL := 2
 
 ## The scene left for the inner world, entered again when it is left.
 static var back := "res://overworld/world/world_demo.tscn"
+## Not 0: the world is a random one (`InnerWorldGenerator`) of this seed, to look at; it is not read and not kept.
+static var random_seed := 0
 
+## Pixels of a square in the world, so that the walk view shows the figures sharp.
+var _t := TILE
+var _building := false
+var _walk_zoom := 1.0
+## The build view: its scale, and the point of the world in the middle of the window.
+var _build_scale := 1.0
+var _build_mid := Vector2.ZERO
+var _bottom: HBoxContainer
+var _top: HBoxContainer
+var _view_button: Button
 var _ground_layer: TileMapLayer
 var _world: Node2D
+var _ground: InnerGround
 var _overlay: Node2D
 var _stage: Node2D
 var _cursor: Node2D
 var _player: Node2D
+## The pictures a figure behind them shows through, each {sprite, foot}; the outlines, over everything.
+var _covers: Array[Dictionary] = []
+var _ghosts: Node2D
+var _ghost_of := {}
+var _ghost_shader: Shader
 var _walker: Walker
 var _pause: PauseMenu
 var _note: Label
@@ -106,11 +169,11 @@ var _turns := 0
 var _buildings: Array[Dictionary] = []
 ## Each {zone: id of ZONES, rect: Rect2i, nodes: its four anchors}.
 var _arrays: Array[Dictionary] = []
-## Each {squares: Array[Vector2i], species: StringName, node, roam: Dictionary (Roamer state) or {}}.
+## Each {squares: Array[Vector2i], monsters: Array of {species: StringName, node, roam: Dictionary (Roamer state) or {}}}.
 var _homes: Array[Dictionary] = []
 ## Each {kin, at: Vector2i (upper left), node}.
 var _landmarks: Array[Dictionary] = []
-## The home whose monster is being chosen.
+## The home whose monsters are being chosen.
 var _choosing := -1
 
 
@@ -119,6 +182,7 @@ func _ready() -> void:
 	theme = UiTheme.create()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rng.randomize()
+	_t = floorf(get_viewport_rect().size.y / WorldMeasure.ROWS_SEEN)
 	var paper := CanvasLayer.new()
 	paper.layer = -1
 	paper.add_child(UiTheme.paper_rect())
@@ -128,37 +192,59 @@ func _ready() -> void:
 	var map: Node2D = $Map
 	_ground_layer = map.get_node("Ground")
 	map.reparent(_world, false)
+	map.scale = Vector2.ONE * (_t / TILE)
+	_ground_layer.visible = false
+	_ground = InnerGround.new()
+	_ground.setup(GROUNDS.map(func(g: Dictionary) -> Dictionary: return {id = g.id, picture = GROUND_PICTURES[g.id],
+			priority = PRIORITY[g.id], water = g.id == "water"}), _t)
+	_world.add_child(_ground)
 	_overlay = Node2D.new()
 	_overlay.draw.connect(_draw_overlay)
 	_world.add_child(_overlay)
 	_stage = Node2D.new()
 	_stage.y_sort_enabled = true
 	_world.add_child(_stage)
+	_ghosts = Node2D.new()
+	_ghosts.z_index = 4
+	_world.add_child(_ghosts)
 	_cursor = Node2D.new()
 	_cursor.z_index = 5
 	_cursor.draw.connect(_draw_cursor)
 	_world.add_child(_cursor)
-	_player = BodyFigure.of_model(load(PERSON_MODEL), T * WorldMeasure.PERSON_SIZE, WorldMeasure.VIEW_PITCH, WorldMeasure.VIEW_YAW, true)
+	_player = BodyFigure.of_model(load(PERSON_MODEL), _t * WorldMeasure.PERSON_SIZE, WorldMeasure.VIEW_PITCH, WorldMeasure.VIEW_YAW, true)
 	_stage.add_child(_player)
-	_load()
+	if random_seed == InnerWorldGenerator.SHOWCASE:
+		InnerWorldGenerator.showcase(self)
+	elif random_seed != 0:
+		InnerWorldGenerator.fill(self, random_seed)
+	else:
+		_load()
+	_ground.refresh(_ground_layer)
 	_walker = Walker.new(_player, _fits)
 	var start: Node2D = map.get_node_or_null("Start")
-	var at := Vector2i((start.position / T).floor()) if start != null else Vector2i.ZERO
+	var at := Vector2i((start.position / TILE).floor()) if start != null else Vector2i.ZERO
 	_walker.pos = Walker.feet_of(_free_square(at))
-	_player.position = _walker.pos * T
+	_player.position = _walker.pos * _t
 	_pause = PauseMenu.new()
 	add_child(_pause)
+	_pause.add_entry("Build / walk around", func() -> void: _show_view(not _building))
 	_pause.add_entry("Leave the inner world", _leave)
 	for i in 3:
 		_offers.append(_new_piece())
 	_build_ui()
-	_fit_view()
+	_show_view(false)
+	_build_cheats()
+	if random_seed == InnerWorldGenerator.SHOWCASE:
+		_say("Everything once, without monsters, not kept.")
+	elif random_seed != 0:
+		_say("A random inner world (%d), not kept." % random_seed)
 
 
 func _build_ui() -> void:
 	var ui := CanvasLayer.new()
 	add_child(ui)
-	var top := HBoxContainer.new()
+	_top = HBoxContainer.new()
+	var top := _top
 	top.theme = theme
 	top.position = Vector2(14, 12)
 	top.add_theme_constant_override("separation", 12)
@@ -173,6 +259,11 @@ func _build_ui() -> void:
 	menu.custom_minimum_size = Vector2(110, 48)
 	menu.pressed.connect(_pause.open)
 	top.add_child(menu)
+	_view_button = Button.new()
+	_view_button.custom_minimum_size = Vector2(150, 48)
+	_view_button.focus_mode = Control.FOCUS_NONE
+	_view_button.pressed.connect(func() -> void: _show_view(not _building))
+	top.add_child(_view_button)
 	_tool_label = Label.new()
 	_outline(_tool_label)
 	top.add_child(_tool_label)
@@ -194,7 +285,7 @@ func _build_ui() -> void:
 	bottom.offset_top = -64
 	bottom.offset_bottom = -10
 	ui.add_child(bottom)
-	_tool_button(bottom, "Walk", "", "")
+	_bottom = bottom
 	_tool_button(bottom, "Land", "land", "")
 	_tool_menu(bottom, "Grounds", "ground", GROUNDS.map(func(g: Dictionary) -> Array:
 		return [g.id, g.name + ("" if g.kin == &"" else "  (%s)" % _kin_name(g.kin))]))
@@ -226,7 +317,6 @@ func _build_ui() -> void:
 	_species_menu.max_size = Vector2i(760, 640)
 	_species_menu.id_pressed.connect(_species_chosen)
 	ui.add_child(_species_menu)
-	_sync_tool()
 
 
 func _tool_button(parent: Control, text: String, kind: String, id: String) -> void:
@@ -264,8 +354,10 @@ func _choose(kind: String, id: String) -> void:
 
 ## The label of the chosen tool and the pieces offered.
 func _sync_tool() -> void:
-	var text := "Walk: %s %s %s %s or a click." % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"),
+	var keys := "%s %s %s %s" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"),
 			UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east")]
+	var zoom := "%s / %s zoom." % [UiTheme.key_text(&"camera_zoom_in"), UiTheme.key_text(&"camera_zoom_out")]
+	var text := "Build: choose below. %s or %s moves the view, %s" % [keys, UiTheme.key_text(&"camera_drag"), zoom]
 	var place := UiTheme.key_text(&"inner_place")
 	match _tool.kind:
 		"land":
@@ -276,12 +368,14 @@ func _sync_tool() -> void:
 			text = "Array of %s: %s on one corner, then on the opposite one (%d to %d squares a side)." % [
 					_zone_def(_tool.id).name, place, ARRAY_MIN, ARRAY_MAX]
 		"home":
-			text = "Home: %s on a Kin's ground or an Element's zone marks 8 squares; on a home, choose its monster." % place
+			text = "Home: %s on a Kin's ground or an Element's zone makes a home of all that joins (8 squares or more); on a home, choose its monsters." % place
 		"landmark":
 			text = "Landmark: %s lays the %s on a home without one." % [place, _landmark_def(_tool.id).name]
 		"building":
 			text = "Building: %s lays the %s." % [place, _building_def(_tool.id).name]
-	_tool_label.text = text + "  %s takes away." % UiTheme.key_text(&"inner_remove")
+	if _tool.kind != "":
+		text += "  %s takes away." % UiTheme.key_text(&"inner_remove")
+	_tool_label.text = text if _building else "%s or a click walks, %s" % [keys, zoom]
 	for c in _offers_box.get_children():
 		c.queue_free()
 	_offers_box.visible = _tool.kind == "land"
@@ -322,7 +416,25 @@ func _outline(l: Label) -> void:
 
 func _leave() -> void:
 	_save()
+	random_seed = 0
 	get_tree().change_scene_to_file(back)
+
+
+## Debug aids in the cheat menu: a random world to look at, and one's own again.
+func _build_cheats() -> void:
+	var cheats := CheatMenu.new()
+	add_child(cheats)
+	cheats.add_button("Random inner world", _random_world)
+	cheats.add_button("Inner world with everything", _random_world.bind(InnerWorldGenerator.SHOWCASE))
+	cheats.add_button("My inner world", _random_world.bind(0))
+	_pause.add_entry("Random inner world", _random_world)
+	_pause.add_entry("Inner world with everything", _random_world.bind(InnerWorldGenerator.SHOWCASE))
+
+
+## Opens a random world (`seed_value` -1: one drawn), or one's own with 0.
+func _random_world(seed_value := -1) -> void:
+	random_seed = _rng.randi_range(1, 999999) if seed_value < 0 else seed_value
+	get_tree().reload_current_scene()
 
 
 func _say(text: String) -> void:
@@ -335,29 +447,89 @@ func _say(text: String) -> void:
 			_note.visible = false)
 
 
-## Scales the land, with room round it, into the view between the bars.
-func _fit_view() -> void:
-	var r := _ground_layer.get_used_rect().grow(MARGIN)
-	var view := get_viewport_rect().size
-	var s := minf(minf(view.x / (r.size.x * T), (view.y - BARS) / (r.size.y * T)), 1.2)
-	_world.scale = Vector2(s, s)
-	_world.position = ((view - Vector2(r.size) * T * s) / 2.0).floor() + Vector2(0, 8) - Vector2(r.position) * T * s
+# ---------------------------------------------------------------- views
+
+## Switches between the walk view and the build view, which opens on the whole land.
+func _show_view(build: bool) -> void:
+	_building = build
+	_choose("", "")
+	_walker.route.clear()
+	_view_button.text = "%s (%s)" % ["Walk around" if build else "Build", UiTheme.key_text(&"inner_view")]
+	_bottom.visible = build
+	_top.visible = build
+	_info.visible = build
+	if build:
+		_fit_view()
+	else:
+		_place_camera()
 	_overlay.queue_redraw()
+
+
+## The land with room round it, in pixels of the world.
+func _land_rect() -> Rect2:
+	var r := _ground_layer.get_used_rect().grow(MARGIN)
+	return Rect2(Vector2(r.position) * _t, Vector2(r.size) * _t)
+
+
+## The scale at which the whole land lies between the bars.
+func _fit_scale() -> float:
+	var r := _land_rect()
+	var view := get_viewport_rect().size
+	return minf(minf(view.x / r.size.x, (view.y - BARS) / r.size.y), BUILD_ZOOM_MOST)
+
+
+func _fit_view() -> void:
+	_build_scale = _fit_scale()
+	_build_mid = _land_rect().get_center()
+	_place_camera()
+
+
+func _place_camera(ease_by := 1.0) -> void:
+	var view := get_viewport_rect().size
+	if _building:
+		var r := _land_rect()
+		_build_mid = _build_mid.clamp(r.position, r.end)
+		_world.scale = Vector2.ONE * _build_scale
+		_world.position = view / 2.0 + Vector2(0, 8) - _build_mid * _build_scale
+	else:
+		_world.scale = Vector2.ONE * _walk_zoom
+		_world.position = _world.position.lerp(view / 2.0 - _player.position * _walk_zoom, ease_by)
+
+
+## Zooms by `factor`: the build view round the pointer, the walk view round the tamer.
+func _zoom(factor: float) -> void:
+	if not _building:
+		_walk_zoom = clampf(_walk_zoom * factor, WALK_ZOOM.x, WALK_ZOOM.y)
+		_place_camera()
+		return
+	var at := _world.get_local_mouse_position()
+	var from_middle := at * _build_scale + _world.position - (get_viewport_rect().size / 2.0 + Vector2(0, 8))
+	_build_scale = clampf(_build_scale * factor, minf(_fit_scale(), _build_scale), BUILD_ZOOM_MOST)
+	_build_mid = at - from_middle / _build_scale
+	_place_camera()
 
 
 # ---------------------------------------------------------------- input
 
 func _process(delta: float) -> void:
 	_cursor.queue_redraw()
+	_show_ghosts()
 	_info.text = _info_at(_hovered())
 	if _painting:
 		_lay_ground(_hovered())
-	var dir := _walker.wanted()
-	if dir != Vector2.ZERO and _walker.walk(dir, delta):
-		_player.position = _walker.pos * T
+	if _building:
+		var pan := Input.get_vector(&"world_west", &"world_east", &"world_north", &"world_south")
+		_build_mid += pan * PAN_SPEED * delta / _build_scale
+		_place_camera()
+	else:
+		var dir := _walker.wanted()
+		if dir != Vector2.ZERO and _walker.walk(dir, delta):
+			_player.position = _walker.pos * _t
+		_place_camera(minf(1.0, delta * 9.0))
 	for h in _homes:
-		if not h.roam.is_empty():
-			Roamer.roam(h.roam, delta, _rng, T, func(p: Vector2, _w: Dictionary) -> bool: return _roomy(h, p))
+		for m: Dictionary in h.monsters:
+			if not m.roam.is_empty():
+				Roamer.roam(m.roam, delta, _rng, _t, func(p: Vector2, _w: Dictionary) -> bool: return _roomy(h, p))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -365,16 +537,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_leave()
 		return
+	elif event.is_action_pressed(&"inner_view"):
+		_show_view(not _building)
+	elif event.is_action_pressed(&"camera_zoom_in"):
+		_zoom(ZOOM_STEP)
+	elif event.is_action_pressed(&"camera_zoom_out"):
+		_zoom(1.0 / ZOOM_STEP)
+	elif _building and event is InputEventMouseMotion and Input.is_action_pressed(&"camera_drag"):
+		_build_mid -= (event as InputEventMouseMotion).relative / _build_scale
+		_place_camera()
 	elif event.is_action_pressed(&"inner_rotate") and _tool.kind == "land":
 		_turns = (_turns + 1) % 4
 	elif event.is_action_pressed(&"inner_place") and _tool.kind != "":
 		_place(_hovered())
 	elif event.is_action_released(&"inner_place"):
 		_painting = false
-	elif event.is_action_pressed(&"inner_remove"):
+	elif event.is_action_pressed(&"inner_remove") and _building:
 		_remove(_hovered())
-	elif event.is_action_pressed(&"world_walk") and event is InputEventMouse and _tool.kind == "":
-		_walker.route = Walker.way(_walker.square(), _hovered(), func(_a: Vector2i, b: Vector2i) -> bool: return _walkable(b)) if _walkable(_hovered()) else []
+	elif event.is_action_pressed(&"world_walk") and event is InputEventMouse and not _building:
+		_walker.route.clear()
+		if _walkable(_hovered()):
+			_walker.route = Walker.way(_walker.square(), _hovered(), func(_a: Vector2i, b: Vector2i) -> bool: return _walkable(b))
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -382,7 +565,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## The square under the pointer.
 func _hovered() -> Vector2i:
-	return Vector2i((_world.get_local_mouse_position() / T).floor())
+	return Vector2i((_world.get_local_mouse_position() / _t).floor())
 
 
 func _place(c: Vector2i) -> void:
@@ -424,6 +607,7 @@ func _remove(c: Vector2i) -> void:
 		var i := _anchor_at(c)
 		for n: Node in _arrays[i].nodes:
 			n.queue_free()
+		_arrays[i].sky.queue_free()
 		_arrays.remove_at(i)
 	elif _home_at(c) >= 0:
 		var i := _home_at(c)
@@ -431,8 +615,8 @@ func _remove(c: Vector2i) -> void:
 		if landmark >= 0:
 			_landmarks[landmark].node.queue_free()
 			_landmarks.remove_at(landmark)
-		if _homes[i].node != null:
-			_homes[i].node.queue_free()
+		for m: Dictionary in _homes[i].monsters:
+			m.node.queue_free()
 		_homes.remove_at(i)
 	else:
 		return
@@ -507,9 +691,10 @@ func _lay_piece(c: Vector2i) -> void:
 		return
 	for s in squares:
 		_ground_layer.set_cell(s, 0, Vector2i(0, 0))
+	_ground.refresh(_ground_layer)
+	_overlay.queue_redraw()
 	_offers[_offer] = _new_piece()
 	_turns = 0
-	_fit_view()
 	_sync_tool()
 	_save()
 
@@ -537,6 +722,7 @@ func _lay_ground(c: Vector2i) -> void:
 	if GROUNDS.find(g) == WATER and (_blocked(c) or _tamer_on(Rect2i(c, Vector2i.ONE))):
 		return
 	_ground_layer.set_cell(c, 0, Vector2i(GROUNDS.find(g), 0))
+	_ground.set_ground(c, GROUNDS.find(g))
 	_save()
 
 
@@ -549,9 +735,11 @@ func _lay_array(zone: String, r: Rect2i, quiet: bool) -> void:
 		if not quiet:
 			_say(why)
 		return
-	var a := {zone = zone, rect = r, nodes = []}
+	var a := {zone = zone, rect = r, nodes = [], sky = InnerSky.make(zone, _zone_def(zone).color, r, _t)}
+	_stage.add_child(a.sky)
 	for c in _corners(r):
-		var n := _block_node(Vector2i.ONE, (_zone_def(zone).color as Color).lerp(UiTheme.INK, 0.25), "", c, 0.45)
+		var n := _picture_node(Vector2i.ONE, load(PICTURES + "array_anchor.png"), c, ANCHOR_WIDE)
+		n.modulate = Color.WHITE.lerp(_zone_def(zone).color, ANCHOR_TINT)
 		a.nodes.append(n)
 		_stage.add_child(n)
 	_arrays.append(a)
@@ -594,8 +782,9 @@ func _anchor_at(c: Vector2i) -> int:
 
 # ---------------------------------------------------------------- homes
 
-## The squares of a home that would be marked from `c`: 8 connected free squares of the ground of one Kin and the
-## zone of one Element; else of the ground alone; else of the zone alone. Empty where none fits.
+## The squares of the home that would be marked from `c`: all connected free squares of the ground of one Kin and
+## the zone of one Element, if they are HOME_SIZE or more; else of the ground alone; else of the zone alone. Empty
+## where none fits.
 func _home_from(c: Vector2i) -> Array[Vector2i]:
 	var none: Array[Vector2i] = []
 	if not _is_land(c) or _blocked(c) or _home_at(c) >= 0:
@@ -612,21 +801,23 @@ func _home_from(c: Vector2i) -> Array[Vector2i]:
 		tries.append(func(s: Vector2i) -> bool: return _zone_at(s) == zone)
 	for ok in tries:
 		var found := _gather(c, ok)
-		if found.size() == HOME_SIZE:
+		if found.size() >= HOME_SIZE:
 			return found
 	return none
 
 
-## Up to HOME_SIZE free squares from `c` outward, each touching one before it by an edge and passing `ok`.
+## Every free square from `c` outward, each touching one before it by an edge and passing `ok`.
 func _gather(c: Vector2i, ok: Callable) -> Array[Vector2i]:
 	var out: Array[Vector2i] = [c]
+	var seen := {c: true}
 	var head := 0
-	while head < out.size() and out.size() < HOME_SIZE:
+	while head < out.size():
 		var s := out[head]
 		head += 1
 		for d in Walker.DIRS:
 			var n := s + d
-			if out.size() < HOME_SIZE and not out.has(n) and _is_land(n) and not _blocked(n) and _home_at(n) < 0 and ok.call(n):
+			if not seen.has(n) and _is_land(n) and not _blocked(n) and _home_at(n) < 0 and ok.call(n):
+				seen[n] = true
 				out.append(n)
 	return out
 
@@ -634,9 +825,9 @@ func _gather(c: Vector2i, ok: Callable) -> Array[Vector2i]:
 func _lay_home(c: Vector2i) -> void:
 	var squares := _home_from(c)
 	if squares.is_empty():
-		_say("A home needs 8 connected free squares of a Kin's ground or of an Element's zone.")
+		_say("A home needs 8 or more connected free squares of a Kin's ground or of an Element's zone.")
 		return
-	_homes.append({squares = squares, species = &"", node = null, roam = {}})
+	_homes.append({squares = squares, monsters = []})
 	_overlay.queue_redraw()
 	_save()
 	_open_species(_homes.size() - 1)
@@ -675,7 +866,12 @@ func _landmark_of(i: int) -> int:
 	return -1
 
 
-## Opens the list of every species for home `i`, those it fits first.
+## How many monsters home `h` holds: one for every HOME_SIZE squares.
+func _room_of(h: Dictionary) -> int:
+	return (h.squares as Array).size() / HOME_SIZE
+
+
+## Opens the list of home `i`: who lives there, to be sent away, and every species, those it fits first.
 func _open_species(i: int) -> void:
 	_choosing = i
 	var h := _homes[i]
@@ -688,12 +884,20 @@ func _open_species(i: int) -> void:
 		rows.append([int(sp.kin == kin) + int(sp.element == element), sp.display_name, sp])
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] or (a[0] == b[0] and a[1] < b[1]))
 	_species_menu.clear()
-	_species_menu.add_item("(empty)", 0)
+	var room := _room_of(h)
+	_species_menu.add_separator("%d squares, %d of %d monsters" % [h.squares.size(), h.monsters.size(), room])
+	for k in h.monsters.size():
+		_species_menu.add_item("Send away: %s" % NxContent.species(h.monsters[k].species).display_name, SEND_AWAY + k)
+	_species_menu.add_separator()
+	# a home for one swaps its monster; a full larger one first sends one away
+	var full: bool = room > 1 and h.monsters.size() >= room
 	for n in rows.size():
 		var sp: NxMonster = rows[n][2]
 		var marks := ("Kin ✓  " if sp.kin == kin else "") + ("Element ✓" if sp.element == element else "")
-		_species_menu.add_item("%s  (%s, %s)  %s" % [sp.display_name, _kin_name(sp.kin), _kin_name(sp.element), marks], n + 1)
-		_species_menu.set_item_metadata(n + 1, sp.id)
+		_species_menu.add_item("%s  (%s, %s)  %s" % [sp.display_name, _kin_name(sp.kin), _kin_name(sp.element), marks], n)
+		var at := _species_menu.item_count - 1
+		_species_menu.set_item_metadata(at, sp.id)
+		_species_menu.set_item_disabled(at, full)
 	_species_menu.position = Vector2i(get_viewport().get_mouse_position()) + Vector2i(12, 12)
 	_species_menu.reset_size()
 	_species_menu.popup()
@@ -702,38 +906,46 @@ func _open_species(i: int) -> void:
 func _species_chosen(id: int) -> void:
 	if _choosing < 0 or _choosing >= _homes.size():
 		return
-	var species: StringName = &"" if id == 0 else _species_menu.get_item_metadata(_species_menu.get_item_index(id))
-	_set_monster(_homes[_choosing], species)
+	var h := _homes[_choosing]
+	if id >= SEND_AWAY:
+		_send_away(h, id - SEND_AWAY)
+	else:
+		if _room_of(h) == 1 and not h.monsters.is_empty():
+			_send_away(h, 0)
+		_add_monster(h, _species_menu.get_item_metadata(_species_menu.get_item_index(id)))
 	_save()
 
 
-## Lets `species` live in home `h`, on one of its free squares.
-func _set_monster(h: Dictionary, species: StringName) -> void:
-	if h.node != null:
-		h.node.queue_free()
-	h.node = null
-	h.roam = {}
-	h.species = species
-	if species == &"":
+func _send_away(h: Dictionary, k: int) -> void:
+	h.monsters[k].node.queue_free()
+	h.monsters.remove_at(k)
+
+
+## Lets one more monster of `species` live in home `h`, on one of its free squares.
+func _add_monster(h: Dictionary, species: StringName) -> void:
+	if h.monsters.size() >= _room_of(h):
 		return
 	var f: Node2D
 	var size: float = WorldMeasure.SIZES[WorldMeasure.SPECIES_SIZE.get(species, "medium")]
 	if BodyFigure.has_model(species):
-		f = BodyFigure.create(species, T * WorldMeasure.MONSTER_SIZE * size, WorldMeasure.VIEW_PITCH, WorldMeasure.VIEW_YAW, true)
+		f = BodyFigure.create(species, _t * WorldMeasure.MONSTER_SIZE * size, WorldMeasure.VIEW_PITCH, WorldMeasure.VIEW_YAW, true)
 	elif ResourceLoader.exists(SheetFigure.PAPERS % String(species)):
-		f = SheetFigure.of_picture(load(SheetFigure.PAPERS % String(species)), true, T * 1.15)
+		f = SheetFigure.of_picture(load(SheetFigure.PAPERS % String(species)), true, _t * 1.15)
 	else:
 		f = _block_node(Vector2i.ONE, Color(0.9, 0.85, 0.7), NxContent.species(species).display_name.left(4), Vector2i.ZERO, 0.6)
 	_stage.add_child(f)
 	var free := _home_free(h)
-	var middle: Vector2i = free[free.size() / 2] if not free.is_empty() else h.squares[0]
-	f.position = Walker.feet_of(middle) * T
+	# spread over the home, each in its own part
+	var spot: int = (2 * h.monsters.size() + 1) * free.size() / (2 * _room_of(h))
+	var square: Vector2i = free[spot] if not free.is_empty() else h.squares[0]
+	f.position = Walker.feet_of(square) * _t
 	if f.has_method("face"):
 		f.face(Vector2(0, 1), true)
-	h.node = f
+	var m := {species = species, node = f, roam = {}}
 	if f is BodyFigure:
-		h.roam = Roamer.fresh(_rng)
-		h.roam.node = f
+		m.roam = Roamer.fresh(_rng)
+		m.roam.node = f
+	h.monsters.append(m)
 
 
 ## The squares of a home not under a landmark.
@@ -747,7 +959,7 @@ func _home_free(h: Dictionary) -> Array[Vector2i]:
 
 ## Whether a monster of home `h` may stand at the point `p` (pixels): on a free square of its home.
 func _roomy(h: Dictionary, p: Vector2) -> bool:
-	var c := Vector2i((p / T).floor())
+	var c := Vector2i((p / _t).floor())
 	return (h.squares as Array).has(c) and _landmark_at(c) < 0
 
 
@@ -761,14 +973,16 @@ func _lay_landmark(kin: String, at: Vector2i, quiet: bool) -> void:
 		return
 	var home := _landmark_home(Rect2i(at, Vector2i(2, 2)))
 	var def := _landmark_def(kin)
-	var node := _block_node(Vector2i(2, 2), def.color, def.name, at, 0.7)
+	var picture := PICTURES + "landmark_%s.png" % kin.trim_prefix("kin_")
+	var node := _picture_node(Vector2i(2, 2), load(picture), at, 0.0, true) if ResourceLoader.exists(picture) else _block_node(
+			Vector2i(2, 2), def.color, def.name, at, 0.7)
 	_stage.add_child(node)
 	_landmarks.append({kin = kin, at = at, node = node})
 	var h: Dictionary = _homes[home]
-	if h.node != null and not _roomy(h, h.node.position):
-		var free := _home_free(h)
-		if not free.is_empty():
-			h.node.position = Walker.feet_of(free[0]) * T
+	var free := _home_free(h)
+	for m: Dictionary in h.monsters:
+		if not _roomy(h, m.node.position) and not free.is_empty():
+			m.node.position = Walker.feet_of(free[_rng.randi() % free.size()]) * _t
 	if not quiet:
 		_save()
 
@@ -834,28 +1048,48 @@ func _place_building(id: String, at: Vector2i, quiet := false) -> void:
 			_say("It does not fit there.")
 		return
 	var def := _building_def(id)
-	var b := {id = id, at = at, node = _block_node(def.size, def.color, def.name, at, 0.55)}
+	var picture := PICTURES + "building_%s.png" % ("furnace" if id == "forge" else id)
+	var node := _picture_node(def.size, load(picture), at, 0.0, true) if ResourceLoader.exists(picture) else _block_node(
+			def.size, def.color, def.name, at, 0.55)
+	var b := {id = id, at = at, node = node}
 	_buildings.append(b)
 	_stage.add_child(b.node)
 	if not quiet:
 		_save()
 
 
+## A picture as wide as its `size` squares from `at` (or `wide` squares, in their middle), its foot on their lower edge; its origin there, so that it
+## sorts with the figures.
+func _picture_node(size: Vector2i, texture: Texture2D, at: Vector2i, wide := 0.0, covers := false) -> Node2D:
+	var holder := Node2D.new()
+	holder.position = Vector2(at.x, at.y + size.y) * _t
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sprite.centered = false
+	sprite.scale = Vector2.ONE * ((wide if wide > 0.0 else float(size.x)) * _t / texture.get_width())
+	sprite.position = Vector2((size.x * _t - texture.get_width() * sprite.scale.x) / 2.0, -texture.get_height() * sprite.scale.y)
+	holder.add_child(sprite)
+	if covers:
+		_covers.append({sprite = sprite, foot = holder.position.y})
+	return holder
+
+
 ## A placeholder block over `size` squares from `at`, with a text, its front wall `wall` squares high; its origin at
 ## its foot, so that it sorts with the figures.
 func _block_node(size: Vector2i, color: Color, text: String, at: Vector2i, wall: float) -> Node2D:
-	var px := Vector2(size) * T
-	var w := T * wall
+	var px := Vector2(size) * _t
+	var w := _t * wall
 	var holder := Node2D.new()
-	holder.position = Vector2(at.x, at.y + size.y) * T
+	holder.position = Vector2(at.x, at.y + size.y) * _t
 	holder.draw.connect(func() -> void:
 		var roof := Rect2(Vector2(0, -px.y - w * 0.5), Vector2(px.x, px.y - w * 0.5))
 		var front := Rect2(Vector2(0, -w), Vector2(px.x, w))
-		holder.draw_rect(Rect2(Vector2(T * 0.08, -T * 0.1), Vector2(px.x, T * 0.18)), Color(0, 0, 0, 0.18))
+		holder.draw_rect(Rect2(Vector2(_t * 0.08, -_t * 0.1), Vector2(px.x, _t * 0.18)), Color(0, 0, 0, 0.18))
 		holder.draw_rect(front, color.darkened(0.35))
 		holder.draw_rect(roof, color)
-		holder.draw_rect(roof, UiTheme.INK, false, 3.0)
-		holder.draw_rect(front, UiTheme.INK, false, 3.0))
+		holder.draw_rect(roof, UiTheme.INK, false, 3.0 * _t / TILE)
+		holder.draw_rect(front, UiTheme.INK, false, 3.0 * _t / TILE))
 	if text != "":
 		var l := Label.new()
 		l.text = text
@@ -867,8 +1101,8 @@ func _block_node(size: Vector2i, color: Color, text: String, at: Vector2i, wall:
 		l.size = Vector2(px.x - 8, px.y - w * 0.5)
 		l.add_theme_color_override("font_color", UiTheme.PAPER_LIGHT)
 		l.add_theme_color_override("font_outline_color", UiTheme.INK)
-		l.add_theme_constant_override("outline_size", 6)
-		l.add_theme_font_size_override("font_size", 18)
+		l.add_theme_constant_override("outline_size", roundi(6 * _t / TILE))
+		l.add_theme_font_size_override("font_size", roundi(18 * _t / TILE))
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		holder.add_child(l)
 	return holder
@@ -900,14 +1134,22 @@ func _draw_overlay() -> void:
 	for a in _arrays:
 		var color: Color = _zone_def(a.zone).color
 		var r: Rect2i = a.rect
-		for y in range(r.position.y, r.end.y):
-			for x in range(r.position.x, r.end.x):
-				if _is_land(Vector2i(x, y)):
-					_overlay.draw_rect(Rect2(Vector2(x, y) * T, Vector2(T, T)), Color(color, 0.3))
-		_overlay.draw_rect(Rect2(Vector2(r.position) * T, Vector2(r.size) * T).grow(-3), Color(color.darkened(0.3), 0.9), false, 4.0)
-	for h in _homes:
-		_draw_edge(_overlay, h.squares, Color(UiTheme.INK, 0.85), 5.0)
-	_draw_edge(_overlay, _ground_layer.get_used_cells(), UiTheme.INK, 3.0)
+		var w := _t / TILE
+		if _building:
+			for y in range(r.position.y, r.end.y):
+				for x in range(r.position.x, r.end.x):
+					if _is_land(Vector2i(x, y)):
+						_overlay.draw_rect(Rect2(Vector2(x, y) * _t, Vector2(_t, _t)), Color(color, 0.1))
+		# Lines of light: a bright core with soft halos of falling strength towards the inside.
+		var box := Rect2(Vector2(r.position) * _t, Vector2(r.size) * _t).grow(-4.0 * w)
+		for k in 4:
+			_overlay.draw_rect(box.grow(-float(k) * 3.0 * w), Color(color.lightened(0.3), 0.07 * (4 - k)), false, 3.0 * w)
+		_overlay.draw_rect(box, Color(color.lightened(0.6), 0.85), false, 1.5 * w)
+	if _building:
+		for h in _homes:
+			_draw_edge(_overlay, h.squares, Color(UiTheme.INK, 0.85), 5.0)
+	if _building:
+		_draw_edge(_overlay, _ground_layer.get_used_cells(), UiTheme.INK, 3.0)
 
 
 ## The outer edge of a set of squares, drawn on `on`.
@@ -918,9 +1160,9 @@ func _draw_edge(on: Node2D, squares: Array, color: Color, width: float) -> void:
 	for s: Vector2i in squares:
 		for d in Walker.DIRS:
 			if not inside.has(s + d):
-				var a := (Vector2(s) + Vector2(maxi(d.x, 0), maxi(d.y, 0))) * T
-				var b := a + (Vector2(0, T) if d.x != 0 else Vector2(T, 0))
-				on.draw_line(a, b, color, width)
+				var a := (Vector2(s) + Vector2(maxi(d.x, 0), maxi(d.y, 0))) * _t
+				var b := a + (Vector2(0, _t) if d.x != 0 else Vector2(_t, 0))
+				on.draw_line(a, b, color, width * _t / TILE)
 
 
 ## What would be laid under the pointer: light where it may lie, red where it may not.
@@ -966,7 +1208,7 @@ func _draw_cursor() -> void:
 			ok = _fits_building(_tool.id, at)
 	var color := Color(1, 1, 0.85, 0.9) if ok else Color(0.85, 0.15, 0.1, 0.9)
 	for s in squares:
-		_cursor.draw_rect(Rect2(Vector2(s) * T, Vector2(T, T)), Color(color, 0.22))
+		_cursor.draw_rect(Rect2(Vector2(s) * _t, Vector2(_t, _t)), Color(color, 0.22))
 	_draw_edge(_cursor, squares, color, 4.0)
 
 
@@ -989,26 +1231,119 @@ func _info_at(c: Vector2i) -> String:
 	var l := _landmark_of(i)
 	if l >= 0:
 		text += "; %s%s" % [_landmark_def(_landmarks[l].kin).name, " ✓" if StringName(_landmarks[l].kin) == kin else ""]
-	if h.species == &"":
-		return text + "\nNo monster yet."
-	var sp := NxContent.species(h.species)
+	text += "\n%d squares, %d of %d monsters" % [h.squares.size(), h.monsters.size(), _room_of(h)]
 	var element: StringName = _zone_def(hz).element if hz != "" else &""
-	return text + "\n%s (%s, %s): Kin %s, Element %s" % [sp.display_name, _kin_name(sp.kin), _kin_name(sp.element),
-			"✓" if sp.kin == kin else "✗", "✓" if sp.element == element else "✗"]
+	for m: Dictionary in h.monsters:
+		var sp := NxContent.species(m.species)
+		text += "\n%s (%s, %s): Kin %s, Element %s" % [sp.display_name, _kin_name(sp.kin), _kin_name(sp.element),
+				"✓" if sp.kin == kin else "✗", "✓" if sp.element == element else "✗"]
+	return text
+
+
+# ---------------------------------------------------------------- figures behind things
+
+## Every figure with a model that stands behind a building or a landmark shows through it as an outline, as in the
+## overworld (the shader and the look are those of `WorldDemo`).
+func _show_ghosts() -> void:
+	_covers = _covers.filter(func(c: Dictionary) -> bool: return is_instance_valid(c.sprite))
+	var figures: Array[Node2D] = [_player]
+	for h in _homes:
+		for m: Dictionary in h.monsters:
+			figures.append(m.node)
+	for f in figures:
+		if not f is BodyFigure or not is_instance_valid(f):
+			continue
+		var pic: Sprite2D = (f as BodyFigure)._sprite
+		var box := pic.get_global_transform() * pic.get_rect()
+		var covers: Array[Sprite2D] = []
+		for c in _covers:
+			if f.position.y + pic.position.y < c.foot and covers.size() < WorldDemo.GHOST_COVERS:
+				var r: Rect2 = c.sprite.get_global_transform() * c.sprite.get_rect()
+				if r.intersects(box):
+					covers.append(c.sprite)
+		if not _ghost_of.has(f):
+			var g := Sprite2D.new()
+			var mat := ShaderMaterial.new()
+			if _ghost_shader == null:
+				_ghost_shader = Shader.new()
+				_ghost_shader.code = WorldDemo.GHOST_SHADER
+			mat.shader = _ghost_shader
+			mat.set_shader_parameter("tone", WorldDemo.GHOST)
+			mat.set_shader_parameter("line", WorldDemo.GHOST_LINE)
+			mat.set_shader_parameter("width", WorldDemo.GHOST_WIDTH)
+			g.material = mat
+			g.texture = pic.texture
+			_ghosts.add_child(g)
+			_ghost_of[f] = g
+		var ghost: Sprite2D = _ghost_of[f]
+		ghost.visible = not covers.is_empty()
+		if not ghost.visible:
+			continue
+		ghost.global_transform = pic.get_global_transform()
+		ghost.offset = pic.offset
+		var mat := ghost.material as ShaderMaterial
+		var to_x := PackedVector2Array()
+		var to_y := PackedVector2Array()
+		var to_o := PackedVector2Array()
+		var rect_at := PackedVector2Array()
+		var rect_size := PackedVector2Array()
+		var flips := PackedFloat32Array()
+		for k in WorldDemo.GHOST_COVERS:
+			var cover: Sprite2D = covers[mini(k, covers.size() - 1)]
+			var inv := cover.get_global_transform().affine_inverse()
+			var rect := cover.get_rect()
+			mat.set_shader_parameter("cover_%d" % k, cover.texture)
+			to_x.append(inv.x)
+			to_y.append(inv.y)
+			to_o.append(inv.origin)
+			rect_at.append(rect.position)
+			rect_size.append(rect.size)
+			flips.append(1.0 if cover.flip_h else 0.0)
+		mat.set_shader_parameter("count", covers.size())
+		mat.set_shader_parameter("to_x", to_x)
+		mat.set_shader_parameter("to_y", to_y)
+		mat.set_shader_parameter("to_o", to_o)
+		mat.set_shader_parameter("rect_at", rect_at)
+		mat.set_shader_parameter("rect_size", rect_size)
+		mat.set_shader_parameter("flip", flips)
 
 
 # ---------------------------------------------------------------- walking
 
-## Whether the tamer may stand on square `c`: land, no water, nothing standing.
+## Whether the tamer may stand on square `c`: land, no water, its middle clear of what stands.
 func _walkable(c: Vector2i) -> bool:
-	return _is_land(c) and _ground_index(c) != WATER and not _blocked(c)
+	return _is_land(c) and _ground_index(c) != WATER and _fits(Walker.feet_of(c))
 
 
-## Whether the tamer's feet have room at `p`: every square under them walkable.
+## The bases of what stands, in squares: its feet stop at them, not at the whole footprint, so that one walks close
+## round a thing and behind it.
+func _solids() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for b in _buildings:
+		out.append(_base_of(Rect2i(b.at, _building_def(b.id).size)))
+	for l in _landmarks:
+		out.append(_base_of(Rect2i(l.at, Vector2i(2, 2))))
+	for a in _arrays:
+		for c in _corners(a.rect):
+			out.append(Rect2(Vector2(c) + Vector2(0.5 - ANCHOR_BASE.x / 2.0, 0.9 - ANCHOR_BASE.y), ANCHOR_BASE))
+	return out
+
+
+## The base of a thing on the footprint `r`: its lower part, a little narrower.
+func _base_of(r: Rect2i) -> Rect2:
+	var depth := minf(r.size.y * BASE_DEPTH, BASE_MOST)
+	return Rect2(Vector2(r.position.x + BASE_INSET, r.end.y - depth), Vector2(r.size.x - 2.0 * BASE_INSET, depth - 0.05))
+
+
+## Whether the tamer's feet have room at `p`: on land that is no water, and clear of every base.
 func _fits(p: Vector2) -> bool:
 	var feet := Walker.box(p)
 	for corner: Vector2 in [feet.position, Vector2(feet.end.x, feet.position.y), feet.end, Vector2(feet.position.x, feet.end.y)]:
-		if not _walkable(Vector2i(corner.floor())):
+		var c := Vector2i(corner.floor())
+		if not _is_land(c) or _ground_index(c) == WATER:
+			return false
+	for base in _solids():
+		if base.intersects(feet):
 			return false
 	return true
 
@@ -1086,22 +1421,27 @@ func _load() -> void:
 	for h: Dictionary in cfg.get_value("land", "homes", []):
 		var squares: Array[Vector2i] = []
 		squares.assign(h.get("squares", []))
-		if squares.size() == HOME_SIZE:
-			_homes.append({squares = squares, species = &"", node = null, roam = {}})
+		if squares.size() >= HOME_SIZE:
+			_homes.append({squares = squares, monsters = []})
 	for l: Dictionary in cfg.get_value("land", "landmarks", []):
 		if _landmark_def(str(l.get("kin", ""))) != {}:
 			_lay_landmark(str(l.kin), l.get("at", Vector2i.ZERO), true)
 	var monsters: Array = cfg.get_value("land", "monsters", [])
 	for i in mini(monsters.size(), _homes.size()):
-		if str(monsters[i]) != "" and NxContent.species(StringName(monsters[i])) != null:
-			_set_monster(_homes[i], StringName(monsters[i]))
+		# one name a home in a world kept before, a list since
+		for name: Variant in (monsters[i] if monsters[i] is Array else [monsters[i]]):
+			if str(name) != "" and NxContent.species(StringName(name)) != null:
+				_add_monster(_homes[i], StringName(name))
 	for b: Dictionary in cfg.get_value("land", "buildings", []):
 		if _building_def(str(b.get("id", ""))) != {}:
-			_place_building(str(b.id), b.get("at", Vector2i.ZERO), true)
+			# "furnace" is the former id of the cauldron in a kept world.
+			_place_building(str(b.id).replace("furnace", "cauldron"), b.get("at", Vector2i.ZERO), true)
 	_overlay.queue_redraw()
 
 
 func _save() -> void:
+	if random_seed != 0:
+		return
 	var grounds := {}
 	for c in _ground_layer.get_used_cells():
 		grounds[c] = GROUNDS[_ground_index(c)].id
@@ -1110,7 +1450,8 @@ func _save() -> void:
 	cfg.set_value("land", "grounds", grounds)
 	cfg.set_value("land", "arrays", _arrays.map(func(a: Dictionary) -> Dictionary: return {zone = a.zone, rect = a.rect}))
 	cfg.set_value("land", "homes", _homes.map(func(h: Dictionary) -> Dictionary: return {squares = h.squares}))
-	cfg.set_value("land", "monsters", _homes.map(func(h: Dictionary) -> String: return String(h.species)))
+	cfg.set_value("land", "monsters", _homes.map(func(h: Dictionary) -> Array:
+		return h.monsters.map(func(m: Dictionary) -> String: return String(m.species))))
 	cfg.set_value("land", "landmarks", _landmarks.map(func(l: Dictionary) -> Dictionary: return {kin = l.kin, at = l.at}))
 	cfg.set_value("land", "buildings", _buildings.map(func(b: Dictionary) -> Dictionary: return {id = b.id, at = b.at}))
 	cfg.save(SAVE)
