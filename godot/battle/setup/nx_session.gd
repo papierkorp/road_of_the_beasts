@@ -23,12 +23,22 @@ static var tamer_carried: Array = []
 static var tamer_nodes: Array = []
 ## The show board instead of a battle: a board set by hand, on which nothing ends the battle (`NxBattleScreen`).
 static var showcase := false
-
+## A battle against a wild monster met in the overworld: its species, alone on the other side and without a tamer;
+## empty in every other battle. `back` is the scene the battle returns to, `won` whether the player won it.
+static var wild: StringName = &""
+static var back := ""
+static var won := false
+## The monsters the tamer of the overworld walks with: an example team drawn once (`example_party`), kept while the
+## game runs.
+static var party: Array[Dictionary] = []
+## The species of the example team, drafts.
+const PARTY_SPECIES: Array[StringName] = [&"cragboar", &"emberfang", &"riverclaw"]
 
 
 ## Draws everything a battle needs at random, at `rank` for monsters and tamer (a rank at random with -1): three
 ## monsters with their branches, nodes and carried skills, and a tamer with skills, upgrades and passives.
 static func randomize_all(rank := -1) -> void:
+	wild = &""
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	if rank < 0:
@@ -43,3 +53,35 @@ static func randomize_all(rank := -1) -> void:
 	tamer_skills = t.skills
 	tamer_carried = t.carried
 	tamer_nodes = t.nodes
+
+
+## The example team of the overworld, drawn at the rank of a battle the first time it is asked for.
+static func example_party() -> Array[Dictionary]:
+	if party.is_empty():
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		for id in PARTY_SPECIES:
+			if NxContent.species(id) != null:
+				party.append(NxBuild.random_monster(NxContent.species(id), monster_rank, rng))
+	return party
+
+
+## Sets up the battle against a wild monster of `species`, met in the scene `from`: the example team against it
+## alone, the player's tamer drawn at random as in a random battle once and then kept.
+static func start_wild(species: StringName, from: String) -> void:
+	team.assign(example_party().duplicate(true))
+	team_size = team.size()
+	foe_size = 1
+	wild = species
+	back = from
+	won = false
+	hotseat = false
+	auto = false
+	showcase = false
+	if tamer_carried.is_empty() and tamer_nodes.is_empty():
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		var t := NxBuild.random_tamer_choice(tamer_rank, rng, true)
+		tamer_skills = t.skills
+		tamer_carried = t.carried
+		tamer_nodes = t.nodes

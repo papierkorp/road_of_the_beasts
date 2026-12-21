@@ -1,12 +1,19 @@
 extends Control
 ## A look at an overworld seen from above, as in Pokémon: a small map to walk, with a monster that follows and
-## wild monsters. It is a picture to judge the look by: no rule of the overworld lives here, and walking into a wild
-## monster only says so. The map is laid out in the editor, in the child `Map` of the scene (`WorldMap`: grounds,
+## wild monsters. It is a picture to judge the look by: no rule of the overworld lives here. Walking into a wild
+## monster starts a battle of the example team against it alone (`NxSession.start_wild`); after it the tamer stands
+## where it was, and a beaten monster is gone from the map until the game is started again. The map is laid out in the editor, in the child `Map` of the scene (`WorldMap`: grounds,
 ## rises, what stands, the markers); this script reads it and builds the world at the size of the window.
 
 const INTERIOR_SCENE := "res://overworld/interior/interior_demo.tscn"
 ## The square the tamer stands on when it comes out of a house: in front of the door it went in by.
 static var _outside := Vector2i(-1, -1)
+const BATTLE_SCENE := "res://battle/screen/battle.tscn"
+## Where the tamer's feet stood when a battle began (in squares, x below 0: no battle), the number of the wild monster
+## it met, and the numbers of the wild monsters beaten.
+static var _before_battle := Vector2(-1, -1)
+static var _met_wild := -1
+static var _beaten: Array[int] = []
 const ART := "res://overworld/player/%s.png"
 const MODEL := "res://overworld/player/%s.glb"
 ## How the tamer walks: `Walker`, as in every place of the overworld.
@@ -257,6 +264,8 @@ func _build() -> void:
 			papers.append(id)
 	if papers.is_empty():
 		papers.append(FALLBACK)
+	if _before_battle.x >= 0 and NxSession.won and _met_wild >= 0 and not _beaten.has(_met_wild):
+		_beaten.append(_met_wild)
 	for y in _map.size().y:
 		for x in _map.size().x:
 			var c := Vector2i(x, y)
@@ -288,11 +297,13 @@ func _build() -> void:
 	var next := 0
 	for c in _map.squares("Wild"):
 		var wild: StringName = papers[next % papers.size()]
-		var node := _figure("", wild)
 		next += 1
+		if _beaten.has(next - 1):
+			continue
+		var node := _figure("", wild)
 		node.position = _feet(c)
 		var w := Roamer.fresh(_rng)
-		w.merge({node = node, at = c, home = c, roams = BodyFigure.has_model(wild)})
+		w.merge({node = node, at = c, home = c, roams = BodyFigure.has_model(wild), species = wild, number = next - 1})
 		_wild.append(w)
 	if _outside.x >= 0:                       # back from a house: in front of its door, the monster beside
 		_place_player(_outside)
@@ -300,6 +311,16 @@ func _build() -> void:
 		_friend.position = _feet(_friend_at)
 		_trail = [_friend.position / _t, _walker.pos]
 		_outside = Vector2i(-1, -1)
+	if _before_battle.x >= 0:                 # back from a battle: where it began, the monster beside
+		_walker.pos = _before_battle
+		_player.position = _walker.pos * _t
+		var at := _walker.square()
+		_friend_at = at + (Vector2i.RIGHT if _free(at + Vector2i.RIGHT) else Vector2i.LEFT)
+		_friend.position = _feet(_friend_at)
+		_trail = [_friend.position / _t, _walker.pos]
+		_met_clock = 1.5
+		_before_battle = Vector2(-1, -1)
+		_say.call_deferred("The wild monster is beaten." if NxSession.won else "Back from the battle.")
 
 
 func _place_player(c: Vector2i) -> void:
@@ -527,8 +548,13 @@ func _walk(dir: Vector2, delta: float) -> void:
 			if _met_clock <= 0.0:
 				w.node.face(pos - at)
 				w.node.cast()
-				_say("A wild monster! Here the battle would begin.")
-				_met_clock = 1.5
+				_say("A wild %s!" % NxContent.species(w.species).display_name)
+				_met_clock = 99.0              # nothing else is met while the battle comes
+				_before_battle = pos
+				_met_wild = w.number
+				NxSession.start_wild(w.species, scene_file_path)
+				get_tree().create_timer(0.8).timeout.connect(func() -> void:
+					get_tree().change_scene_to_file(BATTLE_SCENE))
 			return
 	if not _walker.walk(dir, delta):
 		return

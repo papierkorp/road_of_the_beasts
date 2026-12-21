@@ -61,9 +61,12 @@ func _ready() -> void:
 	_pause = PauseMenu.new()
 	_pause.busy = func() -> bool: return _aim_skill >= 0 or _aim_tamer >= 0
 	add_child(_pause)
-	if not NxSession.auto:
-		_pause.add_entry("Change the team", func(): get_tree().change_scene_to_file(SETUP_SCENE))
-	_pause.add_entry("Start again", func(): get_tree().change_scene_to_file(SELF_SCENE))
+	if NxSession.wild != &"":                   # a wild monster: the only way out is back to where it was met
+		_pause.add_entry("Flee", _leave_wild.bind(false))
+	else:
+		if not NxSession.auto:
+			_pause.add_entry("Change the team", func(): get_tree().change_scene_to_file(SETUP_SCENE))
+		_pause.add_entry("Start again", func(): get_tree().change_scene_to_file(SELF_SCENE))
 	_human = [not NxSession.auto, NxSession.hotseat and not NxSession.auto]
 	if NxSession.showcase:                  # every Copy on the show board is played by hand
 		_human = [true, true]
@@ -86,7 +89,8 @@ func _new_battle() -> void:
 		for k in mini(NxSession.team.size(), NxSession.team_size):
 			mine.append(NxBuild.monster(NxSession.team[k], stage))
 		for i in NxSession.foe_size:                  # the first rises of a monster drawn for the other side learn skills
-			foes.append(NxBuild.monster(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), rank, rng, NxBuild.SKILLS_FIRST), stage))
+			var sp := NxContent.species(NxSession.wild) if NxSession.wild != &"" else NxContent.species(ids[rng.randi_range(0, ids.size() - 1)])
+			foes.append(NxBuild.monster(NxBuild.random_monster(sp, rank, rng, NxBuild.SKILLS_FIRST), stage))
 	NxBattle.SIZE = 7 if NxSession.showcase else NxBattle.board_size(maxi(mine.size(), foes.size()))
 	b = NxBattle.create(mine, foes, rng.randi())
 	b.board_look = NxBoard2D.LOOK_DEFAULT          # the region of a battle is not known yet
@@ -95,7 +99,10 @@ func _new_battle() -> void:
 		b.edge_falls = false
 		_lay_showcase()
 	b.tamers[0] = NxBuild.tamer(NxSession.tamer_nodes, NxSession.tamer_carried, NxSession.tamer_rank)
-	b.tamers[1] = NxBuild.random_tamer(NxSession.tamer_rank, rng)      # as many nodes as the player's, drawn at random
+	if NxSession.wild != &"":                      # a wild monster has no tamer
+		b.tamers[1] = NxBuild.tamer([], [], NxSession.tamer_rank)
+	else:
+		b.tamers[1] = NxBuild.random_tamer(NxSession.tamer_rank, rng)      # as many nodes as the player's, drawn at random
 	_show_board()
 	_set_next()
 
@@ -787,6 +794,9 @@ func _show_end() -> void:
 	l.add_theme_color_override("font_color", UiTheme.ACCENT)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(l)
+	if NxSession.wild != &"":
+		_button(col, "Back to the map", _leave_wild.bind(b.winner == 0)).custom_minimum_size.x = 320
+		return
 	_button(col, "Again", func(): get_tree().change_scene_to_file(SELF_SCENE)).custom_minimum_size.x = 320
 	if NxSession.auto:
 		_button(col, "Another random battle", func():
@@ -796,6 +806,13 @@ func _show_end() -> void:
 		_button(col, "Menu", func(): PauseMenu.to_main_menu(get_tree()))
 	else:
 		_button(col, "Change the team", func(): get_tree().change_scene_to_file(SETUP_SCENE))
+
+
+## Leaves a battle against a wild monster for the scene it was met in; `won`: the player won it.
+func _leave_wild(won: bool) -> void:
+	NxSession.won = won
+	get_tree().paused = false
+	get_tree().change_scene_to_file(NxSession.back)
 
 
 # ---------------------------------------------------------------- display

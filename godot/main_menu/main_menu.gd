@@ -30,6 +30,7 @@ func _ready() -> void:
 	%QuitButton.pressed.connect(func(): get_tree().quit())
 	%SetupButton.pressed.connect(func():
 		NxSession.showcase = false
+		NxSession.wild = &""
 		get_tree().change_scene_to_file(SETUP_SCENE))
 	%RandomButton.pressed.connect(_random_battle.bind(false))
 	%AutoButton.pressed.connect(_random_battle.bind(true))
