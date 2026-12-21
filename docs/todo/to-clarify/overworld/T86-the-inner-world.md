@@ -1,6 +1,6 @@
 # T86 · The Inner World
 
-**Decided:** the inner world as the tamer's own place ([vision.md §5](../../../vision.md#5-the-inner-world)).
+**Decided:** the inner world as the tamer's own place; its pieces from blueprints and materials or bought, its upgrades at the tamer's stage rises; feng shui by the five phases; growth by Kin and Element ([vision.md §5](../../../vision.md#5-the-inner-world)).
 **Built/Measured:** a first build ([godot/README.md](../../../../godot/README.md)): a land of 16 × 9 squares laid out in the editor (`inner_world.tscn`), entered and left with `inner_world` or the pause menu from the map and from the house; grass, path and water painted square by square; three placeholder buildings without a function (Monster Upgrades, Pill Cauldron, Smithing Forge); the tamer walks; kept in `user://inner_world.cfg`. Checked headless and by a picture, not played.
 **Waiting for:** the user tries the first build (to confirm below).
 **Prerequisites:** none; what a battle gives and what a rise costs stay with T67.
@@ -10,10 +10,10 @@
 
 Each recommendation is a draft.
 
-1. **How a piece is found:** a blueprint found in the overworld and built with materials gathered there; bought; won as an upgrade of the inner world; or several ways side by side. Draft: blueprints and materials for buildings, the plain grounds free from the start.
-2. **Feng shui, the form:** each building and ground carries one of the five phases (Wood, Fire, Earth, Metal, Water); a neighbour that feeds it (Wood → Fire → Earth → Metal → Water → Wood) gives a bonus, one that overcomes it (Water over Fire, Fire over Metal …) a penalty. Draft; the other three Elements of the monsters (Wind, Shadow, Thunder) would stand outside the cycle or take a place in it.
-3. **A fitting section for growth:** what makes a section fit a monster: its Kin (a nest for the Winged, a pond for the Aquatic …), its Element, or both. Draft: its Kin, as habitats.
-4. **The size:** whether the land grows, and by what (the tamer's stage, an upgrade of the inner world).
+1. **The size:** whether the land grows, and by what. Draft: by the upgrades of the inner world at the tamer's stage rises.
+2. **Which upgrades of the inner world** stand as choices at each stage rise (more land, more monsters that grow at once, a stronger feng shui …).
+3. **What a section is:** how a section for a Kin and an Element is made (a habitat building on a ground, a group of grounds and things), and what growth there gives.
+4. **Bonus and penalty of feng shui:** what they change (the speed of growth, the yield of the cauldron and the forge …) and how far a neighbour reaches.
 
 ## To confirm (chosen without the user)
 

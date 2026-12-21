@@ -38,10 +38,10 @@ Only what can be decided today without a test. Every recommendation is a draft.
 |---|---|---|---|
 | 1 | The artifact in detail: a bell found in the master's tomb, three more stages from beast kings, each weakening the Sovereign beast in the last battle only | as drafted; then what a piece of the legacy gives, how many regions | T84 |
 | 2 | The name of the Current (Arrow, Gale and Current do not fit) and whether the three peaks become its picture | Drift; the picture stays the sweep in code until a picture fits the board | T82 |
-| 3 | Inner world: how a building or ground is found (blueprint and materials, buying, upgrades, several ways) | blueprints and materials for buildings, the plain grounds free | T86 |
-| 4 | Inner world: the form of feng shui | the five phases: a neighbour that feeds gives a bonus, one that overcomes a penalty | T86 |
-| 5 | Inner world: what makes a section fit a monster for growth | its Kin, as habitats | T86 |
-| 6 | Inner world: whether and by what the land grows | by an upgrade of the inner world | T86 |
+| 3 | Inner world: whether and by what the land grows | by the upgrades of the inner world at the tamer's stage rises | T86 |
+| 4 | Inner world: which upgrades stand as choices at a stage rise | more land, more monsters growing at once, a stronger feng shui | T86 |
+| 5 | Inner world: how a section for a Kin and an Element is made, and what growth there gives | a habitat building on a fitting ground | T86 |
+| 6 | Inner world: what the bonus and the penalty of feng shui change | the speed of growth and the yield of cauldron and forge; only direct neighbours | T86 |
 
 ## Waiting for the User
 
