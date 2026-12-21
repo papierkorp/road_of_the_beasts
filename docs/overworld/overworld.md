@@ -15,6 +15,7 @@ The game around the battle.
 - The tamer has a progression of its own beside that of the monsters, with tamer skills for the battle.
 - The first monster hatches from one of three eggs.
 - The goal is to defeat the Sovereign beast; the save goes on after it.
+- **Working values, to be tried in the game:** a battle gives Qi, more against a stronger opponent and almost none against a much weaker one; a stage needs a breakthrough, different from stage to stage, and what it asks for is a reason to go out into the overworld. How Qi becomes a step: not defined (T67).
 - The tamer has an inner world of its own ([inner_world.md](../inner_world/inner_world.md)).
 
 ## 2. Not Defined

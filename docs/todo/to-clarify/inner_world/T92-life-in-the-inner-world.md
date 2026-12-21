@@ -5,12 +5,15 @@
 
 ## For the user to decide
 
-Each recommendation is a draft.
+Each recommendation is a draft. Rejected: a tick for every battle fought ([decisions.md](../../../decisions.md)).
 
-1. **What makes things grow without a clock (recommended: battles):** every battle fought in the overworld is one tick: plants grow a stage, an egg comes closer to hatching. So the inner world lives from what the tamer does outside, and waiting does nothing. Other ways: each return to the inner world after a battle; a tick per region crossed.
-2. **Planting by phase (recommended):** a plant has a phase and grows only in a Spirit Field on a ground of its phase or of the phase that feeds it (a Fire herb on ash soil or beside Wood); the harmony of the field sets the yield (T90). No new rule: soils are the grounds of T90. A seed is found in the region the plant comes from; a harvest gives seeds back.
-3. **Breeding, later or never:** two monsters of one species in one habitat give an egg in the Incubation Pagoda; the young draws its talent and branches anew, with a chance to keep the better talent of the parents. It gives a second way to a good monster than catching again. Held back until catching and growth are played, as it touches the collection.
-4. **Other things to do (ideas, each needs a reason from play):** monsters who visibly live in their habitat, idle, play, sleep (only look); a spirit pond where a monster's Element can be read and its talent seen; the tamer's own house with trophies of the strong opponents beaten; a gate stone that keeps the last places visited for travel in the overworld.
-5. **How the worlds of players differ:** the shape of the land (T86), which Kins get habitats, which grounds were found, the choices of the stage rises, the feng shui puzzle that has many good answers, and the small things of T90.
+1. **Time in the inner world.** The user's direction: a zone of the inner world is a dimension of time, and upgrades set how fast it runs. Ways to give it a source:
+   - **Play time inside zones of time (recommended):** time runs only inside a zone of time (a Time Array, T93, laid over plots) and only while the game runs, wherever the tamer is; outside the zones nothing changes. A day of the zone is a draft 10 minutes of play; a better array and the upgrade Swift Current make it 2 or 3 times faster. The overworld keeps no clock, closing the game stops everything, nobody can cheat by the clock of the computer.
+   - **A day and night for the inner world alone:** the same play time, but things are settled at each night (every 20 minutes); a rhythm to see, but a wait for the night.
+   - **Real time,** also while the game is closed, as on a phone: against “nothing happens by itself”; not recommended.
+2. **What needs time (recommended: little):** plants and eggs; refining Qi into a step does not wait (T67).
+3. **Planting by phase (recommended):** a plant has a phase and grows only in a Spirit Field on a ground of its phase or of the phase that feeds it; the harmony of the field sets the yield (T90); seeds come from the region of the plant, a harvest gives seeds back.
+4. **Breeding, later or never:** two monsters of one species in one home give an egg in the Incubation Pagoda; the young draws its talent and branches anew, with a chance at the better talent of the parents. Held back until catching and growth are played.
+5. **Other things (ideas, each needs a reason from play):** monsters who live visibly in their home; a pool where a monster's talent can be read; trophies of the strong opponents beaten; a gate stone that keeps the places visited for travel.
 
 **Done when:** the points are decided as working values and written into [inner_world.md](../../../inner_world/inner_world.md).

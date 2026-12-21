@@ -5,22 +5,20 @@
 
 ## For the user to decide
 
-Each recommendation is a draft.
+Each recommendation is a draft. Working values already: a neighbour touches an edge; harmony changes only how well a building works; arrows while placing ([inner_world.md §3](../../../inner_world/inner_world.md#3-feng-shui)).
 
 1. **The grounds come from the regions of the overworld (recommended),** two per phase, a plain one free or cheap and a rich one found:
 
    | Phase | Plain | Rich | Found in |
    |---|---|---|---|
    | Wood | grass | bamboo grove floor | the meadow |
-   | Fire | ash soil | ember earth (warm, glowing cracks) | a volcanic region |
+   | Fire | ash soil | ember earth | a volcanic region |
    | Earth | loam / path | yellow loess | the desert |
    | Metal | bare rock | ore-veined stone | the mountains |
    | Water | water | snow and ice | the snow |
 
-   The eight Elements of the monsters fold into the five phases by the old correspondences, so one sign serves monsters, grounds and buildings: Wind and Thunder are Wood, Shadow is Water, the other five are themselves.
-2. **What a neighbour is (recommended):** a square that touches a building's edge, not its corner; a ground counts per square, a building or thing once. Each feeding neighbour +1, each overcoming one −1, the same phase 0. The sum is the harmony of the building, from −3 to +3.
-3. **What harmony changes (recommended):** never a number of the battle. It changes how well a building works: a field's yield, the cauldron's chance of a better grade, the forge likewise, a section's Qi when a monster refines there (T91). At −3 a building does not work.
-4. **Readable in play:** when a building is held to be placed, every neighbour shows a small arrow (green feeds, red overcomes) and the harmony as a number; no hidden rule.
-5. **Things as tools:** small things of one phase (a stone lantern, a bronze bell, a lotus pond, a pine, a brazier), found or bought, cheap, 1 square, which serve only feng shui and the look; this is where the worlds of two players differ most.
+   For feng shui the eight Elements fold into the five phases by the old correspondences: Wind and Thunder are Wood, Shadow is Water, the other five are themselves.
+2. **How much a neighbour gives (draft):** a feeding neighbour +1, an overcoming one −1, the same phase 0; a ground counts per square, a building or thing once; the sum, the harmony, runs from −3 to +3, and at −3 a building does not work.
+3. **Everything placed has a worth (recommended, the user's leaning):** every thing carries a phase and so works in feng shui, also the small ones (a stone lantern, a bronze bell, a pine, a brazier, a lotus basin): cheap, 1 square, found or bought. No pure decoration without worth; if one is needed later, it comes as its own kind, “decoration”, and is never counted.
 
 **Done when:** the points are decided as working values and written into [inner_world.md](../../../inner_world/inner_world.md).

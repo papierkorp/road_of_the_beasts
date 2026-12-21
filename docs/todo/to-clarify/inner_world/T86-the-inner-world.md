@@ -8,12 +8,10 @@
 
 ## For the user to decide
 
-Each recommendation is a draft. Grounds and feng shui: T90; buildings and sections: T91; plants, breeding and the rest: T92.
+Each recommendation is a draft. The size by plots is a working value ([inner_world.md §2](../../../inner_world/inner_world.md#2-building-it-out)); grounds and feng shui: T90; buildings and homes: T91; time, plants and breeding: T92; arrays: T93.
 
-1. **The land grows by plots the player chooses (recommended):** the land is a grid of plots of 4 × 4 squares; it starts with 3 × 2 plots round the heart of the world, and each widening opens plots that touch the land, where the player wants. So two worlds of the same size have different shapes; a plot may hold a ground found in a region (a lake, a rock face). Against it: a rectangle that grows on every side, simpler and the same for everyone.
-2. **How much it grows (draft):** 2 plots at every stage rise (6 → 8 → 10 → 12 → 14 at Immortal), 2 more for the upgrade “Wide Heaven” at a stage rise, 1 for a World-Widening Pill, at most one such pill a stage.
-3. **The upgrades of the inner world** at a stage rise, one of two each (draft): Wide Heaven (2 plots) or Deep Roots (every field yields one more); Spirit Vein (the heart feeds every neighbour, as if of every phase) or Second Hearth (a cauldron and a forge may stand twice); Tamed Wilds (a section holds one more monster) or Quiet Heart (refining in the meditation hall costs less).
-4. **The name in the game:** “Inner World”, or a name of the genre: Grotto Heaven (dongtian), Sea of Consciousness, Mustard-Seed World.
+1. **The upgrades of the inner world** at a stage rise, one of two each (draft): Wide Heaven (2 plots) or Deep Roots (every field yields one more); Spirit Vein (the heart feeds every neighbour, as if of every phase) or Second Hearth (a cauldron and a forge may stand twice); Tamed Wilds (a home holds one more monster) or Swift Current (time runs faster in the zones of time, T92).
+2. **The name in the game:** “Inner World”, or a name of the genre: Grotto Heaven (dongtian), Sea of Consciousness, Mustard-Seed World.
 
 ## To confirm (chosen without the user)
 
