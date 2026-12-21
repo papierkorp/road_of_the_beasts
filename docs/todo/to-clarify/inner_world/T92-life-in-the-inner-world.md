@@ -1,14 +1,14 @@
 # T92 · Life in the Inner World
 
 **Decided:** working values ([inner_world.md](../../../inner_world/inner_world.md)); there is no clock: nothing happens by itself over time ([vision.md §2](../../../vision.md#2-the-overworld)).
-**Prerequisites:** T90 (the phases of the grounds), T91 (the buildings).
+**Prerequisites:** T93 (the zone of time), T91 (the buildings).
 
 ## For the user to decide
 
 Each recommendation is a draft. Rejected: a tick for every battle fought ([decisions.md](../../../decisions.md)).
 
 1. **Time in the inner world.** The user's direction: a zone of the inner world is a dimension of time, and upgrades set how fast it runs. Ways to give it a source:
-   - **Play time inside zones of time (recommended):** time runs only inside a zone of time (a Time Array, T93, laid over plots) and only while the game runs, wherever the tamer is; outside the zones nothing changes. A day of the zone is a draft 10 minutes of play; a better array and the upgrade Swift Current make it 2 or 3 times faster. The overworld keeps no clock, closing the game stops everything, nobody can cheat by the clock of the computer.
+   - **Play time inside zones of time (recommended):** time runs only inside a zone of time (a plot with a Time array, T93) and only while the game runs, wherever the tamer is; outside the zones nothing changes. A day of the zone is a draft 10 minutes of play; a better array and the upgrade Swift Current make it 2 or 3 times faster. The overworld keeps no clock, closing the game stops everything, nobody can cheat by the clock of the computer.
    - **A day and night for the inner world alone:** the same play time, but things are settled at each night (every 20 minutes); a rhythm to see, but a wait for the night.
    - **Real time,** also while the game is closed, as on a phone: against “nothing happens by itself”; not recommended.
 2. **What needs time (recommended: little):** plants and eggs; refining Qi into a step does not wait (T67).

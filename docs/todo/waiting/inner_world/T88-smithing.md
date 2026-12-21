@@ -9,7 +9,7 @@
 
 Each a draft:
 
-1. **Worn pieces for the overworld:** what is forged is worn and gives effects in the overworld, none in a battle (the user's idea for now). Which effects (faster walking, wild monsters noticed sooner, reaching places otherwise closed …).
+1. **Which effects in the overworld** (worn pieces for the overworld, none in a battle, are a working value): places otherwise closed opened, faster walking, wild monsters noticed sooner …
 2. **Who wears it:** the tamer only, or its monsters too.
 3. **How many metals (draft):** about 12 ores, 3 per stage, from the mountains and the places of Metal, beside the parts of monsters of T87.
 4. **How a piece is made:** parts that set what it does, found by trying as in alchemy (T87), or recipes.

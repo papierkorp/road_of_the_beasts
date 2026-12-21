@@ -38,12 +38,12 @@ Only what can be decided today without a test. Every recommendation is a draft.
 |---|---|---|---|
 | 1 | The artifact in detail: a bell found in the master's tomb, three more stages from beast kings, each weakening the Sovereign beast in the last battle only | as drafted; then what a piece of the legacy gives, how many regions | T84 |
 | 2 | The name of the Current (Arrow, Gale and Current do not fit) and whether the three peaks become its picture | Drift; the picture stays the sweep in code until a picture fits the board | T82 |
-| 3 | Steps and stages: steps by Qi, a monster's breakthroughs as milestones of its own; may a monster stand above the tamer | steps by Qi without waiting; milestones by Kin, Element and species; freely above the tamer | T67 |
-| 4 | Inner world: time, a zone of time and its source | play time, running only inside a Time Array; faster by grade and upgrade | T92 |
-| 5 | Inner world: a monster's home, Element by the sky of a plot and Kin by a landmark | as drafted; the Aquatic landmark brings its own water | T91 |
-| 6 | Inner world: arrays as the third craft | four flags round a rectangle; Time, Qi Gathering, Verdant, Five Phases, Furnace | T93 |
-| 7 | Inner world: the grounds and how much a neighbour gives | two per phase from the regions; ±1, harmony −3 to +3 | T90 |
-| 8 | Inner world: everything placed has a worth, no pure decoration | every thing carries a phase | T90 |
+| 3 | Inner world: three layers, a plot's zone laid by its array (an Element or time), an Element made stronger by the array's grade | as drafted | T93 |
+| 4 | Inner world: which way of feng shui | wish lists on every card; the five phases only as the writers' guide | T90 |
+| 5 | Steps and stages: 64 milestones from 16, Qi also from places of enlightenment and pills, a monster above the tamer | Kin and Element met in one battle; places once per monster; freely | T67 |
+| 6 | Inner world: time from play time inside a time zone | as drafted | T92 |
+| 7 | Inner world: a home, Element by the plot's sky and Kin by a landmark | as drafted | T91 |
+| 8 | Inner world: what opens at which stage | crafts from the start, deepening by grade | T86 |
 | 9 | Inner world: the other buildings; crafting there only | as drafted | T91 |
 | 10 | Inner world: the upgrade pairs at a stage rise | as drafted | T86 |
 
@@ -71,7 +71,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T90 | [Grounds and Feng Shui of the Inner World](todo/to-clarify/inner_world/T90-grounds-and-feng-shui.md) | to-clarify | inner_world |
 | T91 | [Buildings of the Inner World](todo/to-clarify/inner_world/T91-buildings-of-the-inner-world.md) | to-clarify | inner_world |
 | T92 | [Life in the Inner World](todo/to-clarify/inner_world/T92-life-in-the-inner-world.md) | to-clarify | inner_world |
-| T93 | [Arrays](todo/to-clarify/inner_world/T93-arrays.md) | to-clarify | inner_world |
+| T93 | [Arrays and the Zones of Plots](todo/to-clarify/inner_world/T93-arrays.md) | to-clarify | inner_world |
 | T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
