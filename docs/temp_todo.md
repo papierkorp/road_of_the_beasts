@@ -50,7 +50,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| The inner world (Overworld → map, key I or pause menu) | Painting grass, path and water, placing and taking away the three placeholder buildings, the way in and back, that it is kept after a restart | T86 |
+| The inner world, second build (Overworld → map, key I or pause menu) | Laying pieces of land (R turns), painting the 12 grounds, arrays by two corners, homes of 8 squares with a monster, landmarks, the two buildings; whether it reads and feels right; kept after a restart | T86 |
 | Keys in the settings (Settings → Keys) | Changing a key, cancelling with the pause key, “Reset” | T89 |
 | A wild battle from the map (World → walk into a wild monster) | Whether the example team against one wild monster plays well, the way back to the map, a beaten monster gone | T85 |
 | Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race, and whether the faster monster simply wins; the smaller numbers (HP 2 to 5, damage 1 to 4); own skills that hold, leave Blocks or Currents or give AP; the traits that answer an announcement (Kindle, Splinter, Retaliation, Last Call, Wrath); the price of Statue nodes against nodes for the Copies; the mastery choices of the stat and the special branch; the third skills; whether Copies come back too fast; the tamer skills on Copies, Quick Hand; the edge from round 6; whether Statues and Copies can be told apart at a glance | T70 |
