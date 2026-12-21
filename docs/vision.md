@@ -46,3 +46,12 @@ flowchart LR
 - **The Sovereign beast:** a great monster that terrorises everyone. **Defeating it is the goal of the game,** and the save goes on after it.
 - **The way to it: the legacy of the first beast master,** who once tamed the Sovereign beast. His legacy was torn apart and scattered; **each region holds one piece of it,** and the player gathers them to face the beast. The sects of the world are rivals who want it for themselves. What the pieces are and give is not defined (T84).
 - **The master's artifact** is an extra, not needed for the goal: found in a hard place and usable at once, it is woken further by optional challenges, a few stages in all, and each stage weakens the Sovereign beast in the last battle. How exactly is not defined (T84).
+
+## 5. The Inner World
+
+- **The tamer's own world,** which it enters from the overworld. **Nobody else comes in:** only the tamer and its own monsters.
+- **Every monster the tamer has caught lives and roams there.**
+- **A monster grows only with a fitting section** of the inner world; what fits which monster is not defined (T86).
+- **The tamer builds it out alone:** grounds, things and buildings, found in the overworld. How they are found (blueprints and the materials for them, buying, upgrades, or several ways) is not defined (T86).
+- **Upgrades and improvements are made there,** and the crafts of alchemy (T87) and smithing (T88) have their place there.
+- **Neighbours matter, as in feng shui:** what stands beside what gives a bonus or a penalty; how is not defined (T86).

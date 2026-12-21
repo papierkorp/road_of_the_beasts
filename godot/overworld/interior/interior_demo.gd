@@ -84,6 +84,7 @@ func _ready() -> void:
 	_player.face(Vector2(0, -1), true)
 	_pause = PauseMenu.new()
 	add_child(_pause)
+	_pause.add_entry("Inner world (%s)" % UiTheme.key_text(&"inner_world"), _to_inner_world)
 	_build_ui()
 	_world.position = _camera()
 
@@ -280,6 +281,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		var c := Vector2i((((event as InputEventMouse).position - _world.position) / _t).floor())
 		_walker.route = _way(_walker.square(), c)
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"inner_world"):
+		get_viewport().set_input_as_handled()
+		_to_inner_world()
+
+
+## Into the inner world; it comes back into the room, at the door.
+func _to_inner_world() -> void:
+	InnerWorld.back = scene_file_path
+	get_tree().change_scene_to_file("res://overworld/inner_world/inner_world.tscn")
 
 
 ## The tamer walks in `dir` for `delta` seconds (`Walker`); out through the door it leaves.

@@ -38,11 +38,17 @@ Only what can be decided today without a test. Every recommendation is a draft.
 |---|---|---|---|
 | 1 | The artifact in detail: a bell found in the master's tomb, three more stages from beast kings, each weakening the Sovereign beast in the last battle only | as drafted; then what a piece of the legacy gives, how many regions | T84 |
 | 2 | The name of the Current (Arrow, Gale and Current do not fit) and whether the three peaks become its picture | Drift; the picture stays the sweep in code until a picture fits the board | T82 |
+| 3 | Inner world: how a building or ground is found (blueprint and materials, buying, upgrades, several ways) | blueprints and materials for buildings, the plain grounds free | T86 |
+| 4 | Inner world: the form of feng shui | the five phases: a neighbour that feeds gives a bonus, one that overcomes a penalty | T86 |
+| 5 | Inner world: what makes a section fit a monster for growth | its Kin, as habitats | T86 |
+| 6 | Inner world: whether and by what the land grows | by an upgrade of the inner world | T86 |
 
 ## Waiting for the User
 
 | Event | What to watch | Tasks |
 |---|---|---|
+| The inner world (Overworld → map, key I or pause menu) | Painting grass, path and water, placing and taking away the three placeholder buildings, the way in and back, that it is kept after a restart | T86 |
+| Keys in the settings (Settings → Keys) | Changing a key, cancelling with the pause key, “Reset” | T89 |
 | A wild battle from the map (World → walk into a wild monster) | Whether the example team against one wild monster plays well, the way back to the map, a beaten monster gone | T85 |
 | Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race, and whether the faster monster simply wins; the smaller numbers (HP 2 to 5, damage 1 to 4); own skills that hold, leave Blocks or Currents or give AP; the traits that answer an announcement (Kindle, Splinter, Retaliation, Last Call, Wrath); the price of Statue nodes against nodes for the Copies; the mastery choices of the stat and the special branch; the third skills; whether Copies come back too fast; the tamer skills on Copies, Quick Hand; the edge from round 6; whether Statues and Copies can be told apart at a glance | T70 |
 | The new repository | After the overworld is designed and built in `godot/` (T67): the user creates it and names its path; the agent then builds the rebuild in it | T72 |
@@ -58,14 +64,18 @@ Only what can be decided today without a test. Every recommendation is a draft.
 |---|---|---|---|
 | T82 | [The Name of the Current](todo/to-clarify/battle/T82-the-name-of-the-current.md) | to-clarify | battle |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
+| T86 | [The Inner World](todo/to-clarify/overworld/T86-the-inner-world.md) | to-clarify | overworld |
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
 | T83 | [The Board of Each Region](todo/waiting/battle/T83-the-board-of-each-region.md) | waiting | battle |
 | T67 | [The Frame of a Collection That Lasts](todo/waiting/overworld/T67-the-frame-of-a-collection-that-lasts.md) | waiting | overworld |
 | T73 | [Ground Rules of the Overworld Look](todo/waiting/overworld/T73-ground-rules-of-the-overworld-look.md) | waiting | overworld |
 | T74 | [Buildings of a Wuxia World](todo/waiting/overworld/T74-buildings-of-a-wuxia-world.md) | waiting | overworld |
 | T85 | [The First Wild Battle](todo/waiting/overworld/T85-the-first-wild-battle.md) | waiting | overworld |
+| T87 | [Alchemy](todo/waiting/overworld/T87-alchemy.md) | waiting | overworld |
+| T88 | [Smithing](todo/waiting/overworld/T88-smithing.md) | waiting | overworld |
 | T63 | [The Look: Ink on Paper](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
 | T72 | [The Rebuild in a New Repository](todo/waiting/project/T72-the-rebuild-in-a-new-repository.md) | waiting | project |
+| T89 | [Keys in the Settings](todo/waiting/project/T89-keys-in-the-settings.md) | waiting | project |
 | T79 | [Motion Baked into the Model Files](todo/open/monsters/T79-motion-baked-into-the-models.md) | open | monsters |
 
 Closed: T66, T68, T69, T71, T75–T78, T80, T81 ([todo/done/](todo/done/)).

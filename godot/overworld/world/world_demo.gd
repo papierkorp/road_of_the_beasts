@@ -9,9 +9,11 @@ const INTERIOR_SCENE := "res://overworld/interior/interior_demo.tscn"
 ## The square the tamer stands on when it comes out of a house: in front of the door it went in by.
 static var _outside := Vector2i(-1, -1)
 const BATTLE_SCENE := "res://battle/screen/battle.tscn"
-## Where the tamer's feet stood when a battle began (in squares, x below 0: no battle), the number of the wild monster
-## it met, and the numbers of the wild monsters beaten.
-static var _before_battle := Vector2(-1, -1)
+const INNER_SCENE := "res://overworld/inner_world/inner_world.tscn"
+## Where the tamer's feet stood when it left the map for a battle or the inner world (in squares, x below 0: it did
+## not), and what for ("battle" or "inner"); the number of the wild monster it met, and the numbers of those beaten.
+static var _left_at := Vector2(-1, -1)
+static var _left_for := ""
 static var _met_wild := -1
 static var _beaten: Array[int] = []
 const ART := "res://overworld/player/%s.png"
@@ -157,6 +159,7 @@ func _ready() -> void:
 	_build()
 	_pause = PauseMenu.new()
 	add_child(_pause)
+	_pause.add_entry("Inner world (%s)" % UiTheme.key_text(&"inner_world"), _to_inner_world)
 	_build_ui()
 	_build_cheats()
 	_world.position = _camera()
@@ -264,7 +267,7 @@ func _build() -> void:
 			papers.append(id)
 	if papers.is_empty():
 		papers.append(FALLBACK)
-	if _before_battle.x >= 0 and NxSession.won and _met_wild >= 0 and not _beaten.has(_met_wild):
+	if _left_at.x >= 0 and _left_for == "battle" and NxSession.won and _met_wild >= 0 and not _beaten.has(_met_wild):
 		_beaten.append(_met_wild)
 	for y in _map.size().y:
 		for x in _map.size().x:
@@ -311,16 +314,17 @@ func _build() -> void:
 		_friend.position = _feet(_friend_at)
 		_trail = [_friend.position / _t, _walker.pos]
 		_outside = Vector2i(-1, -1)
-	if _before_battle.x >= 0:                 # back from a battle: where it began, the monster beside
-		_walker.pos = _before_battle
+	if _left_at.x >= 0:                       # back from a battle or the inner world: where it left, the monster beside
+		_walker.pos = _left_at
 		_player.position = _walker.pos * _t
 		var at := _walker.square()
 		_friend_at = at + (Vector2i.RIGHT if _free(at + Vector2i.RIGHT) else Vector2i.LEFT)
 		_friend.position = _feet(_friend_at)
 		_trail = [_friend.position / _t, _walker.pos]
 		_met_clock = 1.5
-		_before_battle = Vector2(-1, -1)
-		_say.call_deferred("The wild monster is beaten." if NxSession.won else "Back from the battle.")
+		_left_at = Vector2(-1, -1)
+		if _left_for == "battle":
+			_say.call_deferred("The wild monster is beaten." if NxSession.won else "Back from the battle.")
 
 
 func _place_player(c: Vector2i) -> void:
@@ -449,6 +453,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		var c := Vector2i((((event as InputEventMouse).position - _world.position) / _t).floor())
 		_walker.route = _way(_walker.square(), c)
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"inner_world"):
+		get_viewport().set_input_as_handled()
+		_to_inner_world()
+
+
+## Into the inner world; it comes back to where the tamer stands.
+func _to_inner_world() -> void:
+	_left_at = _walker.pos
+	_left_for = "inner"
+	InnerWorld.back = scene_file_path
+	get_tree().change_scene_to_file(INNER_SCENE)
 
 
 func _camera() -> Vector2:
@@ -550,7 +565,8 @@ func _walk(dir: Vector2, delta: float) -> void:
 				w.node.cast()
 				_say("A wild %s!" % NxContent.species(w.species).display_name)
 				_met_clock = 99.0              # nothing else is met while the battle comes
-				_before_battle = pos
+				_left_at = pos
+				_left_for = "battle"
 				_met_wild = w.number
 				NxSession.start_wild(w.species, scene_file_path)
 				get_tree().create_timer(0.8).timeout.connect(func() -> void:

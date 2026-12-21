@@ -1,5 +1,6 @@
 extends Node
-## Window, audio and display settings, persisted to user://settings.cfg. F11 toggles fullscreen anywhere.
+## Window, audio and display settings and the keys the player changed, persisted to user://settings.cfg.
+## `toggle_fullscreen` toggles fullscreen anywhere.
 ## On a phone or tablet there is no window: the game always fills the screen.
 
 signal changed
@@ -10,11 +11,16 @@ const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900), Vector
 var fullscreen := false
 var size_index := 1
 var volume := 0.8          # 0..1, master bus
+## The keys and mouse buttons of every action the player changed, by action: each ["key", physical keycode] or
+## ["mouse", button index]. The other actions keep those of the Input Map (`project.godot`).
+var keys := {}
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS    # keep working while the game is paused
 	_load()
+	for action: StringName in keys:
+		_bind(action, keys[action])
 	apply()
 
 
@@ -50,6 +56,61 @@ func set_volume(v: float) -> void:
 	_save()
 
 
+## Every action of the game the player may bind, in the order of the Input Map (those of the engine, `ui_…`, left out).
+static func actions() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for p in ProjectSettings.get_property_list():
+		var name: String = p.name
+		if name.begins_with("input/") and not name.begins_with("input/ui_"):
+			out.append(StringName(name.trim_prefix("input/")))
+	return out
+
+
+## Binds `events` (keys and mouse buttons) to `action` and keeps them.
+func set_keys(action: StringName, events: Array[InputEvent]) -> void:
+	var list := []
+	for e in events:
+		if e is InputEventKey:
+			list.append(["key", int((e as InputEventKey).physical_keycode)])
+		elif e is InputEventMouseButton:
+			list.append(["mouse", int((e as InputEventMouseButton).button_index)])
+	keys[action] = list
+	_bind(action, list)
+	_save()
+	changed.emit()
+
+
+## Gives `action` back its keys of the Input Map; every action with `action` empty.
+func reset_keys(action: StringName = &"") -> void:
+	for a: StringName in (actions() if action == &"" else [action]):
+		keys.erase(a)
+		InputMap.action_erase_events(a)
+		for e: InputEvent in (ProjectSettings.get_setting("input/" + a, {}) as Dictionary).get("events", []):
+			InputMap.action_add_event(a, e)
+	_save()
+	changed.emit()
+
+
+func _bind(action: StringName, list: Array) -> void:
+	if not InputMap.has_action(action):
+		return
+	var events: Array[InputEvent] = []
+	for item: Array in list:
+		if item.size() != 2:
+			continue
+		if item[0] == "key":
+			var k := InputEventKey.new()
+			k.physical_keycode = int(item[1]) as Key
+			events.append(k)
+		elif item[0] == "mouse":
+			var m := InputEventMouseButton.new()
+			m.button_index = int(item[1]) as MouseButton
+			events.append(m)
+	InputMap.action_erase_events(action)
+	for e in events:
+		InputMap.action_add_event(action, e)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"toggle_fullscreen"):
 		set_fullscreen(not fullscreen)
@@ -62,6 +123,8 @@ func _load() -> void:
 	fullscreen = cfg.get_value("window", "fullscreen", fullscreen)
 	size_index = clampi(int(cfg.get_value("window", "size_index", size_index)), 0, SIZES.size() - 1)
 	volume = clampf(float(cfg.get_value("audio", "volume", volume)), 0.0, 1.0)
+	for action in cfg.get_section_keys("keys") if cfg.has_section("keys") else []:
+		keys[StringName(action)] = cfg.get_value("keys", action, [])
 
 
 func _save() -> void:
@@ -69,4 +132,6 @@ func _save() -> void:
 	cfg.set_value("window", "fullscreen", fullscreen)
 	cfg.set_value("window", "size_index", size_index)
 	cfg.set_value("audio", "volume", volume)
+	for action: StringName in keys:
+		cfg.set_value("keys", String(action), keys[action])
 	cfg.save(PATH)

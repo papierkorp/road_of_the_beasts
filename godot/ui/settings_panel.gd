@@ -1,7 +1,8 @@
 class_name SettingsPanel
 extends VBoxContainer
-## Fullscreen, window size and volume, in the main menu (`settings_panel.tscn`, its nodes are laid out in the editor).
-## A handheld has no window: its two rows are left out.
+## Fullscreen, window size, volume and the keys (`KeyBindings`, shown instead of the rest), in the main menu and the
+## pause menu (`settings_panel.tscn`, its nodes are laid out in the editor). A handheld has no window: its two rows are
+## left out.
 
 signal back_pressed
 
@@ -13,6 +14,8 @@ signal back_pressed
 @onready var _size: OptionButton = %Size
 @onready var _volume: HSlider = %Volume
 @onready var _back: Button = %Back
+@onready var _keys_button: Button = %KeysButton
+@onready var _keys: KeyBindings = %Keys
 
 
 func _ready() -> void:
@@ -26,6 +29,9 @@ func _ready() -> void:
 	_volume.value_changed.connect(func(v: float): GameSettings.set_volume(v))
 	_back.visible = with_back
 	_back.pressed.connect(func(): back_pressed.emit())
+	_keys_button.pressed.connect(_show_keys.bind(true))
+	_keys.back_pressed.connect(_show_keys.bind(false))
+	visibility_changed.connect(func(): if not visible: _show_keys(false))
 	GameSettings.changed.connect(_sync)
 	_sync()
 
@@ -34,3 +40,11 @@ func _sync() -> void:
 	_fullscreen.set_pressed_no_signal(GameSettings.fullscreen)
 	_size.select(GameSettings.size_index)
 	_volume.set_value_no_signal(GameSettings.volume)
+
+
+## Shows the keys instead of the other rows, or the other rows again.
+func _show_keys(on: bool) -> void:
+	for c in get_children():
+		if c is Control and c != _keys:
+			(c as Control).visible = not on and (c != _back or with_back) and not (UiTheme.handheld() and (c == _fullscreen or c == _size_row))
+	_keys.visible = on

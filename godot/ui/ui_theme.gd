@@ -235,11 +235,19 @@ static func key_text(action: StringName) -> String:
 	if not InputMap.has_action(action):
 		return "?"
 	for e in InputMap.action_get_events(action):
-		if e is InputEventKey:
-			var key := e as InputEventKey
-			var code: Key = key.get_physical_keycode_with_modifiers() if key.physical_keycode != KEY_NONE else key.get_keycode_with_modifiers()
-			return OS.get_keycode_string(code)        # the key of the US layout for a physical key: the same on every display server
-		if e is InputEventMouseButton:
-			return {MOUSE_BUTTON_LEFT: "Left click", MOUSE_BUTTON_RIGHT: "Right click", MOUSE_BUTTON_MIDDLE: "Middle button",
-				MOUSE_BUTTON_WHEEL_UP: "Wheel up", MOUSE_BUTTON_WHEEL_DOWN: "Wheel down"}.get(e.button_index, "Mouse %d" % e.button_index)
+		var text := event_text(e)
+		if text != "":
+			return text
 	return "?"
+
+
+## A key or mouse button as text; "" for any other event.
+static func event_text(e: InputEvent) -> String:
+	if e is InputEventKey:
+		var key := e as InputEventKey
+		var code: Key = key.get_physical_keycode_with_modifiers() if key.physical_keycode != KEY_NONE else key.get_keycode_with_modifiers()
+		return OS.get_keycode_string(code)        # the key of the US layout for a physical key: the same on every display server
+	if e is InputEventMouseButton:
+		return {MOUSE_BUTTON_LEFT: "Left click", MOUSE_BUTTON_RIGHT: "Right click", MOUSE_BUTTON_MIDDLE: "Middle button",
+			MOUSE_BUTTON_WHEEL_UP: "Wheel up", MOUSE_BUTTON_WHEEL_DOWN: "Wheel down"}.get(e.button_index, "Mouse %d" % e.button_index)
+	return ""
