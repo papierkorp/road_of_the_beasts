@@ -17,15 +17,24 @@ The tamer's own world, beside the overworld.
 - **The tamer builds it out alone:** grounds, things and buildings.
 - **They come from the overworld:** as blueprints, built with materials found there, or bought.
 - **Upgrades of the inner world** come with the tamer's stage rises, as choices in its tree: one picked shuts out the other ([tamer.md §2](../battle/tamer.md#2-stages)). Which they are: not defined (T86).
-- **It grows larger with every stage rise of the tamer;** a larger world is also one of the upgrades to choose, and pills may widen it.
-- **The land grows by pieces** of different shapes, as in Tetris, each laid where the player wants, touching the land, so two worlds of one size differ in shape; a better pill gives a larger piece. How many and which shapes at the start, at a stage rise, by an upgrade or a pill: not defined (T90).
 - **Upgrades and improvements are made there.**
+- **Systems open with the tamer's stages,** so that the start is easy to learn; alchemy and smithing are there from the start, as materials are. The order of the rest: not defined (T86).
+- **Decoration** may be placed beside what has a function.
 - **Three layers, each its own job:** the zone (in the air) says the Element, the ground says who lives there, the buildings and things work.
-- **An array lays a zone,** an Element or another kind (table below), independent of the pieces of land: it has four anchors (cores), and where the player sets them makes the area of the zone. Whether anchors can be moved, or break when moved, and how areas of two arrays meet: not defined (T93).
-- **The ground holds the Kin:** eight Kin grounds; a connected patch of one is a habitat. A few plain grounds hold no Kin (path …; which ones: T90).
-- **A landmark** stands one per habitat and is its upgrade: more monsters, stronger ones; its reach is its habitat (T91).
-- **An Element is made stronger by the grade of its array** (made from better materials), a Kin by a better ground and by its landmark.
-- **Grounds also yield** materials for the crafts; rare grounds found in the overworld yield without a monster; which and how much, and whether a habitat yields only through its monsters: not defined (T90).
+
+### The Land
+
+- **The land grows by pieces** of different shapes, as in Tetris, each laid where the player wants, touching the land, so two worlds of one size differ in shape.
+- **A piece** has 4 to 8 cells of 2 × 2 squares; the player picks one of three pieces offered.
+- **6 pieces at the start** round the heart of the world; 2 at every stage rise; 2 by the upgrade Wide Heaven; 1 by a World-Widening Pill, larger by the pill's quality, at most one such pill a stage.
+
+### Zones and Arrays
+
+- **An array lays a zone,** an Element or another kind, independent of the pieces of land.
+- **Four anchors** (cores) are set by the player; the rectangle they span as its corners is the zone; its largest side grows with the array's grade.
+- **Areas of two arrays never overlap:** one sky a square. Whether anchors can be moved or break when moved: not defined (T93).
+- **An Element is made stronger by the grade of its array** (made from better materials).
+- **Each Element zone is a home** of monsters of its Element, and buildings wish for it:
 
 | Zone | Its sky | Wished for by |
 |---|---|---|
@@ -41,9 +50,13 @@ The tamer's own world, beside the overworld.
 | Seclusion | still air, falling petals | the tamer refines Qi cheaper here; enlightenment taken here gives more |
 | none | the plain sky | nothing |
 
-Each Element zone is also a home of monsters of its Element.
-- **Systems open with the tamer's stages,** so that the start is easy to learn; alchemy and smithing are there from the start, as materials are. The order of the rest: not defined (T86).
-- **Decoration** may be placed beside what has a function.
+### Grounds, Habitats and Landmarks
+
+- **The ground holds the Kin:** eight Kin grounds; a connected patch of one is a habitat of that Kin. A few plain grounds hold no Kin (path …; which ones, and fences: T90).
+- **A landmark** stands one per habitat and is its upgrade: more monsters, stronger ones; its reach is its habitat (T91).
+- **A Kin is made stronger** by a better ground and by its landmark.
+- **A habitat yields** materials for the crafts only while a monster lives there; what it yields comes from the monster's Kin (the material) and its Element (its kind or grade), the same for every species of that pair; a species may add an extra. Which materials and how much: not defined (T90).
+- **Rare grounds** found in the overworld yield materials without a monster and hold no Kin.
 
 ## 3. Feng Shui
 

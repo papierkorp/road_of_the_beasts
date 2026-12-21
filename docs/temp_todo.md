@@ -38,12 +38,12 @@ Only what can be decided today without a test. Every recommendation is a draft.
 |---|---|---|---|
 | 1 | The artifact in detail: a bell found in the master's tomb, three more stages from beast kings, each weakening the Sovereign beast in the last battle only | as drafted; then what a piece of the legacy gives, how many regions | T84 |
 | 2 | The name of the Current (Arrow, Gale and Current do not fit) and whether the three peaks become its picture | Drift; the picture stays the sweep in code until a picture fits the board | T82 |
-| 3 | Inner world: an array's area: the rectangle of its four anchors, no overlap | as drafted | T93 |
-| 4 | Inner world: home by Kin habitat or Element zone, both better | either gives a home, both better; how much open | T90 |
-| 5 | Inner world: yield only through a monster, by its Kin and Element; plain grounds; fences | as drafted; no overworld tree yet | T90 |
+| 3 | Inner world: home by Kin habitat or Element zone, both better | either gives a home, both better; how much open | T90 |
+| 4 | Inner world: plain grounds (path, paving, gravel, garden grass) and fences as decoration | as drafted | T90 |
+| 5 | Inner world: moving array anchors; arrays in the overworld | the user decides later; none in the overworld | T93 |
 | 6 | Crafts: rising by an organisation's trials, joining one school of three | as drafted | T94 |
 | 7 | Steps and stages: a monster above the tamer | freely | T67 |
-| 8 | Inner world: time zones: time from play time inside one; not a home in the same plot | as drafted | T92, T93 |
+| 8 | Inner world: time zones: time from play time inside one; not a home in the same area | as drafted | T92, T93 |
 | 9 | Inner world: the other buildings | as drafted | T91 |
 | 10 | Inner world: what opens at which stage; the upgrade pairs | crafts from the start, deepening by grade | T86 |
 
@@ -82,6 +82,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T73 | [Ground Rules of the Overworld Look](todo/waiting/overworld/T73-ground-rules-of-the-overworld-look.md) | waiting | overworld |
 | T74 | [Buildings of a Wuxia World](todo/waiting/overworld/T74-buildings-of-a-wuxia-world.md) | waiting | overworld |
 | T85 | [The First Wild Battle](todo/waiting/overworld/T85-the-first-wild-battle.md) | waiting | overworld |
+| T95 | [A Monster Tree for the Overworld](todo/waiting/overworld/T95-a-monster-tree-for-the-overworld.md) | waiting | overworld |
 | T63 | [The Look: Ink on Paper](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
 | T72 | [The Rebuild in a New Repository](todo/waiting/project/T72-the-rebuild-in-a-new-repository.md) | waiting | project |
 | T89 | [Keys in the Settings](todo/waiting/project/T89-keys-in-the-settings.md) | waiting | project |
