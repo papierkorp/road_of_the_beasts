@@ -260,6 +260,7 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-21 | A home's size *(a working value, to be tried in the game; replaced by “A home is the whole patch”)* | The player marks a home of 8 connected squares inside a patch, so a larger patch holds several; a home on its Kin's ground and in its Element's zone gives both gains | a whole patch as one home | a large patch would be spent on one monster | [inner_world.md §1](inner_world/inner_world.md#1-who-lives-there) |
 | 2026-12-21 | The second build of the inner world | Land by pieces, grounds, arrays, homes, landmarks and two buildings, laid for free, with every species to choose for a home; feng shui in a later build | homes and arrays only; materials from the start; feng shui now | the user: see the layout first | [godot/README.md](../godot/README.md) |
 | 2026-12-21 | Resonance of ground and zone | Not a bonus for a plot laid with the ground of its zone | resonance | everyone would always do it; ground and zone must have separate jobs | [T90](todo/to-clarify/inner_world/T90-grounds-and-feng-shui.md) |
+| 2026-12-22 | Qi and spirit stones | Battles give Qi directly; spirit stones are the money and can be absorbed for Qi at a loss, one way only; a working value | two separate things; spirit stones alone for both | every monster wants Qi, so one thing for both would set each purchase against a rise; a one-way absorbing keeps the genre's stones and battles the best way to strength | [overworld.md §1](overworld/overworld.md#1-what-is-set) |
 
 ## Way of Working
 

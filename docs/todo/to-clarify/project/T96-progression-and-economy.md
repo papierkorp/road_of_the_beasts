@@ -1,6 +1,6 @@
 # T96 · Progression and Economy
 
-**Decided:** working values ([overworld.md §1](../../../overworld/overworld.md#1-what-is-set), [inner_world.md](../../../inner_world/inner_world.md)): Qi from battles, places of enlightenment and pills; breakthroughs by milestones; the land grows by pieces; blueprints, materials and buying.
+**Decided:** working values ([overworld.md §1](../../../overworld/overworld.md#1-what-is-set), [inner_world.md](../../../inner_world/inner_world.md)): Qi from battles, places of enlightenment and pills; spirit stones as money, absorbed for Qi at a loss; materials beside them; breakthroughs by milestones; the land grows by pieces; blueprints, materials and buying.
 **Prerequisites:** none; T67, T87, T88, T90 to T93 hold the single parts.
 **Sources:** the user's questions of what to settle before the artifact (T84).
 
@@ -8,7 +8,7 @@
 
 To be talked over in this order; each recommendation is a draft.
 
-1. **What the player earns:** draft: three kinds and no more: Qi (strength), spirit stones (money), materials (building and crafting).
+1. **A further kind of earning:** beside Qi, spirit stones and materials, a standing with the sects and craft schools that opens what cannot be bought (with T94).
 2. **Which materials and how many:** draft: few for building (wood, stone, ore), herbs for alchemy, one by Kin from the homes, grades by the four stages.
 3. **Where materials come from:** the overworld (gathering, battles, trade) and the homes of the inner world; how much, and what starts a yield where nothing happens by itself (with T92).
 4. **Which buildings make sense,** which every player has, which are a choice; whether some become upgrades of others.
