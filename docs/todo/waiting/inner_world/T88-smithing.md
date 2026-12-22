@@ -7,6 +7,8 @@
 
 ## For the user to decide
 
+The user's direction: smithing opens possibilities in the overworld and has a system of its own that is fun, as alchemy is, and supports exploring and finding out; blueprints are meant for the things of the inner world, not for smithing. Rejected as dull: a blueprint sets what a piece does, the ore its grade, a beast part an optional extra.
+
 Each a draft:
 
 1. **Which effects in the overworld** (worn pieces for the overworld, none in a battle, are a working value): places otherwise closed opened, faster walking, wild monsters noticed sooner …
