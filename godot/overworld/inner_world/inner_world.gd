@@ -128,6 +128,9 @@ const DECO: Array[Dictionary] = [
 			turn = "bench", turned = true},
 	{id = "fence", name = "Bamboo Fence", size = Vector2i(1, 1), color = Color(0.6, 0.65, 0.25), edge = true},
 ]
+## The squares wide a fence's pictures stand: the middles of its two posts are one square apart, so that fences in a
+## row and at a corner share a post. The picture of a line down is put together from the parts of `deco_fence.png`.
+const FENCE_WIDE := 589.0 / 521.0
 ## The half depth of a fence's base, in squares.
 const FENCE_HALF := 0.08
 ## A piece of land: cells of CELL x CELL squares, between these many.
@@ -710,10 +713,13 @@ func _lay_fence(at: Vector2i, flat: bool, quiet: bool) -> void:
 		return
 	var node: Node2D
 	if flat:
-		node = _picture_node(Vector2i.ONE, load(PICTURES + "deco_fence.png"), at + Vector2i.UP)
+		node = _picture_node(Vector2i.ONE, load(PICTURES + "deco_fence.png"), at + Vector2i.UP, FENCE_WIDE)
 	else:
-		node = _picture_node(Vector2i.ONE, load(PICTURES + "deco_fence_side.png"), at)
+		node = _picture_node(Vector2i.ONE, load(PICTURES + "deco_fence_side.png"), at, FENCE_WIDE)
 		node.position.x -= _t / 2.0
+		# Sorted by its upper end, so that the post of a line across lies over it at a corner.
+		node.position.y -= _t - 1.0
+		(node.get_child(0) as Sprite2D).position.y += _t - 1.0
 	_fences.append({at = at, flat = flat, node = node})
 	_stage.add_child(node)
 	if not quiet:

@@ -29,7 +29,7 @@ Each a draft. Working values: the land by pieces, systems opening with the tamer
 - In the walk view no bar and no text; the pause menu has “Build / walk around”.
 - A random inner world to look at (cheat menu key `toggle_cheats`, the pause menu; the rules are the draft at the top of `inner_world_generator.gd`): not read, not kept; the main menu (Overworld) has a button “Inner World” to start here.
 
-- Decoration, any number of each: lantern, training dummy and bench (turned with `R`, 2 squares) stand on squares; their widths against the tamer (0.55, 0.56, 1.5 and 0.75 squares). A fence goes on the line nearest the pointer and is taken away there.
+- Decoration, any number of each: lantern, training dummy and bench (turned with `R`, 2 squares) stand on squares; their widths against the tamer (0.55, 0.56, 1.5 and 0.75 squares). A fence goes on the line nearest the pointer and is taken away there; its picture of a line down is put together from the parts of the front picture.
 
 ## To do
 
