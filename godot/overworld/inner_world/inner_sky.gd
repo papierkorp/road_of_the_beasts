@@ -37,15 +37,14 @@ const KINDS := {
 }
 
 
-## The sky of `zone` over the area `r`, its squares `t` pixels wide, in the zone's colour `color`.
-static func make(zone: String, color: Color, r: Rect2i, t: float) -> CPUParticles2D:
+## The sky of `zone` over the area `r`, cut off at its edge, its squares `t` pixels wide, in the zone's colour `color`.
+static func make(zone: String, color: Color, r: Rect2i, t: float) -> Control:
 	var k: Dictionary = KINDS.get(zone, KINDS["earth"])
 	var area := float(r.size.x * r.size.y)
 	var p := CPUParticles2D.new()
 	var tint: Color = k.get("tint", color.lightened(0.35))
 	var peak: float = k.peak
-	p.position = (Vector2(r.position) + Vector2(r.size) / 2.0) * t
-	p.z_index = 3
+	p.position = Vector2(r.size) * t / 2.0
 	p.local_coords = true
 	p.texture = _texture(k.shape)
 	p.amount = maxi(6, int(area * k.per_square))
@@ -96,7 +95,15 @@ static func make(zone: String, color: Color, r: Rect2i, t: float) -> CPUParticle
 		var m := CanvasItemMaterial.new()
 		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		p.material = m
-	return p
+	# Nothing of the sky shows outside its array.
+	var frame := Control.new()
+	frame.position = Vector2(r.position) * t
+	frame.size = Vector2(r.size) * t
+	frame.clip_contents = true
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.z_index = 3
+	frame.add_child(p)
+	return frame
 
 
 static func _texture(shape: String) -> Texture2D:

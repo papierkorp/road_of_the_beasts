@@ -29,9 +29,11 @@ Each a draft. Working values: the land by pieces, systems opening with the tamer
 - In the walk view no bar and no text; the pause menu has “Build / walk around”.
 - A random inner world to look at (cheat menu key `toggle_cheats`, the pause menu; the rules are the draft at the top of `inner_world_generator.gd`): not read, not kept; the main menu (Overworld) has a button “Inner World” to start here.
 
+- Decoration as things on squares, any number of each: lantern, training dummy, bench and fence, the last two turned with `R`; a bench takes 2 squares, the others 1. Whether fences stand on edges instead is the point of T90.
+
 ## To do
 
-- Put the remaining pictures into the build (Agent, once they are made): the ten zone anchors (picked per zone in `_lay_array`), the array workshop, five landmarks and the decoration.
+- Put the remaining pictures into the build (Agent, once they are made): the ten zone anchors (picked per zone in `_lay_array`) and the other eight decorations.
 - The monsters of the tamer live in the inner world (Agent, once a collection exists; until then every species to choose).
 
 **Done when:** the points to decide are decided and written into the rule files, and the first build is confirmed or replaced.

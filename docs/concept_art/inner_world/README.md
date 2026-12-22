@@ -16,6 +16,6 @@ Prompts of the pictures of the inner world ([rules](../../inner_world/inner_worl
 | 1 | [grounds.md](grounds.md) | 9 grounds | yes | 9 of 9 |
 | 2 | [buildings.md](buildings.md), 1 and 2 | cauldron, forging furnace | yes | 2 of 2 |
 | 3 | [arrays.md](arrays.md) | the array anchors, one for each zone | yes | 1 of 11 |
-| 4 | [landmarks.md](landmarks.md) | 8 landmarks | yes | 3 of 8 |
-| 5 | [buildings.md](buildings.md), from 3 | the other 12 buildings | all but 7 | 11 of 12 |
-| 6 | [deco.md](deco.md) | decoration | no | 0 of 14 |
+| 4 | [landmarks.md](landmarks.md) | 8 landmarks | yes | 8 of 8 |
+| 5 | [buildings.md](buildings.md), from 3 | the other 12 buildings | yes | 12 of 12 |
+| 6 | [deco.md](deco.md) | decoration | the 6 done | 6 of 14 |

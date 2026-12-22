@@ -115,6 +115,17 @@ const BUILDINGS: Array[Dictionary] = [
 	{id = "wind_gate", name = "Wind Gate", size = Vector2i(2, 1), color = Color(0.8, 0.8, 0.75)},
 	{id = "pagoda", name = "Incubation Pagoda", size = Vector2i(2, 2), color = Color(0.8, 0.45, 0.25)},
 	{id = "legacy_hall", name = "Hall of the Legacy", size = Vector2i(4, 3), color = Color(0.35, 0.25, 0.2)},
+	{id = "array_workshop", name = "Array Workshop", size = Vector2i(2, 2), color = Color(0.4, 0.45, 0.6)},
+]
+## Decoration, any number of each. `wide` is how many squares wide its picture stands; `turn` is the id it becomes
+## when turned (`inner_rotate`), a turned one is not in the menu.
+const DECO: Array[Dictionary] = [
+	{id = "lantern", name = "Stone Lantern", size = Vector2i(1, 1), wide = 0.55, color = Color(0.6, 0.6, 0.55)},
+	{id = "dummy", name = "Training Dummy", size = Vector2i(1, 1), wide = 0.6, color = Color(0.55, 0.35, 0.2)},
+	{id = "bench", name = "Stone Bench", size = Vector2i(2, 1), color = Color(0.85, 0.8, 0.7), turn = "bench_side"},
+	{id = "bench_side", name = "Stone Bench", size = Vector2i(1, 2), color = Color(0.85, 0.8, 0.7), turn = "bench", turned = true},
+	{id = "fence", name = "Bamboo Fence", size = Vector2i(1, 1), color = Color(0.6, 0.65, 0.25), turn = "fence_side"},
+	{id = "fence_side", name = "Bamboo Fence", size = Vector2i(1, 1), color = Color(0.6, 0.65, 0.25), turn = "fence", turned = true},
 ]
 ## A piece of land: cells of CELL x CELL squares, between these many.
 const PIECE_CELLS := Vector2i(4, 8)
@@ -156,7 +167,7 @@ var _offers_box: HBoxContainer
 var _species_menu: PopupMenu
 var _note_serial := 0
 var _rng := RandomNumberGenerator.new()
-## What is chosen: {kind: "" (walk) | "land" | "ground" | "array" | "home" | "landmark" | "building", id}.
+## What is chosen: {kind: "" (walk) | "land" | "ground" | "array" | "home" | "landmark" | "building" | "deco", id}.
 var _tool := {kind = "", id = ""}
 var _painting := false
 ## An array begun: its first corner, or (-1, -1).
@@ -294,6 +305,8 @@ func _build_ui() -> void:
 	_tool_menu(bottom, "Landmarks", "landmark", LANDMARKS.map(func(l: Dictionary) -> Array:
 		return [l.id, "%s  (%s)" % [l.name, _kin_name(l.id)]]))
 	_tool_menu(bottom, "Buildings", "building", BUILDINGS.map(func(b: Dictionary) -> Array: return [b.id, b.name]))
+	_tool_menu(bottom, "Decoration", "deco", DECO.filter(func(b: Dictionary) -> bool: return not b.get("turned", false)).map(
+			func(b: Dictionary) -> Array: return [b.id, b.name]))
 	_offers_box = HBoxContainer.new()
 	_offers_box.theme = theme
 	_offers_box.add_theme_constant_override("separation", 12)
@@ -373,6 +386,9 @@ func _sync_tool() -> void:
 			text = "Landmark: %s lays the %s on a home without one." % [place, _landmark_def(_tool.id).name]
 		"building":
 			text = "Building: %s lays the %s." % [place, _building_def(_tool.id).name]
+		"deco":
+			var turn := ", %s turns it" % UiTheme.key_text(&"inner_rotate") if _building_def(_tool.id).has("turn") else ""
+			text = "Decoration: %s lays the %s%s." % [place, _building_def(_tool.id).name, turn]
 	if _tool.kind != "":
 		text += "  %s takes away." % UiTheme.key_text(&"inner_remove")
 	_tool_label.text = text if _building else "%s or a click walks, %s" % [keys, zoom]
@@ -546,6 +562,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _building and event is InputEventMouseMotion and Input.is_action_pressed(&"camera_drag"):
 		_build_mid -= (event as InputEventMouseMotion).relative / _build_scale
 		_place_camera()
+	elif event.is_action_pressed(&"inner_rotate") and _tool.kind == "deco" and _building_def(_tool.id).has("turn"):
+		_tool.id = _building_def(_tool.id).turn
+		_cursor.queue_redraw()
 	elif event.is_action_pressed(&"inner_rotate") and _tool.kind == "land":
 		_turns = (_turns + 1) % 4
 	elif event.is_action_pressed(&"inner_place") and _tool.kind != "":
@@ -1032,7 +1051,7 @@ func _corner(id: String, c: Vector2i) -> Vector2i:
 ## not on the tamer, and not yet standing.
 func _fits_building(id: String, at: Vector2i) -> bool:
 	var r := Rect2i(at, _building_def(id).size)
-	if _tamer_on(r) or _standing(id) != {}:
+	if _tamer_on(r) or (not DECO.has(_building_def(id)) and _standing(id) != {}):
 		return false
 	for y in range(r.position.y, r.end.y):
 		for x in range(r.position.x, r.end.x):
@@ -1049,6 +1068,8 @@ func _place_building(id: String, at: Vector2i, quiet := false) -> void:
 		return
 	var def := _building_def(id)
 	var picture := PICTURES + "building_%s.png" % ("furnace" if id == "forge" else id)
+	if DECO.has(def):
+		picture = PICTURES + "deco_%s.png" % id
 	var node := _picture_node(def.size, load(picture), at, 0.0, true) if ResourceLoader.exists(picture) else _block_node(
 			def.size, def.color, def.name, at, 0.55)
 	var b := {id = id, at = at, node = node}
@@ -1199,7 +1220,7 @@ func _draw_cursor() -> void:
 				for x in 2:
 					squares.append(c + Vector2i(x, y))
 			ok = _landmark_ok(c)
-		"building":
+		"building", "deco":
 			var at := _corner(_tool.id, c)
 			var size: Vector2i = _building_def(_tool.id).size
 			for y in size.y:
@@ -1394,7 +1415,7 @@ func _landmark_def(id: String) -> Dictionary:
 
 
 func _building_def(id: String) -> Dictionary:
-	for b in BUILDINGS:
+	for b in BUILDINGS + DECO:
 		if b.id == id:
 			return b
 	return {}
