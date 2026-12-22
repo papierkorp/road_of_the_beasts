@@ -29,7 +29,7 @@ Handover of 2026-12-22, after the second build of the inner world (T86) got its 
   2. **User:** plays the inner world, makes the further decorations from the prompts (T86); the further anchors wait for the parts of arrays (T93).
   3. **User:** makes houses and a town from the prompts in the look of the overworld (T74), then judges the ground rules with them (T73); plays one against one.
 - **Not looked through:** T63, T67, T70 and T72 were not touched this session. **Nobody checked:** the reworked content by hand; the battle on a phone; the overworld demo played; the new motions in the game.
-- **Tests:** 32 cases, 0 failures, run on 2026-12-22, headless; every scene starts without an error, the pause menu opened and closed in the battle and on the map (pictures). The setup leaves 4 MarginContainers unfreed on quitting (seen, not touched).
+- **Tests:** 32 cases, 0 failures, run on 2026-12-22, headless. The setup leaves 4 MarginContainers unfreed on quitting (seen, not touched).
 
 ## Open Questions for the User
 
