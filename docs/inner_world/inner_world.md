@@ -25,6 +25,7 @@ The tamer's own world, beside the overworld.
 - **Upgrades and improvements are made there.**
 - **Systems open with the tamer's stages,** so that the start is easy to learn; alchemy and smithing are there from the start, as materials are (§6).
 - **Decoration** may be placed beside what has a function.
+- **Fences** are decoration and stand on the line between two squares, so they take none; they stop the tamer’s feet.
 - **Three layers, each its own job:** the zone (in the air) says the Element, the ground says who lives there, the buildings and things work (§5).
 
 ### The Land
@@ -57,7 +58,7 @@ The tamer's own world, beside the overworld.
 
 ### Grounds, Habitats and Landmarks
 
-- **The ground holds the Kin:** eight Kin grounds; a connected patch of one is a habitat of that Kin. A few plain grounds hold no Kin (which ones, and fences: T90).
+- **The ground holds the Kin:** eight Kin grounds; a connected patch of one is a habitat of that Kin. A few plain grounds hold no Kin (which ones: T90).
 - **A landmark** stands one per home and is its upgrade: more monsters, stronger ones; its reach is that home (T91).
 - **A Kin is made stronger** by a better ground and by its landmark.
 - **A home yields** materials for the crafts only while a monster lives there; what it yields comes from the monster's Kin (the material) and its Element (its kind or grade), the same for every species of that pair; a species may add an extra. Which materials and how much: not defined (T90).

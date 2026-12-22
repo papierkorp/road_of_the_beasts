@@ -23,10 +23,11 @@ Handover of 2026-12-22, after the second build of the inner world (T86) got its 
 - **The build:** setup, random battle, an AI battle, a show board, the overview, the overworld demo ([godot/README.md](../godot/README.md)); one folder per system (`app`, `main_menu`, `ui`, `cheats`, `content`, `data`, `figures`, `battle/…`, `overworld/…`), battle and overworld apart, each startable on its own scene; one pause menu (`pause`, Escape) for both; [architecture.md](architecture.md) plans the rebuild in the same folders; `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
 - **The models** (T63, T75, T79): 24 species are 3D models (`figures/monsters/*.glb`, Git LFS); ink on paper stays decided until the user judges it. **Motion is made in the model file with Blender, Godot code for it is kept small** ([tools/README.md](../godot/tools/README.md#models-in-blender), [decisions.md](decisions.md)). Done: seven fliers and floaters hang in the air (emberspit, bloomwing, mistray, driftwisp, windwraith, bladesoul, duskbat), nightcoil sways, bloomwing and duskbat fly with their wings, duskbat's wing cuffs are cut off, bloomwing and nightcoil have a `Death`; the three spirits glide as `Walk`, abysskraken, gravecrawler, ashbloom and silkbrood walk more strongly, thornback has a `Hit` of its own (T78); every model attacks in its own style from its file, the code lunge is gone for models (T76); the Reedtoad's tongue is in its model. every model has a `Cast` for skills without damage and holds a `Charge` while its announced attack waits (T80). Originals lie in `C:\Users\markus\Documents\road_of_the_beasts_model_sources\` and in Git LFS (commits in [tools/README.md](../godot/tools/README.md#models-in-blender)). All checked by numbers and by rendered pictures, none played. Every new model is checked on arrival: facing +z, hover, weak clips, mesh faults.
 - **Overworld demo** (a trial, T73): ground rules 1–13 ([concept_art/overworld.md](concept_art/overworld.md#ground-rules)), the map laid out in the editor (`world_demo.tscn`), one block in the look **Bright** (stylized hand-painted fantasy), the figures set apart by a stronger shadow; every prompt of the overworld is written in it; the tamer walks and runs the same way outside and inside a house (`Walker`); prompts for buildings and rooms are written, untried (T74).
-- **The inner world** (T86, T90, T93): [godot/README.md](../godot/README.md) and the task say what is built; everything is a working value. The user likes the zone particles; landmarks, workshop and six decorations are in; open: the ten zone anchors and eight decorations.
+- **The inner world** (T86, T90, T93): [godot/README.md](../godot/README.md) and the task say what is built; everything is a working value. The user likes the zone particles; landmarks, workshop and six decorations are in; open: eight decorations; the zone anchors wait for T93.
 - **Next, in this order:**
-  1. **User:** plays the inner world (cheat menu: random world, world with everything) and reports faults; makes the ten zone anchors from the prompts (T86, T93).
-  2. **User:** makes houses and a town from the prompts in the look of the overworld (T74), then judges the ground rules with them (T73); plays one against one.
+  1. **User:** talks over progression and economy (T96); the artifact (T84) later.
+  2. **User:** plays the inner world, makes the further decorations from the prompts (T86); the further anchors wait for the parts of arrays (T93).
+  3. **User:** makes houses and a town from the prompts in the look of the overworld (T74), then judges the ground rules with them (T73); plays one against one.
 - **Not looked through:** T63, T67, T70 and T72 were not touched this session. **Nobody checked:** the reworked content by hand; the battle on a phone; the overworld demo played; the new motions in the game.
 - **Tests:** 32 cases, 0 failures, run on 2026-12-22, headless; every scene starts without an error, the pause menu opened and closed in the battle and on the map (pictures). The setup leaves 4 MarginContainers unfreed on quitting (seen, not touched).
 
@@ -36,14 +37,15 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | The artifact in detail: a bell found in the master's tomb, three more stages from beast kings, each weakening the Sovereign beast in the last battle only | as drafted; then what a piece of the legacy gives, how many regions | T84 |
+| 1 | Progression and economy: what the player earns, materials, which buildings, how one gets them | the order and drafts in the task | T96 |
 | 2 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 3 | Inner world: plain grounds (path, paving, gravel, garden grass) and fences on edges as decoration | as drafted | T90 |
+| 3 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
 | 4 | Crafts: the four ranks and their challenge; joining one school of three | as drafted | T94 |
 | 5 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
-| 6 | Inner world: what a landmark gives; buildings with levels or second blueprints | with question 2 | T91 |
+| 6 | Inner world: what a landmark gives; buildings with levels or second blueprints | with the question of T90 | T91 |
 | 7 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
 | 8 | Frame: what a battle gives besides Qi, and the 64 milestones from 16 | as drafted | T67 |
+| 9 | The artifact of the master (later, after progression and economy) | a bell from the master’s tomb, three stages from beast kings | T84 |
 
 ## Waiting for the User
 
@@ -72,6 +74,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T94 | [Crafts as Occupations](todo/to-clarify/inner_world/T94-crafts-as-occupations.md) | to-clarify | inner_world |
 | T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
+| T96 | [Progression and Economy](todo/to-clarify/project/T96-progression-and-economy.md) | to-clarify | project |
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
 | T83 | [The Board of Each Region](todo/waiting/battle/T83-the-board-of-each-region.md) | waiting | battle |
 | T87 | [Alchemy](todo/waiting/inner_world/T87-alchemy.md) | waiting | inner_world |

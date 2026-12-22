@@ -53,7 +53,13 @@ static func showcase(w: InnerWorld) -> void:
 			w._lay_home(at, true)
 			w._lay_landmark(String(kin), at + Vector2i(1, 1), true)
 	for i in InnerWorld.DECO.size():
-		w._place_building(InnerWorld.DECO[i].id, o + Vector2i(1 + i * 3, 34), true)
+		var at := o + Vector2i(1 + i * 3, 34)
+		if InnerWorld.DECO[i].has("edge"):
+			for k in 2:
+				w._lay_fence(at + Vector2i(k, 1), true, true)
+				w._lay_fence(at + Vector2i(0, k - 1), false, true)
+		else:
+			w._place_building(InnerWorld.DECO[i].id, at, true)
 	for i in InnerWorld.BUILDINGS.size():
 		var at := o + Vector2i(1 + (i % 7) * 5, 25 + (i / 7) * 5)
 		w._place_building(InnerWorld.BUILDINGS[i].id, at, true)

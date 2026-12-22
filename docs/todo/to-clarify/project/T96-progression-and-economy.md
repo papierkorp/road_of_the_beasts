@@ -1,0 +1,19 @@
+# T96 · Progression and Economy
+
+**Decided:** working values ([overworld.md §1](../../../overworld/overworld.md#1-what-is-set), [inner_world.md](../../../inner_world/inner_world.md)): Qi from battles, places of enlightenment and pills; breakthroughs by milestones; the land grows by pieces; blueprints, materials and buying.
+**Prerequisites:** none; T67, T87, T88, T90 to T93 hold the single parts.
+**Sources:** the user's questions of what to settle before the artifact (T84).
+
+## For the user to decide
+
+To be talked over in this order; each recommendation is a draft.
+
+1. **What the player earns:** draft: three kinds and no more: Qi (strength), spirit stones (money), materials (building and crafting).
+2. **Which materials and how many:** draft: few for building (wood, stone, ore), herbs for alchemy, one by Kin from the homes, grades by the four stages.
+3. **Where materials come from:** the overworld (gathering, battles, trade) and the homes of the inner world; how much, and what starts a yield where nothing happens by itself (with T92).
+4. **Which buildings make sense,** which every player has, which are a choice; whether some become upgrades of others.
+5. **How a building is obtained:** the user's idea: its blueprint names the materials; with all of them in the inventory it can be built.
+6. **How grounds, arrays and land are obtained** (open for the user as to grounds and arrays).
+7. **How monsters and the tamer rise** beside battles (with T67).
+
+**Done when:** the points are decided as working values and written into the rule files.

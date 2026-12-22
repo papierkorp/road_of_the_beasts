@@ -117,16 +117,19 @@ const BUILDINGS: Array[Dictionary] = [
 	{id = "legacy_hall", name = "Hall of the Legacy", size = Vector2i(4, 3), color = Color(0.35, 0.25, 0.2)},
 	{id = "array_workshop", name = "Array Workshop", size = Vector2i(2, 2), color = Color(0.4, 0.45, 0.6)},
 ]
-## Decoration, any number of each. `wide` is how many squares wide its picture stands; `turn` is the id it becomes
-## when turned (`inner_rotate`), a turned one is not in the menu.
+## Decoration, any number of each. `wide` is how many squares wide its picture stands (else as its footprint); `turn`
+## is the id it becomes when turned (`inner_rotate`), a turned one is not in the menu. One with `edge` takes no square:
+## it stands on the line between two (`_lay_fence`).
 const DECO: Array[Dictionary] = [
 	{id = "lantern", name = "Stone Lantern", size = Vector2i(1, 1), wide = 0.55, color = Color(0.6, 0.6, 0.55)},
-	{id = "dummy", name = "Training Dummy", size = Vector2i(1, 1), wide = 0.6, color = Color(0.55, 0.35, 0.2)},
-	{id = "bench", name = "Stone Bench", size = Vector2i(2, 1), color = Color(0.85, 0.8, 0.7), turn = "bench_side"},
-	{id = "bench_side", name = "Stone Bench", size = Vector2i(1, 2), color = Color(0.85, 0.8, 0.7), turn = "bench", turned = true},
-	{id = "fence", name = "Bamboo Fence", size = Vector2i(1, 1), color = Color(0.6, 0.65, 0.25), turn = "fence_side"},
-	{id = "fence_side", name = "Bamboo Fence", size = Vector2i(1, 1), color = Color(0.6, 0.65, 0.25), turn = "fence", turned = true},
+	{id = "dummy", name = "Training Dummy", size = Vector2i(1, 1), wide = 0.56, color = Color(0.55, 0.35, 0.2)},
+	{id = "bench", name = "Stone Bench", size = Vector2i(2, 1), wide = 1.5, color = Color(0.85, 0.8, 0.7), turn = "bench_side"},
+	{id = "bench_side", name = "Stone Bench", size = Vector2i(1, 2), wide = 0.75, color = Color(0.85, 0.8, 0.7),
+			turn = "bench", turned = true},
+	{id = "fence", name = "Bamboo Fence", size = Vector2i(1, 1), color = Color(0.6, 0.65, 0.25), edge = true},
 ]
+## The half depth of a fence's base, in squares.
+const FENCE_HALF := 0.08
 ## A piece of land: cells of CELL x CELL squares, between these many.
 const PIECE_CELLS := Vector2i(4, 8)
 const CELL := 2
@@ -178,6 +181,8 @@ var _offer := -1
 var _turns := 0
 ## Each {id, at: Vector2i (its upper left square), node}.
 var _buildings: Array[Dictionary] = []
+## The fences, each {at, flat, node}: `flat` on the upper line of the square `at`, else on its left line.
+var _fences: Array[Dictionary] = []
 ## Each {zone: id of ZONES, rect: Rect2i, nodes: its four anchors}.
 var _arrays: Array[Dictionary] = []
 ## Each {squares: Array[Vector2i], monsters: Array of {species: StringName, node, roam: Dictionary (Roamer state) or {}}}.
@@ -389,6 +394,8 @@ func _sync_tool() -> void:
 		"deco":
 			var turn := ", %s turns it" % UiTheme.key_text(&"inner_rotate") if _building_def(_tool.id).has("turn") else ""
 			text = "Decoration: %s lays the %s%s." % [place, _building_def(_tool.id).name, turn]
+			if _building_def(_tool.id).has("edge"):
+				text = "Decoration: %s near a line between two squares sets the %s on it." % [place, _building_def(_tool.id).name]
 	if _tool.kind != "":
 		text += "  %s takes away." % UiTheme.key_text(&"inner_remove")
 	_tool_label.text = text if _building else "%s or a click walks, %s" % [keys, zoom]
@@ -576,7 +583,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"world_walk") and event is InputEventMouse and not _building:
 		_walker.route.clear()
 		if _walkable(_hovered()):
-			_walker.route = Walker.way(_walker.square(), _hovered(), func(_a: Vector2i, b: Vector2i) -> bool: return _walkable(b))
+			_walker.route = Walker.way(_walker.square(), _hovered(), func(a: Vector2i, b: Vector2i) -> bool: return _walkable(b) and not _fenced(a, b))
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -608,12 +615,22 @@ func _place(c: Vector2i) -> void:
 				_lay_home(c)
 		"landmark":
 			_lay_landmark(_tool.id, c, false)
+		"deco" when _building_def(_tool.id).has("edge"):
+			var e := _hovered_edge()
+			_lay_fence(e.at, e.flat, false)
 		"building", "deco":
 			_place_building(_tool.id, _corner(_tool.id, c))
 
 
 ## Takes away what is under `c`: a building, a landmark, an array by an anchor, a home.
 func _remove(c: Vector2i) -> void:
+	var e := _hovered_edge()
+	var f := _fence_at(e.at, e.flat)
+	if f >= 0 and e.near:
+		_fences[f].node.queue_free()
+		_fences.remove_at(f)
+		_save()
+		return
 	var b := _building_at(c)
 	if b != {}:
 		b.node.queue_free()
@@ -641,6 +658,75 @@ func _remove(c: Vector2i) -> void:
 		return
 	_overlay.queue_redraw()
 	_save()
+
+
+# ---------------------------------------------------------------- fences
+
+## The line between two squares nearest to the pointer: {at, flat} as a fence is kept, `near` whether the pointer is
+## close to it.
+func _hovered_edge() -> Dictionary:
+	var p := _world.get_local_mouse_position() / _t
+	var c := Vector2i(p.floor())
+	var f := p - Vector2(c)
+	var sides := [[f.y, c, true], [1.0 - f.y, c + Vector2i.DOWN, true], [f.x, c, false], [1.0 - f.x, c + Vector2i.RIGHT, false]]
+	var best: Array = sides[0]
+	for side: Array in sides:
+		if side[0] < best[0]:
+			best = side
+	return {at = best[1], flat = best[2], near = best[0] < 0.3}
+
+
+func _fence_at(at: Vector2i, flat: bool) -> int:
+	for i in _fences.size():
+		if _fences[i].at == at and _fences[i].flat == flat:
+			return i
+	return -1
+
+
+## The base of a fence on that line, in squares.
+func _fence_base(at: Vector2i, flat: bool) -> Rect2:
+	if flat:
+		return Rect2(at.x, at.y - FENCE_HALF, 1.0, 2.0 * FENCE_HALF)
+	return Rect2(at.x - FENCE_HALF, at.y, 2.0 * FENCE_HALF, 1.0)
+
+
+## Whether a fence may stand there: beside land that is no water, not there already, not through a building or the
+## tamer.
+func _fits_fence(at: Vector2i, flat: bool) -> bool:
+	var other := at - (Vector2i.DOWN if flat else Vector2i.RIGHT)
+	var on_land := func(c: Vector2i) -> bool: return _is_land(c) and _ground_index(c) != WATER
+	if not on_land.call(at) and not on_land.call(other):
+		return false
+	var building := _building_at(at)
+	if building != {} and building == _building_at(other):
+		return false
+	return _fence_at(at, flat) < 0 and not _tamer_on_base(_fence_base(at, flat))
+
+
+func _lay_fence(at: Vector2i, flat: bool, quiet: bool) -> void:
+	if not _fits_fence(at, flat):
+		if not quiet:
+			_say("A fence does not fit there.")
+		return
+	var node: Node2D
+	if flat:
+		node = _picture_node(Vector2i.ONE, load(PICTURES + "deco_fence.png"), at + Vector2i.UP)
+	else:
+		node = _picture_node(Vector2i.ONE, load(PICTURES + "deco_fence_side.png"), at)
+		node.position.x -= _t / 2.0
+	_fences.append({at = at, flat = flat, node = node})
+	_stage.add_child(node)
+	if not quiet:
+		_save()
+
+
+## Whether a fence stands between the neighbouring squares `a` and `b`.
+func _fenced(a: Vector2i, b: Vector2i) -> bool:
+	return _fence_at(a.max(b), a.x == b.x) >= 0
+
+
+func _tamer_on_base(r: Rect2) -> bool:
+	return _walker != null and r.intersects(Walker.box(_walker.pos))
 
 
 ## The rectangle of squares from `a` to `b`, both in it.
@@ -1054,6 +1140,10 @@ func _fits_building(id: String, at: Vector2i) -> bool:
 	var r := Rect2i(at, _building_def(id).size)
 	if _tamer_on(r) or (not DECO.has(_building_def(id)) and _standing(id) != {}):
 		return false
+	for f in _fences:
+		# a fence inside the footprint, not one along its edge
+		if r.has_point(f.at) and (f.at.y > r.position.y if f.flat else f.at.x > r.position.x):
+			return false
 	for y in range(r.position.y, r.end.y):
 		for x in range(r.position.x, r.end.x):
 			var c := Vector2i(x, y)
@@ -1071,7 +1161,7 @@ func _place_building(id: String, at: Vector2i, quiet := false) -> void:
 	var picture := PICTURES + "building_%s.png" % ("furnace" if id == "forge" else id)
 	if DECO.has(def):
 		picture = PICTURES + "deco_%s.png" % id
-	var node := _picture_node(def.size, load(picture), at, 0.0, true) if ResourceLoader.exists(picture) else _block_node(
+	var node := _picture_node(def.size, load(picture), at, def.get("wide", 0.0), true) if ResourceLoader.exists(picture) else _block_node(
 			def.size, def.color, def.name, at, 0.55)
 	var b := {id = id, at = at, node = node}
 	_buildings.append(b)
@@ -1221,6 +1311,12 @@ func _draw_cursor() -> void:
 				for x in 2:
 					squares.append(c + Vector2i(x, y))
 			ok = _landmark_ok(c)
+		"deco" when _building_def(_tool.id).has("edge"):
+			var e := _hovered_edge()
+			var line := Color(1, 1, 0.85, 0.9) if _fits_fence(e.at, e.flat) else Color(0.85, 0.15, 0.1, 0.9)
+			var end := Vector2(e.at) + (Vector2.RIGHT if e.flat else Vector2.DOWN)
+			_cursor.draw_line(Vector2(e.at) * _t, end * _t, line, 8.0)
+			return
 		"building", "deco":
 			var at := _corner(_tool.id, c)
 			var size: Vector2i = _building_def(_tool.id).size
@@ -1345,6 +1441,8 @@ func _solids() -> Array[Rect2]:
 		out.append(_base_of(Rect2i(b.at, _building_def(b.id).size)))
 	for l in _landmarks:
 		out.append(_base_of(Rect2i(l.at, Vector2i(2, 2))))
+	for f in _fences:
+		out.append(_fence_base(f.at, f.flat))
 	for a in _arrays:
 		for c in _corners(a.rect):
 			out.append(Rect2(Vector2(c) + Vector2(0.5 - ANCHOR_BASE.x / 2.0, 0.9 - ANCHOR_BASE.y), ANCHOR_BASE))
@@ -1455,9 +1553,18 @@ func _load() -> void:
 			if str(name) != "" and NxContent.species(StringName(name)) != null:
 				_add_monster(_homes[i], StringName(name))
 	for b: Dictionary in cfg.get_value("land", "buildings", []):
-		if _building_def(str(b.get("id", ""))) != {}:
+		var def := _building_def(str(b.get("id", "")))
+		if def != {} and not def.has("edge"):
 			# "furnace" is the former id of the cauldron in a kept world.
 			_place_building(str(b.id).replace("furnace", "cauldron"), b.get("at", Vector2i.ZERO), true)
+	for f: Dictionary in cfg.get_value("land", "fences", []):
+		_lay_fence(f.get("at", Vector2i.ZERO), f.get("flat", true), true)
+	# fences kept before they stood on lines, when they took a square
+	for b: Dictionary in cfg.get_value("land", "buildings", []):
+		if str(b.get("id", "")) == "fence":
+			_lay_fence(b.get("at", Vector2i.ZERO) + Vector2i.DOWN, true, true)
+		elif str(b.get("id", "")) == "fence_side":
+			_lay_fence(b.get("at", Vector2i.ZERO), false, true)
 	_overlay.queue_redraw()
 
 
@@ -1476,4 +1583,5 @@ func _save() -> void:
 		return h.monsters.map(func(m: Dictionary) -> String: return String(m.species))))
 	cfg.set_value("land", "landmarks", _landmarks.map(func(l: Dictionary) -> Dictionary: return {kin = l.kin, at = l.at}))
 	cfg.set_value("land", "buildings", _buildings.map(func(b: Dictionary) -> Dictionary: return {id = b.id, at = b.at}))
+	cfg.set_value("land", "fences", _fences.map(func(f: Dictionary) -> Dictionary: return {at = f.at, flat = f.flat}))
 	cfg.save(SAVE)
