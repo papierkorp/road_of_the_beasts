@@ -51,7 +51,6 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| The smithing prototype (Overworld → Smithing) | Whether laying pieces for veins is fun, whether the hints lead to patterns, too easy or too hard | T88 |
 | The inner world, second build (Overworld → map, key I or pause menu) | Laying pieces of land (R turns), painting the 12 grounds, arrays by two corners, homes of 8 squares with a monster, landmarks, the two buildings; whether it reads and feels right; kept after a restart | T86 |
 | Keys in the settings (Settings → Keys) | Changing a key, cancelling with the pause key, “Reset” | T89 |
 | A wild battle from the map (World → walk into a wild monster) | Whether the example team against one wild monster plays well, the way back to the map, a beaten monster gone | T85 |

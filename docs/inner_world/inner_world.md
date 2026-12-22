@@ -79,6 +79,7 @@ The tamer's own world, beside the overworld.
 - **Each craft has one job:** alchemy makes what is used up for growth, smithing what is worn, arrays places (zones here, seals in the overworld). What each makes rises with the stages and is added piece by piece.
 - **Alchemy** makes pills that make monsters and the tamer stronger; its recipes are found by trying (T87).
 - **Smithing** makes pieces worn in the overworld, for its effects there (as places only a piece opens), none in a battle (T88).
+- **A piece is forged as a puzzle:** pieces of material are laid into the grid of a blank; where one element feeds another by the five phases a vein runs, else they crack. What runs through the veins decides what the piece does, the cracks how good it is; the patterns are found out. Smithing so has a feng shui of its own.
 - **Arrays** are the third craft (T93); they are also laid in the overworld, where they can open places; how: not defined (T93).
 - **Each craft is an occupation of its own,** taken or not: it has its own tree. Learning it is never given: alchemy, for instance, by finding out ingredients and their properties.
 - **Everything a craft makes can also be bought;** making it oneself, once learned, is cheaper.
