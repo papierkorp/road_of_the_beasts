@@ -608,7 +608,7 @@ func _place(c: Vector2i) -> void:
 				_lay_home(c)
 		"landmark":
 			_lay_landmark(_tool.id, c, false)
-		"building":
+		"building", "deco":
 			_place_building(_tool.id, _corner(_tool.id, c))
 
 
@@ -841,15 +841,16 @@ func _gather(c: Vector2i, ok: Callable) -> Array[Vector2i]:
 	return out
 
 
-func _lay_home(c: Vector2i) -> void:
+func _lay_home(c: Vector2i, quiet := false) -> void:
 	var squares := _home_from(c)
 	if squares.is_empty():
 		_say("A home needs 8 or more connected free squares of a Kin's ground or of an Element's zone.")
 		return
 	_homes.append({squares = squares, monsters = []})
 	_overlay.queue_redraw()
-	_save()
-	_open_species(_homes.size() - 1)
+	if not quiet:
+		_save()
+		_open_species(_homes.size() - 1)
 
 
 func _home_at(c: Vector2i) -> int:

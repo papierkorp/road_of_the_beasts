@@ -33,11 +33,11 @@ static func fill(w: InnerWorld, seed_value: int) -> void:
 	w._turns = 0
 
 
-## A world with everything once, no monsters, to see at a glance: an array of each zone, a patch of each ground and
-## every building, in rows on one rectangle of land.
+## A world with everything once, no monsters, to see at a glance: an array of each zone, a patch of each ground with a
+## home and its landmark on each Kin's one, every building and every decoration, in rows on one rectangle of land.
 static func showcase(w: InnerWorld) -> void:
 	var o: Vector2i = w._ground_layer.get_used_rect().position
-	for y in 33:
+	for y in 37:
 		for x in 36:
 			w._ground_layer.set_cell(o + Vector2i(x, y), 0, Vector2i(0, 0))
 	for i in InnerWorld.ZONES.size():
@@ -48,6 +48,12 @@ static func showcase(w: InnerWorld) -> void:
 		for y in 4:
 			for x in 4:
 				_paint(w, at + Vector2i(x, y), InnerWorld.GROUNDS[i].id)
+		var kin: StringName = InnerWorld.GROUNDS[i].kin
+		if kin != &"":
+			w._lay_home(at, true)
+			w._lay_landmark(String(kin), at + Vector2i(1, 1), true)
+	for i in InnerWorld.DECO.size():
+		w._place_building(InnerWorld.DECO[i].id, o + Vector2i(1 + i * 3, 34), true)
 	for i in InnerWorld.BUILDINGS.size():
 		var at := o + Vector2i(1 + (i % 7) * 5, 25 + (i / 7) * 5)
 		w._place_building(InnerWorld.BUILDINGS[i].id, at, true)
