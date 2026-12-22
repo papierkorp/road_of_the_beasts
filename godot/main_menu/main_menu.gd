@@ -2,7 +2,7 @@
 extends Control
 ## Start menu (`main_menu.tscn`, laid out in the editor): the main menu, with a submenu for the battles (the battle with
 ## its setup, one with everything drawn at random, one the AI plays alone, one on the show board) and one for the
-## overworld (the map, the monster rooms), the overview of the content, settings, quit. Only one menu is shown.
+## overworld (the map, the monster rooms, the inner world, the smithing prototype), the overview of the content, settings, quit. Only one menu is shown.
 
 const SETUP_SCENE := "res://battle/setup/setup.tscn"
 const BATTLE_SCENE := "res://battle/screen/battle.tscn"
@@ -10,6 +10,7 @@ const OVERVIEW_SCENE := "res://battle/overview/overview.tscn"
 const WORLD_SCENE := "res://overworld/world/world_demo.tscn"
 const ROOM_SCENE := "res://overworld/monster_room/monster_room.tscn"
 const INNER_SCENE := "res://overworld/inner_world/inner_world.tscn"
+const SMITHING_SCENE := "res://overworld/smithing/smithing.tscn"
 const MENU_SCENE := "res://main_menu/main_menu.tscn"
 
 ## The submenu that was open when the menu was left, so that coming back to it lands there: "battle", "world" or "".
@@ -44,6 +45,7 @@ func _ready() -> void:
 		InnerWorld.back = MENU_SCENE
 		InnerWorld.random_seed = 0
 		get_tree().change_scene_to_file(INNER_SCENE))
+	%SmithingButton.pressed.connect(func(): get_tree().change_scene_to_file(SMITHING_SCENE))
 	%WorldBackButton.pressed.connect(_show_menu.bind(_buttons))
 	_settings.back_pressed.connect(_show_menu.bind(_buttons))
 	_show_menu(_battle_menu if _open == "battle" else _world_menu if _open == "world" else _buttons)
