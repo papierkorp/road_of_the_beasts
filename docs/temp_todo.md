@@ -27,8 +27,7 @@ Handover of 2026-12-22, after the second build of the inner world (T86) got its 
 - **Next, in this order:**
   1. **User:** plays the inner world (cheat menu: random world, world with everything) and reports faults; makes the ten zone anchors, the Array Workshop and the missing landmarks from the prompts (T86, T93).
   2. **User:** decides the name of the Current (T82).
-  3. **User:** looks at the new board in a battle (painted ground, root-knot Blocks, arrowheads as Currents; Nano Banana 2 with a reference is the tool for pictures of the game).
-  4. **User:** makes houses and a town from the prompts in the look of the overworld (T74), then judges the ground rules with them (T73); plays one against one.
+  3. **User:** makes houses and a town from the prompts in the look of the overworld (T74), then judges the ground rules with them (T73); plays one against one.
 - **Not looked through:** T63, T67, T70 and T72 were not touched this session. **Nobody checked:** the reworked content by hand; the battle on a phone; the overworld demo played; the new motions in the game.
 - **Tests:** 32 cases, 0 failures, run on 2026-12-22, headless; every scene starts without an error, the pause menu opened and closed in the battle and on the map (pictures). The setup leaves 4 MarginContainers unfreed on quitting (seen, not touched).
 
