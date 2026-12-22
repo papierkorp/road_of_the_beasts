@@ -11,8 +11,15 @@ static var _found := {}
 var _blank := 0
 var _material := 0
 var _turns := 0
-## The pieces laid, each {material, squares}.
+## The pieces laid, each {material, squares, bent, shard}.
 var _pieces: Array[Dictionary] = []
+## The preparations: whether the chosen piece is bent, the material split into shards (-1 none), whether a click mutes,
+## the muted squares; and whether the chosen one is a shard of the split material.
+var _bent := false
+var _split := -1
+var _muting := false
+var _muted: Array[Vector2i] = []
+var _shard := false
 var _board: Control
 var _materials_box: VBoxContainer
 var _book: RichTextLabel
@@ -105,13 +112,44 @@ func _choose_blank(i: int) -> void:
 
 func _clear() -> void:
 	_pieces.clear()
+	_muted.clear()
+	_split = -1
+	_bent = false
+	_muting = false
+	_shard = false
 	_result.text = ""
 	_refresh()
 
 
 ## The pieces of material `m` not yet laid.
 func _left(m: int) -> int:
-	return SmithingRules.STOCK - _pieces.filter(func(p: Dictionary) -> bool: return p.material == m).size()
+	return SmithingRules.STOCK - _pieces.filter(func(p: Dictionary) -> bool: return p.material == m and not p.shard).size() \
+			- (1 if _split == m else 0)
+
+
+## The shards of the split material not yet laid.
+func _shards() -> int:
+	if _split < 0:
+		return 0
+	return (SmithingRules.MATERIALS[_split].cells as Array).size() \
+			- _pieces.filter(func(p: Dictionary) -> bool: return p.shard).size()
+
+
+func _bend_used() -> bool:
+	return _pieces.any(func(p: Dictionary) -> bool: return p.bent)
+
+
+## The squares of the piece in hand, not turned.
+func _form() -> Array:
+	return [Vector2i(0, 0)] if _shard else SmithingRules.form(_material, _bent)
+
+
+## Square -> element without the muted squares: what veins and cracks are read from.
+func _sounding() -> Dictionary:
+	var out := _cells()
+	for c in _muted:
+		out.erase(c)
+	return out
 
 
 ## Square -> element of what lies in the blank.
@@ -127,37 +165,89 @@ func _refresh() -> void:
 	for c in _materials_box.get_children():
 		c.queue_free()
 	for m in SmithingRules.MATERIALS.size():
-		var def: Dictionary = SmithingRules.MATERIALS[m]
-		var b := _button(_materials_box, "", func() -> void:
-			_material = m
-			_turns = 0
-			_refresh())
-		b.custom_minimum_size = Vector2(0, 58)
+		_material_button(m, false)
+	if _split >= 0 and _shards() > 0:
+		_material_button(_split, true)
+	_text(_materials_box, "Preparations, one each:")
+	var row := HBoxContainer.new()
+	_materials_box.add_child(row)
+	for i in SmithingRules.PREPARATIONS.size():
+		var prep: Dictionary = SmithingRules.PREPARATIONS[i]
+		var b := _button(row, "%s\n%s" % [prep.name, prep.element], _prepare.bind(i))
+		b.tooltip_text = prep.effect
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.toggle_mode = true
-		b.button_pressed = m == _material
-		b.disabled = _left(m) == 0
-		b.text = "          %s · %s  ×%d" % [def.name, SmithingRules.ELEMENT_NAMES[def.element], _left(m)]
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var icon := Control.new()
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon.position = Vector2(10, 8)
-		icon.draw.connect(func() -> void:
-			var squares := SmithingRules.shape(m, _turns if m == _material else 0)
-			var low := 0
-			for s in squares:
-				low = mini(low, s.x)
-			for s in squares:
-				var at := Vector2(s - Vector2i(low, 0)) * 14.0
-				icon.draw_rect(Rect2(at, Vector2(13, 13)), SmithingRules.ELEMENT_COLORS[def.element]))
-		b.add_child(icon)
+		match i:
+			SmithingRules.BEND:
+				b.button_pressed = _bent
+				b.disabled = _bend_used() or _shard or (SmithingRules.MATERIALS[_material].cells as Array).size() < 2
+			SmithingRules.SPLIT:
+				b.button_pressed = _split >= 0
+				# undone only while no shard lies; else the chosen piece must have more than a square and be there
+				b.disabled = _pieces.any(func(p: Dictionary) -> bool: return p.shard) if _split >= 0 \
+						else (SmithingRules.MATERIALS[_material].cells as Array).size() < 2 or _left(_material) == 0
+			SmithingRules.MUTE:
+				b.button_pressed = _muting
 	var cells := _cells()
 	var free := SmithingRules.squares(SmithingRules.BLANKS[_blank]).size() - cells.size()
 	_forge.disabled = free > 0
-	var result := SmithingRules.read(cells)
+	var result := SmithingRules.read(_sounding())
 	var chain: Array = result.chain
 	_state.text = "%d squares free · %d cracks · longest vein: %s" % [free, result.cracks.size(),
 			_chain_text(chain) if chain.size() > 1 else "none"]
 	_board.queue_redraw()
+
+
+func _material_button(m: int, shard: bool) -> void:
+	var def: Dictionary = SmithingRules.MATERIALS[m]
+	var chosen := m == _material and shard == _shard
+	var count := _shards() if shard else _left(m)
+	var b := _button(_materials_box, "", func() -> void:
+		_material = m
+		_shard = shard
+		_bent = false
+		_muting = false
+		_turns = 0
+		_refresh())
+	b.custom_minimum_size = Vector2(0, 50)
+	b.toggle_mode = true
+	b.button_pressed = chosen and not _muting
+	b.disabled = count == 0
+	b.text = "          %s%s · %s  ×%d" % ["Shard of " if shard else "", def.name,
+			SmithingRules.ELEMENT_NAMES[def.element], count]
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var icon := Control.new()
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.position = Vector2(10, 8)
+	var cells: Array = [Vector2i(0, 0)] if shard else SmithingRules.form(m, _bent and chosen)
+	var squares := SmithingRules.shape(cells, _turns if chosen else 0)
+	icon.draw.connect(func() -> void:
+		var low := 0
+		for s in squares:
+			low = mini(low, s.x)
+		for s in squares:
+			var at := Vector2(s - Vector2i(low, 0)) * 11.0
+			icon.draw_rect(Rect2(at, Vector2(10, 10)), SmithingRules.ELEMENT_COLORS[def.element]))
+	b.add_child(icon)
+
+
+func _prepare(i: int) -> void:
+	match i:
+		SmithingRules.BEND:
+			_bent = not _bent
+			_muting = false
+		SmithingRules.SPLIT:
+			if _split >= 0:
+				_split = -1
+				_shard = false
+			else:
+				_split = _material
+				_shard = true
+				_bent = false
+			_muting = false
+		SmithingRules.MUTE:
+			_muting = not _muting
+	_refresh()
 
 
 func _chain_text(chain: Array) -> String:
@@ -172,11 +262,11 @@ func _hovered() -> Vector2i:
 ## The squares the chosen piece would take, or none if it does not fit.
 func _fit(at: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	if _left(_material) == 0:
+	if _muting or (_shards() if _shard else _left(_material)) == 0:
 		return out
 	var open := SmithingRules.squares(SmithingRules.BLANKS[_blank])
 	var cells := _cells()
-	for s in SmithingRules.shape(_material, _turns):
+	for s in SmithingRules.shape(_form(), _turns):
 		var c := at + s
 		if not open.has(c) or cells.has(c):
 			out.clear()
@@ -188,16 +278,29 @@ func _fit(at: Vector2i) -> Array[Vector2i]:
 func _board_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		_board.queue_redraw()
+	elif event.is_action_pressed(&"inner_place") and _muting:
+		var c := _hovered()
+		if _muted.has(c):
+			_muted.erase(c)
+		elif _cells().has(c):
+			_muted = [c]
+		_result.text = ""
+		_refresh()
 	elif event.is_action_pressed(&"inner_place"):
 		var squares := _fit(_hovered())
 		if not squares.is_empty():
-			_pieces.append({material = _material, squares = squares})
+			_pieces.append({material = _material, squares = squares, bent = _bent, shard = _shard})
+			_bent = false
+			if _shard and _shards() == 0:
+				_shard = false
 			_result.text = ""
 			_refresh()
 	elif event.is_action_pressed(&"inner_remove"):
 		var c := _hovered()
 		for i in _pieces.size():
 			if (_pieces[i].squares as Array).has(c):
+				for gone: Vector2i in _pieces[i].squares:
+					_muted.erase(gone)
 				_pieces.remove_at(i)
 				_result.text = ""
 				_refresh()
@@ -228,7 +331,12 @@ func _draw_board() -> void:
 					_board.draw_rect(Rect2(r.position + Vector2(d) * (CELL - 14.0), r.size).grow_individual(0, 0, 0, 0), color)
 			_board.draw_string(font, Vector2(c) * CELL + Vector2(14, 34), SmithingRules.ELEMENT_NAMES[def.element],
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
-	var result := SmithingRules.read(_cells())
+	for c in _muted:
+		var r := Rect2(Vector2(c) * CELL, Vector2(CELL, CELL)).grow(-7)
+		_board.draw_rect(r, Color(0.14, 0.05, 0.24, 0.75))
+		_board.draw_string(font, Vector2(c) * CELL + Vector2(14, CELL - 18), "mute", HORIZONTAL_ALIGNMENT_LEFT, -1, 20,
+				Color.WHITE)
+	var result := SmithingRules.read(_sounding())
 	for e: Array in result.veins:
 		var a := (Vector2(e[0]) + Vector2(0.5, 0.5)) * CELL
 		var b := (Vector2(e[1]) + Vector2(0.5, 0.5)) * CELL
@@ -256,7 +364,7 @@ func _draw_board() -> void:
 
 func _strike() -> void:
 	var blank: Dictionary = SmithingRules.BLANKS[_blank]
-	var cells := _cells()
+	var cells := _sounding()
 	var result := SmithingRules.read(cells)
 	var p := SmithingRules.pattern(blank, result, cells)
 	var grade := SmithingRules.grade(result.cracks.size())

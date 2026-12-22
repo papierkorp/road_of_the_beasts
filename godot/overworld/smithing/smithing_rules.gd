@@ -83,10 +83,32 @@ static func squares(blank: Dictionary) -> Array[Vector2i]:
 	return out
 
 
-## The squares of material `m` turned `turns` quarter turns, the first of them in reading order at (0, 0).
-static func shape(m: int, turns: int) -> Array[Vector2i]:
+## The preparations, each once a forging: the three Elements that are no phase change a piece, not the grid. Wind bends
+## a piece (`bent`), Thunder splits one into shards of a square each, Shadow mutes a laid square: it neither feeds nor
+## cracks.
+enum {BEND, SPLIT, MUTE}
+const PREPARATIONS: Array[Dictionary] = [
+	{name = "Bend", element = "Wind", effect = "three in a row become a corner and back, two a diagonal"},
+	{name = "Split", element = "Thunder", effect = "the chosen piece falls into single squares"},
+	{name = "Mute", element = "Shadow", effect = "click a laid square: no vein, no crack there"},
+]
+
+
+## The squares of material `m` as cut, or bent by Wind.
+static func form(m: int, bent: bool) -> Array:
+	var cells: Array = MATERIALS[m].cells
+	if not bent or cells.size() < 2:
+		return cells
+	if cells.size() == 2:
+		return [Vector2i(0, 0), Vector2i(1, 1)]
+	var straight := cells.all(func(c: Vector2i) -> bool: return c.y == 0)
+	return [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1)] if straight else [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)]
+
+
+## The squares of `cells` turned `turns` quarter turns, the first of them in reading order at (0, 0).
+static func shape(cells: Array, turns: int) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	for c: Vector2i in MATERIALS[m].cells:
+	for c: Vector2i in cells:
 		for k in turns % 4:
 			c = Vector2i(-c.y, c.x)
 		out.append(c)
