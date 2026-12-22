@@ -5,8 +5,8 @@ extends Control
 
 const TERRAIN := [
 	["Plain", "nothing"],
-	["Block", "blocks steps and pushes; skills pass over it; a push or a pull moves it 1 square; a Current carries it; an announced attack breaks it"],
-	["Current", "carries a Copy that enters 1 square its way, once per action, and again at the start of its turn · the Copy alone: no row moves, and a square not free keeps it"],
+	["Block", "blocks steps and pushes; skills pass over it; a push or a pull moves it 1 square; a Flow carries it; an announced attack breaks it"],
+	["Flow", "carries a Copy that enters 1 square its way, once per action, and again at the start of its turn · the Copy alone: no row moves, and a square not free keeps it"],
 ]
 
 
@@ -403,7 +403,7 @@ static func _rules() -> String:
 	for r: Array in TERRAIN:
 		rows.append(["[b]%s[/b]" % r[0], r[1]])
 	t += _head("Terrain") + _table(["Terrain", "What it does"], rows)
-	t += _head("What lies on a board") + "%d Blocks and %d Currents on 7 × 7, %d and %d on 5 × 5, each on a square drawn for it alone, anywhere. The board has no sides.\n" % [NxBattle.BLOCKS, NxBattle.CURRENTS, NxBattle.SMALL_BOARD, NxBattle.SMALL_BOARD]
+	t += _head("What lies on a board") + "%d Blocks and %d Flows on 7 × 7, %d and %d on 5 × 5, each on a square drawn for it alone, anywhere. The board has no sides.\n" % [NxBattle.BLOCKS, NxBattle.FLOWS, NxBattle.SMALL_BOARD, NxBattle.SMALL_BOARD]
 	t += _head("The edge falls") + "At the start of round %d and then every %d rounds the outermost ring of the board falls, with all that stands on it, Statues too: 7 × 7 becomes 5 × 5, then 3 × 3, then one square. No battle lasts longer than round %d.\n" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY, NxBattle.EDGE_FIRST + 2 * NxBattle.EDGE_EVERY]
 	return t
 
@@ -434,7 +434,7 @@ static func rules() -> String:
 		]],
 		["Round and turn", [
 			"A round: every Copy one turn, by Tempo · a tie: side one first; inside a side the earlier monster, then the earlier Copy",
-			"Start of a turn, in order: its announced attack acts → a Bolt strikes → a Current carries it → it gets its AP",
+			"Start of a turn, in order: its announced attack acts → a Bolt strikes → a Flow carries it → it gets its AP",
 			"In a turn, in any order: step · skill · end the turn",
 			"An extra turn (Overdrive, Last Call) comes at the end of the round · nothing is announced in it",
 			"Four directions, never diagonal",
@@ -450,7 +450,7 @@ static func rules() -> String:
 			"[b]Announced attack[/b] · start of its Copy's next turn · announcing ends the turn",
 			"[b]Rush[/b] · at once · runs straight, enters every square · strikes and pushes the first in its way, then stops",
 			"[b]Announced rush[/b] · a rush that strikes hard, a turn later · breaks the Blocks on its way",
-			"[b]Terrain[/b] · at once · Plain squares become a Block or a Current",
+			"[b]Terrain[/b] · at once · Plain squares become a Block or a Flow",
 			"[b]Marker[/b] · first use marks the own square · next use returns there, once",
 			"[b]Swap[/b] · changes places with the first Copy in its shape",
 			"[b]Leap over[/b] · lands on the furthest free square, over Copies and Blocks",

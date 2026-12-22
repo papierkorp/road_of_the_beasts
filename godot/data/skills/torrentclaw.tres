@@ -12,5 +12,5 @@ damage = 2
 push = 0
 shape = &"arc"
 reach = 0
-also = &"current"
+also = &"flow"
 upgrades = Array[Dictionary]([{"name": "Fierce Torrent Claw", "effect": "damage", "value": 1}, {"name": "Wide Torrent Claw", "effect": "shape", "value": "wide"}, {"name": "Quick Torrent Claw", "effect": "cost", "value": 1}])

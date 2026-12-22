@@ -64,7 +64,7 @@ const SHAPES := {
 	&"claws": [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)],
 	&"cup": [Vector2i(3, 0), Vector2i(2, -1), Vector2i(2, 1)],
 }
-## The square a cup stands around: a Current laid in a cup carries toward it.
+## The square a cup stands around: a Flow laid in a cup carries toward it.
 const CUP_CENTRE := Vector2i(2, 0)
 ## What a shape takes, in words.
 const SHAPE_NAMES := {
@@ -125,7 +125,7 @@ const OUTWARD: Array[StringName] = [&"ring", &"ring2", &"burst", &"circle", &"cl
 const ALSO := {
 	&"hold": "an enemy Copy it strikes cannot step in its next turn",
 	&"block": "leaves a Block on every free square it took",
-	&"current": "leaves a Current toward its Copy on the squares it took",
+	&"flow": "leaves a Flow toward its Copy on the squares it took",
 	&"gather": "its Copy has 1 AP more in the turn it acts",
 }
 
@@ -133,7 +133,7 @@ const ALSO := {
 const TRAITS := {
 	&"heavy": ["Heavy", "is never moved more than 1 square and takes 1 less damage from skills that act at once"],
 	&"braced": ["Braced", "while its own announced attack waits: takes 1 less damage from skills and is not moved more than 1 square"],
-	&"aloft": ["Aloft", "cannot be held, a Current does not carry it, and a step it pays for carries one square further, if it wants"],
+	&"aloft": ["Aloft", "cannot be held, a Flow does not carry it, and a step it pays for carries one square further, if it wants"],
 	&"thorned": ["Thorned Grasp", "an enemy Copy it holds takes 1 damage"],
 	&"retaliation": ["Retaliation", "its Statue: an enemy Copy that announces an attack on it takes 1 damage"],
 	&"bodyguard": ["Bodyguard", "its Statue: an own Copy beside it falls in place of a hit"],
@@ -156,7 +156,7 @@ const TRAITS := {
 	&"fierce": ["Fierce", "deals 1 more damage with skills that act at once"],
 	&"relentless": ["Relentless", "may use each of its skills twice in a turn"],
 	&"stride": ["Long Stride", "a step it pays for carries one square further, if it wants"],
-	&"sure": ["Surefooted", "a Current does not carry it"],
+	&"sure": ["Surefooted", "a Flow does not carry it"],
 	&"eager": ["Eager", "has 1 AP more in round 1"],
 }
 ## The pool the special branch of a monster is drawn from (one of `TREE_DIR`). It opens at Core; how many nodes a
@@ -252,7 +252,7 @@ static func skill_tags(c: Dictionary) -> Dictionary:
 		where = "AROUND"
 	match c.get("also", &""):
 		&"hold": what.append("HOLD")
-		&"block", &"current": what.append("TERRAIN")
+		&"block", &"flow": what.append("TERRAIN")
 		&"gather": what.append("SELF")
 	return {when = "ANNOUNCED" if c.kind in [&"surge", &"leap"] else "AT ONCE", what = what, where = where}
 
@@ -451,7 +451,7 @@ static func problems() -> Array[String]:
 	for id in _skills:
 		if (_skills[id] as NxSkill).upgrades.size() > 3:
 			out.append("skill %s: %d upgrades, more than three" % [id, (_skills[id] as NxSkill).upgrades.size()])
-		if (_skills[id] as NxSkill).kind == &"terrain" and not (_skills[id] as NxSkill).lays in [&"block", &"current"]:
+		if (_skills[id] as NxSkill).kind == &"terrain" and not (_skills[id] as NxSkill).lays in [&"block", &"flow"]:
 			out.append("skill %s: lays the unknown %s" % [id, (_skills[id] as NxSkill).lays])
 	for id: StringName in _trees:
 		var t: NxTree = _trees[id]
@@ -542,7 +542,7 @@ static func card_text(c: Dictionary, brief := false) -> String:
 		&"leap":
 			parts.append(("announced rush %d" % c.reach) if brief else "announced: at the start of its next turn it rushes up to %d squares straight and strikes the first monster in the way; ends the turn" % c.reach)
 		&"terrain":
-			var what: String = "a Block" if c.get("lays", &"block") == &"block" else "a Current the way it faces"
+			var what: String = "a Block" if c.get("lays", &"block") == &"block" else "a Flow the way it faces"
 			parts.append("lays %s on %s" % [what, shape])
 			if c.damage > 0:
 				parts.append("%d damage to an enemy standing on it" % c.damage)

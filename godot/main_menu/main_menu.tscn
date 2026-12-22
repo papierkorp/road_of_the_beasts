@@ -137,7 +137,7 @@ text = "Auto Battle"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 60)
 layout_mode = 2
-tooltip_text = "A board to set by hand: Copies and Statues of any monster, Blocks in every look and Currents. A Copy has endless AP and Tempo."
+tooltip_text = "A board to set by hand: Copies and Statues of any monster, Blocks in every look and Flows. A Copy has endless AP and Tempo."
 text = "Show Board"
 
 [node name="BattleBackButton" type="Button" parent="Center/Col/BattleMenu"]

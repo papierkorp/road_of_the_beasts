@@ -1,6 +1,6 @@
 # T83 · The Board of Each Region
 
-**Decided:** one Block look per board, following the region of the battle ([concept_art/board.md](../../../concept_art/board.md#the-looks)); each region its own obstacle with its own form; the plain ground and the Current are in the game, the four Blocks are made (trunk, ice shards, cactus, stone lantern), the meadow's is shown.
+**Decided:** one Block look per board, following the region of the battle ([concept_art/board.md](../../../concept_art/board.md#the-looks)); each region its own obstacle with its own form; the plain ground and the Flow are in the game, the four Blocks are made (trunk, ice shards, cactus, stone lantern), the meadow's is shown.
 **Waiting for:** the regions of the overworld (T67, T73): until a battle is fought in a region, every board shows the meadow.
 **Prerequisites:** T67.
 

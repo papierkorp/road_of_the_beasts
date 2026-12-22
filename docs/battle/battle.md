@@ -19,7 +19,7 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 
 **The Statue:**
 
-- It has no turn and no HP and is **never moved:** a push, a pull, a swap and a Current leave it where it stands. The path of the Plinth of its monster lets its own side push and pull it, its tamer's Nudge too ([monsters.md §5](monsters.md#5-the-statue)).
+- It has no turn and no HP and is **never moved:** a push, a pull, a swap and a Flow leave it where it stands. The path of the Plinth of its monster lets its own side push and pull it, its tamer's Nudge too ([monsters.md §5](monsters.md#5-the-statue)).
 - **It stands a number of hits.** An announced attack deals one hit, whatever its damage, and a few rare ones deal two; the last hit fells it. Nothing else hurts it but the falling edge.
 - **It calls Copies:** so many at the start, and after so many rounds every Copy it misses, up to so many at one time.
 - **When it falls, its Copies stay and no more come.**
@@ -50,7 +50,7 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 - **A round:** every living Copy has one turn, in the order of Tempo. **On a tie side one goes first,** in every round; inside a side, the Copy of the earlier monster, then the earlier Copy. A round in which no Copy stands passes.
 - **An extra turn** (by a skill or a trait) comes at the end of the round, after every Copy has had its own. **Nothing is announced in an extra turn:** its attack would act before anyone could answer it.
 - **The start of a round, in this order:** the edge may fall ([§4](#4-the-board)) · due Copies come.
-- **The start of a turn, in this order:** the Copy's announced attack acts · a Bolt of its tamer strikes ([tamer.md](tamer.md)) · a Current under it carries it · it gets its AP.
+- **The start of a turn, in this order:** the Copy's announced attack acts · a Bolt of its tamer strikes ([tamer.md](tamer.md)) · a Flow under it carries it · it gets its AP.
 - **In a turn,** in any order and as often as the AP allow:
   - **Step:** onto a free neighbouring square, paid with **1 Tempo while the Copy has any left, then with 1 AP;** the order of the round stays that of the Tempo a Copy started with.
   - **Skill:** the AP on its card; each skill once per turn.
@@ -65,10 +65,10 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 | Terrain | What it does |
 |---|---|
 | Plain | nothing |
-| Block | blocks steps and pushes; skills pass over it. **A push or a pull moves it,** always 1 square, if the square behind it is free. What it comes to stand on lies under it unchanged, and a Current carries it 1 square on. An announced attack breaks every Block in its squares, before anyone is moved |
-| Current | has a direction. A Copy that enters is carried 1 square that way, at once; **a Current carries a Copy once per action.** It carries the Copy alone: no row moves, and a square that is not free (the edge, a Block, anyone on it) keeps the Copy where it is. A Copy still standing on it at the start of its own turn is carried again. A Current carries no Statue |
+| Block | blocks steps and pushes; skills pass over it. **A push or a pull moves it,** always 1 square, if the square behind it is free. What it comes to stand on lies under it unchanged, and a Flow carries it 1 square on. An announced attack breaks every Block in its squares, before anyone is moved |
+| Flow | has a direction. A Copy that enters is carried 1 square that way, at once; **a Flow carries a Copy once per action.** It carries the Copy alone: no row moves, and a square that is not free (the edge, a Block, anyone on it) keeps the Copy where it is. A Copy still standing on it at the start of its own turn is carried again. A Flow carries no Statue |
 
-- **What lies on a board** (working values): 6 Blocks and 4 Currents on 7 × 7, 2 and 2 on 5 × 5, each on a square drawn for it alone, anywhere.
+- **What lies on a board** (working values): 6 Blocks and 4 Flows on 7 × 7, 2 and 2 on 5 × 5, each on a square drawn for it alone, anywhere.
 - **Every Block of a board has the same look,** the look of the board ([concept_art/board.md](../concept_art/board.md#the-looks)), whoever laid it. A look changes no rule.
 
 **The edge falls:** at the start of round 6 and of every third round after it the outermost ring of the board falls, with all that stands on it, Statues too, whatever guards it: 7 × 7 becomes 5 × 5, then 3 × 3, then one square; 5 × 5 becomes 3 × 3, then one square. The ring is marked in the round before. The new edge blocks like the old one. So no battle outlasts round 12; when the last Statues of both sides fall together, it is a draw.
@@ -83,7 +83,7 @@ A skill faces one of the four directions and takes the squares of its shape ([mo
 | **Announced attack** | at the start of its Copy's next turn | damage and perhaps a push or pull; **announcing it ends the turn** |
 | **Rush** | at once | the Copy runs straight up to its range and enters every square on the way; the first in the way is struck and pushed, and the rush stops |
 | **Announced rush** | at the start of its Copy's next turn | a rush that strikes hard; as every announced attack it first breaks the Blocks on its way; announcing it ends the turn |
-| **Terrain** | at once | Plain squares of its shape become a Block, or a Current that carries the way the skill faces. Laid as a cup (3 sides of the second square ahead, open toward the user), Blocks shut that square in and Currents carry back onto it |
+| **Terrain** | at once | Plain squares of its shape become a Block, or a Flow that carries the way the skill faces. Laid as a cup (3 sides of the second square ahead, open toward the user), Blocks shut that square in and Flows carry back onto it |
 | **Marker** | at once | the first use marks the square the Copy stands on; the next use brings it back there, once, if the square is free |
 | **Swap** | at once | changes places with the first Copy in its shape |
 | **Leap over** | at once | the Copy lands on the furthest free square within its range, over everything |

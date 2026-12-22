@@ -17,7 +17,7 @@ What a monster is made of and how it grows. The battle itself: [battle.md](battl
 
 - **A monster is the mould of a Statue** whose Copies fight as it ([battle.md §2](battle.md#2-statue-and-copies)).
 - **64 monsters are built,** one per pair of Kin and Element; about 100 are the aim.
-- **A monster starts with its own skill alone;** every other skill is taken with a rise. **Every own skill is an announced attack without a push or a pull,** as is a skill taught by an own mastery. They differ by shape, reach or a rush, and some do **one thing besides** when they act: hold the Copies struck, leave Blocks or Currents, or give their Copy 1 AP. Pushing and pulling are learned.
+- **A monster starts with its own skill alone;** every other skill is taken with a rise. **Every own skill is an announced attack without a push or a pull,** as is a skill taught by an own mastery. They differ by shape, reach or a rush, and some do **one thing besides** when they act: hold the Copies struck, leave Blocks or Flows, or give their Copy 1 AP. Pushing and pulling are learned.
 - **Start stats:** HP and Tempo add up to 6, with Tempo from 1 to 4; 3 AP, and 4 AP with a Tempo of 1 or 2. HP are the HP of a Copy.
 
 ## 2. Kins
@@ -83,7 +83,7 @@ A shape upgrade takes a skill one step up its family.
 
 - **Every branch ends in a choice:** at Immortal it offers masteries, and the monster takes one, for no rise.
 - **The masteries of the stat branches:** Bulwark: 4 HP · Steadfast · Evasive. Runner: 2 Tempo · Long Stride · Eager. Striker: 1 more damage of both kinds · 1 AP · Raptor. Balanced: 1 AP · 2 HP and 1 Tempo · 1 more damage of both kinds.
-- **One home for every special thing;** the pool hands them out. Scaled: the rush that pushes · Winged: the leap over · Stone: the heavy push · Flora: holding · Spirit: marker and swap · Beast: damage near · Aquatic: pulls that hurt · Earth: Blocks · Water: Currents · Shadow: turning an attack · Fire: the widest announced area · Thunder: announced at a distance · Wind: the longest push · Metal: damage near · Wood: saved AP.
+- **One home for every special thing;** the pool hands them out. Scaled: the rush that pushes · Winged: the leap over · Stone: the heavy push · Flora: holding · Spirit: marker and swap · Beast: damage near · Aquatic: pulls that hurt · Earth: Blocks · Water: Flows · Shadow: turning an attack · Fire: the widest announced area · Thunder: announced at a distance · Wind: the longest push · Metal: damage near · Wood: saved AP.
 - **Stats stand in the stat branch only** (and a few in the pool): Kin and Element give no stat node. A stat node is named by its stat: Vitality (HP), Swiftness (Tempo), Drive (AP), numbered inside a branch.
 - **Far more nodes than rises** is meant: about 50 nodes against 15 to 17 rises, with room for rises earned elsewhere.
 

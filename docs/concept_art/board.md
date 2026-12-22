@@ -2,7 +2,7 @@
 
 What the board shows. Rules: [docs/battle.md §4](../battle/battle.md#4-the-board). Announced attacks and markers are lines the game lays over the squares and need no picture; neither do the plate under the board and the lines between the squares.
 
-**Status: draft.** The prompts ask for the look of the overworld, stylized hand-painted fantasy ([overworld.md](overworld.md#the-look-of-the-overworld)), so that a battle happens in the same world the tamer walks; the monsters keep the look of their models. In the game: the plain ground, the Current (Nano Banana 2 with a reference) and the four Blocks of the regions; only the meadow's is shown so far.
+**Status: draft.** The prompts ask for the look of the overworld, stylized hand-painted fantasy ([overworld.md](overworld.md#the-look-of-the-overworld)), so that a battle happens in the same world the tamer walks; the monsters keep the look of their models. In the game: the plain ground, the Flow (Nano Banana 2 with a reference) and the four Blocks of the regions; only the meadow's is shown so far.
 
 **Every prompt with a reference picture** of the overworld as the style reference: [the sunny screen](overworld/reference_sunny.png) or [the glade](overworld/reference_glade.png); the Blocks also with the plain ground once it is made.
 
@@ -12,12 +12,12 @@ The board has two layers, and a picture belongs to exactly one of them.
 
 | Layer | What | How it is made | What the game does with it |
 |---|---|---|---|
-| The ground | what a Copy can step on: Plain, Current | a flat picture, seen straight from above, quiet and of a middle brightness | lays it as the one sheet under all squares |
+| The ground | what a Copy can step on: Plain, Flow | a flat picture, seen straight from above, quiet and of a middle brightness | lays it as the one sheet under all squares |
 | What stands | what takes a square: the Block (and every figure, [monsters.md](monsters.md)) | one object in three-quarter view from slightly above on flat grey; with the grey cut away a picture | stands it on its square with a shadow |
 
 - **The game marks the sides:** a Copy stands on a disc in the colour of its side (the opponent's with a rim of points, so a side is known without its colour), a Statue on a plinth, a Block on stone grey. So no picture paints a disc, a base, a ring or a shadow of its own.
 - **The ground stays quiet:** strong colour and light belong to what stands and to the lines of the game; a ground never looks like an obstacle.
-- **Red is damage** everywhere in the game and the colour of no side; the sides are ink blue and amber. Blue carries (Current).
+- **Red is damage** everywhere in the game and the colour of no side; the sides are ink blue and amber. Blue carries (Flow).
 
 ## The Looks
 
@@ -40,9 +40,9 @@ The sheet under all squares: nothing happens here, and it must stay quiet so eve
 Seamless tileable top-down texture, 1024x1024, the ground of a board in a turn-based tactics game of a xianxia / wuxia fantasy world, seen straight down from directly above, no perspective, no horizon, in the painting style, colours and brushwork of the reference picture. Surface: one single continuous sheet of old weathered bedrock worn smooth, without any slabs, tiles, joints or grid of lines, a soft warm grey with a faint sage-green tone, a few soft patches of lighter and darker stone, a few short fine cracks drawn with thin dark lines, a few tiny tufts of moss and specks of sand, mostly empty and very quiet. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, soft painted brushwork, matte, low in contrast, of a middle brightness (around #8A8C84) so that dark creatures and bright effects both stand out on it; warm, even daylight; no strong highlights, no deep shadows. The game draws the grid of the board itself, so the picture has none. The texture must tile without seams on all four sides. No separate slabs, no joints, no tiles, no border, frame, grid lines, symbols, runes or text. No moss, no water, no objects, no characters.
 ```
 
-## Current
+## Flow
 
-**Done:** in the game as `godot/battle/board/pictures/current.png` (Nano Banana 2): three arrowheads pointing north, turned the way the Current carries.
+**Done:** in the game as `godot/battle/board/pictures/flow.png` (Nano Banana 2): three arrowheads pointing north, turned the way the Flow carries.
 
 Carries a monster that enters one square on. No water: a mark whose form is the way it carries, so nothing is laid over it. The game turns the picture; in the picture it points to the top. One picture in the middle of its square, the same for every Element.
 

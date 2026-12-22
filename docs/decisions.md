@@ -191,6 +191,7 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-17 | The price of a node | A node says its price; no rule of prices for the Statue | 2 or 3 rises for every hit or Copy, strictly | — | [monsters.md §5](battle/monsters.md#5-the-statue) |
 | 2026-12-17 | Rules settled, numbers not | The rules of battle, monsters and tamer are decided and the specification; the numbers stay working values until played; the four changes of rules are built in the present code too | numbers settled as well; changes in the rebuild only | — | [battle.md](battle/battle.md) |
 | 2026-12-17 | The jiangshi is the Gravebound | The Spirit of Earth, a hopping corpse, is named Gravebound (id `gravebound`) | Gravehopper, Sealcorpse, Stiffwalker | “hopper” sounds like a grasshopper, light and cute | `godot/data/species/gravebound.tres` |
+| 2026-12-22 | The name of the Current | The ground that carries a Copy one square is named **Flow**; rows above that say Current mean it | Current (a name from an earlier round), Arrow, Gale, Drift, Carry, Qi Flow | the user: Drift fits a bit better than Current but not well enough; of Carry and Flow, Flow reads as a thing that lies on the board | [battle.md §4](battle/battle.md#4-the-board) |
 
 ## Overworld
 

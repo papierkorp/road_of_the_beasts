@@ -12,5 +12,5 @@ damage = 2
 push = 0
 shape = &"line3"
 reach = 0
-also = &"current"
+also = &"flow"
 upgrades = Array[Dictionary]([{"name": "Fierce Rain Spear", "effect": "damage", "value": 1}, {"name": "Quick Rain Spear", "effect": "cost", "value": 1}])

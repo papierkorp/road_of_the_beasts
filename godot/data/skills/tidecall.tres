@@ -12,5 +12,5 @@ damage = 1
 push = 0
 shape = &"ring2"
 reach = 0
-also = &"current"
+also = &"flow"
 upgrades = Array[Dictionary]([{"name": "Fierce Tide Call", "effect": "damage", "value": 1}, {"name": "Wide Tide Call", "effect": "shape", "value": "burst"}, {"name": "Quick Tide Call", "effect": "cost", "value": 1}])

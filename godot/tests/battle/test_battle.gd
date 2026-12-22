@@ -281,8 +281,8 @@ func test_an_own_skill_does_one_thing_besides_when_it_acts() -> void:
 	assert_int(x.ground(Vector2i(2, 3))).is_equal(NxBattle.BLOCK)
 	assert_int(x.ground(Vector2i(2, 2))).is_equal(NxBattle.BLOCK)
 	a.pos = Vector2i(5, 4)
-	x._apply_skill(a, a.skills[2], 0)                              # Undertow: Currents toward the Copy
-	assert_int(x.ground(Vector2i(5, 3))).is_equal(NxBattle.CURRENT_S)
+	x._apply_skill(a, a.skills[2], 0)                              # Undertow: Flows toward the Copy
+	assert_int(x.ground(Vector2i(5, 3))).is_equal(NxBattle.FLOW_S)
 	var before := a.boost
 	x._apply_skill(a, a.skills[3], 0)                              # Searing Roar: 1 AP more in its next turn
 	assert_int(a.boost).is_equal(before + 1)
@@ -337,7 +337,7 @@ func test_the_passives_of_scaled_winged_flora_and_spirit() -> void:
 	a.ap = 3
 	x.use_skill(0, 0)
 	assert_int(foe2.held).is_equal(0)
-	x.terrain[0 * NxBattle.SIZE + 5] = NxBattle.CURRENT_E          # and a Current does not carry it
+	x.terrain[0 * NxBattle.SIZE + 5] = NxBattle.FLOW_E          # and a Flow does not carry it
 	x._enter(foe2, Vector2i(5, 0))
 	assert_that(foe2.pos).is_equal(Vector2i(5, 0))
 	a.traits.append(&"bloodscent")                                 # Blood Scent: 1 more to a Copy that has lost HP
@@ -408,7 +408,7 @@ func test_an_attack_with_two_hits_takes_two_from_a_statue_and_a_bodyguard_takes_
 	x._announced = false
 
 
-func test_a_pull_moves_no_row_and_a_current_carries_once() -> void:
+func test_a_pull_moves_no_row_and_a_flow_carries_once() -> void:
 	var x := _battle(_monster("A", 3, [&"clawgrip", &"rend"]), _monster("B", 1, [&"ram", &"rend"], 2, 2))
 	var a := x.units[2]
 	var b1 := x.units[3]
@@ -419,11 +419,11 @@ func test_a_pull_moves_no_row_and_a_current_carries_once() -> void:
 	x.use_skill(0, 0)
 	assert_that(b2.pos).is_equal(Vector2i(6, 4))                   # b1 stands between: it does not come
 	assert_that(b1.pos).is_equal(Vector2i(6, 5))
-	x.terrain[3 * 7 + 1] = NxBattle.CURRENT_E
-	x.terrain[3 * 7 + 2] = NxBattle.CURRENT_E
+	x.terrain[3 * 7 + 1] = NxBattle.FLOW_E
+	x.terrain[3 * 7 + 2] = NxBattle.FLOW_E
 	a.pos = Vector2i(1, 4)
 	a.pace = 3
-	x.step(0)                                                      # onto a Current east: carried one square, not two
+	x.step(0)                                                      # onto a Flow east: carried one square, not two
 	assert_that(a.pos).is_equal(Vector2i(2, 3))
 
 
@@ -596,15 +596,15 @@ func test_an_announced_rush_breaks_the_blocks_on_its_way() -> void:
 	assert_that(a.pos).is_equal(Vector2i(3, 1))                    # it runs its whole reach
 
 
-func test_a_current_carries_the_copy_alone_and_a_square_not_free_keeps_it() -> void:
+func test_a_flow_carries_the_copy_alone_and_a_square_not_free_keeps_it() -> void:
 	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
 	var a := x.units[2]
 	var b := x.units[3]
-	x.terrain[3 * 7 + 1] = NxBattle.CURRENT_E
+	x.terrain[3 * 7 + 1] = NxBattle.FLOW_E
 	a.pos = Vector2i(1, 4)
 	b.pos = Vector2i(2, 3)
 	a.pace = 3
-	x.step(0)                                                      # onto a Current east, whose next square is taken
+	x.step(0)                                                      # onto a Flow east, whose next square is taken
 	assert_that(a.pos).is_equal(Vector2i(1, 3))
 	assert_that(b.pos).is_equal(Vector2i(2, 3))                    # no row is moved
 
@@ -682,7 +682,7 @@ func test_the_show_board_is_set_by_hand_and_nothing_ends_its_battle() -> void:
 	assert_bool(x.put_ground(Vector2i(5, 5), NxBattle.BLOCK, &"desert")).is_true()
 	assert_that(x.look(Vector2i(5, 5))).is_equal(&"desert")
 	assert_bool(x.put_ground(Vector2i(3, 2), NxBattle.BLOCK)).is_false()      # no Block where something stands
-	assert_bool(x.put_ground(Vector2i(1, 1), NxBattle.CURRENT_E)).is_true()
+	assert_bool(x.put_ground(Vector2i(1, 1), NxBattle.FLOW_E)).is_true()
 	assert_bool(x.take(Vector2i(5, 5)) and x.ground(Vector2i(5, 5)) == NxBattle.PLAIN).is_true()
 	assert_bool(x.take(Vector2i(5, 5))).is_false()                 # a bare square
 	assert_bool(x.take(Vector2i(0, 0)) and not st.alive).is_true()

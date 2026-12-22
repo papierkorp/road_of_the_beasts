@@ -11,9 +11,9 @@ static var SIZE := 7
 ## The board a battle of `team` monsters a side is fought on.
 static func board_size(team: int) -> int:
 	return 5 if team <= 1 else 7
-## A Current carries north, east, south or west: `CURRENT_N + direction`.
-enum {PLAIN, BLOCK, CURRENT_N, CURRENT_E, CURRENT_S, CURRENT_W}
-const TERRAIN_NAMES: Array[String] = ["Plain", "Block", "Current north", "Current east", "Current south", "Current west"]
+## A Flow carries north, east, south or west: `FLOW_N + direction`.
+enum {PLAIN, BLOCK, FLOW_N, FLOW_E, FLOW_S, FLOW_W}
+const TERRAIN_NAMES: Array[String] = ["Plain", "Block", "Flow north", "Flow east", "Flow south", "Flow west"]
 ## Squares a tamer skill takes around the square it is aimed at.
 const TAMER_SHAPES := {
 	&"single": [Vector2i.ZERO],
@@ -23,9 +23,9 @@ const TAMER_SHAPES := {
 ## North, east, south, west.
 const DIRS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
 const DIR_NAMES: Array[String] = ["north", "east", "south", "west"]
-## Blocks and Currents on the board of 7 × 7 (the board of 5 × 5: `SMALL_BOARD` of each); it holds nothing else.
+## Blocks and Flows on the board of 7 × 7 (the board of 5 × 5: `SMALL_BOARD` of each); it holds nothing else.
 const BLOCKS := 6
-const CURRENTS := 4
+const FLOWS := 4
 const SMALL_BOARD := 2
 ## The order in which a Statue looks for the square of a Copy beside it: north, west, south, east (`DIRS`).
 const BESIDE: Array[int] = [0, 3, 2, 1]
@@ -82,7 +82,7 @@ var endless := false
 var rings := 0
 ## An announced attack is acting: only then a Statue takes a hit.
 var _announced := false
-## What a Current has carried in the action that is running: a Current carries each once per action.
+## What a Flow has carried in the action that is running: a Flow carries each once per action.
 var _carried := {}
 ## The Copy whose skill is acting.
 var _by: NxUnit = null
@@ -98,19 +98,19 @@ static func new_tamer(skills: Array = []) -> Dictionary:
 
 
 ## A battle of two teams: every monster is the mould of a Statue, which the sides set before round 1 (`placing`).
-## The board is drawn from `seed`: Blocks and Currents, each on a square drawn for it alone, anywhere; the board
+## The board is drawn from `seed`: Blocks and Flows, each on a square drawn for it alone, anywhere; the board
 ## has no sides.
 static func create(team_a: Array[NxUnit], team_b: Array[NxUnit], seed: int) -> NxBattle:
 	var b := NxBattle.new()
 	b._rng.seed = seed + 31
 	b.terrain.resize(SIZE * SIZE)
 	var blocks := SMALL_BOARD if SIZE < 7 else BLOCKS
-	for k in blocks + (SMALL_BOARD if SIZE < 7 else CURRENTS):
+	for k in blocks + (SMALL_BOARD if SIZE < 7 else FLOWS):
 		var free: Array[int] = []
 		for at in b.terrain.size():
 			if b.terrain[at] == PLAIN:
 				free.append(at)
-		b.terrain[free[b._rng.randi_range(0, free.size() - 1)]] = BLOCK if k < blocks else CURRENT_N + b._rng.randi_range(0, 3)
+		b.terrain[free[b._rng.randi_range(0, free.size() - 1)]] = BLOCK if k < blocks else FLOW_N + b._rng.randi_range(0, 3)
 	var teams: Array = [team_a, team_b]
 	for side in 2:
 		for i in teams[side].size():
@@ -411,7 +411,7 @@ func _next_round() -> void:
 	_begin_turn()
 
 
-## The start of a turn: the announced attack acts, a Current carries, then the AP are there.
+## The start of a turn: the announced attack acts, a Flow carries, then the AP are there.
 func _begin_turn() -> void:
 	var u := active()
 	serial += 1
@@ -948,13 +948,13 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 			_dash(u, card, dir)
 		&"terrain":
 			var block: bool = card.get("lays", &"block") == &"block"
-			var kind: int = BLOCK if block else CURRENT_N + dir
+			var kind: int = BLOCK if block else FLOW_N + dir
 			var centre := u.pos + DIRS[dir] * NxContent.CUP_CENTRE.x
 			for c in area(u, card, dir):
 				if ground(c) != PLAIN or (block and unit_at(c) != null):
 					continue
-				if not block and card.shape == &"cup":       # a cup of Currents carries toward the square it stands around
-					kind = CURRENT_N + DIRS.find(centre - c)
+				if not block and card.shape == &"cup":       # a cup of Flows carries toward the square it stands around
+					kind = FLOW_N + DIRS.find(centre - c)
 				terrain[_at(c)] = kind
 				_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[kind]], 0, c, c)
 				var on := unit_at(c)
@@ -1022,8 +1022,8 @@ func _also(u: NxUnit, card: Dictionary, dir: int) -> void:
 				if ground(c) == PLAIN and unit_at(c) == null:
 					terrain[_at(c)] = BLOCK
 					_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[BLOCK]], 0, c, c)
-		&"current":
-			var kind := CURRENT_N + (dir + 2) % 4       # toward the Copy
+		&"flow":
+			var kind := FLOW_N + (dir + 2) % 4       # toward the Copy
 			for c in area(u, card, dir):
 				if ground(c) == PLAIN and (unit_at(c) == null or not unit_at(c).statue):
 					terrain[_at(c)] = kind
@@ -1097,7 +1097,7 @@ func _marker(u: NxUnit, card: Dictionary) -> void:
 				_move_block(u.pos + d, d)
 
 
-## Changes places with the first Copy in the shape; a Current carries both from their new squares.
+## Changes places with the first Copy in the shape; a Flow carries both from their new squares.
 func _swap(u: NxUnit, card: Dictionary, dir: int) -> void:
 	for c in area(u, card, dir):
 		var t := unit_at(c)
@@ -1206,14 +1206,14 @@ func _acting_side() -> int:
 
 
 ## A push or a pull moves a Block: it is heavy and goes one square, whatever the skill says. A blocked way leaves
-## it where it is. What it comes to stand on stays under it; a Current carries it one square on, once.
+## it where it is. What it comes to stand on stays under it; a Flow carries it one square on, once.
 func _move_block(c: Vector2i, d: Vector2i) -> void:
 	if not inside(c) or ground(c) != BLOCK:
 		return
 	var to := _slide_block(c, d)
 	var g: int = under.get(to, PLAIN)
-	if to != c and g >= CURRENT_N and g <= CURRENT_W:
-		_slide_block(to, DIRS[g - CURRENT_N])
+	if to != c and g >= FLOW_N and g <= FLOW_W:
+		_slide_block(to, DIRS[g - FLOW_N])
 
 
 ## One square for a Block; returns where it lies afterwards.
@@ -1239,7 +1239,7 @@ func _lift_block(c: Vector2i) -> void:
 	under.erase(c)
 
 
-## A Copy enters a square, by a step or by being moved; a Current there carries it on.
+## A Copy enters a square, by a step or by being moved; a Flow there carries it on.
 func _enter(u: NxUnit, c: Vector2i, how := "move") -> void:
 	var from := u.pos
 	u.pos = c
@@ -1247,17 +1247,17 @@ func _enter(u: NxUnit, c: Vector2i, how := "move") -> void:
 	_carry(u)
 
 
-## A Current moves the Copy on it one square its way, once per action. It carries the Copy alone: no row moves,
+## A Flow moves the Copy on it one square its way, once per action. It carries the Copy alone: no row moves,
 ## and a square that is not free (the edge, a Block, anyone on it) keeps it where it is.
 func _carry(u: NxUnit) -> void:
 	var g := ground(u.pos)
-	if not u.alive or u.statue or g < CURRENT_N or g > CURRENT_W or _carried.has(u.index) or u.traits.has(&"sure") or u.traits.has(&"aloft"):
+	if not u.alive or u.statue or g < FLOW_N or g > FLOW_W or _carried.has(u.index) or u.traits.has(&"sure") or u.traits.has(&"aloft"):
 		return
 	_carried[u.index] = true
-	var c := u.pos + DIRS[g - CURRENT_N]
+	var c := u.pos + DIRS[g - FLOW_N]
 	if not inside(c) or ground(c) == BLOCK or unit_at(c) != null:
 		return
-	_log("current", u, "%s is carried by a Current" % u.name)
+	_log("flow", u, "%s is carried by a Flow" % u.name)
 	u.shoved = true
 	_enter(u, c, "push")
 

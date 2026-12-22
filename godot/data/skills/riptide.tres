@@ -12,5 +12,5 @@ damage = 0
 push = 0
 shape = &"line2"
 reach = 0
-lays = &"current"
+lays = &"flow"
 upgrades = Array[Dictionary]([{"name": "Fierce Riptide", "effect": "damage", "value": 1}, {"name": "Whirling Riptide", "effect": "shape", "value": "cup"}])

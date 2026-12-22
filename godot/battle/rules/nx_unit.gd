@@ -29,7 +29,7 @@ var alive := true
 var held := 0
 ## Steps of this turn that cost nothing yet (Skitter, Stubborn).
 var free_steps := 0
-## Moved by a push, a pull or a Current since its last turn began.
+## Moved by a push, a pull or a Flow since its last turn began.
 var shoved := false
 ## Passives taken in the tree (`NxContent.TRAITS`).
 var traits: Array[StringName] = []

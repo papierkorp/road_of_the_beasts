@@ -24,7 +24,7 @@ The reworked progression ([monsters.md](../../../battle/monsters.md)):
 - **Stat branch:** 7 nodes and a mastery, one of three; which masteries; with a point of HP at 2 HP, Giant gives 4 HP and Hale and Swift 2 HP.
 - **Special branch:** the pool has masteries too, 2 or 3 are drawn, one is taken; which they are; Swiftness of the pool gives 1.
 - **A third skill at Core** for every Kin and Element; nine are new (Rampage, Quake, Briar, Maelstrom, Poltergeist, Geyser, Rampart, Impale, Gale), the others came from the pool.
-- **Own skills:** new shapes and numbers; four do one thing besides when they act (Hook holds, Heave leaves Blocks, Undertow Currents, Searing Roar gives 1 AP). Boulder is gone.
+- **Own skills:** new shapes and numbers; four do one thing besides when they act (Hook holds, Heave leaves Blocks, Undertow Flows, Searing Roar gives 1 AP). Boulder is gone.
 - **64 monsters,** one per pair of Kin and Element, with the names of the concept art: for each its start stats, its own skill (no two alike in kind, shape, cost, damage, reach and what it does besides) and its two masteries; the sign of its Element on its test body. The 13 new skills of an own mastery (3 AP most, 2 to 6 damage), and which passive each replaced.
 - **Own masteries of the first eleven:** all pairs; a plain damage mastery stayed with Emberspit alone; Galewing, Stoneward, Hivemite and Brinemaw raise their Statue.
 - **What sets each Kin and Element apart:** the sentence of each in the overview (`special` of its branch).
@@ -37,7 +37,7 @@ Chosen before, still open:
 - **Skills:** Tidal Wave pulls 1, Ram pushes 2, Spark costs 1, Snare is the first skill of Flora, Recall hurts without a push; the skills of an own mastery have no upgrades; two hits: the Maw, and Thunderstrike by its last upgrade.
 - **Two paths per Element:** which; **every Copy a Statue misses** comes together.
 - **Left as it is, to be looked at:** Gather with both upgrades; Pack Leader; Stillness with Hush holds Break; Raptor counts announced rushes; the AI never uses Recall and hardly Wall.
-- **Setting and board:** on a tie in Tempo side two sets first; 6 Blocks and 4 Currents on 7 × 7, 2 and 2 on 5 × 5.
+- **Setting and board:** on a tie in Tempo side two sets first; 6 Blocks and 4 Flows on 7 × 7, 2 and 2 on 5 × 5.
 - **Damage:** Steadfast and Evasive take 1 off; the falling edge takes everything; both sides without a Statue is a draw.
 - **The tamer:** which nine skills stayed; a second use opens at Core; Now! acts on Copies only; Again! gives no turn after an announcement; Bond counts a hit; skills per stage 2 : 3 : 3 : 1.
 - **Catching is gone from the battle;** [vision.md](../../../vision.md) still names it among the tamer skills (T67).

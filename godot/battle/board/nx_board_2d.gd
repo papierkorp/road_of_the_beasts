@@ -32,7 +32,7 @@ const LOOKS: Array[StringName] = [&"meadow", &"snow", &"desert", &"mountain"]
 ## The look of a board while a battle does not know its region, and of a look without a picture.
 const LOOK_DEFAULT := &"meadow"
 const BLOCK_SIZE := 0.84         # the width of the picture of a Block against a square
-const CURRENT_SIZE := 0.8        # the picture of a Current against a square
+const FLOW_SIZE := 0.8        # the picture of a Flow against a square
 const STONE := Color(0.62, 0.58, 0.52)      # the disc under what stands and belongs to no side
 const WATER := Color(0.45, 0.7, 0.9)
 const MUTE := Color(0.5, 0.45, 0.38)
@@ -646,8 +646,8 @@ func _draw_ground() -> void:
 					g.draw_rect(Rect2(_origin + Vector2(x, y) * _t, Vector2.ONE * _t), Color(UiTheme.INK, 0.28))
 	for y in n:
 		for x in n:
-			if _is_current(Vector2i(x, y)):
-				_draw_current(Vector2i(x, y))
+			if _is_flow(Vector2i(x, y)):
+				_draw_flow(Vector2i(x, y))
 	var line := GROUND_LINE
 	for k in range(1, n):
 		g.draw_line(_origin + Vector2(k * _t, 0), _origin + Vector2(k * _t, n * _t), line, maxf(1.5, _t * 0.014), true)
@@ -668,19 +668,19 @@ func _picture(name: String) -> Texture2D:
 	return _art[name]
 
 
-func _is_current(p: Vector2i) -> bool:
-	return battle.inside(p) and battle.ground(p) >= NxBattle.CURRENT_N and battle.ground(p) <= NxBattle.CURRENT_W
+func _is_flow(p: Vector2i) -> bool:
+	return battle.inside(p) and battle.ground(p) >= NxBattle.FLOW_N and battle.ground(p) <= NxBattle.FLOW_W
 
 
-## A Current: its picture (`current.png`, pointing north) turned the way it carries; without one, a sweep of the
+## A Flow: its picture (`flow.png`, pointing north) turned the way it carries; without one, a sweep of the
 ## brush drawn here: three strokes set in thin and pale and swell toward the front, the middle one ahead of the
 ## others and ending in a head.
-func _draw_current(p: Vector2i) -> void:
+func _draw_flow(p: Vector2i) -> void:
 	var g := _ground
-	var d := Vector2(NxBattle.DIRS[battle.ground(p) - NxBattle.CURRENT_N])
-	if ResourceLoader.exists(ART_DIR + "current.png"):
-		var pic := _picture("current")
-		var size := Vector2(pic.get_size()) * (_t * CURRENT_SIZE / maxf(pic.get_width(), pic.get_height()))
+	var d := Vector2(NxBattle.DIRS[battle.ground(p) - NxBattle.FLOW_N])
+	if ResourceLoader.exists(ART_DIR + "flow.png"):
+		var pic := _picture("flow")
+		var size := Vector2(pic.get_size()) * (_t * FLOW_SIZE / maxf(pic.get_width(), pic.get_height()))
 		g.draw_set_transform(_centre(p), d.angle() + PI / 2.0)
 		g.draw_texture_rect(pic, Rect2(-size / 2.0, size), false)
 		g.draw_set_transform(Vector2.ZERO)

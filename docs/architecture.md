@@ -101,7 +101,7 @@ The builder is the only code that reads branches and nodes; the battle reads onl
 class_name BattleSetup              # what the caller gives
 var sides: Array[SideSetup]         # two
 var board_size := 5                 # 5 one against one, 7 with more
-var board: BoardPreset = null       # null: Blocks and Currents drawn from the seed
+var board: BoardPreset = null       # null: Blocks and Flows drawn from the seed
 var seed := 0
 
 class_name SideSetup
@@ -145,7 +145,7 @@ var fallen: Array[...]              # which Statues and Copies fell, per side
 |---|---|
 | `setup.gd` | drawing the board, setting the Statues, the first Copies |
 | `turns.gd` | the round, the order by Tempo and ties, the start of a turn in its order, extra turns, the end of the battle |
-| `movement.gd` | steps, push and pull of a row, Blocks moved, Currents, Statues and the Plinth |
+| `movement.gd` | steps, push and pull of a row, Blocks moved, Flows, Statues and the Plinth |
 | `damage.gd` | damage and hits, Guard, Bodyguard, falling, the Copies a Statue calls again |
 | `skills/` | one handler per kind: area, preview and what it does; a table maps kind to handler |
 | `traits.gd` | the passives of Kins and masteries, the Statue traits on their one trigger |

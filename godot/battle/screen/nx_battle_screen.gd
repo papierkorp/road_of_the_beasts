@@ -107,8 +107,8 @@ func _new_battle() -> void:
 	_set_next()
 
 
-## The show board: the Block of every region and the four Currents, row by row from the far side. No
-## monster stands on it: the tools of the left panel set Copies, Statues, Blocks and Currents and clear squares
+## The show board: the Block of every region and the four Flows, row by row from the far side. No
+## monster stands on it: the tools of the left panel set Copies, Statues, Blocks and Flows and clear squares
 ## (`_bench_tap`), nothing ends the battle, and a Copy has endless AP and Tempo.
 func _lay_showcase() -> void:
 	b.terrain.fill(NxBattle.PLAIN)
@@ -123,7 +123,7 @@ func _lay_showcase() -> void:
 		b.terrain[b._at(at)] = NxBattle.BLOCK
 		b.block_look[b._at(at)] = look
 	for d in 4:
-		b.terrain[b._at(free.pop_front())] = NxBattle.CURRENT_N + d
+		b.terrain[b._at(free.pop_front())] = NxBattle.FLOW_N + d
 
 
 func _show_board() -> void:
@@ -274,7 +274,7 @@ func _build_bench(left: VBoxContainer) -> void:
 	for look in NxBoard2D.LOOKS:
 		_bench_items.append(["A tap lays a Block · %s" % String(look).capitalize(), &"ground", NxBattle.BLOCK, look])
 	for d in 4:
-		_bench_items.append(["A tap lays a Current %s" % NxBattle.DIR_NAMES[d], &"ground", NxBattle.CURRENT_N + d, &""])
+		_bench_items.append(["A tap lays a Flow %s" % NxBattle.DIR_NAMES[d], &"ground", NxBattle.FLOW_N + d, &""])
 	_bench_items.append(["A tap lays Plain ground", &"ground", NxBattle.PLAIN, &""])
 	_bench_items.append(["A tap clears the square", &"clear"])
 	_bench = OptionButton.new()
@@ -513,7 +513,7 @@ func _show_card() -> void:
 	var seen: int = _view.inspected
 	var shown := b.units[seen] if seen >= 0 and b.units[seen].alive else b.active()
 	if shown == null and NxSession.showcase:           # the show board while no Copy stands
-		_card.text = "[font_size=26][color=#%s]Show board[/color][/font_size]\nChoose on the left what a tap on a square sets: a [b]Copy[/b] or a [b]Statue[/b] of the chosen monster for the chosen side, a [b]Block[/b] of a region, a [b]Current[/b], Plain ground, or nothing (the square is cleared).\n\nA Copy has endless AP and Tempo and may use a skill again and again. Both sides are played here, nothing ends the battle, and a Statue calls no Copies.%s" % [UiTheme.OCHRE.to_html(false), _square_text(_look)]
+		_card.text = "[font_size=26][color=#%s]Show board[/color][/font_size]\nChoose on the left what a tap on a square sets: a [b]Copy[/b] or a [b]Statue[/b] of the chosen monster for the chosen side, a [b]Block[/b] of a region, a [b]Flow[/b], Plain ground, or nothing (the square is cleared).\n\nA Copy has endless AP and Tempo and may use a skill again and again. Both sides are played here, nothing ends the battle, and a Statue calls no Copies.%s" % [UiTheme.OCHRE.to_html(false), _square_text(_look)]
 		return
 	if shown == null:                         # a statue battle before it starts: what to do, and whose Statue is set
 		var t := "[font_size=26][color=#%s]Set your Statues[/color][/font_size]\n" % UiTheme.OCHRE.to_html(false)
@@ -554,8 +554,8 @@ func _square_text(c: Vector2i) -> String:
 	var lines: Array[String] = []
 	match b.ground(c):
 		NxBattle.BLOCK: lines.append("[b]Block[/b] · blocks steps and pushes · a push moves it 1 square")
-		NxBattle.CURRENT_N, NxBattle.CURRENT_E, NxBattle.CURRENT_S, NxBattle.CURRENT_W:
-			lines.append("[b]Current[/b] · carries 1 square %s, on entering and at the start of a turn" % NxBattle.DIR_NAMES[b.ground(c) - NxBattle.CURRENT_N])
+		NxBattle.FLOW_N, NxBattle.FLOW_E, NxBattle.FLOW_S, NxBattle.FLOW_W:
+			lines.append("[b]Flow[/b] · carries 1 square %s, on entering and at the start of a turn" % NxBattle.DIR_NAMES[b.ground(c) - NxBattle.FLOW_N])
 	if b.edge_round() > 0 and b.on_edge(c):
 		lines.append("[color=#%s][b]The edge[/b] · falls at the start of round %d[/color]" % [UiTheme.CINNABAR.to_html(false), b.edge_round()])
 	for u in b.units:

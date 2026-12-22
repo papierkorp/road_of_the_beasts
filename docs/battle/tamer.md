@@ -59,4 +59,4 @@ Bought with the same points as the upgrades; the number is the tier.
 | Head Start (2) | the own Copies have 1 AP more in round 1 |
 | Extra Slot (2) | one more skill is carried |
 | Bond (3) | every hit an announced attack deals an own Statue gives the tamer one more use of a skill in this battle, whether one was used or not; the falling edge gives none |
-| Quick Hand (3) | once per battle a tamer skill may be used in an enemy's turn, after its start (its announced attack, a Bolt and a Current have acted) and before its first action; it counts as a use |
+| Quick Hand (3) | once per battle a tamer skill may be used in an enemy's turn, after its start (its announced attack, a Bolt and a Flow have acted) and before its first action; it counts as a use |
