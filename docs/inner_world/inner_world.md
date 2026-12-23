@@ -81,7 +81,7 @@ The tamer's own world, beside the overworld.
 ## 4. Crafts
 
 - **Each craft has one job:** alchemy makes what is used up for growth, smithing what is worn, arrays places (zones here, seals in the overworld). What each makes rises with the stages and is added piece by piece.
-- **Alchemy** makes pills that make monsters and the tamer stronger; its recipes are found by trying (T87). Some are needed all the time (growth), some are special: widening the inner world, more HP, AP or Tempo for a monster’s Copies in battle.
+- **Alchemy** makes pills that make monsters and the tamer stronger; its recipes are found by trying (T87).
 - **A pill is brewed turn by turn:** each turn an ingredient goes into the cauldron or one waits, then all in it cook; each is ripe for some turns only; a property two ripe ingredients share becomes the pill. Only what was seen is known. The level of the craft adds the fire, a third ingredient, further properties (harmful ones among them) and ingredients that change the fire.
 - **Smithing** makes pieces worn in the overworld, for its effects there (as places only a piece opens), none in a battle (T88).
 - **A piece is forged as a puzzle:** pieces of material are laid into the grid of a blank; where one element feeds another by the five phases a vein runs, else they crack. What runs through the veins decides what the piece does, the cracks how good it is; the patterns are found out. Smithing so has a feng shui of its own.
