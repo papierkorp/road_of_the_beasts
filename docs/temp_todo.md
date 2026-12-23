@@ -51,7 +51,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| Smithing prototype, preparations | Whether bend, split and mute add something or make it too easy | T88 |
+| Alchemy prototype (Overworld → Alchemy) | Fun beside smithing, signs enough, too hard or a chore | T87 |
+| Smithing prototype, preparations | Do they add something or make it too easy | T88 |
 | The inner world, second build (Overworld → map, key I or pause menu) | Laying pieces of land (R turns), painting the 12 grounds, arrays by two corners, homes of 8 squares with a monster, landmarks, the two buildings; whether it reads and feels right; kept after a restart | T86 |
 | Keys in the settings (Settings → Keys) | Changing a key, cancelling with the pause key, “Reset” | T89 |
 | A wild battle from the map (World → walk into a wild monster) | Whether the example team against one wild monster plays well, the way back to the map, a beaten monster gone | T85 |

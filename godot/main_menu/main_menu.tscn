@@ -180,6 +180,13 @@ layout_mode = 2
 tooltip_text = "A prototype to try: forging as a puzzle of materials and the five phases."
 text = "Smithing (prototype)"
 
+[node name="AlchemyButton" type="Button" parent="Center/Col/WorldMenu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 60)
+layout_mode = 2
+tooltip_text = "A prototype to try: brewing pills by the order of the ingredients and the height of the fire."
+text = "Alchemy (prototype)"
+
 [node name="WorldBackButton" type="Button" parent="Center/Col/WorldMenu"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 60)

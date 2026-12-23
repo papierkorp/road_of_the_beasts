@@ -1,9 +1,11 @@
 # T87 · Alchemy
 
 **Decided:** working values ([inner_world.md §4](../../../inner_world/inner_world.md#4-crafts)): alchemy has its place in the inner world; pills make monsters and the tamer stronger; recipes are found by trying.
-**Waiting for:** what a battle gives and how a step is gained (T67): a pill is a source of strength beside them.
+**Waiting for:** the user tries the alchemy prototype; what a battle gives and how a step is gained (T67).
 **Prerequisites:** T67, T92 (planting).
 **Sources:** the alchemy before the cut (git `b02a6d0^:docs/overworld.md` §6.6 and §7.5).
+
+**Built/Measured:** a prototype to try ([godot/README.md](../../../../godot/README.md)) of a way of trying with fire and order: the properties stay hidden, and each ingredient is ripe only for a while over a fire one raises and lowers; every pair sharing a property can be brewed in the best grade (tried out); not played.
 
 ## For the user to decide
 
