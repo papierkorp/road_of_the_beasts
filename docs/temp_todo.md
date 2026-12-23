@@ -37,14 +37,14 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Progression and economy: what the player earns, materials, which buildings, how one gets them | the order and drafts in the task | T96 |
+| 1 | Progression and economy: the first quest; amounts of Qi and spirit stones | no draft yet | T96 |
 | 2 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
 | 3 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
 | 4 | Crafts: the four ranks and their challenge; joining one school of three | as drafted | T94 |
 | 5 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
 | 6 | Inner world: what a landmark gives; the variants and upgrades of buildings | with the question of T90 | T91 |
 | 7 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
-| 8 | Frame: what a battle gives besides Qi, and the 64 milestones from 16 | as drafted | T67 |
+| 8 | Frame: the 16 parts of the milestones; more points or skills from the overworld | the examples in the task | T67 |
 | 9 | The artifact of the master (later, after progression and economy) | a bell from the master’s tomb, three stages from beast kings | T84 |
 
 ## Waiting for the User

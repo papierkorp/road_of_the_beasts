@@ -8,13 +8,13 @@
 
 To be talked over in this order; each recommendation is a draft.
 
-1. **A further kind of earning:** beside Qi, spirit stones and materials, a standing with the sects and craft schools that opens what cannot be bought (with T94).
-2. **The first quest:** what it is; it gives the blueprint of the Meditation Pavilion.
-3. **How monsters and the tamer rise** beside battles (with T67).
+1. **The first quest:** what it is; it gives the blueprint of the Meditation Pavilion.
+2. **The amounts of Qi and spirit stones:** what a battle gives, what a step costs, prices in towns. No draft yet.
 
 ## To confirm (chosen without the user)
 
 - The Meditation Pavilion costs 4 wood and 4 stone; a ground is paid in clay.
+- A monster without a home takes its steps on the pasture of the Heart.
 - Smithing takes the three qualities in place of its four: no crack Heaven, one or two Earth, more Mortal.
 
 **Done when:** the points are decided as working values and written into the rule files.

@@ -15,7 +15,8 @@ The game around the battle.
 - The tamer has a progression of its own beside that of the monsters, with tamer skills for the battle.
 - The first monster hatches from one of three eggs.
 - The goal is to defeat the Sovereign beast; the save goes on after it.
-- **Working values, to be tried in the game:** a battle gives Qi, more against a stronger opponent and almost none against a much weaker one; spirit stones are the money, and they can be absorbed for Qi at a loss, never made back from Qi; a stage needs a breakthrough, different from stage to stage, and what it asks for is a reason to go out into the overworld. A monster's breakthroughs are milestones met in the overworld, one set for each Kin (where or how) and each Element (with what) (16), met together (64 tasks), one set per stage, milestones of a single species as an extra; a milestone need not be a battle: reaching a place, taking a pill, mating with a partner of its species. Places of enlightenment give Qi once, and the player chooses who takes it: a monster of a fitting Kin or Element, or the tamer. Pills give strength (T87). A monster may stand above the tamer's stage; the milestones are its limit. How Qi becomes a step and what the milestones are: not defined (T67).
+- **Working values, to be tried in the game:** a battle gives Qi, more against a stronger opponent and almost none against a much weaker one; spirit stones are the money, and they can be absorbed for Qi at a loss, never made back from Qi; a stage needs a breakthrough, different from stage to stage, and what it asks for is a reason to go out into the overworld. A monster's breakthroughs are milestones met in the overworld, one set for each Kin (where or how) and each Element (with what) (16), met together as one task (64; a Fire Winged takes a Fire pill on a peak), one set per stage, milestones of a single species as an extra; a milestone need not be a battle: reaching a place, taking a pill, mating with a partner of its species. Places of enlightenment give Qi once, and the player chooses who takes it: a monster of a fitting Kin or Element, or the tamer. Pills give strength (T87). A monster may stand above the tamer's stage; the milestones are its limit. What the milestones are: not defined.
+- **Working values, to be tried in the game:** Qi becomes a step at once, without waiting, but only in the inner world: a monster's in its home, the tamer's in the Meditation Pavilion. Beside Qi, a strong beast gives a beast core and another tamer spirit stones; a wild monster gives Qi alone. Quests for a sect or a craft school raise the player's rank there, a few clear ranks and no currency; a rank opens what cannot be bought: rare blueprints, recipes, inner halls.
 - The tamer has an inner world of its own ([inner_world.md](../inner_world/inner_world.md)).
 
 ## 2. The Materials of the First Stage
@@ -47,6 +48,7 @@ Working values, to be tried in the game. The first stage takes about 3 hours, 18
 
 - The map: its form, its regions and what opens the way from one to the next.
 - How a monster is caught.
-- What a battle gives, and what a rise of a monster costs.
-- What lifts a monster and the tamer a step and a stage, and whether more points come from the overworld.
+- How much Qi a battle gives and a step costs, how many spirit stones a tamer gives.
+- The milestones, the breakthroughs of the tamer, and whether more points come from the overworld.
+- The ranks of the sects and craft schools.
 - Items.
