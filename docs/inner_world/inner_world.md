@@ -81,6 +81,7 @@ The tamer's own world, beside the overworld.
 - **A pill is brewed turn by turn:** each turn an ingredient goes into the cauldron or one waits, then all in it cook; each is ripe for some turns only; a property two ripe ingredients share becomes the pill. Only what was seen is known. The level of the craft adds the fire, a third ingredient, further properties (harmful ones among them) and ingredients that change the fire.
 - **Smithing** makes pieces worn in the overworld, for its effects there (as places only a piece opens), none in a battle (T88).
 - **A piece is forged as a puzzle:** pieces of material are laid into the grid of a blank; where one element feeds another by the five phases a vein runs, else they crack. What runs through the veins decides what the piece does, the cracks how good it is; the patterns are found out. Smithing so has a feng shui of its own.
+- **A part of an array is made as a puzzle:** flags are planted on a plate and the qi runs straight from each to the next until the circle closes through every eye of the pattern; lines never cross; the fewer flags, the higher the grade.
 - **Arrays** are the third craft (T93); they are also laid in the overworld, where they can open places; how: not defined (T93).
 - **Each craft is an occupation of its own,** taken or not: it has its own tree. Learning it is never given: alchemy, for instance, by finding out ingredients and their properties.
 - **Everything a craft makes can also be bought;** making it oneself, once learned, is cheaper.
