@@ -23,7 +23,8 @@ FACING = {"bloomwing": (None, None), "emberspit": (None, None), "bladesoul": (No
           "duskbat": ((-1, 0, 0), (0, -1, 0))}
 # the end of the wind-up of each attack, a share of the clip
 WIND = {"emberfang": 0.2, "cragboar": 0.2, "kilnguard": 0.3, "driftwisp": 0.22, "windwraith": 0.12, "duskbat": 0.2,
-        "mistray": 0.28, "dunecrawler": 0.36, "dustvulture": 0.36, "razorcrow": 0.36}
+        "mistray": 0.28, "dunecrawler": 0.36, "dustvulture": 0.36, "razorcrow": 0.36, "hookvine": 0.28,
+        "bladebamboo": 0.28, "rootcrag": 0.28, "mossidol": 0.28, "stoneward": 0.28, "tombwarrior": 0.28, "gloomcap": 0.28, "seedspinner": 0.28}
 TREMBLE = 0.006                       # units of the model, up and down
 TREMBLE_BEATS = 4                     # a second
 SWELL = {"reedtoad": 1.08}            # the root grows by so much at the height of its Cast
@@ -222,6 +223,25 @@ def drownlily(c):
     return b, None
 
 
+def hookvine(c):
+    """Rise: the arms spread out and rise, the head goes back."""
+    b = {"spine": {"lean": peak(-8)}, "chest": {"lean": peak(-6)}, "head": {"lean": peak(-15)}}
+    for n in ("upperarm.L", "upperarm.R"):
+        b[n] = c.lift(n, peak(38))
+    return b, None
+
+
+def bladebamboo(c):
+    """Fan: the stalks spread out like a hand, the bell swings, the bundle rises on its roots."""
+    import bladebamboo as bb
+    b = {"spine": {"lean": peak(-6)}, "bell": {"lean": rest((0.2, 30), (0.45, -30), (0.62, 12))}}
+    for i in range(1, 8):
+        out = bb.stalk_tangent(c.arm, i)
+        b["stalk_%d_a" % i] = {out: peak(10)} if out else {"lean": peak(-3)}
+        b["stalk_%d_b" % i] = {out: peak(18)} if out else {"lean": peak(-5)}
+    return b, {"up": peak(0.03)}
+
+
 def ashbloom(c):
     """Unfurl: the vines rise and spread."""
     b = {"spine_01": {"lean": peak(-8)}, "head": {"lean": peak(-10)}}
@@ -292,10 +312,57 @@ def dustvulture(c):
     return b, None
 
 
+def rootcrag(c):
+    """Rise: the arms spread out and rise, the head goes back, the crown lifts."""
+    b = {"spine": {"lean": peak(-6)}, "chest": {"lean": peak(-5)}, "head": {"lean": peak(-12)},
+         "crown": {"lean": peak(-10)}, "branch.L": {"lean": peak(-15)}, "branch.R": {"lean": peak(-15)}}
+    for n in ("upperarm.L", "upperarm.R"):
+        b[n] = c.lift(n, peak(35))
+    return b, None
+
+
+def mossidol(c):
+    """Rise as rootcrag's, without its branches: the arms spread out and rise, the head goes back, the roof lifts."""
+    b, root = rootcrag(c)
+    b.pop("branch.L"), b.pop("branch.R")
+    return b, root
+
+
+def gloomcap(c):
+    """Rise as rootcrag's, without branches: the arms spread out and rise, the head goes back, the cap lifts."""
+    return mossidol(c)
+
+
+def tombwarrior(c):
+    """Rise: the shadow arm lifts away from the body, the halberd leans back, the head goes back."""
+    return {"spine": {"lean": peak(-6)}, "chest": {"lean": peak(-5)}, "head": {"lean": peak(-12)},
+            "upperarm.L": c.lift("upperarm.L", peak(40)), "halberd": {"lean": peak(-10)}}, None
+
+
+def stoneward(c):
+    """Rise as rootcrag's, without crown and branches: the arms spread out and rise, the head goes back."""
+    b, root = mossidol(c)
+    b.pop("crown")
+    return b, root
+
+
+def seedspinner(c):
+    """Unfurl: the leaves rise and spread, the seeds lift away from the head, the head goes back."""
+    b = {"spine": {"lean": peak(-6)}, "chest": {"lean": peak(-5)}, "head": {"lean": peak(-12)}}
+    for n in ("leaf.L_a", "leaf.R_a"):
+        b[n] = c.lift(n, peak(30))
+    for n in ("leaf.L_b", "leaf.R_b"):
+        b[n] = c.lift(n, peak(35))
+    for n in ("seed.UL", "seed.UR", "seed.ML", "seed.MR"):
+        b[n] = dict(c.lift(n, peak(25)), lean=peak(10))
+    return b, {"up": peak(0.02)}
+
+
 STYLES = {f.__name__: f for f in (emberfang, riverclaw, mossback, cragboar, thornback, tidestele, magmascale, reedtoad,
+                                  rootcrag, mossidol, stoneward, tombwarrior, gloomcap, seedspinner,
                                   nightcoil, duskbat, bloomwing, emberspit, raincrane, mistray, bladesoul, windwraith,
                                   driftwisp, kilnguard, drownlily, ashbloom, gravecrawler, silkbrood, leechtide,
-                                  abysskraken, dunecrawler, dustvulture)}
+                                  abysskraken, dunecrawler, dustvulture, hookvine, bladebamboo)}
 STYLES["razorcrow"] = dustvulture  # the same bones (razorcrow.py)
 
 

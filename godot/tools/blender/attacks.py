@@ -153,6 +153,31 @@ def kilnguard(arm):
     }, lunge(0.12, 0.04, rest((0.3, 0.02), (0.36, -0.03), (0.55, -0.02)))
 
 
+def hookvine(arm):
+    """Double hook slam: the arms rise over the head, the body leans back, then both hooks come down and forward."""
+    up = rest((0.28, -150), (0.36, -35), (0.55, -30))
+    fore = rest((0.28, -30), (0.36, 0))
+    return {
+        "spine": {"lean": rest((0.28, -12), (0.36, 18), (0.55, 12))},
+        "chest": {"lean": rest((0.28, -8), (0.36, 10))},
+        "head": {"lean": rest((0.28, -10), (0.36, 12), (0.55, 6))},
+        "upperarm.L": {"lean": up}, "upperarm.R": {"lean": up},
+        "forearm.L": {"lean": fore}, "forearm.R": {"lean": fore},
+        "hand.L": {"lean": rest((0.28, -20), (0.36, 25))}, "hand.R": {"lean": rest((0.28, -20), (0.36, 25))},
+        "thigh.L": {"lean": rest((0.28, 6), (0.36, -8))}, "thigh.R": {"lean": rest((0.28, 6), (0.36, -8))},
+    }, lunge(0.1, 0.04)
+
+
+def bladebamboo(arm):
+    """Spear thrust: the bundle draws back, then it lunges and the stalks stab forward with their points."""
+    b = {"spine": {"lean": rest((0.28, -10), (0.36, 22), (0.55, 14))}, "head": {"lean": rest((0.28, -4), (0.36, 6))},
+         "bell": {"lean": rest((0.28, 20), (0.36, -25), (0.6, 10))}}
+    for i in range(1, 8):
+        b["stalk_%d_a" % i] = {"lean": rest((0.28, -6), (0.36, 12), (0.55, 8))}
+        b["stalk_%d_b" % i] = {"lean": rest((0.28, -8), (0.36, 22 + 2 * (i % 3)), (0.55, 12))}
+    return b, lunge(0.12, 0.04, rest((0.3, -0.02), (0.36, 0.03)))
+
+
 def drownlily(arm):
     """Water lash: the torso twists, the arms whip sideways one after the other."""
     return {
@@ -218,9 +243,84 @@ def abysskraken(arm):
     return bones, lunge(0.1, 0.03)
 
 
+def rootcrag(arm):
+    """Double fist slam: the fists rise over the head, the body leans back, then both fists come down and forward."""
+    up = rest((0.28, -115), (0.36, -30), (0.55, -25))
+    fore = rest((0.28, -25), (0.36, 0))
+    return {
+        "spine": {"lean": rest((0.28, -10), (0.36, 14), (0.55, 10))},
+        "chest": {"lean": rest((0.28, -6), (0.36, 8))},
+        "head": {"lean": rest((0.28, -8), (0.36, 10), (0.55, 5))},
+        "crown": {"lean": rest((0.28, -6), (0.4, 12), (0.6, 4))},
+        "upperarm.L": {"lean": up}, "upperarm.R": {"lean": up},
+        "forearm.L": {"lean": fore}, "forearm.R": {"lean": fore},
+        "hand.L": {"lean": rest((0.28, -15), (0.36, 20))}, "hand.R": {"lean": rest((0.28, -15), (0.36, 20))},
+        "thigh.L": {"lean": rest((0.28, 5), (0.36, -6))}, "thigh.R": {"lean": rest((0.28, 5), (0.36, -6))},
+    }, lunge(0.08, 0.03)
+
+
+def mossidol(arm):
+    """Double fist slam as rootcrag's: the roof on its head sways with it."""
+    return rootcrag(arm)
+
+
+def gloomcap(arm):
+    """Double claw slam as rootcrag's: the cap rises and drops with it."""
+    return rootcrag(arm)
+
+
+def tombwarrior(arm):
+    """Halberd chop: the halberd rises over the head with the right arm, the shadow arm swings back, then the halberd
+    comes down and forward."""
+    chop = rest((0.28, -95), (0.36, -10), (0.55, -15))
+    return {
+        "spine": {"lean": rest((0.28, -10), (0.36, 14), (0.55, 10))},
+        "chest": {"lean": rest((0.28, -6), (0.36, 8))},
+        "head": {"lean": rest((0.28, -8), (0.36, 10), (0.55, 5))},
+        "upperarm.R": {"lean": chop},
+        "forearm.R": {"lean": rest((0.28, -40), (0.36, 0))},
+        "halberd": {"lean": rest((0.28, -25), (0.36, 35), (0.55, 25))},
+        "upperarm.L": {"lean": rest((0.28, -45), (0.36, 15), (0.55, 5))},
+        "thigh.L": {"lean": rest((0.28, 5), (0.36, -6))}, "thigh.R": {"lean": rest((0.28, 5), (0.36, -6))},
+    }, lunge(0.08, 0.03)
+
+
+def stoneward(arm):
+    """Double fist slam as rootcrag's, without a crown."""
+    bones, root = rootcrag(arm)
+    bones.pop("crown")
+    return bones, root
+
+
+def seedspinner(arm):
+    """Leaf sweep: the leaves swing back, the stem winds up, then both leaves sweep forward and the seeds fly."""
+    fwd = motion.forward(arm)
+    up = motion.up_in_armature(arm)
+
+    def front(name, keys):      # a turn about the up that brings the leaf, which points to the side, round to the front
+        s = 1.0 if up.cross(motion.bone_dir(arm, name)).dot(fwd) > 0 else -1.0
+        return [(t, v * s) for t, v in keys]
+
+    swing = rest((0.28, -50), (0.36, 55), (0.55, 30))
+    bones = {
+        "hips": {"lean": rest((0.28, -6), (0.36, 10), (0.55, 6))},
+        "spine": {"lean": rest((0.28, -8), (0.36, 14), (0.55, 8))},
+        "chest": {"lean": rest((0.28, -6), (0.36, 10))},
+        "head": {"lean": rest((0.28, -8), (0.36, 16), (0.55, 6))},
+    }
+    for n in ("leaf.L_a", "leaf.R_a"):
+        bones[n] = {"side": front(n, swing)}
+    for n in ("leaf.L_b", "leaf.R_b"):
+        bones[n] = {"side": front(n, rest((0.28, -25), (0.36, 35), (0.55, 20)))}
+    for i, n in enumerate(("seed.UL", "seed.UR", "seed.ML", "seed.MR")):
+        bones[n] = {"lean": rest((0.28, -15), (0.36 + 0.02 * i, 30), (0.6, 10))}
+    return bones, lunge(0.08, 0.03)
+
+
 STYLES = {f.__name__: f for f in (emberfang, riverclaw, mossback, cragboar, thornback, tidestele, magmascale, reedtoad,
+                                  rootcrag, mossidol, stoneward, tombwarrior, gloomcap, seedspinner,
                                   nightcoil, raincrane, kilnguard, drownlily, ashbloom, gravecrawler, silkbrood,
-                                  leechtide, abysskraken)}
+                                  leechtide, abysskraken, hookvine, bladebamboo)}
 
 
 def make(arm, model):

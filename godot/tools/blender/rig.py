@@ -1,0 +1,108 @@
+"""The rig of a model whose file holds a mesh and a texture only (the file of Tripo before its rigger), made by hand:
+the bones are given as {name: (head, tail, parent)}, the weights come from the distance of every point to the bones
+along the surface, and `make_idle` starts the clip Idle on which the others are shaped. Used by hookvine.py and
+bladebamboo.py."""
+import math
+
+import heapq
+
+import bmesh
+import bpy
+from mathutils import Vector
+
+import motion
+
+POWER, SOFT, MOST, LEAST, SEED = 3.0, 0.03, 4, 0.08, 0.05   # a weight under LEAST is dropped; SEED: reach of a bone
+
+
+def segment_distance(p, a, b):
+    ab = b - a
+    t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
+    return (p - (a + ab * t)).length
+
+
+def make_rig(mesh, bones):
+    data = bpy.data.armatures.new("Armature")
+    arm = bpy.data.objects.new("Armature", data)
+    bpy.context.scene.collection.objects.link(arm)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    for name, (head, tail, parent) in bones.items():
+        b = data.edit_bones.new(name)
+        b.head, b.tail = Vector(head), Vector(tail)
+        if parent:
+            b.parent = data.edit_bones[parent]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    # the weights: every point by its distance along the surface to every bone, the nearest ones most. Along the
+    # surface, since the tip of a hook lies against the claws of a foot, and by the straight line they would share
+    # their weights. The points of a seam (a place twice in the mesh) are one point here.
+    me = mesh.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    orig = list(bm.verts)
+    twin = bmesh.ops.find_doubles(bm, verts=orig[:], dist=0.0005)["targetmap"]
+    ends = [[] for _ in orig]
+    for e in bm.edges:
+        a, b = e.verts[0].index, e.verts[1].index
+        d = (e.verts[0].co - e.verts[1].co).length
+        ends[a].append((b, d))
+        ends[b].append((a, d))
+    for v, t in twin.items():                  # a point twice in the mesh is one point: a link of no length
+        ends[v.index].append((t.index, 0.0))
+        ends[t.index].append((v.index, 0.0))
+    where = [mesh.matrix_world @ v.co for v in orig]
+    reach = {}
+    for n, (h, t, _) in bones.items():
+        a_, b_ = Vector(h), Vector(t)
+        best = [math.inf] * len(orig)
+        queue = []
+        for i, p in enumerate(where):
+            d = segment_distance(p, a_, b_)
+            if d < SEED:
+                best[i] = d
+                queue.append((d, i))
+        heapq.heapify(queue)
+        while queue:
+            d, i = heapq.heappop(queue)
+            if d > best[i]:
+                continue
+            for j, step in ends[i]:
+                if d + step < best[j]:
+                    best[j] = d + step
+                    heapq.heappush(queue, (best[j], j))
+        reach[n] = best
+    weights = []
+    for k in range(len(orig)):
+        if all(reach[n][k] == math.inf for n in bones):    # a piece of its own that no bone reaches along the surface
+            for n, (h, t, _) in bones.items():            # (foliage that floats): by the straight line instead
+                reach[n][k] = segment_distance(where[k], Vector(h), Vector(t))
+        w = {n: 1.0 / (reach[n][k] + SOFT) ** POWER for n in bones}
+        total = sum(w.values())
+        weights.append({n: x / total for n, x in w.items()})
+    bm.free()
+    groups = {n: mesh.vertex_groups.new(name=n) for n in bones}
+    for i, w in enumerate(weights):
+        top = [kv for kv in sorted(w.items(), key=lambda kv: -kv[1])[:MOST] if kv[1] >= LEAST]
+        total = sum(x for _, x in top)
+        for n, x in top:
+            if x / total > 0.01:
+                groups[n].add([i], x / total, "REPLACE")
+    mesh.parent = arm
+    mod = mesh.modifiers.new("Armature", "ARMATURE")
+    mod.object = arm
+    return arm
+
+
+def make_idle(arm, frames=48):
+    """The clip Idle as a rest pose held for `frames`; the sway is put on it after."""
+    motion._reset(arm)
+    act = bpy.data.actions.new("Idle")
+    act.use_fake_user = True
+    arm.animation_data.action = act
+    for f in (0, frames):
+        for pb in arm.pose.bones:
+            for path in ("location", "rotation_quaternion", "scale"):
+                pb.keyframe_insert(path, frame=f, group=pb.name)
+    return act
+
+
