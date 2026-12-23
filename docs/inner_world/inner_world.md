@@ -93,6 +93,29 @@ The tamer's own world, beside the overworld.
 - **Three organisations for each craft** (nine in all) stand in the world, with branches in most towns, as the sects and halls of the genre.
 - **A craft rises by quests;** a new rank is won by a challenge. What the organisations do: not defined (T94).
 
+### Pills and Materials
+
+| Pills | What they do | Limit | From stage |
+|---|---|---|---|
+| Growth: Gather Qi | gives Qi | none | 1 |
+| Growth: Breakthrough | eases a breakthrough | one a breakthrough | 1 |
+| Battle: HP | +2 HP for a monster’s Copies, for good | once a stage | 1 |
+| Battle: Tempo | +1 Tempo, for good | once a stage | 2 |
+| Battle: AP | +1 AP, for good | once a monster | 3 |
+| World: World-Widening | a further piece of land | rare | 1 |
+| World: Swiftness, Calm Mind | faster walking; more from enlightenment | for a time | 1 |
+
+| Material | Kinds | Used by |
+|---|---|---|
+| Herbs | 5 new ones each stage | alchemy |
+| By Kin, from homes | 8, the same at every stage | all three crafts, buildings |
+| Ores of the five phases (jade for Earth) | 5, the same | smithing; jade also arrays |
+| Wood, stone, clay | 3, the same | buildings; stone also arrays |
+| Beast core, from strong beasts | 1 | breakthroughs, the best pieces |
+
+- **All materials but the herbs rise only in grade** with the stages, so patterns and blueprints stay valid.
+- **Everything is used raw;** the Drying Loft and the Tempering Pit raise a grade, nothing has to be refined first.
+
 ## 5. Buildings
 
 | Building | Wishes for (zone) | What it does |

@@ -9,12 +9,11 @@
 To be talked over in this order; each recommendation is a draft.
 
 1. **A further kind of earning:** beside Qi, spirit stones and materials, a standing with the sects and craft schools that opens what cannot be bought (with T94).
-2. **Which materials and how many** (working value: the source says what, the array the grade): none from corpses; a beast core from strong beasts for breakthroughs; each further stage about 6 to 8 new kinds. Draft for the first stage (about 3 hours, 18 days):
+2. **How much** (the kinds stand in [inner_world.md §4](../../../inner_world/inner_world.md#4-crafts)): Draft for the first stage (about 3 hours, 18 days):
    - **Pills (about 30):** Gather Qi 15, Breakthrough 5, Strong Body 5, Calm Mind 3, Swiftness 3; two herbs each, 60 herbs.
    - **Worn pieces:** boots, lantern, claws, each forged about twice, about 30 materials.
    - **Arrays (4):** each 4 stone, 2 jade, 2 Kin material.
    - **Buildings:** cauldron 6 stone 4 clay; forging furnace 8 stone 4 clay; array workshop 6 wood 4 stone; storehouse 8 wood 4 clay; 3 landmarks of 6 wood 4 stone 4 Kin material.
-   - **Kinds (21):** 5 herbs, 8 by Kin, 5 ores by the phases (jade for Earth), wood, stone, clay.
    - **Yields:** a Spirit Field 3 to 5 herbs a day (the field stays at Foundation, so the first stage gathers its herbs outdoors); a home 1 of its Kin material a day; a place outdoors 3 to 5, grown again after 2 days.
 3. **Where materials come from:** the overworld (gathering, battles, trade) and the homes of the inner world; how much each yields.
 4. **Which buildings make sense,** which every player has, which are a choice; whether some become upgrades of others.
