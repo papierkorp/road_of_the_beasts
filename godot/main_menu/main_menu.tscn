@@ -187,6 +187,13 @@ layout_mode = 2
 tooltip_text = "A prototype to try: brewing pills by the order of the ingredients and the height of the fire."
 text = "Alchemy (prototype)"
 
+[node name="ArraysButton" type="Button" parent="Center/Col/WorldMenu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 60)
+layout_mode = 2
+tooltip_text = "A prototype to try: making an array part by closing a circle of qi with flags."
+text = "Arrays (prototype)"
+
 [node name="WorldBackButton" type="Button" parent="Center/Col/WorldMenu"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 60)
