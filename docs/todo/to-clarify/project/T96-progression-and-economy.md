@@ -15,8 +15,8 @@ To be talked over in this order; each recommendation is a draft.
    - **Arrays (4):** each 4 stone, 2 jade, 2 Kin material.
    - **Buildings:** cauldron 6 stone 4 clay; forging furnace 8 stone 4 clay; array workshop 6 wood 4 stone; storehouse 8 wood 4 clay; 3 landmarks of 6 wood 4 stone 4 Kin material.
    - **Yields:** a Spirit Field 3 to 5 herbs a day (the field stays at Foundation, so the first stage gathers its herbs outdoors); a home 1 of its Kin material a day; a place outdoors 3 to 5, grown again after 2 days.
-3. **Where materials come from:** the overworld (gathering, battles, trade) and the homes of the inner world; how much each yields.
-4. **How grounds are obtained;** land by pieces and arrays from the workshop or bought are set.
+3. **What laying a ground costs,** and whether the material comes back when it is laid over.
+4. **What rare grounds yield** in the inner world, as new ores come only from the overworld.
 5. **How monsters and the tamer rise** beside battles (with T67).
 
 ## To confirm (chosen without the user)

@@ -59,6 +59,7 @@ The tamer's own world, beside the overworld.
 
 ### Grounds, Habitats and Landmarks
 
+- **A kind of ground is found or bought once** in its region; from then on it can be laid, each square for some material (how much: T96).
 - **The ground holds the Kin:** eight Kin grounds; a connected patch of one is a habitat of that Kin. A few plain grounds hold no Kin (which ones: T90).
 - **A landmark** stands one per home and is its upgrade: more monsters, stronger ones; its reach is that home (T91).
 - **A Kin is made stronger** by a better ground and by its landmark.
@@ -114,6 +115,7 @@ The tamer's own world, beside the overworld.
 | Wood, stone, clay | 3, the same | buildings; stone also arrays |
 | Beast core, from strong beasts | 1 | breakthroughs, the best pieces |
 
+- **Where they come from:** new herbs, ores and beast cores only from the overworld; the inner world gives a steady supply of Kin material and, from Foundation, of planted herbs. Wood, stone and clay are gathered at places of the overworld that grow again, or bought in towns.
 - **All materials but the herbs rise only in grade** with the stages, so patterns and blueprints stay valid.
 - **Everything is used raw;** nothing has to be refined first.
 
