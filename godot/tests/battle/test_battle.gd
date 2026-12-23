@@ -719,22 +719,30 @@ func test_the_seal_catches_by_a_copy_that_falls_on_it_or_by_the_statue_while_a_c
 	assert_bool(z.units[3].alive).is_false()
 
 
-func test_the_seal_fades_and_its_upgrades_widen_it_and_let_it_lie_longer() -> void:
+func test_the_seal_lies_until_its_copy_has_had_its_turn_again_and_its_upgrades() -> void:
 	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
 	x.wild = true
-	x.edge_falls = false
 	assert_int(x.seal_area(Vector2i(3, 3)).size()).is_equal(1)
+	var me := x.active()
 	x.lay_seal(Vector2i(3, 3))
-	while x.round_no < 3:
-		x.end_turn()
+	x.end_turn()                                                   # the wild Copy acts: the Seal still lies
 	assert_bool(x.seal.is_empty()).is_false()
-	while x.round_no < 4:
-		x.end_turn()
+	x.end_turn()                                                   # its own Copy is back: it has faded
+	assert_that(x.active()).is_same(me)
 	assert_bool(x.seal.is_empty()).is_true()
-	x.tamers[0].passives = [&"seal_wide", &"seal_long"]
+	assert_bool(x.can_seal()).is_false()                           # once a battle
+	x.tamers[0].passives = [&"seal_wide", &"seal_long", &"seal_twice"]
 	assert_int(x.seal_area(Vector2i(3, 3)).size()).is_equal(5)
-	x.seal_laid = false
-	while x.active().side != 0:
-		x.end_turn()
+	assert_bool(x.can_seal()).is_true()
 	x.lay_seal(Vector2i(3, 3))
-	assert_int(int(x.seal.until) - x.round_no).is_equal(NxBattle.SEAL_ROUNDS_LONG)
+	_until_turn_of(x, me)
+	assert_bool(x.seal.is_empty()).is_false()                      # a turn longer
+	_until_turn_of(x, me)
+	assert_bool(x.seal.is_empty()).is_true()
+
+
+## Ends turns until the turn of `u` begins again.
+func _until_turn_of(x: NxBattle, u: NxUnit) -> void:
+	x.end_turn()
+	while x.active() != u:
+		x.end_turn()

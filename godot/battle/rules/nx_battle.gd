@@ -71,10 +71,11 @@ var block_look := {}
 var bolts: Array[Dictionary] = []
 ## Side two is a wild monster: side one may lay the Seal and catch it (docs/battle/tamer.md, Catching).
 var wild := false
-## The Seal that lies: {cells, until: the round at whose start it fades}; empty while none lies.
+## The Seal that lies: {cells, unit: the Copy it was laid in the turn of, turns: how often that one's turn has yet to
+## begin, until: the last round it can lie, should that Copy fall}; empty while none lies.
 var seal := {}
-## The Seal is laid once a battle.
-var seal_laid := false
+## How often the Seal was laid in this battle.
+var seals_laid := 0
 ## The species caught in this battle.
 var caught: Array[StringName] = []
 ## The Copy that takes another turn at once when its turn ends (Again!). -1: none.
@@ -275,7 +276,7 @@ func clone() -> NxBattle:
 	b.again = again
 	b.wild = wild
 	b.seal = seal
-	b.seal_laid = seal_laid
+	b.seals_laid = seals_laid
 	b.caught = caught.duplicate()
 	b.base_turns = base_turns
 	b.over = over
@@ -380,9 +381,8 @@ func statues_of(side: int) -> Array[NxUnit]:
 
 func _next_round() -> void:
 	round_no += 1
-	if not seal.is_empty() and round_no >= int(seal.until):
-		seal = {}
-		_log("round", null, "The Seal fades")
+	if not seal.is_empty() and round_no > int(seal.until):      # the Copy it was laid with has fallen
+		_fade_seal()
 	if edge_falls and round_no >= EDGE_FIRST and (round_no - EDGE_FIRST) % EDGE_EVERY == 0 and SIZE - 2 * rings > 1:
 		_fall_edge()
 		if _check_over():
@@ -463,6 +463,10 @@ func _begin_turn() -> void:
 		_announced = false
 		if _check_over():
 			return
+	if not seal.is_empty() and int(seal.unit) == u.index:       # after its attack, which the Seal still counts for
+		seal = seal.merged({turns = int(seal.turns) - 1}, true)
+		if int(seal.turns) <= 0:
+			_fade_seal()
 	if not u.alive:
 		_advance()
 		return
@@ -863,15 +867,26 @@ func _after_action() -> void:
 
 # ---------------------------------------------------------------- the Seal
 
-## The rounds the Seal lies, the one it is laid in counted, without and with its upgrade Lasting Seal.
-const SEAL_ROUNDS := 3
-const SEAL_ROUNDS_LONG := 5
+## How often the turn of the Copy it was laid with begins until the Seal fades, without and with Lasting Seal.
+const SEAL_TURNS := 1
+const SEAL_TURNS_LONG := 2
 
 
-## The tamer of side one may lay the Seal now: against a wild monster, in an own turn, once a battle. It costs no
-## AP and is no use of a tamer skill.
+## How often the tamer of side one may lay the Seal in this battle: once, twice with Second Seal.
+func seal_uses() -> int:
+	return 2 if tamers[0].passives.has(&"seal_twice") else 1
+
+
+## The tamer of side one may lay the Seal now: against a wild monster, in an own turn, while none lies. It costs
+## no AP and is no use of a tamer skill.
 func can_seal() -> bool:
-	return wild and not over and not seal_laid and quick < 0 and active() != null and active().side == 0
+	return wild and not over and seal.is_empty() and seals_laid < seal_uses() and quick < 0 and active() != null \
+			and active().side == 0
+
+
+func _fade_seal() -> void:
+	seal = {}
+	_log("round", null, "The Seal fades")
 
 
 ## Every square the Seal can be laid on: all but Blocks, taken or not.
@@ -898,10 +913,11 @@ func seal_area(c: Vector2i) -> Array[Vector2i]:
 func lay_seal(c: Vector2i) -> bool:
 	if not can_seal() or not c in seal_targets():
 		return false
-	var rounds := SEAL_ROUNDS_LONG if tamers[0].passives.has(&"seal_long") else SEAL_ROUNDS
-	seal = {cells = seal_area(c), until = round_no + rounds}
-	seal_laid = true
-	_log("tamer", null, "The tamer lays the Seal for %d rounds" % rounds, 0, c, c)
+	var turns := SEAL_TURNS_LONG if tamers[0].passives.has(&"seal_long") else SEAL_TURNS
+	seal = {cells = seal_area(c), unit = active().index, turns = turns, until = round_no + turns}
+	seals_laid += 1
+	_log("tamer", null, "The tamer lays the Seal: it lies until %s has had its turn %s" % [active().name,
+			"again" if turns == 1 else "twice more"], 0, c, c)
 	return true
 
 

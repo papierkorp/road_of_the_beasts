@@ -943,7 +943,7 @@ func _refresh() -> void:
 			row.add_child(x)
 	if b.wild and own == 0:                     # the Seal: every tamer has it against a wild monster
 		var seal := Button.new()
-		seal.text = "Seal ×%d" % (0 if b.seal_laid else 1)
+		seal.text = "Seal ×%d" % (b.seal_uses() - b.seals_laid)
 		seal.tooltip_text = "Lay it on a square. The wild monster is caught when its Copy falls on it, or its Statue falls while its Copy stands on it."
 		seal.add_theme_font_size_override("font_size", 16)
 		seal.custom_minimum_size = Vector2(0, 44)

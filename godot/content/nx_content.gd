@@ -39,7 +39,8 @@ const TAMER_PASSIVES := {
 	&"bond": ["Bond", "Every hit an announced attack deals an own Statue gives one more use of a tamer skill in this battle."],
 	&"quick": ["Quick Hand", "Once per battle you may use a tamer skill in an enemy's turn, after its start and before its first action; it counts as a use."],
 	&"seal_wide": ["Wide Seal", "Against a wild monster: the Seal takes 5 squares, one and the 4 around it, instead of 1."],
-	&"seal_long": ["Lasting Seal", "Against a wild monster: the Seal lies for 5 rounds instead of 3."],
+	&"seal_long": ["Lasting Seal", "Against a wild monster: the Seal lies a turn longer, until its Copy has had two more turns."],
+	&"seal_twice": ["Second Seal", "Against a wild monster: the Seal may be laid twice a battle."],
 }
 
 ## Squares of a shape as (forward, sideways) from the user.

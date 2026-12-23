@@ -67,6 +67,7 @@ Against wild monsters the tamer lays a **Seal** on the ground.
 
 - **The wild monster is caught** when one of its Copies falls on the Seal, or when its Statue falls while one of its Copies stands on the Seal. It then leaves the battle, Statue and Copies.
 - **A Statue on the Seal does not count by itself:** a Copy has to be there.
-- **The Seal** covers 1 square for 3 rounds, the one it is laid in counted; once a battle, in the turn of an own Copy, on any square but a Block. Every tamer has it: it takes no carried slot and no use.
-- **Its upgrades,** bought with the same points as the passives, tier 2: Wide Seal (5 squares, one and the 4 around it) · Lasting Seal (5 rounds).
-- **It costs a Seal talisman** of the monster’s stage, used up only by a catch; made in the array workshop or bought (the talisman is not built).
+- **The Seal** covers 1 square. It is laid in the turn of an own Copy, before anything that ends the turn, on any square but a Block, and lies until that Copy’s turn comes again, its announced attack then included: every other Copy has one turn to answer. Once a battle. Every tamer has it: it takes no carried slot and no use.
+- **Its upgrades,** bought with the same points as the passives: Wide Seal (tier 2: 5 squares, one and the 4 around it) · Lasting Seal (tier 2: one turn of that Copy longer) · Second Seal (tier 3: twice a battle).
+- **Each laying uses up a Seal talisman** of the monster’s stage, caught or not (not built).
+- **A talisman is made in the array workshop:** its pattern is solved once with the flags; the best grade reached sets how many one lot of materials gives (Heaven 3, Earth 2, Mortal 1), made again without the puzzle. It can also be bought in towns.
