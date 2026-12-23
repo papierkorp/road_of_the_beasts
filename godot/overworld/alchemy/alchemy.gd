@@ -4,8 +4,11 @@ extends Control
 ## holds what was seen and found, until the game is closed; nothing is kept and nothing costs.
 
 const CELL := 26.0
+## The squares a bar has at least: as many for every ingredient, so that its length tells nothing.
+const BAR := 12
 
-## What is known of each ingredient: the cooking seen (value -> true), whether its whole bar is, its found properties.
+## What is known of each ingredient: the cooking seen (value -> true) and its found properties. Only what was seen is
+## shown; nothing is filled in.
 ## And the pills made, by name.
 static var _known := {}
 static var _pills := {}
@@ -110,19 +113,11 @@ func _button(parent: Control, text: String, action: Callable) -> Button:
 
 
 func _set_level(level: int) -> void:
-	_learn_bars()
 	_level = level
 	_new_brew()
 
 
-## The whole bar of every ingredient of a brew that ends is known from then on.
-func _learn_bars() -> void:
-	for p: Dictionary in _brew.get("pot", []):
-		_knows(p.id).bar = true
-
-
 func _new_brew() -> void:
-	_learn_bars()
 	_brew = AlchemyRules.start(_level)
 	_fire = AlchemyRules.LOW
 	_sealed = false
@@ -132,7 +127,7 @@ func _new_brew() -> void:
 
 func _knows(id: int) -> Dictionary:
 	if not _known.has(id):
-		_known[id] = {seen = {}, bar = false, props = {}}
+		_known[id] = {seen = {}, props = {}}
 	return _known[id]
 
 
@@ -149,7 +144,6 @@ func _finish() -> void:
 	if _sealed or _brew.pot.size() < 2:
 		return
 	_sealed = true
-	_learn_bars()
 	var effects := AlchemyRules.seal(_brew)
 	if effects.is_empty():
 		_result.text = "Ash. No two ripe ingredients share a property."
@@ -208,11 +202,11 @@ func _draw_pot() -> void:
 				UiTheme.INK)
 		_pot.draw_string(font, Vector2(340, top + 32), ["raw", "RIPE", "burnt"][now + 1], HORIZONTAL_ALIGNMENT_RIGHT, 244, 22,
 				[UiTheme.INK_SOFT, UiTheme.JADE, UiTheme.CINNABAR][now + 1])
-		var cells: int = maxi(AlchemyRules.INGREDIENTS[p.id].ripe.y + 3, p.cooked) if k.bar else maxi(12, p.cooked)
+		var cells := maxi(BAR, p.cooked)
 		var wide := minf(CELL, 568.0 / cells)
 		for c in range(1, cells + 1):
 			var r := Rect2(16.0 + (c - 1) * wide, top + 50, wide - 3, CELL)
-			var known: bool = k.bar or k.seen.has(c)
+			var known: bool = k.seen.has(c)
 			var color: Color = UiTheme.PAPER_LIGHT
 			if known:
 				color = [Color(0.72, 0.68, 0.56), UiTheme.JADE, Color(0.16, 0.12, 0.1)][AlchemyRules.state(p.id, c) + 1]
@@ -231,20 +225,36 @@ func _book_text() -> void:
 		t += _cell("[b]%s[/b]" % head, UiTheme.PAPER_SHADE)
 	for i in AlchemyRules.LEVELS[_level - 1].ingredients:
 		var def: Dictionary = AlchemyRules.INGREDIENTS[i]
-		var k: Dictionary = _known.get(i, {seen = {}, bar = false, props = {}})
+		var k: Dictionary = _known.get(i, {seen = {}, props = {}})
 		var back: Color = UiTheme.PAPER_LIGHT if i % 2 == 0 else UiTheme.PAPER
 		var all := AlchemyRules.props(i, _level)
 		var props := PackedStringArray()
 		for n in all.size():
 			props.append(all[n] if n == 0 or k.props.has(all[n]) else "?")
 		t += _cell(def.name, back) + _cell(", ".join(props), back) \
-				+ _cell("%d to %d" % [def.ripe.x, def.ripe.y] if k.bar else "?", back)
+				+ _cell(_ripe_seen(i, k.seen), back)
 	t += "[/table]\n"
 	if not _pills.is_empty():
 		t += "\n[b]Pills made[/b]\n"
 		for name: String in _pills:
 			t += "%s: %s\n" % [name, _pills[name]]
 	_herbal.text = t
+
+
+## The ripe turns of ingredient `id` as far as seen: "?" at an end that is not yet known to be one.
+func _ripe_seen(id: int, seen: Dictionary) -> String:
+	var ripe := seen.keys().filter(func(c: int) -> bool: return AlchemyRules.state(id, c) == 0)
+	if ripe.is_empty():
+		return "?"
+	ripe.sort()
+	var low: int = ripe.front()
+	var high: int = ripe.back()
+	# an end is known when the turn beyond it was seen not ripe
+	var from := str(low) if low == 1 or seen.has(low - 1) else "? – %d" % low
+	var to_known := seen.has(high + 1)
+	if low == high:
+		return from if to_known else "%s – ?" % from
+	return "%s – %d%s" % [from, high, "" if to_known else " – ?"]
 
 
 func _cell(text: String, back: Color) -> String:
