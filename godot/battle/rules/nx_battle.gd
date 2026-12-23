@@ -69,6 +69,14 @@ var block_look := {}
 ## Bolts a tamer has announced: {cells, damage, unit, side, name}; each strikes at the start of the next turn of
 ## the Copy in whose turn it was called.
 var bolts: Array[Dictionary] = []
+## Side two is a wild monster: side one may lay the Seal and catch it (docs/battle/tamer.md, Catching).
+var wild := false
+## The Seal that lies: {cells, until: the round at whose start it fades}; empty while none lies.
+var seal := {}
+## The Seal is laid once a battle.
+var seal_laid := false
+## The species caught in this battle.
+var caught: Array[StringName] = []
 ## The Copy that takes another turn at once when its turn ends (Again!). -1: none.
 var again := -1
 ## The turns of the round every living Copy has; a turn after them is an extra turn (Overdrive, Last Call), in
@@ -265,6 +273,10 @@ func clone() -> NxBattle:
 	b.rings = rings
 	b.bolts = bolts.duplicate()
 	b.again = again
+	b.wild = wild
+	b.seal = seal
+	b.seal_laid = seal_laid
+	b.caught = caught.duplicate()
 	b.base_turns = base_turns
 	b.over = over
 	b.winner = winner
@@ -368,6 +380,9 @@ func statues_of(side: int) -> Array[NxUnit]:
 
 func _next_round() -> void:
 	round_no += 1
+	if not seal.is_empty() and round_no >= int(seal.until):
+		seal = {}
+		_log("round", null, "The Seal fades")
 	if edge_falls and round_no >= EDGE_FIRST and (round_no - EDGE_FIRST) % EDGE_EVERY == 0 and SIZE - 2 * rings > 1:
 		_fall_edge()
 		if _check_over():
@@ -846,6 +861,77 @@ func _after_action() -> void:
 		_advance()
 
 
+# ---------------------------------------------------------------- the Seal
+
+## The rounds the Seal lies, the one it is laid in counted, without and with its upgrade Lasting Seal.
+const SEAL_ROUNDS := 3
+const SEAL_ROUNDS_LONG := 5
+
+
+## The tamer of side one may lay the Seal now: against a wild monster, in an own turn, once a battle. It costs no
+## AP and is no use of a tamer skill.
+func can_seal() -> bool:
+	return wild and not over and not seal_laid and quick < 0 and active() != null and active().side == 0
+
+
+## Every square the Seal can be laid on: all but Blocks, taken or not.
+func seal_targets() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for y in SIZE:
+		for x in SIZE:
+			var c := Vector2i(x, y)
+			if inside(c) and ground(c) != BLOCK:
+				out.append(c)
+	return out
+
+
+## The squares the Seal takes when laid on `c`: that one, with Wide Seal also the 4 around it.
+func seal_area(c: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var shape: StringName = &"plus" if tamers[0].passives.has(&"seal_wide") else &"single"
+	for o: Vector2i in TAMER_SHAPES[shape]:
+		if inside(c + o):
+			out.append(c + o)
+	return out
+
+
+func lay_seal(c: Vector2i) -> bool:
+	if not can_seal() or not c in seal_targets():
+		return false
+	var rounds := SEAL_ROUNDS_LONG if tamers[0].passives.has(&"seal_long") else SEAL_ROUNDS
+	seal = {cells = seal_area(c), until = round_no + rounds}
+	seal_laid = true
+	_log("tamer", null, "The tamer lays the Seal for %d rounds" % rounds, 0, c, c)
+	return true
+
+
+## A wild Copy that falls on the Seal is caught, and a wild Statue that falls while a Copy of it stands there. A
+## Statue on the Seal does not count by itself.
+func _catch_on_fall(t: NxUnit) -> void:
+	if seal.is_empty() or t.side != 1:
+		return
+	var cells: Array = seal.cells
+	if t.statue:
+		if units.any(func(u: NxUnit) -> bool: return u.alive and u.copy_of == t.index and u.pos in cells):
+			_catch(t)
+	elif t.copy_of >= 0 and t.pos in cells:
+		_catch(units[t.copy_of])
+
+
+## The monster of `st` leaves the battle, Statue and Copies.
+func _catch(st: NxUnit) -> void:
+	if st.species in caught:
+		return
+	caught.append(st.species)
+	_log("tamer", null, "%s is caught" % st.mould.name, 0, st.pos, st.pos)
+	for u in units:
+		if u.alive and (u == st or u.copy_of == st.index):
+			u.alive = false
+			u.pending = {}
+			bolts = bolts.filter(func(x: Dictionary) -> bool: return x.unit != u.index)
+			_log("fall", u, "")
+
+
 # ---------------------------------------------------------------- skills
 
 ## The squares a skill of `u` takes when it faces `dir`, on the board.
@@ -1302,6 +1388,7 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 	t.pending = {}
 	bolts = bolts.filter(func(x: Dictionary) -> bool: return x.unit != t.index)      # its tamer's Bolt lapses with it
 	_log("fall", t, "%s falls" % t.name)
+	_catch_on_fall(t)
 	if not t.statue and t.copy_of >= 0 and units[t.copy_of].alive and units[t.copy_of].next_copy == 0:      # its Statue calls the next one
 		units[t.copy_of].next_copy = round_no + units[t.copy_of].copy_rounds
 

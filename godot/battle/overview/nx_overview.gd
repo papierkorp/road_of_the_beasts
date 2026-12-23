@@ -488,6 +488,7 @@ static func rules() -> String:
 			"Bolt: announced · strikes the Copies on its squares at the start of a turn · a Statue takes no hit",
 			"Guard: a Copy takes no damage until its next turn · by its upgrade it is not pushed or pulled either · Bodyguard still lets it fall",
 			"Quick Hand: in an enemy's turn, after its start, before its first action",
+			"Against a wild monster: the Seal, once a battle · its Copy falls on it, or its Statue falls while its Copy stands on it: caught",
 		]],
 	]
 	var t := ""

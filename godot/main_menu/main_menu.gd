@@ -41,6 +41,10 @@ func _ready() -> void:
 	%RandomButton.pressed.connect(_random_battle.bind(false))
 	%AutoButton.pressed.connect(_random_battle.bind(true))
 	%ShowBoardButton.pressed.connect(_random_battle.bind(false, true))
+	%WildButton.pressed.connect(func():                   # a wild monster drawn at random, to try catching
+		var ids := NxContent.species_ids()
+		NxSession.start_wild(ids[randi() % ids.size()], MENU_SCENE)
+		get_tree().change_scene_to_file(BATTLE_SCENE))
 	%BattleBackButton.pressed.connect(_show_menu.bind(_buttons))
 	%LookButton.pressed.connect(func(): get_tree().change_scene_to_file(WORLD_SCENE))
 	%RoomsButton.pressed.connect(func(): get_tree().change_scene_to_file(ROOM_SCENE))

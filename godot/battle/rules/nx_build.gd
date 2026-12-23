@@ -338,7 +338,7 @@ static func random_tamer_choice(rank: int, rng: RandomNumberGenerator, player :=
 	for i in tamer_points(rank):
 		var carried := learned.slice(0, tamer_slots(rank, taken))
 		var open := open_tamer_nodes(taken, carried, rank).filter(func(n: Dictionary) -> bool:
-			return player or not str(n.value) in ["quick", "slot"])
+			return (player or not str(n.value) in ["quick", "slot"]) and not str(n.value).begins_with("seal_"))
 		if open.is_empty():
 			break
 		taken.append(open[rng.randi_range(0, open.size() - 1)].id)

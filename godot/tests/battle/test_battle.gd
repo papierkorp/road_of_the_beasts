@@ -691,3 +691,50 @@ func test_the_show_board_is_set_by_hand_and_nothing_ends_its_battle() -> void:
 	assert_object(x.active()).is_same(foe)
 	x.take(Vector2i(3, 2))
 	assert_object(x.active()).is_null()
+
+
+func test_the_seal_catches_by_a_copy_that_falls_on_it_or_by_the_statue_while_a_copy_stands_on_it() -> void:
+	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
+	assert_bool(x.can_seal()).is_false()                           # no wild monster
+	x.wild = true
+	var foe := x.units[3]
+	assert_bool(x.lay_seal(foe.pos)).is_true()
+	assert_bool(x.can_seal()).is_false()                           # once a battle
+	x._damage(foe, foe.hp, "test", &"skill")
+	assert_bool(x.caught.size() == 1 and not x.units[1].alive).is_true()
+	x._check_over()
+	assert_int(x.winner).is_equal(0)
+
+	var y := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
+	y.wild = true
+	y.lay_seal(y.units[1].pos)                                     # under the Statue alone: it does not count
+	y._damage(y.units[1], 1, "test", &"edge")
+	assert_array(y.caught).is_empty()
+
+	var z := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
+	z.wild = true
+	z.lay_seal(z.units[3].pos)
+	z._damage(z.units[1], 1, "test", &"edge")                      # the Statue falls, its Copy on the Seal
+	assert_int(z.caught.size()).is_equal(1)
+	assert_bool(z.units[3].alive).is_false()
+
+
+func test_the_seal_fades_and_its_upgrades_widen_it_and_let_it_lie_longer() -> void:
+	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
+	x.wild = true
+	x.edge_falls = false
+	assert_int(x.seal_area(Vector2i(3, 3)).size()).is_equal(1)
+	x.lay_seal(Vector2i(3, 3))
+	while x.round_no < 3:
+		x.end_turn()
+	assert_bool(x.seal.is_empty()).is_false()
+	while x.round_no < 4:
+		x.end_turn()
+	assert_bool(x.seal.is_empty()).is_true()
+	x.tamers[0].passives = [&"seal_wide", &"seal_long"]
+	assert_int(x.seal_area(Vector2i(3, 3)).size()).is_equal(5)
+	x.seal_laid = false
+	while x.active().side != 0:
+		x.end_turn()
+	x.lay_seal(Vector2i(3, 3))
+	assert_int(int(x.seal.until) - x.round_no).is_equal(NxBattle.SEAL_ROUNDS_LONG)

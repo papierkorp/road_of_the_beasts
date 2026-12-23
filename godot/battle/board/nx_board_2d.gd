@@ -604,6 +604,11 @@ func _draw() -> void:
 					if threats[side][p] != "":
 						note += ("  " if note != "" else "") + threats[side][p]
 						note_color = col.darkened(0.2)
+			if not battle.seal.is_empty() and p in (battle.seal.cells as Array):      # the Seal: a red stamp on the ground
+				var stamp := r.grow(-0.09 * _t)
+				draw_rect(stamp, Color(UiTheme.CINNABAR, 0.16))
+				draw_rect(stamp, Color(UiTheme.CINNABAR, 0.9), false, maxf(2.0, _t * 0.035))
+				draw_arc(r.get_center(), _t * 0.3, 0.0, TAU, 40, Color(UiTheme.CINNABAR, 0.8), maxf(2.0, _t * 0.03), true)
 			if markers.has(p):
 				draw_arc(r.get_center(), _t * 0.25, 0.0, TAU, 40, markers[p], _t * 0.06, true)
 			if steps.has(p):

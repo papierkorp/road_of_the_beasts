@@ -26,6 +26,8 @@ var _cancel: Button
 var _end: Button
 var _aim_skill := -1
 var _aim_dir := -1
+## The Seal is being aimed (against a wild monster); it takes `_aim_cells` like a tamer skill.
+var _aim_seal := false
 ## The tamer skill being aimed, and the squares chosen for it (a Nudge takes two).
 var _aim_tamer := -1
 var _aim_cells: Array[Vector2i] = []
@@ -59,7 +61,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.create()
 	_pause = PauseMenu.new()
-	_pause.busy = func() -> bool: return _aim_skill >= 0 or _aim_tamer >= 0
+	_pause.busy = func() -> bool: return _aim_skill >= 0 or _aim_tamer >= 0 or _aim_seal
 	add_child(_pause)
 	if NxSession.wild != &"":                   # a wild monster: the only way out is back to where it was met
 		_pause.add_entry("Flee", _leave_wild.bind(false))
@@ -103,6 +105,7 @@ func _new_battle() -> void:
 		b.tamers[1] = NxBuild.tamer([], [], NxSession.tamer_rank)
 	else:
 		b.tamers[1] = NxBuild.random_tamer(NxSession.tamer_rank, rng)      # as many nodes as the player's, drawn at random
+	b.wild = NxSession.wild != &""
 	_show_board()
 	_set_next()
 
@@ -415,10 +418,10 @@ func _button(parent: Control, text: String, action: Callable) -> Button:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"battle_cancel") and (_aim_skill >= 0 or _aim_tamer >= 0):
+	if event.is_action_pressed(&"battle_cancel") and (_aim_skill >= 0 or _aim_tamer >= 0 or _aim_seal):
 		_cancel_aim()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"battle_confirm") and ((_aim_skill >= 0 and _aim_dir >= 0) or _tamer_ready()):
+	elif event.is_action_pressed(&"battle_confirm") and ((_aim_skill >= 0 and _aim_dir >= 0) or _tamer_ready() or (_aim_seal and not _aim_cells.is_empty())):
 		_confirm_aim()
 		get_viewport().set_input_as_handled()
 
@@ -446,6 +449,15 @@ func _on_cell(c: Vector2i) -> void:
 		_inspect(c)
 		return
 	var u := b.active()
+	if _aim_seal:
+		if not _aim_cells.is_empty() and c == _aim_cells[0]:
+			_confirm_aim()
+		elif c in b.seal_targets():
+			_aim_cells = [c]
+			_refresh()
+		else:
+			_cancel_aim()
+		return
 	if _aim_tamer >= 0:
 		var nudge: bool = b.tamer().skills[_aim_tamer].kind in [&"nudge", &"trade"]
 		if _tamer_ready() and c == _aim_cells[-1]:
@@ -611,6 +623,7 @@ func _pick_skill(i: int) -> void:
 	if _aim_skill == i:
 		_cancel_aim()
 		return
+	_aim_seal = false
 	_aim_tamer = -1
 	_aim_skill = i
 	_aim_dir = 0 if _own_square(b.active().skills[i]).x >= 0 else -1          # it faces nowhere
@@ -623,6 +636,7 @@ func _pick_tamer(i: int) -> void:
 	if _aim_tamer == i:
 		_cancel_aim()
 		return
+	_aim_seal = false
 	_aim_skill = -1
 	_aim_dir = -1
 	_aim_tamer = i
@@ -632,12 +646,25 @@ func _pick_tamer(i: int) -> void:
 	_refresh()
 
 
+func _pick_seal() -> void:
+	if not _my_turn() or _aim_seal:
+		_cancel_aim()
+		return
+	_aim_skill = -1
+	_aim_dir = -1
+	_aim_tamer = -1
+	_aim_cells = []
+	_aim_seal = true
+	_refresh()
+
+
 ## Every square a tamer skill needs is chosen.
 func _tamer_ready() -> bool:
 	return _aim_tamer >= 0 and _aim_cells.size() == (2 if b.tamer().skills[_aim_tamer].kind in [&"nudge", &"trade"] else 1)
 
 
 func _cancel_aim() -> void:
+	_aim_seal = false
 	_aim_skill = -1
 	_aim_dir = -1
 	_aim_tamer = -1
@@ -646,6 +673,16 @@ func _cancel_aim() -> void:
 
 
 func _confirm_aim() -> void:
+	if _aim_seal:
+		if _my_turn() and not _aim_cells.is_empty():
+			var at := _aim_cells[0]
+			_aim_seal = false
+			_aim_cells = []
+			if b.lay_seal(at):
+				_after()
+			else:
+				_refresh()
+		return
 	if _tamer_turn() and _tamer_ready():
 		var k := _aim_tamer
 		var cells := _aim_cells
@@ -673,6 +710,7 @@ func _confirm_aim() -> void:
 func _end_turn() -> void:
 	if not _my_turn():
 		return
+	_aim_seal = false
 	_aim_skill = -1
 	b.end_turn()
 	_after()
@@ -795,7 +833,9 @@ func _show_end() -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(l)
 	if NxSession.wild != &"":
-		_button(col, "Back to the map", _leave_wild.bind(b.winner == 0)).custom_minimum_size.x = 320
+		if not b.caught.is_empty():
+			l.text = "Caught: %s · round %d" % [NxContent.species(b.caught[0]).display_name, b.round_no]
+		_button(col, "Back", _leave_wild.bind(b.winner == 0)).custom_minimum_size.x = 320
 		return
 	_button(col, "Again", func(): get_tree().change_scene_to_file(SELF_SCENE)).custom_minimum_size.x = 320
 	if NxSession.auto:
@@ -901,6 +941,17 @@ func _refresh() -> void:
 			x.disabled = not mine or not b.can_tamer(i)
 			x.pressed.connect(_pick_tamer.bind(i))
 			row.add_child(x)
+	if b.wild and own == 0:                     # the Seal: every tamer has it against a wild monster
+		var seal := Button.new()
+		seal.text = "Seal ×%d" % (0 if b.seal_laid else 1)
+		seal.tooltip_text = "Lay it on a square. The wild monster is caught when its Copy falls on it, or its Statue falls while its Copy stands on it."
+		seal.add_theme_font_size_override("font_size", 16)
+		seal.custom_minimum_size = Vector2(0, 44)
+		seal.toggle_mode = true
+		seal.button_pressed = _aim_seal
+		seal.disabled = not _my_turn() or not b.can_seal()
+		seal.pressed.connect(_pick_seal)
+		_tamer_box.add_child(seal)
 	var other: Dictionary = b.tamers[1 - own]
 	var lines: Array[String] = []
 	for i in other.skills.size():
@@ -909,13 +960,15 @@ func _refresh() -> void:
 		var text := "[hint=%s]%s ×%d[/hint]" % [NxContent.tamer_card_text(card).replace("[", "(").replace("]", ")"), card.name, left]
 		lines.append("[color=#%s]%s[/color]" % [UiTheme.DIM.to_html(false), text] if left <= 0 else text)
 	_foe.text = "[color=#%s]The other tamer[/color]: %s" % [UiTheme.SIDE[1].to_html(false), " · ".join(lines) if not lines.is_empty() else "no skills"]
-	_confirm.visible = _aim_skill >= 0 or _aim_tamer >= 0
-	_confirm.disabled = not ((_aim_skill >= 0 and _aim_dir >= 0) or _tamer_ready())
-	_cancel.visible = _aim_skill >= 0 or _aim_tamer >= 0
+	_confirm.visible = _aim_skill >= 0 or _aim_tamer >= 0 or _aim_seal
+	_confirm.disabled = not ((_aim_skill >= 0 and _aim_dir >= 0) or _tamer_ready() or (_aim_seal and not _aim_cells.is_empty()))
+	_cancel.visible = _aim_skill >= 0 or _aim_tamer >= 0 or _aim_seal
 	_end.disabled = not _my_turn()
 	# the board
 	_view.steps = {}
 	_view.aim = {}
+	if _aim_seal:
+		_view.aim = {dirs = [b.seal_targets()] if _aim_cells.is_empty() else [], cells = [] if _aim_cells.is_empty() else b.seal_area(_aim_cells[0]), hits = {}, moves = {}, falls = []}
 	if mine and _aim_tamer >= 0:
 		var aim := {dirs = [], cells = [], hits = {}, moves = {}, falls = []}
 		if _aim_cells.is_empty():
@@ -931,7 +984,7 @@ func _refresh() -> void:
 				p.use_tamer(_aim_tamer, _aim_cells[0], _aim_cells[1] if _aim_cells.size() > 1 else Vector2i(-1, -1))
 				_foresee(p, aim)
 		_view.aim = aim
-	if _my_turn() and _aim_skill < 0 and _aim_tamer < 0:
+	if _my_turn() and _aim_skill < 0 and _aim_tamer < 0 and not _aim_seal:
 		for dir in 4:
 			if b.can_step(dir):
 				_view.steps[u.pos + NxBattle.DIRS[dir]] = {cost = b.step_cost(), tempo = b.step_tempo()}
@@ -951,6 +1004,8 @@ func _refresh() -> void:
 		_hint.text = "Quick Hand: use a tamer skill before %s acts, or let it act." % u.name
 	elif not mine:
 		_hint.text = "%s acts." % u.name
+	elif _aim_seal:
+		_hint.text = "Seal: tap a square." if _aim_cells.is_empty() else "Tap again or confirm."
 	elif _aim_tamer >= 0:
 		if _tamer_ready():
 			_hint.text = "Tap again or confirm."

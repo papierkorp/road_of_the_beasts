@@ -37,22 +37,22 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Catching: the Seal built into the battle now, to be tried | now | T97 |
-| 2 | Progression and economy: what the player earns, materials, which buildings, how one gets them | the order and drafts in the task | T96 |
-| 3 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 4 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
-| 5 | Crafts: the four ranks and their challenge; joining one school of three | as drafted | T94 |
-| 6 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
-| 7 | Inner world: what a landmark gives; buildings with levels or second blueprints | with the question of T90 | T91 |
-| 8 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
-| 9 | Frame: what a battle gives besides Qi, and the 64 milestones from 16 | as drafted | T67 |
-| 10 | The artifact of the master (later, after progression and economy) | a bell from the master’s tomb, three stages from beast kings | T84 |
+| 1 | Progression and economy: what the player earns, materials, which buildings, how one gets them | the order and drafts in the task | T96 |
+| 2 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
+| 3 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
+| 4 | Crafts: the four ranks and their challenge; joining one school of three | as drafted | T94 |
+| 5 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
+| 6 | Inner world: what a landmark gives; buildings with levels or second blueprints | with the question of T90 | T91 |
+| 7 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
+| 8 | Frame: what a battle gives besides Qi, and the 64 milestones from 16 | as drafted | T67 |
+| 9 | The artifact of the master (later, after progression and economy) | a bell from the master’s tomb, three stages from beast kings | T84 |
 
 ## Waiting for the User
 
 | Event | What to watch | Tasks |
 |---|---|---|
 | The inner world, second build (Overworld → map, key I or pause menu) | Laying pieces of land (R turns), painting the 12 grounds, arrays by two corners, homes of 8 squares with a monster, landmarks, the two buildings; whether it reads and feels right; kept after a restart | T86 |
+| Catching with the Seal (Battle → Wild Monster) | The Seal button in the right panel: whether 1 square for 3 rounds catches at all, whether a catch asks for more than a win, the wild side keeping off it | T97 |
 | Keys in the settings (Settings → Keys) | Changing a key, cancelling with the pause key, “Reset” | T89 |
 | A wild battle from the map (World → walk into a wild monster) | Whether the example team against one wild monster plays well, the way back to the map, a beaten monster gone | T85 |
 | Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race, and whether the faster monster simply wins; the smaller numbers (HP 2 to 5, damage 1 to 4); own skills that hold, leave Blocks or Flows or give AP; the traits that answer an announcement (Kindle, Splinter, Retaliation, Last Call, Wrath); the price of Statue nodes against nodes for the Copies; the mastery choices of the stat and the special branch; the third skills; whether Copies come back too fast; the tamer skills on Copies, Quick Hand; the edge from round 6; whether Statues and Copies can be told apart at a glance | T70 |
@@ -67,7 +67,6 @@ Only what can be decided today without a test. Every recommendation is a draft.
 <!-- tasks:start -->
 | ID | Task | Status | Epic |
 |---|---|---|---|
-| T97 | [Catching With the Seal](todo/to-clarify/battle/T97-catching-with-the-seal.md) | to-clarify | battle |
 | T86 | [The Inner World](todo/to-clarify/inner_world/T86-the-inner-world.md) | to-clarify | inner_world |
 | T90 | [Ground, Zone and Landmark: Who Does What](todo/to-clarify/inner_world/T90-grounds-and-feng-shui.md) | to-clarify | inner_world |
 | T91 | [Buildings of the Inner World](todo/to-clarify/inner_world/T91-buildings-of-the-inner-world.md) | to-clarify | inner_world |
@@ -79,6 +78,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T96 | [Progression and Economy](todo/to-clarify/project/T96-progression-and-economy.md) | to-clarify | project |
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
 | T83 | [The Board of Each Region](todo/waiting/battle/T83-the-board-of-each-region.md) | waiting | battle |
+| T97 | [Catching With the Seal](todo/waiting/battle/T97-catching-with-the-seal.md) | waiting | battle |
 | T87 | [Alchemy](todo/waiting/inner_world/T87-alchemy.md) | waiting | inner_world |
 | T88 | [Smithing](todo/waiting/inner_world/T88-smithing.md) | waiting | inner_world |
 | T73 | [Ground Rules of the Overworld Look](todo/waiting/overworld/T73-ground-rules-of-the-overworld-look.md) | waiting | overworld |

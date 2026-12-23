@@ -161,6 +161,8 @@ static func score(b: NxBattle, side: int) -> float:
 		total += (7.0 + 1.0 * u.hp + 0.3 * u.pace + 1.2 * u.boost + (6.0 if u.twice else 0.0)) * sign
 		if edge_near and b.on_edge(u.pos):
 			total -= 6.0 * sign
+		if u.side == 1 and not b.seal.is_empty() and u.pos in (b.seal.cells as Array):      # a wild Copy keeps off the Seal
+			total -= 12.0 * sign
 		if u.still > 0:
 			total -= 5.0 * sign
 		if u.held == 1 or u.held == 2:
