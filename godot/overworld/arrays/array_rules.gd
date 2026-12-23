@@ -2,11 +2,11 @@ class_name ArrayRules
 extends RefCounted
 ## The array puzzle, a prototype (task T93): flags are planted on the points of a plate and the qi runs straight from
 ## each to the next until the circle closes. It has to pass every eye; lines never cross, and nothing runs through a
-## stone. The fewer flags, the higher the grade. Every number and name here is a draft.
+## stone. The fewer flags, the higher the quality. Every number and name here is a draft.
 
 ## The patterns: `size` points a side, the `eyes` the qi has to pass, the `stones`, and `least`, the fewest flags that
 ## close it (found by a search of every circle). A pattern with `talisman` makes talismans: a lot of as many as its
-## grade gives (`lot`), and once made it is made again without the puzzle.
+## quality gives (`lot`), and once made it is made again without the puzzle.
 const PATTERNS: Array[Dictionary] = [
 	{name = "Ember", effect = "the part of a Fire array", size = 5, least = 3,
 			eyes = [Vector2i(4, 3), Vector2i(3, 4), Vector2i(2, 2)], stones = []},
@@ -99,10 +99,10 @@ static func dark_eyes(pattern: Dictionary, flags: Array[Vector2i], closed: bool)
 	return out
 
 
-## The grade of a part made with `flags` flags.
-static func grade(pattern: Dictionary, flags: int) -> String:
+## The quality of a part made with `flags` flags.
+static func quality(pattern: Dictionary, flags: int) -> String:
 	var over: int = flags - int(pattern.least)
-	return "Heaven grade" if over <= 0 else "Earth grade" if over == 1 else "Mortal grade"
+	return "Heaven quality" if over <= 0 else "Earth quality" if over == 1 else "Mortal quality"
 
 
 ## How many talismans one lot of materials gives when the pattern was closed with `flags` flags.

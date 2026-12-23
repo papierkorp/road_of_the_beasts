@@ -16,9 +16,12 @@ To be talked over in this order; each recommendation is a draft.
    - **Buildings:** cauldron 6 stone 4 clay; forging furnace 8 stone 4 clay; array workshop 6 wood 4 stone; storehouse 8 wood 4 clay; 3 landmarks of 6 wood 4 stone 4 Kin material.
    - **Yields:** a Spirit Field 3 to 5 herbs a day (the field stays at Foundation, so the first stage gathers its herbs outdoors); a home 1 of its Kin material a day; a place outdoors 3 to 5, grown again after 2 days.
 3. **Where materials come from:** the overworld (gathering, battles, trade) and the homes of the inner world; how much each yields.
-4. **Which buildings make sense,** which every player has, which are a choice; whether some become upgrades of others.
-5. **How a building is obtained:** the user's idea: its blueprint names the materials; with all of them in the inventory it can be built; blueprints are for buildings, things and decoration of the inner world, perhaps a craft of its own (open).
-6. **How grounds, arrays and land are obtained** (open for the user as to grounds and arrays).
-7. **How monsters and the tamer rise** beside battles (with T67).
+4. **How grounds are obtained;** land by pieces and arrays from the workshop or bought are set.
+5. **How monsters and the tamer rise** beside battles (with T67).
+
+## To confirm (chosen without the user)
+
+- The Meditation Pavilion is the first building; how its blueprint is got at the start is not defined.
+- Smithing takes the three qualities in place of its four: no crack Heaven, one or two Earth, more Mortal.
 
 **Done when:** the points are decided as working values and written into the rule files.

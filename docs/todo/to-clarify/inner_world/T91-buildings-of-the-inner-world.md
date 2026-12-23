@@ -8,6 +8,6 @@
 Each a draft.
 
 1. **What a landmark gives:** draft: a stronger gain of its home (more yield, a step cheaper); with T90 point 2.
-2. **Levels:** whether a building can be raised with materials, or a better one is a second blueprint.
+2. **Variants:** which buildings have one, and its ability; what the two upgrades of each give.
 
 **Done when:** the points are decided as working values and written into [inner_world.md](../../../inner_world/inner_world.md).

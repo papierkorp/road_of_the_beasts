@@ -367,7 +367,7 @@ func _strike() -> void:
 	var cells := _sounding()
 	var result := SmithingRules.read(cells)
 	var p := SmithingRules.pattern(blank, result, cells)
-	var grade := SmithingRules.grade(result.cracks.size())
+	var quality := SmithingRules.quality(result.cracks.size())
 	if p.is_empty():
 		var chain: Array = result.chain
 		_result.text = "A plain piece: no pattern woke.\n" + ("The vein breaks after %s." % _chain_text(chain)
@@ -375,7 +375,7 @@ func _strike() -> void:
 		return
 	var new := not _found.has(p.name)
 	_found[p.name] = true
-	_result.text = "%s%s %s: %s." % ["New in your forge book!\n" if new else "", grade, p.name, p.effect]
+	_result.text = "%s%s %s: %s." % ["New in your forge book!\n" if new else "", quality, p.name, p.effect]
 	_book_text()
 
 

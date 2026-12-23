@@ -191,5 +191,5 @@ static func pattern(blank: Dictionary, result: Dictionary, cells: Dictionary) ->
 	return {}
 
 
-static func grade(cracks: int) -> String:
-	return "Flawless" if cracks == 0 else "Fine" if cracks <= 2 else "Plain" if cracks <= 4 else "Flawed"
+static func quality(cracks: int) -> String:
+	return "Heaven quality" if cracks == 0 else "Earth quality" if cracks <= 2 else "Mortal quality"

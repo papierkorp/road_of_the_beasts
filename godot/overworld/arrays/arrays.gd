@@ -1,6 +1,6 @@
 extends Control
 ## The array puzzle to try (a prototype, task T93; rules in `array_rules.gd`): choose a pattern, `inner_place` plants
-## the next flag and, on the first one, closes the circle; `inner_remove` takes the last step back. The best grade of
+## the next flag and, on the first one, closes the circle; `inner_remove` takes the last step back. The best quality of
 ## each pattern is kept until the game is closed; nothing costs. A talisman pattern once closed makes further lots by
 ## a button.
 
@@ -45,7 +45,7 @@ func _ready() -> void:
 	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	middle.add_theme_constant_override("separation", 14)
 	columns.add_child(middle)
-	_text(middle, "Plant flags: the qi runs straight from each to the next. Close the circle through every eye.\nLines never cross; nothing runs through a stone; no flag on an eye. Fewer flags, higher grade.\n%s plants a flag (on the first one: closes), %s takes a step back." % [
+	_text(middle, "Plant flags: the qi runs straight from each to the next. Close the circle through every eye.\nLines never cross; nothing runs through a stone; no flag on an eye. Fewer flags, higher quality.\n%s plants a flag (on the first one: closes), %s takes a step back." % [
 			UiTheme.key_text(&"inner_place"), UiTheme.key_text(&"inner_remove")])
 	_plate = Control.new()
 	_plate.custom_minimum_size = Vector2(PLATE, PLATE)
@@ -97,7 +97,7 @@ func _list_patterns() -> void:
 	for i in ArrayRules.PATTERNS.size():
 		var p: Dictionary = ArrayRules.PATTERNS[i]
 		var made: String = "not made yet" if not _best.has(p.name) else "%s (%d flags)" % [
-				ArrayRules.grade(p, _best[p.name]), _best[p.name]]
+				ArrayRules.quality(p, _best[p.name]), _best[p.name]]
 		var b := _button(_list, "%s\n%s" % [p.name, made], _choose.bind(i))
 		b.custom_minimum_size = Vector2(0, 76)
 		b.tooltip_text = p.effect
@@ -136,8 +136,8 @@ func _close() -> void:
 	if dark > 0:
 		_result.text = "The circle is closed, but %d %s dark." % [dark, "eye stays" if dark == 1 else "eyes stay"]
 	else:
-		var grade := ArrayRules.grade(p, _flags.size())
-		_result.text = "The array wakes: %s, %s with %d flags.%s" % [p.name, grade, _flags.size(),
+		var quality := ArrayRules.quality(p, _flags.size())
+		_result.text = "The array wakes: %s, %s with %d flags.%s" % [p.name, quality, _flags.size(),
 				"" if _flags.size() <= int(p.least) else "\nA master closes it with fewer."]
 		_best[p.name] = mini(_best.get(p.name, 99), _flags.size())
 		if p.has("talisman"):

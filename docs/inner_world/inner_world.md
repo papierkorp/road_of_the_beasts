@@ -19,10 +19,11 @@ The tamer's own world, beside the overworld.
 
 ## 2. Building It Out
 
-- **The tamer builds it out alone:** grounds, things and buildings.
-- **They come from the overworld:** as blueprints, built with materials found there, or bought.
+- **The tamer builds it out alone:** grounds, things and buildings, which come from the overworld as blueprints, built with materials, or bought.
+- **Only the Heart of the World stands from the start;** the player builds the others, the Meditation Pavilion first (no stage rises without it).
+- **A blueprint of a building** names its materials; with all in the inventory it can be built. Plain ones are bought in towns, rare ones found or won; learning a craft gives that of its workshop.
 - **Upgrades of the inner world** come with the tamer's stage rises, as choices in its tree: one picked shuts out the other ([tamer.md §2](../battle/tamer.md#2-stages)); which they are: §6.
-- **Upgrades and improvements are made there.**
+- **A building is upgraded twice with materials,** which makes it stronger. A rare blueprint is a variant with an ability of its own (as a cauldron that brews two pills at once): the building is changed where it stands and keeps its upgrades.
 - **Systems open with the tamer's stages,** so that the start is easy to learn; alchemy and smithing are there from the start, as materials are (§6).
 - **Decoration** may be placed beside what has a function.
 - **Fences** are decoration and stand on the line between two squares, so they take none; they stop the tamer’s feet.
@@ -49,8 +50,8 @@ The tamer's own world, beside the overworld.
 | Wood | drifting pollen, green light | the Spirit Field |
 | Earth | dust in low sun | the Storehouse, the Heart |
 | Metal | glints, clear cold light | the Forging Furnace, the Array Workshop |
-| Wind | leaves on the wind, moving clouds | the Drying Loft (herbs dried here gain a grade); the Wind Gate (a place to travel back to in the overworld) |
-| Thunder | flickers in low clouds | the Tempering Pit (a forged piece gains a grade); array plates charged here are stronger |
+| Wind | leaves on the wind, moving clouds | the Drying Loft (better pills); the Wind Gate (a place to travel back to in the overworld) |
+| Thunder | flickers in low clouds | the Tempering Pit (better pieces); array plates charged here are stronger |
 | Shadow | dusk, fireflies | the Meditation Pavilion |
 | Time | a slow shimmer | time runs here, faster by the grade (T92) |
 | Seclusion | still air, falling petals | the tamer refines Qi cheaper here; enlightenment taken here gives more |
@@ -71,8 +72,7 @@ The tamer's own world, beside the overworld.
 ## 3. Feng Shui
 
 - **Wish lists:** every building and thing names on its card what it likes and what it does not, one to three wishes, each +1 or −1; a wish may name a zone, a ground, or a building or thing that touches it. The sum is its harmony.
-- **A neighbour touches an edge,** not only a corner; each counts once.
-- **The sky of a zone and the monsters have no wishes** and are no neighbours.
+- **A neighbour touches an edge,** not only a corner; each counts once. Skies and monsters have no wishes and are no neighbours.
 - **Harmony never changes a number of the battle:** it changes how well a building works (its yield, the quality of what it makes, the Qi refined there).
 - **Nothing is hidden:** while a building is placed, every wish it meets shows an arrow.
 - **The five phases** are the guide by which the wishes are written; a player need not know them.
@@ -81,11 +81,12 @@ The tamer's own world, beside the overworld.
 ## 4. Crafts
 
 - **Each craft has one job:** alchemy makes what is used up for growth, smithing what is worn, arrays places (zones here, seals in the overworld). What each makes rises with the stages and is added piece by piece.
+- **Grade and quality are two things:** the grade (1 to 4, one a tamer stage) is that of the material; the quality (Mortal, Earth, Heaven) is how well the puzzle of any of the three crafts went.
 - **Alchemy** makes pills that make monsters and the tamer stronger; its recipes are found by trying (T87).
 - **A pill is brewed turn by turn:** each turn an ingredient goes into the cauldron or one waits, then all in it cook; each is ripe for some turns only; a property two ripe ingredients share becomes the pill. Only what was seen is known. The level of the craft adds the fire, a third ingredient, further properties (harmful ones among them) and ingredients that change the fire.
 - **Smithing** makes pieces worn in the overworld, for its effects there (as places only a piece opens), none in a battle (T88).
-- **A piece is forged as a puzzle:** pieces of material are laid into the grid of a blank; where one element feeds another by the five phases a vein runs, else they crack. What runs through the veins decides what the piece does, the cracks how good it is; the patterns are found out. Smithing so has a feng shui of its own.
-- **A part of an array is made as a puzzle:** flags are planted on a plate and the qi runs straight from each to the next until the circle closes through every eye of the pattern; lines never cross; the fewer flags, the higher the grade.
+- **A piece is forged as a puzzle:** pieces of material are laid into the grid of a blank; where one element feeds another by the five phases a vein runs, else they crack. What runs through the veins decides what the piece does, the cracks its quality; the patterns are found out. Smithing so has a feng shui of its own.
+- **A part of an array is made as a puzzle:** flags are planted on a plate and the qi runs straight from each to the next until the circle closes through every eye of the pattern; lines never cross; the fewer flags, the higher the quality.
 - **Arrays** are the third craft (T93); they are also laid in the overworld, where they can open places; how: not defined (T93).
 - **Each craft is an occupation of its own,** taken or not: it has its own tree. Learning it is never given: alchemy, for instance, by finding out ingredients and their properties.
 - **Worn pieces and arrays belong to a stage,** stronger at a higher one; nothing wears out. Pills are what is used up.
@@ -114,7 +115,7 @@ The tamer's own world, beside the overworld.
 | Beast core, from strong beasts | 1 | breakthroughs, the best pieces |
 
 - **All materials but the herbs rise only in grade** with the stages, so patterns and blueprints stay valid.
-- **Everything is used raw;** the Drying Loft and the Tempering Pit raise a grade, nothing has to be refined first.
+- **Everything is used raw;** nothing has to be refined first.
 
 ## 5. Buildings
 
@@ -123,9 +124,9 @@ The tamer's own world, beside the overworld.
 | Heart of the World | Earth | the centre, fixed; the land grows from it; the pasture of the monsters without a home |
 | Meditation Pavilion | Shadow | the tamer's stage rises, its tree and the choices of the inner world; Qi refined |
 | Alchemy Cauldron | Fire | pills (T87) |
-| Drying Loft | Wind | herbs dried here gain a grade |
+| Drying Loft | Wind | a pill brewed from herbs dried here is one quality better |
 | Forging Furnace | Metal | worn pieces (T88) |
-| Tempering Pit | Thunder | a forged piece gains a grade |
+| Tempering Pit | Thunder | raises a forged piece by one quality, once a piece |
 | Array Workshop | Metal | anchors and parts of arrays (T93) |
 | Spirit Field | Wood | herbs grown from seeds (T92) |
 | Spirit Spring | Water | spirit water for the crafts |
