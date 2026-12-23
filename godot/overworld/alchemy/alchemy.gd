@@ -74,7 +74,9 @@ func _ready() -> void:
 
 	_herbal = RichTextLabel.new()
 	_herbal.bbcode_enabled = true
-	_herbal.custom_minimum_size = Vector2(470, 0)
+	_herbal.custom_minimum_size = Vector2(540, 0)
+	_herbal.add_theme_font_size_override("normal_font_size", 17)
+	_herbal.add_theme_font_size_override("bold_font_size", 17)
 	columns.add_child(_herbal)
 	_new_brew()
 
@@ -195,18 +197,26 @@ func _draw_pot() -> void:
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color.WHITE)
 
 
+## The herbal as a table: each ingredient with its properties, the cooking it was seen fragrant at and burnt at.
 func _book_text() -> void:
-	var t := "[font_size=28]Herbal[/font_size]\n\n"
+	var t := "[font_size=28]Herbal[/font_size]\n\n[table=4]"
+	for head: String in ["Ingredient", "Properties", "Fragrant", "Burnt"]:
+		t += _cell("[b]%s[/b]" % head, UiTheme.PAPER_SHADE)
 	for i in AlchemyRules.INGREDIENTS.size():
 		var def: Dictionary = AlchemyRules.INGREDIENTS[i]
 		var k: Dictionary = _known.get(i, {low = 99, high = 0, burnt = 99, props = {}})
-		var seen: String = "not yet seen fragrant" if k.high == 0 else "fragrant %d–%d" % [k.low, k.high]
-		if k.burnt < 99:
-			seen += ", burnt at %d" % k.burnt
+		var back: Color = UiTheme.PAPER_LIGHT if i % 2 == 0 else UiTheme.PAPER
 		var props := PackedStringArray(def.props.map(func(p: String) -> String: return p if k.props.has(p) else "?"))
-		t += "[b]%s[/b] · %s\n%s\n" % [def.name, ", ".join(props), seen]
+		var ripe: String = "–" if k.high == 0 else str(k.low) if k.low == k.high else "%d to %d" % [k.low, k.high]
+		t += _cell(def.name, back) + _cell("\n".join(props), back) + _cell(ripe, back) \
+				+ _cell("–" if k.burnt == 99 else "from %d" % k.burnt, back)
+	t += "[/table]\n"
 	if not _pills.is_empty():
 		t += "\n[b]Pills made[/b]\n"
 		for name: String in _pills:
 			t += "%s: %s\n" % [name, _pills[name]]
 	_herbal.text = t
+
+
+func _cell(text: String, back: Color) -> String:
+	return "[cell bg=#%s padding=8,4,8,4]%s[/cell]" % [back.to_html(false), text]
