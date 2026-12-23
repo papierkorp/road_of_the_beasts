@@ -7,7 +7,7 @@
 
 Each recommendation is a draft. Rejected: a tick for every battle fought ([decisions.md](../../../decisions.md)).
 
-1. **How fast time runs:** draft: a day is 20 minutes of play, a year 30 days; a Time array makes what lies in it ripen 2 or 3 times faster.
+1. **How fast time runs:** draft: a day is 10 minutes of play, a year 12 days (2 hours); a Time array makes what lies in it ripen 2 or 3 times faster.
 2. **What needs time (recommended: little):** plants and eggs; refining Qi into a step does not wait (T67).
 3. **Planting by phase (recommended):** a plant has a phase and grows only in a Spirit Field on a ground of its phase or of the phase that feeds it; the harmony of the field sets the yield (T90); seeds come from the region of the plant, a harvest gives seeds back.
 4. **How breeding works (working value: there is breeding, by a certain array or landmark two monsters share one home):** draft: a Bonded array or the landmark of their Kin lets two monsters of one species share a home; in time they give an egg for the Incubation Pagoda; the young draws its talent and branches anew, with a chance at the better talent of the parents.
