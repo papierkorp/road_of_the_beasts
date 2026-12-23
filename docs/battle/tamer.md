@@ -3,7 +3,7 @@
 How the tamer reaches into the battle of [battle.md](battle.md), and how the tamer grows.
 
 - **This file owns** the tamer skills, their upgrades, the passives and the stages of the tamer.
-- **Status:** the rules are decided and are the specification of the rebuild; the numbers are working values until played (T70). Where steps and stages come from in the overworld and how a monster is caught are not defined.
+- **Status:** the rules are decided and are the specification of the rebuild; the numbers are working values until played (T70). Where steps and stages come from in the overworld is not defined. Catching ([§5](#5-catching)) is a working value, not built.
 
 ## 1. Using Tamer Skills
 
@@ -60,3 +60,12 @@ Bought with the same points as the upgrades; the number is the tier.
 | Extra Slot (2) | one more skill is carried |
 | Bond (3) | every hit an announced attack deals an own Statue gives the tamer one more use of a skill in this battle, whether one was used or not; the falling edge gives none |
 | Quick Hand (3) | once per battle a tamer skill may be used in an enemy's turn, after its start (its announced attack, a Bolt and a Flow have acted) and before its first action; it counts as a use |
+
+## 5. Catching
+
+Against wild monsters the tamer lays a **Seal** on the ground.
+
+- **The wild monster is caught** when one of its Copies falls on the Seal, or when its Statue falls while one of its Copies stands on the Seal. It then leaves the battle, Statue and Copies.
+- **A Statue on the Seal does not count by itself:** a Copy has to be there.
+- **The Seal** covers five squares, a square and the 4 around it, for 3 rounds; once a battle. Every tamer has it: it takes no carried slot and no use.
+- **It costs a Seal talisman** of the monster’s stage, used up only by a catch; made in the array workshop or bought.
