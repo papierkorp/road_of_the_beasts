@@ -37,15 +37,16 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Progression and economy: what the player earns, materials, which buildings, how one gets them | the order and drafts in the task | T96 |
-| 2 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 3 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
-| 4 | Crafts: the four ranks and their challenge; joining one school of three | as drafted | T94 |
-| 5 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
-| 6 | Inner world: what a landmark gives; buildings with levels or second blueprints | with the question of T90 | T91 |
-| 7 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
-| 8 | Frame: what a battle gives besides Qi, and the 64 milestones from 16 | as drafted | T67 |
-| 9 | The artifact of the master (later, after progression and economy) | a bell from the master’s tomb, three stages from beast kings | T84 |
+| 1 | Catching: the Seal built into the battle now, to be tried | now | T97 |
+| 2 | Progression and economy: what the player earns, materials, which buildings, how one gets them | the order and drafts in the task | T96 |
+| 3 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
+| 4 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
+| 5 | Crafts: the four ranks and their challenge; joining one school of three | as drafted | T94 |
+| 6 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
+| 7 | Inner world: what a landmark gives; buildings with levels or second blueprints | with the question of T90 | T91 |
+| 8 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
+| 9 | Frame: what a battle gives besides Qi, and the 64 milestones from 16 | as drafted | T67 |
+| 10 | The artifact of the master (later, after progression and economy) | a bell from the master’s tomb, three stages from beast kings | T84 |
 
 ## Waiting for the User
 
