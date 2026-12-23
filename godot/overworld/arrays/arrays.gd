@@ -1,13 +1,16 @@
 extends Control
 ## The array puzzle to try (a prototype, task T93; rules in `array_rules.gd`): choose a pattern, `inner_place` plants
 ## the next flag and, on the first one, closes the circle; `inner_remove` takes the last step back. The best grade of
-## each pattern is kept until the game is closed; nothing costs.
+## each pattern is kept until the game is closed; nothing costs. A talisman pattern once closed makes further lots by
+## a button.
 
 const PLATE := 620.0
 const QI := Color(1.0, 0.82, 0.3)
 
 ## The fewest flags each pattern was made with, by name.
 static var _best := {}
+## The talismans made, until the game is closed.
+static var _talismans := 0
 
 var _pattern := 0
 var _flags: Array[Vector2i] = []
@@ -16,6 +19,7 @@ var _plate: Control
 var _list: VBoxContainer
 var _state: Label
 var _result: Label
+var _again: Button
 
 
 func _ready() -> void:
@@ -55,6 +59,7 @@ func _ready() -> void:
 	var actions := HBoxContainer.new()
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	middle.add_child(actions)
+	_again = _button(actions, "", _make_again)
 	_button(actions, "Clear", _clear)
 	_button(actions, "Main menu", func() -> void: PauseMenu.to_main_menu(get_tree()))
 	_choose(0)
@@ -112,7 +117,16 @@ func _refresh() -> void:
 	var eyes: int = (p.eyes as Array).size()
 	_state.text = "%s: %s · %d flags · %d of %d eyes lit" % [p.name, p.effect, _flags.size(),
 			eyes - ArrayRules.dark_eyes(p, _flags, _closed).size(), eyes]
+	_again.visible = p.has("talisman") and _best.has(p.name)
+	if _again.visible:
+		_again.text = "Make a lot without the puzzle (+%d, you have %d)" % [ArrayRules.lot(p, _best[p.name]), _talismans]
 	_plate.queue_redraw()
+
+
+func _make_again() -> void:
+	var p: Dictionary = ArrayRules.PATTERNS[_pattern]
+	_talismans += ArrayRules.lot(p, _best[p.name])
+	_refresh()
 
 
 func _close() -> void:
@@ -126,6 +140,10 @@ func _close() -> void:
 		_result.text = "The array wakes: %s, %s with %d flags.%s" % [p.name, grade, _flags.size(),
 				"" if _flags.size() <= int(p.least) else "\nA master closes it with fewer."]
 		_best[p.name] = mini(_best.get(p.name, 99), _flags.size())
+		if p.has("talisman"):
+			var made := ArrayRules.lot(p, _flags.size())
+			_talismans += made
+			_result.text += "\n%d talisman%s made." % [made, "" if made == 1 else "s"]
 		_list_patterns()
 	_refresh()
 

@@ -20,6 +20,10 @@ After trying it:
 
 ## To do
 
-- The Seal talisman, and the caught monster joining the collection, once items and a collection are built.
+- The Seal talisman in an inventory (its pattern, “Soul Seal”, is in the array prototype), and the caught monster joining the collection, once items and a collection are built.
+
+## Ideas for later
+
+Talismans for the overworld, none in a battle (needs a reason from play): Return (back to the last town; beside the Wind Gate), Lure (a rare monster of the area appears), Stillness (wild monsters leave the tamer alone for a while), Trace (shows gatherable or hidden things near by).
 
 **Done when:** the rule is tried by the user and confirmed or changed.

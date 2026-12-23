@@ -5,10 +5,15 @@ extends RefCounted
 ## stone. The fewer flags, the higher the grade. Every number and name here is a draft.
 
 ## The patterns: `size` points a side, the `eyes` the qi has to pass, the `stones`, and `least`, the fewest flags that
-## close it (found by a search of every circle).
+## close it (found by a search of every circle). A pattern with `talisman` makes talismans: a lot of as many as its
+## grade gives (`lot`), and once made it is made again without the puzzle.
 const PATTERNS: Array[Dictionary] = [
 	{name = "Ember", effect = "the part of a Fire array", size = 5, least = 3,
 			eyes = [Vector2i(4, 3), Vector2i(3, 4), Vector2i(2, 2)], stones = []},
+	{name = "Soul Seal", effect = "talismans for the Seal", size = 5, least = 5, talisman = true,
+			eyes = [Vector2i(0, 2), Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 0), Vector2i(3, 3), Vector2i(4, 2),
+					Vector2i(4, 3)],
+			stones = [Vector2i(2, 3)]},
 	{name = "Still Water", effect = "the part of a Water array", size = 5, least = 4,
 			eyes = [Vector2i(1, 3), Vector2i(2, 2), Vector2i(3, 3), Vector2i(1, 2), Vector2i(2, 3)],
 			stones = [Vector2i(2, 4)]},
@@ -98,3 +103,8 @@ static func dark_eyes(pattern: Dictionary, flags: Array[Vector2i], closed: bool)
 static func grade(pattern: Dictionary, flags: int) -> String:
 	var over: int = flags - int(pattern.least)
 	return "Heaven grade" if over <= 0 else "Earth grade" if over == 1 else "Mortal grade"
+
+
+## How many talismans one lot of materials gives when the pattern was closed with `flags` flags.
+static func lot(pattern: Dictionary, flags: int) -> int:
+	return maxi(1, 3 - maxi(0, flags - int(pattern.least)))
