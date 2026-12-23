@@ -18,7 +18,32 @@ The game around the battle.
 - **Working values, to be tried in the game:** a battle gives Qi, more against a stronger opponent and almost none against a much weaker one; spirit stones are the money, and they can be absorbed for Qi at a loss, never made back from Qi; a stage needs a breakthrough, different from stage to stage, and what it asks for is a reason to go out into the overworld. A monster's breakthroughs are milestones met in the overworld, one set for each Kin (where or how) and each Element (with what) (16), met together (64 tasks), one set per stage, milestones of a single species as an extra; a milestone need not be a battle: reaching a place, taking a pill, mating with a partner of its species. Places of enlightenment give Qi once, and the player chooses who takes it: a monster of a fitting Kin or Element, or the tamer. Pills give strength (T87). A monster may stand above the tamer's stage; the milestones are its limit. How Qi becomes a step and what the milestones are: not defined (T67).
 - The tamer has an inner world of its own ([inner_world.md](../inner_world/inner_world.md)).
 
-## 2. Not Defined
+## 2. The Materials of the First Stage
+
+Working values, to be tried in the game. The first stage takes about 3 hours, 18 days of about 10 minutes, and needs about 206 materials from outside, about 3 gathering places a day; the 20 Kin materials for arrays and landmarks come from the homes. What materials are: [inner_world.md §4](../inner_world/inner_world.md#4-crafts).
+
+| What is made | How many | Materials for each |
+|---|---|---|
+| Pills | about 30: Gather Qi 15, Breakthrough 5, HP 5, Calm Mind 3, Swiftness 3 | 2 herbs |
+| Worn pieces | 6: boots, lantern, claws, each forged about twice | about 5 |
+| Arrays | 4 | 4 stone, 2 jade, 2 Kin material |
+| Meditation Pavilion | 1 | 4 wood, 4 stone |
+| Alchemy Cauldron | 1 | 6 stone, 4 clay |
+| Forging Furnace | 1 | 8 stone, 4 clay |
+| Array Workshop | 1 | 6 wood, 4 stone |
+| Storehouse | 1 | 8 wood, 4 clay |
+| Landmarks | 3 | 6 wood, 4 stone, 4 Kin material |
+| Grounds | about 40 squares | 1 clay for 4 squares |
+
+| Source | Yield |
+|---|---|
+| A gathering place outdoors | 3 to 5, grown again after 2 days |
+| A home | 1 of its Kin material a day |
+| A Spirit Field (from Foundation) | 3 to 5 herbs a day |
+
+## 3. Not Defined
+
+- The first quest, which gives the blueprint of the Meditation Pavilion.
 
 - The map: its form, its regions and what opens the way from one to the next.
 - How a monster is caught.

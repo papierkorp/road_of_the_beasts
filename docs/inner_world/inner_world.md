@@ -20,7 +20,7 @@ The tamer's own world, beside the overworld.
 ## 2. Building It Out
 
 - **The tamer builds it out alone:** grounds, things and buildings, which come from the overworld as blueprints, built with materials, or bought.
-- **Only the Heart of the World stands from the start;** the player builds the others, the Meditation Pavilion first (no stage rises without it).
+- **Only the Heart of the World stands from the start;** the player builds the others, the Meditation Pavilion first (no stage rises without it); its blueprint is the reward of the first quest.
 - **A blueprint of a building** names its materials; with all in the inventory it can be built. Plain ones are bought in towns, rare ones found or won; learning a craft gives that of its workshop.
 - **Upgrades of the inner world** come with the tamer's stage rises, as choices in its tree: one picked shuts out the other ([tamer.md §2](../battle/tamer.md#2-stages)); which they are: §6.
 - **A building is upgraded twice with materials,** which makes it stronger. A rare blueprint is a variant with an ability of its own (as a cauldron that brews two pills at once): the building is changed where it stands and keeps its upgrades.
@@ -59,12 +59,12 @@ The tamer's own world, beside the overworld.
 
 ### Grounds, Habitats and Landmarks
 
-- **A kind of ground is found or bought once** in its region; from then on it can be laid, each square for some material (how much: T96).
+- **A kind of ground is found or bought once** in its region; from then on it can be laid, for material ([overworld.md §2](../overworld/overworld.md#2-the-materials-of-the-first-stage)) that comes back in full when the ground is changed.
 - **The ground holds the Kin:** eight Kin grounds; a connected patch of one is a habitat of that Kin. A few plain grounds hold no Kin (which ones: T90).
 - **A landmark** stands one per home and is its upgrade: more monsters, stronger ones; its reach is that home (T91).
 - **A Kin is made stronger** by a better ground and by its landmark.
 - **A home yields** materials for the crafts only while a monster lives there; what it yields comes from the monster's Kin (the material) and its Element (its kind or grade), the same for every species of that pair; a species may add an extra. Which materials and how much: not defined (T90).
-- **Rare grounds** found in the overworld yield materials without a monster and hold no Kin.
+- **Rare grounds** found in the overworld hold no Kin and yield, without a monster, a little ore of a kind and grade already found outside.
 
 - **The source says what a material is, the array its grade.**
 - **A yield is a range** (as 3 to 5) without being a matter of luck that reloading changes; upgrades and certain things raise what is got at least.
