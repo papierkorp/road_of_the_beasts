@@ -5,7 +5,7 @@
 **Prerequisites:** T67, T92 (planting).
 **Sources:** the alchemy before the cut (git `b02a6d0^:docs/overworld.md` §6.6 and §7.5).
 
-**Built/Measured:** a prototype to try ([godot/README.md](../../../../godot/README.md)) of a way of trying with fire and order: the properties stay hidden, and each ingredient is ripe only for a while over a fire one raises and lowers; every pair sharing a property can be brewed in the best grade (tried out); not played.
+**Built/Measured:** a prototype to try ([godot/README.md](../../../../godot/README.md)) in a simple form chosen with the user: ingredients ripe for some turns, one property of each seen; four levels of the craft that add the fire, a third ingredient and further properties (harmful ones among them), ingredients that set the fire; not played in this form.
 
 ## For the user to decide
 

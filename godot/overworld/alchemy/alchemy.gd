@@ -1,25 +1,28 @@
 extends Control
-## The cauldron to try (a prototype, task T87; rules in `alchemy_rules.gd`): each turn put an ingredient in, stoke or
-## damp the fire or wait; seal when what lies in the pot is fragrant. The herbal holds what was seen and found, until
-## the game is closed; nothing is kept and nothing costs.
+## The cauldron to try (a prototype, task T87; rules in `alchemy_rules.gd`): each turn put an ingredient in or wait,
+## and seal when what lies in the pot is ripe. The level of the craft can be switched to see what each adds. The herbal
+## holds what was seen and found, until the game is closed; nothing is kept and nothing costs.
 
-## What was seen of each ingredient: {low, high: the least and most cooking seen fragrant, burnt: the least seen burnt,
-## props: known}. And the pills made, by name.
+const CELL := 26.0
+
+## What is known of each ingredient: the cooking seen (value -> true), whether its whole bar is, its found properties.
+## And the pills made, by name.
 static var _known := {}
 static var _pills := {}
+static var _level := 1
 
-var _brew := AlchemyRules.start()
+var _brew := {}
+var _fire := AlchemyRules.LOW
 var _sealed := false
 var _pot: Control
 var _ingredients: Array[Button] = []
-var _stoke: Button
-var _damp: Button
+var _levels: Array[Button] = []
+var _fire_button: Button
 var _wait: Button
 var _seal: Button
 var _state: Label
 var _result: Label
 var _herbal: RichTextLabel
-var _time := 0.0
 
 
 func _ready() -> void:
@@ -33,36 +36,42 @@ func _ready() -> void:
 		margin.add_theme_constant_override("margin_" + side, 24)
 	add_child(margin)
 	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 32)
+	columns.add_theme_constant_override("separation", 24)
 	margin.add_child(columns)
 
 	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(360, 0)
+	left.custom_minimum_size = Vector2(300, 0)
 	left.add_theme_constant_override("separation", 6)
 	columns.add_child(left)
-	_text(left, "Put in (once each, %d at most)" % AlchemyRules.POT)
+	_text(left, "Put in")
 	for i in AlchemyRules.INGREDIENTS.size():
 		var def: Dictionary = AlchemyRules.INGREDIENTS[i]
-		var fire: String = "" if def.fire == 0 else "  (fire %+d)" % def.fire
-		var b := _button(left, "%s · %s%s" % [def.name, def.element, fire], _act.bind(i))
-		_ingredients.append(b)
+		_ingredients.append(_button(left, "%s · %s" % [def.name, def.element], _act.bind(i)))
 
 	var middle := VBoxContainer.new()
 	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	middle.add_theme_constant_override("separation", 12)
 	columns.add_child(middle)
-	_text(middle, "Each act takes a turn, then everything in the pot cooks by the fire (low 1, middle 2, high 3).\nSeal while they are fragrant: a property two of them share becomes the pill.")
+	var levels := HBoxContainer.new()
+	levels.alignment = BoxContainer.ALIGNMENT_CENTER
+	middle.add_child(levels)
+	for i in AlchemyRules.LEVELS.size():
+		var b := _button(levels, "Level %d" % (i + 1), _set_level.bind(i + 1))
+		b.toggle_mode = true
+		_levels.append(b)
+	_text(middle, "Each turn all in the pot cooks. Seal while two are ripe: a property they share becomes the pill.")
 	_state = _text(middle, "")
 	_pot = Control.new()
-	_pot.custom_minimum_size = Vector2(560, 420)
+	_pot.custom_minimum_size = Vector2(600, 330)
 	_pot.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_pot.draw.connect(_draw_pot)
 	middle.add_child(_pot)
 	var acts := HBoxContainer.new()
 	acts.alignment = BoxContainer.ALIGNMENT_CENTER
 	middle.add_child(acts)
-	_stoke = _button(acts, "Stoke the fire", _act.bind(AlchemyRules.STOKE))
-	_damp = _button(acts, "Damp the fire", _act.bind(AlchemyRules.DAMP))
+	_fire_button = _button(acts, "", func() -> void:
+		_fire = AlchemyRules.HIGH if _fire == AlchemyRules.LOW else AlchemyRules.LOW
+		_refresh())
 	_wait = _button(acts, "Wait", _act.bind(AlchemyRules.WAIT))
 	_seal = _button(acts, "Seal the cauldron", _finish)
 	var more := HBoxContainer.new()
@@ -74,7 +83,7 @@ func _ready() -> void:
 
 	_herbal = RichTextLabel.new()
 	_herbal.bbcode_enabled = true
-	_herbal.custom_minimum_size = Vector2(540, 0)
+	_herbal.custom_minimum_size = Vector2(520, 0)
 	_herbal.add_theme_font_size_override("normal_font_size", 17)
 	_herbal.add_theme_font_size_override("bold_font_size", 17)
 	columns.add_child(_herbal)
@@ -100,116 +109,136 @@ func _button(parent: Control, text: String, action: Callable) -> Button:
 	return b
 
 
+func _set_level(level: int) -> void:
+	_learn_bars()
+	_level = level
+	_new_brew()
+
+
+## The whole bar of every ingredient of a brew that ends is known from then on.
+func _learn_bars() -> void:
+	for p: Dictionary in _brew.get("pot", []):
+		_knows(p.id).bar = true
+
+
 func _new_brew() -> void:
-	_brew = AlchemyRules.start()
+	_learn_bars()
+	_brew = AlchemyRules.start(_level)
+	_fire = AlchemyRules.LOW
 	_sealed = false
 	_result.text = ""
 	_refresh()
 
 
+func _knows(id: int) -> Dictionary:
+	if not _known.has(id):
+		_known[id] = {seen = {}, bar = false, props = {}}
+	return _known[id]
+
+
 func _act(act: int) -> void:
 	if _sealed or not AlchemyRules.can(_brew, act):
 		return
-	_brew = AlchemyRules.step(_brew, act)
+	_brew = AlchemyRules.step(_brew, act, _fire)
 	for p: Dictionary in _brew.pot:
-		var k := _knows(p.id)
-		match AlchemyRules.state(p):
-			0:
-				k.low = mini(k.low, p.cooked)
-				k.high = maxi(k.high, p.cooked)
-			1:
-				k.burnt = mini(k.burnt, p.cooked)
+		_knows(p.id).seen[p.cooked] = true
 	_refresh()
-
-
-func _knows(id: int) -> Dictionary:
-	if not _known.has(id):
-		_known[id] = {low = 99, high = 0, burnt = 99, props = {}}
-	return _known[id]
 
 
 func _finish() -> void:
 	if _sealed or _brew.pot.size() < 2:
 		return
 	_sealed = true
-	var pill := AlchemyRules.seal(_brew)
-	var effects: Array = pill.effects
+	_learn_bars()
+	var effects := AlchemyRules.seal(_brew)
 	if effects.is_empty():
-		_result.text = "Ash. No two fragrant ingredients share a property."
+		_result.text = "Ash. No two ripe ingredients share a property."
 	else:
 		for p: Dictionary in _brew.pot:
-			if AlchemyRules.state(p) == 0:
-				for prop: String in AlchemyRules.INGREDIENTS[p.id].props:
+			if AlchemyRules.state(p.id, p.cooked) == 0:
+				for prop: String in AlchemyRules.props(p.id, _brew.level):
 					if effects.has(prop):
 						_knows(p.id).props[prop] = true
-		var bad := effects.filter(func(e: String) -> bool: return AlchemyRules.BAD.has(e))
+		var harm := effects.filter(func(e: String) -> bool: return AlchemyRules.BAD.has(e))
 		var name := "Pill of " + " and ".join(PackedStringArray(effects))
 		var new := not _pills.has(name)
 		_pills[name] = " + ".join(PackedStringArray(_brew.pot.map(func(p: Dictionary) -> String:
 				return AlchemyRules.INGREDIENTS[p.id].name)))
-		_result.text = "%s%s %s%s" % ["New in your herbal!\n" if new else "", pill.grade, name,
-				"  (it carries something harmful)" if not bad.is_empty() else ""]
+		_result.text = "%s%s%s" % ["New in your herbal!
+" if new else "", name,
+				"
+It carries something harmful." if not harm.is_empty() else ""]
 	_refresh()
 
 
 func _refresh() -> void:
+	var rule: Dictionary = AlchemyRules.LEVELS[_level - 1]
 	for i in _ingredients.size():
+		_ingredients[i].visible = i < rule.ingredients
 		_ingredients[i].disabled = _sealed or not AlchemyRules.can(_brew, i)
-	_stoke.disabled = _sealed or not AlchemyRules.can(_brew, AlchemyRules.STOKE)
-	_damp.disabled = _sealed or not AlchemyRules.can(_brew, AlchemyRules.DAMP)
+	for i in _levels.size():
+		_levels[i].button_pressed = i == _level - 1
+	_fire_button.visible = _level >= 2
+	_fire_button.text = "Fire: %s" % ("high (2)" if _fire == AlchemyRules.HIGH else "low (1)")
+	_fire_button.disabled = _sealed
 	_wait.disabled = _sealed or not AlchemyRules.can(_brew, AlchemyRules.WAIT)
 	_seal.disabled = _sealed or _brew.pot.size() < 2
-	_state.text = "Turn %d of %d · fire %s" % [_brew.turn, AlchemyRules.TURNS,
-			["", "low", "middle", "high"][_brew.fire]]
+	_state.text = "Level %d: %s\nTurn %d of %d · %d places in the pot" % [_level, rule.note, _brew.turn, AlchemyRules.TURNS,
+			rule.pot]
 	_book_text()
 	_pot.queue_redraw()
 
 
-func _process(delta: float) -> void:
-	_time += delta
-	_pot.queue_redraw()
-
-
+## Each ingredient in the pot as a bar of its cooking: green where ripe, black where burnt, `?` where not yet known.
 func _draw_pot() -> void:
 	var font := UiTheme.text_font(600)
-	var mid := Vector2(280, 210)
-	# the fire, higher and wider the hotter
-	for i in 2 + _brew.fire * 2:
-		var x: float = mid.x + (i - (1 + _brew.fire * 2) / 2.0) * 42.0
-		var h: float = 30.0 + _brew.fire * 20.0 + sin(_time * 9.0 + i * 1.7) * 7.0
-		var base := Vector2(x, 400)
-		_pot.draw_colored_polygon(PackedVector2Array([base + Vector2(-20, 0), base + Vector2(0, -h), base + Vector2(20, 0)]),
-				Color(0.86, 0.35, 0.14))
-		_pot.draw_colored_polygon(PackedVector2Array([base + Vector2(-10, 0), base + Vector2(0, -h * 0.55),
-				base + Vector2(10, 0)]), Color(0.98, 0.76, 0.24))
-	_pot.draw_circle(mid, 165.0, UiTheme.INK)
-	_pot.draw_circle(mid, 150.0, Color(0.36, 0.27, 0.19))
-	for i in _brew.pot.size():
+	var places: int = AlchemyRules.LEVELS[_level - 1].pot
+	for i in places:
+		var top := i * 108.0
+		var box := Rect2(0, top, 600, 98)
+		_pot.draw_rect(box, UiTheme.PAPER_SHADE)
+		_pot.draw_rect(box, UiTheme.INK_SOFT, false, 2.0)
+		if i >= _brew.pot.size():
+			_pot.draw_string(font, Vector2(16, top + 56), "empty", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UiTheme.INK_SOFT)
+			continue
 		var p: Dictionary = _brew.pot[i]
-		var r := Rect2(mid.x - 115, mid.y - 110 + i * 76.0, 230, 66)
-		var color: Color = {"raw": Color(0.55, 0.62, 0.5), "softening": Color(0.62, 0.66, 0.36),
-				"fragrant": UiTheme.JADE, "deepening": Color(0.66, 0.45, 0.1), "burnt": Color(0.1, 0.08, 0.07)}[AlchemyRules.sign_of(p)]
-		_pot.draw_rect(r, color)
-		_pot.draw_rect(r, UiTheme.PAPER, false, 2.0)
-		_pot.draw_string(font, r.position + Vector2(12, 27), AlchemyRules.INGREDIENTS[p.id].name, HORIZONTAL_ALIGNMENT_LEFT,
-				-1, 22, Color.WHITE)
-		_pot.draw_string(font, r.position + Vector2(12, 55), "%s · cooked %d" % [AlchemyRules.sign_of(p), p.cooked],
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color.WHITE)
+		var k := _knows(p.id)
+		var now := AlchemyRules.state(p.id, p.cooked)
+		_pot.draw_string(font, Vector2(16, top + 32), AlchemyRules.INGREDIENTS[p.id].name, HORIZONTAL_ALIGNMENT_LEFT, -1, 22,
+				UiTheme.INK)
+		_pot.draw_string(font, Vector2(340, top + 32), ["raw", "RIPE", "burnt"][now + 1], HORIZONTAL_ALIGNMENT_RIGHT, 244, 22,
+				[UiTheme.INK_SOFT, UiTheme.JADE, UiTheme.CINNABAR][now + 1])
+		var cells: int = maxi(AlchemyRules.INGREDIENTS[p.id].ripe.y + 3, p.cooked) if k.bar else maxi(12, p.cooked)
+		var wide := minf(CELL, 568.0 / cells)
+		for c in range(1, cells + 1):
+			var r := Rect2(16.0 + (c - 1) * wide, top + 50, wide - 3, CELL)
+			var known: bool = k.bar or k.seen.has(c)
+			var color: Color = UiTheme.PAPER_LIGHT
+			if known:
+				color = [Color(0.72, 0.68, 0.56), UiTheme.JADE, Color(0.16, 0.12, 0.1)][AlchemyRules.state(p.id, c) + 1]
+			_pot.draw_rect(r, color)
+			_pot.draw_rect(r, UiTheme.INK_SOFT, false, 1.0)
+			if not known:
+				_pot.draw_string(font, r.position + Vector2(0, 19), "?", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 16, UiTheme.INK_SOFT)
+			if c == p.cooked:
+				_pot.draw_rect(r.grow(3), UiTheme.CINNABAR, false, 4.0)
 
 
-## The herbal as a table: each ingredient with its properties, the cooking it was seen fragrant at and burnt at.
+## The herbal as a table: each ingredient of the level with its properties and the turns it is ripe.
 func _book_text() -> void:
-	var t := "[font_size=28]Herbal[/font_size]\n\n[table=4]"
-	for head: String in ["Ingredient", "Properties", "Fragrant", "Burnt"]:
+	var t := "[font_size=28]Herbal[/font_size]\n\n[table=3]"
+	for head: String in ["Ingredient", "Properties", "Ripe at"]:
 		t += _cell("[b]%s[/b]" % head, UiTheme.PAPER_SHADE)
-	for i in AlchemyRules.INGREDIENTS.size():
+	for i in AlchemyRules.LEVELS[_level - 1].ingredients:
 		var def: Dictionary = AlchemyRules.INGREDIENTS[i]
-		var k: Dictionary = _known.get(i, {low = 99, high = 0, burnt = 99, props = {}})
+		var k: Dictionary = _known.get(i, {seen = {}, bar = false, props = {}})
 		var back: Color = UiTheme.PAPER_LIGHT if i % 2 == 0 else UiTheme.PAPER
-		var props := PackedStringArray(def.props.map(func(p: String) -> String: return p if k.props.has(p) else "?"))
-		var ripe: String = "–" if k.high == 0 else str(k.low) if k.low == k.high else "%d to %d" % [k.low, k.high]
-		t += _cell(def.name, back) + _cell("\n".join(props), back) + _cell(ripe, back) \
-				+ _cell("–" if k.burnt == 99 else "from %d" % k.burnt, back)
+		var all := AlchemyRules.props(i, _level)
+		var props := PackedStringArray()
+		for n in all.size():
+			props.append(all[n] if n == 0 or k.props.has(all[n]) else "?")
+		t += _cell(def.name, back) + _cell(", ".join(props), back) \
+				+ _cell("%d to %d" % [def.ripe.x, def.ripe.y] if k.bar else "?", back)
 	t += "[/table]\n"
 	if not _pills.is_empty():
 		t += "\n[b]Pills made[/b]\n"
