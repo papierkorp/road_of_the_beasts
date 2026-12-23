@@ -15,7 +15,7 @@ To be talked over in this order; each recommendation is a draft.
    - **Arrays (4):** each 4 stone, 2 jade, 2 Kin material.
    - **Buildings:** cauldron 6 stone 4 clay; forging furnace 8 stone 4 clay; array workshop 6 wood 4 stone; storehouse 8 wood 4 clay; 3 landmarks of 6 wood 4 stone 4 Kin material.
    - **Kinds (21):** 5 herbs, 8 by Kin, 5 ores by the phases (jade for Earth), wood, stone, clay.
-   - **Yields:** a Spirit Field 3 to 5 herbs a day (needs the field in the first stage, today Foundation); a home 1 of its Kin material a day; a place outdoors 3 to 5, grown again after 2 days.
+   - **Yields:** a Spirit Field 3 to 5 herbs a day (the field stays at Foundation, so the first stage gathers its herbs outdoors); a home 1 of its Kin material a day; a place outdoors 3 to 5, grown again after 2 days.
 3. **Where materials come from:** the overworld (gathering, battles, trade) and the homes of the inner world; how much each yields.
 4. **Which buildings make sense,** which every player has, which are a choice; whether some become upgrades of others.
 5. **How a building is obtained:** the user's idea: its blueprint names the materials; with all of them in the inventory it can be built; blueprints are for buildings, things and decoration of the inner world, perhaps a craft of its own (open).

@@ -11,7 +11,7 @@
 
 Starting points from the old system, each a draft:
 
-1. **What a pill does:** the old list acted outside the battle (growth, a skill slot changed, a breakthrough eased …) and a few in it (warding, swiftness, anchoring); none raised damage. Which effects, and whether any act in a battle.
+1. **What the pills do** (working value: growth pills needed all the time; special ones that widen the inner world or give a monster’s Copies HP, AP or Tempo): draft in three groups: growth (Gather Qi, Breakthrough); battle, permanent and capped (HP: 2 HP once a stage; Tempo: 1 once a stage; AP: 1 once, from Core); world (World-Widening, Swiftness, Calm Mind).
 2. **How many ingredients (draft):** about 24 plants, 6 per stage, each region giving those of its phase; 8 parts of monsters, one per Kin; 6 to 8 properties in all, each ingredient with 3 or 4. That is about as many as in Elder Scrolls Online and enough to keep finding for long. No fixed number per stage was ever decided: the old system named an ingredient by stage, form (plant, ore, beast part, essence) and grade.
 3. **How many pills** a monster or the tamer can take: one of each kind a stage, or pill poison (below).
 4. **Grades:** whether ingredients and pills have grades.
