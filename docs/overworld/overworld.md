@@ -9,7 +9,7 @@ The game around the battle.
 ## 1. What Is Set
 
 - The player walks through an overworld in 2D, as in Pokémon; something happens only when the player acts on it.
-- There is no clock: no years, no days, no points per turn, nothing that happens by itself.
+- **Working values, to be tried in the game:** a game clock runs while the game is played, with day and night; the calendar counts years and days from the start of the save and is a chronicle first (events may hang on it). The world is fixed: nothing develops on its own, events start when the player acts. A price is the same everywhere; a town sells only what grows in its region.
 - Every species is caught in the wild: wild monsters are seen on the map and walked into. The collection has no limit.
 - A strong opponent at the end of each region, a monster or another tamer, opens the way onward.
 - The tamer has a progression of its own beside that of the monsters, with tamer skills for the battle.

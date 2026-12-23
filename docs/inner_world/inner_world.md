@@ -64,6 +64,10 @@ The tamer's own world, beside the overworld.
 - **A home yields** materials for the crafts only while a monster lives there; what it yields comes from the monster's Kin (the material) and its Element (its kind or grade), the same for every species of that pair; a species may add an extra. Which materials and how much: not defined (T90).
 - **Rare grounds** found in the overworld yield materials without a monster and hold no Kin.
 
+- **The source says what a material is, the array its grade.**
+- **A yield is a range** (as 3 to 5) without being a matter of luck that reloading changes; upgrades and certain things raise what is got at least.
+- **Nothing piles up:** a source holds one harvest and grows again only once it is taken.
+
 ## 3. Feng Shui
 
 - **Wish lists:** every building and thing names on its card what it likes and what it does not, one to three wishes, each +1 or −1; a wish may name a zone, a ground, or a building or thing that touches it. The sum is its harmony.
@@ -84,6 +88,7 @@ The tamer's own world, beside the overworld.
 - **A part of an array is made as a puzzle:** flags are planted on a plate and the qi runs straight from each to the next until the circle closes through every eye of the pattern; lines never cross; the fewer flags, the higher the grade.
 - **Arrays** are the third craft (T93); they are also laid in the overworld, where they can open places; how: not defined (T93).
 - **Each craft is an occupation of its own,** taken or not: it has its own tree. Learning it is never given: alchemy, for instance, by finding out ingredients and their properties.
+- **Worn pieces and arrays belong to a stage,** stronger at a higher one; nothing wears out. Pills are what is used up.
 - **Everything a craft makes can also be bought;** making it oneself, once learned, is cheaper.
 - **Three organisations for each craft** (nine in all) stand in the world, with branches in most towns, as the sects and halls of the genre.
 - **A craft rises by quests;** a new rank is won by a challenge. What the organisations do: not defined (T94).

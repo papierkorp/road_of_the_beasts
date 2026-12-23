@@ -29,7 +29,8 @@ flowchart LR
 
 - **The player walks through an overworld,** much as in Pokémon.
 - **Something happens only when the player acts on it:** walks into it, speaks to it, starts it.
-- **No clock:** no years, no days, no points per turn, and nothing happens by itself over night.
+- **A running game clock:** day and night pass while the game is played, counted as a calendar from the start of the save; no points per turn. No one dies of age.
+- **A fixed world:** no simulated markets and nothing that develops on its own; events start when the player acts.
 - **Every species is caught in the wild.** Wild monsters are seen on the map; the player walks into the one they want.
 - **A strong opponent stands at the end of each region** and opens the way onward: a monster or another tamer. The Sovereign beast is the last.
 - **Two progressions:** the monsters grow ([§3](#3-monsters)), and the tamer grows. The tamer acts in the battle with tamer skills, catching among them ([tamer.md](battle/tamer.md)).
