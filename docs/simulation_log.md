@@ -950,3 +950,44 @@ One side given something for nothing (mirror, as in S066):
 - **Masteries by the share of wins of those who took them, Immortal 1, after:** Vanguard 69.6 (23 battles), Deep Stone 66.7 (24), Unbroken Stone 61.9, Fierce of a Kin 55.8, Relentless of the pool 55.4; at the other end Raptor of a Kin 37.7, Evasive of the pool 41.1, Overdrive 43.4, Long Stride of a Kin 43.5, Killer Instinct 44.1.
 
 **Limits:** 450 battles per row, so a share is good for about 3 of 100 either way; the AI plays both sides and looks one turn ahead; nobody played these battles. Indications only, no approval of a rule or a number.
+
+## S071 · 2026-12-24 · Which skills and which stats weigh most (for balancing the trees)
+
+**Asked for by the user:** find out which skills and skill types are strongest and how much each stat matters, to balance the progression trees better; not final.
+
+**Setup:** `tools/sim.gd`, AI on both sides, no tamers, 5 × 5, all 64 species drawn at random. (A) Spread: one against one at rank 8 and rank 12 with `detail` (32 processes × 250 battles each), three against three at rank 8 (32 × 100). (B) Gifts: one against one at rank 8, `mirror` (both sides the same monster), `give=` to one side, seed 7: 16 stat gifts with 600 battles each, and `skill:<id>` for each of the 129 skills with 240 battles each. In a gift row the side given wins about 47 of 100 with a gift of nothing, since about 6 of 100 end in a draw; read a gift against 47, not against 50.
+
+| Battle | Battles | Mean rounds | Under 3 rounds | Over 5 rounds |
+|---|---|---|---|---|
+| 1 against 1, rank 8 | 8000 | 2.75 | 4888 | 319 |
+| 1 against 1, rank 12 | 8000 | 2.85 | 4568 | 391 |
+| 3 against 3, rank 8 | 3200 | 3.04 | 1159 | 94 |
+| Gift rows, 1 against 1, rank 8 (mirror) | 600 each | 2.5 to 3.4 | about 56 of 100 | about 7 of 100 |
+
+**Stats and numbers, share of wins of the side given (baseline about 47; ±2 of 100 at 600 battles):**
+
+| Gift | Share |
+|---|---|
+| Statue hits +1 | 69.7 |
+| Copies at the start +1 | 67.5 |
+| Tempo +1 / +2 | 63.2 / 62.5 |
+| Copy rounds −1 (faster replacement) | 53.0 |
+| AP +1 / +2 | 52.8 / 52.5 |
+| Copies +1 | 50.5 |
+| Announced damage +1 / +2 (all announced skills) | 45.8 / 45.8 |
+| HP +1 / +2 / +3 | 45.7 / 47.8 / 48.5 |
+| Copy HP more +1 / +2 | 45.7 / 47.8 |
+| Instant damage +1 | 49.0 |
+
+**Skills as a gift (129, 240 battles each, ±3 of 100):** best Shift 67.5, Feint 62.5, Gale 58.3, Scurry 57.5, Gust 56.7, Shove 56.2, Swarm Out 55.0, Tackle 54.6, Poltergeist 54.2, Thrash 53.8; worst Rampart 39.6, Second Wind 40.0, Thunder Roll 40.4, Wall 40.8, Thousand Cuts 40.8, Shell Spin 40.8, then Upheaval, Tusk Charge, Stampede, Recall, Rampage, Gravehop, Gather, Galerush, Dustdive, Dive, Deathroll, Avalanche (41.2). By group (mean of the skills): skills that push 52.3 against 45.1 for those that do not move anyone and 47.6 for pulls; strikes 50.6, dashes 51.1, announced surges 45.3, leaps 42.3, terrain 41.2; cost 1: 48.6, cost 2: 45.9, cost 3: 42.9; damage 0: 49.9, damage 1: 48.1, 2: 45.2, 3: 44.7, 4 and 5: about 42.
+
+**Spread without gifts (1 against 1, rank 8 / rank 12):** Kin: Winged 55.3 / 51.4, Swarm 55.1 / 51.7, Spirit 53.2 / 54.0 down to Stone 42.5 / 45.3 and Aquatic 41.0 / 41.6. Element: Shadow 58.3 / 58.2, Wind 54.4 / 51.7 down to Thunder 44.2 / 45.2 and Earth 38.2 / 39.8. Species: Duskbat 69.1, Driftwisp 64.4 (66.7 at rank 12), Seedspinner 62.8, Tombwarrior 62.5, Leechtide 61.6 at rank 8; Cragboar 31.0, Stoneward 31.7, Kilnguard 33.1, Siltjaw 33.9, Dunecrawler 34.7. Stat branches 47.6 to 48.9 at rank 8 (Bulwark 46.5 against Balanced 49.8 at rank 12); blueprints: Sturdy 45.4 / 46.6 against Swift 49.9 / 50.2. Statue nodes taken at rank 12: none 42.4, one 44.1, two 54.2, three 56.4, four 61.0 (rank 8: 44.6, 50.1, 54.1). Nodes of the strongest: Ghostwind, Seedstorm, Leechtide, Feint and Shift upgrades (64 to 72, 60 to 80 battles each).
+
+**What the rows show:**
+
+- **Moving beats damage.** Skills that push, swap or slip (Shift, Feint, Gale, Gust, Shove, Scurry) lead; the more damage a skill carries and the more it costs, the worse it does; announced attacks, leaps and terrain are at the foot. Damage on announced skills is worth nothing in this test (45.8 against a baseline of 47).
+- **Tempo and Statue strength weigh most; HP is near nothing.** Tempo +1 is worth 16 of 100, a Statue hit more 23, a Copy more at the start 20; AP +1 about 6; HP and Copy HP are within noise of nothing at 1 to 3 points. Both stat branches and blueprints that give HP (Bulwark, Sturdy) come out the lowest. This fits S069 (HP is the weak stat).
+- **Statue nodes matter more than the stat branch:** four Statue nodes 61 against none 42; the four stat branches lie within 3 of 100 of each other.
+- **Weak spots for the trees:** the earth-and-stone side (Earth, Stone, Aquatic, Scaled with their slow, heavy, costly announced skills) and Thunder; strong: Shadow (Shift, Feint), Wind and Winged/Swarm.
+
+**Limits:** one seed per gift row, 240 battles per skill (±3 of 100), so only differences of 6 or more are real; a gift says what a thing adds to a monster that already has all it has, not what it is worth at its place in a tree; the AI plays both sides and looks one turn ahead and does not use Quick Hand, so a thing it cannot play toward reads as worthless; the share of a species or a skill without a gift also holds the species that carry it; nobody played these battles. Indications only, no approval of a rule or a number.
