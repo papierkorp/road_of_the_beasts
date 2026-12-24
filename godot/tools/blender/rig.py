@@ -56,11 +56,14 @@ def make_rig(mesh, bones):
         a_, b_ = Vector(h), Vector(t)
         best = [math.inf] * len(orig)
         queue = []
-        for i, p in enumerate(where):
-            d = segment_distance(p, a_, b_)
-            if d < SEED:
-                best[i] = d
-                queue.append((d, i))
+        near = [segment_distance(p, a_, b_) for p in where]
+        # a bone in the middle of a thick body lies further than SEED from every point of the surface (a spine, a
+        # belly): it starts from the points nearest to it instead, as if its nearest surface were its own
+        floor = min(near) if min(near) > SEED else 0.0
+        for i, d in enumerate(near):
+            if d - floor < SEED:
+                best[i] = d - floor
+                queue.append((best[i], i))
         heapq.heapify(queue)
         while queue:
             d, i = heapq.heappop(queue)

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://o2gu4523si8e"
-path="res://.godot/imported/stoneward_stoneward_basecolor.jpg-bc1c73b72fc81df07c0a6a198cd0be05.ctex"
+path.s3tc="res://.godot/imported/stoneward_stoneward_basecolor.jpg-bc1c73b72fc81df07c0a6a198cd0be05.s3tc.ctex"
+path.etc2="res://.godot/imported/stoneward_stoneward_basecolor.jpg-bc1c73b72fc81df07c0a6a198cd0be05.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4cbff62870b013e73bd968ae32845af0"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://figures/monsters/stoneward_stoneward_basecolor.jpg"
-dest_files=["res://.godot/imported/stoneward_stoneward_basecolor.jpg-bc1c73b72fc81df07c0a6a198cd0be05.ctex"]
+dest_files=["res://.godot/imported/stoneward_stoneward_basecolor.jpg-bc1c73b72fc81df07c0a6a198cd0be05.s3tc.ctex", "res://.godot/imported/stoneward_stoneward_basecolor.jpg-bc1c73b72fc81df07c0a6a198cd0be05.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

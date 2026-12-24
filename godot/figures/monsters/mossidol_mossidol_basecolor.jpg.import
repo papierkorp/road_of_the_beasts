@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://djqo80t1ctdr6"
-path="res://.godot/imported/mossidol_mossidol_basecolor.jpg-d10a6c5019298842cadd7fee5fa72f54.ctex"
+path.s3tc="res://.godot/imported/mossidol_mossidol_basecolor.jpg-d10a6c5019298842cadd7fee5fa72f54.s3tc.ctex"
+path.etc2="res://.godot/imported/mossidol_mossidol_basecolor.jpg-d10a6c5019298842cadd7fee5fa72f54.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "224108be364f1edd4a304e700ec15625"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://figures/monsters/mossidol_mossidol_basecolor.jpg"
-dest_files=["res://.godot/imported/mossidol_mossidol_basecolor.jpg-d10a6c5019298842cadd7fee5fa72f54.ctex"]
+dest_files=["res://.godot/imported/mossidol_mossidol_basecolor.jpg-d10a6c5019298842cadd7fee5fa72f54.s3tc.ctex", "res://.godot/imported/mossidol_mossidol_basecolor.jpg-d10a6c5019298842cadd7fee5fa72f54.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
