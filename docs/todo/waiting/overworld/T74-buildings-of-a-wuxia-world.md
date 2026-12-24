@@ -8,7 +8,7 @@
 
 ## To confirm (chosen without the user)
 
-- The sizes of the buildings in the table ([Sizes](../../../concept_art/overworld.md#sizes)): street houses 2, 3 or 4 × 2; a house on its own 3 × 2; training hall and trading house 6 × 3; auction hall 8 × 4; main hall 10 × 5; city gate 9 × 3; pagoda 4 × 4, about 9 high; colossal statue 3 × 3, about 7 high.
+- The sizes of the buildings in the table ([Sizes](../../../concept_art/overworld.md#sizes)): street houses 2, 3 or 4 × 2; a house on its own 3 × 2; training hall, alchemist's hall, smithy and trading house 6 × 3 (alchemy and smithing are guilds with a hall of their own, not a shop between houses); auction hall 8 × 4; main hall 10 × 5; city gate 9 × 3; pagoda 4 × 4, about 9 high; colossal statue 3 × 3, about 7 high.
 - The stepped whitewashed firewall at both ends of a street house, so that any two stand side by side.
 - What each building holds inside: the training hall a dummy, weapon rack, drum, cushions, incense, weights; the alchemist a cauldron, herb cabinet, drying rack, work table; the smithy a forge, a basin of lava as a spirit fire, anvil, trough, bellows; trade a counter, shelves, a treasure stand, an auction stage, seats, a money chest, a rug.
 - Rugs as pictures seen from above with a border, laid under a group of things, instead of a seamless mat.

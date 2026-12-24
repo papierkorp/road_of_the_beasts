@@ -37,22 +37,22 @@ const KINDS := {
 }
 
 
-## The sky of `zone` over the area `r`, cut off at its edge, its squares `t` pixels wide, in the zone's colour `color`.
-static func make(zone: String, color: Color, r: Rect2i, t: float) -> Control:
+## The sky of `zone` over the area `area` in pixels, cut off at its edge, its squares `t` pixels wide, in the zone's colour `color`.
+static func make(zone: String, color: Color, area: Rect2, t: float) -> Control:
 	var k: Dictionary = KINDS.get(zone, KINDS["earth"])
-	var area := float(r.size.x * r.size.y)
+	var squares := area.size.x * area.size.y / (t * t)
 	var p := CPUParticles2D.new()
 	var tint: Color = k.get("tint", color.lightened(0.35))
 	var peak: float = k.peak
-	p.position = Vector2(r.size) * t / 2.0
+	p.position = area.size / 2.0
 	p.local_coords = true
 	p.texture = _texture(k.shape)
-	p.amount = maxi(6, int(area * k.per_square))
+	p.amount = maxi(6, int(squares * k.per_square))
 	p.lifetime = k.life
 	p.preprocess = k.life
 	p.randomness = 0.6
 	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	p.emission_rect_extents = Vector2(r.size) * t / 2.0
+	p.emission_rect_extents = area.size / 2.0
 	p.direction = k.get("dir", Vector2.RIGHT)
 	p.spread = k.get("spread", 180.0)
 	p.initial_velocity_min = k.speed * t * 0.5
@@ -97,8 +97,8 @@ static func make(zone: String, color: Color, r: Rect2i, t: float) -> Control:
 		p.material = m
 	# Nothing of the sky shows outside its array.
 	var frame := Control.new()
-	frame.position = Vector2(r.position) * t
-	frame.size = Vector2(r.size) * t
+	frame.position = area.position
+	frame.size = area.size
 	frame.clip_contents = true
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.z_index = 3

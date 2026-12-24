@@ -27,6 +27,7 @@ What every region of the overworld shares: its look, the base tile and how the g
 11. **Inside as outside:** a room keeps the view, the measure, the light and the number of rows on screen.
 12. **A thing with a direction has three views:** front, back and side, each seen straight on in the one view; the other side is the side mirrored. A round or symmetric thing has one view; a thing that only stands against a wall has the views of the walls it may stand at.
 13. **A xianxia and wuxia world, not Japan,** outside and inside: grand old Chinese architecture of a fantasy world ([buildings](overworld/buildings/outside.md)). In a town the buildings stand wall to wall in streets; what impresses are a few landmarks much larger than the houses, walled compounds of clans and schools, and wide stairs and squares before the great buildings, while the streets stay short.
+14. **One standard for every picture of a thing:** the one view of rule 2 at exactly 45° (a cube is two equal squares, its front below and its top above it, so a bench seat, a table top or a pond is foreshortened by the same amount), the light of rule 8, fine dark outlines, a tight crop whose lower edge is the foot of the thing, and about 180 to 600 texels to a square, so that the outlines and the detail of a small thing are not finer than those of a large one. The game adds a dark line of the same weight on screen to every placed building, landmark and decoration. `godot/tools/picture_check.gd` measures the pictures and the prompts of the inner world against it; a new prompt holds the same sentences as the others, a new picture passes the check before it is placed.
 
 **Views as files:** the front is `<name>.png`, the back `<name>_back.png`, the side `<name>_side.png`, its front pointing to the left of the picture (`<name>_2_side.png` for a second look). Each view has its own complete prompt at the thing, differing from the front only in its view sentence. Which things need which views stands at their prompts.
 
@@ -38,11 +39,10 @@ What every region of the overworld shares: its look, the base tile and how the g
 |---|---|---|
 | Tamer, a person | 1 | 0.5 × 0.5 |
 | Door | 1.2 | 0.7 |
-| Street house, small shop, alchemist | eaves 1.6 a storey, two storeys about 3.5 with the roof | 2, 3 or 4 × 2, wall to wall |
-| Smithy | eaves 1.6, with roof about 2.5 | 4 × 2 |
+| Street house, small shop | eaves 1.6 a storey, two storeys about 3.5 with the roof | 2, 3 or 4 × 2, wall to wall |
 | House on its own, barn | eaves 1.5, with roof about 2.5 | 3 × 2 |
 | Bazaar stall | 1.3 | 1 × 1 |
-| Training hall, trading house | about 3, the trading house about 5 | 6 × 3 |
+| Training hall, alchemist's hall, smithy, trading house | about 3, the alchemist's hall about 4, the trading house about 5 | 6 × 3 |
 | Auction hall | about 4 | 8 × 4 |
 | Compound wall, its gate | wall 2; gate about 3.5 | 1 a piece; gate 4 × 2 |
 | Main hall of a clan | about 6 with its terrace | 10 × 5 |

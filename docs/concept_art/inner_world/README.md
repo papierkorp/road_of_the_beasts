@@ -7,6 +7,7 @@ Prompts of the pictures of the inner world ([rules](../../inner_world/inner_worl
 **Made:** each prompt says **Done** (its picture is in the game) or **Open**.
 
 - **Reference picture:** every prompt gets `godot/overworld/map/pictures/ground_grass.png` as the style reference.
+- **View:** set by the prompt alone, no reference picture of the view; a picture in the wrong view is generated again. The standard of the pictures is rule 14 of [overworld.md](../overworld.md#ground-rules), checked by `godot/tools/picture_check.gd`.
 - **Already there:** garden grass, path and water are the meadow's `ground_grass.png`, `ground_path.png`, `ground_water.png`.
 
 ## Files, in the Order to Make Them
@@ -18,4 +19,4 @@ Prompts of the pictures of the inner world ([rules](../../inner_world/inner_worl
 | 3 | [arrays.md](arrays.md) | the array anchors, one for each zone | yes | 1 of 11 |
 | 4 | [landmarks.md](landmarks.md) | 8 landmarks | yes | 8 of 8 |
 | 5 | [buildings.md](buildings.md), from 3 | the other 12 buildings | yes | 12 of 12 |
-| 6 | [deco.md](deco.md) | decoration | the 6 done | 6 of 14 |
+| 6 | [deco.md](deco.md) | decoration | all | 14 of 14 |

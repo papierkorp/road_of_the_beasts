@@ -46,11 +46,14 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | 7 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
 | 8 | Frame: the 16 parts of the milestones; more points or skills from the overworld | the examples in the task | T67 |
 | 9 | The artifact of the master (later, after progression and economy) | a bell from the master’s tomb, three stages from beast kings | T84 |
+| 10 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
 
 ## Waiting for the User
 
 | Event | What to watch | Tasks |
 |---|---|---|
+| The style of the world beside the monsters (three pictures in a darker style) | Make the stele, lantern and jar from the changed prompts and say which look fits the dark monsters, the dark or the bright | T101 |
+| The pictures made again in the 45° view (build view) | Whether they sit in the world now; make the remaining seven | T98 |
 | The inner world, second build (Overworld → map, key I or pause menu) | Laying pieces of land (R turns), painting the 12 grounds, arrays by two corners, homes of 8 squares with a monster, landmarks, the two buildings; whether it reads and feels right; kept after a restart | T86 |
 | Catching with the Seal (Battle → Wild Monster) | The Seal button in the right panel: whether 1 square for one turn catches at all, whether a catch asks for more than a win, the wild side keeping off it | T97 |
 | Keys in the settings (Settings → Keys) | Changing a key, cancelling with the pause key, “Reset” | T89 |
@@ -59,6 +62,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | The new repository | After the overworld is designed and built in `godot/` (T67): the user creates it and names its path; the agent then builds the rebuild in it | T72 |
 | A look through the screens, PC and phone | The paper figure of the Cragboar in a battle; the bodies at board size, the colours of the board (“Show Board”), the overview | T63 |
 | The overworld demo after the ground rules | The map in Bright with the figures on their stronger shadow; the map in the editor (`world_demo.tscn`: painting grounds, moving things); whether the 45° view (and the views of things with a direction, rule 12, once their pictures are in), the tamer at 1 square, the four sizes of monsters, free walking and the outlines behind houses hold; free walking round the base of things, inside and out; the table of sizes | T73 |
+| Things in the build view (Overworld → map, key I) | The shadow, the calmer ground and the dark line of the same weight round every placed thing: whether buildings and decorations belong together now; which pictures are made again (views too high or too flat, T98) | T98 |
 | Pictures of the buildings and rooms | Whether the street houses stand side by side, the landmarks impress, the rooms of training, workshops and trade feel of a wuxia world and their things belong together | T74 |
 | Further 3D models | Whether the dark models replace the paper figure; a swarm, a floating and a rooted monster as a model; the Reedtoad, Driftwisp, Riverclaw and Mossback in battle and overworld; turns, rushes, Cast and Charge natural and quick; the HP number enough without a name | T63, T79 |
 
@@ -73,6 +77,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T92 | [Life in the Inner World](todo/to-clarify/inner_world/T92-life-in-the-inner-world.md) | to-clarify | inner_world |
 | T93 | [Arrays and Their Zones](todo/to-clarify/inner_world/T93-arrays.md) | to-clarify | inner_world |
 | T94 | [Crafts as Occupations](todo/to-clarify/inner_world/T94-crafts-as-occupations.md) | to-clarify | inner_world |
+| T100 | [Variants of decorations](todo/to-clarify/inner_world/T100-variants-of-decorations.md) | to-clarify | inner_world |
 | T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
 | T96 | [Progression and Economy](todo/to-clarify/project/T96-progression-and-economy.md) | to-clarify | project |
@@ -81,6 +86,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T97 | [Catching With the Seal](todo/waiting/battle/T97-catching-with-the-seal.md) | waiting | battle |
 | T87 | [Alchemy](todo/waiting/inner_world/T87-alchemy.md) | waiting | inner_world |
 | T88 | [Smithing](todo/waiting/inner_world/T88-smithing.md) | waiting | inner_world |
+| T98 | [Things that sit in the world](todo/waiting/inner_world/T98-things-sit-in-the-world.md) | waiting | inner_world |
+| T101 | [The style of the world next to the monsters](todo/waiting/inner_world/T101-the-style-of-the-world-next-to-the-monsters.md) | waiting | inner_world |
 | T73 | [Ground Rules of the Overworld Look](todo/waiting/overworld/T73-ground-rules-of-the-overworld-look.md) | waiting | overworld |
 | T74 | [Buildings of a Wuxia World](todo/waiting/overworld/T74-buildings-of-a-wuxia-world.md) | waiting | overworld |
 | T85 | [The First Wild Battle](todo/waiting/overworld/T85-the-first-wild-battle.md) | waiting | overworld |
@@ -88,7 +95,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T63 | [The Look: Ink on Paper](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
 | T72 | [The Rebuild in a New Repository](todo/waiting/project/T72-the-rebuild-in-a-new-repository.md) | waiting | project |
 | T89 | [Keys in the Settings](todo/waiting/project/T89-keys-in-the-settings.md) | waiting | project |
+| T99 | [Things move in the world](todo/open/inner_world/T99-things-move-in-the-world.md) | open | inner_world |
 | T79 | [Motion Baked into the Model Files](todo/open/monsters/T79-motion-baked-into-the-models.md) | open | monsters |
 
-Closed: T66, T68, T69, T71, T75–T78, T80–T82 ([todo/done/](todo/done/)).
+Closed: T66, T68, T69, T71, T75–T78, T80–T82, T102 ([todo/done/](todo/done/)).
 <!-- tasks:end -->

@@ -11,6 +11,10 @@ uniform vec2 cell_count;
 uniform float square_px = 64.0;
 uniform float water_index = 4.0;
 uniform float priority[16];
+// A calmer ground, so that things stand out on it instead of fighting its fine detail (working values, to look at): how far
+// the picture is blurred toward its own mean, and how much of its colour is kept.
+uniform float calm = 0.6;
+uniform float colour_kept = 0.75;
 
 varying vec2 pos;
 
@@ -48,7 +52,10 @@ vec3 ground_color(float idx, vec2 p, float lod) {
 		vec3 b = textureLod(grounds, vec3(uv * 1.37 - flow * 1.6 - wob, idx), lod).rgb;
 		return mix(a, b, 0.5);
 	}
-	return textureLod(grounds, vec3(uv, idx), lod).rgb;
+	vec3 sharp = textureLod(grounds, vec3(uv, idx), lod).rgb;
+	vec3 soft = textureLod(grounds, vec3(uv, idx), lod + 2.5).rgb;
+	vec3 c = mix(sharp, soft, calm);
+	return mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, colour_kept);
 }
 
 void fragment() {

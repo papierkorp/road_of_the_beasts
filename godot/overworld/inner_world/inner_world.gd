@@ -126,6 +126,14 @@ const DECO: Array[Dictionary] = [
 	{id = "bench", name = "Stone Bench", size = Vector2i(2, 1), wide = 1.5, color = Color(0.85, 0.8, 0.7), turn = "bench_side"},
 	{id = "bench_side", name = "Stone Bench", size = Vector2i(1, 2), wide = 0.75, color = Color(0.85, 0.8, 0.7),
 			turn = "bench", turned = true},
+	{id = "incense", name = "Incense Burner", size = Vector2i(1, 1), wide = 0.52, color = Color(0.65, 0.5, 0.2)},
+	{id = "table", name = "Stone Table", size = Vector2i(2, 2), color = Color(0.8, 0.7, 0.55)},
+	{id = "rock", name = "Scholar's Rock", size = Vector2i(1, 1), wide = 0.58, color = Color(0.6, 0.65, 0.7)},
+	{id = "bamboo", name = "Bamboo Clump", size = Vector2i(1, 1), wide = 2.06, color = Color(0.3, 0.6, 0.25)},
+	{id = "plum_tree", name = "Plum Tree", size = Vector2i(2, 2), color = Color(0.85, 0.5, 0.6)},
+	{id = "bonsai", name = "Potted Pine", size = Vector2i(1, 1), wide = 0.41, color = Color(0.25, 0.5, 0.3)},
+	{id = "jar", name = "Flower Jar", size = Vector2i(1, 1), wide = 0.43, color = Color(0.5, 0.6, 0.8)},
+	{id = "stele", name = "Stele", size = Vector2i(1, 1), wide = 0.64, color = Color(0.55, 0.55, 0.5)},
 	{id = "fence", name = "Bamboo Fence", size = Vector2i(1, 1), color = Color(0.6, 0.65, 0.25), edge = true},
 ]
 ## The squares wide a fence's pictures stand: the middles of its two posts are one square apart, so that fences in a
@@ -133,6 +141,23 @@ const DECO: Array[Dictionary] = [
 const FENCE_WIDE := 589.0 / 521.0
 ## The half depth of a fence's base, in squares.
 const FENCE_HALF := 0.08
+## The soft shadow under a building or decoration (working values, to look at): its darkest alpha, the height of its
+## round part as a share of its width, how far up from the foot its middle lies as a share of that height, and the
+## width of its round part as a share of the width of the picture.
+const SHADOW_ALPHA := 0.38
+const SHADOW_FLAT := 0.40
+const SHADOW_LIFT := 0.25
+const SHADOW_WIDE := 0.92
+## The sun that casts the shadows (working values): the screen direction they fall to (the light comes from the upper
+## left, so to the right and a little down), how far they reach beyond their round part as a share of the picture's
+## width (long at dawn and dusk, short at noon), and how dark they are (1 by day, less at night). `_set_sun` moves
+## every shadow, so that the clock of day and night can drive it.
+const SUN_DIR := Vector2(0.94, 0.34)
+const SUN_REACH := 0.30
+const SUN_DARK := 1.0
+## The dark line round every placed building, landmark and decoration, in screen pixels (`thing_outline.gdshader`; a working
+## value, to look at).
+const OUTLINE_WIDTH := 1.2
 ## A piece of land: cells of CELL x CELL squares, between these many.
 const PIECE_CELLS := Vector2i(4, 8)
 const CELL := 2
@@ -144,6 +169,14 @@ static var random_seed := 0
 
 ## Pixels of a square in the world, so that the walk view shows the figures sharp.
 var _t := TILE
+## The one picture of the soft shadow under things, made when the first is put.
+var _shadow_texture: GradientTexture2D = null
+## The sun, see `SUN_DIR`: a unit vector, the reach and the darkness.
+var _sun_dir := SUN_DIR.normalized()
+var _sun_reach := SUN_REACH
+var _sun_dark := SUN_DARK
+## The one material of the line round things, made when the first is put.
+var _outline_material: ShaderMaterial = null
 var _building := false
 var _walk_zoom := 1.0
 ## The build view: its scale, and the point of the world in the middle of the window.
@@ -839,6 +872,13 @@ func _lay_ground(c: Vector2i) -> void:
 
 # ---------------------------------------------------------------- arrays and zones
 
+## The frame of a zone over `r` in pixels: it runs through the bases of its four anchors, so that it starts at them.
+func _zone_box(r: Rect2i) -> Rect2:
+	var from := Vector2(r.position.x + 0.5, r.position.y + 0.9 - ANCHOR_BASE.y / 2.0) * _t
+	var to := Vector2(r.end.x - 0.5, r.end.y - 1.0 + 0.9 - ANCHOR_BASE.y / 2.0) * _t
+	return Rect2(from, to - from)
+
+
 ## Lays an array of `zone` over `r`, its anchors on the four corners.
 func _lay_array(zone: String, r: Rect2i, quiet: bool) -> void:
 	var why := _array_fault(r)
@@ -846,7 +886,7 @@ func _lay_array(zone: String, r: Rect2i, quiet: bool) -> void:
 		if not quiet:
 			_say(why)
 		return
-	var a := {zone = zone, rect = r, nodes = [], sky = InnerSky.make(zone, _zone_def(zone).color, r, _t)}
+	var a := {zone = zone, rect = r, nodes = [], sky = InnerSky.make(zone, _zone_def(zone).color, _zone_box(r), _t)}
 	_stage.add_child(a.sky)
 	for c in _corners(r):
 		var n := _picture_node(Vector2i.ONE, load(PICTURES + "array_anchor.png"), c, ANCHOR_WIDE)
@@ -1088,6 +1128,8 @@ func _lay_landmark(kin: String, at: Vector2i, quiet: bool) -> void:
 	var picture := PICTURES + "landmark_%s.png" % kin.trim_prefix("kin_")
 	var node := _picture_node(Vector2i(2, 2), load(picture), at, 0.0, true) if ResourceLoader.exists(picture) else _block_node(
 			Vector2i(2, 2), def.color, def.name, at, 0.7)
+	if ResourceLoader.exists(picture):
+		_put_shadow(node, _t, 2.0 * _t)
 	_stage.add_child(node)
 	_landmarks.append({kin = kin, at = at, node = node})
 	var h: Dictionary = _homes[home]
@@ -1169,11 +1211,69 @@ func _place_building(id: String, at: Vector2i, quiet := false) -> void:
 		picture = PICTURES + "deco_%s.png" % id
 	var node := _picture_node(def.size, load(picture), at, def.get("wide", 0.0), true) if ResourceLoader.exists(picture) else _block_node(
 			def.size, def.color, def.name, at, 0.55)
+	if ResourceLoader.exists(picture):
+		_put_shadow(node, def.size.x * _t / 2.0, (def.get("wide", 0.0) if def.get("wide", 0.0) > 0.0 else float(def.size.x)) * _t)
 	var b := {id = id, at = at, node = node}
 	_buildings.append(b)
 	_stage.add_child(b.node)
 	if not quiet:
 		_save()
+
+
+## A soft shadow under a picture node, `wide` pixels wide and with its middle `middle` pixels right of the node's
+## origin, behind its picture, so that the thing stands on the ground instead of lying on it. The origin of the node
+## is the left end of the lower edge of its footprint. It falls as the sun says (`_set_sun`).
+func _put_shadow(holder: Node2D, middle: float, wide: float) -> void:
+	if _shadow_texture == null:
+		var gradient := Gradient.new()
+		gradient.colors = PackedColorArray([Color(0, 0, 0, SHADOW_ALPHA), Color(0, 0, 0, 0)])
+		gradient.offsets = PackedFloat32Array([0.0, 1.0])
+		var texture := GradientTexture2D.new()
+		texture.gradient = gradient
+		texture.fill = GradientTexture2D.FILL_RADIAL
+		texture.fill_from = Vector2(0.5, 0.5)
+		texture.fill_to = Vector2(1.0, 0.5)
+		texture.width = 128
+		texture.height = 128
+		_shadow_texture = texture
+	var shadow := Sprite2D.new()
+	shadow.name = "Shadow"
+	shadow.texture = _shadow_texture
+	shadow.set_meta("middle", middle)
+	shadow.set_meta("wide", wide)
+	holder.add_child(shadow)
+	holder.move_child(shadow, 0)
+	_cast(shadow)
+
+
+## Sets the shadow of the sun on every building, landmark and decoration: `dir` the screen direction the shadows fall
+## to, `reach` how far beyond their round part (a share of the picture's width), `dark` how dark (1 is by day).
+func _set_sun(dir: Vector2, reach: float, dark: float) -> void:
+	_sun_dir = dir.normalized()
+	_sun_reach = reach
+	_sun_dark = dark
+	for b: Dictionary in _buildings:
+		var shadow := (b.node as Node2D).get_node_or_null("Shadow") as Sprite2D
+		if shadow != null:
+			_cast(shadow)
+	for l: Dictionary in _landmarks:
+		var shadow := (l.node as Node2D).get_node_or_null("Shadow") as Sprite2D
+		if shadow != null:
+			_cast(shadow)
+
+
+## Lays `shadow` as the sun says: a round part under the thing that is stretched along the direction of the light.
+func _cast(shadow: Sprite2D) -> void:
+	var wide: float = shadow.get_meta("wide")
+	var round_wide := wide * SHADOW_WIDE
+	var reach := wide * _sun_reach
+	var size := Vector2(round_wide + reach, round_wide * SHADOW_FLAT)
+	shadow.scale = size / 128.0
+	shadow.rotation = _sun_dir.angle() if absf(_sun_dir.x) > 0.01 else 0.0
+	shadow.rotation = clampf(wrapf(shadow.rotation, -PI / 2.0, PI / 2.0), -0.6, 0.6)
+	var foot := Vector2(shadow.get_meta("middle"), -round_wide * SHADOW_FLAT * SHADOW_LIFT)
+	shadow.position = foot + _sun_dir * reach * 0.5
+	shadow.modulate.a = clampf(_sun_dark, 0.0, 1.0)
 
 
 ## A picture as wide as its `size` squares from `at` (or `wide` squares, in their middle), its foot on their lower edge; its origin there, so that it
@@ -1187,6 +1287,12 @@ func _picture_node(size: Vector2i, texture: Texture2D, at: Vector2i, wide := 0.0
 	sprite.centered = false
 	sprite.scale = Vector2.ONE * ((wide if wide > 0.0 else float(size.x)) * _t / texture.get_width())
 	sprite.position = Vector2((size.x * _t - texture.get_width() * sprite.scale.x) / 2.0, -texture.get_height() * sprite.scale.y)
+	if covers:
+		if _outline_material == null:
+			_outline_material = ShaderMaterial.new()
+			_outline_material.shader = load("res://overworld/inner_world/thing_outline.gdshader")
+			_outline_material.set_shader_parameter("width", OUTLINE_WIDTH)
+		sprite.material = _outline_material
 	holder.add_child(sprite)
 	if covers:
 		_covers.append({sprite = sprite, foot = holder.position.y})
@@ -1257,9 +1363,11 @@ func _draw_overlay() -> void:
 			for y in range(r.position.y, r.end.y):
 				for x in range(r.position.x, r.end.x):
 					if _is_land(Vector2i(x, y)):
-						_overlay.draw_rect(Rect2(Vector2(x, y) * _t, Vector2(_t, _t)), Color(color, 0.1))
+						var tint := Rect2(Vector2(x, y) * _t, Vector2(_t, _t)).intersection(_zone_box(r))
+						if tint.has_area():
+							_overlay.draw_rect(tint, Color(color, 0.1))
 		# Lines of light: a bright core with soft halos of falling strength towards the inside.
-		var box := Rect2(Vector2(r.position) * _t, Vector2(r.size) * _t).grow(-4.0 * w)
+		var box := _zone_box(r)
 		for k in 4:
 			_overlay.draw_rect(box.grow(-float(k) * 3.0 * w), Color(color.lightened(0.3), 0.07 * (4 - k)), false, 3.0 * w)
 		_overlay.draw_rect(box, Color(color.lightened(0.6), 0.85), false, 1.5 * w)
