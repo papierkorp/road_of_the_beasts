@@ -14,7 +14,7 @@
 ## To confirm (chosen without the user)
 
 - The sizes in the trial map: rock 1.8, bush 1.4, sign 0.9 squares wide; one ground picture over 5 squares (`WorldMap.LOOK_SPAN`); the edge of a rise is the path picture; the grounds mended as listed in [pixel_style.md](../../../concept_art/pixel_style.md); tall grass the beige-black one.
-- The pixels of 2 (rounded to whole pixels of the screen); the figures in 72 % of their colour, a little cooler and darker, lit from above; a dark line one pixel wide; paper figures stay smooth.
+- The pixels of 2 (rounded to whole pixels of the screen); the figures in 85 % of their colour, lit from above; the camera keeps the tamer in the middle without gliding after it (the gliding moved the world for a second after a stop; the interior and the inner world still glide); a dark line one pixel wide; paper figures stay smooth.
 
 ## To do
 

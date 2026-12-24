@@ -372,7 +372,7 @@ func _build() -> void:
 		_outside = Vector2i(-1, -1)
 	if _left_at.x >= 0:                       # back from a battle or the inner world: where it left, the monster beside
 		_walker.pos = _left_at
-		_player.position = _walker.pos * _t
+		_player.position = _on_pixels(_walker.pos * _t)
 		var at := _walker.square()
 		_friend_at = at + (Vector2i.RIGHT if _free(at + Vector2i.RIGHT) else Vector2i.LEFT)
 		_friend.position = _feet(_friend_at)
@@ -385,7 +385,7 @@ func _build() -> void:
 
 func _place_player(c: Vector2i) -> void:
 	_walker.pos = Walker.feet_of(c)
-	_player.position = _walker.pos * _t
+	_player.position = _on_pixels(_walker.pos * _t)
 	_trail = [_walker.pos]
 
 
@@ -485,23 +485,24 @@ func _fly(delta: float) -> void:
 # ---------------------------------------------------------------- walking
 
 func _process(delta: float) -> void:
-	_world.position = _world.position.lerp(_camera(), minf(1.0, delta * 9.0))
 	if _flying:
 		_fly(delta)
+		_world.position = _camera()
 		for f: Node2D in _followers:
 			_followers[f].position = f.position
 		_roam(delta)
 		_show_ghosts()
 		return
-	for f: Node2D in _followers:
-		_followers[f].position = f.position
-	_roam(delta)
-	_show_ghosts()
 	_met_clock -= delta
 	var dir := _walker.wanted()
 	if dir != Vector2.ZERO:
 		_walk(dir, delta)
+	_world.position = _camera()
 	_follow(delta)
+	_roam(delta)
+	for f: Node2D in _followers:
+		_followers[f].position = f.position
+	_show_ghosts()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -537,11 +538,17 @@ func _to_inner_world() -> void:
 	get_tree().change_scene_to_file(INNER_SCENE)
 
 
+## `at` on a whole pixel of the screen: the tamer and the map stand on these, so that they move together and stop at once.
+func _on_pixels(at: Vector2) -> Vector2:
+	var scale_now := get_viewport().get_screen_transform().get_scale().x
+	return (at * scale_now).round() / scale_now
+
+
 func _camera() -> Vector2:
 	var view := get_viewport_rect().size
 	var size := Vector2(_map.size()) * _t
 	var at := view / 2.0 - (_fly_at * _t if _flying else _player.position)
-	return Vector2(clampf(at.x, minf(0.0, view.x - size.x), 0.0), clampf(at.y, minf(0.0, view.y - size.y), 0.0))
+	return _on_pixels(Vector2(clampf(at.x, minf(0.0, view.x - size.x), 0.0), clampf(at.y, minf(0.0, view.y - size.y), 0.0)))
 
 
 func _wild_at(c: Vector2i) -> int:
@@ -645,7 +652,7 @@ func _walk(dir: Vector2, delta: float) -> void:
 			return
 	if not _walker.walk(dir, delta):
 		return
-	_player.position = _walker.pos * _t
+	_player.position = _on_pixels(_walker.pos * _t)
 	if _trail.is_empty() or _trail[-1].distance_to(_walker.pos) > 0.04:
 		_trail.append(_walker.pos)
 

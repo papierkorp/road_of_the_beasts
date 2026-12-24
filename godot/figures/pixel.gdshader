@@ -7,7 +7,7 @@ uniform float world = 0.0;
 // The width of the line in pixels of the picture.
 uniform float line = 1.0;
 
-const vec3 INK = vec3(0.08, 0.09, 0.12);
+const vec3 INK = vec3(0.13, 0.13, 0.15);
 
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
@@ -19,8 +19,8 @@ void fragment() {
 		round_it = max(round_it, hard ? step(0.5, b) : b);
 	}
 	vec3 grey = vec3(dot(c.rgb, vec3(0.3, 0.59, 0.11)));
-	vec3 set_in = mix(grey, c.rgb, 0.72) * vec3(0.88, 0.95, 0.97);
-	set_in = mix(vec3(0.38), set_in, 1.12) * 0.92 * mix(1.12, 0.72, smoothstep(0.3, 0.72, UV.y));
+	vec3 set_in = mix(grey, c.rgb, 0.85) * vec3(0.98, 1.0, 1.0);
+	set_in *= mix(1.15, 0.95, smoothstep(0.3, 0.72, UV.y));
 	vec3 col = mix(c.rgb, mix(INK, set_in, a), world);
-	COLOR = vec4(col, mix(a, max(a, round_it), world));
+	COLOR = vec4(col, mix(a, max(a, round_it * 0.8), world));
 }
