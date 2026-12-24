@@ -21,6 +21,8 @@ uniform sampler2D ledge_tex : source_color, filter_linear_mipmap, repeat_enable;
 // The map in squares, and the squares one picture of a ground covers each way.
 uniform vec2 squares = vec2(1.0);
 uniform float span = 2.0;
+// Pixels a square is wide in a look of pixels, which lie on the map; 0 draws it smooth.
+uniform float grid = 0.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -43,24 +45,38 @@ float sd_box(vec2 p, vec2 lo, vec2 hi) {
 	return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
 }
 
+// The picture of a ground at `uv`; in a look of pixels the mean of what the pixel covers, `wide` of it across.
+vec3 pic(sampler2D tex, vec2 uv, float wide) {
+	if (grid <= 0.0) {
+		return texture(tex, uv).rgb;
+	}
+	float q = 0.25 * wide;
+	return 0.25 * (texture(tex, uv + vec2(-q, -q)).rgb + texture(tex, uv + vec2(q, -q)).rgb
+			+ texture(tex, uv + vec2(-q, q)).rgb + texture(tex, uv + vec2(q, q)).rgb);
+}
+
 void fragment() {
 	vec2 at = UV * squares;
+	if (grid > 0.0) {
+		at = (floor(at * grid) + 0.5) / grid;
+	}
+	float wide_px = grid > 0.0 ? 1.0 / (grid * span) : 0.0;
 	vec2 tuv = at / span;
-	vec4 m = texture(map_tex, UV);
+	vec4 m = texture(map_tex, at / squares);
 	float p = m.r + (fbm(at * 3.0) - 0.5) * 0.4;
 	float w = m.g + (fbm(at * 2.2 + 17.0) - 0.5) * 0.3;
-	vec3 col = texture(grass_tex, tuv).rgb;
+	vec3 col = pic(grass_tex, tuv, wide_px);
 	// The path: the grass over its edge shades the earth just inside it.
-	vec3 earth = texture(path_tex, tuv).rgb;
+	vec3 earth = pic(path_tex, tuv, wide_px);
 	earth *= mix(0.8, 1.0, smoothstep(0.5, 0.62, p));
 	col = mix(col, earth, smoothstep(0.48, 0.52, p));
 	// The bank: wet earth round the water.
-	vec3 wet = texture(path_tex, tuv * 1.3).rgb * vec3(0.7, 0.68, 0.64);
+	vec3 wet = pic(path_tex, tuv * 1.3, wide_px * 1.3) * vec3(0.7, 0.68, 0.64);
 	col = mix(col, wet, smoothstep(0.31, 0.35, w));
 	// The water: two layers drifting against each other, deeper away from the bank.
 	vec2 drift = vec2(TIME * 0.025, TIME * 0.01);
-	vec3 water = mix(texture(water_tex, tuv + drift).rgb,
-			texture(water_tex, tuv * 1.27 - drift * 0.7 + 0.37).rgb, 0.45);
+	vec3 water = mix(pic(water_tex, tuv + drift, wide_px),
+			pic(water_tex, tuv * 1.27 - drift * 0.7 + 0.37, wide_px * 1.27), 0.45);
 	water *= mix(1.04, 0.84, smoothstep(0.5, 0.95, w));
 	col = mix(col, water, smoothstep(0.46, 0.5, w));
 	// Foam where water meets the bank, coming and going.

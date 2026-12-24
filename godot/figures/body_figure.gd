@@ -16,14 +16,13 @@ const SORT_AHEAD := 0.5
 
 ## The looks of the figures in the overworld, on trial: `block`, the side of a pixel (0: smooth), rounded to whole
 ## pixels of the screen; `world`, whether they take the colours of the world and a dark line; `grid`, whether the map
-## lays everything on one grid of pixels. `look` is the one shown.
+## shows its pictures and grounds in the same pixels, their edges soft. `look` is the one shown.
 const LOOKS: Array[Dictionary] = [
-	{name = "fine pixels", block = 2.0, world = 0.0, grid = false},
-	{name = "fine pixels, colours of the world, dark line", block = 2.0, world = 1.0, grid = false},
-	{name = "colours of the world, dark line, everything on one grid", block = 0.0, world = 1.0, grid = true},
+	{name = "smooth", block = 0.0, world = 0.0, grid = false},
+	{name = "fine pixels", block = BLOCK, world = 0.0, grid = false},
+	{name = "everything in pixels, colours of the world, dark line", block = BLOCK, world = 1.0, grid = true},
 ]
-## The width of the dark line.
-const LINE := 2.0
+const BLOCK := 2.0
 const LOOK_GROUP := &"figures_with_look"
 const PIXEL_SHADER := preload("res://figures/pixel.gdshader")
 static var look := 0
@@ -116,10 +115,9 @@ func show_look() -> void:
 	resize(_unit)
 	var mat := ShaderMaterial.new()
 	mat.shader = PIXEL_SHADER
-	mat.set_shader_parameter("hard", pixels)
+	mat.set_shader_parameter("hard", not l.grid)
 	mat.set_shader_parameter("world", l.world)
-	mat.set_shader_parameter("line", 1.0 if pixels else LINE / _sprite.scale.x)
-	_sprite.material = mat
+	_sprite.material = mat if pixels else null
 
 
 func resize(square: float) -> void:

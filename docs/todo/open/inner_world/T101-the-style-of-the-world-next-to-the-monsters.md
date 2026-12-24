@@ -1,20 +1,20 @@
 # T101 · The style of the world next to the monsters
 
 **Decided:** the camera at 60° and muted pixel art as the direction, in pixel style 1 (sage, olive, slate), all working values ([decisions.md](../../../decisions.md), Overworld: the camera at 60°, the look of the world, the world is not made dark).
-**Built/Measured:** the trial map `world_demo.tscn` (Overworld → a look) has three regions side by side: the old look (house of the earlier trial), pixel style 1 and pixel style 2, each with its pictures and grounds (`overworld/map/pictures/style_1/`, `style_2/`), the figures rendered at 45° and not stretched, in every place (`WorldMeasure`; `WorldDemo.regions`, `region_names`), in three looks (`BodyFigure.LOOKS`: fine pixels; with muted colours and a dark line; that with the whole map on one grid of pixels, keys `world_look` and `world_look_back`); the pictures are cut from the generated ones and the grounds mended (water drift out, path band mirrored, path colour muted in style 1). The calmer grass, water and path of the second try are in both pixel regions (rendered and viewed: moss reads calm and natural, sage stays pale; trees, rocks and tall grass are very dark on the lighter grounds; grey remains of the cut-out show between the branches of the trees and shrubs). The dark stele, lantern, jar and ground of the earlier test are still in the inner world.
+**Built/Measured:** the trial map `world_demo.tscn` (Overworld → a look) has three regions side by side: the old look (house of the earlier trial), pixel style 1 and pixel style 2, each with its pictures and grounds (`overworld/map/pictures/style_1/`, `style_2/`), the figures rendered at 45° and not stretched, in every place (`WorldMeasure`; `WorldDemo.regions`, `region_names`), in three looks (`BodyFigure.LOOKS`: smooth, for comparison; fine pixels; everything in pixels, the figures with muted colours and a dark line, keys `world_look` and `world_look_back`); the pictures are cut from the generated ones and the grounds mended (water drift out, path band mirrored, path colour muted in style 1). The calmer grass, water and path of the second try are in both pixel regions (rendered and viewed: moss reads calm and natural, sage stays pale; trees, rocks and tall grass are very dark on the lighter grounds; grey remains of the cut-out show between the branches of the trees and shrubs). The dark stele, lantern, jar and ground of the earlier test are still in the inner world.
 **Waiting for:** the user steps through the looks of the figures (L, Shift + L) while walking and picks one.
 **Prerequisites:** none.
 **Sources:** [pixel_style.md](../../../concept_art/pixel_style.md); the user's feedback: the pixel houses are liked in both looks, the grass is restless in both, and it is dark again.
 
 ## For the user to decide
 
-1. **The monsters beside pixel pictures:** which of the three looks. Draft recommendation: the third, colours and line of the world with everything on one grid.
+1. **The monsters beside pixel pictures:** whether the third look (everything in pixels) is taken, now that it no longer judders; how dark the figures and their line are. The user sees potential in it.
 2. **Houses, trees and shrubs:** they stay pictures, or become 3D models. Draft recommendation: pictures, as they never turn; a model only for what turns or moves.
 
 ## To confirm (chosen without the user)
 
 - The sizes in the trial map: rock 1.8, bush 1.4, sign 0.9 squares wide; one ground picture over 5 squares (`WorldMap.LOOK_SPAN`); the edge of a rise is the path picture; the grounds mended as listed in [pixel_style.md](../../../concept_art/pixel_style.md); tall grass the beige-black one.
-- The pixels of 2 (rounded to whole pixels of the screen); the figures in 72 % of their colour, a little cooler and darker, lit from above; a dark line 2 wide; paper figures stay smooth.
+- The pixels of 2 (rounded to whole pixels of the screen); the figures in 72 % of their colour, a little cooler and darker, lit from above; a dark line one pixel wide; paper figures stay smooth.
 
 ## To do
 

@@ -49,8 +49,6 @@ const HOUSES := {"house": {size = Vector2i(4, 3), door = [1, 2]}, "house_large":
 ## and casts its outline, so much lower than itself and leaning so far (radians) to the right.
 const CAST_HEIGHT := 0.55
 const CAST_LEAN := 0.75
-## The side of a pixel of the grid, rounded to whole pixels of the screen.
-const GRID := 2.0
 const DIRS := Walker.DIRS
 
 ## What a figure behind it shows through as an outline: a house or a tree.
@@ -135,9 +133,11 @@ var _wild: Array[Dictionary] = []
 var _flying := false                      # the cheat `Free flight`: the view goes where the keys send it, the tamer stands
 var _fly_at := Vector2.ZERO               # the middle of the view while flying, in squares
 var _note: Label
-var _grid: CanvasLayer
-var _block := 1.0                 # the side of a pixel of the grid
-var _view_at := Vector2.ZERO      # where the map glides to; shown on the grid it moves by whole pixels
+## For the look in pixels: the pictures of the world as {sprite, full, scale, offset}, the small ones made of them, and the
+## materials of the grounds.
+var _pictures: Array[Dictionary] = []
+var _small := {}
+var _ground_looks: Array[ShaderMaterial] = []
 var _note_serial := 0
 var _rng := RandomNumberGenerator.new()
 
@@ -181,9 +181,9 @@ func _ready() -> void:
 	_pause.add_entry("Inner world (%s)" % UiTheme.key_text(&"inner_world"), _to_inner_world)
 	_build_ui()
 	_build_cheats()
-	_build_grid()
-	_view_at = _camera()
-	_world.position = _view_at
+	_show_grid()
+	get_window().size_changed.connect(_show_grid)
+	_world.position = _camera()
 	var wander := Timer.new()
 	wander.wait_time = 0.9
 	wander.autostart = true
@@ -228,27 +228,39 @@ func _build_ui() -> void:
 	ui.add_child(_note)
 
 
-## Everything of the map on one grid of pixels, under the buttons, in a look that asks for it.
-func _build_grid() -> void:
-	_grid = CanvasLayer.new()
-	_grid.layer = 0
-	var over := ColorRect.new()
-	over.set_anchors_preset(Control.PRESET_FULL_RECT)
-	over.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://overworld/world/pixel_grid.gdshader")
-	over.material = mat
-	_grid.add_child(over)
-	add_child(_grid)
-	get_window().size_changed.connect(_show_grid)
-	_show_grid()
-
-
+## In a look that asks for it the pictures and the grounds in pixels as large as those of the figures. Each has its own
+## pixels that move with it, so that nothing jumps when the map glides.
 func _show_grid() -> void:
-	_grid.visible = BodyFigure.LOOKS[BodyFigure.look].grid
-	_block = BodyFigure.on_screen(GRID, get_viewport())
-	((_grid.get_child(0) as ColorRect).material as ShaderMaterial).set_shader_parameter("block",
-			roundi(_block * get_viewport().get_screen_transform().get_scale().x))
+	var on: bool = BodyFigure.LOOKS[BodyFigure.look].grid
+	var block := BodyFigure.on_screen(BodyFigure.BLOCK, get_viewport())
+	for mat in _ground_looks:
+		mat.set_shader_parameter("grid", _t / block if on else 0.0)
+	for p in _pictures:
+		var s: Sprite2D = p.sprite
+		var full: Texture2D = p.full
+		s.texture = _in_pixels(full, roundi(full.get_width() * p.scale / block)) if on else full
+		s.scale = Vector2.ONE * (block if on else p.scale)
+		s.offset = p.offset * p.scale / s.scale.x
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if on else CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
+## The picture `full` made `wide` pixels wide, kept for the next that asks.
+func _in_pixels(full: Texture2D, wide: int) -> Texture2D:
+	var key := [full, wide]
+	if not _small.has(key):
+		var img := full.get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.convert(Image.FORMAT_RGBA8)
+		img.fix_alpha_edges()
+		img.resize(wide, maxi(1, roundi(float(wide) * full.get_height() / full.get_width())), Image.INTERPOLATE_LANCZOS)
+		_small[key] = ImageTexture.create_from_image(img)
+	return _small[key]
+
+
+## Keeps `s` as a picture of the world that `_show_grid` shows smooth or in pixels.
+func _keep(s: Sprite2D) -> void:
+	_pictures.append({sprite = s, full = s.texture, scale = s.scale.x, offset = s.offset})
 
 
 # ---------------------------------------------------------------- the map
@@ -395,6 +407,7 @@ func _stand(thing: WorldThing) -> void:
 	s.scale = Vector2.ONE * _t * wide / s.texture.get_width()
 	s.position = Vector2(0, _t * WorldThing.DROP - s.texture.get_height() * s.scale.y / 2.0)
 	holder.add_child(s)
+	_keep(s)
 	if kind in COVERS:
 		_covers.append({sprite = s, foot = holder.position.y + _t * WorldThing.DROP})
 	_stage.add_child(holder)
@@ -419,6 +432,7 @@ func _clump(c: Vector2i) -> void:
 		s.offset = Vector2(0, -pic.get_height() / 2.0)
 		s.position = (Vector2(c) + CLUMP_FEET[k] + Vector2(0.16 * (_dice(Vector2(c), 11 + k) - 0.5), 0)) * _t
 		_stage.add_child(s)
+		_keep(s)
 
 
 ## A figure: the model of a species, else its paper figure; or the model `name` in `overworld/player/`, else its
@@ -471,8 +485,7 @@ func _fly(delta: float) -> void:
 # ---------------------------------------------------------------- walking
 
 func _process(delta: float) -> void:
-	_view_at = _view_at.lerp(_camera(), minf(1.0, delta * 9.0))
-	_world.position = _view_at.snapped(Vector2.ONE * _block) if _grid.visible else _view_at
+	_world.position = _world.position.lerp(_camera(), minf(1.0, delta * 9.0))
 	if _flying:
 		_fly(delta)
 		for f: Node2D in _followers:
@@ -784,6 +797,7 @@ func _lay_ground() -> Node2D:
 		clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var g := ColorRect.new()
 		g.material = _map.ground_material(looks[k])
+		_ground_looks.append(g.material)
 		g.position = Vector2(-from, 0.0)
 		g.size = size
 		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -848,6 +862,7 @@ func _cast(foot: Vector2, s: Sprite2D) -> void:
 	c.offset = Vector2(0, -s.texture.get_height() / 2.0)
 	c.modulate = Color(0.0, 0.0, 0.0, 0.32)
 	lean.add_child(c)
+	_keep(c)
 	_shadows.add_child(lean)
 
 
