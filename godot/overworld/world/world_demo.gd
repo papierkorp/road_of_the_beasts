@@ -440,6 +440,8 @@ func _process(delta: float) -> void:
 	var dir := _walker.wanted()
 	if dir != Vector2.ZERO:
 		_walk(dir, delta)
+		if not is_inside_tree():          # it went through a door: this place is left
+			return
 	_world.position = _glide.follow(_camera(_walker.pos * _t), _camera(_player.position), delta, get_viewport())
 	_follow(delta)
 	_roam(delta)
