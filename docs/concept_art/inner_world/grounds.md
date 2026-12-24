@@ -1,75 +1,59 @@
 # The Inner World: Grounds
 
-The nine grounds without a picture: seven of a Kin, two plain. **In the build.** Each is a complete code block to copy; how to make them: [README.md](README.md).
+Seven grounds of a Kin and two plain ones; each is a complete code block to copy, nothing to fill in. How to make them: [README.md](README.md).
 
-## 1. Forest floor (Beast) · `inner_forest.png`
+**Status: draft, untried** in the look of [pixel_style.md](../pixel_style.md); the game shows earlier pictures. One picture covers 5 × 5 squares, so every detail is tiny.
 
-**Done:** in the game.
+## 1. Forest Floor (Beast) · `inner_forest.png`
 
 ```text
-Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in the painting style, colours and brushwork of the reference picture. A forest floor: dark warm brown earth with fallen leaves in rust and olive, short moss patches, a few small twigs and thin roots. It fills the whole picture from edge to edge. Every detail is small: the picture covers two by two squares of the map and one square is about as wide as a grown person is tall. The pattern is even and calm over the whole picture, with no single part that stands out, and it repeats without a visible seam on all four edges. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game: soft painted forms with clear simple shapes, fresh saturated colours, warm and lively, fine dark outlines round the thing and its main parts; friendly and readable, not gloomy, not cute, not chibi, not photographic. Light: warm sunlight from straight above, no cast shadows. No objects, no border, no text, no frame, no signature, no watermark.
+a seamless tileable ground texture of a forest floor, muted umber brown earth with a thin layer of small fallen leaves in dull rust and olive, mid-value like an overcast day, very low contrast, a few tiny twigs and small patches of olive moss, all details tiny, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```
 
-## 2. Flower soil (Flora) · `inner_soil.png`
-
-**Done:** in the game.
+## 2. Flower Soil (Flora) · `inner_soil.png`
 
 ```text
-Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in the painting style, colours and brushwork of the reference picture. Rich dark flower soil: loose deep-brown earth with many small green sprouts, clover leaves and tiny blossoms in pink, white and gold. It fills the whole picture from edge to edge. Every detail is small: the picture covers two by two squares of the map and one square is about as wide as a grown person is tall. The pattern is even and calm over the whole picture, with no single part that stands out, and it repeats without a visible seam on all four edges. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game: soft painted forms with clear simple shapes, fresh saturated colours, warm and lively, fine dark outlines round the thing and its main parts; friendly and readable, not gloomy, not cute, not chibi, not photographic. Light: warm sunlight from straight above, no cast shadows. No objects, no border, no text, no frame, no signature, no watermark.
+a seamless tileable ground texture of loose fertile garden soil in muted warm brown, mid-value like an overcast day, very low contrast, many tiny sage green sprouts spread evenly, very few tiny blossoms in dusty pink and bone, all details tiny, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```
 
-## 3. Warm sand (Scaled) · `inner_sand.png`
-
-**Done:** in the game.
+## 3. Warm Sand (Scaled) · `inner_sand.png`
 
 ```text
-Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in the painting style, colours and brushwork of the reference picture. Warm sand: fine golden-orange sand with soft wind ripples and a few tiny reddish pebbles. It fills the whole picture from edge to edge. Every detail is small: the picture covers two by two squares of the map and one square is about as wide as a grown person is tall. The pattern is even and calm over the whole picture, with no single part that stands out, and it repeats without a visible seam on all four edges. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game: soft painted forms with clear simple shapes, fresh saturated colours, warm and lively, fine dark outlines round the thing and its main parts; friendly and readable, not gloomy, not cute, not chibi, not photographic. Light: warm sunlight from straight above, no cast shadows. No objects, no border, no text, no frame, no signature, no watermark.
+a seamless tileable ground texture of fine sand in muted ochre and bone, mid-value like an overcast day, very low contrast, soft faint wind ripples, very few tiny reddish pebbles, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```
 
 ## 4. Scree (Stone) · `inner_scree.png`
 
-**Done:** in the game.
-
 ```text
-Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in the painting style, colours and brushwork of the reference picture. Scree: coarse angular broken stones of many sizes in grey-brown and ochre, sharp-edged, lying close together with dark gaps between them. It fills the whole picture from edge to edge. Every detail is small: the picture covers two by two squares of the map and one square is about as wide as a grown person is tall. The pattern is even and calm over the whole picture, with no single part that stands out, and it repeats without a visible seam on all four edges. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game: soft painted forms with clear simple shapes, fresh saturated colours, warm and lively, fine dark outlines round the thing and its main parts; friendly and readable, not gloomy, not cute, not chibi, not photographic. Light: warm sunlight from straight above, no cast shadows. No objects, no border, no text, no frame, no signature, no watermark.
+a seamless tileable ground texture of scree, small angular broken stones in slate grey and grey-brown lying close together, mid-value like an overcast day, very low contrast, every stone smaller than a hand, narrow darker gaps, a little olive lichen, no large rocks, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```
 
-## 5. Cliff rock (Winged) · `inner_cliff.png`
-
-**Done:** in the game.
+## 5. Cliff Rock (Winged) · `inner_cliff.png`
 
 ```text
-Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in the painting style, colours and brushwork of the reference picture. Bare mountain rock: a few large flat slabs of pale blue-grey stone with long thin cracks, a little yellow lichen, a few tiny tufts of grass in the cracks. It fills the whole picture from edge to edge. Every detail is small: the picture covers two by two squares of the map and one square is about as wide as a grown person is tall. The pattern is even and calm over the whole picture, with no single part that stands out, and it repeats without a visible seam on all four edges. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game: soft painted forms with clear simple shapes, fresh saturated colours, warm and lively, fine dark outlines round the thing and its main parts; friendly and readable, not gloomy, not cute, not chibi, not photographic. Light: warm sunlight from straight above, no cast shadows. No objects, no border, no text, no frame, no signature, no watermark.
+a seamless tileable ground texture of bare mountain rock in light slate grey, wide flat plates with thin angular cracks, mid-value like an overcast day, very low contrast, a few small spots of ochre lichen, very few tiny tufts of sage grass in the cracks, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```
 
-## 6. Heath in bloom (Swarm) · `inner_heath.png`
-
-**Done:** in the game.
+## 6. Heath in Bloom (Swarm) · `inner_heath.png`
 
 ```text
-Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in the painting style, colours and brushwork of the reference picture. A heath in full bloom: a flat carpet of very small heather sprigs with tiny purple and violet flowers, mixed evenly with green and a little sandy earth, spread irregularly without clumps, rows or a grid. It fills the whole picture from edge to edge. Every detail is small: the picture covers two by two squares of the map and one square is about as wide as a grown person is tall. The pattern is even and calm over the whole picture, with no single part that stands out, and it repeats without a visible seam on all four edges. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game: soft painted forms with clear simple shapes, fresh saturated colours, warm and lively, fine dark outlines round the thing and its main parts; friendly and readable, not gloomy, not cute, not chibi, not photographic. Light: warm sunlight from straight above, no cast shadows. No objects, no border, no text, no frame, no signature, no watermark.
+a seamless tileable ground texture of a heath, a flat carpet of very small heather in muted sage green and dusty violet, mid-value like an overcast day, very low contrast, tiny flowers mixed evenly with the green, spread irregularly without clumps or rows, a little sandy earth between, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```
 
-## 7. Mist moss (Spirit) · `inner_moss.png`
-
-**Done:** in the game.
+## 7. Mist Moss (Spirit) · `inner_moss.png`
 
 ```text
-Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in the painting style, colours and brushwork of the reference picture. Spirit moss: a flat, low carpet of very fine short moss in soft silver-green and blue-green, gently mottled, pressed close to the ground like felt, a few tiny glowing pale-cyan buds scattered far apart; no round clumps, no bushes, no tree crowns, no fog. It fills the whole picture from edge to edge. Every detail is small: the picture covers two by two squares of the map and one square is about as wide as a grown person is tall. The pattern is even and calm over the whole picture, with no single part that stands out, and it repeats without a visible seam on all four edges. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game: soft painted forms with clear simple shapes, fresh saturated colours, warm and lively, fine dark outlines round the thing and its main parts; friendly and readable, not gloomy, not cute, not chibi, not photographic. Light: warm sunlight from straight above, no cast shadows. No objects, no border, no text, no frame, no signature, no watermark.
+a seamless tileable ground texture of a flat low carpet of very fine short moss in muted silver-green and blue-green, mid-value like an overcast day, very low contrast, gently mottled, very few tiny pale cyan buds scattered far apart, no round clumps, no fog, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```
 
 ## 8. Paving (plain) · `inner_paving.png`
 
-**Done:** in the game.
-
 ```text
-Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in the painting style, colours and brushwork of the reference picture. Courtyard paving: square slabs of light warm-grey stone laid in straight rows, narrow joints with a little moss, edges slightly worn. It fills the whole picture from edge to edge. Every detail is small: the picture covers two by two squares of the map and one square is about as wide as a grown person is tall. The pattern is even and calm over the whole picture, with no single part that stands out, and it repeats without a visible seam on all four edges. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game: soft painted forms with clear simple shapes, fresh saturated colours, warm and lively, fine dark outlines round the thing and its main parts; friendly and readable, not gloomy, not cute, not chibi, not photographic. Light: warm sunlight from straight above, no cast shadows. No objects, no border, no text, no frame, no signature, no watermark.
+a seamless tileable ground texture of courtyard paving, square slabs of worn mid-grey stone in straight rows, about ten slabs across the image, mid-value like an overcast day, very low contrast, narrow darker joints with a little olive moss, slabs differing only slightly in brightness, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```
 
 ## 9. Gravel (plain) · `inner_gravel.png`
 
-**Done:** in the game.
-
 ```text
-Seamless tileable ground texture for a top-down monster-collecting adventure game, square 1024x1024, seen straight down from directly above with no perspective and no horizon, in the painting style, colours and brushwork of the reference picture. Garden gravel: smooth rounded pebbles in warm mid-grey and beige, each large enough to be seen clearly, about thirty pebbles across the width of the picture, lying loosely with a little darker earth between them. It fills the whole picture from edge to edge. Every detail is small: the picture covers two by two squares of the map and one square is about as wide as a grown person is tall. The pattern is even and calm over the whole picture, with no single part that stands out, and it repeats without a visible seam on all four edges. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game: soft painted forms with clear simple shapes, fresh saturated colours, warm and lively, fine dark outlines round the thing and its main parts; friendly and readable, not gloomy, not cute, not chibi, not photographic. Light: warm sunlight from straight above, no cast shadows. No objects, no border, no text, no frame, no signature, no watermark.
+a seamless tileable ground texture of garden gravel, small rounded pebbles in muted warm grey and bone, about sixty pebbles across the image, mid-value like an overcast day, very low contrast, a little darker earth between the pebbles, all pebbles of similar size, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```

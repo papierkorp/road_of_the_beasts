@@ -111,7 +111,7 @@ func _build_ui() -> void:
 	menu.pressed.connect(_pause.open)
 	bar.add_child(menu)
 	var hint := Label.new()
-	hint.text = "Walk: %s %s %s %s (faster with %s), or tap a square. The door is at the bottom" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run")]
+	hint.text = "Walk: %s %s %s %s (faster with %s). The door is at the bottom" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run")]
 	hint.add_theme_color_override("font_color", UiTheme.INK)
 	hint.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
 	hint.add_theme_constant_override("outline_size", 8)
@@ -123,17 +123,6 @@ func _leave() -> void:
 
 
 # ---------------------------------------------------------------- the room
-
-## Whether square `c` is floor or the door and the tamer's feet have room on its middle (for a way to a tapped square).
-func _walkable(c: Vector2i) -> bool:
-	if not (c.y == FLOOR_TOP + FLOOR_ROWS and c.x in DOOR) and not (c.x >= 0 and c.x < COLS and c.y >= FLOOR_TOP and c.y < FLOOR_TOP + FLOOR_ROWS):
-		return false
-	var feet := Walker.box(Walker.feet_of(c))
-	for b in _solids:
-		if b.intersects(feet):
-			return false
-	return true
-
 
 ## Whether the tamer's feet have room at `p`: on the floor or in the door, clear of the base of every thing (one it
 ## already stands in does not hold it).
@@ -281,11 +270,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"world_walk") and event is InputEventMouse:
-		var c := Vector2i((((event as InputEventMouse).position - _world.position) / _t).floor())
-		_walker.route = _way(_walker.square(), c)
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"inner_world"):
+	if event.is_action_pressed(&"inner_world"):
 		get_viewport().set_input_as_handled()
 		_to_inner_world()
 
@@ -304,10 +289,3 @@ func _walk(dir: Vector2, delta: float) -> void:
 	if _walker.pos.y > FLOOR_TOP + FLOOR_ROWS + 0.5:
 		set_process(false)
 		_leave()
-
-
-## The shortest way over free squares to `to` (`Walker.way`).
-func _way(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
-	if not _walkable(to):
-		return []
-	return Walker.way(from, to, func(_a: Vector2i, b: Vector2i) -> bool: return _walkable(b))

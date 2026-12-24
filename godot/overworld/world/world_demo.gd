@@ -29,10 +29,6 @@ const CLUMP_WIDE := 0.65
 const CLUMP_FEET: Array[Vector2] = [Vector2(0.27, 0.42), Vector2(0.74, 0.62), Vector2(0.42, 0.97)]
 ## The species shown: every one that has a paper figure, in turn.
 const FALLBACK: StringName = &"cragboar"
-## The looks of the pictures: one per region of `region_width` squares from the left (`""`: the pictures of the folder itself), each with its name over it.
-@export var regions: Array[String] = []
-@export var region_names: Array[String] = []
-@export var region_width := 19
 
 ## How wide the soft shadow under a standing thing lies, as a share of its width; a thing not named takes 0.7.
 const SHADOW := {"tree": 0.6, "sign": 0.5}
@@ -41,18 +37,17 @@ const SHADOW := {"tree": 0.6, "sign": 0.5}
 const BASE := {"tree": Vector2(0.5, 0.3), "bush": Vector2(0.65, 0.35),
 		"rock": Vector2(0.8, 0.45), "sign": Vector2(0.3, 0.2)}
 ## A thing with straight walls lies on a soft box instead, so wide a share of its width and 0.8 squares deep.
-const BOX_SHADOW := {"house": 0.9, "house_large": 0.9, "shop": 0.9}
+const BOX_SHADOW := {"house": 0.9}
 ## The houses by their kind: their squares, the middle of their front row on the foot of the picture, and the
 ## squares of the front row that are the door.
-const HOUSES := {"house": {size = Vector2i(4, 3), door = [1, 2]}, "house_large": {size = Vector2i(7, 3), door = [3]},
-		"shop": {size = Vector2i(4, 3), door = [1, 2]}}
+const HOUSES := {"house": {size = Vector2i(4, 3), door = [1, 2]}}
 ## and casts its outline, so much lower than itself and leaning so far (radians) to the right.
 const CAST_HEIGHT := 0.55
 const CAST_LEAN := 0.75
 const DIRS := Walker.DIRS
 
 ## What a figure behind it shows through as an outline: a house or a tree.
-const COVERS: Array[String] = ["house", "house_large", "shop", "tree"]
+const COVERS: Array[String] = ["house", "tree"]
 ## The figure behind something: a pale line round it and a faint dark fill, so that it reads on light leaves and
 ## on a dark trunk alike; the line so many pixels of the figure's picture wide.
 const GHOST := Color(0.08, 0.1, 0.09, 0.3)
@@ -113,7 +108,7 @@ var _covers: Array[Dictionary] = []        # each {sprite, foot}: a picture a fi
 var _ghost_of := {}                        # figure -> its outline
 var _followers := {}                       # figure -> its shadow, which goes where it goes
 var _shadow_pic: Texture2D
-var _art := {}
+var _ghost_shader: Shader
 var _map: WorldMap
 var _rises: Array[Rect2i] = []
 var _blocked := {}                        # square -> true: nothing walks there
@@ -162,15 +157,6 @@ func _ready() -> void:
 	_world.add_child(_stage)
 	_ghosts = Node2D.new()
 	_world.add_child(_ghosts)
-	for k in region_names.size():
-		var tag := Label.new()
-		tag.text = region_names[k]
-		tag.position = Vector2((k * region_width + 1.0) * _t, _t * 0.15)
-		tag.add_theme_font_size_override("font_size", 28)
-		tag.add_theme_color_override("font_color", Color(0.95, 0.93, 0.85))
-		tag.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.05))
-		tag.add_theme_constant_override("outline_size", 10)
-		_world.add_child(tag)
 	_build()
 	_pause = PauseMenu.new()
 	add_child(_pause)
@@ -199,7 +185,7 @@ func _build_ui() -> void:
 	leave.pressed.connect(_pause.open)
 	bar.add_child(leave)
 	var hint := Label.new()
-	hint.text = "Walk: %s %s %s %s (faster with %s), or tap a square. %s: cheats" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run"), UiTheme.key_text(&"toggle_cheats")]
+	hint.text = "Walk: %s %s %s %s (faster with %s). %s: cheats" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run"), UiTheme.key_text(&"toggle_cheats")]
 	hint.add_theme_color_override("font_color", UiTheme.INK)
 	hint.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
 	hint.add_theme_constant_override("outline_size", 8)
@@ -259,7 +245,6 @@ func _passes(a: Vector2i, b: Vector2i) -> bool:
 	return _map.ground_at(foot) == "=" and a.x == b.x and absi(_level(a) - _level(b)) == 1
 
 
-## The picture of `thing` on square `c`: that of its region, else the meadow's.
 ## Whether nobody may stand on square `c`: off the map, water, or the face of a rise without stairs.
 func _off(c: Vector2i) -> bool:
 	return not _map.inside(c) or _map.ground_at(c) == "~" or (_face(c) and _map.ground_at(c) != "=")
@@ -379,7 +364,7 @@ func _stand(thing: WorldThing) -> void:
 
 ## The tall grass on square `c`: clumps in front of the lower half of whoever stands there; it blocks nothing.
 func _clump(c: Vector2i) -> void:
-	var pic: Texture2D = _picture("tallgrass", _look_at(c.x))
+	var pic: Texture2D = WorldMap.picture("tallgrass")
 	if pic == null:
 		return
 	for k in CLUMP_FEET.size():
@@ -429,7 +414,6 @@ func _build_cheats() -> void:
 ## Switches the free flight: the view leaves the tamer, who stands still, and comes back to him when it ends.
 func _set_flying(on: bool) -> void:
 	_flying = on
-	_walker.route.clear()
 	_fly_at = _walker.pos
 	_say("Free flight: %s %s %s %s, faster with %s" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run")] if on else "Free flight ends.")
 
@@ -465,11 +449,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"world_walk") and event is InputEventMouse:
-		var c := Vector2i((((event as InputEventMouse).position - _world.position) / _t).floor())
-		_walker.route = _way(_walker.square(), c)
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"inner_world"):
+	if event.is_action_pressed(&"inner_world"):
 		get_viewport().set_input_as_handled()
 		_to_inner_world()
 
@@ -520,11 +500,11 @@ func _show_ghosts() -> void:
 		if not _ghost_of.has(f):
 			var g := Sprite2D.new()
 			var mat := ShaderMaterial.new()
-			if not _art.has("ghost"):
+			if _ghost_shader == null:
 				var sh := Shader.new()
 				sh.code = GHOST_SHADER
-				_art["ghost"] = sh
-			mat.shader = _art["ghost"]
+				_ghost_shader = sh
+			mat.shader = _ghost_shader
 			mat.set_shader_parameter("tone", GHOST)
 			mat.set_shader_parameter("line", GHOST_LINE)
 			mat.set_shader_parameter("width", GHOST_WIDTH)
@@ -576,7 +556,6 @@ func _walk(dir: Vector2, delta: float) -> void:
 	for w in _wild:
 		var at: Vector2 = w.node.position / _t
 		if at.distance_to(pos + step) < 0.55 and at.distance_to(pos + step) < at.distance_to(pos):
-			_walker.route.clear()
 			if _met_clock <= 0.0:
 				w.node.face(pos - at)
 				w.node.cast()
@@ -650,14 +629,6 @@ func _move(node: Node2D, from: Vector2i, to: Vector2i) -> void:
 	create_tween().tween_property(node, "position", _feet(to), Walker.STEP_TIME)
 
 
-## The shortest way over free squares to `to` (`Walker.way`).
-func _way(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
-	if _blocked.has(to):
-		return []
-	return Walker.way(from, to, func(a: Vector2i, b: Vector2i) -> bool:
-		return not _blocked.has(b) and not _taken.has(b) and _map.inside(b) and _passes(a, b))
-
-
 ## Now and then a wild paper figure takes a step, never far from where it lives. A model roams (`_roam`).
 func _wander() -> void:
 	for w in _wild:
@@ -707,21 +678,6 @@ func _say(text: String) -> void:
 
 # ---------------------------------------------------------------- painting
 
-## The picture `name` of `overworld/map/pictures/`, or null.
-func _picture(name: String, from := "") -> Texture2D:
-	var key := from + "/" + name
-	if not _art.has(key):
-		_art[key] = WorldMap.picture(name, from)
-	return _art[key]
-
-
-## The look of the region that square column `x` lies in.
-func _look_at(x: int) -> String:
-	if regions.is_empty():
-		return ""
-	return regions[clampi(x / region_width, 0, regions.size() - 1)]
-
-
 ## A number between 0 and 1 that belongs to a square and stays.
 func _dice(c: Vector2, k: int) -> float:
 	return fposmod(sin(c.x * 12.9898 + c.y * 78.233 + k * 37.719) * 43758.5453, 1.0)
@@ -730,24 +686,11 @@ func _dice(c: Vector2, k: int) -> float:
 ## The grounds of the whole map as one rectangle, drawn by the shader of the map (`WorldMap.ground_material`).
 func _lay_ground() -> Node2D:
 	var holder := Node2D.new()
-	var size := Vector2(_map.size()) * _t
-	var looks: Array[String] = regions if not regions.is_empty() else [""]
-	for k in looks.size():
-		# every region its own ground of its look: the whole map drawn with it, cut to the region
-		var from := k * region_width * _t
-		var width := size.x - from if k == looks.size() - 1 else region_width * _t
-		var clip := Control.new()
-		clip.clip_contents = true
-		clip.position = Vector2(from, 0.0)
-		clip.size = Vector2(width, size.y)
-		clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var g := ColorRect.new()
-		g.material = _map.ground_material(looks[k])
-		g.position = Vector2(-from, 0.0)
-		g.size = size
-		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		clip.add_child(g)
-		holder.add_child(clip)
+	var g := ColorRect.new()
+	g.material = _map.ground_material()
+	g.size = Vector2(_map.size()) * _t
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(g)
 	return holder
 
 

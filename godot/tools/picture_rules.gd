@@ -8,28 +8,23 @@ extends RefCounted
 ## anchor) {file, line (the measures), why (the reasons it is not as the rules ask; empty when it is)}: its margins round the
 ## opaque part, the gap between its foot and the lower edge, the texels a square is made of, the light (the left and the top
 ## are the lighter), the outline (is the rim darker than the inside), the saturation.
-## `prompts()` gives for each prompt of `docs/concept_art/inner_world/` {file, title, missing}: the sentences that make the
-## pictures one family.
+## `prompts()` gives for each prompt of the meadow, the house and the inner world (docs/concept_art/pixel_style.md) {file,
+## title, missing}: the sentences that make the pictures one family and are not in it, and any gap left to fill in.
 
 const PICTURES := "res://overworld/inner_world/pictures/"
-const PROMPT_FILES := ["deco.md", "buildings.md", "landmarks.md", "arrays.md"]
-## The sentences every prompt of a thing holds, so that the views, the light and the look are the same everywhere.
-const REQUIRED := [
-	"top-down monster-collecting adventure game",
-	"one single object as a flat game picture",
-	"in the painting style and colours of the reference picture",
-	"flat parallel projection with no perspective and no vanishing point",
-	"the camera looking down at exactly 45 degrees",
-	"so that a cube-shaped thing is drawn as two equal squares, its front below and its top above it",
-	"fine dark outlines round the thing and its main parts",
-	"Light: soft warm daylight from the upper left",
-	"Background: one flat even neutral mid-grey",
-	"no shadow under it",
-	"No text, no frame, no signature, no watermark",
-]
-## The view sentence: a thing seen from the front has the first set, one turned a quarter turn (a side view) the second.
-const VIEW_FRONT := ["View: straight from the front and raised", "NOT isometric and NOT a three-quarter view", "its foot at the bottom, nothing cropped"]
-const VIEW_SIDE := ["View: from above and in front", "NOT isometric: no diagonal line anywhere", "centred, nothing cropped"]
+const PROMPT_FILES := ["overworld/meadow/outside.md", "overworld/meadow/interior.md", "inner_world/grounds.md",
+		"inner_world/landmarks.md", "inner_world/arrays.md", "inner_world/buildings.md", "inner_world/deco.md"]
+## The sentences every prompt holds, then those of a thing that stands, of one that lies flat, of a ground and of a wall.
+const REQUIRED := ["pixel art, fine pixels", "mid-value like an overcast day", "no characters", "no text"]
+const STANDS := ["orthographic high-angle view, fixed camera 60 degrees above the horizon looking north",
+	"centered with space around it", "soft daylight from the upper left", "on a plain flat uniform light",
+	"no ground, no shadow on the ground, no scenery", "no black areas", "angular shapes, no thick outlines"]
+const LIES := ["seen from straight above, flat", "centered with space around it", "on a plain flat uniform light", "no shadow"]
+const GROUND := ["pixel art, fine pixels", "mid-value like an overcast day", "low contrast",
+	"seen from straight above, flat evenly lit", "no objects, no horizon", "fills the whole image edge to edge"]
+const WALL := ["seen exactly from the front, flat, no perspective", "fills the whole image edge to edge", "no floor, no furniture"]
+## What a prompt never holds: a gap to fill in, or a picture to hand over with it.
+const GAPS := ["THING", "SENTENCE", "reference picture", "<", "[", "{"]
 ## A margin (share of the picture's width or height) above which the thing is not filling its picture.
 const MARGIN_MOST := 0.06
 ## The texels a square is made of: a picture far above this is shrunk so much that its outline and its detail turn
@@ -182,7 +177,7 @@ static func _wide_of(file: String, consts: Dictionary) -> float:
 
 static func prompts() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var root := ProjectSettings.globalize_path("res://").path_join("../docs/concept_art/inner_world/")
+	var root := ProjectSettings.globalize_path("res://").path_join("../docs/concept_art/")
 	for file: String in PROMPT_FILES:
 		var f := FileAccess.open(root + file, FileAccess.READ)
 		if f == null:
@@ -199,11 +194,26 @@ static func prompts() -> Array[Dictionary]:
 				block = ""
 			elif in_block and line.strip_edges() == "```":
 				in_block = false
-				var missing: PackedStringArray = []
-				for s: String in REQUIRED + (VIEW_SIDE if block.contains("View: from above and in front") else VIEW_FRONT):
-					if not block.contains(s):
-						missing.append(s)
-				out.append({file = file, title = title, missing = missing})
+				out.append({file = file, title = title, missing = _missing(block)})
 			elif in_block:
 				block += line + " "
+	return out
+
+
+## The sentences the prompt `block` lacks for its kind, and the gaps it holds.
+static func _missing(block: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var asked: Array = REQUIRED + STANDS
+	if block.begins_with("a seamless tileable ground texture"):
+		asked = GROUND
+	elif block.contains("piece of the back wall"):
+		asked = REQUIRED + WALL
+	elif block.contains("seen from straight above"):
+		asked = REQUIRED + LIES
+	for s: String in asked:
+		if not block.contains(s):
+			out.append(s)
+	for s: String in GAPS:
+		if block.contains(s):
+			out.append("not allowed: " + s)
 	return out

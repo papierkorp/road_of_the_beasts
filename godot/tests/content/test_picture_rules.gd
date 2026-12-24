@@ -24,7 +24,7 @@ func test_every_prompt_holds_the_sentences_of_the_family() -> void:
 		checked += 1
 		if not p.missing.is_empty():
 			broken.append("%s: %s (missing %s)" % [p.file, p.title, " | ".join(p.missing)])
-	assert_int(checked).is_greater(40)
+	assert_int(checked).is_greater(100)
 	assert_str("\n".join(broken)).is_empty()
 
 

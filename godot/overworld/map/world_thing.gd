@@ -3,11 +3,11 @@ class_name WorldThing
 extends Sprite2D
 ## Something that stands on the map of the overworld (`WorldMap`), laid out in the editor: its picture is the
 ## texture, its position its foot, in squares of `WorldMap.SQUARE` pixels. What it is comes from the picture's name
-## (`kind`): `tree.png`, `day/tree.png` and `tree_2.png` are a tree; a house is `house`, `house_large` or `shop`.
+## (`kind`): `tree.png` and `tree_2.png` are a tree.
 ## The editor shows it at its width (`wide`) with the foot of the picture a little below the foot, as the game does.
 
 ## How many squares wide the picture stands for each kind; a kind not named stands 1 square wide.
-const WIDE := {"tree": 2.5, "bush": 0.8, "rock": 1.0, "sign": 0.5, "house": 4.0, "house_large": 7.0, "shop": 4.0}
+const WIDE := {"tree": 2.5, "bush": 1.4, "rock": 1.8, "sign": 0.9, "house": 4.0}
 ## How far below the foot the bottom of the picture lies, in squares.
 const DROP := 0.18
 

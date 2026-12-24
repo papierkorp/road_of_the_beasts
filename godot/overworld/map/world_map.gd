@@ -15,13 +15,9 @@ extends Node2D
 ## Pixels of a square in the editor.
 const SQUARE := 64
 const ART := "res://overworld/map/pictures/%s.png"
-## The pictures of a look (a folder of its own beside the others); a picture it does not have is taken from the others.
-const ART_LOOK := "res://overworld/map/pictures/%s/%s.png"
 const GROUND_SHADER := "res://overworld/map/ground.gdshader"
 ## Squares one picture of a ground lies over, each way.
-const GROUND_SPAN := 2.0
-## Squares one picture of a ground lies over in a look of pixel art, whose pictures have far more pixels.
-const LOOK_SPAN := {"style_1": 5.0, "style_2": 5.0}
+const GROUND_SPAN := 5.0
 ## The grounds by the column of their tile in `Ground`.
 const GROUNDS: Array[String] = [".", ":", ",", "~", "="]
 
@@ -125,16 +121,14 @@ func squares(name: String) -> Array[Vector2i]:
 	return out
 
 
-## The picture `name` of `overworld/map/pictures/` in the look `from` (`""`: the folder itself), or null.
-static func picture(name: String, from := "") -> Texture2D:
-	if from != "" and ResourceLoader.exists(ART_LOOK % [from, name]):
-		return load(ART_LOOK % [from, name])
+## The picture `name` of `overworld/map/pictures/`, or null.
+static func picture(name: String) -> Texture2D:
 	return load(ART % name) if ResourceLoader.exists(ART % name) else null
 
 
 ## The grounds of the whole map for `GROUND_SHADER`: the picture of each ground, and maps of one pixel per square,
 ## from which the shader lays them and makes every transition. The material does not depend on the size it is drawn at.
-func ground_material(from := "") -> ShaderMaterial:
+func ground_material() -> ShaderMaterial:
 	var n := size()
 	var map := Image.create_empty(n.x, n.y, false, Image.FORMAT_RGBA8)
 	var stairs := Image.create_empty(n.x, n.y, false, Image.FORMAT_RGBA8)
@@ -146,8 +140,8 @@ func ground_material(from := "") -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = load(GROUND_SHADER)
 	for part in ["grass", "path", "water"]:
-		mat.set_shader_parameter(part + "_tex", picture("ground_" + part, from))
-	mat.set_shader_parameter("ledge_tex", picture("ledge", from))
+		mat.set_shader_parameter(part + "_tex", picture("ground_" + part))
+	mat.set_shader_parameter("ledge_tex", picture("ledge"))
 	mat.set_shader_parameter("map_tex", ImageTexture.create_from_image(map))
 	mat.set_shader_parameter("stairs_tex", ImageTexture.create_from_image(stairs))
 	var list := rises()
@@ -158,5 +152,5 @@ func ground_material(from := "") -> ShaderMaterial:
 	mat.set_shader_parameter("rises", packed)
 	mat.set_shader_parameter("rise_count", mini(list.size(), 8))
 	mat.set_shader_parameter("squares", Vector2(n))
-	mat.set_shader_parameter("span", float(LOOK_SPAN.get(from, GROUND_SPAN)))
+	mat.set_shader_parameter("span", GROUND_SPAN)
 	return mat

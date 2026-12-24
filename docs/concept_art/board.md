@@ -2,9 +2,9 @@
 
 What the board shows. Rules: [docs/battle.md §4](../battle/battle.md#4-the-board). Announced attacks and markers are lines the game lays over the squares and need no picture; neither do the plate under the board and the lines between the squares.
 
-**Status: draft.** The prompts ask for the look of the overworld, stylized hand-painted fantasy ([overworld.md](overworld.md#the-look-of-the-overworld)), so that a battle happens in the same world the tamer walks; the monsters keep the look of their models. In the game: the plain ground, the Flow (Nano Banana 2 with a reference) and the four Blocks of the regions; only the meadow's is shown so far.
+**Status: draft.** The prompts ask for stylized hand-painted fantasy (fresh colours, fine dark outlines), the earlier look of the overworld; whether the board follows the overworld into the pixel look ([pixel_style.md](pixel_style.md)) is open (T101); the monsters keep the look of their models. In the game: the plain ground, the Flow (Nano Banana 2 with a reference) and the four Blocks of the regions; only the meadow's is shown so far.
 
-**Every prompt with a reference picture** of the overworld as the style reference: [the sunny screen](overworld/reference_sunny.png) or [the glade](overworld/reference_glade.png); the Blocks also with the plain ground once it is made.
+**Every prompt with a reference picture** as the style reference: [the sunny screen](overworld/reference_sunny.png) or [the glade](overworld/reference_glade.png); the Blocks also with the plain ground once it is made.
 
 ## Two Layers
 

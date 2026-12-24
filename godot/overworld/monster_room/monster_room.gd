@@ -245,7 +245,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"world_west"):
 		_select(_selected - 1)
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"world_walk") and event is InputEventMouse:
+	elif event.is_action_pressed(&"room_pick") and event is InputEventMouse:
 		var at := (event as InputEventMouse).position - _room.position
 		var best := -1
 		var near := _t * 0.9

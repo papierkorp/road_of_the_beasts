@@ -46,11 +46,10 @@ const GROUNDS: Array[Dictionary] = [
 	{id = "sand", name = "Warm sand", kin = &"kin_scaled"},
 	{id = "moss", name = "Mist moss", kin = &"kin_spirit"},
 ]
-## The pictures of the grounds: those of the pixel look (`LOOK`) laid as on the map and shown as painted, the earlier ones over
+## The pictures of the grounds: those of the map laid as there and shown as painted, the earlier ones over
 ## 2 x 2 squares and calmed; a ground without one shows the colour of its tile.
 const PICTURES := "res://overworld/inner_world/pictures/"
-const LOOK := "style_1"
-const MEADOW := "res://overworld/map/pictures/" + LOOK + "/"
+const MEADOW := "res://overworld/map/pictures/"
 const GROUND_PICTURES := {"garden": MEADOW + "ground_grass.png", "path": MEADOW + "ground_path.png",
 		"water": MEADOW + "ground_water.png", "forest": PICTURES + "inner_forest.png",
 		"soil": PICTURES + "inner_soil.png", "sand": PICTURES + "inner_sand.png",
@@ -267,7 +266,7 @@ func _ready() -> void:
 	_ground = InnerGround.new()
 	_ground.setup(GROUNDS.map(func(g: Dictionary) -> Dictionary: return {id = g.id, picture = GROUND_PICTURES[g.id],
 			priority = PRIORITY[g.id], water = g.id == "water",
-			span = WorldMap.LOOK_SPAN[LOOK] if (GROUND_PICTURES[g.id] as String).begins_with(MEADOW) else 2.0,
+			span = WorldMap.GROUND_SPAN if (GROUND_PICTURES[g.id] as String).begins_with(MEADOW) else 2.0,
 			as_painted = (GROUND_PICTURES[g.id] as String).begins_with(MEADOW)}), _t)
 	_world.add_child(_ground)
 	_overlay = Node2D.new()
@@ -532,7 +531,6 @@ func _say(text: String) -> void:
 func _show_view(build: bool) -> void:
 	_building = build
 	_choose("", "")
-	_walker.route.clear()
 	_view_button.text = "%s (%s)" % ["Walk around" if build else "Build", UiTheme.key_text(&"inner_view")]
 	_bottom.visible = build
 	_top.visible = build
@@ -642,10 +640,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		_painting = false
 	elif event.is_action_pressed(&"inner_remove") and _building:
 		_remove(_hovered())
-	elif event.is_action_pressed(&"world_walk") and event is InputEventMouse and not _building:
-		_walker.route.clear()
-		if _walkable(_hovered()):
-			_walker.route = Walker.way(_walker.square(), _hovered(), func(a: Vector2i, b: Vector2i) -> bool: return _walkable(b) and not _fenced(a, b))
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -783,11 +777,6 @@ func _lay_fence(at: Vector2i, flat: bool, quiet: bool) -> void:
 	_stage.add_child(node)
 	if not quiet:
 		_save()
-
-
-## Whether a fence stands between the neighbouring squares `a` and `b`.
-func _fenced(a: Vector2i, b: Vector2i) -> bool:
-	return _fence_at(a.max(b), a.x == b.x) >= 0
 
 
 func _tamer_on_base(r: Rect2) -> bool:

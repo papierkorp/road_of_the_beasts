@@ -2,7 +2,7 @@
 
 Prompts for an image generator, **one prompt per thing of the battle**, each a complete code block to copy: it carries the shared style, so nothing has to be pasted together.
 
-**Status: trial, draft.** Nothing here is a rule. The prompts of the monsters ask for the dark, realistic look of the 3D models, those of the board and the overworld for stylized hand-painted fantasy ([overworld.md](overworld.md#the-look-of-the-overworld)); all are untried, except those of the twelve monsters whose models are in the game ([monsters.md](monsters.md) marks them), and that of the plain ground of the board. What the game shows otherwise is the ink look: pictures of the board and the overworld, the paper figures of the Cragboar and the tamer, and everything built in code ([godot/README.md](../../godot/README.md#look-ink-on-paper)).
+**Status: trial, draft.** Nothing here is a rule. The prompts of the monsters ask for the dark, realistic look of the 3D models, those of the board for stylized hand-painted fantasy ([board.md](board.md)), those of the meadow, the house and the inner world for muted pixel art ([pixel_style.md](pixel_style.md)); all are untried, except those of the twelve monsters whose models are in the game ([monsters.md](monsters.md) marks them), and that of the plain ground of the board. What the game shows otherwise is the ink look: pictures of the board and the overworld, the paper figures of the Cragboar and the tamer, and everything built in code ([godot/README.md](../../godot/README.md#look-ink-on-paper)).
 
 ## Files
 
@@ -10,9 +10,9 @@ Prompts for an image generator, **one prompt per thing of the battle**, each a c
 |---|---|
 | [monsters.md](monsters.md) | 64 monsters, one for every square of the grid of Kin and Element (all built as data; a working picture of each lies in `godot/figures/monsters/`, rendered from its test body), each with the prompt of the reference picture of its 3D model (trial) |
 | [board.md](board.md) | the two layers of the board, in the look of the overworld: the ground of stone, and what stands on it; the Block with a look for each of the 8 Elements |
-| [overworld.md](overworld.md) | the overworld, in a brighter look of its own: what every region shares (look, base tile, how the game lays the pictures) and the tamer as a 3D model; the prompts of each region in a folder of its own under [overworld/](overworld/meadow/outside.md), outside and inside a house: meadow and mountains (outside in the game), desert, snow; and the buildings of a xianxia and wuxia town with their rooms |
+| [overworld.md](overworld.md) | the overworld: what every region shares (look, base tile, how the game lays the pictures) and the tamer as a 3D model; the prompts of each region in a folder of its own under [overworld/](overworld/meadow/outside.md), outside and inside a house: meadow and mountains (outside in the game), desert, snow; and the buildings of a xianxia and wuxia town with their rooms |
 | [inner_world/](inner_world/README.md) | the inner world: grounds, buildings, array anchor, landmarks, decoration, in the order to make them |
-| [pixel_style.md](pixel_style.md) | the look of the world as a working value: muted pixel art at 60° (style sentences, things, grounds, lighter things, inside a house, what the generators did) |
+| [pixel_style.md](pixel_style.md) | the look of the world as a working value: muted pixel art at 60°, the order in which the prompts are made, the way of a picture into the game, what the generators did |
 | [model_3d.md](model_3d.md) | a trial: a monster as a rigged 3D model instead of a paper figure; from its prompt to the file in the game, step by step with the Reedtoad |
 
 Screens and effects have no prompts.
@@ -33,6 +33,6 @@ Screens and effects have no prompts.
 | Jade | `#33806B` |
 | Old gold | `#8F6319` |
 
-**The overworld and the board are brighter:** Bright, stylized hand-painted fantasy in fresh colours with fine dark outlines, on which the monsters walk and fight ([overworld.md](overworld.md#the-look-of-the-overworld)); on the board what lies is flat and quiet, and what stands gets a disc from the game, so no picture paints one ([board.md](board.md#two-layers)).
+**The board is brighter:** stylized hand-painted fantasy in fresh colours with fine dark outlines ([board.md](board.md)); **the overworld** is muted pixel art ([pixel_style.md](pixel_style.md)). On the board what lies is flat and quiet, and what stands gets a disc from the game, so no picture paints one ([board.md](board.md#two-layers)).
 
 The screens of the game keep the ink look (paper `#EFE6D2`, ink `#1F1C19`).
