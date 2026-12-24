@@ -49,6 +49,8 @@ const HOUSES := {"house": {size = Vector2i(4, 3), door = [1, 2]}, "house_large":
 ## and casts its outline, so much lower than itself and leaning so far (radians) to the right.
 const CAST_HEIGHT := 0.55
 const CAST_LEAN := 0.75
+## The side of a pixel of the grid, rounded to whole pixels of the screen.
+const GRID := 2.0
 const DIRS := Walker.DIRS
 
 ## What a figure behind it shows through as an outline: a house or a tree.
@@ -133,6 +135,9 @@ var _wild: Array[Dictionary] = []
 var _flying := false                      # the cheat `Free flight`: the view goes where the keys send it, the tamer stands
 var _fly_at := Vector2.ZERO               # the middle of the view while flying, in squares
 var _note: Label
+var _grid: CanvasLayer
+var _block := 1.0                 # the side of a pixel of the grid
+var _view_at := Vector2.ZERO      # where the map glides to; shown on the grid it moves by whole pixels
 var _note_serial := 0
 var _rng := RandomNumberGenerator.new()
 
@@ -176,7 +181,9 @@ func _ready() -> void:
 	_pause.add_entry("Inner world (%s)" % UiTheme.key_text(&"inner_world"), _to_inner_world)
 	_build_ui()
 	_build_cheats()
-	_world.position = _camera()
+	_build_grid()
+	_view_at = _camera()
+	_world.position = _view_at
 	var wander := Timer.new()
 	wander.wait_time = 0.9
 	wander.autostart = true
@@ -219,6 +226,29 @@ func _build_ui() -> void:
 	_note.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_note.offset_bottom = -30
 	ui.add_child(_note)
+
+
+## Everything of the map on one grid of pixels, under the buttons, in a look that asks for it.
+func _build_grid() -> void:
+	_grid = CanvasLayer.new()
+	_grid.layer = 0
+	var over := ColorRect.new()
+	over.set_anchors_preset(Control.PRESET_FULL_RECT)
+	over.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://overworld/world/pixel_grid.gdshader")
+	over.material = mat
+	_grid.add_child(over)
+	add_child(_grid)
+	get_window().size_changed.connect(_show_grid)
+	_show_grid()
+
+
+func _show_grid() -> void:
+	_grid.visible = BodyFigure.LOOKS[BodyFigure.look].grid
+	_block = BodyFigure.on_screen(GRID, get_viewport())
+	((_grid.get_child(0) as ColorRect).material as ShaderMaterial).set_shader_parameter("block",
+			roundi(_block * get_viewport().get_screen_transform().get_scale().x))
 
 
 # ---------------------------------------------------------------- the map
@@ -441,7 +471,8 @@ func _fly(delta: float) -> void:
 # ---------------------------------------------------------------- walking
 
 func _process(delta: float) -> void:
-	_world.position = _world.position.lerp(_camera(), minf(1.0, delta * 9.0))
+	_view_at = _view_at.lerp(_camera(), minf(1.0, delta * 9.0))
+	_world.position = _view_at.snapped(Vector2.ONE * _block) if _grid.visible else _view_at
 	if _flying:
 		_fly(delta)
 		for f: Node2D in _followers:
@@ -481,6 +512,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _next_look(step: int) -> void:
 	BodyFigure.look = posmod(BodyFigure.look + step, BodyFigure.LOOKS.size())
 	get_tree().call_group(BodyFigure.LOOK_GROUP, &"show_look")
+	_show_grid()
 	_say("Figures %d of %d: %s" % [BodyFigure.look + 1, BodyFigure.LOOKS.size(), BodyFigure.LOOKS[BodyFigure.look].name])
 
 

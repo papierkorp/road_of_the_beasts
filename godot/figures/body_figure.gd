@@ -14,16 +14,16 @@ const LOOK_Y := 0.6
 ## How far toward the front of its ground a figure in the overworld is sorted: 0 its feet, 1 the front.
 const SORT_AHEAD := 0.5
 
-## The looks of the figures in the overworld, on trial: the side of a pixel (0: smooth), rounded to whole pixels of
-## the screen; the pictures a second (0: every one); the steps of each colour (0: all). `look` is the one shown.
+## The looks of the figures in the overworld, on trial: `block`, the side of a pixel (0: smooth), rounded to whole
+## pixels of the screen; `world`, whether they take the colours of the world and a dark line; `grid`, whether the map
+## lays everything on one grid of pixels. `look` is the one shown.
 const LOOKS: Array[Dictionary] = [
-	{name = "smooth", block = 0.0, fps = 0.0, steps = 0.0},
-	{name = "fine pixels", block = 2.0, fps = 0.0, steps = 0.0},
-	{name = "fine pixels, 12 pictures a second", block = 2.0, fps = 12.0, steps = 0.0},
-	{name = "fine pixels, 12 pictures a second, few colours", block = 2.0, fps = 12.0, steps = 8.0},
-	{name = "coarse pixels", block = 3.2, fps = 0.0, steps = 0.0},
-	{name = "coarse pixels, 12 pictures a second", block = 3.2, fps = 12.0, steps = 0.0},
+	{name = "fine pixels", block = 2.0, world = 0.0, grid = false},
+	{name = "fine pixels, colours of the world, dark line", block = 2.0, world = 1.0, grid = false},
+	{name = "colours of the world, dark line, everything on one grid", block = 0.0, world = 1.0, grid = true},
 ]
+## The width of the dark line.
+const LINE := 2.0
 const LOOK_GROUP := &"figures_with_look"
 const PIXEL_SHADER := preload("res://figures/pixel.gdshader")
 static var look := 0
@@ -36,8 +36,6 @@ var _pitch := CAM_PITCH
 var _px := VIEW_PX
 var _units := VIEW_UNITS
 var _view: SubViewport
-## Seconds until a look with fewer pictures a second renders the next.
-var _next := 0.0
 ## In the overworld (`upright`): the corners of the body's ground at rest, as (x, z) in units. The picture is sorted
 ## among the things of the overworld halfway between its feet and the front of this ground as the body now turns
 ## (`SORT_AHEAD`): a long body's front legs are seldom drawn behind grass they stand before, and it still stands in
@@ -95,29 +93,33 @@ func _ready() -> void:
 		get_window().size_changed.connect(show_look)
 
 
+## The side of a pixel meant to be `block` wide, so that it covers whole pixels of the screen.
+static func on_screen(block: float, view: Viewport) -> float:
+	var scale := view.get_screen_transform().get_scale().x
+	return maxf(1.0, roundf(block * scale)) / scale
+
+
 ## Shows the figure in the `look` of the overworld.
 func show_look() -> void:
 	var l := LOOKS[look]
 	var pixels: bool = l.block > 0.0
 	if pixels:
-		var on_screen := get_viewport().get_screen_transform().get_scale().x
-		var block: float = maxf(1.0, roundf(l.block * on_screen)) / on_screen
+		var block := on_screen(l.block, get_viewport())
 		_px = ceili(_unit * VIEW_UNITS / block)
 		_units = _px * block / _unit
-		var mat := ShaderMaterial.new()
-		mat.shader = PIXEL_SHADER
-		mat.set_shader_parameter("steps", l.steps)
-		_sprite.material = mat
 	else:
 		_px = clampi(ceili(_unit * VIEW_UNITS), VIEW_PX, 2048)
 		_units = VIEW_UNITS
-		_sprite.material = null
-	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixels else CanvasItem.TEXTURE_FILTER_LINEAR
 	_view.size = Vector2i(_px, _px)
 	_view.get_camera_3d().size = _units
-	_view.render_target_update_mode = SubViewport.UPDATE_ONCE if l.fps > 0.0 else SubViewport.UPDATE_ALWAYS
-	_next = 0.0
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixels else CanvasItem.TEXTURE_FILTER_LINEAR
 	resize(_unit)
+	var mat := ShaderMaterial.new()
+	mat.shader = PIXEL_SHADER
+	mat.set_shader_parameter("hard", pixels)
+	mat.set_shader_parameter("world", l.world)
+	mat.set_shader_parameter("line", 1.0 if pixels else LINE / _sprite.scale.x)
+	_sprite.material = mat
 
 
 func resize(square: float) -> void:
@@ -130,13 +132,7 @@ func resize(square: float) -> void:
 
 ## The picture stands `SORT_AHEAD` of the way to the front of the body's ground and is drawn up from there, so that it
 ## sorts by that point.
-func _process(delta: float) -> void:
-	var fps: float = LOOKS[look].fps
-	if fps > 0.0:
-		_next -= delta
-		if _next <= 0.0:
-			_next = maxf(_next + 1.0 / fps, 0.0)
-			_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+func _process(_delta: float) -> void:
 	var yaw := body.rotation.y
 	var front := 0.0
 	for g in _ground:
