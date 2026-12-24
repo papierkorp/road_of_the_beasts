@@ -4,7 +4,7 @@
 **Built/Measured:** looked at by the agent in the game with screenshots. In the game, as drafts: a soft cast shadow under every building, landmark and decoration, driven by a sun (`SUN_*`, `SHADOW_*` in `inner_world.gd`; seen at default, noon, dusk and night), a calmer ground (`calm`, `colour_kept` in `inner_ground.gdshader`), a dark line of the same weight on screen round every placed building, landmark and decoration (`thing_outline.gdshader`, `OUTLINE_WIDTH`). Each reads better than before; the line did most for the small things. `godot/tools/picture_check.gd` measures the 38 pictures and checks the 47 prompts. Seen with the eye and measured: the pictures are tight crops (no gap at the foot), but they differ in the view (from about 10° to about 75° above the ground, estimated by eye) and in the texels a square is made of (189 to 1168).
 **Built/Measured (pictures):** ten pictures are made again in the 45° view, cut out, installed and pass `picture_check` (`deco_stele`, `rock`, `lantern`, `jar`, `incense`, `dummy`, `table`, `building_wind_gate`, `tempering_pit`, `lotus_pool`); the old ones are backed up outside the project. The check runs as a test (`tests/content/test_picture_rules.gd`).
 **Waiting for:** the user looks at the three drafts in the build view (Overworld → map, key I) and says whether buildings and decorations belong together now, and which pictures are made again.
-**Prerequisites:** none.
+**Prerequisites:** the look and the camera of the world (T101): the camera is 60° now, the rules and pictures here still assume 45°.
 **Sources:** screenshots of the build view: decorations, the furnace and the heart pedestal look pressed in and do not belong; the problem is general.
 
 ## For the user to decide

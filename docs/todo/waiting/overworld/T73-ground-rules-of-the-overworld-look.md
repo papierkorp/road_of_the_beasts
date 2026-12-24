@@ -3,7 +3,7 @@
 **Decided:** the ground rules as a trial, the basis of the next tests and not settled ([concept_art/overworld.md](../../../concept_art/overworld.md#ground-rules), [decisions.md](../../../decisions.md), Overworld). Everything in the overworld demo is a trial; what is built is no argument for a rule.
 **Built/Measured:** the rules in the overworld demo ([godot/README.md](../../../../godot/README.md)): figures at 45° straight from the front and stretched upright, the tamer about 1 square high, four sizes of monsters, the tamer walking freely, houses 4 × 3 and 7 × 3, outlines through houses and trees, rises without side faces, a figure rendered at the pixels it covers so a large one stays sharp, a room of 7 × 5 squares with its furniture grouped; the map laid out in the editor (`world_demo.tscn`, tiles and nodes), one block of 19 × 18 squares in the look Bright, the figures on their stronger shadow; a standing thing stops only its base, and the room is walked freely. Checked by screenshots and the tests only, not played.
 **Waiting for:** houses and a town in the look of the overworld (T74): the user likes the demo so far and judges the rules and the sizes with them.
-**Prerequisites:** none; the real build of the overworld (T67) waits for these rules.
+**Prerequisites:** the look and the camera of the world (T101): the camera is 60° now, the rules and pictures here still assume 45°; the real build of the overworld (T67) waits for these rules.
 **Sources:** [concept_art/overworld.md](../../../concept_art/overworld.md).
 
 ## To confirm (chosen without the user)

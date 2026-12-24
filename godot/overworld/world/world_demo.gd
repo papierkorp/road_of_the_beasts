@@ -29,6 +29,11 @@ const CLUMP_WIDE := 0.65
 const CLUMP_FEET: Array[Vector2] = [Vector2(0.27, 0.42), Vector2(0.74, 0.62), Vector2(0.42, 0.97)]
 ## The species shown: every one that has a paper figure, in turn.
 const FALLBACK: StringName = &"cragboar"
+## The camera angle of the figures, and the looks of the pictures: one per region of `region_width` squares from the left (`""`: the pictures of the folder itself), each with its name over it.
+@export var pitch := WorldMeasure.VIEW_PITCH
+@export var regions: Array[String] = []
+@export var region_names: Array[String] = []
+@export var region_width := 19
 
 ## How wide the soft shadow under a standing thing lies, as a share of its width; a thing not named takes 0.7.
 const SHADOW := {"tree": 0.6, "sign": 0.5}
@@ -101,7 +106,7 @@ void fragment() {
 
 var _t := 96.0
 var _world: Node2D
-var _ground: ColorRect
+var _ground: Node2D
 var _shadows: Node2D                       # every shadow, under all that stands
 var _stage: Node2D
 var _ghosts: Node2D                        # the outlines of figures behind a house or a tree, over everything
@@ -157,6 +162,15 @@ func _ready() -> void:
 	_world.add_child(_stage)
 	_ghosts = Node2D.new()
 	_world.add_child(_ghosts)
+	for k in region_names.size():
+		var tag := Label.new()
+		tag.text = region_names[k]
+		tag.position = Vector2((k * region_width + 1.0) * _t, _t * 0.15)
+		tag.add_theme_font_size_override("font_size", 28)
+		tag.add_theme_color_override("font_color", Color(0.95, 0.93, 0.85))
+		tag.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.05))
+		tag.add_theme_constant_override("outline_size", 10)
+		_world.add_child(tag)
 	_build()
 	_pause = PauseMenu.new()
 	add_child(_pause)
@@ -364,7 +378,7 @@ func _stand(thing: WorldThing) -> void:
 
 ## The tall grass on square `c`: clumps in front of the lower half of whoever stands there; it blocks nothing.
 func _clump(c: Vector2i) -> void:
-	var pic: Texture2D = _picture("tallgrass")
+	var pic: Texture2D = _picture("tallgrass", _look_at(c.x))
 	if pic == null:
 		return
 	for k in CLUMP_FEET.size():
@@ -383,12 +397,12 @@ func _clump(c: Vector2i) -> void:
 func _figure(name: String, species: StringName) -> Node2D:
 	var f: Node2D
 	if species != &"" and BodyFigure.has_model(species):
-		f = BodyFigure.create(species, _t * WorldMeasure.MONSTER_SIZE * WorldMeasure.SIZES[WorldMeasure.SPECIES_SIZE.get(species, "medium")], WorldMeasure.VIEW_PITCH,
+		f = BodyFigure.create(species, _t * WorldMeasure.MONSTER_SIZE * WorldMeasure.SIZES[WorldMeasure.SPECIES_SIZE.get(species, "medium")], pitch,
 				WorldMeasure.VIEW_YAW, true)
 	elif species != &"" and ResourceLoader.exists(SheetFigure.PAPERS % String(species)):
 		f = SheetFigure.of_picture(load(SheetFigure.PAPERS % String(species)), true, _t * 1.15)
 	elif name != "" and ResourceLoader.exists(MODEL % name):
-		f = BodyFigure.of_model(load(MODEL % name), _t * WorldMeasure.PERSON_SIZE, WorldMeasure.VIEW_PITCH, WorldMeasure.VIEW_YAW, true)
+		f = BodyFigure.of_model(load(MODEL % name), _t * WorldMeasure.PERSON_SIZE, pitch, WorldMeasure.VIEW_YAW, true)
 	elif name != "" and ResourceLoader.exists(ART % (name + "_paper")):
 		f = SheetFigure.of_picture(load(ART % (name + "_paper")), true, _t * 1.25)
 	else:
@@ -692,10 +706,18 @@ func _say(text: String) -> void:
 # ---------------------------------------------------------------- painting
 
 ## The picture `name` of `overworld/map/pictures/`, or null.
-func _picture(name: String) -> Texture2D:
-	if not _art.has(name):
-		_art[name] = WorldMap.picture(name)
-	return _art[name]
+func _picture(name: String, from := "") -> Texture2D:
+	var key := from + "/" + name
+	if not _art.has(key):
+		_art[key] = WorldMap.picture(name, from)
+	return _art[key]
+
+
+## The look of the region that square column `x` lies in.
+func _look_at(x: int) -> String:
+	if regions.is_empty():
+		return ""
+	return regions[clampi(x / region_width, 0, regions.size() - 1)]
 
 
 ## A number between 0 and 1 that belongs to a square and stays.
@@ -704,12 +726,27 @@ func _dice(c: Vector2, k: int) -> float:
 
 
 ## The grounds of the whole map as one rectangle, drawn by the shader of the map (`WorldMap.ground_material`).
-func _lay_ground() -> ColorRect:
-	var g := ColorRect.new()
-	g.material = _map.ground_material()
-	g.size = Vector2(_map.size()) * _t
-	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return g
+func _lay_ground() -> Node2D:
+	var holder := Node2D.new()
+	var size := Vector2(_map.size()) * _t
+	var looks: Array[String] = regions if not regions.is_empty() else [""]
+	for k in looks.size():
+		# every region its own ground of its look: the whole map drawn with it, cut to the region
+		var from := k * region_width * _t
+		var width := size.x - from if k == looks.size() - 1 else region_width * _t
+		var clip := Control.new()
+		clip.clip_contents = true
+		clip.position = Vector2(from, 0.0)
+		clip.size = Vector2(width, size.y)
+		clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var g := ColorRect.new()
+		g.material = _map.ground_material(looks[k])
+		g.position = Vector2(-from, 0.0)
+		g.size = size
+		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		clip.add_child(g)
+		holder.add_child(clip)
+	return holder
 
 
 ## A soft round shadow `wide` squares wide, its middle at `at`, flattened as seen from above.
