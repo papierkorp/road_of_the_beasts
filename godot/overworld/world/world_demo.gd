@@ -29,11 +29,7 @@ const CLUMP_WIDE := 0.65
 const CLUMP_FEET: Array[Vector2] = [Vector2(0.27, 0.42), Vector2(0.74, 0.62), Vector2(0.42, 0.97)]
 ## The species shown: every one that has a paper figure, in turn.
 const FALLBACK: StringName = &"cragboar"
-## The camera angle of the figures, and the looks of the pictures: one per region of `region_width` squares from the left (`""`: the pictures of the folder itself), each with its name over it.
-@export var pitch := WorldMeasure.VIEW_PITCH
-## How much taller the figures are shown than rendered (0: by the camera angle, 1: not at all), and their size as a share of `WorldMeasure`.
-@export var figure_stretch := 0.0
-@export var figure_size := 1.0
+## The looks of the pictures: one per region of `region_width` squares from the left (`""`: the pictures of the folder itself), each with its name over it.
 @export var regions: Array[String] = []
 @export var region_names: Array[String] = []
 @export var region_width := 19
@@ -202,7 +198,7 @@ func _build_ui() -> void:
 	leave.pressed.connect(_pause.open)
 	bar.add_child(leave)
 	var hint := Label.new()
-	hint.text = "Walk: %s %s %s %s (faster with %s), or tap a square. %s: cheats" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run"), UiTheme.key_text(&"toggle_cheats")]
+	hint.text = "Walk: %s %s %s %s (faster with %s), or tap a square. %s / %s: look of the figures. %s: cheats" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run"), UiTheme.key_text(&"world_look"), UiTheme.key_text(&"world_look_back"), UiTheme.key_text(&"toggle_cheats")]
 	hint.add_theme_color_override("font_color", UiTheme.INK)
 	hint.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
 	hint.add_theme_constant_override("outline_size", 8)
@@ -400,12 +396,12 @@ func _clump(c: Vector2i) -> void:
 func _figure(name: String, species: StringName) -> Node2D:
 	var f: Node2D
 	if species != &"" and BodyFigure.has_model(species):
-		f = BodyFigure.create(species, _t * figure_size * WorldMeasure.MONSTER_SIZE * WorldMeasure.SIZES[WorldMeasure.SPECIES_SIZE.get(species, "medium")], pitch,
-				WorldMeasure.VIEW_YAW, true, figure_stretch)
+		f = BodyFigure.create(species, _t * WorldMeasure.MONSTER_SIZE * WorldMeasure.SIZES[WorldMeasure.SPECIES_SIZE.get(species, "medium")], WorldMeasure.VIEW_PITCH,
+				WorldMeasure.VIEW_YAW, true)
 	elif species != &"" and ResourceLoader.exists(SheetFigure.PAPERS % String(species)):
 		f = SheetFigure.of_picture(load(SheetFigure.PAPERS % String(species)), true, _t * 1.15)
 	elif name != "" and ResourceLoader.exists(MODEL % name):
-		f = BodyFigure.of_model(load(MODEL % name), _t * figure_size * WorldMeasure.PERSON_SIZE, pitch, WorldMeasure.VIEW_YAW, true, figure_stretch)
+		f = BodyFigure.of_model(load(MODEL % name), _t * WorldMeasure.PERSON_SIZE, WorldMeasure.VIEW_PITCH, WorldMeasure.VIEW_YAW, true)
 	elif name != "" and ResourceLoader.exists(ART % (name + "_paper")):
 		f = SheetFigure.of_picture(load(ART % (name + "_paper")), true, _t * 1.25)
 	else:
@@ -465,6 +461,11 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var back := event.is_action_pressed(&"world_look_back", false, true)
+	if back or event.is_action_pressed(&"world_look", false, true):
+		get_viewport().set_input_as_handled()
+		_next_look(-1 if back else 1)
+		return
 	if _flying:
 		return
 	if event.is_action_pressed(&"world_walk") and event is InputEventMouse:
@@ -474,6 +475,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"inner_world"):
 		get_viewport().set_input_as_handled()
 		_to_inner_world()
+
+
+## The figures in the next look of `BodyFigure.LOOKS`, or the one before; the other places keep it.
+func _next_look(step: int) -> void:
+	BodyFigure.look = posmod(BodyFigure.look + step, BodyFigure.LOOKS.size())
+	get_tree().call_group(BodyFigure.LOOK_GROUP, &"show_look")
+	_say("Figures %d of %d: %s" % [BodyFigure.look + 1, BodyFigure.LOOKS.size(), BodyFigure.LOOKS[BodyFigure.look].name])
 
 
 ## Into the inner world; it comes back to where the tamer stands.
