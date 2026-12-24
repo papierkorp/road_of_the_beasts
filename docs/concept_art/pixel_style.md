@@ -1,6 +1,6 @@
 # The Pixel Look of the World (trial)
 
-**Status: trial, draft.** Nothing here is a rule. Two candidate looks of muted pixel art for the overworld, tried in `world_demo.tscn` (three regions side by side); which one is chosen, if either, is open (T101). Made with Nano Banana 2 (Tripo), four pictures per prompt.
+**Status: trial, draft.** Nothing here is a rule. Two looks of muted pixel art for the overworld, tried in `world_demo.tscn` (three regions side by side); style 1 is the working value (T101). Made with Nano Banana 2 (Tripo), four pictures per prompt.
 
 ## What is shared
 
@@ -13,7 +13,7 @@
 
 **Style 1 (olive and slate)**
 ```
-detailed 32-bit pixel art, fine pixels, desaturated dark olive and slate palette, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+detailed 32-bit pixel art, fine pixels, desaturated sage green, olive and slate palette, mid-value like an overcast day, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
 ```
 
 **Style 2 (black, bone, moss, one vermilion accent)**

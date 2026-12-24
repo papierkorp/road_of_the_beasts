@@ -30,7 +30,9 @@
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_m6kea")
-pitch = 60.0
+pitch = 45.0
+figure_stretch = 1.0
+figure_size = 1.2
 regions = Array[String](["", "style_1", "style_2"])
 region_names = Array[String](["Current look", "Pixel style 1 (olive, slate)", "Pixel style 2 (black, bone, moss, vermilion)"])
 region_width = 19

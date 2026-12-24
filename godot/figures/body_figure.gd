@@ -17,7 +17,7 @@ const SORT_AHEAD := 0.5
 var body: MonsterBody
 var _sprite: Sprite2D
 var _pitch := CAM_PITCH
-## How much taller the picture is shown than rendered: 1 on the board; in the overworld 1 / cos(pitch), so that a
+## How much taller the picture is shown than rendered: 1 on the board; in the overworld 1 / cos(pitch) if nothing else is given, so that a
 ## height of one unit is as high on screen as a ground of one unit is deep.
 var _stretch := 1.0
 ## Pixels of the picture it is rendered into, each way: in the overworld as many as it covers on screen, stretched,
@@ -38,25 +38,25 @@ static func has_model(species: StringName) -> bool:
 
 
 ## The body of `species` as a figure `square` pixels large; `pitch` and `yaw` the camera's angles, `upright` to
-## stretch the picture to the oblique view of the overworld.
-static func create(species: StringName, square: float, pitch := CAM_PITCH, yaw := CAM_YAW, upright := false) -> BodyFigure:
+## stretch the picture to the oblique view of the overworld, by `stretch` if it is given (1: as rendered).
+static func create(species: StringName, square: float, pitch := CAM_PITCH, yaw := CAM_YAW, upright := false, stretch := 0.0) -> BodyFigure:
 	var sp := NxContent.species(species)
 	return of_body(MonsterBody.of_species(species, sp.look_kin as MonsterBody.Kin, sp.look_color, sp.look_body,
-			sp.element), square, pitch, yaw, upright)
+			sp.element), square, pitch, yaw, upright, stretch)
 
 
 ## The model `scene` as a figure `square` pixels large.
-static func of_model(scene: PackedScene, square: float, pitch := CAM_PITCH, yaw := CAM_YAW, upright := false) -> BodyFigure:
-	return of_body(MonsterBody.of_model(scene), square, pitch, yaw, upright)
+static func of_model(scene: PackedScene, square: float, pitch := CAM_PITCH, yaw := CAM_YAW, upright := false, stretch := 0.0) -> BodyFigure:
+	return of_body(MonsterBody.of_model(scene), square, pitch, yaw, upright, stretch)
 
 
-static func of_body(p_body: MonsterBody, square: float, pitch := CAM_PITCH, yaw := CAM_YAW, upright := false) -> BodyFigure:
+static func of_body(p_body: MonsterBody, square: float, pitch := CAM_PITCH, yaw := CAM_YAW, upright := false, stretch := 0.0) -> BodyFigure:
 	var f := BodyFigure.new()
 	f.body = p_body
 	f.body.view_yaw = deg_to_rad(yaw)
 	f._pitch = pitch
-	f._stretch = 1.0 / cos(deg_to_rad(pitch)) if upright else 1.0
 	if upright:
+		f._stretch = stretch if stretch > 0.0 else 1.0 / cos(deg_to_rad(pitch))
 		f._px = clampi(ceili(square * VIEW_UNITS * f._stretch), VIEW_PX, 2048)
 	var view := make_view(pitch, yaw, f._px)
 	view.add_child(f.body)

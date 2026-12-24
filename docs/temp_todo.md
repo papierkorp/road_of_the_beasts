@@ -22,16 +22,16 @@ Handover of 2026-12-24, after the talk about the look of the world: camera and s
 - **The rework is a draft** (T70; [monsters.md](battle/monsters.md)): 64 monsters, the 53 new ones not measured and not played; measured with the AI only ([S065 to S070](simulation_log.md)).
 - **The build:** setup, random battle, an AI battle, a show board, the overview, the overworld demo, the inner world ([godot/README.md](../godot/README.md)); one folder per system, battle and overworld apart; one pause menu (`pause`, Escape); `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
 - **The models** (T63, T75, T79): 24 species are 3D models (`figures/monsters/*.glb`, Git LFS). **Motion is made in the model file with Blender, Godot code for it is kept small** ([tools/README.md](../godot/tools/README.md#models-in-blender)). All checked by numbers and rendered pictures, none played.
-- **The look of the world (T101), this session:** the camera is **60°** (three-quarter front, large roof over a short front wall, much ground), a working value; the direction is **muted pixel art** in two candidate palettes (style 1 olive and slate; style 2 black, bone, moss and one vermilion accent). Not cute does not mean dark: the first pixel grounds came out nearly black and too busy. Prompts, what the generators can and cannot do, and the picks are in [concept_art/pixel_style.md](concept_art/pixel_style.md); the rejected looks are in [decisions.md](decisions.md).
-- **The trial map:** `world_demo.tscn` (Overworld → a look) has three regions side by side, the old look and both pixel looks (pictures in `overworld/map/pictures/style_1/` and `style_2/`), the figures at 60°; the scene is laid out in the editor and can be changed by hand. Open: whether the smooth 3D monsters fit beside the pixel pictures; calmer, lighter grounds.
-- **Overworld demo** (T73) and its pictures (T98, T74): the ground rules and prompts still assume the 45° view and the look Bright; they change once the style is decided.
+- **The look of the world (T101), this session:** the camera is **60°** (three-quarter front, large roof over a short front wall, much ground), a working value; the look is **muted pixel art, style 1** (sage, olive, slate), a working value. Not cute does not mean dark: the first pixel grounds came out nearly black and too busy. Prompts, what the generators can and cannot do, and the picks are in [concept_art/pixel_style.md](concept_art/pixel_style.md); the rejected looks are in [decisions.md](decisions.md).
+- **The trial map:** `world_demo.tscn` (Overworld → a look) has three regions side by side, the old look and both pixel looks (pictures in `overworld/map/pictures/style_1/` and `style_2/`), the figures rendered at 45° without a stretch (at 60° it drew them twice as high); the scene is laid out in the editor and can be changed by hand. Open: whether the smooth 3D monsters fit beside the pixel pictures.
+- **Overworld demo** (T73) and its pictures (T98, T74): the ground rules and prompts still assume the 45° view and the look Bright; they change with style 1.
 - **The inner world** (T86, T90, T93): [godot/README.md](../godot/README.md) and the task say what is built; everything is a working value.
 - **Next, in this order:**
-  1. **User:** walks the three regions and says which look and whether the 3D monsters fit (T101).
+  1. **User:** looks at the figures without the stretch in the trial map and says whether the 3D monsters fit (T101).
   2. **User:** talks over progression and economy (T96).
   3. **User:** plays the inner world, makes the further decorations (T86); the anchors wait for T93.
-  4. No step for the agent until T101 is decided; then: figures at 60° (`VIEW_PITCH`), the pictures made again, the rules of T73 and T98 rewritten.
-- **Not looked through:** T63, T67, T70, T72, T73, T74 and T98 were not touched. **Nobody checked:** the reworked content by hand; the battle on a phone; the trial map by the agent (never viewed, only loaded headless); the new motions in the game.
+  4. Agent: prompts for lighter trees, shrubs, rocks and tall grass in style 1, the grey remains out of the pictures (T101); after the user's word on the figures the same measures for all places, the rules of T73 and T98 rewritten.
+- **Not looked through:** T63, T67, T70, T72, T73, T74 and T98 were not touched. **Nobody checked:** the reworked content by hand; the battle on a phone; the new motions in the game.
 - **Tests:** 36 cases, 0 failures, run on 2026-12-24, headless.
 
 ## Open Questions for the User
@@ -55,7 +55,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| The three regions of the overworld demo (Overworld → a look: old look, pixel style 1, pixel style 2) | Walk the regions (the calmer grass, water and path are in): which look; whether the grounds are calm; whether the smooth 3D monsters fit beside pixel pictures; the 60° view | T101 |
+| The three regions of the overworld demo (Overworld → a look: old look, pixel style 1, pixel style 2) | Walk style 1: whether the figures have good proportions and size now; whether the smooth 3D monsters fit beside pixel pictures; the 60° view | T101 |
 | The pictures made again in the 45° view (build view) | Whether they sit in the world now; make the remaining seven | T98 |
 | The inner world, second build (Overworld → map, key I or pause menu) | Laying pieces of land (R turns), painting the 12 grounds, arrays by two corners, homes of 8 squares with a monster, landmarks, the two buildings; whether it reads and feels right; kept after a restart | T86 |
 | Catching with the Seal (Battle → Wild Monster) | The Seal button in the right panel: whether 1 square for one turn catches at all, whether a catch asks for more than a win, the wild side keeping off it | T97 |
@@ -90,7 +90,6 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T87 | [Alchemy](todo/waiting/inner_world/T87-alchemy.md) | waiting | inner_world |
 | T88 | [Smithing](todo/waiting/inner_world/T88-smithing.md) | waiting | inner_world |
 | T98 | [Things that sit in the world](todo/waiting/inner_world/T98-things-sit-in-the-world.md) | waiting | inner_world |
-| T101 | [The style of the world next to the monsters](todo/waiting/inner_world/T101-the-style-of-the-world-next-to-the-monsters.md) | waiting | inner_world |
 | T73 | [Ground Rules of the Overworld Look](todo/waiting/overworld/T73-ground-rules-of-the-overworld-look.md) | waiting | overworld |
 | T74 | [Buildings of a Wuxia World](todo/waiting/overworld/T74-buildings-of-a-wuxia-world.md) | waiting | overworld |
 | T85 | [The First Wild Battle](todo/waiting/overworld/T85-the-first-wild-battle.md) | waiting | overworld |
@@ -99,6 +98,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T72 | [The Rebuild in a New Repository](todo/waiting/project/T72-the-rebuild-in-a-new-repository.md) | waiting | project |
 | T89 | [Keys in the Settings](todo/waiting/project/T89-keys-in-the-settings.md) | waiting | project |
 | T99 | [Things move in the world](todo/open/inner_world/T99-things-move-in-the-world.md) | open | inner_world |
+| T101 | [The style of the world next to the monsters](todo/open/inner_world/T101-the-style-of-the-world-next-to-the-monsters.md) | open | inner_world |
 | T79 | [Motion Baked into the Model Files](todo/open/monsters/T79-motion-baked-into-the-models.md) | open | monsters |
 | T103 | [Balance the Progression Trees from the Gift Measurement](todo/open/monsters/T103-balance-trees-from-s071.md) | open | monsters |
 

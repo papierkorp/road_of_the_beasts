@@ -31,6 +31,9 @@ const CLUMP_FEET: Array[Vector2] = [Vector2(0.27, 0.42), Vector2(0.74, 0.62), Ve
 const FALLBACK: StringName = &"cragboar"
 ## The camera angle of the figures, and the looks of the pictures: one per region of `region_width` squares from the left (`""`: the pictures of the folder itself), each with its name over it.
 @export var pitch := WorldMeasure.VIEW_PITCH
+## How much taller the figures are shown than rendered (0: by the camera angle, 1: not at all), and their size as a share of `WorldMeasure`.
+@export var figure_stretch := 0.0
+@export var figure_size := 1.0
 @export var regions: Array[String] = []
 @export var region_names: Array[String] = []
 @export var region_width := 19
@@ -397,12 +400,12 @@ func _clump(c: Vector2i) -> void:
 func _figure(name: String, species: StringName) -> Node2D:
 	var f: Node2D
 	if species != &"" and BodyFigure.has_model(species):
-		f = BodyFigure.create(species, _t * WorldMeasure.MONSTER_SIZE * WorldMeasure.SIZES[WorldMeasure.SPECIES_SIZE.get(species, "medium")], pitch,
-				WorldMeasure.VIEW_YAW, true)
+		f = BodyFigure.create(species, _t * figure_size * WorldMeasure.MONSTER_SIZE * WorldMeasure.SIZES[WorldMeasure.SPECIES_SIZE.get(species, "medium")], pitch,
+				WorldMeasure.VIEW_YAW, true, figure_stretch)
 	elif species != &"" and ResourceLoader.exists(SheetFigure.PAPERS % String(species)):
 		f = SheetFigure.of_picture(load(SheetFigure.PAPERS % String(species)), true, _t * 1.15)
 	elif name != "" and ResourceLoader.exists(MODEL % name):
-		f = BodyFigure.of_model(load(MODEL % name), _t * WorldMeasure.PERSON_SIZE, pitch, WorldMeasure.VIEW_YAW, true)
+		f = BodyFigure.of_model(load(MODEL % name), _t * figure_size * WorldMeasure.PERSON_SIZE, pitch, WorldMeasure.VIEW_YAW, true, figure_stretch)
 	elif name != "" and ResourceLoader.exists(ART % (name + "_paper")):
 		f = SheetFigure.of_picture(load(ART % (name + "_paper")), true, _t * 1.25)
 	else:
