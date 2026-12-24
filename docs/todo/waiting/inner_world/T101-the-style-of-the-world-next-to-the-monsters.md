@@ -1,8 +1,8 @@
 # T101 · The style of the world next to the monsters
 
 **Decided:** the camera at 60° and muted pixel art as the direction, both working values; the style is not chosen between the two palettes ([decisions.md](../../../decisions.md), Overworld: the camera at 60°, the direction of the look, the world is not made dark).
-**Built/Measured:** the trial map `world_demo.tscn` (Overworld → a look) has three regions side by side: the old look (house of the earlier trial), pixel style 1 and pixel style 2, each with its pictures and grounds (`overworld/map/pictures/style_1/`, `style_2/`), the figures at 60° (`WorldDemo.pitch`, `regions`, `region_names`); the pictures are cut from the generated ones and the grounds mended (water drift out, path band mirrored, path colour muted in style 1). Only loaded headless, never viewed by the agent. The dark stele, lantern, jar and ground of the earlier test are still in the inner world.
-**Waiting for:** the user makes calmer, lighter grounds from the prompts of [pixel_style.md](../../../concept_art/pixel_style.md), walks the three regions and says which look, and whether the smooth 3D monsters fit beside the pixel pictures.
+**Built/Measured:** the trial map `world_demo.tscn` (Overworld → a look) has three regions side by side: the old look (house of the earlier trial), pixel style 1 and pixel style 2, each with its pictures and grounds (`overworld/map/pictures/style_1/`, `style_2/`), the figures at 60° (`WorldDemo.pitch`, `regions`, `region_names`); the pictures are cut from the generated ones and the grounds mended (water drift out, path band mirrored, path colour muted in style 1). The calmer grass and water of the second try are in both pixel regions (rendered and viewed: moss reads calm and natural, sage stays pale); the paths are still the restless first ones. The dark stele, lantern, jar and ground of the earlier test are still in the inner world.
+**Waiting for:** the user sends the full-size path picture (number 2, for both styles), walks the three regions and says which look, and whether the smooth 3D monsters fit beside the pixel pictures.
 **Prerequisites:** none.
 **Sources:** [pixel_style.md](../../../concept_art/pixel_style.md); the user's feedback: the pixel houses are liked in both looks, the grass is restless in both, and it is dark again.
 
@@ -14,7 +14,7 @@
 
 ## To confirm (chosen without the user)
 
-- The sizes in the trial map: rock 1.8, bush 1.4, sign 0.9 squares wide; one ground picture over 5 squares (`WorldMap.LOOK_SPAN`); the edge of a rise is the path picture; style 2 grass and water as sent; tall grass the beige-black one.
+- The sizes in the trial map: rock 1.8, bush 1.4, sign 0.9 squares wide; one ground picture over 5 squares (`WorldMap.LOOK_SPAN`); the edge of a rise is the path picture; the grounds mended as listed in [pixel_style.md](../../../concept_art/pixel_style.md); tall grass the beige-black one.
 - The old look in the trial map keeps the house with lanterns (`house.png`) and, at 60°, figures made for pictures at 45°.
 
 ## To do

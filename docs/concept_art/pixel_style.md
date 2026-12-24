@@ -31,7 +31,7 @@ a single THING for a wuxia / xianxia game, orthographic high-angle view, fixed c
 
 For the house add: `the house faces the camera straight on and is not rotated, the roof is large and the front wall is a short strip with a door and two windows, no side walls, no diagonal lines`.
 
-## The grounds, calmer and lighter (second try, untried)
+## The grounds, calmer and lighter (second try)
 
 The first grounds were too dark and too busy: stones, earth patches and blades as large as the figures, all at the same strength, so that figures vanish in them. These ask for a mid-value, low contrast and few details.
 
@@ -50,7 +50,12 @@ a seamless tileable ground texture of short even grass in muted moss green with 
 a seamless tileable ground texture of calm pond water in muted blue-grey, mid-value like an overcast day, faint soft ripples, low contrast, seen from straight above, flat evenly lit, no objects, no horizon, no shore, fills the whole image edge to edge, pixel art, fine pixels, subtle dithering, calm and quiet, muted but not dark
 ```
 
-For the path: `a seamless tileable ground texture of packed warm brown earth with small pebbles, evenly covering the whole image, no stripe, no edges, lighter and browner than grass`, then the style sentence.
+**Path (both)**
+```
+a seamless tileable ground texture of packed earth in muted warm grey-brown, mid-value like an overcast day, very low contrast, only a few tiny scattered pebbles, evenly covering the whole image, no stripe, no edges, no large stones, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, pixel art, fine pixels, subtle texture, calm and quiet, muted but not dark
+```
+
+**Picks of the second try:** grass style 1: 4 (darkened to 82 %, as sent it looks like frost); grass style 2: 4 (tufts and pebbles taken out, large patches weakened, because they repeat); water, both styles: 1 (brightness drift taken out); path, both styles: 2 (not in the game yet, the full-size picture is missing).
 
 ## What the generators did
 
@@ -59,4 +64,4 @@ For the path: `a seamless tileable ground texture of packed warm brown earth wit
 - **Grounds:** a path picture can be a band with dark edges, which does not tile (use its middle, mirrored); a water picture can carry a brightness drift from top to bottom (remove it); grass in style 2 came out as camouflage.
 - **Pixel size:** a picture has far more pixels than its square: at the old widths rocks and signs turn to mush, so the trial map draws rock 1.8, bush 1.4 and sign 0.9 squares wide and lets one ground picture cover 5 squares (`WorldMap.LOOK_SPAN`).
 - **Red accent** of style 2 leaks into trees, grass and rocks; it cannot be steered to doors and cloth only.
-- **Picks:** style 1: house 1, pines 2 and 1, rocks 1 and 4, shrub 1, sign 1, tall grass 1, grass 2, water 4. Style 2: house 1, pines 1 and 2, rocks 1 and 3, shrub 1, sign 1, tall grass (beige and black), grass 4, water 2, path 1.
+- **Picks:** style 1: house 1, pines 2 and 1, rocks 1 and 4, shrub 1, sign 1, tall grass 1. Style 2: house 1, pines 1 and 2, rocks 1 and 3, shrub 1, sign 1, tall grass (beige and black). Grounds: see the second try.
