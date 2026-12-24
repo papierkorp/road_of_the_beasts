@@ -16,11 +16,13 @@ const SORT_AHEAD := 0.5
 
 ## The looks of the figures in the overworld, on trial: `block`, the side of a pixel (0: smooth), rounded to whole
 ## pixels of the screen; `world`, whether they take the colours of the world and a dark line; `grid`, whether the map
-## shows its pictures and grounds in the same pixels, their edges soft. `look` is the one shown.
+## shows its pictures and grounds in the same pixels, their edges soft; `soft`, pixels
+## that need not cover whole pixels of the screen, the line between two of them blended (the grounds stay as painted). `look` is the one shown.
 const LOOKS: Array[Dictionary] = [
-	{name = "smooth", block = 0.0, world = 0.0, grid = false},
-	{name = "fine pixels", block = BLOCK, world = 0.0, grid = false},
-	{name = "everything in pixels, colours of the world, dark line", block = BLOCK, world = 1.0, grid = true},
+	{name = "smooth", block = 0.0, world = 0.0, grid = false, soft = false},
+	{name = "fine pixels", block = BLOCK, world = 0.0, grid = false, soft = false},
+	{name = "everything in pixels, colours of the world, dark line", block = BLOCK, world = 1.0, grid = true, soft = false},
+	{name = "everything in finer pixels", block = 1.5, world = 1.0, grid = true, soft = true},
 ]
 const BLOCK := 2.0
 const LOOK_GROUP := &"figures_with_look"
@@ -92,9 +94,11 @@ func _ready() -> void:
 		get_window().size_changed.connect(show_look)
 
 
-## The side of a pixel meant to be `block` wide, so that it covers whole pixels of the screen.
+## The side of a pixel meant to be `block` wide: whole pixels of the screen, or in a soft look at least `block` of them.
 static func on_screen(block: float, view: Viewport) -> float:
 	var scale := view.get_screen_transform().get_scale().x
+	if LOOKS[look].soft:
+		return maxf(block, block * scale) / scale
 	return maxf(1.0, roundf(block * scale)) / scale
 
 
@@ -111,11 +115,12 @@ func show_look() -> void:
 		_units = VIEW_UNITS
 	_view.size = Vector2i(_px, _px)
 	_view.get_camera_3d().size = _units
-	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixels else CanvasItem.TEXTURE_FILTER_LINEAR
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixels and not l.soft else CanvasItem.TEXTURE_FILTER_LINEAR
 	resize(_unit)
 	var mat := ShaderMaterial.new()
 	mat.shader = PIXEL_SHADER
 	mat.set_shader_parameter("hard", not l.grid)
+	mat.set_shader_parameter("soft", l.soft)
 	mat.set_shader_parameter("world", l.world)
 	_sprite.material = mat if pixels else null
 

@@ -49,6 +49,10 @@ const HOUSES := {"house": {size = Vector2i(4, 3), door = [1, 2]}, "house_large":
 ## and casts its outline, so much lower than itself and leaning so far (radians) to the right.
 const CAST_HEIGHT := 0.55
 const CAST_LEAN := 0.75
+## How fast the map glides after the tamer (the share a second it makes up) and the pixels a second it makes at least,
+## which end the glide.
+const GLIDE := 9.0
+const GLIDE_END := 40.0
 const DIRS := Walker.DIRS
 
 ## What a figure behind it shows through as an outline: a house or a tree.
@@ -136,6 +140,7 @@ var _note: Label
 ## For the look in pixels: the pictures of the world as {sprite, full, scale, offset}, the small ones made of them, and the
 ## materials of the grounds.
 var _pictures: Array[Dictionary] = []
+var _lag := Vector2.ZERO          # how far the map is behind the tamer (`_glide`)
 var _small := {}
 var _ground_looks: Array[ShaderMaterial] = []
 var _note_serial := 0
@@ -183,7 +188,7 @@ func _ready() -> void:
 	_build_cheats()
 	_show_grid()
 	get_window().size_changed.connect(_show_grid)
-	_world.position = _camera()
+	_world.position = _on_pixels(_camera(_player.position))
 	var wander := Timer.new()
 	wander.wait_time = 0.9
 	wander.autostart = true
@@ -231,17 +236,25 @@ func _build_ui() -> void:
 ## In a look that asks for it the pictures and the grounds in pixels as large as those of the figures. Each has its own
 ## pixels that move with it, so that nothing jumps when the map glides.
 func _show_grid() -> void:
-	var on: bool = BodyFigure.LOOKS[BodyFigure.look].grid
-	var block := BodyFigure.on_screen(BodyFigure.BLOCK, get_viewport())
+	var look: Dictionary = BodyFigure.LOOKS[BodyFigure.look]
+	var on: bool = look.grid
+	var block := BodyFigure.on_screen(look.block, get_viewport())
+	var soft: ShaderMaterial = null
+	if look.soft:
+		soft = ShaderMaterial.new()
+		soft.shader = BodyFigure.PIXEL_SHADER
+		soft.set_shader_parameter("hard", false)
+		soft.set_shader_parameter("soft", true)
 	for mat in _ground_looks:
-		mat.set_shader_parameter("grid", _t / block if on else 0.0)
+		mat.set_shader_parameter("grid", _t / block if on and not look.soft else 0.0)
 	for p in _pictures:
 		var s: Sprite2D = p.sprite
 		var full: Texture2D = p.full
 		s.texture = _in_pixels(full, roundi(full.get_width() * p.scale / block)) if on else full
 		s.scale = Vector2.ONE * (block if on else p.scale)
 		s.offset = p.offset * p.scale / s.scale.x
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if on else CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		s.material = soft
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if look.soft else CanvasItem.TEXTURE_FILTER_NEAREST if on else CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 ## The picture `full` made `wide` pixels wide, kept for the next that asks.
@@ -487,7 +500,7 @@ func _fly(delta: float) -> void:
 func _process(delta: float) -> void:
 	if _flying:
 		_fly(delta)
-		_world.position = _camera()
+		_world.position = _on_pixels(_camera(_fly_at * _t))
 		for f: Node2D in _followers:
 			_followers[f].position = f.position
 		_roam(delta)
@@ -495,9 +508,10 @@ func _process(delta: float) -> void:
 		return
 	_met_clock -= delta
 	var dir := _walker.wanted()
+	var was := _camera(_walker.pos * _t)
 	if dir != Vector2.ZERO:
 		_walk(dir, delta)
-	_world.position = _camera()
+	_glide(was, delta)
 	_follow(delta)
 	_roam(delta)
 	for f: Node2D in _followers:
@@ -544,11 +558,20 @@ func _on_pixels(at: Vector2) -> Vector2:
 	return (at * scale_now).round() / scale_now
 
 
-func _camera() -> Vector2:
+## The map glides after the tamer and comes to rest: `_lag` is how far it is behind, `was` where it belonged before the
+## step. Only the lag is eased and it is rounded by itself, so that the tamer does not judder while it walks evenly.
+func _glide(was: Vector2, delta: float) -> void:
+	_lag += was - _camera(_walker.pos * _t)
+	_lag = _lag.lerp(Vector2.ZERO, 1.0 - exp(-GLIDE * delta)).move_toward(Vector2.ZERO, GLIDE_END * delta)
+	_world.position = _on_pixels(_camera(_player.position)) + _on_pixels(_lag)
+
+
+## Where the map belongs, `eye` (a point of the map) in the middle of the window as far as the map reaches.
+func _camera(eye: Vector2) -> Vector2:
 	var view := get_viewport_rect().size
 	var size := Vector2(_map.size()) * _t
-	var at := view / 2.0 - (_fly_at * _t if _flying else _player.position)
-	return _on_pixels(Vector2(clampf(at.x, minf(0.0, view.x - size.x), 0.0), clampf(at.y, minf(0.0, view.y - size.y), 0.0)))
+	var at := view / 2.0 - eye
+	return Vector2(clampf(at.x, minf(0.0, view.x - size.x), 0.0), clampf(at.y, minf(0.0, view.y - size.y), 0.0))
 
 
 func _wild_at(c: Vector2i) -> int:
