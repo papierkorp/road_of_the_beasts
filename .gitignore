@@ -4,3 +4,7 @@
 
 # gdUnit4 reports
 godot/reports/
+
+# Python bytecode of the Blender scripts
+__pycache__/
+*.pyc
