@@ -49,7 +49,7 @@ const GROUNDS: Array[Dictionary] = [
 ## The pictures of the grounds, each laid over 2 x 2 squares; a ground without one shows the colour of its tile.
 const PICTURES := "res://overworld/inner_world/pictures/"
 const MEADOW := "res://overworld/map/pictures/"
-const GROUND_PICTURES := {"garden": MEADOW + "ground_grass.png", "path": MEADOW + "ground_path.png",
+const GROUND_PICTURES := {"garden": PICTURES + "ground_grass_dark.png", "path": MEADOW + "ground_path.png",
 		"water": MEADOW + "ground_water.png", "forest": PICTURES + "inner_forest.png",
 		"soil": PICTURES + "inner_soil.png", "sand": PICTURES + "inner_sand.png",
 		"scree": PICTURES + "inner_scree.png", "cliff": PICTURES + "inner_cliff.png",
@@ -158,6 +158,19 @@ const SUN_DARK := 1.0
 ## The dark line round every placed building, landmark and decoration, in screen pixels (`thing_outline.gdshader`; a working
 ## value, to look at).
 const OUTLINE_WIDTH := 1.2
+## Motion of a thing's picture, by its id: `kind` of an effect of `Effects` and the uniforms of its shader. A thing with
+## motion draws its own rim line (the effect does), so it does not use the shared outline material.
+const MOTION := {
+	"jar": {kind = "wind", strength = 0.03, speed = 1.1, stiff = 0.38},
+	"bamboo": {kind = "wind", strength = 0.03, speed = 1.3, stiff = 0.95},
+	"plum_tree": {kind = "wind", strength = 0.014, speed = 0.9, stiff = 0.8},
+	"bonsai": {kind = "wind", strength = 0.02, speed = 1.0, stiff = 0.8},
+	"lantern": {kind = "flicker", amount = 0.9, speed = 5.0},
+	"forge": {kind = "flicker", amount = 0.5, speed = 4.0},
+	"cauldron": {kind = "flicker", amount = 0.5, speed = 3.5},
+}
+## The margin a picture with the effect `wind` gets at each side, a share of its width.
+const WIND_PAD := 0.08
 ## A piece of land: cells of CELL x CELL squares, between these many.
 const PIECE_CELLS := Vector2i(4, 8)
 const CELL := 2
@@ -1209,7 +1222,7 @@ func _place_building(id: String, at: Vector2i, quiet := false) -> void:
 	var picture := PICTURES + "building_%s.png" % ("furnace" if id == "forge" else id)
 	if DECO.has(def):
 		picture = PICTURES + "deco_%s.png" % id
-	var node := _picture_node(def.size, load(picture), at, def.get("wide", 0.0), true) if ResourceLoader.exists(picture) else _block_node(
+	var node := _picture_node(def.size, load(picture), at, def.get("wide", 0.0), true, MOTION.get(id, {})) if ResourceLoader.exists(picture) else _block_node(
 			def.size, def.color, def.name, at, 0.55)
 	if ResourceLoader.exists(picture):
 		_put_shadow(node, def.size.x * _t / 2.0, (def.get("wide", 0.0) if def.get("wide", 0.0) > 0.0 else float(def.size.x)) * _t)
@@ -1278,16 +1291,23 @@ func _cast(shadow: Sprite2D) -> void:
 
 ## A picture as wide as its `size` squares from `at` (or `wide` squares, in their middle), its foot on their lower edge; its origin there, so that it
 ## sorts with the figures.
-func _picture_node(size: Vector2i, texture: Texture2D, at: Vector2i, wide := 0.0, covers := false) -> Node2D:
+func _picture_node(size: Vector2i, texture: Texture2D, at: Vector2i, wide := 0.0, covers := false, motion := {}) -> Node2D:
 	var holder := Node2D.new()
 	holder.position = Vector2(at.x, at.y + size.y) * _t
 	var sprite := Sprite2D.new()
+	var shown := wide if wide > 0.0 else float(size.x)
+	if motion.get("kind", "") == "wind":
+		var padded := Effects.padded(texture, WIND_PAD)
+		shown *= float(padded.get_width()) / texture.get_width()
+		texture = padded
 	sprite.texture = texture
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	sprite.centered = false
-	sprite.scale = Vector2.ONE * ((wide if wide > 0.0 else float(size.x)) * _t / texture.get_width())
+	sprite.scale = Vector2.ONE * (shown * _t / texture.get_width())
 	sprite.position = Vector2((size.x * _t - texture.get_width() * sprite.scale.x) / 2.0, -texture.get_height() * sprite.scale.y)
-	if covers:
+	if covers and not motion.is_empty():
+		sprite.material = Effects.material(motion.kind, motion, OUTLINE_WIDTH)
+	elif covers:
 		if _outline_material == null:
 			_outline_material = ShaderMaterial.new()
 			_outline_material.shader = load("res://overworld/inner_world/thing_outline.gdshader")

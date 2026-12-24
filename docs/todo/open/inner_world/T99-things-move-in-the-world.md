@@ -1,6 +1,7 @@
 # T99 · Things move in the world
 
 **Decided:** the world is too still (only the monsters move); effects are written as reusable code outside the inner world, so any scene can use them.
+**Built/Measured:** `godot/effects/` holds `Effects` (`material`, `padded`), the shaders `wind_sway` and `flicker` and the shared rim line `rim.gdshaderinc`; the inner world sets them by thing id (`MOTION` in `inner_world.gd`): wind on the jar, bamboo, plum tree and bonsai, flicker on the lantern, furnace and cauldron. Seen in a test scene with large sprites (the crowns sway without being cut off); not yet judged by the user in the build view.
 **Waiting for:** nothing.
 **Prerequisites:** none; the sun of T98 (`_set_sun`) and the game clock later drive the wind.
 **Sources:** user feedback on the build view: nothing stirs except the monsters (fire in the furnace, swaying flowers were named as examples).
@@ -13,9 +14,8 @@
 
 ## To do
 
-1. Write the effects in `godot/effects/` with parameters (strength, speed, phase) and a short comment each.
-2. A table in `inner_world.gd` (or a data file): id of a thing → its effects.
-3. Look at it in the build view; tune the strengths with screenshots (a window is allowed only when the user allows it).
-4. Add the effects folder to the README of Godot.
+1. The three particle effects (smoke of the incense, steam of the teapot and the cauldron, ripples and leaves on water) as the same kind of reusable code in `godot/effects/`.
+2. The banners of the wind gate (a sway of the banners only, not of the stone) and the strengths: tune with the user's eye in the build view.
+3. Add the effects folder to the README of Godot (done in part: the folder and the `MOTION` table).
 
 **Done when:** the first set runs on the things named above and the user says the world feels alive enough, or names what is missing.

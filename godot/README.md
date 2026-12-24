@@ -32,6 +32,7 @@ overworld/    the overworld, a look; world_measure.gd the measures all its scene
   monster_room/  the monster rooms (monster_room.tscn)
   inner_world/  the tamer's inner world (inner_world.tscn, InnerWorld)
 tests/        gdUnit4: tests/battle (one case per rule, a battle the AI plays to its end), tests/content
+effects/      small reusable effects for pictures (shaders and `Effects`): `wind_sway`, `flicker`, the shared rim line `rim.gdshaderinc`; the inner world sets them by thing id (`MOTION` in `overworld/inner_world/inner_world.gd`)
 tools/        headless tools (tools/README.md): tasks.gd (the task table), sim.gd (measuring series)
 ```
 
