@@ -27,7 +27,7 @@ Handover of 2026-12-24, after the talk about the look of the world: camera and s
 - **Overworld demo** (T73) and its pictures (T98, T74): the ground rules and prompts still assume the 45° view and the look Bright; they change once the style is decided.
 - **The inner world** (T86, T90, T93): [godot/README.md](../godot/README.md) and the task say what is built; everything is a working value.
 - **Next, in this order:**
-  1. **User:** sends the full-size path picture (number 2; the calmer grass and water are in the game, [pixel_style.md](concept_art/pixel_style.md)), walks the three regions and says which look and whether the 3D monsters fit (T101).
+  1. **User:** walks the three regions and says which look and whether the 3D monsters fit (T101).
   2. **User:** talks over progression and economy (T96).
   3. **User:** plays the inner world, makes the further decorations (T86); the anchors wait for T93.
   4. No step for the agent until T101 is decided; then: figures at 60° (`VIEW_PITCH`), the pictures made again, the rules of T73 and T98 rewritten.
@@ -55,7 +55,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| The three regions of the overworld demo (Overworld → a look: old look, pixel style 1, pixel style 2) | Send the path picture, then walk the regions (new grass and water are in): which look; whether the grounds are calm; whether the smooth 3D monsters fit beside pixel pictures; the 60° view | T101 |
+| The three regions of the overworld demo (Overworld → a look: old look, pixel style 1, pixel style 2) | Walk the regions (the calmer grass, water and path are in): which look; whether the grounds are calm; whether the smooth 3D monsters fit beside pixel pictures; the 60° view | T101 |
 | The pictures made again in the 45° view (build view) | Whether they sit in the world now; make the remaining seven | T98 |
 | The inner world, second build (Overworld → map, key I or pause menu) | Laying pieces of land (R turns), painting the 12 grounds, arrays by two corners, homes of 8 squares with a monster, landmarks, the two buildings; whether it reads and feels right; kept after a restart | T86 |
 | Catching with the Seal (Battle → Wild Monster) | The Seal button in the right panel: whether 1 square for one turn catches at all, whether a catch asks for more than a win, the wild side keeping off it | T97 |

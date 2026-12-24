@@ -55,7 +55,7 @@ a seamless tileable ground texture of calm pond water in muted blue-grey, mid-va
 a seamless tileable ground texture of packed earth in muted warm grey-brown, mid-value like an overcast day, very low contrast, only a few tiny scattered pebbles, evenly covering the whole image, no stripe, no edges, no large stones, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, pixel art, fine pixels, subtle texture, calm and quiet, muted but not dark
 ```
 
-**Picks of the second try:** grass style 1: 4 (darkened to 82 %, as sent it looks like frost); grass style 2: 4 (tufts and pebbles taken out, large patches weakened, because they repeat); water, both styles: 1 (brightness drift taken out); path, both styles: 2 (not in the game yet, the full-size picture is missing).
+**Picks of the second try:** grass style 1: 4 (darkened to 82 %, as sent it looks like frost); grass style 2: 4 (tufts and pebbles taken out, large patches weakened, because they repeat); water, both styles: 1 (brightness drift taken out); path, both styles: 2 (as sent; also the face of a rise).
 
 ## What the generators did
 
