@@ -11,6 +11,8 @@
 [ext_resource type="Texture2D" path="res://overworld/map/pictures/rock_2.png" id="20_x1ltx"]
 [ext_resource type="Texture2D" path="res://overworld/map/pictures/bush.png" id="22_l1t3v"]
 [ext_resource type="Texture2D" path="res://overworld/map/pictures/rock.png" id="24_sa1ux"]
+[ext_resource type="Texture2D" path="res://overworld/map/pictures/tree_3.png" id="26_pine3"]
+[ext_resource type="Texture2D" path="res://overworld/map/pictures/bush_2.png" id="27_bush2"]
 
 [node name="WorldDemo" type="Control" unique_id=925024725]
 layout_mode = 3
@@ -52,10 +54,10 @@ texture = ExtResource("14_6yymw")
 offset = Vector2(0, -261.3)
 script = ExtResource("5_h14qa")
 
-[node name="tree_0_2" type="Sprite2D" parent="Map/Things" unique_id=1451820459]
+[node name="tree_3_0_2" type="Sprite2D" parent="Map/Things" unique_id=1451820459]
 position = Vector2(32, 174.08)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 
@@ -80,10 +82,10 @@ texture = ExtResource("14_6yymw")
 offset = Vector2(0, -261.3)
 script = ExtResource("5_h14qa")
 
-[node name="tree_0_6" type="Sprite2D" parent="Map/Things" unique_id=1777370213]
+[node name="tree_3_0_6" type="Sprite2D" parent="Map/Things" unique_id=1777370213]
 position = Vector2(32, 430.08002)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 
@@ -108,10 +110,10 @@ texture = ExtResource("14_6yymw")
 offset = Vector2(0, -261.3)
 script = ExtResource("5_h14qa")
 
-[node name="tree_0_14" type="Sprite2D" parent="Map/Things" unique_id=1691615646]
+[node name="tree_3_0_14" type="Sprite2D" parent="Map/Things" unique_id=1691615646]
 position = Vector2(32, 942.08)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 
@@ -143,10 +145,10 @@ texture = ExtResource("14_6yymw")
 offset = Vector2(0, -261.3)
 script = ExtResource("5_h14qa")
 
-[node name="tree_18_0" type="Sprite2D" parent="Map/Things" unique_id=1413680827]
+[node name="tree_3_18_0" type="Sprite2D" parent="Map/Things" unique_id=1413680827]
 position = Vector2(1184, 46.08)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 
@@ -171,10 +173,10 @@ texture = ExtResource("14_6yymw")
 offset = Vector2(0, -261.3)
 script = ExtResource("5_h14qa")
 
-[node name="tree_18_4" type="Sprite2D" parent="Map/Things" unique_id=1899509419]
+[node name="tree_3_18_4" type="Sprite2D" parent="Map/Things" unique_id=1899509419]
 position = Vector2(1184, 302.08002)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 
@@ -199,10 +201,10 @@ texture = ExtResource("14_6yymw")
 offset = Vector2(0, -261.3)
 script = ExtResource("5_h14qa")
 
-[node name="tree_18_12" type="Sprite2D" parent="Map/Things" unique_id=161351470]
+[node name="tree_3_18_12" type="Sprite2D" parent="Map/Things" unique_id=161351470]
 position = Vector2(1184, 814.08)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 
@@ -227,10 +229,10 @@ texture = ExtResource("14_6yymw")
 offset = Vector2(0, -261.3)
 script = ExtResource("5_h14qa")
 
-[node name="tree_18_16" type="Sprite2D" parent="Map/Things" unique_id=2035168097]
+[node name="tree_3_18_16" type="Sprite2D" parent="Map/Things" unique_id=2035168097]
 position = Vector2(1184, 1070.08)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 
@@ -255,10 +257,10 @@ texture = ExtResource("14_6yymw")
 offset = Vector2(0, -261.3)
 script = ExtResource("5_h14qa")
 
-[node name="tree_2_0" type="Sprite2D" parent="Map/Things" unique_id=1497657743]
+[node name="tree_3_2_0" type="Sprite2D" parent="Map/Things" unique_id=1497657743]
 position = Vector2(160, 46.08)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 
@@ -283,10 +285,10 @@ texture = ExtResource("14_6yymw")
 offset = Vector2(0, -261.3)
 script = ExtResource("5_h14qa")
 
-[node name="tree_6_0" type="Sprite2D" parent="Map/Things" unique_id=1713296442]
+[node name="tree_3_6_0" type="Sprite2D" parent="Map/Things" unique_id=1713296442]
 position = Vector2(416, 46.08)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 
@@ -311,10 +313,10 @@ texture = ExtResource("14_6yymw")
 offset = Vector2(0, -261.3)
 script = ExtResource("5_h14qa")
 
-[node name="tree_10_0" type="Sprite2D" parent="Map/Things" unique_id=798342876]
+[node name="tree_3_10_0" type="Sprite2D" parent="Map/Things" unique_id=798342876]
 position = Vector2(672, 46.08)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 
@@ -339,10 +341,10 @@ texture = ExtResource("14_6yymw")
 offset = Vector2(0, -261.3)
 script = ExtResource("5_h14qa")
 
-[node name="tree_14_0" type="Sprite2D" parent="Map/Things" unique_id=1197155279]
+[node name="tree_3_14_0" type="Sprite2D" parent="Map/Things" unique_id=1197155279]
 position = Vector2(928, 46.08)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 
@@ -381,10 +383,10 @@ texture = ExtResource("20_x1ltx")
 offset = Vector2(0, -232.5)
 script = ExtResource("5_h14qa")
 
-[node name="tree_15_7" type="Sprite2D" parent="Map/Things" unique_id=184427808]
+[node name="tree_3_15_7" type="Sprite2D" parent="Map/Things" unique_id=184427808]
 position = Vector2(992, 494.08002)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 
@@ -416,10 +418,10 @@ texture = ExtResource("24_sa1ux")
 offset = Vector2(0, -254.2)
 script = ExtResource("5_h14qa")
 
-[node name="bush_15_14" type="Sprite2D" parent="Map/Things" unique_id=360055805]
+[node name="bush_2_15_14" type="Sprite2D" parent="Map/Things" unique_id=360055805]
 position = Vector2(992, 942.08)
 scale = Vector2(0.12855093, 0.12855093)
-texture = ExtResource("22_l1t3v")
+texture = ExtResource("27_bush2")
 offset = Vector2(0, -158.88571)
 script = ExtResource("5_h14qa")
 
@@ -437,10 +439,10 @@ texture = ExtResource("14_6yymw")
 offset = Vector2(0, -261.3)
 script = ExtResource("5_h14qa")
 
-[node name="tree_3_17" type="Sprite2D" parent="Map/Things" unique_id=1507869242]
+[node name="tree_3_3_17" type="Sprite2D" parent="Map/Things" unique_id=1507869242]
 position = Vector2(224, 1134.08)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 
@@ -465,10 +467,10 @@ texture = ExtResource("14_6yymw")
 offset = Vector2(0, -261.3)
 script = ExtResource("5_h14qa")
 
-[node name="tree_7_17" type="Sprite2D" parent="Map/Things" unique_id=2106728268]
+[node name="tree_3_7_17" type="Sprite2D" parent="Map/Things" unique_id=2106728268]
 position = Vector2(480, 1134.08)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 
@@ -493,10 +495,10 @@ texture = ExtResource("14_6yymw")
 offset = Vector2(0, -261.3)
 script = ExtResource("5_h14qa")
 
-[node name="tree_11_17" type="Sprite2D" parent="Map/Things" unique_id=1420820377]
+[node name="tree_3_11_17" type="Sprite2D" parent="Map/Things" unique_id=1420820377]
 position = Vector2(736, 1134.08)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 
@@ -521,10 +523,10 @@ texture = ExtResource("14_6yymw")
 offset = Vector2(0, -261.3)
 script = ExtResource("5_h14qa")
 
-[node name="tree_15_17" type="Sprite2D" parent="Map/Things" unique_id=1231751720]
+[node name="tree_3_15_17" type="Sprite2D" parent="Map/Things" unique_id=1231751720]
 position = Vector2(992, 1134.08)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 
@@ -556,10 +558,10 @@ texture = ExtResource("14_6yymw")
 offset = Vector2(0, -261.3)
 script = ExtResource("5_h14qa")
 
-[node name="tree_0_10" type="Sprite2D" parent="Map/Things" unique_id=869949150]
+[node name="tree_3_0_10" type="Sprite2D" parent="Map/Things" unique_id=869949150]
 position = Vector2(32, 686.08)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 
@@ -584,10 +586,10 @@ texture = ExtResource("14_6yymw")
 offset = Vector2(0, -261.3)
 script = ExtResource("5_h14qa")
 
-[node name="tree_18_10" type="Sprite2D" parent="Map/Things" unique_id=1688920084]
+[node name="tree_3_18_10" type="Sprite2D" parent="Map/Things" unique_id=1688920084]
 position = Vector2(1184, 686.08)
 scale = Vector2(0.26666668, 0.26666668)
-texture = ExtResource("12_ahia3")
+texture = ExtResource("26_pine3")
 offset = Vector2(0, -260.8)
 script = ExtResource("5_h14qa")
 

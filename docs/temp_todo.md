@@ -24,14 +24,14 @@ Handover of 2026-12-24, after the talk about the look of the world: camera and s
 - **The models** (T63, T75, T79): 24 species are 3D models (`figures/monsters/*.glb`, Git LFS). **Motion is made in the model file with Blender, Godot code for it is kept small** ([tools/README.md](../godot/tools/README.md#models-in-blender)). All checked by numbers and rendered pictures, none played.
 - **The look of the world (T101), this session:** the camera is **60°** (three-quarter front, large roof over a short front wall, much ground), a working value; the look is **muted pixel art, style 1** (sage, olive, slate), a working value. Not cute does not mean dark: the first pixel grounds came out nearly black and too busy. What the generators can and cannot do and the picks are in [concept_art/pixel_style.md](concept_art/pixel_style.md); the rejected looks are in [decisions.md](decisions.md).
 - **The map:** `world_demo.tscn` (Overworld → a look) holds this look alone (Bright and style 2 are deleted), pictures in `overworld/map/pictures/`, the figures rendered at 45° without a stretch; laid out in the editor. Everything there, in the house, the inner world and the monster room is shown in pixels of one size (`Pixels`), the view glides (`Glide`); one walks with the keys only.
-- **The prompts** (T104): 117 complete prompts to copy as they stand, for the map, the house and the inner world, in the order of [pixel_style.md](concept_art/pixel_style.md#the-prompts-in-the-order-to-make-them); a test finds a gap or a missing sentence.
+- **The prompts** (T104): 117 complete prompts to copy as they stand, for the map, the house and the inner world, in the order of [pixel_style.md](concept_art/pixel_style.md#the-prompts-in-the-order-to-make-them); a test finds a gap or a missing sentence. The trees, shrubs, boulders and the tall grass of the map are made and in the game, cut out by `tools/picture_intake.gd`.
 - **Overworld demo** (T73) and its pictures (T98, T74): T73 and T98 still speak of the 45° view and the look Bright, as do the prompts of the other regions and the town buildings.
 - **The inner world** (T86, T90, T93): [godot/README.md](../godot/README.md) and the task say what is built; everything is a working value.
 - **Next, in this order:**
-  1. **User:** walks the map, the house and the inner world in the new look and makes the pictures of the first group, the map ([meadow/outside.md](concept_art/overworld/meadow/outside.md), 1 to 7; T101, T104).
+  1. **User:** walks the map, the house and the inner world in the new look and makes the pictures of the sign and the house ([meadow/outside.md](concept_art/overworld/meadow/outside.md), 7 and 8), then those of the room (T101, T104).
   2. **User:** talks over progression and economy (T96).
   3. **User:** plays the inner world, makes the further decorations (T86); the anchors wait for T93.
-  4. Agent: the intake of pictures and the rules of the new look (T104), then the lighter pictures once they are sent; then the rules of T73 and T98 rewritten.
+  4. Agent: takes in the pictures once they are sent, the picture rules of the new look (T104); then the rules of T73 and T98 rewritten.
 - **Not looked through:** T63, T67, T70, T72, T73, T74 and T98 were not touched. **Nobody checked:** the reworked content by hand; the battle on a phone; the new motions in the game.
 - **Tests:** 36 cases, 0 failures, run on 2026-12-24, headless.
 

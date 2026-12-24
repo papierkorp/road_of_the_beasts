@@ -2,12 +2,14 @@
 
 Prompts of the first region of the overworld, the meadow of the map in the game; each is a complete code block to copy, nothing to fill in. The look and the way of a picture into the game: [pixel_style.md](../../pixel_style.md); how the game lays the pictures: [overworld.md](../../overworld.md).
 
-**Status: draft.** 1 to 7 come first: their pictures in the game are too dark for the grounds. 8 to 12 are in the look already. From 13 on nothing is in the game yet.
+**Status: draft.** 1 to 6 are made and in the game. 7 and 8, the sign and the house, come next: they are now the darkest things on the map. 9 to 11 are in the look already. From 12 on nothing is in the game yet.
 
 - **No reference picture:** each prompt stands for itself.
 - **The face of a rise** has no prompt: it is the picture of the path.
 
 ## 1. Pine · `tree.png`
+
+**Done:** in the game, with a second picture of this prompt as `tree_3.png`.
 
 ```text
 a single pine tree with a gently bent trunk and five or six broad flat layers of needles, muted sage and olive green needles with pale tips, warm grey-brown bark for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the whole thing centered with space around it, soft daylight from the upper left, no gaps showing small bits of background between the needles, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated sage green, olive and slate palette, mid-value like an overcast day, light foliage clearly lighter than the outlines, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
@@ -15,11 +17,15 @@ a single pine tree with a gently bent trunk and five or six broad flat layers of
 
 ## 2. Broadleaf Tree · `tree_2.png`
 
+**Done:** in the game.
+
 ```text
 a single old broadleaf tree with a wide rounded but angular crown of dense leaves, muted sage green with lighter olive leaves on top, short thick grey-brown trunk with visible roots for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the whole thing centered with space around it, soft daylight from the upper left, the crown closed without holes, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated sage green, olive and slate palette, mid-value like an overcast day, light foliage clearly lighter than the outlines, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
 ```
 
 ## 3. Shrub · `bush.png`
+
+**Done:** in the game, with a second picture of this prompt as `bush_2.png`.
 
 ```text
 a single low dense shrub, waist-high to a person, muted olive green leaves with lighter tips, no berries, no flowers for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the whole thing centered with space around it, soft daylight from the upper left, the shrub closed without holes, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated sage green, olive and slate palette, mid-value like an overcast day, light foliage clearly lighter than the outlines, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
@@ -27,17 +33,23 @@ a single low dense shrub, waist-high to a person, muted olive green leaves with 
 
 ## 4. Boulder · `rock.png`
 
+**Done:** in the game.
+
 ```text
 a single weathered boulder of mid-grey slate, waist-high to a person, broad angular facets, light grey on top, a little pale sage moss for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated sage green, olive and slate palette, mid-value like an overcast day, light foliage clearly lighter than the outlines, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
 ```
 
 ## 5. Boulder, second look · `rock_2.png`
 
+**Done:** in the game, a second picture of the prompt of the boulder.
+
 ```text
 a single weathered boulder of mid-grey slate, knee-high to a person and wider than high, split by one broad crack, flat angular top in light grey, a little pale sage moss in the crack, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated sage green, olive and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
 ```
 
 ## 6. Tall Grass · `tallgrass.png`
+
+**Done:** in the game.
 
 ```text
 a single clump of tall wild grass, knee-high to a person, narrow upright blades in muted sage and dry straw green, lighter tips, no red, no flowers for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated sage green, olive and slate palette, mid-value like an overcast day, light foliage clearly lighter than the outlines, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
@@ -50,8 +62,6 @@ a single weathered wooden signpost, waist-high to a person, one empty board with
 ```
 
 ## 8. House · `house.png`
-
-**In the look already:** make it again only for a better one.
 
 ```text
 a single traditional Chinese wooden house of one storey with a curved roof of slate grey tiles, walls of worn olive-brown timber, a door in the middle of the front wall and one lattice window on each side of it, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the building faces the camera straight on and is not rotated, the roof is large and the front wall is a short strip, no side walls, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated sage green, olive and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter

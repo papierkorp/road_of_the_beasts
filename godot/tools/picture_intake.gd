@@ -1,0 +1,138 @@
+extends SceneTree
+## Brings a generated picture of one thing on a plain coloured background into the game (docs/concept_art/pixel_style.md,
+## The Way of a Picture into the Game): cuts the background out, also between branches, takes its colour off the rim, and
+## crops the thing, so that its foot is the lower edge. Prints what it measured; what looks off is marked WARN.
+##
+## godot --headless --path godot -s tools/picture_intake.gd -- <sent picture> <picture to write>
+
+## How much of the background's colour a pixel holds (0 none, 1 as much as the background): above `OUT` it is background,
+## above `RIM` and beside the background it is a mix of both.
+const OUT := 0.72
+const RIM := 0.25
+## How far a pixel may lie from the background in brightness and still be it.
+const NEAR := 0.22
+## Pixels round the background in which a mix is looked for.
+const REACH := 3
+## Patches smaller than this many pixels are remains, not the thing.
+const CRUMB := 60
+
+
+func _init() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() != 2:
+		print("usage: -- <sent picture> <picture to write>")
+		quit(1)
+		return
+	var img := Image.load_from_file(args[0])
+	if img == null:
+		quit(1)
+		return
+	img.convert(Image.FORMAT_RGBA8)
+	var w := img.get_width()
+	var h := img.get_height()
+	var back := _background(img)
+	var key := _chroma(back)
+	var share := PackedFloat32Array()
+	var clear := PackedByteArray()
+	share.resize(w * h)
+	clear.resize(w * h)
+	for y in h:
+		for x in w:
+			var c := img.get_pixel(x, y)
+			var s := _chroma(c).dot(key) / key.length_squared()
+			share[y * w + x] = s
+			clear[y * w + x] = 1 if s > OUT and absf(c.get_luminance() - back.get_luminance()) < NEAR else 0
+	_drop_crumbs(clear, w, h)
+	var rim := 0
+	var left := 0
+	for y in h:
+		for x in w:
+			var i := y * w + x
+			if clear[i] == 1:
+				img.set_pixel(x, y, Color(0, 0, 0, 0))
+				continue
+			if share[i] <= RIM or not _beside(clear, w, h, x, y):
+				if share[i] > OUT:
+					left += 1
+				continue
+			var a := clampf(1.0 - share[i], 0.0, 1.0)
+			var c := img.get_pixel(x, y)
+			rim += 1
+			if a < 0.4:
+				img.set_pixel(x, y, Color(0, 0, 0, 0))
+				continue
+			img.set_pixel(x, y, Color(clampf((c.r - back.r * (1.0 - a)) / a, 0, 1), clampf((c.g - back.g * (1.0 - a)) / a, 0, 1),
+					clampf((c.b - back.b * (1.0 - a)) / a, 0, 1), 1.0))
+	var box := img.get_used_rect()
+	if box.size.x < 8 or box.size.x > w - 2 or box.size.y > h - 2:
+		print("WARN the background is not plain or the thing touches the edge: ", box)
+	img = img.get_region(box)
+	var lum := 0.0
+	var dark := 0
+	var sat := 0.0
+	var n := 0
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a > 0.5:
+				n += 1
+				lum += c.get_luminance()
+				sat += c.s
+				dark += 1 if c.get_luminance() < 0.12 else 0
+	print("%s: %dx%d, brightness %.2f, saturation %.2f, nearly black %.0f%%, rim mended %d, remains of the background %d" % [
+			args[1].get_file(), img.get_width(), img.get_height(), lum / n, sat / n, 100.0 * dark / n, rim, left])
+	if left > 200:
+		print("WARN much of the background's colour is left in the thing")
+	img.save_png(args[1])
+	quit()
+
+
+## The colour of the background: the middle one of the pixels along the four edges.
+func _background(img: Image) -> Color:
+	var parts: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
+	for k in range(0, img.get_width(), 3):
+		for at: Vector2i in [Vector2i(k, 2), Vector2i(k, img.get_height() - 3)]:
+			var c := img.get_pixelv(at)
+			for p in 3:
+				parts[p].append(c[p])
+	for p in 3:
+		parts[p].sort()
+	var mid := parts[0].size() / 2
+	return Color(parts[0][mid], parts[1][mid], parts[2][mid])
+
+
+## A colour without its grey.
+func _chroma(c: Color) -> Vector3:
+	var grey := (c.r + c.g + c.b) / 3.0
+	return Vector3(c.r - grey, c.g - grey, c.b - grey)
+
+
+func _beside(clear: PackedByteArray, w: int, h: int, x: int, y: int) -> bool:
+	for dy in range(-REACH, REACH + 1):
+		for dx in range(-REACH, REACH + 1):
+			var at := Vector2i(x + dx, y + dy)
+			if at.x >= 0 and at.y >= 0 and at.x < w and at.y < h and clear[at.y * w + at.x] == 1:
+				return true
+	return false
+
+
+## Makes patches of the thing smaller than `CRUMB` background.
+func _drop_crumbs(clear: PackedByteArray, w: int, h: int) -> void:
+	var seen := PackedByteArray()
+	seen.resize(w * h)
+	for start in w * h:
+		if clear[start] == 1 or seen[start] == 1:
+			continue
+		var patch := PackedInt32Array([start])
+		seen[start] = 1
+		var k := 0
+		while k < patch.size():
+			var i := patch[k]
+			k += 1
+			for n: int in [i - 1 if i % w > 0 else -1, i + 1 if i % w < w - 1 else -1, i - w, i + w]:
+				if n >= 0 and n < w * h and clear[n] == 0 and seen[n] == 0:
+					seen[n] = 1
+					patch.append(n)
+		if patch.size() < CRUMB:
+			for i in patch:
+				clear[i] = 1
