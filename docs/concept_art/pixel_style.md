@@ -57,6 +57,49 @@ a seamless tileable ground texture of packed earth in muted warm grey-brown, mid
 
 **Picks of the second try:** grass style 1: 4 (darkened to 82 %, as sent it looks like frost); grass style 2: 4 (tufts and pebbles taken out, large patches weakened, because they repeat); water, both styles: 1 (brightness drift taken out); path, both styles: 2 (as sent; also the face of a rise).
 
+## Lighter things for the world (style 1, untried)
+
+The trees, shrubs, rocks and tall grass of the first try are nearly black on the lighter grounds and keep grey remains between their branches. These ask for a mid-value and closed forms; the background is light magenta, as grey cannot be told from bark and rock when the thing is cut out.
+
+**Pine**
+```
+a single pine tree with a gently bent trunk and five or six broad flat layers of needles, muted sage and olive green needles with pale tips, warm grey-brown bark for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the whole thing centered with space around it, soft daylight from the upper left, no gaps showing small bits of background between the needles, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated sage green, olive and slate palette, mid-value like an overcast day, light foliage clearly lighter than the outlines, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+**Broadleaf tree**
+```
+a single old broadleaf tree with a wide rounded but angular crown of dense leaves, muted sage green with lighter olive leaves on top, short thick grey-brown trunk with visible roots for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the whole thing centered with space around it, soft daylight from the upper left, the crown closed without holes, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated sage green, olive and slate palette, mid-value like an overcast day, light foliage clearly lighter than the outlines, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+**Shrub**
+```
+a single low dense shrub, waist-high to a person, muted olive green leaves with lighter tips, no berries, no flowers for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the whole thing centered with space around it, soft daylight from the upper left, the shrub closed without holes, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated sage green, olive and slate palette, mid-value like an overcast day, light foliage clearly lighter than the outlines, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+**Boulder**
+```
+a single weathered boulder of mid-grey slate, waist-high to a person, broad angular facets, light grey on top, a little pale sage moss for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated sage green, olive and slate palette, mid-value like an overcast day, light foliage clearly lighter than the outlines, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+**Tall grass**
+```
+a single clump of tall wild grass, knee-high to a person, narrow upright blades in muted sage and dry straw green, lighter tips, no red, no flowers for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated sage green, olive and slate palette, mid-value like an overcast day, light foliage clearly lighter than the outlines, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+## Inside a house (style 1, untried)
+
+The floor, furniture and the pictures of the inner world are of the earlier look, shown with 60 % of their colour, and fit so far; only what looks Japanese is made again: the mat and the wall of paper panels.
+
+**Wall, one piece, tiles from left to right**
+```
+a straight piece of the back wall of a room in an old Chinese house for a wuxia / xianxia game, seen exactly from the front, flat, no perspective, pale worn plaster between dark brown timber posts, one lattice window in the middle, a timber beam along the top and a low wooden skirting along the bottom, a post on the left edge only so that copies side by side continue, fills the whole image edge to edge, no floor, no furniture, no characters, no text, detailed 32-bit pixel art, fine pixels, desaturated warm brown, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+**Rug**
+```
+a single rectangular woollen rug for a wuxia / xianxia game, seen from straight above, flat, its edges parallel to the image, two parts wide and three parts high, muted brick red with a border of slate blue and bone, a simple angular cloud pattern, a little worn, centered with space around it, on a plain flat uniform light magenta background, no shadow, no floor, no furniture, no text, detailed 32-bit pixel art, fine pixels, desaturated brick red, slate blue and bone palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
 ## What the generators did
 
 - **Camera:** Nano Banana 2 holds 60° and the straight front view well for single things; a room cut open comes out as an isometric corner; "isometric" and "top-down" prompts drift (a block diorama, a flat map sheet). Z Image Turbo ignored the camera. Pine prompts give bonsai.

@@ -14,29 +14,13 @@ const LOOK_Y := 0.6
 ## How far toward the front of its ground a figure in the overworld is sorted: 0 its feet, 1 the front.
 const SORT_AHEAD := 0.5
 
-## The looks of the figures in the overworld, on trial: `block`, the side of a pixel (0: smooth), rounded to whole
-## pixels of the screen; `world`, whether they take the colours of the world and a dark line; `grid`, whether the map
-## shows its pictures and grounds in the same pixels, their edges soft; `soft`, pixels
-## that need not cover whole pixels of the screen, the line between two of them blended (the grounds stay as painted). `look` is the one shown.
-const LOOKS: Array[Dictionary] = [
-	{name = "smooth", block = 0.0, world = 0.0, grid = false, soft = false},
-	{name = "fine pixels", block = BLOCK, world = 0.0, grid = false, soft = false},
-	{name = "everything in pixels, colours of the world, dark line", block = BLOCK, world = 1.0, grid = true, soft = false},
-	{name = "everything in finer pixels", block = 1.5, world = 1.0, grid = true, soft = true},
-]
-const BLOCK := 2.0
-const LOOK_GROUP := &"figures_with_look"
-const PIXEL_SHADER := preload("res://figures/pixel.gdshader")
-static var look := 0
-
 var body: MonsterBody
 var _sprite: Sprite2D
 var _pitch := CAM_PITCH
-## Pixels of the picture it is rendered into, each way: in the overworld as many as it covers on screen, so that a
-## large figure stays sharp, or fewer in a look of pixels; and the units of the body the picture shows.
+## Pixels of the picture it is rendered into, each way (in the overworld those of its look, `Pixels.BLOCK` large), and the
+## units of the body it shows.
 var _px := VIEW_PX
 var _units := VIEW_UNITS
-var _view: SubViewport
 ## In the overworld (`upright`): the corners of the body's ground at rest, as (x, z) in units. The picture is sorted
 ## among the things of the overworld halfway between its feet and the front of this ground as the body now turns
 ## (`SORT_AHEAD`): a long body's front legs are seldom drawn behind grass they stand before, and it still stands in
@@ -52,7 +36,7 @@ static func has_model(species: StringName) -> bool:
 
 
 ## The body of `species` as a figure `square` pixels large; `pitch` and `yaw` the camera's angles, `upright` for
-## a figure of the overworld: sharp at its size, sorted by its ground, shown in the `look`.
+## a figure of the overworld: sorted by its ground, in pixels like the things there.
 static func create(species: StringName, square: float, pitch := CAM_PITCH, yaw := CAM_YAW, upright := false) -> BodyFigure:
 	var sp := NxContent.species(species)
 	return of_body(MonsterBody.of_species(species, sp.look_kin as MonsterBody.Kin, sp.look_color, sp.look_body,
@@ -70,9 +54,9 @@ static func of_body(p_body: MonsterBody, square: float, pitch := CAM_PITCH, yaw 
 	f.body.view_yaw = deg_to_rad(yaw)
 	f._pitch = pitch
 	if upright:
-		f._px = clampi(ceili(square * VIEW_UNITS), VIEW_PX, 2048)
-	var view := make_view(pitch, yaw, f._px)
-	f._view = view
+		f._px = ceili(square * VIEW_UNITS / Pixels.BLOCK)
+		f._units = f._px * Pixels.BLOCK / square
+	var view := make_view(pitch, yaw, f._px, f._units)
 	view.add_child(f.body)
 	f.add_child(view)
 	f._sprite = Sprite2D.new()
@@ -83,46 +67,11 @@ static func of_body(p_body: MonsterBody, square: float, pitch := CAM_PITCH, yaw 
 	if upright:
 		f._ground = _ground_of(f.body)
 		f.y_sort_enabled = true
-		f.add_to_group(LOOK_GROUP)
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://figures/figure_pixels.gdshader")
+		f._sprite.material = mat
 	f.set_process(upright)
 	return f
-
-
-func _ready() -> void:
-	if is_in_group(LOOK_GROUP):
-		show_look()
-		get_window().size_changed.connect(show_look)
-
-
-## The side of a pixel meant to be `block` wide: whole pixels of the screen, or in a soft look at least `block` of them.
-static func on_screen(block: float, view: Viewport) -> float:
-	var scale := view.get_screen_transform().get_scale().x
-	if LOOKS[look].soft:
-		return maxf(block, block * scale) / scale
-	return maxf(1.0, roundf(block * scale)) / scale
-
-
-## Shows the figure in the `look` of the overworld.
-func show_look() -> void:
-	var l := LOOKS[look]
-	var pixels: bool = l.block > 0.0
-	if pixels:
-		var block := on_screen(l.block, get_viewport())
-		_px = ceili(_unit * VIEW_UNITS / block)
-		_units = _px * block / _unit
-	else:
-		_px = clampi(ceili(_unit * VIEW_UNITS), VIEW_PX, 2048)
-		_units = VIEW_UNITS
-	_view.size = Vector2i(_px, _px)
-	_view.get_camera_3d().size = _units
-	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixels and not l.soft else CanvasItem.TEXTURE_FILTER_LINEAR
-	resize(_unit)
-	var mat := ShaderMaterial.new()
-	mat.shader = PIXEL_SHADER
-	mat.set_shader_parameter("hard", not l.grid)
-	mat.set_shader_parameter("soft", l.soft)
-	mat.set_shader_parameter("world", l.world)
-	_sprite.material = mat if pixels else null
 
 
 func resize(square: float) -> void:
@@ -176,7 +125,7 @@ func cast() -> void:
 
 
 ## A small world of its own that renders one figure with a clear ground.
-static func make_view(pitch := CAM_PITCH, yaw := CAM_YAW, px := VIEW_PX) -> SubViewport:
+static func make_view(pitch := CAM_PITCH, yaw := CAM_YAW, px := VIEW_PX, units := VIEW_UNITS) -> SubViewport:
 	var v := SubViewport.new()
 	v.size = Vector2i(px, px)
 	v.transparent_bg = true
@@ -199,7 +148,7 @@ static func make_view(pitch := CAM_PITCH, yaw := CAM_YAW, px := VIEW_PX) -> SubV
 	v.add_child(sun)
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = VIEW_UNITS
+	cam.size = units
 	cam.near = 0.1
 	cam.far = 60.0
 	var target := Vector3(0, LOOK_Y, 0)

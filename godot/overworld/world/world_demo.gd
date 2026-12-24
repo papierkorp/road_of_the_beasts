@@ -49,10 +49,6 @@ const HOUSES := {"house": {size = Vector2i(4, 3), door = [1, 2]}, "house_large":
 ## and casts its outline, so much lower than itself and leaning so far (radians) to the right.
 const CAST_HEIGHT := 0.55
 const CAST_LEAN := 0.75
-## How fast the map glides after the tamer (the share a second it makes up) and the pixels a second it makes at least,
-## which end the glide.
-const GLIDE := 9.0
-const GLIDE_END := 40.0
 const DIRS := Walker.DIRS
 
 ## What a figure behind it shows through as an outline: a house or a tree.
@@ -137,12 +133,7 @@ var _wild: Array[Dictionary] = []
 var _flying := false                      # the cheat `Free flight`: the view goes where the keys send it, the tamer stands
 var _fly_at := Vector2.ZERO               # the middle of the view while flying, in squares
 var _note: Label
-## For the look in pixels: the pictures of the world as {sprite, full, scale, offset}, the small ones made of them, and the
-## materials of the grounds.
-var _pictures: Array[Dictionary] = []
-var _lag := Vector2.ZERO          # how far the map is behind the tamer (`_glide`)
-var _small := {}
-var _ground_looks: Array[ShaderMaterial] = []
+var _glide := Glide.new()
 var _note_serial := 0
 var _rng := RandomNumberGenerator.new()
 
@@ -186,9 +177,7 @@ func _ready() -> void:
 	_pause.add_entry("Inner world (%s)" % UiTheme.key_text(&"inner_world"), _to_inner_world)
 	_build_ui()
 	_build_cheats()
-	_show_grid()
-	get_window().size_changed.connect(_show_grid)
-	_world.position = _on_pixels(_camera(_player.position))
+	_world.position = Glide.on_pixels(_camera(_player.position), get_viewport())
 	var wander := Timer.new()
 	wander.wait_time = 0.9
 	wander.autostart = true
@@ -210,7 +199,7 @@ func _build_ui() -> void:
 	leave.pressed.connect(_pause.open)
 	bar.add_child(leave)
 	var hint := Label.new()
-	hint.text = "Walk: %s %s %s %s (faster with %s), or tap a square. %s / %s: look of the figures. %s: cheats" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run"), UiTheme.key_text(&"world_look"), UiTheme.key_text(&"world_look_back"), UiTheme.key_text(&"toggle_cheats")]
+	hint.text = "Walk: %s %s %s %s (faster with %s), or tap a square. %s: cheats" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run"), UiTheme.key_text(&"toggle_cheats")]
 	hint.add_theme_color_override("font_color", UiTheme.INK)
 	hint.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
 	hint.add_theme_constant_override("outline_size", 8)
@@ -231,49 +220,6 @@ func _build_ui() -> void:
 	_note.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_note.offset_bottom = -30
 	ui.add_child(_note)
-
-
-## In a look that asks for it the pictures and the grounds in pixels as large as those of the figures. Each has its own
-## pixels that move with it, so that nothing jumps when the map glides.
-func _show_grid() -> void:
-	var look: Dictionary = BodyFigure.LOOKS[BodyFigure.look]
-	var on: bool = look.grid
-	var block := BodyFigure.on_screen(look.block, get_viewport())
-	var soft: ShaderMaterial = null
-	if look.soft:
-		soft = ShaderMaterial.new()
-		soft.shader = BodyFigure.PIXEL_SHADER
-		soft.set_shader_parameter("hard", false)
-		soft.set_shader_parameter("soft", true)
-	for mat in _ground_looks:
-		mat.set_shader_parameter("grid", _t / block if on and not look.soft else 0.0)
-	for p in _pictures:
-		var s: Sprite2D = p.sprite
-		var full: Texture2D = p.full
-		s.texture = _in_pixels(full, roundi(full.get_width() * p.scale / block)) if on else full
-		s.scale = Vector2.ONE * (block if on else p.scale)
-		s.offset = p.offset * p.scale / s.scale.x
-		s.material = soft
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if look.soft else CanvasItem.TEXTURE_FILTER_NEAREST if on else CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-
-
-## The picture `full` made `wide` pixels wide, kept for the next that asks.
-func _in_pixels(full: Texture2D, wide: int) -> Texture2D:
-	var key := [full, wide]
-	if not _small.has(key):
-		var img := full.get_image()
-		if img.is_compressed():
-			img.decompress()
-		img.convert(Image.FORMAT_RGBA8)
-		img.fix_alpha_edges()
-		img.resize(wide, maxi(1, roundi(float(wide) * full.get_height() / full.get_width())), Image.INTERPOLATE_LANCZOS)
-		_small[key] = ImageTexture.create_from_image(img)
-	return _small[key]
-
-
-## Keeps `s` as a picture of the world that `_show_grid` shows smooth or in pixels.
-func _keep(s: Sprite2D) -> void:
-	_pictures.append({sprite = s, full = s.texture, scale = s.scale.x, offset = s.offset})
 
 
 # ---------------------------------------------------------------- the map
@@ -385,7 +331,7 @@ func _build() -> void:
 		_outside = Vector2i(-1, -1)
 	if _left_at.x >= 0:                       # back from a battle or the inner world: where it left, the monster beside
 		_walker.pos = _left_at
-		_player.position = _on_pixels(_walker.pos * _t)
+		_player.position = Glide.on_pixels(_walker.pos * _t, get_viewport())
 		var at := _walker.square()
 		_friend_at = at + (Vector2i.RIGHT if _free(at + Vector2i.RIGHT) else Vector2i.LEFT)
 		_friend.position = _feet(_friend_at)
@@ -398,7 +344,7 @@ func _build() -> void:
 
 func _place_player(c: Vector2i) -> void:
 	_walker.pos = Walker.feet_of(c)
-	_player.position = _on_pixels(_walker.pos * _t)
+	_player.position = Glide.on_pixels(_walker.pos * _t, get_viewport())
 	_trail = [_walker.pos]
 
 
@@ -419,8 +365,8 @@ func _stand(thing: WorldThing) -> void:
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	s.scale = Vector2.ONE * _t * wide / s.texture.get_width()
 	s.position = Vector2(0, _t * WorldThing.DROP - s.texture.get_height() * s.scale.y / 2.0)
+	Pixels.dress(s)
 	holder.add_child(s)
-	_keep(s)
 	if kind in COVERS:
 		_covers.append({sprite = s, foot = holder.position.y + _t * WorldThing.DROP})
 	_stage.add_child(holder)
@@ -444,8 +390,8 @@ func _clump(c: Vector2i) -> void:
 		s.flip_h = _dice(Vector2(c), 7 + k) < 0.5
 		s.offset = Vector2(0, -pic.get_height() / 2.0)
 		s.position = (Vector2(c) + CLUMP_FEET[k] + Vector2(0.16 * (_dice(Vector2(c), 11 + k) - 0.5), 0)) * _t
+		Pixels.dress(s)
 		_stage.add_child(s)
-		_keep(s)
 
 
 ## A figure: the model of a species, else its paper figure; or the model `name` in `overworld/player/`, else its
@@ -500,7 +446,7 @@ func _fly(delta: float) -> void:
 func _process(delta: float) -> void:
 	if _flying:
 		_fly(delta)
-		_world.position = _on_pixels(_camera(_fly_at * _t))
+		_world.position = Glide.on_pixels(_camera(_fly_at * _t), get_viewport())
 		for f: Node2D in _followers:
 			_followers[f].position = f.position
 		_roam(delta)
@@ -508,10 +454,9 @@ func _process(delta: float) -> void:
 		return
 	_met_clock -= delta
 	var dir := _walker.wanted()
-	var was := _camera(_walker.pos * _t)
 	if dir != Vector2.ZERO:
 		_walk(dir, delta)
-	_glide(was, delta)
+	_world.position = _glide.follow(_camera(_walker.pos * _t), _camera(_player.position), delta, get_viewport())
 	_follow(delta)
 	_roam(delta)
 	for f: Node2D in _followers:
@@ -520,13 +465,6 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	var back := event.is_action_pressed(&"world_look_back", false, true)
-	if back or event.is_action_pressed(&"world_look", false, true):
-		get_viewport().set_input_as_handled()
-		_next_look(-1 if back else 1)
-		return
-	if _flying:
-		return
 	if event.is_action_pressed(&"world_walk") and event is InputEventMouse:
 		var c := Vector2i((((event as InputEventMouse).position - _world.position) / _t).floor())
 		_walker.route = _way(_walker.square(), c)
@@ -536,34 +474,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_to_inner_world()
 
 
-## The figures in the next look of `BodyFigure.LOOKS`, or the one before; the other places keep it.
-func _next_look(step: int) -> void:
-	BodyFigure.look = posmod(BodyFigure.look + step, BodyFigure.LOOKS.size())
-	get_tree().call_group(BodyFigure.LOOK_GROUP, &"show_look")
-	_show_grid()
-	_say("Figures %d of %d: %s" % [BodyFigure.look + 1, BodyFigure.LOOKS.size(), BodyFigure.LOOKS[BodyFigure.look].name])
-
-
 ## Into the inner world; it comes back to where the tamer stands.
 func _to_inner_world() -> void:
 	_left_at = _walker.pos
 	_left_for = "inner"
 	InnerWorld.back = scene_file_path
 	get_tree().change_scene_to_file(INNER_SCENE)
-
-
-## `at` on a whole pixel of the screen: the tamer and the map stand on these, so that they move together and stop at once.
-func _on_pixels(at: Vector2) -> Vector2:
-	var scale_now := get_viewport().get_screen_transform().get_scale().x
-	return (at * scale_now).round() / scale_now
-
-
-## The map glides after the tamer and comes to rest: `_lag` is how far it is behind, `was` where it belonged before the
-## step. Only the lag is eased and it is rounded by itself, so that the tamer does not judder while it walks evenly.
-func _glide(was: Vector2, delta: float) -> void:
-	_lag += was - _camera(_walker.pos * _t)
-	_lag = _lag.lerp(Vector2.ZERO, 1.0 - exp(-GLIDE * delta)).move_toward(Vector2.ZERO, GLIDE_END * delta)
-	_world.position = _on_pixels(_camera(_player.position)) + _on_pixels(_lag)
 
 
 ## Where the map belongs, `eye` (a point of the map) in the middle of the window as far as the map reaches.
@@ -675,7 +591,7 @@ func _walk(dir: Vector2, delta: float) -> void:
 			return
 	if not _walker.walk(dir, delta):
 		return
-	_player.position = _on_pixels(_walker.pos * _t)
+	_player.position = Glide.on_pixels(_walker.pos * _t, get_viewport())
 	if _trail.is_empty() or _trail[-1].distance_to(_walker.pos) > 0.04:
 		_trail.append(_walker.pos)
 
@@ -827,7 +743,6 @@ func _lay_ground() -> Node2D:
 		clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var g := ColorRect.new()
 		g.material = _map.ground_material(looks[k])
-		_ground_looks.append(g.material)
 		g.position = Vector2(-from, 0.0)
 		g.size = size
 		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -891,8 +806,8 @@ func _cast(foot: Vector2, s: Sprite2D) -> void:
 	c.scale = s.scale
 	c.offset = Vector2(0, -s.texture.get_height() / 2.0)
 	c.modulate = Color(0.0, 0.0, 0.0, 0.32)
+	c.material = s.material
 	lean.add_child(c)
-	_keep(c)
 	_shadows.add_child(lean)
 
 

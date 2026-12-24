@@ -14,6 +14,7 @@ const SPACE := 0.9
 ## The Kin the room shows (an index of `MonsterBody.Kin`); kept while the scene is left and entered again.
 static var kin := 0
 
+var _glide := Glide.new()
 var _t := 96.0
 var _scale := 1.0                          # pixels of the screen for a unit of the scene
 var _room: Node2D
@@ -202,7 +203,7 @@ func _shadow(wide: float) -> Sprite2D:
 
 
 func _process(delta: float) -> void:
-	_room.position = _room.position.lerp(_camera(), minf(1.0, delta * 9.0))
+	_room.position = _glide.follow(_camera(), _camera(), delta, get_viewport())
 	for w in _herd:
 		w.shadow.position = w.node.position
 		w.label.position = w.node.position + Vector2(-_t * 0.9, _t * 0.1)

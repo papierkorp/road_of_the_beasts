@@ -19,7 +19,7 @@ var _index := {}
 var _water := -1
 
 
-## `grounds`: [{id, picture, priority, water}] in the order of the ground tile's columns.
+## `grounds`: [{id, picture, priority, water, span, as_painted}] in the order of the ground tile's columns.
 func setup(grounds: Array, square: float) -> void:
 	_square = square
 	var shader := load("res://overworld/inner_world/inner_ground.gdshader") as Shader
@@ -27,6 +27,10 @@ func setup(grounds: Array, square: float) -> void:
 	var images: Array[Image] = []
 	var priorities := PackedFloat32Array()
 	priorities.resize(16)
+	var spans := PackedFloat32Array()
+	spans.resize(16)
+	var painted := PackedFloat32Array()
+	painted.resize(16)
 	for i in grounds.size():
 		var g: Dictionary = grounds[i]
 		var img := (load(g.picture) as Texture2D).get_image()
@@ -39,6 +43,8 @@ func setup(grounds: Array, square: float) -> void:
 		img.generate_mipmaps()
 		images.append(img)
 		priorities[i] = g.priority
+		spans[i] = g.span
+		painted[i] = 1.0 if g.as_painted else 0.0
 		_index[g.id] = i
 		if g.water:
 			_water = i
@@ -46,6 +52,8 @@ func setup(grounds: Array, square: float) -> void:
 	layers.create_from_images(images)
 	_material.set_shader_parameter("grounds", layers)
 	_material.set_shader_parameter("priority", priorities)
+	_material.set_shader_parameter("span", spans)
+	_material.set_shader_parameter("as_painted", painted)
 	_material.set_shader_parameter("water_index", float(_water))
 	_material.set_shader_parameter("square_px", square)
 	material = _material

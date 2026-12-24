@@ -5,11 +5,15 @@ shader_type canvas_item;
 // outlines turn finer; this line makes them one family. Not for a picture drawn from a region (the fences).
 
 #include "res://effects/rim.gdshaderinc"
+#include "res://effects/pixels.gdshaderinc"
 
 uniform float width = 1.2;
+uniform float colour_kept = 1.0;
 uniform vec4 dark : source_color = vec4(0.12, 0.08, 0.06, 1.0);
 uniform float strength = 0.85;
 
 void fragment() {
-	COLOR = rim_dark(TEXTURE, UV, fwidth(UV) * width, texture(TEXTURE, UV), dark, strength);
+	vec4 c = texture(TEXTURE, pixel_uv(UV, TEXTURE_PIXEL_SIZE));
+	c.rgb = muted(c.rgb, colour_kept);
+	COLOR = rim_dark(TEXTURE, UV, fwidth(UV) * width, c, dark, strength);
 }

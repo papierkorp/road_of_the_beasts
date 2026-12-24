@@ -21,6 +21,8 @@ const WOOD_SPAN := 4.0
 const TATAMI_SPAN := 3.0
 const TATAMI := Rect2i(0, 2, 2, 3)
 const WOOD := Color(0.42, 0.29, 0.2)
+## The share of their colour the pictures keep: they are of the earlier, brighter look and are to be made again.
+const COLOUR_KEPT := 0.6
 ## Each: the picture, the square of its left foot, the squares along the row its foot is centred on, how many squares wide it is
 ## drawn (against the tamer, about 1 square high: [the sizes](../../docs/concept_art/overworld.md#sizes)), whether it is
 ## turned over.
@@ -53,6 +55,7 @@ var _player: Node2D
 var _player_shadow: Sprite2D
 var _walker: Walker                       # the tamer's feet and how they walk, as outside
 var _pause: PauseMenu
+var _glide := Glide.new()
 
 
 func _ready() -> void:
@@ -80,13 +83,13 @@ func _ready() -> void:
 	_player_shadow = _shadow(Vector2.ZERO, 0.55, 0.36, 0.7)
 	_walker = Walker.new(_player, _fits)
 	_walker.pos = Walker.feet_of(DOOR_IN)
-	_player.position = _walker.pos * _t
+	_player.position = Glide.on_pixels(_walker.pos * _t, get_viewport())
 	_player.face(Vector2(0, -1), true)
 	_pause = PauseMenu.new()
 	add_child(_pause)
 	_pause.add_entry("Inner world (%s)" % UiTheme.key_text(&"inner_world"), _to_inner_world)
 	_build_ui()
-	_world.position = _camera()
+	_world.position = Glide.on_pixels(_camera(_player.position), get_viewport())
 
 
 func _build_ui() -> void:
@@ -152,14 +155,16 @@ func _fits(p: Vector2) -> bool:
 
 ## A floor picture tiled over `rect` (in squares), `span` squares to a tile.
 func _tile(pic: String, rect: Rect2i, span: float) -> Sprite2D:
-	var tex: Texture2D = load(ART % pic)
+	var full: Texture2D = load(ART % pic)
+	var tex := Pixels.small(full, roundi(_t * span / Pixels.BLOCK))
 	var s := Sprite2D.new()
 	s.texture = tex
 	s.centered = false
 	s.region_enabled = true
 	s.region_rect = Rect2(Vector2.ZERO, Vector2(rect.size) * tex.get_width() / span)
 	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	s.material = Pixels.look(COLOUR_KEPT)
 	s.scale = Vector2.ONE * _t * span / tex.get_width()
 	s.position = Vector2(rect.position) * _t
 	return s
@@ -188,9 +193,9 @@ func _lay_walls() -> void:
 	for k in pieces:
 		var s := Sprite2D.new()
 		s.texture = pic
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		s.scale = Vector2.ONE * _t * wide / pic.get_width()
-		s.position = Vector2((k + 0.5) * wide * _t, FLOOR_TOP * _t - pic.get_height() * s.scale.y / 2.0 + _t * 0.04)
+		Pixels.dress(s, COLOUR_KEPT)
+		s.position = Vector2((k + 0.5) * wide * _t, FLOOR_TOP * _t - s.texture.get_height() * s.scale.y / 2.0 + _t * 0.04)
 		var holder := Node2D.new()                # behind everything that stands
 		holder.z_index = -1
 		holder.add_child(s)
@@ -219,10 +224,10 @@ func _place(thing: Dictionary) -> void:
 	holder.position = Vector2(at.x + float(thing.blocks) / 2.0, at.y + 0.85) * _t
 	var s := Sprite2D.new()
 	s.texture = pic
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	s.scale = Vector2.ONE * _t * float(thing.wide) / pic.get_width()
+	Pixels.dress(s, COLOUR_KEPT)
 	s.flip_h = thing.flip
-	s.position = Vector2(0, _t * 0.12 - pic.get_height() * s.scale.y / 2.0)
+	s.position = Vector2(0, _t * 0.12 - s.texture.get_height() * s.scale.y / 2.0)
 	holder.add_child(s)
 	_stage.add_child(holder)
 	var base := Vector2(float(thing.wide) * 0.85, DEEP.get(thing.pic, 0.4))
@@ -257,10 +262,10 @@ func _shadow(at: Vector2, wide: float, flat := 0.36, dark := 0.55) -> Sprite2D:
 
 # ---------------------------------------------------------------- walking
 
-func _camera() -> Vector2:
+func _camera(eye: Vector2) -> Vector2:
 	var view := get_viewport_rect().size
 	var size := Vector2(COLS + 0.6, FLOOR_TOP + FLOOR_ROWS + 1.3) * _t
-	var at := view / 2.0 - _player.position
+	var at := view / 2.0 - eye
 	var out := Vector2.ZERO
 	for axis in 2:
 		out[axis] = (view[axis] - size[axis]) / 2.0 + 0.3 * _t if size[axis] <= view[axis] else clampf(at[axis], view[axis] - size[axis] + 0.3 * _t, 0.3 * _t)
@@ -268,12 +273,11 @@ func _camera() -> Vector2:
 
 
 func _process(delta: float) -> void:
-	_world.position = _world.position.lerp(_camera(), minf(1.0, delta * 9.0))
-	_player_shadow.position = _player.position
 	var dir := _walker.wanted()
-	if dir == Vector2.ZERO:
-		return
-	_walk(dir, delta)
+	if dir != Vector2.ZERO:
+		_walk(dir, delta)
+	_player_shadow.position = _player.position
+	_world.position = _glide.follow(_camera(_walker.pos * _t), _camera(_player.position), delta, get_viewport())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -296,7 +300,7 @@ func _to_inner_world() -> void:
 func _walk(dir: Vector2, delta: float) -> void:
 	if not _walker.walk(dir, delta):
 		return
-	_player.position = _walker.pos * _t
+	_player.position = Glide.on_pixels(_walker.pos * _t, get_viewport())
 	if _walker.pos.y > FLOOR_TOP + FLOOR_ROWS + 0.5:
 		set_process(false)
 		_leave()

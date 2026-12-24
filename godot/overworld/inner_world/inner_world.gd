@@ -46,10 +46,12 @@ const GROUNDS: Array[Dictionary] = [
 	{id = "sand", name = "Warm sand", kin = &"kin_scaled"},
 	{id = "moss", name = "Mist moss", kin = &"kin_spirit"},
 ]
-## The pictures of the grounds, each laid over 2 x 2 squares; a ground without one shows the colour of its tile.
+## The pictures of the grounds: those of the pixel look (`LOOK`) laid as on the map and shown as painted, the earlier ones over
+## 2 x 2 squares and calmed; a ground without one shows the colour of its tile.
 const PICTURES := "res://overworld/inner_world/pictures/"
-const MEADOW := "res://overworld/map/pictures/"
-const GROUND_PICTURES := {"garden": PICTURES + "ground_grass_dark.png", "path": MEADOW + "ground_path.png",
+const LOOK := "style_1"
+const MEADOW := "res://overworld/map/pictures/" + LOOK + "/"
+const GROUND_PICTURES := {"garden": MEADOW + "ground_grass.png", "path": MEADOW + "ground_path.png",
 		"water": MEADOW + "ground_water.png", "forest": PICTURES + "inner_forest.png",
 		"soil": PICTURES + "inner_soil.png", "sand": PICTURES + "inner_sand.png",
 		"scree": PICTURES + "inner_scree.png", "cliff": PICTURES + "inner_cliff.png",
@@ -157,7 +159,9 @@ const SUN_REACH := 0.30
 const SUN_DARK := 1.0
 ## The dark line round every placed building, landmark and decoration, in screen pixels (`thing_outline.gdshader`; a working
 ## value, to look at).
-const OUTLINE_WIDTH := 1.2
+const OUTLINE_WIDTH := 1.5
+## The share of their colour the pictures keep: they are of the earlier, brighter look and are to be made again.
+const COLOUR_KEPT := 0.6
 ## Motion of a thing's picture, by its id: `kind` of an effect of `Effects` and the uniforms of its shader. A thing with
 ## motion draws its own rim line (the effect does), so it does not use the shared outline material.
 const MOTION := {
@@ -192,6 +196,7 @@ var _sun_dark := SUN_DARK
 var _outline_material: ShaderMaterial = null
 var _building := false
 var _walk_zoom := 1.0
+var _glide := Glide.new()
 ## The build view: its scale, and the point of the world in the middle of the window.
 var _build_scale := 1.0
 var _build_mid := Vector2.ZERO
@@ -261,7 +266,9 @@ func _ready() -> void:
 	_ground_layer.visible = false
 	_ground = InnerGround.new()
 	_ground.setup(GROUNDS.map(func(g: Dictionary) -> Dictionary: return {id = g.id, picture = GROUND_PICTURES[g.id],
-			priority = PRIORITY[g.id], water = g.id == "water"}), _t)
+			priority = PRIORITY[g.id], water = g.id == "water",
+			span = WorldMap.LOOK_SPAN[LOOK] if (GROUND_PICTURES[g.id] as String).begins_with(MEADOW) else 2.0,
+			as_painted = (GROUND_PICTURES[g.id] as String).begins_with(MEADOW)}), _t)
 	_world.add_child(_ground)
 	_overlay = Node2D.new()
 	_overlay.draw.connect(_draw_overlay)
@@ -289,7 +296,7 @@ func _ready() -> void:
 	var start: Node2D = map.get_node_or_null("Start")
 	var at := Vector2i((start.position / TILE).floor()) if start != null else Vector2i.ZERO
 	_walker.pos = Walker.feet_of(_free_square(at))
-	_player.position = _walker.pos * _t
+	_player.position = Glide.on_pixels(_walker.pos * _t * _walk_zoom, get_viewport()) / _walk_zoom
 	_pause = PauseMenu.new()
 	add_child(_pause)
 	_pause.add_entry("Build / walk around", func() -> void: _show_view(not _building))
@@ -556,7 +563,8 @@ func _fit_view() -> void:
 	_place_camera()
 
 
-func _place_camera(ease_by := 1.0) -> void:
+## Puts the view where it belongs; while walking, `delta` seconds after the last time, it glides there (0: at once).
+func _place_camera(delta := 0.0) -> void:
 	var view := get_viewport_rect().size
 	if _building:
 		var r := _land_rect()
@@ -565,7 +573,12 @@ func _place_camera(ease_by := 1.0) -> void:
 		_world.position = view / 2.0 + Vector2(0, 8) - _build_mid * _build_scale
 	else:
 		_world.scale = Vector2.ONE * _walk_zoom
-		_world.position = _world.position.lerp(view / 2.0 - _player.position * _walk_zoom, ease_by)
+		var shown := view / 2.0 - _player.position * _walk_zoom
+		if delta > 0.0:
+			_world.position = _glide.follow(view / 2.0 - _walker.pos * _t * _walk_zoom, shown, delta, get_viewport())
+		else:
+			_glide.rest()
+			_world.position = Glide.on_pixels(shown, get_viewport())
 
 
 ## Zooms by `factor`: the build view round the pointer, the walk view round the tamer.
@@ -596,8 +609,8 @@ func _process(delta: float) -> void:
 	else:
 		var dir := _walker.wanted()
 		if dir != Vector2.ZERO and _walker.walk(dir, delta):
-			_player.position = _walker.pos * _t
-		_place_camera(minf(1.0, delta * 9.0))
+			_player.position = Glide.on_pixels(_walker.pos * _t * _walk_zoom, get_viewport()) / _walk_zoom
+		_place_camera(delta)
 	for h in _homes:
 		for m: Dictionary in h.monsters:
 			if not m.roam.is_empty():
@@ -1296,22 +1309,27 @@ func _picture_node(size: Vector2i, texture: Texture2D, at: Vector2i, wide := 0.0
 	holder.position = Vector2(at.x, at.y + size.y) * _t
 	var sprite := Sprite2D.new()
 	var shown := wide if wide > 0.0 else float(size.x)
+	texture = Pixels.small(texture, roundi(shown * _t / Pixels.BLOCK))
 	if motion.get("kind", "") == "wind":
 		var padded := Effects.padded(texture, WIND_PAD)
 		shown *= float(padded.get_width()) / texture.get_width()
 		texture = padded
 	sprite.texture = texture
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	sprite.material = Pixels.look(COLOUR_KEPT)
 	sprite.centered = false
 	sprite.scale = Vector2.ONE * (shown * _t / texture.get_width())
 	sprite.position = Vector2((size.x * _t - texture.get_width() * sprite.scale.x) / 2.0, -texture.get_height() * sprite.scale.y)
 	if covers and not motion.is_empty():
-		sprite.material = Effects.material(motion.kind, motion, OUTLINE_WIDTH)
+		var effect := Effects.material(motion.kind, motion, OUTLINE_WIDTH)
+		effect.set_shader_parameter("colour_kept", COLOUR_KEPT)
+		sprite.material = effect
 	elif covers:
 		if _outline_material == null:
 			_outline_material = ShaderMaterial.new()
 			_outline_material.shader = load("res://overworld/inner_world/thing_outline.gdshader")
 			_outline_material.set_shader_parameter("width", OUTLINE_WIDTH)
+			_outline_material.set_shader_parameter("colour_kept", COLOUR_KEPT)
 		sprite.material = _outline_material
 	holder.add_child(sprite)
 	if covers:

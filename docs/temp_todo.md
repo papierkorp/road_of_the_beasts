@@ -23,14 +23,14 @@ Handover of 2026-12-24, after the talk about the look of the world: camera and s
 - **The build:** setup, random battle, an AI battle, a show board, the overview, the overworld demo, the inner world ([godot/README.md](../godot/README.md)); one folder per system, battle and overworld apart; one pause menu (`pause`, Escape); `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
 - **The models** (T63, T75, T79): 24 species are 3D models (`figures/monsters/*.glb`, Git LFS). **Motion is made in the model file with Blender, Godot code for it is kept small** ([tools/README.md](../godot/tools/README.md#models-in-blender)). All checked by numbers and rendered pictures, none played.
 - **The look of the world (T101), this session:** the camera is **60°** (three-quarter front, large roof over a short front wall, much ground), a working value; the look is **muted pixel art, style 1** (sage, olive, slate), a working value. Not cute does not mean dark: the first pixel grounds came out nearly black and too busy. Prompts, what the generators can and cannot do, and the picks are in [concept_art/pixel_style.md](concept_art/pixel_style.md); the rejected looks are in [decisions.md](decisions.md).
-- **The trial map:** `world_demo.tscn` (Overworld → a look) has three regions side by side, the old look and both pixel looks (pictures in `overworld/map/pictures/style_1/` and `style_2/`), the figures rendered at 45° without a stretch (at 60° it drew them twice as high); the scene is laid out in the editor and can be changed by hand. Four looks of the figures to compare (`world_look`).
+- **The trial map:** `world_demo.tscn` (Overworld → a look) has three regions side by side, the old look and both pixel looks (pictures in `overworld/map/pictures/style_1/` and `style_2/`), the figures rendered at 45° without a stretch (at 60° it drew them twice as high); the scene is laid out in the editor and can be changed by hand. Everything there, in the house, the inner world and the monster room is shown in pixels of one size (`Pixels`), the view glides (`Glide`).
 - **Overworld demo** (T73) and its pictures (T98, T74): the ground rules and prompts still assume the 45° view and the look Bright; they change with style 1.
 - **The inner world** (T86, T90, T93): [godot/README.md](../godot/README.md) and the task say what is built; everything is a working value.
 - **Next, in this order:**
-  1. **User:** steps through the looks of the figures in the trial map (L, Shift + L) and picks one (T101).
+  1. **User:** walks the map, the house and the inner world in the new look and makes the pictures of the prompts “Lighter things for the world” and “Inside a house” ([pixel_style.md](concept_art/pixel_style.md), T101).
   2. **User:** talks over progression and economy (T96).
   3. **User:** plays the inner world, makes the further decorations (T86); the anchors wait for T93.
-  4. Agent: prompts for lighter trees, shrubs, rocks and tall grass in style 1, the grey remains out of the pictures (T101); after the user's pick the other looks deleted, the rules of T73 and T98 rewritten.
+  4. Agent: builds in the lighter pictures once they are sent (T101); then the rules of T73 and T98 rewritten.
 - **Not looked through:** T63, T67, T70, T72, T73, T74 and T98 were not touched. **Nobody checked:** the reworked content by hand; the battle on a phone; the new motions in the game.
 - **Tests:** 36 cases, 0 failures, run on 2026-12-24, headless.
 
@@ -55,7 +55,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| The three regions of the overworld demo (Overworld → a look: old look, pixel style 1, pixel style 2) | Walk style 1: which look of the figures (L, Shift + L) fits beside the pixel pictures; whether pixels flicker in motion; the 60° view | T101 |
+| The three regions of the overworld demo (Overworld → a look: old look, pixel style 1, pixel style 2) | Walk style 1: whether the look holds, also in the house and the inner world; whether the view glides well; the 60° view | T101 |
 | The pictures made again in the 45° view (build view) | Whether they sit in the world now; make the remaining seven | T98 |
 | The inner world, second build (Overworld → map, key I or pause menu) | Laying pieces of land (R turns), painting the 12 grounds, arrays by two corners, homes of 8 squares with a monster, landmarks, the two buildings; whether it reads and feels right; kept after a restart | T86 |
 | Catching with the Seal (Battle → Wild Monster) | The Seal button in the right panel: whether 1 square for one turn catches at all, whether a catch asks for more than a win, the wild side keeping off it | T97 |

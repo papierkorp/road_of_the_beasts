@@ -12,7 +12,7 @@ Prompts for an image generator, **one prompt per thing of the battle**, each a c
 | [board.md](board.md) | the two layers of the board, in the look of the overworld: the ground of stone, and what stands on it; the Block with a look for each of the 8 Elements |
 | [overworld.md](overworld.md) | the overworld, in a brighter look of its own: what every region shares (look, base tile, how the game lays the pictures) and the tamer as a 3D model; the prompts of each region in a folder of its own under [overworld/](overworld/meadow/outside.md), outside and inside a house: meadow and mountains (outside in the game), desert, snow; and the buildings of a xianxia and wuxia town with their rooms |
 | [inner_world/](inner_world/README.md) | the inner world: grounds, buildings, array anchor, landmarks, decoration, in the order to make them |
-| [pixel_style.md](pixel_style.md) | a trial: two looks of muted pixel art for the world at 60° (the style sentences, a thing, calmer grounds, what the generators did) |
+| [pixel_style.md](pixel_style.md) | the look of the world as a working value: muted pixel art at 60° (style sentences, things, grounds, lighter things, inside a house, what the generators did) |
 | [model_3d.md](model_3d.md) | a trial: a monster as a rigged 3D model instead of a paper figure; from its prompt to the file in the game, step by step with the Reedtoad |
 
 Screens and effects have no prompts.

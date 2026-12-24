@@ -11,6 +11,9 @@ uniform vec2 cell_count;
 uniform float square_px = 64.0;
 uniform float water_index = 4.0;
 uniform float priority[16];
+// Squares a picture of the ground covers each way, and whether it is shown as painted (1) or calmed (0).
+uniform float span[16];
+uniform float as_painted[16];
 // A calmer ground, so that things stand out on it instead of fighting its fine detail (working values, to look at): how far
 // the picture is blurred toward its own mean, and how much of its colour is kept.
 uniform float calm = 0.6;
@@ -44,7 +47,9 @@ vec2 cell(vec2 c) {
 }
 
 vec3 ground_color(float idx, vec2 p, float lod) {
-	vec2 uv = p / 2.0;
+	int k = int(idx);
+	vec2 uv = p / span[k];
+	lod = max(0.0, lod - log2(span[k] / 2.0));
 	if (idx == water_index) {
 		vec2 flow = vec2(TIME * 0.010, TIME * 0.007);
 		vec2 wob = vec2(sin(p.y * 5.0 + TIME * 0.9), cos(p.x * 4.0 + TIME * 0.7)) * 0.006;
@@ -54,6 +59,9 @@ vec3 ground_color(float idx, vec2 p, float lod) {
 	}
 	vec3 sharp = textureLod(grounds, vec3(uv, idx), lod).rgb;
 	vec3 soft = textureLod(grounds, vec3(uv, idx), lod + 2.5).rgb;
+	if (as_painted[k] > 0.5) {
+		return sharp;
+	}
 	vec3 c = mix(sharp, soft, calm);
 	return mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, colour_kept);
 }
