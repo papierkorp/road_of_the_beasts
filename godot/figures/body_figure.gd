@@ -43,9 +43,11 @@ static func create(species: StringName, square: float, pitch := CAM_PITCH, yaw :
 			sp.element), square, pitch, yaw, upright)
 
 
-## The model `scene` as a figure `square` pixels large.
+## The model `scene`, a person, as a figure `square` pixels large; it is sorted by its feet, whichever way it turns.
 static func of_model(scene: PackedScene, square: float, pitch := CAM_PITCH, yaw := CAM_YAW, upright := false) -> BodyFigure:
-	return of_body(MonsterBody.of_model(scene), square, pitch, yaw, upright)
+	var f := of_body(MonsterBody.of_model(scene), square, pitch, yaw, upright)
+	f._ground.clear()
+	return f
 
 
 static func of_body(p_body: MonsterBody, square: float, pitch := CAM_PITCH, yaw := CAM_YAW, upright := false) -> BodyFigure:

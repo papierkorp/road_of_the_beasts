@@ -27,10 +27,10 @@ Handover of 2026-12-24, after the talk about the look of the world: camera and s
 - **Overworld demo** (T73) and its pictures (T98, T74): the ground rules and prompts still assume the 45° view and the look Bright; they change with style 1.
 - **The inner world** (T86, T90, T93): [godot/README.md](../godot/README.md) and the task say what is built; everything is a working value.
 - **Next, in this order:**
-  1. **User:** walks the map, the house and the inner world in the new look and makes the pictures of the prompts “Lighter things for the world” and “Inside a house” ([pixel_style.md](concept_art/pixel_style.md), T101).
+  1. **User:** walks the map, the house and the inner world in the new look and makes the pictures of the prompts “Lighter things for the world” and “Inside a house” ([pixel_style.md](concept_art/pixel_style.md), T101, T104).
   2. **User:** talks over progression and economy (T96).
   3. **User:** plays the inner world, makes the further decorations (T86); the anchors wait for T93.
-  4. Agent: builds in the lighter pictures once they are sent (T101); then the rules of T73 and T98 rewritten.
+  4. Agent: the intake of pictures and the rules of the new look (T104), then the lighter pictures once they are sent; then the rules of T73 and T98 rewritten.
 - **Not looked through:** T63, T67, T70, T72, T73, T74 and T98 were not touched. **Nobody checked:** the reworked content by hand; the battle on a phone; the new motions in the game.
 - **Tests:** 36 cases, 0 failures, run on 2026-12-24, headless.
 
@@ -99,6 +99,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T89 | [Keys in the Settings](todo/waiting/project/T89-keys-in-the-settings.md) | waiting | project |
 | T99 | [Things move in the world](todo/open/inner_world/T99-things-move-in-the-world.md) | open | inner_world |
 | T101 | [The style of the world next to the monsters](todo/open/inner_world/T101-the-style-of-the-world-next-to-the-monsters.md) | open | inner_world |
+| T104 | [Every picture in the pixel look](todo/open/inner_world/T104-every-picture-in-the-pixel-look.md) | open | inner_world |
 | T79 | [Motion Baked into the Model Files](todo/open/monsters/T79-motion-baked-into-the-models.md) | open | monsters |
 | T103 | [Balance the Progression Trees from the Gift Measurement](todo/open/monsters/T103-balance-trees-from-s071.md) | open | monsters |
 

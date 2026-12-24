@@ -19,6 +19,9 @@ uniform float as_painted[16];
 uniform float calm = 0.6;
 uniform float colour_kept = 0.75;
 
+// How soft the line between two grounds is, in squares.
+const float EDGE = 0.03;
+
 varying vec2 pos;
 
 void vertex() {
@@ -79,6 +82,8 @@ void fragment() {
 		col = ground_color(own.x, p, lod);
 	}
 	float foam = 0.0;
+	float to_land = 9.0;
+	float to_void = 9.0;
 	for (int dy = -1; dy <= 1; dy++) {
 		for (int dx = -1; dx <= 1; dx++) {
 			if (dx == 0 && dy == 0) {
@@ -88,14 +93,17 @@ void fragment() {
 			vec2 nb = cell(cc + lo);
 			float d = length(max(max(lo - f, f - (lo + vec2(1.0))), vec2(0.0)));
 			if (nb.y < 0.5) {
+				to_void = min(to_void, d);
 				continue;
 			}
+			to_land = min(to_land, d);
 			bool wins = own.y < 0.5 || priority[int(nb.x)] > priority[int(own.x)];
 			if (!wins) {
 				continue;
 			}
-			float reach = (own.y < 0.5 ? 0.16 : 0.30) + (n - 0.5) * 0.5;
-			float w = 1.0 - smoothstep(reach - 0.14, reach, d);
+			float reach = own.y < 0.5 ? 1.0 - d : 0.30 + (n - 0.5) * 0.5;
+			float soft = own.x == water_index ? 0.14 : EDGE;
+			float w = own.y < 0.5 ? reach : 1.0 - smoothstep(reach - soft, reach, d);
 			if (own.y > 0.5 && own.x == water_index) {
 				foam = max(foam, 4.0 * w * (1.0 - w));
 			}
@@ -113,6 +121,10 @@ void fragment() {
 			}
 		}
 	}
+	// The edge of the land wanders to both sides of the squares, so that no straight line is left.
+	float out_by = own.y > 0.5 ? -to_void : to_land;
+	float edge = 0.05 + (n - 0.5) * 0.5;
+	alpha = 1.0 - smoothstep(edge - EDGE, edge, out_by);
 	if (foam > 0.0) {
 		float wave = 0.5 + 0.5 * sin(p.x * 9.0 + p.y * 7.0 + TIME * 1.4 + n * 6.0);
 		col = mix(col, vec3(0.88, 0.96, 1.0), foam * (0.18 + 0.3 * wave));

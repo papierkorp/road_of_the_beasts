@@ -100,6 +100,16 @@ a straight piece of the back wall of a room in an old Chinese house for a wuxia 
 a single rectangular woollen rug for a wuxia / xianxia game, seen from straight above, flat, its edges parallel to the image, two parts wide and three parts high, muted brick red with a border of slate blue and bone, a simple angular cloud pattern, a little worn, centered with space around it, on a plain flat uniform light magenta background, no shadow, no floor, no furniture, no text, detailed 32-bit pixel art, fine pixels, desaturated brick red, slate blue and bone palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
 ```
 
+## The way of a picture into the game
+
+**Status: draft** (T104); the tool of steps 3 and 4 is not built.
+
+1. **Prompt from the template:** view, light, background and style are fixed sentences, only the thing changes; a test finds a prompt without one of them.
+2. **Pictures:** four per prompt; the one whose view fits best is taken, not the most beautiful one. A wrong view is made again, never corrected.
+3. **Intake by one tool:** cut out, cropped to the foot, brought to its size in squares, always the same way.
+4. **Measured:** brightness and colour within the range of the reference things (house, sign, path of style 1), the light from the upper left, a dark rim, no remains of the background, enough pixels for its size. What is off does not come in.
+5. **Seen in the game:** a sheet with the thing beside the reference things and the tamer on the grass. The view cannot be measured safely; it is judged here: the top of a thing shows about as much more than its front as that of the house does.
+
 ## What the generators did
 
 - **Camera:** Nano Banana 2 holds 60° and the straight front view well for single things; a room cut open comes out as an isometric corner; "isometric" and "top-down" prompts drift (a block diorama, a flat map sheet). Z Image Turbo ignored the camera. Pine prompts give bonsai.
