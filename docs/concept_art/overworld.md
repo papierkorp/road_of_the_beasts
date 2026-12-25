@@ -89,7 +89,7 @@ What every region of the overworld shares: its look, the base tile and how the g
 | Desert | fine sand | [outside](overworld/desert/outside.md), [inside a house](overworld/desert/interior.md) | no |
 | Snow | snow | [outside](overworld/snow/outside.md), [inside a house](overworld/snow/interior.md) | no |
 
-**Buildings** of every region until a region has its own: [overworld/buildings/](overworld/buildings/outside.md): the street houses, the workshops, the buildings of trade, training halls, compounds and landmarks outside; inside a training hall ([training](overworld/buildings/training.md)), a workshop ([workshop](overworld/buildings/workshop.md)) and a building of trade ([trade](overworld/buildings/trade.md)). The dwelling is furnished by region.
+**Buildings** of every region until a region has its own: [overworld/buildings/](overworld/buildings/outside.md): the street houses, the workshops, the buildings of trade, training halls, compounds and landmarks outside. Their rooms: [overworld/rooms/](overworld/rooms/README.md); the stalls: [stalls](overworld/buildings/stalls.md); the signs of the crafts: [signs](overworld/buildings/signs.md). The dwelling is furnished by region.
 
 The pictures of the meadow keep the names they have; those of another region begin with its name (`desert_ground.png`, `desert_tree_2.png`).
 
@@ -103,7 +103,19 @@ The pictures of the meadow keep the names they have; those of another region beg
 - **A place out of the ordinary** (a dream, a tomb, a secret realm): an island in the mist, without walls, its floor fading out at the edges.
 - **What rooms are for:** what happens in a wuxia story: workshops (smithing, alchemy, arrays), trade (trading houses, auction houses, a shop for each craft, markets with many stalls), elegant halls where sects and clans receive guests. Beside them: the quest hall and the scripture pavilion of a sect, teahouses, houses of beasts, arenas, the tomb of a master. Living and sleeping rooms are the exception: the hut of a hermit, an expert living alone in the wild, and that seldom. Townhouses, farmhouses and barns are fronts only.
 
-Previews of each kind: [rooms.md](overworld/buildings/rooms.md).
+- **The mood of three rooms** is chosen: smithy, alchemy workshop, reception hall ([pictures and parts](overworld/rooms/README.md)); the other kinds have previews to choose from.
+- **The heart of a workshop** is one large thing of its own: the furnace of the smithy, the cauldron of the alchemist. There are several kinds, and which one stands there shows how good the workshop is. A fire source is a thing of its own too.
+- **Each craft has a sign,** seen on its building and inside, perhaps on robes.
+
+## Places
+
+**Status: working value.** Whether regions differ in their buildings is not defined.
+
+| Place | Trade | Buildings |
+|---|---|---|
+| Village | cloths on the ground, handcarts, plain tables; a few traders | farmhouses, a teahouse, at most a small branch of a craft |
+| City | rows of fixed booths with roofs and lanterns, shops of the crafts | trading house, auction house, halls of the crafts, quest hall, city gate |
+| Closed grounds of a sect, a clan or a school | none; a counter hands out what members have earned | behind a wall with one gate: main hall and reception hall, training hall, scripture pavilion, own workshops |
 
 ## Tamer · `tamer.glb`
 

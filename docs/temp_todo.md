@@ -24,12 +24,12 @@ Handover of 2026-12-25, after the earlier pictures of the house and the inner wo
 - **The models** (T63, T75, T79): 24 species are 3D models (`figures/monsters/*.glb`, Git LFS). **Motion is made in the model file with Blender, Godot code for it is kept small** ([tools/README.md](../godot/tools/README.md#models-in-blender)). All checked by numbers and rendered pictures, none played.
 - **The look of the world (T101):** muted pixel art, style 1 (sage, olive, slate), camera at **60°**, working values; the user likes it on the map (`world_demo.tscn`, Overworld → a look). Everywhere pixels of one size (`Pixels`) and the gliding view (`Glide`). What the generators can and cannot do: [concept_art/pixel_style.md](concept_art/pixel_style.md); the rejected looks: [decisions.md](decisions.md).
 - **Pictures (T104), this session:** every picture of an earlier look is deleted from the house and the inner world; plain blocks with names and plain grounds stand in (`overworld/placeholder.gd`); a picture put into the folder takes its place. The rules of the pictures (`tools/picture_rules.gd`) now cover map, house and inner world with ranges taken from the map, without exceptions; `tools/picture_intake.gd` applies them.
-- **Rooms (T105, T74):** walls cut low as the usual room, an island in the mist for special places; rooms for workshops, trade and receptions, hardly any living rooms ([overworld.md](concept_art/overworld.md#rooms)). 14 previews as prompts ([rooms.md](concept_art/overworld/buildings/rooms.md)); the first to make are smithy, alchemy and reception hall. The buildings outside have 8 new ones.
+- **Rooms (T105, T74):** the mood of smithy, alchemy workshop and reception hall is chosen; each has a file with all its parts as prompts, with four furnaces, four cauldrons and four fire sources ([rooms](concept_art/overworld/rooms/README.md)); previews of the 11 other rooms, signs of the crafts and stalls are prompts too. Village, city and closed grounds differ ([overworld.md](concept_art/overworld.md#places)); regional differences wait for the game.
 - **The inner world** (T86, T90, T93): a ground now fills its squares (the uneven line lies on their edge); the user wants to change more there, not yet named; everything is a working value. T73 and T98 are rewritten for 60° and the pixel look, as are all prompts of the overworld now.
 - **Next, in this order:**
-  1. **User:** makes the previews of the rooms ([rooms.md](concept_art/overworld/buildings/rooms.md); T105), first smithy, alchemy and reception hall.
+  1. **User:** makes the parts of the smithy ([smithy.md](concept_art/overworld/rooms/smithy.md), 1 to 7, then the furnaces; T105), and says whether a craft has one guild or three (T94).
   2. **User:** makes the 9 grounds and the 8 landmarks of the inner world ([grounds.md](concept_art/inner_world/grounds.md), [landmarks.md](concept_art/inner_world/landmarks.md); T104), and names what else is to change there (T86).
-  3. Agent: takes in the pictures sent; builds the first room picked (T104, T105).
+  3. Agent: takes in the pictures sent; builds the smithy as the first room (T104, T105).
   4. **User:** talks over progression and economy (T96).
 - **Not looked through:** T63, T67, T70 and T72 were not touched. **Nobody checked:** the reworked content by hand; the battle on a phone; the new motions in the game.
 - **Tests:** 37 cases, 0 failures, run on 2026-12-25, headless.
@@ -43,7 +43,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | 1 | Progression and economy: the first quest; amounts of Qi and spirit stones | no draft yet | T96 |
 | 2 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
 | 3 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
-| 4 | Crafts: the four ranks and their challenge; joining one school of three | as drafted | T94 |
+| 4 | Crafts: one guild per craft, or three organisations per craft to choose from | one guild per craft, one sign | T94 |
 | 5 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
 | 6 | Inner world: what a landmark gives; the variants and upgrades of buildings | with the question of T90 | T91 |
 | 7 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
@@ -55,7 +55,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| The previews of the rooms | Whether each feels of a wuxia world; which is built first; whether the pictures stay straight | T105 |
+| The parts of the smithy | Whether floor and walls join into the chosen mood; which furnaces | T105 |
+| The previews of the other rooms | Whether each feels of a wuxia world; whether the pictures stay straight | T74 |
 | The first new pictures in the inner world | Whether the look holds there too, whether a landmark of 2 × 2 fits a home | T101, T98, T104 |
 | The inner world, second build (Overworld → map, key I or pause menu) | What else is to change (the user has more, not yet named); laying land, painting grounds, arrays, homes with a monster | T86 |
 | Catching with the Seal (Battle → Wild Monster) | The Seal button in the right panel: whether 1 square for one turn catches at all, whether a catch asks for more than a win, the wild side keeping off it | T97 |

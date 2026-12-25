@@ -1,10 +1,10 @@
 # The Overworld: Inside a Training Hall
 
-Prompts of the inside of a training and meditation hall; each is a complete code block to copy. The ground rules and the sizes: [overworld.md](../../overworld.md); the buildings: [outside.md](outside.md).
+Prompts of the inside of a training and meditation hall; each is a complete code block to copy. The ground rules and the sizes: [overworld.md](../../overworld.md); the buildings: [outside.md](../buildings/outside.md).
 
-**Status: draft, untried** in the look of [pixel_style.md](../../pixel_style.md) (T74); made once the preview of the room is liked ([rooms.md](rooms.md)). The file names are a draft (T63).
+**Status: draft, untried** in the look of [pixel_style.md](../../pixel_style.md) (T74); made once the preview of the room is liked ([previews.md](previews.md)). The file names are a draft (T63).
 
-- **The building:** the training hall ([outside.md](outside.md#training-hall--training_hallpng)): dark polished wood, red lacquer, bronze and incense.
+- **The building:** the training hall ([outside.md](../buildings/outside.md#training-hall--training_hallpng)): dark polished wood, red lacquer, bronze and incense.
 - **The base tile** is the floor; every other picture is fitted to it.
 - **Views** ([rule 12](../../overworld.md#ground-rules)): front and side for the dummy, the weapon rack and the drum; one view for the cushion, the incense burner and the weights.
 

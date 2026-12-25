@@ -1,10 +1,10 @@
 # The Overworld: Inside a Trading House
 
-Prompts of the inside of the buildings of trade: the trading house, the auction hall and the small shops; each is a complete code block to copy. The ground rules and the sizes: [overworld.md](../../overworld.md); the buildings: [outside.md](outside.md).
+Prompts of the inside of the buildings of trade: the trading house, the auction hall and the small shops; each is a complete code block to copy. The ground rules and the sizes: [overworld.md](../../overworld.md); the buildings: [outside.md](../buildings/outside.md).
 
-**Status: draft, untried** in the look of [pixel_style.md](../../pixel_style.md) (T74); made once the preview of the room is liked ([rooms.md](rooms.md)). The file names are a draft (T63).
+**Status: draft, untried** in the look of [pixel_style.md](../../pixel_style.md) (T74); made once the preview of the room is liked ([previews.md](previews.md)). The file names are a draft (T63).
 
-- **The building:** the auction hall, the trading house and the small shop ([outside.md](outside.md#trading-house--trading_housepng)): dark lacquer and muted red, dull gold, polished stone, porcelain and jade.
+- **The building:** the auction hall, the trading house and the small shop ([outside.md](../buildings/outside.md#trading-house--trading_housepng)): dark lacquer and muted red, dull gold, polished stone, porcelain and jade.
 - **The base tile** is the floor; every other picture is fitted to it.
 - **Views** ([rule 12](../../overworld.md#ground-rules)): front, back and side for the counter and the seats; front and side for the display shelf and the money chest; one view for the stand, the stage and the rug.
 

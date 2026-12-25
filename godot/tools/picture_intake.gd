@@ -31,7 +31,7 @@ func _init() -> void:
 		return
 	img.convert(Image.FORMAT_RGBA8)
 	var name := args[1].get_file().get_basename()
-	if PictureRules.is_ground(name) or PictureRules.WALLS.any(func(k: String) -> bool: return name.begins_with(k)):
+	if PictureRules.is_ground(name) or PictureRules.is_wall(name):
 		_finish(img, args[1])
 		return
 	var w := img.get_width()

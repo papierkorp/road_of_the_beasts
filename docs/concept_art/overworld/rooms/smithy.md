@@ -1,0 +1,197 @@
+# The Overworld: The Smithy
+
+The forge hall of the smiths. The furnace is its heart: a thing of its own, of which there are several.
+
+**Status: draft, untried**; the mood of floor and walls is that of the preview the user chose, a working value: [reference_smithy.png](reference_smithy.png). How a room is put together: [README.md](README.md). The file names are a draft (T63).
+
+## The Room
+
+### 1. Floor · `smithy_floor.png`
+
+```text
+a seamless tileable ground texture of a floor of large worn slabs of slate grey stone, about eight of them across the image, uneven edges, narrow dark joints, a few fine cracks, faint traces of soot and ash, mid-value like an overcast day, very low contrast, all details tiny, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
+```
+
+### 2. Middle Way · `smithy_floor_2.png`
+
+```text
+a seamless tileable ground texture of smooth trodden stone floor in muted warm grey, worn even by many feet, a few fine scratches and faint traces of ash, no joints, mid-value like an overcast day, very low contrast, all details tiny, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
+```
+
+### 3. Back Wall · `smithy_wall.png`
+
+```text
+a straight piece of the back wall of a smithy in old Chinese style, as wide as high, rough grey brick between brown timber beams, a thick beam along the top and one along the foot, faint soot toward the top, nothing hanging on it, a post on the left edge only so that copies side by side continue, for a wuxia / xianxia game, seen exactly from the front, flat, no perspective, fills the whole image edge to edge, no floor, no furniture, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, iron and umber brown palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 4. Front Wall · `smithy_front.png`
+
+```text
+a single straight piece of a low front wall of a room, knee-high to a person and much wider than high, its flat cut top seen from above as a light strip of pale grey stone, under it a short face of grey plaster and stone, a thin foot of dark slate blocks, both ends cut straight so that pieces continue, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, bone and umber brown palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 5. Side Wall · `smithy_side.png`
+
+```text
+a straight thin strip of the cut top of a side wall of a room, pale grey stone with a thin brown timber edge, running from the top edge to the bottom edge, about ten times as long as wide, both ends cut straight so that pieces continue, for a wuxia / xianxia game, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, no ground, no shadow, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 6. Post · `smithy_post.png`
+
+```text
+a single short square post beside an entrance, a little higher than knee-high to a person, brown worn timber with an iron band, a flat light cut top seen from above, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, iron and umber brown palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 7. Doorstep · `smithy_step.png`
+
+```text
+a single broad doorstep of light slate grey stone, ankle-high, about twice as wide as deep, a worn flat top seen from above and a short front edge, a few fine cracks, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated pale blue-grey, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+## Furnaces
+
+The heart of the room, one in each smithy; the better the smithy, the rarer the furnace. The flames, the flicker and the light on the floor are made by the game, so the pictures hold dim embers only.
+
+### 8. Brick Forge · `smithy_furnace.png`
+
+```text
+a single large forge of grey and red-brown brick, twice as tall as a person, a broad hearth with a wide square opening, only dim embers inside and no flames, a tapering brick hood and a short square chimney above it, an iron-edged stone shelf in front, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, the glow stays on the thing itself and does not color the background, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated grey, muted brick brown and iron palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 9. Dragon Furnace · `smithy_furnace_2.png`
+
+```text
+a single massive furnace of dark weathered bronze, twice as tall as a person, round-bellied on four clawed feet, its opening the wide mouth of a dragon's head, only dim embers inside and no flames, scales worn into the bronze, a ring of vents around its neck and a short flue on top, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, the glow stays on the thing itself and does not color the background, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated dull bronze, iron and umber brown palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 10. Earth Fire Furnace · `smithy_furnace_3.png`
+
+```text
+a single low broad furnace of black basalt blocks built around a deep crack in the rock, as tall as a person, thin lines of dull orange molten stone in the joints, a heavy arch of stone above the opening with worn carved runes, only dim embers inside and no flames, thick iron chains anchoring it on both sides, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, the glow stays on the thing itself and does not color the background, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated basalt grey, slate and dull orange palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 11. Starfall Furnace · `smithy_furnace_4.png`
+
+```text
+a single tall slender furnace of dark blue-grey meteor iron, twice as tall as a person, a pitted rough surface with thin silver seams, a narrow upright opening with a faint pale blue glow, four plain iron fins at its sides, a round stone base with carved star lines, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, the glow stays on the thing itself and does not color the background, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated dark blue-grey, silver grey and pale blue palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+## Fire Sources
+
+The fire that feeds a furnace, a thing of its own; the alchemists use the same.
+
+### 12. Coal Brazier · `fire_coal.png`
+
+```text
+a single round iron brazier on three short legs, knee-high to a person, filled with coals, only dim embers inside and no flames, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, the glow stays on the thing itself and does not color the background, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, iron and umber brown palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 13. Earth Fire Basin · `fire_earth.png`
+
+```text
+a single round basin of black stone set low on the floor, knee-high to a person, filled with slow dull orange molten stone under a dark cracked crust, worn carved runes round its rim, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated basalt grey, slate and dull orange palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 14. Spirit Flame Bowl · `fire_spirit.png`
+
+```text
+a single shallow bowl of pale jade on a carved stone pillar, waist-high to a person, an empty burnt hollow in its middle with a faint pale blue glow, no flames, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, the glow stays on the thing itself and does not color the background, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated pale jade, slate and pale blue palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 15. Fire Crystal · `fire_crystal.png`
+
+```text
+a single cluster of angular dull red crystals growing from a broken grey rock, knee-high to a person, a faint warm glow deep inside the crystals, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, the glow stays on the thing itself and does not color the background, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey and dull red palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+## Things
+
+### 16. Tongs and Small Hammers · `smithy_tools.png`
+
+```text
+a single wooden wall rail with two pairs of iron tongs and three small hammers hanging from it in a row, seen exactly from the front, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, iron and umber brown palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 17. Great Hammers · `smithy_tools_2.png`
+
+```text
+a single wooden wall rail with two great iron hammers with long handles hanging from it, seen exactly from the front, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, iron and umber brown palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 18. Chains · `smithy_chains.png`
+
+```text
+a single iron wall bar with three heavy iron chains with hooks of different length hanging from it, seen exactly from the front, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, iron and umber brown palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 19. Bellows · `smithy_bellows.png`
+
+```text
+a single large box bellows of wood and leather on a wooden frame, waist-high, a long handle sticking out of its front, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 20. Bellows, side · `smithy_bellows_side.png`
+
+```text
+a single large box bellows of wood and leather on a wooden frame, waist-high, a long handle sticking out of its front, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, seen straight from its side and not rotated, its front pointing to the left edge of the image, its side facing the camera, its edges exactly horizontal, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 21. Anvil · `smithy_anvil.png`
+
+```text
+a single heavy iron anvil on a thick tree stump, knee-high, a hammer lying across it, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, iron and umber brown palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 22. Anvil, side · `smithy_anvil_side.png`
+
+```text
+a single heavy iron anvil on a thick tree stump, knee-high, a hammer lying across it, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, seen straight from its side and not rotated, its front pointing to the left edge of the image, its side facing the camera, its edges exactly horizontal, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, iron and umber brown palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 23. Quench Trough · `smithy_trough.png`
+
+```text
+a single long stone trough of water for quenching, knee-high and twice as long as wide, the dark water still, an iron ladle hanging on its rim, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated pale blue-grey, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 24. Quench Trough, side · `smithy_trough_side.png`
+
+```text
+a single long stone trough of water for quenching, knee-high and twice as long as wide, the dark water still, an iron ladle hanging on its rim, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, seen straight from its side and not rotated, its front pointing to the left edge of the image, its side facing the camera, its edges exactly horizontal, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated pale blue-grey, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 25. Weapon Rack · `smithy_rack.png`
+
+```text
+a single low wooden rack with two unfinished sabres and two spears standing upright in it, chest-high to a person, blades of dull grey steel, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, iron and slate palette, mid-value like an overcast day, light foliage clearly lighter than the outlines, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 26. Coal Heap · `smithy_coal.png`
+
+```text
+a single heap of dark grey coal, knee-high to a person, angular lumps with lighter edges, a few small pieces beside it, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, iron and umber brown palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 27. Crate of Ore · `smithy_ore.png`
+
+```text
+a single open wooden crate filled with lumps of pale silvery ore, knee-high to a person, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 28. Crate of Copper Ore · `smithy_ore_2.png`
+
+```text
+a single open wooden crate filled with lumps of dull copper-colored ore, knee-high to a person, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 29. Crate of Scrap · `smithy_ore_3.png`
+
+```text
+a single open wooden crate filled with broken blades and bars of grey iron, knee-high to a person, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, iron and slate palette, mid-value like an overcast day, light foliage clearly lighter than the outlines, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 30. Grindstone · `smithy_grindstone.png`
+
+```text
+a single round grindstone in a wooden frame with a crank and a small water tray under it, waist-high to a person, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```

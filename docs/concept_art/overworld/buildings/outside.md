@@ -7,7 +7,8 @@ Prompts of the buildings of a wuxia and xianxia world, for every region until a 
 - **A world of its own:** grand old Chinese architecture of a fantasy world, not Japanese: pale plastered walls and stepped firewalls, dark timber and muted red lacquer, grey and dull glazed tiles, pale stone terraces, bronze and brass. No writing on signs and banners; the game sets its own.
 - **In a town** the buildings stand wall to wall in streets: 2 squares deep, 2, 3 or 4 squares wide, one height of the eaves; their ends straight and flush with a firewall, so that any two fit side by side. **In the country** a house stands on its own, its roof a little over its walls.
 - **What impresses:** a few landmarks much larger than the houses (a city gate, a pagoda, a colossal statue, the main hall of a clan), walled compounds of a clan or a school entered through a gate, and wide stairs and squares before the great buildings; the streets stay short.
-- **Inside:** previews of whole rooms ([rooms.md](rooms.md)); single things for training and meditation ([training.md](training.md)), alchemy and smithing ([workshop.md](workshop.md)), trade ([trade.md](trade.md)).
+- **Inside:** previews of whole rooms ([previews.md](../rooms/previews.md)); the parts and things of each room: [rooms](../rooms/README.md).
+- **Stalls** of village and city: [stalls.md](stalls.md); the signs of the crafts: [signs.md](signs.md).
 - **Fronts only:** the townhouses, the farmhouse and the barn cannot be entered.
 - **Several pictures per prompt,** the one chosen whose door sits in the middle and whose ends are straightest.
 
@@ -45,7 +46,7 @@ a single small shop in a townhouse in old Chinese style, about as wide as high, 
 
 ## Alchemist's Hall · `alchemist.png`
 
-The hall of a guild of alchemists, 6 × 3 squares, free-standing or in a compound; its workshop inside ([workshop.md](workshop.md)).
+The hall of a guild of alchemists, 6 × 3 squares, free-standing or in a compound; its workshop inside ([rooms](../rooms/README.md)).
 
 ```text
 a single great hall of a guild of alchemists in grand old Chinese style, a little wider than high, a broad two-storey hall of bone-colored plastered walls on a high base of grey stone, a roof of dark grey-green glazed tiles with upturned eaves edged in bronze, a wide stone terrace in front with a great bronze cauldron on three legs standing on it at one side, a faint warm glow under it, rows of drying racks hung with herbs and calabash gourds along the front of the upper floor, tall double doors of dark wood in the middle with bronze studs, a round window with a lattice above them, a tall slender brick chimney at each end, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the building faces the camera straight on and is not rotated, every roof is seen from above and larger than the wall strip under it, no side walls, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, the glow stays on the thing itself and does not color the background, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated pale blue-grey, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
@@ -53,7 +54,7 @@ a single great hall of a guild of alchemists in grand old Chinese style, a littl
 
 ## Smithy · `smithy.png`
 
-The forge hall of a guild of smiths, 6 × 3 squares, free-standing or in a compound; its forge seen through the open bay ([workshop.md](workshop.md)).
+The forge hall of a guild of smiths, 6 × 3 squares, free-standing or in a compound; its forge seen through the open bay ([rooms](../rooms/README.md)).
 
 ```text
 a single great forge hall of a guild of smiths in grand old Chinese style, wider than high, a long hall of dark grey brick on a high base of grey stone, a heavy roof of dark tiles with upturned eaves edged in iron, a wide open bay in the middle between two thick timber posts through which a great brick furnace glows orange, a huge iron anvil on a stone block before it, racks of swords, spears and halberds along the front, tall brick chimneys with stone caps at both ends, a giant iron hammer standing upright by the bay as a sign, thick iron straps round the posts, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the building faces the camera straight on and is not rotated, the roof is large and the front wall is a short strip, no side walls, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, the glow stays on the thing itself and does not color the background, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, iron and umber brown palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
@@ -61,7 +62,7 @@ a single great forge hall of a guild of smiths in grand old Chinese style, wider
 
 ## Hall of the Array Masters · `array_hall.png`
 
-The hall of a guild of array masters, 6 × 3 squares, free-standing or in a compound; its workshop inside ([rooms.md](rooms.md)).
+The hall of a guild of array masters, 6 × 3 squares, free-standing or in a compound; its workshop inside ([previews.md](../rooms/previews.md)).
 
 ```text
 a single great hall of a guild of formation array masters in grand old Chinese style, wider than high, a broad two-storey hall of pale grey stone with thin carved geometric lines, a roof of slate blue tiles with upturned eaves, a round stone terrace in front with four small stone pillars carrying pale crystals, tall double doors of dark wood in the middle, small plain flags along the eaves, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the building faces the camera straight on and is not rotated, every roof is seen from above and larger than the wall strip under it, no side walls, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
@@ -123,20 +124,6 @@ a single small lonely hut of a hermit in old Chinese style, wider than high, wal
 a single entrance to the ancient tomb of a great master in old Chinese style, wider than high, a massive front of weathered grey stone set into a low mossy mound, a tall closed double door of carved stone in the middle, two seated stone beasts on plinths beside it, broken stone steps before it, roots growing over the top, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, sage green and bone palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
 ```
 
-## Bazaar Stall · `stall.png`, `stall_2.png`
-
-One square wide and one deep; stalls stand in rows on a square, and the tamer walks between them.
-
-```text
-a single market stall of a bazaar, a wooden table on trestles under a square cloth awning of faded red on four bamboo poles, the table laden with bundles of herbs, small clay pots, carved talismans and a few gleaming stones, about as wide as a person is tall, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated muted ochre, bone and warm brown palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
-```
-
-**Second look** · `stall_2.png`
-
-```text
-a single market stall of a bazaar, a low wooden platform under a square cloth awning of muted slate blue on four bamboo poles, rolled rugs, bolts of patterned cloth and brass lamps laid out on it, about as wide as a person is tall, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
-```
-
 ## Auction Hall · `auction_hall.png`
 
 8 × 4 squares, free-standing on a square, a landmark of trade.
@@ -155,7 +142,7 @@ a single great trading house of a powerful merchant faction in grand old Chinese
 
 ## Training Hall · `training_hall.png`
 
-6 × 3 squares, free-standing or in a compound; inside: [training.md](training.md).
+6 × 3 squares, free-standing or in a compound; inside: [training.md](../rooms/training.md).
 
 ```text
 a single training hall of a martial school in grand old Chinese style, wider than high, a long single-storey hall on a low platform of pale stone, a dark tile roof with upturned eaves, muted dark red lacquered pillars along the front, tall wooden lattice doors folded open in the middle, a large drum on a wooden stand beside the doors, a plaque without writing over them, three wide stone steps before the doors, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the building faces the camera straight on and is not rotated, every roof is seen from above and larger than the wall strip under it, no side walls, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated pale blue-grey, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter

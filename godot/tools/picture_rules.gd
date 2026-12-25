@@ -17,11 +17,10 @@ const INNER := "res://overworld/inner_world/pictures/"
 const FOLDERS := [MAP, HOUSE, INNER]
 ## Pictures of the folders that are no picture of the world.
 const NOT_LOOKED_AT := ["editor_tiles"]
-## The wall of a room: a flat piece edge to edge, held to the ranges of the colours alone.
-const WALLS := ["interior_wall"]
 const PROMPT_FILES := ["overworld/meadow/outside.md", "overworld/meadow/interior.md", "inner_world/grounds.md",
-		"overworld/buildings/rooms.md",
-		"overworld/buildings/outside.md", "overworld/buildings/workshop.md", "overworld/buildings/trade.md", "overworld/buildings/training.md",
+		"overworld/rooms/previews.md", "overworld/rooms/smithy.md", "overworld/rooms/alchemy.md", "overworld/rooms/reception.md",
+		"overworld/rooms/trade.md", "overworld/rooms/training.md",
+		"overworld/buildings/outside.md", "overworld/buildings/stalls.md", "overworld/buildings/signs.md",
 		"overworld/mountain/outside.md", "overworld/mountain/interior.md", "overworld/desert/outside.md", "overworld/desert/interior.md",
 		"overworld/snow/outside.md", "overworld/snow/interior.md",
 		"inner_world/landmarks.md", "inner_world/arrays.md", "inner_world/buildings.md", "inner_world/deco.md"]
@@ -87,15 +86,20 @@ static func look_at(img: Image, path: String) -> Dictionary:
 	var out := {file = name, line = "", why = PackedStringArray()}
 	if is_ground(name):
 		_look_at_ground(img, out)
-	elif WALLS.any(func(w: String) -> bool: return name.begins_with(w)):
+	elif is_wall(name):
 		_judge_colours(_measure(img), out)
 	else:
 		_look_at_thing(img, wide_of(path), out)
 	return out
 
 
+## The wall of a room (`<room>_wall`, `_wall_2`): a flat piece edge to edge, held to the ranges of the colours alone.
+static func is_wall(name: String) -> bool:
+	return name.contains("_wall")
+
+
 static func is_ground(name: String) -> bool:
-	return name == "ledge" or name.begins_with("ground_") or name.begins_with("inner_") or name.begins_with("interior_floor")
+	return name == "ledge" or name.begins_with("ground_") or name.begins_with("inner_") or name.contains("_floor")
 
 
 static func _look_at_thing(img: Image, wide: float, out: Dictionary) -> void:
