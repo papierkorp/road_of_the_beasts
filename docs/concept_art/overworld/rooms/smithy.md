@@ -2,7 +2,7 @@
 
 The forge hall of the smiths. The furnace is its heart: a thing of its own, of which there are several.
 
-**Status: draft;** in the game are back wall, front wall, brick forge, dragon furnace (lifted, it was too dark), tongs and small hammers; the others are untried; the mood of floor and walls is that of the preview the user chose, a working value: [reference_smithy.png](reference_smithy.png). How a room is put together: [README.md](README.md). The file names are a draft (T63).
+**Status: draft;** in the game are floor, back wall, front wall, brick forge, dragon furnace (lifted, it was too dark), tongs and small hammers; the others are untried; the mood of floor and walls is that of the preview the user chose, a working value: [reference_smithy.png](reference_smithy.png). How a room is put together: [README.md](README.md). The file names are a draft (T63).
 
 **Two floors:** the dark slabs lie around, the lighter middle way leads from the door to the furnace; the game lays a thin strip of cut stone between them.
 
@@ -17,7 +17,7 @@ a seamless tileable ground texture of a wide stone floor seen from far away, man
 ### 2. Middle Way · `smithy_floor_2.png`
 
 ```text
-a seamless tileable ground texture of smooth trodden stone floor in muted warm grey, worn even by many feet, a few fine scratches and faint traces of ash, no joints, mid-value like an overcast day, very low contrast, all details tiny, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
+a seamless tileable ground texture of a floor of very large dark warm grey stone slabs, dark charcoal grey with a hint of brown, about three slabs across the image, worn smooth by many feet, hairline joints only slightly darker than the stone, a few fine scratches and small chips, faint traces of ash, clearly stone and not sand or plaster, darker than mid-grey, mid-value like an overcast day, very low contrast, all details tiny, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```
 
 ### 3. Back Wall · `smithy_wall.png`
@@ -196,4 +196,48 @@ a single open wooden crate filled with broken blades and bars of grey iron, knee
 
 ```text
 a single round grindstone in a wooden frame with a crank and a small water tray under it, waist-high to a person, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+## Doors and Storeys
+
+In the game as plain drawings, in the smithy of the guild.
+
+### 31. Door, frame · `smithy_door.png`
+
+An empty frame; the game hangs the leaves into it and opens them when the tamer comes near.
+
+```text
+a single door frame of heavy brown timber with iron corner bands, its front laid out flat, higher than wide, a thick beam on top and a post on each side, the opening inside it one plain empty dark grey surface, no door leaf in it, for a wuxia / xianxia game, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, no ground, no shadow, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, iron and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 32. Door, leaf · `smithy_door_leaf.png`
+
+The left leaf; the game turns it over for the right one.
+
+```text
+a single narrow door leaf of upright brown timber boards, its front laid out flat, about twice as high as wide, two iron bands across it, a small iron ring as a handle near its right edge, straight edges, no frame around it, for a wuxia / xianxia game, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, no ground, no shadow, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, iron and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 33. Stairs up · `smithy_stairs.png`
+
+1.2 squares wide.
+
+```text
+a single straight flight of plain wooden stairs leading up and away from the camera, narrow and much longer than wide, the lowest step in front at the bottom of the image and the highest at the top, about ten broad worn steps, a thin timber string on each side, no railing, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, iron and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 34. Stairs down · `smithy_stairs_down.png`
+
+The opening in the floor of the upper storey, 1.2 squares wide.
+
+```text
+a single narrow rectangular opening in a floor framed by thin brown timber beams, much longer than wide, a flight of wooden steps inside it leading down from the top edge toward the bottom edge, each step darker than the one before, dark grey at the bottom end, for a wuxia / xianxia game, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, no ground, no shadow, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, iron and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+### 35. Upper Floor · `smithy_floor_upper.png`
+
+The floor of the upper storey.
+
+```text
+a seamless tileable ground texture of a floor of worn dark brown wooden boards running from left to right, about sixteen boards from top to bottom, hairline joints only slightly darker than the wood, faint grain, a few small nails, mid-value like an overcast day, very low contrast, all details tiny, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```

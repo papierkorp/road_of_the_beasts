@@ -17,9 +17,19 @@ const SIZE := {
 	"smithy_bellows": Vector3(0.8, 0.5, 0.6), "smithy_anvil": Vector3(0.75, 0.4, 0.4),
 	"smithy_trough_side": Vector3(0.7, 1.5, 0.35), "smithy_rack": Vector3(1.2, 0.3, 0.8),
 	"smithy_coal": Vector3(1.1, 0.6, 0.35), "smithy_ore": Vector3(0.6, 0.45, 0.35), "smithy_grindstone": Vector3(0.7, 0.4, 0.6),
+	"smithy_door": Vector3(1.3, 0.0, 2.75), "smithy_stairs": Vector3(1.2, 2.0, 2.2), "smithy_stairs_down": Vector3(1.2, 2.0, 0.0),
+	"smithy_desk": Vector3(1.7, 0.7, 0.45), "smithy_shelf": Vector3(1.6, 0.4, 1.3), "smithy_chest": Vector3(0.8, 0.45, 0.4),
+	"smithy_cushion": Vector3(0.6, 0.5, 0.1),
 }
 ## Where the fire burns in a picture, in shares of it; the game makes the flames (`fire.gdshader`).
 const FIRE := {"smithy_furnace": Rect2(0.25, 0.535, 0.5, 0.15), "smithy_furnace_2": Rect2(0.35, 0.56, 0.3, 0.215)}
+## The ways on from a room, by the end of their name: where the tamer has to step, in squares from the foot, and the
+## direction it walks there. The place itself is `leads_to`.
+const WAYS := {
+	"_door": {on = Rect2(-0.45, -0.1, 0.9, 0.4), to = Vector2i(0, -1)},
+	"_stairs": {on = Rect2(-0.6, -1.0, 1.2, 0.4), to = Vector2i(0, -1)},
+	"_stairs_down": {on = Rect2(-0.6, -2.1, 1.2, 0.45), to = Vector2i(0, 1)},
+}
 const BLOCK_COLOR := Color(0.47, 0.43, 0.39)
 
 ## The name of its picture, also of one not made yet.
@@ -33,6 +43,16 @@ const BLOCK_COLOR := Color(0.47, 0.43, 0.39)
 		wide = value
 		_fit()
 
+## Squares deep; 0 takes the depth of its kind.
+@export var deep := 0.0:
+	set(value):
+		deep = value
+		_fit()
+## For a door or stairs: the room it leads to, and the Marker2D there on which the tamer comes in (turned by its rotation,
+## 0 looking north).
+@export_file("*.tscn") var leads_to := ""
+@export var arrive := "Start"
+
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -44,12 +64,20 @@ static func size_of(name: String) -> Vector3:
 	return SIZE.get(name, SIZE.get(name.rstrip("0123456789").trim_suffix("_"), Vector3.ZERO))
 
 
-## Its size in squares, by `wide` when that is set.
+## How it leads on, one of `WAYS`; empty when it does not.
+func way() -> Dictionary:
+	for end: String in ["_stairs_down", "_stairs", "_door"]:
+		if what.ends_with(end):
+			return WAYS[end]
+	return {}
+
+
+## Its size in squares, by `wide` and `deep` where they are set.
 func size() -> Vector3:
 	var s := size_of(what)
 	if s == Vector3.ZERO:
 		s = Vector3(1.0, 0.4, 0.5)
-	return Vector3(wide, s.y, s.z) if wide > 0.0 else s
+	return Vector3(wide if wide > 0.0 else s.x, deep if deep > 0.0 else s.y, s.z)
 
 
 ## Its foot in squares.

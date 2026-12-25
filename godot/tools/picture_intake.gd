@@ -100,9 +100,11 @@ func _lift(img: Image) -> void:
 			if c.a > 0.0 and c.v > 0.3 and c.s < 0.5:
 				lit += Vector3(c.r, c.g, c.b)
 	lit /= maxf(0.001, maxf(lit.x, maxf(lit.y, lit.z)))
+	var ground := PictureRules.is_ground(OS.get_cmdline_user_args()[1].get_file().get_basename())
+	var least := PictureRules.GROUND_BRIGHT.x if ground else PictureRules.THING_BRIGHT.x
 	for step in 12:
 		var m := PictureRules.measure(img)
-		if m.bright >= PictureRules.THING_BRIGHT.x + 0.01 and m.black <= PictureRules.BLACK_MOST:
+		if m.bright >= least + 0.01 and m.black <= PictureRules.BLACK_MOST:
 			print("lifted in %d steps" % step)
 			return
 		for y in img.get_height():
@@ -111,7 +113,7 @@ func _lift(img: Image) -> void:
 				if c.a == 0.0 or c.v == 0.0:
 					continue
 				var part := Vector3(c.r, c.g, c.b) / c.v
-				if c.s < 0.5:
+				if c.s < 0.5 and not ground:
 					part = part.lerp(lit, 0.25)
 				part *= pow(c.v, 0.92)
 				img.set_pixel(x, y, Color(part.x, part.y, part.z, c.a))

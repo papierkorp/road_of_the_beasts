@@ -1,0 +1,106 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://overworld/interior/room.gd" id="1"]
+[ext_resource type="TileSet" path="res://overworld/interior/room_tiles.tres" id="2"]
+[ext_resource type="Script" path="res://overworld/interior/room_thing.gd" id="3"]
+
+[node name="SmithyGuildStore" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1")
+floor_pictures = Array[String](["smithy_floor", "smithy_floor_2"])
+out_to = "res://overworld/interior/smithy_guild.tscn"
+out_at = "FromStore"
+
+[node name="Map" type="Node2D" parent="."]
+
+[node name="Floor" type="TileMapLayer" parent="Map"]
+tile_map_data = PackedByteArray("AAAAAAIAAAAAAAAAAAABAAIAAAAAAAAAAAACAAIAAAAAAAAAAAADAAIAAAAAAAAAAAAEAAIAAAAAAAAAAAAFAAIAAAAAAAAAAAAAAAMAAAAAAAAAAAABAAMAAAAAAAAAAAACAAMAAAAAAAAAAAADAAMAAAAAAAAAAAAEAAMAAAAAAAAAAAAFAAMAAAAAAAAAAAAAAAQAAAAAAAAAAAABAAQAAAAAAAAAAAACAAQAAAAAAAAAAAADAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAAFAAQAAAAAAAAAAAACAAUAAAACAAAAAAADAAUAAAACAAAAAAA=")
+tile_set = ExtResource("2")
+
+[node name="Walls" type="Node2D" parent="Map"]
+
+[node name="Wall1" type="Sprite2D" parent="Map/Walls"]
+position = Vector2(64, 128)
+script = ExtResource("3")
+what = "smithy_wall"
+
+[node name="Wall2" type="Sprite2D" parent="Map/Walls"]
+position = Vector2(192, 128)
+script = ExtResource("3")
+what = "smithy_wall"
+
+[node name="Wall3" type="Sprite2D" parent="Map/Walls"]
+position = Vector2(320, 128)
+script = ExtResource("3")
+what = "smithy_wall"
+
+[node name="SideLeft" type="Sprite2D" parent="Map/Walls"]
+position = Vector2(-9.6, 362.667)
+script = ExtResource("3")
+what = "smithy_side"
+deep = 5.667
+
+[node name="SideRight" type="Sprite2D" parent="Map/Walls"]
+position = Vector2(393.6, 362.667)
+script = ExtResource("3")
+what = "smithy_side"
+deep = 5.667
+
+[node name="Front1" type="Sprite2D" parent="Map/Walls"]
+position = Vector2(64, 362.667)
+script = ExtResource("3")
+what = "smithy_front"
+wide = 2
+
+[node name="Front2" type="Sprite2D" parent="Map/Walls"]
+position = Vector2(320, 362.667)
+script = ExtResource("3")
+what = "smithy_front"
+wide = 2
+
+[node name="GreatHammers" type="Sprite2D" parent="Map/Walls"]
+position = Vector2(198.4, 89.6)
+script = ExtResource("3")
+what = "smithy_tools_2"
+
+[node name="Things" type="Node2D" parent="Map"]
+y_sort_enabled = true
+
+[node name="Shelf1" type="Sprite2D" parent="Map/Things"]
+position = Vector2(67.2, 160)
+script = ExtResource("3")
+what = "smithy_shelf"
+
+[node name="Shelf2" type="Sprite2D" parent="Map/Things"]
+position = Vector2(316.8, 160)
+script = ExtResource("3")
+what = "smithy_shelf"
+
+[node name="Ore1" type="Sprite2D" parent="Map/Things"]
+position = Vector2(28.8, 224)
+script = ExtResource("3")
+what = "smithy_ore"
+
+[node name="Ore2" type="Sprite2D" parent="Map/Things"]
+position = Vector2(28.8, 268.8)
+script = ExtResource("3")
+what = "smithy_ore_2"
+
+[node name="Ore3" type="Sprite2D" parent="Map/Things"]
+position = Vector2(28.8, 313.6)
+script = ExtResource("3")
+what = "smithy_ore_3"
+
+[node name="Coal" type="Sprite2D" parent="Map/Things"]
+position = Vector2(339.2, 307.2)
+script = ExtResource("3")
+what = "smithy_coal"
+
+[node name="Chest" type="Sprite2D" parent="Map/Things"]
+position = Vector2(348.8, 236.8)
+script = ExtResource("3")
+what = "smithy_chest"
+
+[node name="Start" type="Marker2D" parent="Map"]
+position = Vector2(192, 300.8)
