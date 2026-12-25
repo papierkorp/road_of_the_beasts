@@ -101,7 +101,7 @@ func things() -> Array[WorldThing]:
 	var holder := get_node_or_null("Things")
 	if holder != null:
 		for n in holder.get_children():
-			if n is WorldThing and (n as WorldThing).texture != null:
+			if n is WorldThing and (n as WorldThing).kind() != "":
 				out.append(n)
 	return out
 

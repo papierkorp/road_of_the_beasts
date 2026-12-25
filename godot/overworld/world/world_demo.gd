@@ -6,7 +6,6 @@ extends Control
 ## where it was, and a beaten monster is gone from the map until the game is started again. The map is laid out in the editor, in the child `Map` of the scene (`WorldMap`: grounds,
 ## rises, what stands, the markers); this script reads it and builds the world at the size of the window.
 
-const INTERIOR_SCENE := "res://overworld/interior/smithy.tscn"
 ## The square the tamer stands on when it comes out of a house: in front of the door it went in by.
 static var _outside := Vector2i(-1, -1)
 const BATTLE_SCENE := "res://battle/screen/battle.tscn"
@@ -37,17 +36,18 @@ const SHADOW := {"tree": 0.6, "sign": 0.5}
 const BASE := {"tree": Vector2(0.5, 0.3), "bush": Vector2(0.65, 0.35),
 		"rock": Vector2(0.8, 0.45), "sign": Vector2(0.3, 0.2)}
 ## A thing with straight walls lies on a soft box instead, so wide a share of its width and 0.8 squares deep.
-const BOX_SHADOW := {"house": 0.9}
+const BOX_SHADOW := {"house": 0.9, "smithy": 0.9, "guild_smithy": 0.9}
 ## The houses by their kind: their squares, the middle of their front row on the foot of the picture, and the
 ## squares of the front row that are the door.
-const HOUSES := {"house": {size = Vector2i(4, 3), door = [1, 2]}}
+const HOUSES := {"house": {size = Vector2i(4, 3), door = [1, 2]}, "smithy": {size = Vector2i(4, 3), door = [1, 2]},
+		"guild_smithy": {size = Vector2i(6, 3), door = [2, 3]}}
 ## and casts its outline, so much lower than itself and leaning so far (radians) to the right.
 const CAST_HEIGHT := 0.55
 const CAST_LEAN := 0.75
 const DIRS := Walker.DIRS
 
 ## What a figure behind it shows through as an outline: a house or a tree.
-const COVERS: Array[String] = ["house", "tree"]
+const COVERS: Array[String] = ["house", "smithy", "guild_smithy", "tree"]
 ## The figure behind something: a pale line round it and a faint dark fill, so that it reads on light leaves and
 ## on a dark trunk alike; the line so many pixels of the figure's picture wide.
 const GHOST := Color(0.08, 0.1, 0.09, 0.3)
@@ -114,7 +114,7 @@ var _rises: Array[Rect2i] = []
 var _blocked := {}                        # square -> true: nothing walks there
 var _taken := {}                          # square -> true: a thing stands there; no monster is put on it
 var _solids: Array[Rect2] = []            # the bases of the standing things, in squares
-var _doors := {}                          # square -> true: the door of a house's front row, entered from below
+var _doors := {}                          # square -> the scene behind it: the door of a house's front row, entered from below
 var _player: Node2D
 var _walker: Walker                       # the tamer's feet and how they walk
 var _pause: PauseMenu                     # Escape: continue, settings, main menu
@@ -286,7 +286,8 @@ func _build() -> void:
 				for dx in h.size.x:
 					_blocked[corner + Vector2i(dx, dy)] = true
 			for dx: int in h.door:
-				_doors[corner + Vector2i(dx, h.size.y - 1)] = true
+				if thing.leads_to != "":
+					_doors[corner + Vector2i(dx, h.size.y - 1)] = thing.leads_to
 		_stand(thing)
 	var start: Array[Vector2i] = _map.squares("Start")
 	_player = _figure("tamer", &"")
@@ -345,13 +346,21 @@ func _stand(thing: WorldThing) -> void:
 		_solids.append(Rect2(holder.position / _t + Vector2(0.06 - b.x / 2.0, 0.18 - b.y), b))
 	var wide := thing.squares_wide()
 	var s := Sprite2D.new()
-	s.texture = thing.texture
+	s.texture = thing.texture if thing.texture != null else Placeholder.thing(Vector2(wide, WorldThing.BLOCK.x), WorldThing.BLOCK.y, WorldThing.BLOCK_COLOR)
 	s.flip_h = thing.flip_h
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	s.scale = Vector2.ONE * _t * wide / s.texture.get_width()
 	s.position = Vector2(0, _t * WorldThing.DROP - s.texture.get_height() * s.scale.y / 2.0)
 	Pixels.dress(s)
 	holder.add_child(s)
+	if thing.texture == null:
+		if HOUSES.has(kind):                  # the door of the block, where one goes in
+			var door := ColorRect.new()
+			door.color = Placeholder.LINE
+			door.size = Vector2(0.9, 0.85) * _t
+			door.position = Vector2(-0.45, WorldThing.DROP - 0.87) * _t
+			holder.add_child(door)
+		Placeholder.name_it(holder, s, kind.capitalize(), _t)
 	if kind in COVERS:
 		_covers.append({sprite = s, foot = holder.position.y + _t * WorldThing.DROP})
 	_stage.add_child(holder)
@@ -551,9 +560,10 @@ func _show_ghosts() -> void:
 func _walk(dir: Vector2, delta: float) -> void:
 	var pos := _walker.pos
 	var step := _walker.stride(dir, delta)
-	if step.y < 0.0 and _doors.has(Vector2i((pos + Vector2(0, Walker.FOOT.position.y + step.y)).floor())):
+	var door := Vector2i((pos + Vector2(0, Walker.FOOT.position.y + step.y)).floor())
+	if step.y < 0.0 and _doors.has(door):
 		_outside = _walker.square()
-		get_tree().change_scene_to_file(INTERIOR_SCENE)
+		get_tree().change_scene_to_file(_doors[door])
 		return
 	for w in _wild:
 		var at: Vector2 = w.node.position / _t

@@ -180,20 +180,6 @@ layout_mode = 2
 tooltip_text = "The tamer's own world: build it out and walk in it. A random one to look at is in the cheat menu."
 text = "Inner World"
 
-[node name="SmithyButton" type="Button" parent="Center/Col/WorldMenu"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 60)
-layout_mode = 2
-tooltip_text = "A room to walk in: the smithy with a forge of brick."
-text = "Smithy"
-
-[node name="SmithyGuildButton" type="Button" parent="Center/Col/WorldMenu"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 60)
-layout_mode = 2
-tooltip_text = "The same room with the dragon furnace."
-text = "Smithy of the Guild"
-
 [node name="SmithingButton" type="Button" parent="Center/Col/WorldMenu"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 60)

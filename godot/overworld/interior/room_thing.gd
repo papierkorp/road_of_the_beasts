@@ -19,7 +19,7 @@ const SIZE := {
 	"smithy_coal": Vector3(1.1, 0.6, 0.35), "smithy_ore": Vector3(0.6, 0.45, 0.35), "smithy_grindstone": Vector3(0.7, 0.4, 0.6),
 }
 ## Where the fire burns in a picture, in shares of it; the game makes the flames (`fire.gdshader`).
-const FIRE := {"smithy_furnace": Rect2(0.29, 0.54, 0.42, 0.165), "smithy_furnace_2": Rect2(0.375, 0.59, 0.25, 0.19)}
+const FIRE := {"smithy_furnace": Rect2(0.25, 0.535, 0.5, 0.15), "smithy_furnace_2": Rect2(0.35, 0.56, 0.3, 0.215)}
 const BLOCK_COLOR := Color(0.47, 0.43, 0.39)
 
 ## The name of its picture, also of one not made yet.

@@ -2,7 +2,7 @@
 
 Prompts of the buildings of a wuxia and xianxia world, for every region until a region has its own; each is a complete code block to copy. The ground rules and the sizes: [overworld.md](../../overworld.md). Which buildings a map has and which can be entered are not defined (T67).
 
-**Status: draft, untried** in the look of [pixel_style.md](../../pixel_style.md) (T74). No picture of these is in the game. The file names are a draft (T63).
+**Status: draft, untried** in the look of [pixel_style.md](../../pixel_style.md) (T74). No picture of these is in the game; the two smithies stand on the map as blocks. The file names are a draft (T63).
 
 - **A world of its own:** grand old Chinese architecture of a fantasy world, not Japanese: pale plastered walls and stepped firewalls, dark timber and muted red lacquer, grey and dull glazed tiles, pale stone terraces, bronze and brass. No writing on signs and banners; the game sets its own.
 - **In a town** the buildings stand wall to wall in streets: 2 squares deep, 2, 3 or 4 squares wide, one height of the eaves; their ends straight and flush with a firewall, so that any two fit side by side. **In the country** a house stands on its own, its roof a little over its walls.
@@ -53,6 +53,14 @@ a single great hall of a guild of alchemists in grand old Chinese style, a littl
 ```
 
 ## Smithy · `smithy.png`
+
+The smithy of a village, 4 × 3 squares, on its own; its door in the middle; its room: [smithy.md](../rooms/smithy.md).
+
+```text
+a single small village smithy in old Chinese style, wider than high, low walls of grey brick between brown timber posts on a low base of grey stone, a large plain roof of worn dark grey tiles with slightly upturned eaves, a square brick chimney on the roof at the right, a wide open doorway in the middle of the front with a faint orange glow deep inside, a stack of firewood and an anvil on a tree stump beside the doorway, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the building faces the camera straight on and is not rotated, the roof is large and the front wall is a short strip, no side walls, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, the glow stays on the thing itself and does not color the background, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, iron and umber brown palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+## Smithy of the Guild · `guild_smithy.png`
 
 The forge hall of a guild of smiths, 6 × 3 squares, free-standing or in a compound; its forge seen through the open bay ([rooms](../rooms/README.md)).
 

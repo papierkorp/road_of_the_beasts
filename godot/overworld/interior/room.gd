@@ -19,12 +19,15 @@ const WAY_TILE := 1
 const STEP_TILE := 2
 ## The plain grounds of a floor without a picture, by the tile.
 const FLOOR_COLORS: Array[Color] = [Color(0.31, 0.33, 0.37), Color(0.35, 0.345, 0.34), Color(0.45, 0.49, 0.5)]
+## The strip of cut stone between the middle way and the floor beside it, and how wide it is in squares.
+const KERB_COLOR := Color(0.44, 0.45, 0.46)
+const KERB_WIDE := 0.09
 ## Around the room.
 const OUTSIDE := Color(0.27, 0.32, 0.34)
 ## Squares round the floor the view may show: the back wall above it, the cut walls beside and below it.
 const ROUND := Vector4(0.4, 2.0, 0.4, 0.0)
 ## The light of a fire on the floor: its color and its width in squares.
-const GLOW := Color(0.95, 0.5, 0.2, 0.34)
+const GLOW := Color(0.95, 0.5, 0.2, 0.2)
 const GLOW_WIDE := 5.0
 
 ## The pictures of the floor and of the middle way, by name.
@@ -160,6 +163,17 @@ func _lay_floor() -> void:
 					part.draw_texture_rect_region(tex, Rect2(Vector2(c) * _t, Vector2.ONE * _t),
 							Rect2(Vector2(c) / FLOOR_SPAN * tex.get_size(), tex.get_size() / FLOOR_SPAN)))
 		_world.add_child(part)
+	var kerb := Node2D.new()
+	kerb.draw.connect(func() -> void:
+		for c in _floor.get_used_cells():
+			for side: int in [0, 1]:
+				if _tile_at(c) == WAY_TILE and _tile_at(c + Vector2i(side * 2 - 1, 0)) == FLOOR_TILE:
+					var r := Rect2((c.x + side - KERB_WIDE / 2.0) * _t, c.y * _t, KERB_WIDE * _t, _t)
+					kerb.draw_rect(r, KERB_COLOR)
+					for x in [r.position.x, r.end.x]:
+						kerb.draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), KERB_COLOR.darkened(0.45), Pixels.BLOCK * 1.5)
+					kerb.draw_line(r.position, r.position + Vector2(r.size.x, 0), KERB_COLOR.darkened(0.35), Pixels.BLOCK))
+	_world.add_child(kerb)
 
 
 ## The thing as the game shows it, its foot at the middle of the node: its picture, or a block with its name.
@@ -184,7 +198,7 @@ func _picture_of(thing: RoomThing) -> Node2D:
 		fire.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://overworld/interior/fire.gdshader")
-		mat.set_shader_parameter("cells", (fire.size / (Pixels.BLOCK * 2.0)).round())
+		mat.set_shader_parameter("cells", (fire.size / (Pixels.BLOCK * 1.5)).round())
 		fire.material = mat
 		holder.add_child(fire)
 	return holder

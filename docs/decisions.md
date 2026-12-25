@@ -289,6 +289,7 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-25 | Each craft has a sign | Alchemy, smithing and arrays each one, on the building, inside, perhaps on robes; a working value | no signs | the user: a guild is known by its sign | [overworld.md](concept_art/overworld.md#rooms) |
 | 2026-12-25 | Village, city and closed grounds | They trade and build differently, a sect sells nothing; a working value. Regional differences are left open until seen in the game | the same stalls everywhere; deciding the regions now | the user | [overworld.md](concept_art/overworld.md#places) |
 | 2026-12-25 | One guild for each craft | Recognised by all, in every city and region; sects and clans may practise a craft too, but only in their own territory: two separate things; a working value | three organisations per craft, one of them joined as a school | the user: does not remember it, strike it | [inner_world.md §4](inner_world/inner_world.md#4-crafts) |
+| 2026-12-25 | Rooms are reached through their buildings | A building stands on the map and its door leads into its room; without a picture it stands as a placeholder | an entry in the main menu for each building | the user | [godot/README.md](../godot/README.md) |
 
 ## Way of Working
 

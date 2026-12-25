@@ -13,7 +13,8 @@
 - The floor of the reception hall a little darker than in the preview, so that figures read on it.
 - Flames, steam, flicker and light on the floor made by the game.
 - The smithy 8 × 4 squares, so that all of it is seen at once; the wall 2 squares high, the furnaces 1.7 and 1.95 wide; where each thing stands.
-- The brick forge in the plain smithy, the dragon furnace in that of the guild.
+- The brick forge in the smithy of a village, the dragon furnace in that of the guild; both stand on the map as blocks (4 × 3 and 6 × 3 squares), the old house there is closed.
+- Two floors: dark slabs around, a lighter middle way from the door to the heart, a strip of cut stone between.
 
 ## To do
 

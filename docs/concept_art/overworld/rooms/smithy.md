@@ -4,6 +4,8 @@ The forge hall of the smiths. The furnace is its heart: a thing of its own, of w
 
 **Status: draft;** in the game are back wall, front wall, brick forge, dragon furnace (lifted, it was too dark), tongs and small hammers; the others are untried; the mood of floor and walls is that of the preview the user chose, a working value: [reference_smithy.png](reference_smithy.png). How a room is put together: [README.md](README.md). The file names are a draft (T63).
 
+**Two floors:** the dark slabs lie around, the lighter middle way leads from the door to the furnace; the game lays a thin strip of cut stone between them.
+
 ## The Room
 
 ### 1. Floor · `smithy_floor.png`
