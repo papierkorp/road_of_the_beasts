@@ -27,7 +27,7 @@ Handover of 2026-12-25, after the first room was built (T105).
 - **Rooms (T105, T74):** **two smithies stand in the game** (map, east along the path); the guild's has a store room, an upper storey and a grinding room as a test; the mood of smithy, alchemy workshop and reception hall is chosen; each has a file with all its parts as prompts, with four furnaces, four cauldrons and four fire sources ([rooms](concept_art/overworld/rooms/README.md)); previews of the 11 other rooms, signs of the crafts and stalls are prompts too. Village, city and closed grounds differ ([overworld.md](concept_art/overworld.md#places)); regional differences wait for the game.
 - **The inner world** (T86, T90, T93): a ground now fills its squares (the uneven line lies on their edge); the user wants to change more there, not yet named; everything is a working value. T73 and T98 are rewritten for 60° and the pixel look, as are all prompts of the overworld now.
 - **Next, in this order:**
-  1. **User:** talks over progression, the inner world and its buildings (T91, then T90, T94, T96).
+  1. **User:** talks over the progression of monster and tamer and which buildings there are (T91), then T90, T96; crafts, collection and story later.
   2. Agent: lays the city out on the map with blocks (gate, square, street, guild halls, trading house); **User:** makes its few large pictures ([outside.md](concept_art/overworld/buildings/outside.md); T74).
   3. Later: the grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105): breadth before depth.
 - **Not looked through:** T63, T67, T70 and T72 were not touched. **Nobody checked:** the reworked content by hand; the battle on a phone; the new motions in the game.
@@ -39,7 +39,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Inner world: fewer buildings, one place for each progression; three levels with a pick of one of two; what a landmark gives | as drafted | T91 |
+| 1 | Inner world: which buildings there are, and what those for growth do (monster and tamer first) | 11 as drafted; points taken back and spent anew there | T91 |
 | 2 | Progression and economy: the first quest; amounts of Qi and spirit stones | no draft yet | T96 |
 | 3 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
 | 4 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |

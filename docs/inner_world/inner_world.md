@@ -20,7 +20,7 @@ The tamer's own world, beside the overworld.
 ## 2. Building It Out
 
 - **The tamer builds it out alone:** grounds, things and buildings, which come from the overworld as blueprints, built with materials, or bought.
-- **Only the Heart of the World stands from the start;** the player builds the others, the Meditation Pavilion first (no stage rises without it); its blueprint is the reward of the first quest.
+- **Only the Heart of the World stands from the start,** and it is enough: the tamer and every monster can grow with it alone. No other building is ever needed to get on; each one helps, and the player builds which and where they like, so that no two inner worlds look alike.
 - **A blueprint of a building** names its materials; with all in the inventory it can be built. Plain ones are bought in towns, rare ones found or won; learning a craft gives that of its workshop.
 - **Upgrades of the inner world** come with the tamer's stage rises, as choices in its tree: one picked shuts out the other ([tamer.md §2](../battle/tamer.md#2-stages)); which they are: §6.
 - **A building is upgraded twice with materials,** which makes it stronger. A rare blueprint is a variant with an ability of its own (as a cauldron that brews two pills at once): the building is changed where it stands and keeps its upgrades.
@@ -93,7 +93,7 @@ The tamer's own world, beside the overworld.
 - **Worn pieces and arrays belong to a stage,** stronger at a higher one; nothing wears out. Pills are what is used up.
 - **Everything a craft makes can also be bought;** making it oneself, once learned, is cheaper.
 - **One guild for each craft** (alchemy, smithing, arrays), recognised by all and present in every city and every region. **Sects and clans** are something else: some practise a craft too, but only in their own territory.
-- **A craft rises by quests;** a new rank is won by a challenge. What the guilds do beyond that, and what a sect's craft offers: not defined (T94).
+- **A craft rises by quests;** a new rank is won by a challenge. The rank in a craft and the standing with its guild or sect are one and the same ladder. What the guilds do beyond that, and what a sect's craft offers: not defined (T94).
 
 ### Pills and Materials
 
@@ -121,10 +121,12 @@ The tamer's own world, beside the overworld.
 
 ## 5. Buildings
 
+**Status: nothing here is set.** Which buildings there are is being chosen anew (T91); how they are built and upgraded comes after that.
+
 | Building | Wishes for (zone) | What it does |
 |---|---|---|
 | Heart of the World | Earth | the centre, fixed; the land grows from it; the pasture of the monsters without a home |
-| Meditation Pavilion | Shadow | the tamer's stage rises, its tree and the choices of the inner world; Qi refined |
+| Meditation Pavilion | Shadow | helps the tamer grow; how: not defined |
 | Alchemy Cauldron | Fire | pills (T87) |
 | Drying Loft | Wind | a pill brewed from herbs dried here is one quality better |
 | Forging Furnace | Metal | worn pieces (T88) |
@@ -139,7 +141,7 @@ The tamer's own world, beside the overworld.
 | Hall of the Legacy | Earth | the pieces of the master's legacy and the artifact (T84) |
 
 - **A landmark for each Kin,** 2 × 2: an ancient spirit tree (Flora), a cliff aerie (Winged), a rock arch (Stone), a spring basin (Aquatic), a hive mound (Swarm), a den under roots (Beast), a stone gate shrine (Spirit), sunning stones (Scaled).
-- **Crafts are made only in the inner world;** it is entered anywhere.
+- **Crafts are made in the overworld,** in the halls of the guilds; a workshop in the inner world is not needed, it lets the tamer practise the craft anywhere, as the inner world is entered anywhere.
 
 ## 6. What Opens When
 

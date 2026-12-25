@@ -1,15 +1,18 @@
 # T91 · Buildings of the Inner World
 
-**Decided:** working values, to be tried piece by piece ([inner_world.md §5](../../../inner_world/inner_world.md#5-buildings)): the buildings and landmarks and what they do; crafts only in the inner world; monsters without a home live on a pasture.
-**Prerequisites:** T93 (the zone of an array); T67 (how a step is gained).
+**Decided:** working values ([inner_world.md](../../../inner_world/inner_world.md)): the Heart alone is enough to grow, no other building is ever needed; every player's inner world shall look different; feng shui stays as the way to make it better; not too complicated; workshops are a convenience, crafts are made in the overworld; there may be buildings that have nothing to do with growth. The list of buildings is not set.
+**Prerequisites:** none for which buildings there are; T93 (the zone of an array) for their wishes.
 
 ## For the user to decide
 
-Each a draft.
+Each a draft. First which buildings there are; how they are built, their levels and picks only after that.
 
-1. **What a landmark gives:** draft: a stronger gain of its home (more yield, a step cheaper); with T90 point 1.
-2. **Fewer buildings (draft):** each progression has one place. First the Heart (land), the Meditation Pavilion (tamer), the homes with their landmark (monsters), Alchemy Cauldron, Forging Furnace, Array Workshop (crafts); later the Spirit Field, Incubation Pagoda, Wind Gate and Hall of the Legacy. Drying Loft and Tempering Pit become choices of cauldron and furnace (rejected before, so that Wind and Thunder keep a use; the Array Workshop would wish for Thunder), the Spirit Spring a choice of the field, the Storehouse goes, the Lotus Pool goes (a talent is seen when a monster is caught, so there is nothing to read).
-3. **One rule for upgrades (draft):** every building has three levels; the second opens at Foundation, the third at Core, for materials of that stage. At each the player picks one of two; a rare blueprint adds a third option to the pick, in place of a variant. The pick can be changed for the materials of the level. The Heart rises by itself with the tamer's stage; its picks are the three pairs of the inner world.
-4. **One ladder for a craft (draft):** the rank in the guild opens the level of its workshop; the picks of the workshop take the place of the craft's own tree (T94).
+1. **The buildings (11 and the landmarks):** fixed: Heart. Growth, none needed: Meditation Pavilion (tamer), Training Ground (stat branch), Lotus Pool (special branch). Convenience: Alchemy Cauldron, Forging Furnace, Array Workshop, Spirit Field, Wind Gate. Later, with collection and story: Incubation Pagoda, Hall of the Legacy. Gone: Drying Loft, Tempering Pit, Spirit Spring, Storehouse. The other three branches of a monster have their place already: its Kin at the landmark on its ground, its Element in the zone, its own skill in its home.
+2. **What the growth buildings do:** there a spent point of that branch (or of the tamer) is taken back and spent anew; harmony makes it cheaper. Spending itself works at the Heart. Whether points can be taken back at all is not defined yet. Other way: a gain of Qi for that monster.
+
+## Later
+
+- What a landmark gives, with what a fitting home gives (T90).
+- How buildings are built, whether they have levels, picks or variants.
 
 **Done when:** the points are decided as working values and written into [inner_world.md](../../../inner_world/inner_world.md).
