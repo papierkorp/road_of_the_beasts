@@ -39,7 +39,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Growing a monster: by speaking to it; what a fitting place gives, with impact; rises or another currency | rises stay; 1 rise more for the branch of the place | T91 |
+| 1 | Growing a monster: by speaking to it; skill points for rises, nodes cheaper by its home | 10 for 1; 10 % a fitting thing, 30 % at most | T91 |
 | 2 | Progression and economy: the first quest; amounts of Qi and spirit stones | no draft yet | T96 |
 | 3 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
 | 4 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |

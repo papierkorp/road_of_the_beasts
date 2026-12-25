@@ -8,7 +8,11 @@
 Each a draft.
 
 1. **How one grows a monster (draft):** the tamer speaks to it anywhere in the inner world; its card opens with all five branches, and every rise is spent there. The Heart lists all monsters, so also those on the pasture, and holds the tamer's own card.
-2. **How a place helps (draft):** each fitting place gives a monster 1 rise more, bound to its branch, as long as the place holds; without it the node taken with it rests. Kin: the landmark of its Kin in its home. Element: its home in the zone of its Element. Own skill: a home. Stats: a seat at the Training Ground. Special: a seat at the Lotus Pool, once that branch is open. Tamer: 1 point more by the Meditation Pavilion. At most 5 rises on top of the 15; a building has few seats, more by harmony. Taking points back is free in the inner world. The balance of the battle with 5 rises more is not measured. Not wanted by the user, too little impact: places that make taking back cheaper, or steps cheaper. Asked by the user: another currency in place of rises; the agent advises against it (a currency for each branch: many stocks, and the choice of 15 out of about 50 nodes is lost; Qi for nodes: places are a discount again).
+2. **How a place helps (the user's idea: finer points in place of rises, and nodes that cost less; numbers drafts):** a step gives 10 skill points where it gave 1 rise (150 in all), a node costs 10 where it cost 1 rise, so nothing changes without a discount. A home makes the nodes of a branch cheaper, by 10 % for each thing that fits, 30 % at most: 15 nodes become 18 when one branch is favoured, 21 at the very most. 50 % would give 30 of about 50 nodes, too many.
+3. **The discount belongs to the home, not to the world** (the user: one building must not serve every monster): Kin by its ground and landmark, Element by the zone and its grade, stats by a Training Ground touching the home, special by a Lotus Pool touching it, own skill by a home larger than needed. So it is feng shui; the rule that harmony changes no number of the battle would then say: none directly.
+4. **What is learned stays learned** when the monster moves; the price is that of the moment. Taking back empties a whole branch and returns exactly what was paid, so nobody has to remember anything. Open weakness: a monster moved into a good home only for the purchase.
+
+Not wanted by the user: cheaper taking back, cheaper steps (too little impact); a rise more for each fitting place (every monster gains from one building; one has to remember which node hangs on it).
 
 ## To do
 
