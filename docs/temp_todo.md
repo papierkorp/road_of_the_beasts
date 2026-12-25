@@ -28,11 +28,12 @@ Handover of 2026-12-25, after the folders were laid out anew and battle and prog
 - **The inner world** (T86, T90, T91): growing is built there to try, by skill points, prices by the home, the bond and blueprints with wishes; battle and setup use the same growth, so random monsters learn about 10 nodes instead of 14 and the old series compare no longer. The crafts have a file of their own ([crafts.md](inner_world/crafts.md)).
 - **Raw files** lie in `raw/` beside `godot/` ([raw/README.md](../raw/README.md)); the originals of 11 models are still on the user's Windows machine (T79).
 - **Next, in this order:**
-  1. **User:** says whether the new look (lacquer and bronze, larger) fits; tries growing in the inner world (T91), then talks over T90 and T96; crafts, collection and story later.
-  2. Agent: lays the city out on the map with blocks (gate, square, street, guild halls, trading house); **User:** makes its few large pictures ([outside.md](concept_art/overworld/buildings/outside.md); T74).
-  3. Later: the grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105): breadth before depth.
+  1. **User:** tries growing in the inner world (T91), then talks over T90 and T96; crafts, collection and story later.
+  2. Agent: brings the look of lacquer and bronze to the battle, its setup and the menus (T106).
+  3. Agent: lays the city out on the map with blocks (gate, square, street, guild halls, trading house); **User:** makes its few large pictures ([outside.md](concept_art/overworld/buildings/outside.md); T74).
+  4. Later: the grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105): breadth before depth.
 - **Not looked through:** T63, T67, T70 and T72 were not touched. **Nobody checked:** the reworked content by hand; the battle on a phone; the new motions in the game.
-- **Tests:** 46 cases, 0 failures, run on 2026-12-25, headless.
+- **Tests:** 47 cases, 0 failures, run on 2026-12-25, headless.
 
 ## Open Questions for the User
 
@@ -58,7 +59,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | The previews of the other rooms | Whether each feels of a wuxia world; whether the pictures stay straight | T74 |
 | The first new pictures in the inner world | Whether the look holds there too, whether a landmark of 2 × 2 fits a home | T101, T98, T104 |
 | The inner world, second build (Overworld → map, key I or pause menu) | What else is to change (the user has more, not yet named); laying land, painting grounds, arrays, homes with a monster | T86 |
-| Growing in the inner world (key E beside a monster or the Heart; Buildings in the build view) | Whether the look of lacquer and bronze fits the world and is to go to the battle and the menus; whether everything is large enough; whether 20, 15 and 10 SP make one want to build; whether the wishes are fun or a chore; whether three are too many; whether the bond annoys | T91 |
+| Growing in the inner world (key E beside a monster or the Heart; Buildings in the build view) | Whether everything is large enough; whether 20, 15 and 10 SP make one want to build; whether the wishes are fun or a chore; whether three are too many; whether a Lotus Pool for each monster is worth its land; whether the bond annoys | T91 |
 | Catching with the Seal (Battle → Wild Monster) | The Seal button in the right panel: whether 1 square for one turn catches at all, whether a catch asks for more than a win, the wild side keeping off it | T97 |
 | Keys in the settings (Settings → Keys) | Changing a key, cancelling with the pause key, “Reset” | T89 |
 | A wild battle from the map (World → walk into a wild monster) | Whether the example team against one wild monster plays well, the way back to the map, a beaten monster gone | T85 |
@@ -103,6 +104,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T104 | [Every picture in the pixel look](todo/open/inner_world/T104-every-picture-in-the-pixel-look.md) | open | inner_world |
 | T79 | [Motion Baked into the Model Files](todo/open/monsters/T79-motion-baked-into-the-models.md) | open | monsters |
 | T103 | [Balance the Progression Trees from the Gift Measurement](todo/open/monsters/T103-balance-trees-from-s071.md) | open | monsters |
+| T106 | [Lacquer and Bronze on Every Screen](todo/open/project/T106-lacquer-and-bronze.md) | open | project |
 
 Closed: T66, T68, T69, T71, T75–T78, T80–T82, T102 ([todo/done/](todo/done/)).
 <!-- tasks:end -->

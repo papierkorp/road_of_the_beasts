@@ -291,7 +291,7 @@ static func _growth() -> String:
 	var names := {own = "Its own skill", kin = "Kin", element = "Element", stats = "Stat branch", special = "Special branch", tamer = "Tamer: skills and passives"}
 	for branch: String in Growth.HELP:
 		rows.append(["[b]%s[/b]" % names[branch], Growth.HELP[branch][0][1], Growth.HELP[branch][1][1]])
-	t += _head("What a node costs") + "%d SP; %d with one of the two helps of its branch, %d with both; a node may cost that several times. A mastery is free unless it says a price, and opens with %d learned nodes of its branch, that of the own skill with all of its upgrades, that of a Statue with the node before it. A branch bought cheaper is bound to what helped it: when that is gone, the branch is emptied and its SP come back.\n" % (Growth.COST + [Growth.MASTERY_NODES]) + _table(["Branch", "First help", "Second help"], rows)
+	t += _head("What a node costs") + "%d SP; %d with one of the two helps of its branch, %d with both; a node may cost that several times. A mastery is free unless it says a price, and opens with %d learned nodes of its branch, that of the own skill with all of its upgrades, that of a Statue with the node before it. The special branch of a monster at home is closed until a Lotus Pool of its own touches the home, and only the good feng shui makes it cheaper; a wild monster has it open. A branch bought cheaper is bound to what helped it: when that is gone, the branch is emptied and its SP come back.\n" % (Growth.COST + [Growth.MASTERY_NODES]) + _table(["Branch", "First help", "Second help"], rows)
 	rows = []
 	for k in 3:
 		rows.append(["[b]%s[/b]" % NxContent.TALENT_NAMES[k], NxContent.TALENT_NODES[k], "+%d" % NxContent.TALENT_SP[k], "%d of 100" % NxContent.TALENT_ODDS[k]])

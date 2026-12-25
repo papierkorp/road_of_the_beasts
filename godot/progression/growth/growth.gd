@@ -20,13 +20,16 @@ const MASTERY_NODES := 3
 const ROOMY := 12
 const BRANCHES: Array[String] = ["own", "kin", "element", "stats", "special"]
 const TAMER_BRANCH := "tamer"
+## The branch that has to be opened by the first of its helps; only the second makes it cheaper. Wild ones and those of
+## the setup, who have no home to ask (`fits` says nothing of it), have it open.
+const CLOSED_BRANCH := "special"
 ## The two helps of a branch: [key, in words].
 const HELP := {
 	"own": [["home", "has a home"], ["room", "a home of 12 squares for each monster"]],
 	"kin": [["ground", "a home on the ground of its Kin"], ["landmark", "the landmark of its Kin"]],
 	"element": [["zone", "a home in the zone of its Element"], ["grade", "a zone of grade 2 or more"]],
 	"stats": [["touch", "a Training Ground touches its home"], ["harmony", "with good feng shui"]],
-	"special": [["touch", "a Lotus Pool touches its home"], ["harmony", "with good feng shui"]],
+	"special": [["touch", "a Lotus Pool of its own touches its home"], ["harmony", "with good feng shui"]],
 	"tamer": [["stands", "a Meditation Pavilion stands"], ["harmony", "with good feng shui"]],
 }
 
@@ -151,6 +154,17 @@ static func price(n: Dictionary, helps := 0) -> int:
 	return times(n) * COST[clampi(helps, 0, 2)]
 
 
+## Whether nothing can be learned in `branch` for want of what opens it.
+static func closed(branch: String, fits: Dictionary) -> bool:
+	return branch == CLOSED_BRANCH and fits.has(branch) and not fits[branch].has(HELP[branch][0][0])
+
+
+## How many of the helps of `branch` make its nodes cheaper now, the index into `COST`.
+static func helped(branch: String, fits: Dictionary) -> int:
+	var met := (fits.get(branch, []) as Array).size()
+	return maxi(met - 1, 0) if branch == CLOSED_BRANCH else met
+
+
 static func times(n: Dictionary) -> int:
 	return int(n.get("times", 0 if n.get("mastery", false) else 1))
 
@@ -160,6 +174,8 @@ static func why_not(g: Dictionary, branch: String, n: Dictionary, fits := {}, al
 	var tier := int(n.get("tier", 1))
 	if g.nodes.has(n.id):
 		return "learned"
+	if closed(branch, fits):
+		return "needs a Lotus Pool of its own"
 	if tier > stage(g.rank):
 		return "from %s" % NxContent.STAGES[tier - 1]
 	if is_tamer(g) and n.effect != "passive" and not g.skills.has(StringName(n.target)):
@@ -176,17 +192,17 @@ static func why_not(g: Dictionary, branch: String, n: Dictionary, fits := {}, al
 		var have := plain.filter(func(o: Dictionary) -> bool: return g.nodes.has(o.id)).size()
 		if have < need:
 			return "%d of %d nodes of the branch" % [have, need]
-	if price(n, (fits.get(branch, []) as Array).size()) > left(g):
+	if price(n, helped(branch, fits)) > left(g):
 		return "too few SP"
 	return ""
 
 
-## Learns `n` at the price of this moment; bought cheaper, the branch is bound to what helped.
+## Learns `n` at the price of this moment; the branch is bound to what helped.
 static func learn(g: Dictionary, branch: String, n: Dictionary, fits := {}) -> void:
 	if why_not(g, branch, n, fits) != "":
 		return
 	var helps: Array = fits.get(branch, [])
-	g.nodes[n.id] = price(n, helps.size())
+	g.nodes[n.id] = price(n, helped(branch, fits))
 	if g.nodes[n.id] > 0 and not helps.is_empty():
 		var bond: Array = g.bonds.get_or_add(branch, [])
 		for key: String in helps:
@@ -256,12 +272,14 @@ static func learned(g: Dictionary, branch: String) -> Dictionary:
 	return out
 
 
-## The branches whose bond is broken: something that made a node cheaper helps no more.
+## The branches whose bond is broken: something that made a node cheaper, or opened the branch, helps no more.
 static func broken(g: Dictionary, fits: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	for branch: String in g.bonds:
 		if g.bonds[branch].any(func(key: String) -> bool: return not (fits.get(branch, []) as Array).has(key)):
 			out.append(branch)
+	if not is_tamer(g) and not out.has(CLOSED_BRANCH) and closed(CLOSED_BRANCH, fits) and learned(g, CLOSED_BRANCH).count > 0:
+		out.append(CLOSED_BRANCH)
 	return out
 
 

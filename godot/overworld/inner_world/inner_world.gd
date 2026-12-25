@@ -1321,11 +1321,16 @@ func _fits_for(g: Dictionary) -> Dictionary:
 		return {Growth.TAMER_BRANCH: _helped_by("pavilion", {}, "stands")}
 	var i := _home_of(g)
 	if i < 0:
-		return {}
+		return {special = []}
 	var h := _homes[i]
+	var pool := _pool_of(g, h)
 	var sp := NxContent.species(g.species)
 	var out := {own = ["home"], kin = [], element = [], stats = _helped_by("training_ground", h, "touch"),
-			special = _helped_by("lotus_pool", h, "touch")}
+			special = []}
+	if pool != {}:
+		out.special.append("touch")
+		if _harmonic(pool):
+			out.special.append("harmony")
 	if h.squares.size() >= Growth.ROOMY * h.monsters.size():
 		out.own.append("room")
 	if _home_kin(h) == sp.kin:
@@ -1341,6 +1346,39 @@ func _fits_for(g: Dictionary) -> Dictionary:
 	return out
 
 
+## The Lotus Pool that serves `g` of home `h`, or {}: a pool serves one monster, the one that has learned by it
+## (`pool`, its square, `_claim_pools`); else a free one, rather one with good feng shui.
+func _pool_of(g: Dictionary, h: Dictionary) -> Dictionary:
+	var taken := _growing().filter(func(o: Dictionary) -> bool: return not is_same(o, g) and o.has("pool")).map(
+			func(o: Dictionary) -> Vector2i: return o.pool)
+	var free := _buildings.filter(func(b: Dictionary) -> bool:
+		return b.id == "lotus_pool" and not taken.has(b.at) and _touches(Rect2i(b.at, _building_def(b.id).size), h))
+	var best := {}
+	for b: Dictionary in free:
+		if b.at == g.get("pool"):
+			return b
+		if best == {} or (_harmonic(b) and not _harmonic(best)):
+			best = b
+	return best
+
+
+## Every monster with a node of its special branch holds its pool; one without lets it go.
+func _claim_pools() -> void:
+	for g: Dictionary in _growing():
+		if Growth.is_tamer(g):
+			continue
+		var i := _home_of(g)
+		var pool := _pool_of(g, _homes[i]) if i >= 0 and Growth.learned(g, Growth.CLOSED_BRANCH).count > 0 else {}
+		if pool == {}:
+			g.erase("pool")
+		else:
+			g.pool = pool.at
+
+
+func _harmonic(b: Dictionary) -> bool:
+	return InnerFengShui.is_good(self, b.wishes, Rect2i(b.at, _building_def(b.id).size))
+
+
 ## The helps of the buildings `id` that touch home `h` (any that stands with {}): `first`, and "harmony" if one of them
 ## has good feng shui.
 func _helped_by(id: String, h: Dictionary, first: String) -> Array:
@@ -1351,7 +1389,7 @@ func _helped_by(id: String, h: Dictionary, first: String) -> Array:
 			continue
 		if not out.has(first):
 			out.append(first)
-		if not out.has("harmony") and InnerFengShui.is_good(self, b.wishes, r):
+		if not out.has("harmony") and _harmonic(b):
 			out.append("harmony")
 	return out
 
@@ -1446,6 +1484,7 @@ func _speak_at(c: Vector2i) -> void:
 
 ## The bonds broken as the world is now: [who, branch] each.
 func _broken() -> Array:
+	_claim_pools()
 	var out := []
 	for g: Dictionary in _growing():
 		for branch in Growth.broken(g, _fits_for(g)):
@@ -1456,7 +1495,7 @@ func _broken() -> Array:
 ## Asks whether a change that breaks bonds is wanted: the branches are emptied, or the world is as before.
 func _ask(broken: Array) -> void:
 	_painting = false
-	var text := "This takes away what made nodes cheaper. Emptied, with all skill points back:\n"
+	var text := "This takes away what opened a branch or made nodes cheaper. Emptied, with all skill points back:\n"
 	for x: Array in broken:
 		var had := Growth.learned(x[0], x[1])
 		text += "\n%s, %s: %d nodes, %d SP" % [Growth.name_of(x[0]), Growth.branch_name(x[0], x[1]), had.count, had.sp]
@@ -1900,7 +1939,7 @@ func _info_at(c: Vector2i) -> String:
 		var fits := _fits_for(m.own)
 		text += "\n%s (%s, %s): Kin %s, Element %s\na node costs: %s" % [sp.display_name, _kin_name(sp.kin), _kin_name(sp.element),
 				"✓" if sp.kin == kin else "✗", "✓" if sp.element == element else "✗",
-				", ".join(Growth.BRANCHES.map(func(x: String) -> String: return "%s %d" % [x, Growth.COST[(fits.get(x, []) as Array).size()]]))]
+				", ".join(Growth.BRANCHES.map(func(x: String) -> String: return "%s %s" % [x, "closed" if Growth.closed(x, fits) else str(Growth.COST[Growth.helped(x, fits)])]))]
 	return text
 
 

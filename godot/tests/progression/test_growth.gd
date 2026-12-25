@@ -72,6 +72,19 @@ func test_what_is_gone_breaks_the_bond_and_every_point_comes_back() -> void:
 	assert_array(Growth.broken(g, {})).is_empty()
 
 
+func test_the_special_branch_of_a_monster_at_home_opens_by_a_pool() -> void:
+	var g := _grown(15)
+	var n: Dictionary = Growth.nodes(g, "special").filter(func(x: Dictionary) -> bool: return not x.get("mastery", false) and String(x.needs) == "")[0]
+	assert_str(Growth.why_not(g, "special", n, {special = []})).is_equal("needs a Lotus Pool of its own")
+	assert_str(Growth.why_not(g, "special", n, {})).is_empty()                # a wild one has it open
+	for fits: Dictionary in [{special = ["touch"]}, {special = ["touch", "harmony"]}]:
+		Growth.empty(g, "special")
+		Growth.learn(g, "special", n, fits)
+		assert_int(Growth.spent(g)).is_equal((20 if fits.special.size() == 1 else 15) * Growth.times(n))
+		assert_array(Growth.broken(g, fits)).is_empty()
+		assert_array(Growth.broken(g, {special = []})).is_equal(["special"])
+
+
 func test_the_tamer_grows_by_the_same_points() -> void:
 	var t := Growth.fresh_tamer()
 	t.rank = 3

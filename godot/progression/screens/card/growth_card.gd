@@ -180,10 +180,11 @@ func _acts(row: HBoxContainer, g: Dictionary, wide: bool) -> void:
 
 ## The price of a branch now: jade at the lowest, gold with one help.
 func _cost(branch: String, fits: Dictionary, named: bool) -> Control:
-	var helps := (fits.get(branch, []) as Array).size()
+	var helps := Growth.helped(branch, fits)
+	var closed := Growth.closed(branch, fits)
 	var color: Color = [WorldTheme.SILK_DIM, WorldTheme.GOLD, WorldTheme.JADE][helps]
-	var number := WorldTheme.label(str(Growth.COST[helps]), WorldTheme.TEXT_SIZE, color)
-	number.tooltip_text = "What a node of this branch costs now, in skill points."
+	var number := WorldTheme.label("–" if closed else str(Growth.COST[helps]), WorldTheme.TEXT_SIZE, color)
+	number.tooltip_text = "Closed: it needs a Lotus Pool of its own beside its home." if closed else "What a node of this branch costs now, in skill points."
 	number.mouse_filter = Control.MOUSE_FILTER_STOP
 	if not named:
 		return number
@@ -302,7 +303,11 @@ func _branch_tile(parent: Control, g: Dictionary, branch: String, fits: Dictiona
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(name)
 	head.add_child(WorldTheme.label("%d learned" % Growth.learned(g, branch).count, WorldTheme.SMALL, WorldTheme.SILK_DIM))
-	head.add_child(WorldTheme.label("%d SP" % Growth.COST[helps.size()], WorldTheme.TEXT_SIZE, [WorldTheme.SILK, WorldTheme.GOLD, WorldTheme.JADE][helps.size()]))
+	var price := Growth.helped(branch, fits)
+	if Growth.closed(branch, fits):
+		head.add_child(WorldTheme.label("closed", WorldTheme.TEXT_SIZE, WorldTheme.SEAL))
+	else:
+		head.add_child(WorldTheme.label("%d SP" % Growth.COST[price], WorldTheme.TEXT_SIZE, [WorldTheme.SILK, WorldTheme.GOLD, WorldTheme.JADE][price]))
 	var bond: Array = g.bonds.get(branch, [])
 	for help: Array in Growth.HELP[branch]:
 		var on := helps.has(help[0])
@@ -375,7 +380,7 @@ func _node(parent: Control, g: Dictionary, n: Dictionary, fits: Dictionary) -> v
 	var tamer := Growth.is_tamer(g)
 	var why := Growth.why_not(g, _branch, n, fits)
 	var has := why == "learned"
-	var cost := Growth.price(n, (fits.get(_branch, []) as Array).size())
+	var cost := Growth.price(n, Growth.helped(_branch, fits))
 	var box := WorldTheme.tile(WorldTheme.LACQUER.lightened(0.03), Color(WorldTheme.BRONZE, 0.25), 11.0)
 	if has:
 		box = WorldTheme.tile(WorldTheme.JADE_DEEP, WorldTheme.JADE, 11.0)

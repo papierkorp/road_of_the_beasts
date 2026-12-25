@@ -1,6 +1,6 @@
 # T91 · Buildings of the Inner World
 
-**Decided:** working values ([inner_world.md](../../../inner_world/inner_world.md)): the Heart alone is enough to grow, no other building is ever needed; the 11 buildings of §5 and the landmarks; skill points, the price of a node by the home, the bond, several of one building; masteries from 3 nodes; a blueprint is a single thing with wishes of its own, used up when built; the tamer by the same points.
+**Decided:** working values ([inner_world.md](../../../inner_world/inner_world.md)): the Heart alone is enough to grow, no other building is ever needed but the Lotus Pool, which opens the special branch of one monster; the 11 buildings of §5 and the landmarks; skill points, the price of a node by the home, the bond, several of one building; masteries from 3 nodes; a blueprint is a single thing with wishes of its own, used up when built; the tamer by the same points.
 **Built/Measured:** the inner world of the build has all of it to try: blueprints with drawn wishes, arrows while placing, the card of a monster and of the tamer, the list of the Heart (cards or table, “Show”, “Go there”), the grades of an array, the question before a bond breaks. The battle, its setup and the inner world use the same growth (`Growth`), but the monsters of the inner world do not fight yet: the team of a battle and the example team of the map are others. Counted over all 64 monsters, SP spent at random, masteries apart: 47 nodes on average; learned at 20 SP 10, with two branches at 10 SP 15, with all at 10 SP 20 to 21. Not played.
 **Waiting for:** the user tries it in the inner world.
 **Prerequisites:** none.
@@ -16,7 +16,9 @@
 7. **The Heart can be moved,** never taken away.
 8. **Random monsters pay the full price:** they learn about 10 nodes at the last rank, where they had about 14; every earlier measuring series was made with the old prices.
 9. **In the setup of the battle** nodes are learned on the same card, without a home, at the full price; a branch is emptied as a whole there too.
-10. **The look of lacquer and bronze** (`WorldTheme`) on the inner world and the card; the battle, its setup and the menus keep the ink on paper until the user has seen it.
+10. **Which monster a pool serves:** the first that learns by it; it is free again when that branch is empty. If the pool goes and another free one touches the home, that one takes over.
+11. **A monster in the setup of the battle** has its special branch open, as a wild one has.
+12. **A caught monster** comes home without its special nodes learned until a pool stands; catching does not lead into the inner world yet.
 
 ## Later
 

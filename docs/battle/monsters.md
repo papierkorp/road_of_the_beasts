@@ -131,7 +131,7 @@ A stage adds one point. **A point of HP is 2 HP,** in a blueprint as in a Vitali
 | Gifted | 4 | 2 | 15 | 30 |
 | Blessed | 6 | 3 | 30 | 10 |
 
-- **The special branch opens at Core;** its masteries open at Immortal, and the monster takes one of them. All are drawn at spawn from the whole pool and are seen from then on.
+- **The special branch opens at Core,** at home only by a [Lotus Pool](../inner_world/inner_world.md#growing-at-home); its masteries, of which it takes one, open at Immortal. All are drawn at spawn and seen from then on.
 - **A node of the pool may shut out a Kin or an Element.** A skill of the pool brings its upgrades.
 - **The nodes of the pool:** passives, a skill slot, stats, a skill of its own (Tackle) and skills that have a home in a Kin or an Element, shut for its members.
 - **The masteries of the pool:** Overdrive (the skill) · 1 AP · Relentless · Juggernaut · Pack Leader · Fierce · Evasive · Steadfast · Deep Stone (the Statue stands one more attack) · Brood (one more Copy at one time).
