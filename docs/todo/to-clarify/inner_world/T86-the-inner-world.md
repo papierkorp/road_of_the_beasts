@@ -3,7 +3,7 @@
 **Decided:** working values to be tried in the game ([inner_world.md](../../../inner_world/inner_world.md)): the tamer and its own monsters only; pieces from blueprints and materials or bought; upgrades as choices at the tamer's stage rises; larger with every stage rise, by an upgrade and by pills; feng shui by the five phases; growth by Kin and Element.
 **Built/Measured:** a second build ([godot/README.md](../../../../godot/README.md)), scope set by the user: land by pieces, the 8 Kin grounds and 4 plain ones, arrays by two corners with tinted zones, homes of 8 squares or more, a monster for every 8, with any species to choose (all species, to test), landmarks, two buildings; all free, no effect yet, no feng shui (second build). Checked headless by a probe (pieces, grounds, arrays, homes, a monster, a landmark, a building, kept and read again, taken away) and by a picture; tests 32 of 32; not played.
 **Waiting for:** the user names what else is to change (said so after trying it, without a list yet) and makes the pictures from [the prompts](../../../concept_art/inner_world/README.md).
-**Prerequisites:** none; what a battle gives and what a rise costs stay with T67.
+**Prerequisites:** none; what a battle gives and what a step costs stay with T67.
 **Sources:** the inner world before the cut (git `b02a6d0^:docs/overworld.md` §4: a coarse grid, structures with size and level, habitats by Kin, neighbours with small gains, a stage of its own that sets its size).
 
 ## For the user to decide

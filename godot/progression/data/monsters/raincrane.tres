@@ -15,4 +15,4 @@ tempo = 3
 kin = &"kin_winged"
 element = &"elem_water"
 signature = &"rainspear"
-masteries = Array[Dictionary]([{"name": "Patient Hunter", "effect": "trait", "value": "braced"}, {"name": "Flock", "effect": "copies", "value": 1, "rises": 2}])
+masteries = Array[Dictionary]([{"name": "Patient Hunter", "effect": "trait", "value": "braced"}, {"name": "Flock", "effect": "copies", "value": 1, "times": 2}])

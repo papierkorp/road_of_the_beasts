@@ -8,7 +8,7 @@
 ## To confirm (chosen without the user)
 
 - The example team: Cragboar, Emberfang and Riverclaw, drawn once at the rank of a battle (5) with branches, nodes and carried skills at random, kept while the game runs; the tamer drawn at random once, as in a random battle.
-- The wild monster stands alone on its side at the same rank, its first rises spent on skills, and has no tamer.
+- The wild monster stands alone on its side at the same rank, its first nodes teach skills, and has no tamer.
 - The board is that of every battle; the region of the place is not passed on (T83).
 - After the battle the tamer stands where it met the monster; a beaten monster is gone from the map until the game is started again; after a defeat or “Flee” (pause menu) it stays, and nothing else follows.
 

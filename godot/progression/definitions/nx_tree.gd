@@ -9,9 +9,9 @@ extends Resource
 @export var display_name := ""
 ## Kin and Element: what sets it apart, in a sentence or two for the overview.
 @export var special := ""
-## Kin: the passive of every member (a trait of `NxContent.TRAITS`); empty: none.
+## Kin: the passive of every member (a trait of `BattleTerms.TRAITS`); empty: none.
 @export var passive: StringName
-## Element: what its Statue does, taken as a node at Foundation (a trait of `NxContent.TRAITS`); empty: nothing.
+## Element: what its Statue does, taken as a node at Foundation (a trait of `BattleTerms.TRAITS`); empty: nothing.
 @export var statue_trait: StringName
 ## Element: the two paths of the Statue its monsters can walk (`path` of the nodes in `data/trees/statue.tres`).
 @export var statue_paths: Array[StringName] = []

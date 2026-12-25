@@ -15,4 +15,4 @@ tempo = 3
 kin = &"kin_flora"
 element = &"elem_fire"
 signature = &"ashburst"
-masteries = Array[Dictionary]([{"name": "Rekindle", "effect": "trait", "value": "eager"}, {"name": "Ember Seeds", "effect": "copies", "value": 1, "rises": 2}])
+masteries = Array[Dictionary]([{"name": "Rekindle", "effect": "trait", "value": "eager"}, {"name": "Ember Seeds", "effect": "copies", "value": 1, "times": 2}])

@@ -15,4 +15,4 @@ tempo = 4
 kin = &"kin_winged"
 element = &"elem_wind"
 signature = &"wingbeat"
-masteries = Array[Dictionary]([{"name": "Dive", "effect": "learn", "value": "dive"}, {"name": "Swift Call", "effect": "copy_rounds", "value": 1, "rises": 2}])
+masteries = Array[Dictionary]([{"name": "Dive", "effect": "learn", "value": "dive"}, {"name": "Swift Call", "effect": "copy_rounds", "value": 1, "times": 2}])

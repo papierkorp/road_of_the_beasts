@@ -15,4 +15,4 @@ tempo = 4
 kin = &"kin_winged"
 element = &"elem_metal"
 signature = &"razorfeathers"
-masteries = Array[Dictionary]([{"name": "Razor Beak", "effect": "trait", "value": "fierce"}, {"name": "Murder of Crows", "effect": "copies_start", "value": 1, "rises": 3}])
+masteries = Array[Dictionary]([{"name": "Razor Beak", "effect": "trait", "value": "fierce"}, {"name": "Murder of Crows", "effect": "copies_start", "value": 1, "times": 3}])

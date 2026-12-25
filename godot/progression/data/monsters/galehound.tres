@@ -15,4 +15,4 @@ tempo = 4
 kin = &"kin_beast"
 element = &"elem_wind"
 signature = &"galerush"
-masteries = Array[Dictionary]([{"name": "Tailwind", "effect": "trait", "value": "stride"}, {"name": "Pack Call", "effect": "copy_rounds", "value": 1, "rises": 2}])
+masteries = Array[Dictionary]([{"name": "Tailwind", "effect": "trait", "value": "stride"}, {"name": "Pack Call", "effect": "copy_rounds", "value": 1, "times": 2}])

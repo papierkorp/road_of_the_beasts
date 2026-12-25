@@ -3,13 +3,6 @@ extends Control
 ## and their branches, the Kin branches, the stat branches, the special pool, blueprints and growth, every skill,
 ## passives and terrain, and the tamer.
 
-const TERRAIN := [
-	["Plain", "nothing"],
-	["Block", "blocks steps and pushes; skills pass over it; a push or a pull moves it 1 square; a Flow carries it; an announced attack breaks it"],
-	["Flow", "carries a Copy that enters 1 square its way, once per action, and again at the start of its turn · the Copy alone: no row moves, and a square not free keeps it"],
-]
-
-
 ## What the filter can be set to with one tap, beside typing.
 const KINDS: Array[String] = ["NEW SKILL", "SKILL CHANGE", "ALL SKILLS", "PASSIVE", "MASTERY", "STAT", "STATUE", "SKILL SLOT"]
 
@@ -59,8 +52,8 @@ func _ready() -> void:
 	for group: Array in [["Kins", NxContent.kin_ids().map(func(k: StringName) -> String: return NxContent.tree_name(k))],
 			["Elements", NxContent.element_ids().map(func(k: StringName) -> String: return NxContent.tree_name(k))],
 			["Monsters", NxContent.species_ids().map(func(k: StringName) -> String: return NxContent.species(k).display_name)],
-			["Stages", NxContent.TAMER_STAGES], ["Kinds of node", KINDS],
-			["Skill: when", ["AT ONCE", "ANNOUNCED"]], ["Skill: what", ["DAMAGE", "PUSH", "PULL", "MOVE", "TERRAIN", "SELF", "TURN", "HOLD"]], ["Skill: where", ["NEAR", "FAR", "AROUND"]]]:
+			["Stages", NxContent.STAGES], ["Kinds of node", KINDS],
+			["Skill: when", ["AT ONCE", "ANNOUNCED"]], ["Skill: what", ["DAMAGE", "PUSH", "PULL", "MOVE", "BattleHelp.TERRAIN", "SELF", "TURN", "HOLD"]], ["Skill: where", ["NEAR", "FAR", "AROUND"]]]:
 		menu.add_separator(group[0])
 		words.append("")
 		for w: String in group[1]:
@@ -177,7 +170,7 @@ static func _table(heads: Array, rows: Array) -> String:
 
 
 static func _stage(tier: int) -> String:
-	return NxContent.TAMER_STAGES[clampi(tier, 1, 4) - 1]
+	return NxContent.STAGES[clampi(tier, 1, 4) - 1]
 
 
 ## The nodes of a branch: from which stage, what kind of thing, what it does, what it hangs on.
@@ -189,8 +182,8 @@ static func _nodes(nodes: Array, sp: NxMonster = null) -> String:
 	var sorted := nodes.duplicate()
 	sorted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("tier", 1)) < int(b.get("tier", 1)))
 	for n: Dictionary in sorted:
-		var star := " ★" if sp != null and n.effect == "learn" and NxContent.is_signature(sp.id, StringName(n.target)) else ""
-		rows.append([_stage(int(n.get("tier", 1))), NxContent.node_kind(n), "[b]%s[/b]%s" % [n.name, star], NxContent.node_text(n) + ("" if NxBuild.price(n) == 1 else (" · costs no rise" if NxBuild.price(n) == 0 else " · costs %d rises" % NxBuild.price(n))), names.get(n.needs, "")])
+		var star := " ★" if sp != null and n.effect == "learn" and StringName(n.target) == sp.signature else ""
+		rows.append([_stage(int(n.get("tier", 1))), NxContent.node_kind(n), "[b]%s[/b]%s" % [n.name, star], NxContent.node_text(n) + ("" if Growth.times(n) == 1 else (" · free" if Growth.times(n) == 0 else " · costs %d SP, with help down to %d" % [Growth.price(n), Growth.price(n, 2)])), names.get(n.needs, "")])
 	if rows.all(func(row: Array) -> bool: return row[4] == ""):      # nothing hangs on anything: no such column
 		return _table(["From", "Kind", "Node", "What it does"], rows.map(func(row: Array) -> Array: return row.slice(0, 4)))
 	return _table(["From", "Kind", "Node", "What it does", "Needs"], rows)
@@ -224,7 +217,7 @@ static func _species() -> String:
 		var sp := NxContent.species(id)
 		t += _head("%s  ·  %s, %s" % [sp.display_name, NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element)])
 		t += picture(id, 160) + "\n"
-		t += "%s ★: %s\n" % [NxContent.skill(sp.signature).display_name, NxContent.card_text(NxContent.card(sp.signature), true)]
+		t += "%s ★: %s\n" % [NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature), true)]
 		t += _nodes(NxContent.own_nodes(sp), sp)
 	return t
 
@@ -260,7 +253,7 @@ static func _special(ids: Array, what: String) -> String:
 
 
 static func _elements() -> String:
-	var t := "The Element is the power. Its branch: its skills (its announced attack from Qi Gathering, the others from Foundation and Core) with their upgrades, and its Statue: a trait from Foundation and two of the four paths (Stone, Host, Call, Plinth). A path is a node from Foundation and a mastery at Immortal; a Statue takes one mastery. A rise spent on the Statue is missing for the Copies, and what raises a Statue may cost 2 or 3 rises.\n"
+	var t := "The Element is the power. Its branch: its skills (its announced attack from Qi Gathering, the others from Foundation and Core) with their upgrades, and its Statue: a trait from Foundation and two of the four paths (Stone, Host, Call, Plinth). A path is a node from Foundation and a mastery at Immortal; a Statue takes one mastery. What is spent on the Statue is missing for the Copies, and what raises a Statue may cost 40 or 60 SP.\n"
 	t += _special(NxContent.element_ids(), "Element")
 	for id in NxContent.element_ids():
 		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)]) + "[i]%s[/i]\n" % NxContent.tree(id).special
@@ -277,7 +270,7 @@ static func _branches(ids: Array, intro: String) -> String:
 
 static func _pool() -> String:
 	var t := "The special branch of a monster opens at %s. When a monster spawns it draws nodes from this pool, as many as its talent says (%s: %d · %s: %d · %s: %d), from all of it. A node may shut out a Kin or an Element. A skill of the pool brings its upgrades. It also draws masteries of the pool (2, 2 or 3 by talent) that open at Immortal, and takes one of them.\n\n" % [
-		NxContent.TAMER_STAGES[NxContent.SPECIAL_STAGE - 1], NxContent.TALENT_NAMES[0], NxContent.TALENT_NODES[0], NxContent.TALENT_NAMES[1], NxContent.TALENT_NODES[1], NxContent.TALENT_NAMES[2], NxContent.TALENT_NODES[2]]
+		NxContent.STAGES[NxContent.SPECIAL_STAGE - 1], NxContent.TALENT_NAMES[0], NxContent.TALENT_NODES[0], NxContent.TALENT_NAMES[1], NxContent.TALENT_NODES[1], NxContent.TALENT_NAMES[2], NxContent.TALENT_NODES[2]]
 	var rows: Array = []
 	var nodes := NxContent.tree_nodes(NxContent.SPECIAL_POOL)
 	nodes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("tier", 1)) < int(b.get("tier", 1)))
@@ -288,16 +281,21 @@ static func _pool() -> String:
 
 
 static func _growth() -> String:
-	var t := "A monster and the tamer grow alike: four stages with %d steps each. A step between two stages gives 1 point (a rise for a monster); a stage opens the next tier of nodes.\n" % NxContent.TAMER_STEPS
+	var t := "A monster and the tamer grow alike, by skill points (SP): four stages with %d steps each. A monster starts with %d SP; a step between two stages gives %d SP; a stage opens the next tier of nodes.\n" % [NxContent.STEPS, Growth.SP_START, Growth.SP_STEP]
 	var rows: Array = []
 	for s in 4:
-		var rank := s * NxContent.TAMER_STEPS + NxContent.TAMER_STEPS - 1
-		rows.append(["[b]%s[/b]" % NxContent.TAMER_STAGES[s], NxBuild.rises(rank), NxBuild.SKILL_SLOTS[s], NxBuild.TAMER_PICKS[s], NxBuild.TAMER_SLOTS[s], NxBuild.TAMER_ACTIONS[s]])
-	t += _head("Stages") + _table(["Stage", "Points at its last step", "Monster: skills carried", "Tamer: skills learned", "Tamer: skills carried", "Tamer: skills used per battle"], rows)
+		var rank := s * NxContent.STEPS + NxContent.STEPS - 1
+		rows.append(["[b]%s[/b]" % NxContent.STAGES[s], Growth.SP_START + Growth.SP_STEP * Growth.steps(rank), Growth.SP_STEP * Growth.steps(rank), Growth.SKILL_SLOTS[s], Growth.TAMER_PICKS[s], Growth.TAMER_SLOTS[s], Growth.TAMER_ACTIONS[s]])
+	t += _head("Stages") + _table(["Stage", "SP of a monster at its last step", "SP of the tamer", "Monster: skills carried", "Tamer: skills learned", "Tamer: skills carried", "Tamer: skills used per battle"], rows)
+	rows = []
+	var names := {own = "Its own skill", kin = "Kin", element = "Element", stats = "Stat branch", special = "Special branch", tamer = "Tamer: skills and passives"}
+	for branch: String in Growth.HELP:
+		rows.append(["[b]%s[/b]" % names[branch], Growth.HELP[branch][0][1], Growth.HELP[branch][1][1]])
+	t += _head("What a node costs") + "%d SP; %d with one of the two helps of its branch, %d with both; a node may cost that several times. A mastery is free unless it says a price, and opens with %d learned nodes of its branch, that of the own skill with all of its upgrades, that of a Statue with the node before it. A branch bought cheaper is bound to what helped it: when that is gone, the branch is emptied and its SP come back.\n" % (Growth.COST + [Growth.MASTERY_NODES]) + _table(["Branch", "First help", "Second help"], rows)
 	rows = []
 	for k in 3:
-		rows.append(["[b]%s[/b]" % NxContent.TALENT_NAMES[k], NxContent.TALENT_NODES[k], "+%d" % NxContent.TALENT_RISES[k], "%d of 100" % NxContent.TALENT_ODDS[k]])
-	t += _head("Talent") + "Drawn per monster when it spawns and seen when it is caught.\n" + _table(["Talent", "Nodes drawn from the special pool", "Rises on top when the special branch opens", "How often"], rows)
+		rows.append(["[b]%s[/b]" % NxContent.TALENT_NAMES[k], NxContent.TALENT_NODES[k], "+%d" % NxContent.TALENT_SP[k], "%d of 100" % NxContent.TALENT_ODDS[k]])
+	t += _head("Talent") + "Drawn per monster when it spawns and seen when it is caught.\n" + _table(["Talent", "Nodes drawn from the special pool", "SP on top when the special branch opens", "How often"], rows)
 	rows = []
 	for id: StringName in NxContent.BLUEPRINTS:
 		var bp: Dictionary = NxContent.BLUEPRINTS[id]
@@ -329,41 +327,14 @@ static func _skills() -> String:
 	var rows: Array = []
 	for id in NxContent.skill_ids():
 		var c := NxContent.card(id)
-		var tags := NxContent.skill_tags(c)
+		var tags := BattleTerms.skill_tags(c)
 		var ups: Array[String] = []
 		for n in NxContent.skill_nodes(id, 1, true):
 			ups.append("[b]%s[/b]: %s" % [n.name, NxContent.node_text(n).trim_prefix(c.name + ": ")])
 		while ups.size() < 3:
 			ups.append("·")
-		rows.append(["[b]%s[/b]" % c.name, tags.when, " · ".join(tags.what), tags.where, NxContent.card_text(c, true), ups[0], ups[1], ups[2], ", ".join(where.get(id, ["—"]))])
+		rows.append(["[b]%s[/b]" % c.name, tags.when, " · ".join(tags.what), tags.where, BattleTerms.card_text(c, true), ups[0], ups[1], ups[2], ", ".join(where.get(id, ["—"]))])
 	return "Every skill has up to three upgrades, the same for every monster that can learn it: the first opens with the skill, the next a stage later, the last two stages later. When, what and where are read from the card; the filter knows them.\n\n" + _table(["Skill", "When", "What", "Where", "Card", "Upgrade 1", "Upgrade 2", "Upgrade 3", "Who has it"], rows)
-
-
-## A shape as a small picture: the user below, facing up; the squares it takes in cinnabar. Made of letters in
-## the colour of their ground, so it needs no sign of a font.
-static func shape_picture(shape: StringName) -> String:
-	var cells: Array = NxContent.SHAPES[shape]
-	var ahead := 1
-	var back := 0
-	var side := 1
-	for o: Vector2i in cells:
-		ahead = maxi(ahead, o.x)
-		back = maxi(back, -o.x)
-		side = maxi(side, absi(o.y))
-	var hit := UiTheme.CINNABAR.to_html(false)
-	var own := UiTheme.INK.to_html(false)
-	var empty := UiTheme.INK.lerp(UiTheme.PAPER_LIGHT, 0.86).to_html(false)
-	var t := ""
-	for x in range(ahead, -back - 1, -1):
-		for y in range(-side, side + 1):
-			var col := empty
-			if x == 0 and y == 0:
-				col = own
-			elif cells.has(Vector2i(x, y)):
-				col = hit
-			t += "[bgcolor=#%s][color=#%s]MM[/color][/bgcolor] " % [col, col]
-		t += "\n"
-	return t
 
 
 ## Every shape on its ladder, with the skills that have it and those that reach it by an upgrade.
@@ -372,7 +343,7 @@ static func _shapes() -> String:
 	var gets := {}
 	for id in NxContent.skill_ids():
 		var s := NxContent.skill(id)
-		if not NxContent.SHAPES.has(s.shape) or s.kind in [&"dash", &"leap", &"marker", &"jump", &"gather", &"overdrive", &"wind"]:
+		if not BattleTerms.SHAPES.has(s.shape) or s.kind in [&"dash", &"leap", &"marker", &"jump", &"gather", &"overdrive", &"wind"]:
 			continue
 		has[s.shape] = has.get(s.shape, []) + [s.display_name]
 		for up: Dictionary in s.upgrades:
@@ -386,8 +357,8 @@ static func _shapes() -> String:
 		var base: Array = []
 		var later: Array = []
 		for shape: StringName in ladder[1]:
-			heads.append("%s: %s" % [NxContent.SHAPE_TITLES[shape], NxContent.SHAPE_NAMES[shape]])
-			pictures.append(shape_picture(shape))
+			heads.append("%s: %s" % [BattleTerms.SHAPE_TITLES[shape], BattleTerms.SHAPE_NAMES[shape]])
+			pictures.append(BattleHelp.shape_picture(shape))
 			base.append("[b]Has it:[/b] " + (", ".join(has.get(shape, [])) if has.has(shape) else "—"))
 			later.append("[b]By an upgrade:[/b] " + (", ".join(gets.get(shape, [])) if gets.has(shape) else "—"))
 		t += _table(heads, [pictures, base, later])
@@ -396,11 +367,11 @@ static func _shapes() -> String:
 
 static func _rules() -> String:
 	var rows: Array = []
-	for id: StringName in NxContent.TRAITS:
-		rows.append(["[b]%s[/b]" % NxContent.TRAITS[id][0], NxContent.TRAITS[id][1]])
+	for id: StringName in BattleTerms.TRAITS:
+		rows.append(["[b]%s[/b]" % BattleTerms.TRAITS[id][0], BattleTerms.TRAITS[id][1]])
 	var t := _head("Passives") + _table(["Passive", "What it does"], rows)
 	rows = []
-	for r: Array in TERRAIN:
+	for r: Array in BattleHelp.TERRAIN:
 		rows.append(["[b]%s[/b]" % r[0], r[1]])
 	t += _head("Terrain") + _table(["Terrain", "What it does"], rows)
 	t += _head("What lies on a board") + "%d Blocks and %d Flows on 7 × 7, %d and %d on 5 × 5, each on a square drawn for it alone, anywhere. The board has no sides.\n" % [NxBattle.BLOCKS, NxBattle.FLOWS, NxBattle.SMALL_BOARD, NxBattle.SMALL_BOARD]
@@ -408,91 +379,10 @@ static func _rules() -> String:
 	return t
 
 
-## Every rule of the battle in short points (docs/battle/battle.md); the battle shows it as its help.
+## Every rule of the battle in short points, as the battle shows it (`BattleHelp`).
 static func rules() -> String:
-	var parts: Array = [
-		["The aim", [
-			"Every monster has a [b]Statue[/b] · lost: the last Statue of a side has fallen",
-			"A Statue has no turn · it calls [b]Copies[/b] of its monster, and the Copies fight",
-			"Nothing is rolled · nothing is hidden · the board shows what will happen",
-		]],
-		["Statue and Copies", [
-			"A Statue is never moved, but by the Plinth of its own side · it has no HP: it stands the announced attacks its monster gives it (1 at first)",
-			"[b]The Element[/b] of a monster gives its Statue a trait and two of four paths, each a chain that ends in a mastery: Stone (more hits) · Host (more Copies) · Call (Copies sooner) · Plinth (a Statue its own side can push and pull) · a node says its price",
-			"A Copy has [b]HP[/b], [b]AP[/b] and [b]Tempo[/b], the skills its monster carries and its passives",
-			"A monster says: how many Copies at one time (2 at first) · how many at the start (1) · after how many rounds the missing ones come (2)",
-			"Before round 1 the Statues are set by hand, on any free Plain square · the slowest monster's first, the fastest's last",
-			"A Copy comes at the start of a round, beside its Statue: north, west, south, east, the first free square · none while all four are taken",
-			"When a Statue falls its Copies stay and no more come",
-		]],
-		["Damage", [
-			"Skills alone hurt · nothing else does: no push, no ground",
-			"[b]A skill at once[/b]: its damage to Copies · nothing to a Statue",
-			"[b]An announced attack[/b]: its damage to Copies and [b]one hit to a Statue[/b] · it acts at the start of its Copy's next turn: one turn to answer it",
-			"A skill hits everyone in its squares, the own side too",
-			"A Copy at 0 HP falls · its Statue calls every Copy it misses when its rounds are over",
-		]],
-		["Round and turn", [
-			"A round: every Copy one turn, by Tempo · a tie: side one first; inside a side the earlier monster, then the earlier Copy",
-			"Start of a turn, in order: its announced attack acts → a Bolt strikes → a Flow carries it → it gets its AP",
-			"In a turn, in any order: step · skill · end the turn",
-			"An extra turn (Overdrive, Last Call) comes at the end of the round · nothing is announced in it",
-			"Four directions, never diagonal",
-		]],
-		["Steps", [
-			"Onto a free neighbouring square",
-			"Costs 1 Tempo while any is left, then 1 AP",
-			"The order of the round stays that of the Tempo at the start",
-		]],
-		["Skills", [
-			"Cost: the AP on the card · each skill once per turn · faces one of four directions",
-			"[b]Strike[/b] · at once · damage and a push or pull on everyone in its shape",
-			"[b]Announced attack[/b] · start of its Copy's next turn · announcing ends the turn",
-			"[b]Rush[/b] · at once · runs straight, enters every square · strikes and pushes the first in its way, then stops",
-			"[b]Announced rush[/b] · a rush that strikes hard, a turn later · breaks the Blocks on its way",
-			"[b]Terrain[/b] · at once · Plain squares become a Block or a Flow",
-			"[b]Marker[/b] · first use marks the own square · next use returns there, once",
-			"[b]Swap[/b] · changes places with the first Copy in its shape",
-			"[b]Leap over[/b] · lands on the furthest free square, over Copies and Blocks",
-			"[b]Turn[/b] · announced attacks in its shape now face its way, an ally's too",
-			"[b]Hold[/b] · an enemy cannot step in its next turn · of three turns at most one is held",
-			"[b]Self[/b] · for its own Copy: AP in its next turn, its Tempo full again, or two turns in the next round",
-		]],
-		["The announced attack", [
-			"Its squares are marked with its damage until it acts",
-			"Belongs to its Copy, not to the squares: moves with it, keeps its direction",
-			"Push its Copy and the attack moves",
-			"Breaks every Block in its squares, before anyone is moved",
-			"Lapses when its Copy falls",
-			"Nothing else hits a Statue but the falling edge",
-		]],
-		["Push and pull", [
-			"Push: away from the user · around the user: outward · pull: toward the user",
-			"[b]A push moves the whole row[/b]: what stands in the way is pushed on, and what stands behind it",
-			"The edge, a Block, a Statue and a Copy held by Guard end a row · nothing hurts",
-			"A pull moves no row: what stands between blocks",
-			"A Block in the squares of a push or pull moves too: always 1 square",
-			"Order inside a skill: damage → the fallen leave → the others move, the furthest first",
-		]],
-		["The board", [
-			"7 × 7 · one against one: 5 × 5 · no sides",
-			"A square: one terrain · at most one occupant: a Statue or a Copy",
-		] + TERRAIN.map(func(r: Array) -> String: return "[b]%s[/b]: %s" % [r[0], r[1]])],
-		["The edge falls", [
-			"Start of round %d, then every %d rounds: the outermost ring falls with all on it, Statues too" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY],
-			"The ring is marked the round before",
-			"7 × 7 → 5 × 5 → 3 × 3 → one square · no battle outlasts round %d" % (NxBattle.EDGE_FIRST + 2 * NxBattle.EDGE_EVERY),
-		]],
-		["The tamer", [
-			"A tamer skill: in the turn of an own Copy · costs no AP · a few per battle",
-			"Bolt: announced · strikes the Copies on its squares at the start of a turn · a Statue takes no hit",
-			"Guard: a Copy takes no damage until its next turn · by its upgrade it is not pushed or pulled either · Bodyguard still lets it fall",
-			"Quick Hand: in an enemy's turn, after its start, before its first action",
-			"Against a wild monster: the Seal, once a battle · its Copy falls on it, or its Statue falls while its Copy stands on it: caught",
-		]],
-	]
 	var t := ""
-	for part: Array in parts:
+	for part: Array in BattleHelp.rules():
 		t += _head(part[0])
 		for line: String in part[1]:
 			t += "  •  %s\n" % line
@@ -510,7 +400,7 @@ static func _tamer() -> String:
 	for id in ids:
 		var card := NxContent.tamer_card(id)
 		t += _head("%s  ·  %s" % [card.name, "from " + _stage(NxContent.tamer_skill(id).tier)])
-		t += NxContent.tamer_card_text(card) + "\n"
+		t += BattleTerms.tamer_card_text(card) + "\n"
 		rows = []
 		var names := {}
 		for n in NxContent.tamer_branch(id):

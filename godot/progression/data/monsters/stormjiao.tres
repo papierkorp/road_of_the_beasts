@@ -15,4 +15,4 @@ tempo = 3
 kin = &"kin_scaled"
 element = &"elem_thunder"
 signature = &"dragonbolt"
-masteries = Array[Dictionary]([{"name": "Storm Herald", "effect": "trait", "value": "eager"}, {"name": "Dragon Pearl", "effect": "statue_hits", "value": 1, "rises": 3}])
+masteries = Array[Dictionary]([{"name": "Storm Herald", "effect": "trait", "value": "eager"}, {"name": "Dragon Pearl", "effect": "statue_hits", "value": 1, "times": 3}])

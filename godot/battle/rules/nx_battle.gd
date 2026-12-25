@@ -54,8 +54,8 @@ var events: Array[Dictionary] = []
 ## when it is empty.
 var placing: Array[Dictionary] = []
 ## The tamer of each side: {skills: cards, used: the index of a skill once for every use in this battle, actions:
-## how many skills it may use in a battle, spent: how many it has, passives: names of `NxContent.TAMER_PASSIVES`,
-## quick_used}; no skills, no tamer. `NxBuild.tamer` makes one.
+## how many skills it may use in a battle, spent: how many it has, passives: names of `BattleTerms.TAMER_PASSIVES`,
+## quick_used}; no skills, no tamer.
 var tamers: Array[Dictionary] = [new_tamer(), new_tamer()]
 ## The side whose tamer acts in the turn of an enemy (Quick Hand), set for that one use. -1: the side whose turn it is.
 var quick := -1
@@ -103,7 +103,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 static func new_tamer(skills: Array = []) -> Dictionary:
-	return {skills = skills, used = [], actions = 99, spent = 0, passives = [], quick_used = false, stage = 1}
+	return {skills = skills, used = [], actions = 99, spent = 0, passives = [], quick_used = false}
 
 
 ## A battle of two teams: every monster is the mould of a Statue, which the sides set before round 1 (`placing`).
@@ -146,6 +146,7 @@ func _raise_statue(side: int, slot: int, m: NxUnit, at: Vector2i) -> NxUnit:
 	st.slot = slot
 	st.statue = true
 	st.species = m.species
+	st.look = m.look
 	st.name = "Statue of %s" % m.name
 	st.max_hp = maxi(1, m.statue_hits)
 	st.hp = st.max_hp
@@ -972,7 +973,7 @@ func area(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
 		return out
 	var f := DIRS[dir]
 	var s := Vector2i(-f.y, f.x)
-	for o: Vector2i in NxContent.SHAPES[card.shape]:
+	for o: Vector2i in BattleTerms.SHAPES[card.shape]:
 		var c := u.pos + f * o.x + s * o.y
 		if inside(c):
 			out.append(c)
@@ -1051,7 +1052,7 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 		&"terrain":
 			var block: bool = card.get("lays", &"block") == &"block"
 			var kind: int = BLOCK if block else FLOW_N + dir
-			var centre := u.pos + DIRS[dir] * NxContent.CUP_CENTRE.x
+			var centre := u.pos + DIRS[dir] * BattleTerms.CUP_CENTRE.x
 			for c in area(u, card, dir):
 				if ground(c) != PLAIN or (block and unit_at(c) != null):
 					continue
@@ -1112,7 +1113,7 @@ func _hold(u: NxUnit, card: Dictionary, dir: int) -> void:
 				_log("hold", t, "%s cannot be held again so soon" % t.name)
 
 
-## What an announced attack does besides, once it has struck (`NxContent.ALSO`).
+## What an announced attack does besides, once it has struck (`BattleTerms.ALSO`).
 func _also(u: NxUnit, card: Dictionary, dir: int) -> void:
 	match card.get("also", &""):
 		&"hold":
@@ -1159,7 +1160,7 @@ func _strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 		if (t == null or t == u or not t.alive) and (not inside(c) or ground(c) != BLOCK):
 			continue
 		var d := DIRS[dir]
-		if card.shape in NxContent.OUTWARD:
+		if card.shape in BattleTerms.OUTWARD:
 			d = (c - u.pos).sign()
 			if d.x != 0 and d.y != 0:         # on a diagonal: struck, not moved
 				continue

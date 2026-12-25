@@ -1,15 +1,18 @@
-class_name InnerCard
+class_name GrowthCard
 extends CanvasLayer
-## The card of one who grows (`InnerGrowth`), opened by speaking to it in the inner world: its branches side by side,
-## each with its price now and what makes it cheaper, and every node to learn. And the list of the Heart: the tamer and
-## every monster, with or without a home. `pause` closes it. `changed` after every change.
+## The card of one who grows (`Growth`), the one place where nodes are learned: its branches side by side, each with its
+## price now and what makes it cheaper, and every node to learn. The inner world opens it by speaking to a monster, the
+## setup of the battle by a button. And a list of all who grow (the Heart). `pause` closes it. `changed` after every
+## change.
 
 signal changed
 
-## What helps one who grows now, `func(g: Dictionary) -> Dictionary` (branch → keys of `InnerGrowth.HELP`).
-var fits_of: Callable
+## What helps one who grows now, `func(g: Dictionary) -> Dictionary` (branch → keys of `Growth.HELP`).
+var fits_of := func(_g: Dictionary) -> Dictionary: return {}
 ## Where it lives, in words, `func(g: Dictionary) -> String`.
-var place_of: Callable
+var place_of := func(_g: Dictionary) -> String: return ""
+## Opened by the setup of the battle, to try things out: the rank is set there, and emptying a branch costs nothing.
+var trying := false
 
 var _panel: PanelContainer
 var _box: VBoxContainer
@@ -57,10 +60,10 @@ func open_list(title: String, all: Array) -> void:
 	var rows := _scroll(_box)
 	for g: Dictionary in all:
 		var fits: Dictionary = fits_of.call(g)
-		var costs := InnerGrowth.branches(g).map(func(b: String) -> String:
-			return str(InnerGrowth.COST[(fits.get(b, []) as Array).size()]))
-		var b := _button(rows, "%s  ·  %s  ·  %d of %d SP left  ·  %s  ·  %s" % [InnerGrowth.name_of(g), NxBuild.tamer_rank_name(g.rank),
-				InnerGrowth.left(g), InnerGrowth.total(g), " · ".join(costs), place_of.call(g)], open.bind(g))
+		var costs := Growth.branches(g).map(func(b: String) -> String:
+			return str(Growth.COST[(fits.get(b, []) as Array).size()]))
+		var b := _button(rows, "%s  ·  %s  ·  %d of %d SP left  ·  %s  ·  %s" % [Growth.name_of(g), Growth.rank_name(g.rank),
+				Growth.left(g), Growth.total(g), " · ".join(costs), place_of.call(g)], open.bind(g))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	visible = true
 
@@ -68,32 +71,36 @@ func open_list(title: String, all: Array) -> void:
 func open(g: Dictionary) -> void:
 	_clear()
 	var fits: Dictionary = fits_of.call(g)
-	var talent := "" if InnerGrowth.is_tamer(g) else "  ·  %s" % NxContent.TALENT_NAMES[g.talent - 1]
-	var bar := _bar("%s  ·  %s%s  ·  %d of %d SP left" % [InnerGrowth.name_of(g), NxBuild.tamer_rank_name(g.rank), talent,
-			InnerGrowth.left(g), InnerGrowth.total(g)])
+	var talent := "" if Growth.is_tamer(g) else "  ·  %s" % NxContent.TALENT_NAMES[g.talent - 1]
+	var bar := _bar("%s  ·  %s%s  ·  %d of %d SP left" % [Growth.name_of(g), Growth.rank_name(g.rank), talent,
+			Growth.left(g), Growth.total(g)])
 	# aids to try it out: in the game steps are won
-	var step := _button(bar, "A step up (test)", func() -> void:
-		g.rank += 1
-		_done(g))
-	step.disabled = g.rank >= NxBuild.tamer_max_rank()
+	if not trying:
+		var step := _button(bar, "A step up (test)", func() -> void:
+			g.rank += 1
+			_done(g))
+		step.disabled = g.rank >= Growth.max_rank()
 	_button(bar, "Start anew (test)", func() -> void:
-		g.rank = 0
-		for b in InnerGrowth.branches(g):
-			InnerGrowth.empty(g, b)
-		if InnerGrowth.is_tamer(g):
+		if not trying:
+			g.rank = 0
+		for b in Growth.branches(g):
+			Growth.empty(g, b)
+		if Growth.is_tamer(g):
 			g.skills.clear()
+		g.carried.clear()
 		_done(g))
 	if not _list.is_empty():
 		_button(bar, "Back to the list", func() -> void: open_list(_list.title, _list.all))
 	_button(bar, "Close (%s)" % UiTheme.key_text(&"pause"), close)
-	_say(place_of.call(g))
-	if InnerGrowth.is_tamer(g):
+	if place_of.call(g) != "":
+		_say(place_of.call(g))
+	if Growth.is_tamer(g):
 		_tamer_skills(g)
 	var columns := HBoxContainer.new()
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	columns.add_theme_constant_override("separation", 12)
 	_box.add_child(columns)
-	for branch in InnerGrowth.branches(g):
+	for branch in Growth.branches(g):
 		_branch(columns, g, branch, fits)
 	visible = true
 
@@ -110,28 +117,28 @@ func _branch(parent: Control, g: Dictionary, branch: String, fits: Dictionary) -
 	col.add_theme_constant_override("separation", 4)
 	parent.add_child(col)
 	var helps: Array = fits.get(branch, [])
-	var head := _label(col, "%s  ·  %d SP" % [InnerGrowth.branch_name(g, branch), InnerGrowth.COST[helps.size()]], 20)
+	var head := _label(col, "%s  ·  %d SP" % [Growth.branch_name(g, branch), Growth.COST[helps.size()]], 20)
 	head.add_theme_color_override("font_color", UiTheme.ACCENT)
 	var bond: Array = g.bonds.get(branch, [])
-	for help: Array in InnerGrowth.HELP[branch]:
+	for help: Array in Growth.HELP[branch]:
 		var on := helps.has(help[0])
 		var l := _label(col, "%s %s%s" % ["✓" if on else "○", help[1], "  (bound)" if bond.has(help[0]) else ""], 14)
 		l.add_theme_color_override("font_color", UiTheme.GOOD if on else UiTheme.DIM)
-	var had := InnerGrowth.learned(g, branch)
-	var free := helps.size() == 2
+	var had := Growth.learned(g, branch)
+	var free := trying or helps.size() == 2
 	var wipe := _button(col, "Empty: %d SP back, %s" % [had.sp, "free" if free else "costs Qi (how much is open)"], func() -> void:
-		InnerGrowth.empty(g, branch)
+		Growth.empty(g, branch)
 		_done(g))
 	wipe.add_theme_font_size_override("font_size", 14)
 	wipe.disabled = had.count == 0
 	var rows := _scroll(col)
-	var tamer := InnerGrowth.is_tamer(g)
-	for n in InnerGrowth.nodes(g, branch):
+	var tamer := Growth.is_tamer(g)
+	for n in Growth.nodes(g, branch):
 		if tamer and n.effect != "passive" and not g.skills.has(StringName(n.target)):
 			continue
-		var why := InnerGrowth.why_not(g, branch, n, fits)
+		var why := Growth.why_not(g, branch, n, fits)
 		var has := why == "learned"
-		var cost := InnerGrowth.price(n, helps.size())
+		var cost := Growth.price(n, helps.size())
 		var what: String = NxContent.tamer_skill(StringName(n.target)).display_name + ": " if tamer and n.effect != "passive" else ""
 		var line := "%s%s%s" % ["     " if String(n.needs) != "" else "", what, n.name]
 		if has:
@@ -139,7 +146,7 @@ func _branch(parent: Control, g: Dictionary, branch: String, fits: Dictionary) -
 		else:
 			line += "  ·  %s%s" % ["free" if cost == 0 else "%d SP" % cost, "" if why == "" else "  (%s)" % why]
 		var x := _button(rows, line, func() -> void:
-			InnerGrowth.learn(g, branch, n, fits)
+			Growth.learn(g, branch, n, fits)
 			_done(g))
 		x.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		x.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -153,17 +160,17 @@ func _branch(parent: Control, g: Dictionary, branch: String, fits: Dictionary) -
 
 ## The skills the tamer may learn: free, as many as its stage allows.
 func _tamer_skills(g: Dictionary) -> void:
-	var most := NxBuild.tamer_picks(g.rank)
+	var most := Growth.picks(g.rank)
 	_say("Skills learned: %d of %d; learning costs no SP." % [g.skills.size(), most])
 	var row := HFlowContainer.new()
 	_box.add_child(row)
 	for id in NxContent.tamer_skill_ids():
 		var s := NxContent.tamer_skill(id)
 		var b := _button(row, s.display_name, func() -> void:
-			g.skills.append(id)
+			Growth.learn_skill(g, id)
 			_done(g))
-		b.tooltip_text = NxContent.tamer_card_text(NxContent.tamer_card(id))
-		b.disabled = g.skills.has(id) or g.skills.size() >= most or s.tier > NxBuild.tamer_stage(g.rank)
+		b.tooltip_text = BattleTerms.tamer_card_text(NxContent.tamer_card(id))
+		b.disabled = g.skills.has(id) or g.skills.size() >= most or s.tier > Growth.stage(g.rank)
 		if g.skills.has(id):
 			b.add_theme_stylebox_override("disabled", b.get_theme_stylebox("pressed", "Button"))
 			b.add_theme_color_override("font_disabled_color", UiTheme.PAPER_LIGHT)

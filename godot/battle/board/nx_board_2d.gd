@@ -227,16 +227,10 @@ func _make_monster(u: NxUnit) -> Node2D:
 		root.set_meta(&"body", figure)
 		root.set_meta(&"size", 0.0)
 	else:
-		var sp := NxContent.species(u.species)
-		var kin: MonsterBody.Kin = (sp.look_kin if sp != null else 0) as MonsterBody.Kin
-		var color: Color = (sp.look_color if sp != null else Color(0.6, 0.6, 0.6)).lerp(MUTE, 0.28)
-		var body: MonsterBody
-		var size := 1.0
-		if u.statue:                             # its monster in stone, on the plinth of its side
-			body = MonsterBody.of_species(u.species, kin, STONE.lightened(0.15), sp.look_body if sp != null else "auto", sp.element if sp != null else &"")
-			size = 1.1
-		else:
-			body = MonsterBody.of_species(u.species, kin, color, sp.look_body if sp != null else "auto", sp.element if sp != null else &"")
+		var look := u.look.duplicate()
+		look["color"] = STONE.lightened(0.15) if u.statue else Color(look.get("color", Color(0.6, 0.6, 0.6))).lerp(MUTE, 0.28)
+		var body := MonsterBody.of_look(look)          # a Statue: its monster in stone, on the plinth of its side
+		var size := 1.1 if u.statue else 1.0
 		body.view_yaw = deg_to_rad(BodyFigure.CAM_YAW)
 		body.face(facing, true)
 		body.fell.connect(func() -> void: root.visible = false)

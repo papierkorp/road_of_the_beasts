@@ -10,7 +10,7 @@
 Each a draft. Working values already ([overworld.md §1](../../../overworld/overworld.md#1-what-is-set)): Qi from battles by the opponent's strength; a breakthrough at every stage; a monster's breakthroughs as milestones per Kin (where or how) and per Element (with what), a species' own as an extra, not always a battle; places of enlightenment give Qi once to whom the player chooses, a monster or the tamer; there are pills; a monster may stand above the tamer's stage.
 
 1. **The milestones themselves:** the 16 parts for each stage. Examples (drafts): Winged (where): the peak of a mountain; Aquatic: the bottom of a lake; Beast: a hunt with its mate; Fire (with what): a Fire pill taken; Water: a battle won in rain; Shadow: a night in an old tomb.
-2. **Do more points come from the overworld** (a milestone that gives a rise), so that the trees may hold more than the stages pay for?
+2. **Do more points come from the overworld** (a milestone that gives skill points), so that the trees may hold more than the stages pay for?
 3. **Skills for the overworld:** does the tamer get some beside those for the battle?
 
 **Done when:** the points are decided and written into [vision.md](../../../vision.md) and [overworld.md](../../../overworld/overworld.md).

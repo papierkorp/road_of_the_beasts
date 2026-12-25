@@ -42,7 +42,7 @@ func _initialize() -> void:
 		cam.transform = Transform3D(Basis.looking_at(-dir, Vector3.UP), Vector3(0, 0.42, 0) + dir * 20.0)
 		cam.current = true
 		v.add_child(cam)
-		var body := MonsterBody.of_species(id, sp.look_kin as MonsterBody.Kin, sp.look_color, sp.look_body, sp.element)
+		var body := MonsterBody.of_look(NxContent.look(id))
 		v.add_child(body)
 		root.add_child(v)
 		for i in 6:

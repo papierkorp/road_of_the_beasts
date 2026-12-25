@@ -118,11 +118,14 @@ static func create(p_kin: Kin, color: Color, body: String = "auto", mark: String
 	return b
 
 
-## The body of a species: its model if `MODELS` holds one under its id, else the body built from code.
-static func of_species(id: StringName, p_kin: Kin, color: Color, body: String = "auto", mark: StringName = &"") -> MonsterBody:
+## The body of `look`, {id, kin: one of `Kin`, body, color, mark}: the model if `MODELS` holds one under its id, else the
+## body built from code (`create`); {} is a grey body.
+static func of_look(look: Dictionary) -> MonsterBody:
+	var id: StringName = look.get("id", &"")
+	var p_kin := int(look.get("kin", 0)) as Kin
 	var path := MODELS + String(id) + ".glb"
 	if not ResourceLoader.exists(path):
-		return create(p_kin, color, body, mark)
+		return create(p_kin, look.get("color", Color(0.6, 0.6, 0.6)), look.get("body", "auto"), look.get("mark", &""))
 	var b := of_model(load(path), p_kin)
 	if MODEL_LINE.has(id):
 		b._thin_lines(float(MODEL_LINE[id]))

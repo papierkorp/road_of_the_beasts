@@ -8,7 +8,6 @@ extends Control
 
 ## The square the tamer stands on when it comes out of a house: in front of the door it went in by.
 static var _outside := Vector2i(-1, -1)
-const BATTLE_SCENE := "res://battle/screen/battle.tscn"
 const INNER_SCENE := "res://overworld/inner_world/inner_world.tscn"
 ## Where the tamer's feet stood when it left the map for a battle or the inner world (in squares, x below 0: it did
 ## not), and what for ("battle" or "inner"); the number of the wild monster it met, and the numbers of those beaten.
@@ -393,7 +392,7 @@ func _clump(c: Vector2i) -> void:
 func _figure(name: String, species: StringName) -> Node2D:
 	var f: Node2D
 	if species != &"" and BodyFigure.has_model(species):
-		f = BodyFigure.create(species, _t * WorldMeasure.MONSTER_SIZE * WorldMeasure.SIZES[WorldMeasure.SPECIES_SIZE.get(species, "medium")], WorldMeasure.VIEW_PITCH,
+		f = BodyFigure.create(NxContent.look(species), _t * WorldMeasure.MONSTER_SIZE * WorldMeasure.SIZES[WorldMeasure.SPECIES_SIZE.get(species, "medium")], WorldMeasure.VIEW_PITCH,
 				WorldMeasure.VIEW_YAW, true)
 	elif species != &"" and ResourceLoader.exists(SheetFigure.PAPERS % String(species)):
 		f = SheetFigure.of_picture(load(SheetFigure.PAPERS % String(species)), true, _t * 1.15)
@@ -576,9 +575,8 @@ func _walk(dir: Vector2, delta: float) -> void:
 				_left_at = pos
 				_left_for = "battle"
 				_met_wild = w.number
-				NxSession.start_wild(w.species, scene_file_path)
 				get_tree().create_timer(0.8).timeout.connect(func() -> void:
-					get_tree().change_scene_to_file(BATTLE_SCENE))
+					NxSession.start_wild(get_tree(), w.species, scene_file_path))
 			return
 	if not _walker.walk(dir, delta):
 		return

@@ -15,4 +15,4 @@ tempo = 3
 kin = &"kin_swarm"
 element = &"elem_earth"
 signature = &"antcolumn"
-masteries = Array[Dictionary]([{"name": "Marching Order", "effect": "trait", "value": "packleader"}, {"name": "Colony", "effect": "copies", "value": 1, "rises": 2}])
+masteries = Array[Dictionary]([{"name": "Marching Order", "effect": "trait", "value": "packleader"}, {"name": "Colony", "effect": "copies", "value": 1, "times": 2}])

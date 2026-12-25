@@ -16,22 +16,23 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-Handover of 2026-12-25, after growing in the inner world was built (T91).
+Handover of 2026-12-25, after the folders were laid out anew and battle and progression were separated.
 
 - **Read first:** [vision.md](vision.md). The rules of battle, monsters and tamer are settled, the numbers stay working values; the game is rebuilt in a new repository the user creates, by [architecture.md](architecture.md), once the overworld is designed and built in `godot/` (T72, T67). The priority is the battle and the two progressions, without regard to the overworld.
 - **The rework is a draft** (T70; [monsters.md](battle/monsters.md)): 64 monsters, the 53 new ones not measured and not played; measured with the AI only ([S065 to S070](simulation_log.md)).
-- **The build:** setup, random battle, an AI battle, a show board, the overview, the overworld demo, the inner world ([godot/README.md](../godot/README.md)); one folder per system, battle and overworld apart; one pause menu (`pause`, Escape); `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
+- **The build:** setup, random battle, an AI battle, a show board, the overview, the overworld demo, the inner world ([godot/README.md](../godot/README.md)); **the battle is told everything it uses (`BattleSetup`) and there is one progression (`Growth`)**, the borders checked by a test ([architecture.md §1](architecture.md#1-principles)); one pause menu (`pause`, Escape); `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
 - **The models** (T63, T75, T79): 24 species are 3D models (`look/figures/monsters/*.glb`, Git LFS). **Motion is made in the model file with Blender, Godot code for it is kept small** ([raw/README.md](../raw/README.md)). All checked by numbers and rendered pictures, none played.
-- **The look of the world (T101):** muted pixel art, style 1 (sage, olive, slate), camera at **60°**, working values; the user likes it on the map (`world_demo.tscn`, Overworld → a look). Everywhere pixels of one size (`Pixels`) and the gliding view (`Glide`). What the generators can and cannot do: [concept_art/pixel_style.md](concept_art/pixel_style.md); the rejected looks: [decisions.md](decisions.md).
-- **Pictures (T104):** in the inner world plain blocks with names and plain grounds stand in (`overworld/placeholder.gd`); a picture put into the folder takes its place. The rules of the pictures (`tools/picture_rules.gd`) now cover map, house and inner world with ranges taken from the map, without exceptions; `tools/picture_intake.gd` applies them.
-- **Rooms (T105, T74):** **two smithies stand in the game** (map, east along the path); the guild's has a store room, an upper storey and a grinding room as a test; the mood of smithy, alchemy workshop and reception hall is chosen; each has a file with all its parts as prompts, with four furnaces, four cauldrons and four fire sources ([rooms](concept_art/overworld/rooms/README.md)); previews of the 11 other rooms, signs of the crafts and stalls are prompts too. Village, city and closed grounds differ ([overworld.md](concept_art/overworld.md#places)); regional differences wait for the game.
-- **The inner world** (T86, T90, T91): growing is built there to try, by skill points, prices by the home, the bond and blueprints with wishes; the battle still counts rises. The crafts have a file of their own ([crafts.md](inner_world/crafts.md)).
+- **The look of the world (T101):** muted pixel art, style 1 (sage, olive, slate), camera at **60°**, working values; the user likes it on the map (`world_demo.tscn`, Overworld → a look). Everywhere pixels of one size (`Pixels`) and the gliding view (`Glide`). More: [concept_art/pixel_style.md](concept_art/pixel_style.md).
+- **Pictures (T104):** in the inner world plain blocks with names and plain grounds stand in (`overworld/placeholder.gd`); a picture put into the folder takes its place. `tools/picture_rules.gd` holds the rules of the pictures, `tools/picture_intake.gd` applies them.
+- **Rooms (T105, T74):** **two smithies stand in the game** (map, east along the path); the guild's has a store room, an upper storey and a grinding room as a test; the mood of smithy, alchemy workshop and reception hall is chosen; each has a file with all its parts as prompts, with four furnaces, four cauldrons and four fire sources ([rooms](concept_art/overworld/rooms/README.md)). Village, city and closed grounds differ ([overworld.md](concept_art/overworld.md#places)); regional differences wait for the game.
+- **The inner world** (T86, T90, T91): growing is built there to try, by skill points, prices by the home, the bond and blueprints with wishes; battle and setup use the same growth, so random monsters learn about 10 nodes instead of 14 and the old series compare no longer. The crafts have a file of their own ([crafts.md](inner_world/crafts.md)).
+- **Raw files** lie in `raw/` beside `godot/` ([raw/README.md](../raw/README.md)); the originals of 11 models are still on the user's Windows machine (T79).
 - **Next, in this order:**
-  1. **User:** tries growing in the inner world (T91), then talks over T90 and T96; crafts, collection and story later.
+  1. **User:** says what is to change in the look and the last changes; tries growing in the inner world (T91), then talks over T90 and T96; crafts, collection and story later.
   2. Agent: lays the city out on the map with blocks (gate, square, street, guild halls, trading house); **User:** makes its few large pictures ([outside.md](concept_art/overworld/buildings/outside.md); T74).
   3. Later: the grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105): breadth before depth.
 - **Not looked through:** T63, T67, T70 and T72 were not touched. **Nobody checked:** the reworked content by hand; the battle on a phone; the new motions in the game.
-- **Tests:** 42 cases, 0 failures, run on 2026-12-25, headless.
+- **Tests:** 46 cases, 0 failures, run on 2026-12-25, headless.
 
 ## Open Questions for the User
 

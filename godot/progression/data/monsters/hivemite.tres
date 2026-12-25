@@ -15,4 +15,4 @@ tempo = 3
 kin = &"kin_swarm"
 element = &"elem_metal"
 signature = &"burrow"
-masteries = Array[Dictionary]([{"name": "Burrowing Fang", "effect": "trait", "value": "raptor"}, {"name": "Brood", "effect": "copies", "value": 1, "rises": 2}])
+masteries = Array[Dictionary]([{"name": "Burrowing Fang", "effect": "trait", "value": "raptor"}, {"name": "Brood", "effect": "copies", "value": 1, "times": 2}])

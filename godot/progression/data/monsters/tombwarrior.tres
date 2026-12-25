@@ -15,4 +15,4 @@ tempo = 2
 kin = &"kin_stone"
 element = &"elem_shadow"
 signature = &"tombcleave"
-masteries = Array[Dictionary]([{"name": "Undying", "effect": "statue_hits", "value": 1, "rises": 3}, {"name": "Grave Blade", "effect": "trait", "value": "fierce"}])
+masteries = Array[Dictionary]([{"name": "Undying", "effect": "statue_hits", "value": 1, "times": 3}, {"name": "Grave Blade", "effect": "trait", "value": "fierce"}])

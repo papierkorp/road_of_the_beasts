@@ -1,0 +1,134 @@
+class_name NxSession
+extends RefCounted
+## What the player brings along: the team, the tamer, the example team of the overworld; and the one who sends them
+## into a battle. It builds the fighters (`NxBuild`), fills the `BattleSetup` and says what follows; the battle knows
+## none of this.
+
+const SETUP_SCENE := "res://progression/screens/setup/setup.tscn"
+const MAX_TEAM := 3
+
+## The player's team and tamer (`Growth`: one who grows).
+static var team: Array[Dictionary] = []
+static var tamer := {}
+## Monsters of the player in a battle, 1 to 3, and of the other side.
+static var team_size := 3
+static var foe_size := 3
+## The rank of the team as the setup sets it, and of the monsters drawn for the other side (`Growth.stage`).
+static var monster_rank := 5
+## Both sides are played at this device.
+static var hotseat := false
+## Whether the last battle against a wild monster was won.
+static var won := false
+## The monsters the tamer of the overworld walks with: an example team drawn once (`example_party`), kept while the
+## game runs.
+static var party: Array[Dictionary] = []
+## The species of the example team, drafts.
+const PARTY_SPECIES: Array[StringName] = [&"cragboar", &"emberfang", &"riverclaw"]
+
+
+static func _dice() -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	return rng
+
+
+static func _any_species(rng: RandomNumberGenerator) -> StringName:
+	var ids := NxContent.species_ids()
+	return ids[rng.randi_range(0, ids.size() - 1)]
+
+
+## Draws everything of the player at random, at `rank` for monsters and tamer (a rank at random with -1): three
+## monsters with their branches, nodes and carried skills, and a tamer with skills, upgrades and passives.
+static func randomize_all(rank := -1) -> void:
+	var rng := _dice()
+	if rank < 0:
+		rank = rng.randi_range(0, Growth.max_rank())
+	monster_rank = rank
+	team.clear()
+	for i in MAX_TEAM:
+		team.append(Growth.random_monster(_any_species(rng), rank, rng))
+	tamer = Growth.random_tamer(rank, rng, true)
+
+
+## Fills up what is missing: a team of monsters that have learned nothing, a tamer.
+static func complete() -> void:
+	var rng := _dice()
+	var ids := NxContent.species_ids()
+	while team.size() < MAX_TEAM:
+		team.append(Growth.fresh(ids[team.size() % ids.size()], rng, monster_rank))
+	if tamer.is_empty():
+		tamer = Growth.fresh_tamer(monster_rank)
+
+
+## The example team of the overworld, drawn at the rank of a battle the first time it is asked for.
+static func example_party() -> Array[Dictionary]:
+	if party.is_empty():
+		var rng := _dice()
+		for id in PARTY_SPECIES:
+			if NxContent.species(id) != null:
+				party.append(Growth.random_monster(id, monster_rank, rng))
+	return party
+
+
+# ---------------------------------------------------------------- into a battle
+
+## The team against monsters and a tamer drawn at random, at their ranks. `auto`: the AI plays both sides.
+static func start(tree: SceneTree, auto := false) -> void:
+	complete()
+	var rng := _dice()
+	var s := BattleSetup.new()
+	for g in team.slice(0, team_size):
+		s.teams[0].append(NxBuild.monster(g))
+	for i in foe_size:
+		s.teams[1].append(NxBuild.monster(Growth.random_monster(_any_species(rng), monster_rank, rng, Growth.SKILLS_FIRST)))
+	s.tamers.assign([NxBuild.tamer(tamer), NxBuild.tamer(Growth.random_tamer(tamer.rank, rng))])
+	s.human.assign([not auto, hotseat and not auto])
+	if not auto:
+		s.way("Change the team", func(t: SceneTree, _r: Dictionary) -> void: t.change_scene_to_file(SETUP_SCENE), true, false)
+	s.way("Start again", func(t: SceneTree, _r: Dictionary) -> void: start(t, auto), true, false)
+	s.way("Again", func(t: SceneTree, _r: Dictionary) -> void: start(t, auto), false)
+	if auto:
+		s.way("Another random battle", func(t: SceneTree, _r: Dictionary) -> void:
+			randomize_all()
+			start(t, true), false)
+		s.way("Menu", func(t: SceneTree, _r: Dictionary) -> void: PauseMenu.to_main_menu(t), false)
+	else:
+		s.way("Change the team", func(t: SceneTree, _r: Dictionary) -> void: t.change_scene_to_file(SETUP_SCENE), false)
+	s.open(tree)
+
+
+## The show board: every species can be set, with nodes drawn at random and every skill it knows.
+static func show_board(tree: SceneTree) -> void:
+	complete()
+	var rng := _dice()
+	var s := BattleSetup.new()
+	s.showcase = true
+	s.human.assign([true, true])
+	s.tamers.assign([NxBuild.tamer(tamer), NxBuild.tamer(Growth.random_tamer(tamer.rank, rng))])
+	for id in NxContent.species_ids():
+		s.bench.append([NxContent.species(id).display_name, func() -> NxUnit:
+			return NxBuild.monster(Growth.random_monster(id, monster_rank, rng), true)])
+	s.way("Change the team", func(t: SceneTree, _r: Dictionary) -> void: t.change_scene_to_file(SETUP_SCENE))
+	s.way("Start again", func(t: SceneTree, _r: Dictionary) -> void: show_board(t))
+	s.open(tree)
+
+
+## A battle against a wild monster of `species`, alone and without a tamer, met in the scene `from`, to which it
+## returns: the example team against it, with the player's tamer, drawn at random when there is none yet.
+static func start_wild(tree: SceneTree, species: StringName, from: String) -> void:
+	won = false
+	var rng := _dice()
+	if tamer.is_empty():
+		tamer = Growth.random_tamer(monster_rank, rng, true)
+	var s := BattleSetup.new()
+	s.wild = true
+	for g in example_party():
+		s.teams[0].append(NxBuild.monster(g))
+	s.teams[1].append(NxBuild.monster(Growth.random_monster(species, monster_rank, rng, Growth.SKILLS_FIRST)))
+	s.tamers[0] = NxBuild.tamer(tamer)
+	var back := func(t: SceneTree, r: Dictionary) -> void:
+		won = r.winner == 0
+		t.change_scene_to_file(from)
+	s.way("Flee", back, true, false)
+	s.way("Back", back, false)
+	s.open(tree)

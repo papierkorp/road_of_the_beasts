@@ -15,4 +15,4 @@ tempo = 4
 kin = &"kin_flora"
 element = &"elem_wind"
 signature = &"seedstorm"
-masteries = Array[Dictionary]([{"name": "Drifting", "effect": "trait", "value": "stride"}, {"name": "Seedlings", "effect": "copies", "value": 1, "rises": 2}])
+masteries = Array[Dictionary]([{"name": "Drifting", "effect": "trait", "value": "stride"}, {"name": "Seedlings", "effect": "copies", "value": 1, "times": 2}])

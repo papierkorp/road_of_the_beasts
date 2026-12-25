@@ -15,4 +15,4 @@ tempo = 4
 kin = &"kin_spirit"
 element = &"elem_wood"
 signature = &"foxfire"
-masteries = Array[Dictionary]([{"name": "Nimble", "effect": "trait", "value": "stride"}, {"name": "Nine Tails", "effect": "copies", "value": 1, "rises": 2}])
+masteries = Array[Dictionary]([{"name": "Nimble", "effect": "trait", "value": "stride"}, {"name": "Nine Tails", "effect": "copies", "value": 1, "times": 2}])

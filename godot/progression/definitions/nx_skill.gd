@@ -12,13 +12,13 @@ extends Resource
 @export var damage := 0
 ## Squares a struck monster is moved: above 0 away from the user, below 0 toward it.
 @export var push := 0
-## A shape of `NxContent.SHAPES`.
+## A shape of `BattleTerms.SHAPES`.
 @export var shape: StringName = &"front"
 ## Squares a rush covers.
 @export var reach := 0
 ## An announced attack: the hits it deals to a Statue.
 @export var hits := 1
-## An announced attack: what it does besides, once it has struck (one of `NxContent.ALSO`); empty: nothing.
+## An announced attack: what it does besides, once it has struck (one of `BattleTerms.ALSO`); empty: nothing.
 @export var also: StringName = &""
 ## Tamer skills (docs/battle/tamer.md) have kinds of their own: terrain, nudge, rally, now, break, bolt, guard, trade,
 ## still; `damage` is then also what a Rally gives.

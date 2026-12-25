@@ -15,4 +15,4 @@ tempo = 3
 kin = &"kin_swarm"
 element = &"elem_wood"
 signature = &"silknet"
-masteries = Array[Dictionary]([{"name": "Hatchlings", "effect": "copies_start", "value": 1, "rises": 3}, {"name": "Web Anchor", "effect": "trait", "value": "stubborn"}])
+masteries = Array[Dictionary]([{"name": "Hatchlings", "effect": "copies_start", "value": 1, "times": 3}, {"name": "Web Anchor", "effect": "trait", "value": "stubborn"}])

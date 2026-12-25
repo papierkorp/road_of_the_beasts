@@ -15,4 +15,4 @@ tempo = 3
 kin = &"kin_flora"
 element = &"elem_shadow"
 signature = &"sporecloud"
-masteries = Array[Dictionary]([{"name": "Murk", "effect": "trait", "value": "evasive"}, {"name": "Fairy Ring", "effect": "copies_start", "value": 1, "rises": 3}])
+masteries = Array[Dictionary]([{"name": "Murk", "effect": "trait", "value": "evasive"}, {"name": "Fairy Ring", "effect": "copies_start", "value": 1, "times": 3}])

@@ -8,12 +8,12 @@ extends SceneTree
 #   mirror            both sides fight with the same monsters, drawn once per battle
 #   species=a[:b]     the species of every monster (of side one : of side two) instead of one drawn
 #   nature=a[:b]      the stat branch; blueprint=a[:b] the blueprint; talent=n the talent
-#   plan=a[:b]        how a side spends its rises: `any` (at random), `statue` (Statue nodes first), `copies` (no
+#   plan=a[:b]        how a side spends its SP: `any` (at random), `statue` (Statue nodes first), `copies` (no
 #                     Statue node), `stats` (the stat branch first), `nostats` (no node of the stat branch)
-#   take=id+id[:…]    nodes a side takes before all others, whatever their tier; they count as rises
+#   take=id+id[:…]    nodes a side takes before all others, whatever their tier; they are paid at the full price
 #   ban=id+id         nodes nobody takes; an id that ends in `*` bans every node that begins so (`st_*`)
 #   With `mirror`, a side two with another plan or other nodes to take keeps the monster of side one (species,
-#   talent, stat branch, blueprint, special branch) and spends its rises anew.
+#   talent, stat branch, blueprint, special branch) and spends its SP anew.
 #   give=what+what    what one side gets on top, for nothing; the side changes with every battle, and the row says
 #                     how often it won. `hp:2` `ap:1` `tempo:1` `copies:1` `copies_start:1` `copy_rounds:-1`
 #                     `statue_hits:1` `copy_hp_more:1` (a number added to the monster) · `flag:statue_moves` (also
@@ -78,13 +78,13 @@ func _initialize() -> void:
 						_spend(m, ranks[side], rng, plans[side], takes[side])
 				else:
 					var id: StringName = StringName(species[side]) if species[side] != "" else ids[rng.randi_range(0, ids.size() - 1)]
-					m = _monster(NxContent.species(id), ranks[side], rng, natures[side], blueprints[side], plans[side], takes[side])
+					m = _monster(id, ranks[side], rng, natures[side], blueprints[side], plans[side], takes[side])
 				if side == lucky:
 					for g: String in gives:
 						if g.begins_with("node:"):
 							_take(m, g.get_slice(":", 1))
 				made[side].append(m)
-				var u := NxBuild.monster(m, NxBuild.tamer_stage(ranks[side]))
+				var u := NxBuild.monster(m)
 				for g: String in boths:
 					_give(u, g)
 				if side == lucky:
@@ -94,7 +94,7 @@ func _initialize() -> void:
 		var b := NxBattle.create(teams[0], teams[1], rng.randi())
 		if tamers:
 			for side in 2:
-				b.tamers[side] = NxBuild.random_tamer(ranks[side], rng)
+				b.tamers[side] = NxBuild.tamer(Growth.random_tamer(ranks[side], rng))
 		var last := -1                          # the side that set last
 		var fast := -1                          # the side of the fastest monster: the last of the order as the battle made it
 		if not b.placing.is_empty():
@@ -215,57 +215,41 @@ func _count(tally: Dictionary, group: String, key: String, won: int) -> void:
 	tally[k][1] += won
 
 
-## A monster as `NxBuild.random_monster` draws it, with what the options fix: its stat branch, its blueprint, the
-## nodes it takes first and how it spends the other rises.
-func _monster(sp: NxMonster, rank: int, rng: RandomNumberGenerator, nature: String, blueprint: String, plan: String, take: String) -> Dictionary:
-	var talent := int(opt["talent"]) if opt.has("talent") else NxBuild.random_talent(rng)
-	var m := {species = sp.id, talent = talent, nature = StringName(nature) if nature != "" else NxBuild.random_nature(rng),
-		blueprint = StringName(blueprint) if blueprint != "" else NxBuild.random_blueprint(sp, rng),
-		specials = NxBuild.random_specials(sp, rng, talent), nodes = [], carried = []}
+## A monster as `Growth.random_monster` draws it, with what the options fix: its talent, its stat branch, its blueprint,
+## the nodes it takes first and how it spends the other SP.
+func _monster(id: StringName, rank: int, rng: RandomNumberGenerator, nature: String, blueprint: String, plan: String, take: String) -> Dictionary:
+	var m := Growth.fresh(id, rng, rank)
+	if opt.has("talent"):
+		m.talent = int(opt["talent"])
+		m.specials = Growth.random_specials(NxContent.species(id), rng, m.talent)
+	if nature != "":
+		m.nature = StringName(nature)
+	if blueprint != "":
+		m.blueprint = StringName(blueprint)
 	_spend(m, rank, rng, plan, take)
 	return m
 
 
-## Spends the rises of a monster anew and lets it carry skills at random.
+## Spends the SP of a monster anew and lets it carry skills at random.
 func _spend(m: Dictionary, rank: int, rng: RandomNumberGenerator, plan: String, take: String) -> void:
-	var sp := NxContent.species(m.species)
-	var stage := NxBuild.tamer_stage(rank)
-	var rises := NxBuild.rises(rank, m.talent)
 	var bans: Array = Array(String(opt.get("ban", "")).split("+", false))
-	m.nodes = []
+	m.rank = rank
+	m.nodes = {}
 	m.carried = []
 	for id in take.split("+", false):
 		_take(m, id)
-	var own_nature: Array = NxContent.tree(m.nature).nodes.map(func(n: Dictionary) -> String: return n.id) if NxContent.tree(m.nature) != null else []
-	while true:
-		var left := rises - NxBuild.spent(sp, m.nodes, m.nature, m.specials)
-		var open := NxBuild.open_nodes(sp, m.nodes, m.nature, stage, m.specials).filter(func(n: Dictionary) -> bool:
-			return NxBuild.price(n) <= left and not bans.any(func(x: String) -> bool: return n.id == x or (x.ends_with("*") and String(n.id).begins_with(x.trim_suffix("*")))))
-		if m.nodes.size() < NxBuild.SKILLS_FIRST:
-			var learn := open.filter(func(n: Dictionary) -> bool: return n.effect == "learn")
-			if not learn.is_empty():
-				open = learn
-		var statue := open.filter(func(n: Dictionary) -> bool: return _of_statue(n))
-		var stats := open.filter(func(n: Dictionary) -> bool: return own_nature.has(n.id))
+	Growth.spend(m, rng, Growth.SKILLS_FIRST, func(open: Array) -> Array:      # [branch, node] each
+		open = open.filter(func(x: Array) -> bool:
+			return not bans.any(func(ban: String) -> bool: return x[1].id == ban or (ban.ends_with("*") and String(x[1].id).begins_with(ban.trim_suffix("*")))))
+		var statue := open.filter(func(x: Array) -> bool: return _of_statue(x[1]))
+		var stats := open.filter(func(x: Array) -> bool: return x[0] == "stats")
 		match plan:
-			"statue":
-				if not statue.is_empty():
-					open = statue
-			"copies": open = open.filter(func(n: Dictionary) -> bool: return not _of_statue(n))
-			"stats":
-				if not stats.is_empty():
-					open = stats
-			"nostats": open = open.filter(func(n: Dictionary) -> bool: return not own_nature.has(n.id))
-		if open.is_empty():
-			break
-		m.nodes.append(open[rng.randi_range(0, open.size() - 1)].id)
-	var known: Array = NxBuild.monster(m, stage, true).skills.map(func(c: Dictionary) -> StringName: return c.id)
-	for s in sp.skills:
-		known.erase(s)
-	while m.carried.size() < NxBuild.skill_slots(m, stage) and not known.is_empty():
-		var k := rng.randi_range(0, known.size() - 1)
-		m.carried.append(known[k])
-		known.remove_at(k)
+			"statue": return open if statue.is_empty() else statue
+			"copies": return open.filter(func(x: Array) -> bool: return not _of_statue(x[1]))
+			"stats": return open if stats.is_empty() else stats
+			"nostats": return open.filter(func(x: Array) -> bool: return x[0] != "stats")
+		return open)
+	Growth.carry(m, rng)
 
 
 func _of_statue(n: Dictionary) -> bool:
@@ -276,12 +260,12 @@ func _of_statue(n: Dictionary) -> bool:
 func _take(m: Dictionary, id: String) -> void:
 	if m.nodes.has(id):
 		return
-	for n in NxContent.nodes(NxContent.species(m.species), m.nature, m.specials):
+	for n in Growth.all_nodes(m):
 		if n.id != id:
 			continue
 		if String(n.needs) != "":
 			_take(m, n.needs)
-		m.nodes.append(id)
+		m.nodes[id] = Growth.price(n)
 		if n.effect == "learn" and not m.carried.has(StringName(n.target)):
 			m.carried.append(StringName(n.target))
 		return

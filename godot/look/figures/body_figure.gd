@@ -35,12 +35,10 @@ static func has_model(species: StringName) -> bool:
 	return ResourceLoader.exists(MonsterBody.MODELS + String(species) + ".glb")
 
 
-## The body of `species` as a figure `square` pixels large; `pitch` and `yaw` the camera's angles, `upright` for
-## a figure of the overworld: sorted by its ground, in pixels like the things there.
-static func create(species: StringName, square: float, pitch := CAM_PITCH, yaw := CAM_YAW, upright := false) -> BodyFigure:
-	var sp := NxContent.species(species)
-	return of_body(MonsterBody.of_species(species, sp.look_kin as MonsterBody.Kin, sp.look_color, sp.look_body,
-			sp.element), square, pitch, yaw, upright)
+## The body of `look` (`MonsterBody.of_look`) as a figure `square` pixels large; `pitch` and `yaw` the camera's angles,
+## `upright` for a figure of the overworld: sorted by its ground, in pixels like the things there.
+static func create(look: Dictionary, square: float, pitch := CAM_PITCH, yaw := CAM_YAW, upright := false) -> BodyFigure:
+	return of_body(MonsterBody.of_look(look), square, pitch, yaw, upright)
 
 
 ## The model `scene`, a person, as a figure `square` pixels large; it is sorted by its feet, whichever way it turns.

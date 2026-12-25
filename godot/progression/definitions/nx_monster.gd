@@ -19,7 +19,7 @@ extends Resource
 ## The skill no other monster has: it knows it from the start and always carries it.
 @export var signature: StringName
 ## What it alone gets at Immortal, one of these: {name, effect, value} each. `learn`: a strong skill of its own
-## (value: its id) · `trait`: a passive (value: one of `NxContent.TRAITS`) · any other effect: a change to its own skill.
+## (value: its id) · `trait`: a passive (value: one of `BattleTerms.TRAITS`) · any other effect: a change to its own skill.
 @export var masteries: Array[Dictionary] = []
 
 

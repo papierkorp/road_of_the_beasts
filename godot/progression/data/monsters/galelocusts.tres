@@ -15,4 +15,4 @@ tempo = 4
 kin = &"kin_swarm"
 element = &"elem_wind"
 signature = &"locustcloud"
-masteries = Array[Dictionary]([{"name": "Devour", "effect": "trait", "value": "bloodscent"}, {"name": "Plague", "effect": "copy_rounds", "value": 1, "rises": 2}])
+masteries = Array[Dictionary]([{"name": "Devour", "effect": "trait", "value": "bloodscent"}, {"name": "Plague", "effect": "copy_rounds", "value": 1, "times": 2}])

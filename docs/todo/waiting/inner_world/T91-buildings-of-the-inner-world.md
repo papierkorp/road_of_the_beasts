@@ -1,7 +1,7 @@
 # T91 · Buildings of the Inner World
 
 **Decided:** working values ([inner_world.md](../../../inner_world/inner_world.md)): the Heart alone is enough to grow, no other building is ever needed; the 11 buildings of §5 and the landmarks; skill points, the price of a node by the home, the bond, several of one building; masteries from 3 nodes; a blueprint is a single thing with wishes of its own, used up when built; the tamer by the same points.
-**Built/Measured:** the inner world of the build has all of it to try: blueprints with drawn wishes, arrows while placing, the card of a monster and of the tamer, the list of the Heart, the grades of an array, the question before a bond breaks. The battle does not read it. Counted over all 64 monsters, SP spent at random, masteries apart: 47 nodes on average; learned at 20 SP 10, with two branches at 10 SP 15, with all at 10 SP 20 to 21. Not played.
+**Built/Measured:** the inner world of the build has all of it to try: blueprints with drawn wishes, arrows while placing, the card of a monster and of the tamer, the list of the Heart, the grades of an array, the question before a bond breaks. The battle, its setup and the inner world use the same growth (`Growth`), but the monsters of the inner world do not fight yet: the team of a battle and the example team of the map are others. Counted over all 64 monsters, SP spent at random, masteries apart: 47 nodes on average; learned at 20 SP 10, with two branches at 10 SP 15, with all at 10 SP 20 to 21. Not played.
 **Waiting for:** the user tries it in the inner world.
 **Prerequisites:** none.
 
@@ -17,13 +17,16 @@
 8. **Growing by speaking to a monster;** the Heart lists all and holds the tamer's card.
 9. **The Heart can be moved,** never taken away.
 
+10. **Random monsters pay the full price:** they learn about 10 nodes at the last rank, where they had about 14; every earlier measuring series was made with the old prices.
+11. **In the setup of the battle** nodes are learned on the same card, without a home, at the full price; a branch is emptied as a whole there too.
+
 ## Later
 
 - The upgrade “Second Hearth” of [§6](../../../inner_world/inner_world.md#6-what-opens-when) (a cauldron and a forging furnace may stand twice) gives nothing, since every building may stand several times: it needs another effect.
 - What good feng shui gives the buildings that make nothing cheaper.
 - The Qi for emptying a branch; breakthroughs; more SP from the overworld (T96, T67).
 - Feng shui as a fourth craft that makes blueprints of one's own.
-- Skill points, prices and masteries in the battle (T70).
+- One roster kept in one save, so that the monsters of the inner world walk along and fight (T67).
 - How buildings are built, whether they have levels, picks or variants.
 
 **Done when:** the user has tried it and the points above are confirmed or changed.

@@ -1,12 +1,14 @@
 class_name NxUnit
 extends RefCounted
 ## What stands on the board of a battle and belongs to a side: a Statue or a Copy (docs/battle/battle.md). A monster as
-## `NxBuild` makes it is the same thing off the board: the mould its Statue makes Copies from.
+## it is sent into a battle (`BattleSetup`) is the same thing off the board: the mould its Statue makes Copies from.
 
 var index := 0
 var side := 0
 var slot := 0
 var species: StringName
+## How its body looks (`MonsterBody.of_look`): {id, kin, body, color, mark}.
+var look := {}
 var name := ""
 ## A Copy: its HP. A Statue: the hits of announced attacks it still stands.
 var hp := 1
@@ -31,9 +33,9 @@ var held := 0
 var free_steps := 0
 ## Moved by a push, a pull or a Flow since its last turn began.
 var shoved := false
-## Passives taken in the tree (`NxContent.TRAITS`).
+## Its passives (`BattleTerms.TRAITS`).
 var traits: Array[StringName] = []
-## Each {id, name, kind, cost, damage, push, shape, reach}.
+## Its cards (`BattleTerms`).
 var skills: Array[Dictionary] = []
 ## Indices of the skills used in this turn.
 var used: Array[int] = []
@@ -79,6 +81,7 @@ func clone() -> NxUnit:
 	u.side = side
 	u.slot = slot
 	u.species = species
+	u.look = look
 	u.name = name
 	u.hp = hp
 	u.max_hp = max_hp

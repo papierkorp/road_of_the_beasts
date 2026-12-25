@@ -3,8 +3,8 @@ extends Control
 ## The tamer's inner world, a second build (docs/inner_world/inner_world.md): land grown by pieces, grounds, arrays
 ## that lay zones, homes of 8 squares or more with a monster for every 8, landmarks and buildings laid from blueprints
 ## with wishes of their own (`InnerFengShui`). Everything is laid for free, to try it. What stands makes the nodes of a
-## monster and of the tamer cheaper (`InnerGrowth`, `_fits_for`); `inner_talk` beside a monster opens its card
-## (`InnerCard`), beside the Heart the list of all. A change that breaks a bond is asked about first (`_save`). Reached with `inner_world` (or the pause menu) from the map and from
+## monster and of the tamer cheaper (`Growth`, `_fits_for`); `inner_talk` beside a monster opens its card
+## (`GrowthCard`), beside the Heart the list of all. A change that breaks a bond is asked about first (`_save`). Reached with `inner_world` (or the pause menu) from the map and from
 ## a house and left the same way, back to where the tamer was.
 ## The land the world starts with is the child `Map` of `inner_world.tscn`, laid out in the editor: its `Ground`
 ## (`inner_tiles.tres`, a tile per ground of `GROUNDS`) says which squares are land, `Start` the tamer's square.
@@ -116,7 +116,7 @@ const LANDMARKS: Array[Dictionary] = [
 	{id = "kin_scaled", name = "Sunning Stones", color = Color(0.8, 0.6, 0.4)},
 ]
 ## The buildings, any number of each but the Heart; one without a picture in `PICTURES` is a `Placeholder`. `zone`: the
-## one every blueprint of it likes (else each likes one of its own). Only those of `InnerGrowth.HELP` do something.
+## one every blueprint of it likes (else each likes one of its own). Only those of `Growth.HELP` do something.
 const BUILDINGS: Array[Dictionary] = [
 	{id = "heart", name = "Heart of the World", size = Vector2i(3, 3), color = Color(0.85, 0.75, 0.45)},
 	{id = "pavilion", name = "Meditation Pavilion", size = Vector2i(2, 2), zone = "shadow", color = Color(0.45, 0.35, 0.65)},
@@ -248,7 +248,7 @@ var _buildings: Array[Dictionary] = []
 var _fences: Array[Dictionary] = []
 ## Each {zone: id of ZONES, grade, rect: Rect2i, nodes: its four anchors}.
 var _arrays: Array[Dictionary] = []
-## Each {squares: Array[Vector2i], monsters: Array of {own: one who grows (`InnerGrowth`), node, roam: Dictionary (Roamer state) or {}}}.
+## Each {squares: Array[Vector2i], monsters: Array of {own: one who grows (`Growth`), node, roam: Dictionary (Roamer state) or {}}}.
 var _homes: Array[Dictionary] = []
 ## Each {kin, at: Vector2i (upper left), node}.
 var _landmarks: Array[Dictionary] = []
@@ -256,11 +256,11 @@ var _landmarks: Array[Dictionary] = []
 var _choosing := -1
 ## The monsters without a home, each one who grows; the tamer as one.
 var _pasture: Array[Dictionary] = []
-var _tamer := InnerGrowth.fresh_tamer()
+var _tamer := Growth.fresh_tamer()
 ## The blueprints at hand, kind of building → Array of wishes; the one chosen of the kind being laid.
 var _hand := {}
 var _blueprint := 0
-var _card: InnerCard
+var _card: GrowthCard
 var _hint: Label
 ## The world as it was last kept, to go back to when a change is not wanted.
 var _kept := {}
@@ -321,7 +321,7 @@ func _ready() -> void:
 	_pause.add_entry("Leave the inner world", _leave)
 	for i in 3:
 		_offers.append(_new_piece())
-	_card = InnerCard.new()
+	_card = GrowthCard.new()
 	_card.fits_of = _fits_for
 	_card.place_of = _place_of
 	_card.changed.connect(_save)
@@ -678,7 +678,7 @@ func _process(delta: float) -> void:
 	var near := {} if _building or _card.visible else _talk_to()
 	_hint.visible = not near.is_empty()
 	if _hint.visible:
-		_hint.text = "%s: %s" % [UiTheme.key_text(&"inner_talk"), "the Heart of the World" if near.has("heart") else "speak to %s" % InnerGrowth.name_of(near.own)]
+		_hint.text = "%s: %s" % [UiTheme.key_text(&"inner_talk"), "the Heart of the World" if near.has("heart") else "speak to %s" % Growth.name_of(near.own)]
 	if _card.visible:
 		return
 	if _painting:
@@ -1172,13 +1172,13 @@ func _open_species(i: int) -> void:
 	var room := _room_of(h)
 	_species_menu.add_separator("%d squares, %d of %d monsters" % [h.squares.size(), h.monsters.size(), room])
 	for k in h.monsters.size():
-		_species_menu.add_item("To the pasture: %s" % InnerGrowth.name_of(h.monsters[k].own), SEND_AWAY + k)
+		_species_menu.add_item("To the pasture: %s" % Growth.name_of(h.monsters[k].own), SEND_AWAY + k)
 	_species_menu.add_separator("From the pasture")
 	# a home for one swaps its monster; a full larger one first sends one away
 	var full: bool = room > 1 and h.monsters.size() >= room
 	for k in _pasture.size():
 		var g := _pasture[k]
-		_species_menu.add_item("%s  (%s, %d SP left)" % [InnerGrowth.name_of(g), NxBuild.tamer_rank_name(g.rank), InnerGrowth.left(g)], FROM_PASTURE + k)
+		_species_menu.add_item("%s  (%s, %d SP left)" % [Growth.name_of(g), Growth.rank_name(g.rank), Growth.left(g)], FROM_PASTURE + k)
 		_species_menu.set_item_disabled(_species_menu.item_count - 1, full)
 	_species_menu.add_separator("A new monster (test)")
 	for n in rows.size():
@@ -1204,7 +1204,7 @@ func _species_chosen(id: int) -> void:
 		if id >= FROM_PASTURE:
 			who = _pasture.pop_at(id - FROM_PASTURE)
 		else:
-			who = InnerGrowth.fresh(_species_menu.get_item_metadata(_species_menu.get_item_index(id)), _rng)
+			who = Growth.fresh(_species_menu.get_item_metadata(_species_menu.get_item_index(id)), _rng)
 		if _room_of(h) == 1 and not h.monsters.is_empty():
 			_send_away(h, 0)
 		_add_monster(h, who)
@@ -1226,7 +1226,7 @@ func _free_monster(m: Dictionary) -> void:
 	m.node.queue_free()
 
 
-## Lets the monster `who` (`InnerGrowth`) live in home `h`, on one of its free squares.
+## Lets the monster `who` (`Growth`) live in home `h`, on one of its free squares.
 func _add_monster(h: Dictionary, who: Dictionary) -> void:
 	if h.monsters.size() >= _room_of(h):
 		return
@@ -1234,7 +1234,7 @@ func _add_monster(h: Dictionary, who: Dictionary) -> void:
 	var f: Node2D
 	var size: float = WorldMeasure.SIZES[WorldMeasure.SPECIES_SIZE.get(species, "medium")]
 	if BodyFigure.has_model(species):
-		f = BodyFigure.create(species, _t * WorldMeasure.MONSTER_SIZE * size, WorldMeasure.VIEW_PITCH, WorldMeasure.VIEW_YAW, true)
+		f = BodyFigure.create(NxContent.look(species), _t * WorldMeasure.MONSTER_SIZE * size, WorldMeasure.VIEW_PITCH, WorldMeasure.VIEW_YAW, true)
 	elif ResourceLoader.exists(SheetFigure.PAPERS % String(species)):
 		f = SheetFigure.of_picture(load(SheetFigure.PAPERS % String(species)), true, _t * 1.15)
 	else:
@@ -1272,10 +1272,10 @@ func _roomy(h: Dictionary, p: Vector2) -> bool:
 
 # ---------------------------------------------------------------- growing
 
-## What makes the nodes of `g` cheaper now: branch → the keys of `InnerGrowth.HELP` that are met.
+## What makes the nodes of `g` cheaper now: branch → the keys of `Growth.HELP` that are met.
 func _fits_for(g: Dictionary) -> Dictionary:
-	if InnerGrowth.is_tamer(g):
-		return {InnerGrowth.TAMER_BRANCH: _helped_by("pavilion", {}, "stands")}
+	if Growth.is_tamer(g):
+		return {Growth.TAMER_BRANCH: _helped_by("pavilion", {}, "stands")}
 	var i := _home_of(g)
 	if i < 0:
 		return {}
@@ -1283,7 +1283,7 @@ func _fits_for(g: Dictionary) -> Dictionary:
 	var sp := NxContent.species(g.species)
 	var out := {own = ["home"], kin = [], element = [], stats = _helped_by("training_ground", h, "touch"),
 			special = _helped_by("lotus_pool", h, "touch")}
-	if h.squares.size() >= InnerGrowth.ROOMY * h.monsters.size():
+	if h.squares.size() >= Growth.ROOMY * h.monsters.size():
 		out.own.append("room")
 	if _home_kin(h) == sp.kin:
 		out.kin.append("ground")
@@ -1326,7 +1326,7 @@ func _home_of(g: Dictionary) -> int:
 
 
 func _place_of(g: Dictionary) -> String:
-	if InnerGrowth.is_tamer(g):
+	if Growth.is_tamer(g):
 		return "The tamer of this world"
 	var i := _home_of(g)
 	if i < 0:
@@ -1381,7 +1381,7 @@ func _speak_at(c: Vector2i) -> void:
 func _broken() -> Array:
 	var out := []
 	for g: Dictionary in _growing():
-		for branch in InnerGrowth.broken(g, _fits_for(g)):
+		for branch in Growth.broken(g, _fits_for(g)):
 			out.append([g, branch])
 	return out
 
@@ -1391,8 +1391,8 @@ func _ask(broken: Array) -> void:
 	_painting = false
 	var text := "This takes away what made nodes cheaper. Emptied, with all skill points back:\n"
 	for x: Array in broken:
-		var had := InnerGrowth.learned(x[0], x[1])
-		text += "\n%s, %s: %d nodes, %d SP" % [InnerGrowth.name_of(x[0]), InnerGrowth.branch_name(x[0], x[1]), had.count, had.sp]
+		var had := Growth.learned(x[0], x[1])
+		text += "\n%s, %s: %d nodes, %d SP" % [Growth.name_of(x[0]), Growth.branch_name(x[0], x[1]), had.count, had.sp]
 	var ask := ConfirmationDialog.new()
 	ask.theme = theme
 	ask.title = "A bond breaks"
@@ -1401,7 +1401,7 @@ func _ask(broken: Array) -> void:
 	ask.cancel_button_text = "Undo"
 	ask.confirmed.connect(func() -> void:
 		for x: Array in broken:
-			InnerGrowth.empty(x[0], x[1])
+			Growth.empty(x[0], x[1])
 		_keep()
 		ask.queue_free())
 	ask.canceled.connect(func() -> void:
@@ -1825,7 +1825,7 @@ func _info_at(c: Vector2i) -> String:
 		var fits := _fits_for(m.own)
 		text += "\n%s (%s, %s): Kin %s, Element %s\na node costs: %s" % [sp.display_name, _kin_name(sp.kin), _kin_name(sp.element),
 				"✓" if sp.kin == kin else "✗", "✓" if sp.element == element else "✗",
-				", ".join(InnerGrowth.BRANCHES.map(func(x: String) -> String: return "%s %d" % [x, InnerGrowth.COST[(fits.get(x, []) as Array).size()]]))]
+				", ".join(Growth.BRANCHES.map(func(x: String) -> String: return "%s %d" % [x, Growth.COST[(fits.get(x, []) as Array).size()]]))]
 	return text
 
 
@@ -2003,7 +2003,7 @@ func _load() -> void:
 		s[key] = cfg.get_value("land", key)
 	_lay_state(s)
 	for x: Array in _broken():
-		InnerGrowth.empty(x[0], x[1])
+		Growth.empty(x[0], x[1])
 
 
 ## Lays the world `s` (`_state`) in place of the one that is there: the land and its grounds, the arrays, the homes, the
@@ -2049,11 +2049,14 @@ func _lay_state(s: Dictionary) -> void:
 		# in version 2 a home kept the names of its species alone
 		for who: Variant in (monsters[i] if monsters[i] is Array else [monsters[i]]):
 			if not who is Dictionary:
-				who = InnerGrowth.fresh(StringName(who), _rng) if NxContent.species(StringName(who)) != null else {}
+				who = Growth.fresh(StringName(who), _rng) if NxContent.species(StringName(who)) != null else {}
 			if who != {} and NxContent.species(who.species) != null:
+				who.merge({carried = []})              # saves from before a monster kept what it carries
 				_add_monster(_homes[i], who)
 	_pasture.assign(s.get("pasture", []).filter(func(g: Dictionary) -> bool: return NxContent.species(g.species) != null))
-	_tamer = s.get("tamer", InnerGrowth.fresh_tamer())
+	_tamer = s.get("tamer", Growth.fresh_tamer())
+	for g: Dictionary in _pasture + [_tamer]:
+		g.merge({carried = []})
 	_hand = s.get("blueprints", {})
 	for b: Dictionary in s.get("buildings", []):
 		var def := _building_def(str(b.get("id", "")))

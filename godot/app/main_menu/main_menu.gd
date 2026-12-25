@@ -6,7 +6,6 @@ extends Control
 ## alchemy and array prototypes), the overview of the content, settings, quit. Only one menu is shown.
 
 const SETUP_SCENE := "res://progression/screens/setup/setup.tscn"
-const BATTLE_SCENE := "res://battle/screen/battle.tscn"
 const OVERVIEW_SCENE := "res://progression/screens/overview/overview.tscn"
 const WORLD_SCENE := "res://overworld/world/world_demo.tscn"
 const ROOM_SCENE := "res://overworld/monster_room/monster_room.tscn"
@@ -35,16 +34,20 @@ func _ready() -> void:
 	%SettingsButton.pressed.connect(_show_settings)
 	%QuitButton.pressed.connect(func(): get_tree().quit())
 	%SetupButton.pressed.connect(func():
-		NxSession.showcase = false
-		NxSession.wild = &""
 		get_tree().change_scene_to_file(SETUP_SCENE))
-	%RandomButton.pressed.connect(_random_battle.bind(false))
-	%AutoButton.pressed.connect(_random_battle.bind(true))
-	%ShowBoardButton.pressed.connect(_random_battle.bind(false, true))
+	%RandomButton.pressed.connect(func():
+		NxSession.randomize_all()
+		NxSession.hotseat = false
+		NxSession.start(get_tree()))
+	%AutoButton.pressed.connect(func():
+		NxSession.randomize_all()
+		NxSession.start(get_tree(), true))
+	%ShowBoardButton.pressed.connect(func():
+		NxSession.randomize_all()
+		NxSession.show_board(get_tree()))
 	%WildButton.pressed.connect(func():                   # a wild monster drawn at random, to try catching
 		var ids := NxContent.species_ids()
-		NxSession.start_wild(ids[randi() % ids.size()], MENU_SCENE)
-		get_tree().change_scene_to_file(BATTLE_SCENE))
+		NxSession.start_wild(get_tree(), ids[randi() % ids.size()], MENU_SCENE))
 	%BattleBackButton.pressed.connect(_show_menu.bind(_buttons))
 	%LookButton.pressed.connect(func(): get_tree().change_scene_to_file(WORLD_SCENE))
 	%RoomsButton.pressed.connect(func(): get_tree().change_scene_to_file(ROOM_SCENE))
@@ -58,14 +61,6 @@ func _ready() -> void:
 	%WorldBackButton.pressed.connect(_show_menu.bind(_buttons))
 	_settings.back_pressed.connect(_show_menu.bind(_buttons))
 	_show_menu(_battle_menu if _open == "battle" else _world_menu if _open == "world" else _buttons)
-
-
-func _random_battle(auto: bool, showcase := false) -> void:
-	NxSession.randomize_all()
-	NxSession.showcase = showcase
-	NxSession.hotseat = false
-	NxSession.auto = auto
-	get_tree().change_scene_to_file(BATTLE_SCENE)
 
 
 func _show_settings() -> void:

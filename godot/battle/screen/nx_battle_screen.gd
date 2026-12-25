@@ -2,10 +2,10 @@ extends Control
 ## The battle of the new draft (docs/battle/battle.md): the board, the order of the round, the card of a monster,
 ## its skills and a log that names the cause of every point of damage. The player's side is side 1 (blue, bottom).
 
-const SETUP_SCENE := "res://progression/screens/setup/setup.tscn"
-const SELF_SCENE := "res://battle/screen/battle.tscn"
 const PACE := 0.55
 
+## What the battle was told (`BattleSetup.next`).
+var _setup: BattleSetup
 var b: NxBattle
 var _view: NxBoard2D
 ## Width of the left and the right panel.
@@ -47,7 +47,7 @@ var _shown := 0
 ## it while “Look” is on. -1: none. It is let go when another monster's turn begins, unless “Look” is on.
 var _pinned := -1
 var _pinned_turn := -1
-## The show board: what a tap sets (`_bench_items`), of which monster and for which side.
+## The show board: what a tap sets (`_bench_items`), of which monster (`BattleSetup.bench`) and for which side.
 var _bench: OptionButton
 var _bench_species: OptionButton
 var _bench_side: OptionButton
@@ -63,49 +63,27 @@ func _ready() -> void:
 	_pause = PauseMenu.new()
 	_pause.busy = func() -> bool: return _aim_skill >= 0 or _aim_tamer >= 0 or _aim_seal
 	add_child(_pause)
-	if NxSession.wild != &"":                   # a wild monster: the only way out is back to where it was met
-		_pause.add_entry("Flee", _leave_wild.bind(false))
-	else:
-		if not NxSession.auto:
-			_pause.add_entry("Change the team", func(): get_tree().change_scene_to_file(SETUP_SCENE))
-		_pause.add_entry("Start again", func(): get_tree().change_scene_to_file(SELF_SCENE))
-	_human = [not NxSession.auto, NxSession.hotseat and not NxSession.auto]
-	if NxSession.showcase:                  # every Copy on the show board is played by hand
-		_human = [true, true]
+	_setup = BattleSetup.next if BattleSetup.next != null else BattleSetup.example()
+	_human = _setup.human.duplicate()
+	for way in _setup.ways:
+		if way.pause:
+			_pause.add_entry(way.text, _leave.bind(way))
 	_build_ui()
 	_new_battle()
 
 
 func _new_battle() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
-	var ids := NxContent.species_ids()
-	var rank := NxSession.monster_rank
-	var stage := NxBuild.tamer_stage(rank)
-	if NxSession.team.is_empty():           # opened without the setup screen
-		for i in 3:
-			NxSession.team.append(NxBuild.random_monster(NxContent.species(ids[rng.randi_range(0, ids.size() - 1)]), rank, rng))
-	var mine: Array[NxUnit] = []
-	var foes: Array[NxUnit] = []
-	if not NxSession.showcase:                    # the show board starts without monsters: they are set by hand
-		for k in mini(NxSession.team.size(), NxSession.team_size):
-			mine.append(NxBuild.monster(NxSession.team[k], stage))
-		for i in NxSession.foe_size:                  # the first rises of a monster drawn for the other side learn skills
-			var sp := NxContent.species(NxSession.wild) if NxSession.wild != &"" else NxContent.species(ids[rng.randi_range(0, ids.size() - 1)])
-			foes.append(NxBuild.monster(NxBuild.random_monster(sp, rank, rng, NxBuild.SKILLS_FIRST), stage))
-	NxBattle.SIZE = 7 if NxSession.showcase else NxBattle.board_size(maxi(mine.size(), foes.size()))
-	b = NxBattle.create(mine, foes, rng.randi())
+	var mine: Array[NxUnit] = _setup.teams[0]
+	var foes: Array[NxUnit] = _setup.teams[1]
+	NxBattle.SIZE = 7 if _setup.showcase else NxBattle.board_size(maxi(mine.size(), foes.size()))
+	b = NxBattle.create(mine, foes, randi())
 	b.board_look = NxBoard2D.LOOK_DEFAULT          # the region of a battle is not known yet
-	if NxSession.showcase:
+	if _setup.showcase:
 		b.endless = true
 		b.edge_falls = false
 		_lay_showcase()
-	b.tamers[0] = NxBuild.tamer(NxSession.tamer_nodes, NxSession.tamer_carried, NxSession.tamer_rank)
-	if NxSession.wild != &"":                      # a wild monster has no tamer
-		b.tamers[1] = NxBuild.tamer([], [], NxSession.tamer_rank)
-	else:
-		b.tamers[1] = NxBuild.random_tamer(NxSession.tamer_rank, rng)      # as many nodes as the player's, drawn at random
-	b.wild = NxSession.wild != &""
+	b.tamers.assign(_setup.tamers)
+	b.wild = _setup.wild
 	_show_board()
 	_set_next()
 
@@ -186,7 +164,7 @@ func _build_ui() -> void:
 	back.text = "Menu (%s)" % UiTheme.key_text(&"pause")
 	back.pressed.connect(func(): _pause.open())
 	left.add_child(back)
-	if NxSession.showcase:
+	if _setup.showcase:
 		_build_bench(left)
 	left.add_child(_title("Order of the round"))
 	_queue = VBoxContainer.new()
@@ -290,9 +268,8 @@ func _build_bench(left: VBoxContainer) -> void:
 	_bench_species = OptionButton.new()
 	_bench_species.fit_to_longest_item = false
 	_bench_species.tooltip_text = "The monster a Copy or a Statue is set of, with nodes drawn at random and every skill it knows."
-	for id in NxContent.species_ids():
-		_bench_species.add_item(NxContent.species(id).display_name)
-		_bench_species.set_item_metadata(_bench_species.item_count - 1, id)
+	for one: Array in _setup.bench:
+		_bench_species.add_item(one[0])
 	left.add_child(_bench_species)
 	_bench_side = OptionButton.new()
 	_bench_side.add_item("Side 1 (yours)")
@@ -306,10 +283,7 @@ func _bench_tap(c: Vector2i) -> void:
 	var done := false
 	match item[1]:
 		&"copy", &"statue":
-			var rng := RandomNumberGenerator.new()
-			rng.randomize()
-			var sp := NxContent.species(_bench_species.get_selected_metadata())
-			var m := NxBuild.monster(NxBuild.random_monster(sp, NxSession.monster_rank, rng), NxBuild.tamer_stage(NxSession.monster_rank), true)
+			var m: NxUnit = _setup.bench[_bench_species.selected][1].call()
 			done = (b.put_copy(_bench_side.selected, m, c) if item[1] == &"copy" else b.put_statue(_bench_side.selected, m, c)) != null
 			if done:
 				_bench.select(0)
@@ -327,7 +301,7 @@ func _bench_tap(c: Vector2i) -> void:
 
 ## What a skill button shows: a small tag of its kind (announced in red, else what it does), its name and its AP.
 func _skill_face(card: Dictionary, faded: bool, picked := false) -> Control:
-	var tags := NxContent.skill_tags(card)
+	var tags := BattleTerms.skill_tags(card)
 	var announced: bool = tags.when == "ANNOUNCED"
 	var what: String = "ANN" if announced else {"DAMAGE": "DMG", "TERRAIN": "LAND"}.get(tags.what[-1] if not tags.what.is_empty() else "SELF", tags.what[-1] if not tags.what.is_empty() else "SELF")
 	var row := HBoxContainer.new()
@@ -403,7 +377,7 @@ func _show_rules() -> void:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.add_theme_font_size_override("normal_font_size", 18)
 	text.add_theme_font_size_override("bold_font_size", 18)
-	text.text = preload("res://progression/screens/overview/nx_overview.gd").pages()[0][1]
+	text.text = BattleHelp.rules_text()
 	scroll.add_child(text)
 
 
@@ -442,7 +416,7 @@ func _on_cell(c: Vector2i) -> void:
 		if b.place(c):
 			_set_next()
 		return
-	if NxSession.showcase and _bench.selected > 0 and not _busy and not _look_only.button_pressed:
+	if _setup.showcase and _bench.selected > 0 and not _busy and not _look_only.button_pressed:
 		_bench_tap(c)
 		return
 	if _look_only.button_pressed or (not _my_turn() and not (_quick_open and _aim_tamer >= 0)):
@@ -524,7 +498,7 @@ func _look_at(c: Vector2i, unit := -1) -> void:
 func _show_card() -> void:
 	var seen: int = _view.inspected
 	var shown := b.units[seen] if seen >= 0 and b.units[seen].alive else b.active()
-	if shown == null and NxSession.showcase:           # the show board while no Copy stands
+	if shown == null and _setup.showcase:           # the show board while no Copy stands
 		_card.text = "[font_size=26][color=#%s]Show board[/color][/font_size]\nChoose on the left what a tap on a square sets: a [b]Copy[/b] or a [b]Statue[/b] of the chosen monster for the chosen side, a [b]Block[/b] of a region, a [b]Flow[/b], Plain ground, or nothing (the square is cleared).\n\nA Copy has endless AP and Tempo and may use a skill again and again. Both sides are played here, nothing ends the battle, and a Statue calls no Copies.%s" % [UiTheme.OCHRE.to_html(false), _square_text(_look)]
 		return
 	if shown == null:                         # a statue battle before it starts: what to do, and whose Statue is set
@@ -543,8 +517,8 @@ func _show_card() -> void:
 func _statue_traits(st: NxUnit) -> String:
 	var t := ""
 	for id in st.mould.traits:
-		if String(NxContent.TRAITS[id][1]).begins_with("its Statue: "):
-			t += "\n[b]%s[/b] · %s" % [NxContent.TRAITS[id][0], String(NxContent.TRAITS[id][1]).trim_prefix("its Statue: ")]
+		if String(BattleTerms.TRAITS[id][1]).begins_with("its Statue: "):
+			t += "\n[b]%s[/b] · %s" % [BattleTerms.TRAITS[id][0], String(BattleTerms.TRAITS[id][1]).trim_prefix("its Statue: ")]
 	return t
 
 
@@ -554,9 +528,9 @@ func _picked_text() -> String:
 	if _aim_skill < 0 or u == null or _aim_skill >= u.skills.size():
 		return ""
 	var card: Dictionary = u.skills[_aim_skill]
-	if not NxContent.SHAPE_TITLES.has(card.shape) or card.kind in [&"dash", &"leap", &"marker", &"jump", &"gather", &"overdrive", &"wind"]:
+	if not BattleTerms.SHAPE_TITLES.has(card.shape) or card.kind in [&"dash", &"leap", &"marker", &"jump", &"gather", &"overdrive", &"wind"]:
 		return ""
-	return "\n[b]%s · %s[/b]\n%s" % [card.name, NxContent.SHAPE_TITLES[card.shape], preload("res://progression/screens/overview/nx_overview.gd").shape_picture(card.shape)]
+	return "\n[b]%s · %s[/b]\n%s" % [card.name, BattleTerms.SHAPE_TITLES[card.shape], BattleHelp.shape_picture(card.shape)]
 
 
 ## What lies on a square: its terrain and the announced attacks that will take it.
@@ -730,7 +704,7 @@ func _after() -> float:
 				"round", "over": colour = UiTheme.OCHRE
 				"announce", "resolve": colour = UiTheme.SIDE[b.units[e.unit].side]
 			_lines.append("[color=#%s]%s[/color]" % [colour.to_html(false), e.text])
-	if NxSession.showcase and b.active() != null:      # the show board: AP and Tempo never run out
+	if _setup.showcase and b.active() != null:      # the show board: AP and Tempo never run out
 		b.active().ap = ENDLESS
 		b.active().pace = ENDLESS
 		b.active().used.clear()
@@ -762,7 +736,7 @@ func _after() -> float:
 ## Quick Hand can be used now: it was not yet, not offered in this turn, and a skill of the tamer could act.
 func _quick_ready() -> bool:
 	var t: Dictionary = b.tamers[0]
-	if NxSession.hotseat or NxSession.auto or not t.passives.has(&"quick") or t.quick_used or _quick_asked == b.serial:
+	if _human[1] or not _human[0] or not t.passives.has(&"quick") or t.quick_used or _quick_asked == b.serial:
 		return false
 	b.quick = 0
 	var any := false
@@ -826,33 +800,23 @@ func _show_end() -> void:
 	col.add_theme_constant_override("separation", 12)
 	panel.add_child(col)
 	var l := Label.new()
-	l.text = "Draw" if b.winner == 2 else ("Side %d wins" % (b.winner + 1) if NxSession.hotseat else ("Victory" if b.winner == 0 else "Defeat"))
+	l.text = "Draw" if b.winner == 2 else ("Side %d wins" % (b.winner + 1) if _human[1] else ("Victory" if b.winner == 0 else "Defeat"))
 	l.text += " · round %d" % b.round_no
 	l.add_theme_font_size_override("font_size", 40)
 	l.add_theme_color_override("font_color", UiTheme.ACCENT)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(l)
-	if NxSession.wild != &"":
-		if not b.caught.is_empty():
-			l.text = "Caught: %s · round %d" % [NxContent.species(b.caught[0]).display_name, b.round_no]
-		_button(col, "Back", _leave_wild.bind(b.winner == 0)).custom_minimum_size.x = 320
-		return
-	_button(col, "Again", func(): get_tree().change_scene_to_file(SELF_SCENE)).custom_minimum_size.x = 320
-	if NxSession.auto:
-		_button(col, "Another random battle", func():
-			NxSession.showcase = false
-			NxSession.randomize_all()
-			get_tree().change_scene_to_file(SELF_SCENE))
-		_button(col, "Menu", func(): PauseMenu.to_main_menu(get_tree()))
-	else:
-		_button(col, "Change the team", func(): get_tree().change_scene_to_file(SETUP_SCENE))
+	if not b.caught.is_empty():
+		l.text = "Caught: %s · round %d" % [b.units.filter(func(u: NxUnit) -> bool: return u.statue and u.species == b.caught[0])[0].mould.name, b.round_no]
+	for way in _setup.ways:
+		if way.end:
+			_button(col, way.text, _leave.bind(way)).custom_minimum_size.x = 320
 
 
-## Leaves a battle against a wild monster for the scene it was met in; `won`: the player won it.
-func _leave_wild(won: bool) -> void:
-	NxSession.won = won
+## Takes one of the ways out: whoever sent the battle hears how it stands and says what follows.
+func _leave(way: Dictionary) -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file(NxSession.back)
+	way.act.call(get_tree(), {winner = b.winner if b.over else -1, rounds = b.round_no, caught = b.caught.duplicate()})
 
 
 # ---------------------------------------------------------------- display
@@ -911,7 +875,7 @@ func _refresh() -> void:
 		x.custom_minimum_size = Vector2(0, 52)
 		x.toggle_mode = true
 		x.button_pressed = i == _aim_skill
-		x.tooltip_text = NxContent.card_text(card)
+		x.tooltip_text = BattleTerms.card_text(card)
 		x.disabled = not mine or not b.can_use(i)
 		x.pressed.connect(_pick_skill.bind(i))
 		_skills.add_child(x)
@@ -933,7 +897,7 @@ func _refresh() -> void:
 			var card: Dictionary = tamer.skills[i]
 			var x := Button.new()
 			x.text = "%s ×%d" % [card.name, b.tamer_left(own, i)]
-			x.tooltip_text = NxContent.tamer_card_text(card)
+			x.tooltip_text = BattleTerms.tamer_card_text(card)
 			x.add_theme_font_size_override("font_size", 16)
 			x.custom_minimum_size = Vector2(0, 44)
 			x.toggle_mode = true
@@ -957,7 +921,7 @@ func _refresh() -> void:
 	for i in other.skills.size():
 		var card: Dictionary = other.skills[i]
 		var left := b.tamer_left(1 - own, i)
-		var text := "[hint=%s]%s ×%d[/hint]" % [NxContent.tamer_card_text(card).replace("[", "(").replace("]", ")"), card.name, left]
+		var text := "[hint=%s]%s ×%d[/hint]" % [BattleTerms.tamer_card_text(card).replace("[", "(").replace("]", ")"), card.name, left]
 		lines.append("[color=#%s]%s[/color]" % [UiTheme.DIM.to_html(false), text] if left <= 0 else text)
 	_foe.text = "[color=#%s]The other tamer[/color]: %s" % [UiTheme.SIDE[1].to_html(false), " · ".join(lines) if not lines.is_empty() else "no skills"]
 	_confirm.visible = _aim_skill >= 0 or _aim_tamer >= 0 or _aim_seal
@@ -1014,10 +978,10 @@ func _refresh() -> void:
 		else:
 			_hint.text = "Tap the second square."
 	elif _aim_skill < 0:
-		_hint.text = "Endless AP and Tempo" if NxSession.showcase else "%d AP · %d Tempo" % [u.ap, u.pace]
+		_hint.text = "Endless AP and Tempo" if _setup.showcase else "%d AP · %d Tempo" % [u.ap, u.pace]
 	else:
 		var picked: Dictionary = u.skills[_aim_skill]
-		_hint.text = "%s: %s\n%s" % [picked.name, NxContent.card_text(picked, true), "Tap the side it shall face." if _aim_dir < 0 else ("Tap the marked square or confirm." if _own_square(picked).x >= 0 else "Tap again or confirm.")]
+		_hint.text = "%s: %s\n%s" % [picked.name, BattleTerms.card_text(picked, true), "Tap the side it shall face." if _aim_dir < 0 else ("Tap the marked square or confirm." if _own_square(picked).x >= 0 else "Tap again or confirm.")]
 	_view.refresh()
 
 
@@ -1047,7 +1011,7 @@ When it falls its Copies stay and no more come" % ["the next announced attack" i
 	if not b.units.has(u):                    # a monster before its Statue stands
 		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Tempo[/b] %d\nIts Statue: stands %s · %d of %d Copies at the start · the missing ones come after %d rounds\n" % [NxBattle.copy_hp(u), u.max_ap, u.tempo, "1 announced attack" if u.statue_hits <= 1 else "%d announced attacks" % u.statue_hits, mini(u.copies_start, u.copies), u.copies, u.copy_rounds]
 	else:
-		if NxSession.showcase:
+		if _setup.showcase:
 			t += "A Copy · [b]HP[/b] %d/%d · [b]AP[/b] endless (%d) · [b]Tempo[/b] endless (%d)\n" % [u.hp, u.max_hp, u.max_ap, u.tempo]
 		else:
 			t += "A Copy · [b]HP[/b] %d/%d · [b]AP[/b] %d/%d · [b]Tempo[/b] %d/%d\n" % [u.hp, u.max_hp, u.ap, u.max_ap, u.pace, u.tempo]
@@ -1065,11 +1029,11 @@ When it falls its Copies stay and no more come" % ["the next announced attack" i
 	if not u.traits.is_empty():
 		t += "\n"
 	for id in u.traits:
-		t += name % NxContent.TRAITS[id][0] + " · %s\n" % NxContent.TRAITS[id][1]
+		t += name % BattleTerms.TRAITS[id][0] + " · %s\n" % BattleTerms.TRAITS[id][1]
 	if not u.skills.is_empty():
 		t += "\n"
 	for card in u.skills:
-		t += name % card.name + "%s · %s\n" % [" ★" if NxContent.is_signature(u.species, card.id) else "", NxContent.card_text(card, true)]
+		t += name % card.name + "%s · %s\n" % [" ★" if card.get("own", false) else "", BattleTerms.card_text(card, true)]
 	return t
 
 

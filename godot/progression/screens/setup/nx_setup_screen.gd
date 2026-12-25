@@ -1,39 +1,27 @@
 extends Control
-## The setup of the battle: three monsters, and for each the nodes it takes in its tree
-## (docs/battle/battle.md §7). The opponent draws three species and its nodes at random.
+## The setup of the battle: the tamer and up to three monsters, what is drawn when they spawn, what they carry. Nodes
+## are learned on the card (`GrowthCard`). The other side draws its species and its nodes at random (`NxSession.start`).
 
-const BATTLE_SCENE := "res://battle/screen/battle.tscn"
-## Three fight; the fourth waits outside and is shown with the passive Reserve.
-const TEAM := 3
+const TEAM := NxSession.MAX_TEAM
 
 var _columns: HBoxContainer
-var _rises: Label
+var _rank: Label
+## Where nodes are learned, over the screen.
+var _card: GrowthCard
 var _size: Label
 
 
 func _ready() -> void:
-	NxSession.auto = false
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.create()
 	add_child(UiTheme.paper_rect())
 	for p in NxContent.problems():
 		push_error("NxContent: " + p)
-	var ids := NxContent.species_ids()
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
-	while NxSession.team.size() < TEAM:
-		NxSession.team.append({species = ids[NxSession.team.size() % ids.size()], nature = NxBuild.random_nature(rng), nodes = []})
-	for m in NxSession.team:
-		if not NxContent.natures().has(m.get("nature", &"")):
-			m["nature"] = NxBuild.random_nature(rng)
-		if not NxContent.BLUEPRINTS.has(m.get("blueprint", &"")):
-			m["blueprint"] = NxBuild.random_blueprint(NxContent.species(m.species), rng)
-		if not m.has("talent"):
-			m["talent"] = NxBuild.random_talent(rng)
-		if not m.has("specials"):
-			m["specials"] = NxBuild.random_specials(NxContent.species(m.species), rng, m.talent)
-		if not m.has("carried"):
-			m["carried"] = []
+	NxSession.complete()
+	_card = GrowthCard.new()
+	_card.trying = true
+	_card.changed.connect(_rebuild)
+	add_child(_card)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -59,10 +47,10 @@ func _ready() -> void:
 		NxSession.randomize_all(NxSession.monster_rank)
 		_rebuild())
 	dice.tooltip_text = "Draws the monsters, their branches, nodes and skills and the tamer anew, at the rank of the monsters."
-	_bar_button(bar, "−", _change_rises.bind(-1))
-	_rises = Label.new()
-	bar.add_child(_rises)
-	_bar_button(bar, "+", _change_rises.bind(1))
+	_bar_button(bar, "−", _change_rank.bind(-1))
+	_rank = Label.new()
+	bar.add_child(_rank)
+	_bar_button(bar, "+", _change_rank.bind(1))
 	_bar_button(bar, "−", _change_size.bind(-1, false)).tooltip_text = "One monster less on your side."
 	_bar_button(bar, "+", _change_size.bind(1, false)).tooltip_text = "One monster more on your side."
 	_size = Label.new()
@@ -74,7 +62,7 @@ func _ready() -> void:
 	two.button_pressed = NxSession.hotseat
 	two.toggled.connect(func(on: bool): NxSession.hotseat = on)
 	bar.add_child(two)
-	var start := _bar_button(bar, "Start the battle", func(): get_tree().change_scene_to_file(BATTLE_SCENE))
+	var start := _bar_button(bar, "Start the battle", func(): NxSession.start(get_tree()))
 	start.custom_minimum_size.x = 240
 
 	# the columns scroll sideways where they do not fit; on a handheld the whole of them scrolls both ways and the
@@ -122,25 +110,17 @@ func _change_size(by: int, foe: bool) -> void:
 	_rebuild()
 
 
-## A lower rank takes back what it no longer gives: nodes above its tier, then the last ones taken.
-func _change_rises(by: int) -> void:
-	NxSession.monster_rank = clampi(NxSession.monster_rank + by, 0, NxBuild.tamer_max_rank())
-	var stage := NxBuild.tamer_stage(NxSession.monster_rank)
-	for m in NxSession.team:
-		var sp := NxContent.species(m.species)
-		for n in NxContent.nodes(sp, m.nature, m.get("specials", [])):
-			if m.nodes.has(n.id) and int(n.get("tier", 1)) > stage:
-				NxBuild.drop(sp, m.nodes, n.id, m.nature, m.get("specials", []))
-		while NxBuild.spent(sp, m.nodes, m.nature, m.get("specials", [])) > NxBuild.rises(NxSession.monster_rank, m.get("talent", 1)):
-			NxBuild.drop(sp, m.nodes, m.nodes[-1], m.nature, m.get("specials", []))
+## The rank of every monster of the team; a lower one takes back what it no longer gives.
+func _change_rank(by: int) -> void:
+	NxSession.monster_rank = clampi(NxSession.monster_rank + by, 0, Growth.max_rank())
+	for g in NxSession.team:
+		g.rank = NxSession.monster_rank
+		Growth.trim(g)
 	_rebuild()
 
 
 func _rebuild() -> void:
-	_rises.text = "Monsters: %s · %d rises" % [NxBuild.tamer_rank_name(NxSession.monster_rank), NxBuild.rises(NxSession.monster_rank)]
-	for m in NxSession.team:                      # a talent set lower, a mastery chosen anew: what no longer fits goes
-		while NxBuild.spent(NxContent.species(m.species), m.nodes, m.nature, m.get("specials", [])) > NxBuild.rises(NxSession.monster_rank, m.get("talent", 1)):
-			NxBuild.drop(NxContent.species(m.species), m.nodes, m.nodes[-1], m.nature, m.get("specials", []))
+	_rank.text = "Monsters: %s · %d SP" % [Growth.rank_name(NxSession.monster_rank), Growth.SP_START + Growth.SP_STEP * Growth.steps(NxSession.monster_rank)]
 	for c in _columns.get_children():
 		c.queue_free()
 	_columns.add_child(_tamer_column())
@@ -165,16 +145,8 @@ func _column(i: int) -> Control:
 		pick.add_item(NxContent.species(id).display_name)
 	pick.select(ids.find(m.species))
 	pick.custom_minimum_size.y = 48
-	pick.item_selected.connect(func(k: int):
-		m.species = ids[k]
-		m.nodes = []
-		var rng := RandomNumberGenerator.new()          # a new monster: its stat branch and its blueprint are drawn
-		rng.randomize()
-		m.nature = NxBuild.random_nature(rng)
-		m.blueprint = NxBuild.random_blueprint(NxContent.species(m.species), rng)
-		m.talent = NxBuild.random_talent(rng)
-		m.specials = NxBuild.random_specials(NxContent.species(m.species), rng, m.talent)
-		m.carried = []
+	pick.item_selected.connect(func(k: int):          # a new monster: its branches and its blueprint are drawn
+		NxSession.team[i] = Growth.fresh(ids[k], _dice(), NxSession.monster_rank)
 		_rebuild())
 	col.add_child(pick)
 	# the stat branch is drawn when a monster spawns; here it can be set to try each
@@ -186,12 +158,8 @@ func _column(i: int) -> Control:
 	third.custom_minimum_size.y = 44
 	third.tooltip_text = "Drawn once when a monster spawns. Set here to try each."
 	third.item_selected.connect(func(k: int):
+		Growth.empty(m, "stats")
 		m.nature = natures[k]
-		m.nodes = m.nodes.filter(func(id): return NxContent.nodes(sp, m.nature, m.specials).any(func(n): return n.id == id))
-		for id in m.nodes.duplicate():                 # a node whose root went with the old branch
-			var n: Dictionary = NxContent.nodes(sp, m.nature, m.specials).filter(func(x): return x.id == id)[0]
-			if String(n.needs) != "" and not m.nodes.has(n.needs):
-				NxBuild.drop(sp, m.nodes, id, m.nature, m.specials)
 		_rebuild())
 	col.add_child(third)
 
@@ -205,17 +173,13 @@ func _column(i: int) -> Control:
 	gift.select(clampi(m.talent, 1, 3) - 1)
 	gift.custom_minimum_size.y = 44
 	gift.clip_text = true
-	gift.tooltip_text = "Drawn once when a monster spawns: how many nodes it draws from the special pool and how many rises it gets on top when that branch opens. Set here to try each; the special branch is drawn anew."
+	gift.tooltip_text = "Drawn once when a monster spawns: how many nodes it draws from the special pool and how many SP it gets on top when that branch opens. Set here to try each; the special branch is drawn anew."
 	gift.item_selected.connect(func(k: int):
-		var rng := RandomNumberGenerator.new()
-		rng.randomize()
 		m.talent = k + 1
-		m.nodes = m.nodes.filter(func(id): return not NxContent.special_nodes(m.specials).any(func(n): return n.id == id))
-		m.specials = NxBuild.random_specials(sp, rng, m.talent)
-		_rebuild())
+		_draw_special(m))
 	col.add_child(gift)
 	var gives := Label.new()
-	gives.text = "%d special nodes, +%d rises at %s" % [NxContent.TALENT_NODES[m.talent - 1], NxContent.TALENT_RISES[m.talent - 1], NxContent.TAMER_STAGES[NxContent.SPECIAL_STAGE - 1]]
+	gives.text = "%d special nodes, +%d SP at %s" % [NxContent.TALENT_NODES[m.talent - 1], NxContent.TALENT_SP[m.talent - 1], NxContent.STAGES[NxContent.SPECIAL_STAGE - 1]]
 	gives.add_theme_font_size_override("font_size", 14)
 	gives.add_theme_color_override("font_color", UiTheme.DIM)
 	col.add_child(gives)
@@ -237,10 +201,15 @@ func _column(i: int) -> Control:
 	grows.add_theme_font_size_override("font_size", 14)
 	grows.add_theme_color_override("font_color", UiTheme.DIM)
 	col.add_child(grows)
-	var stage := NxBuild.tamer_stage(NxSession.monster_rank)
-	var u := NxBuild.monster(m, stage, true)        # with every skill it knows
-	var carried := NxBuild.loadout(m, stage)
-	var slots := NxBuild.skill_slots(m, stage)
+	col.add_child(_grow_button(m))
+	var again := Button.new()
+	again.text = "Draw the special branch anew"
+	again.add_theme_font_size_override("font_size", 14)
+	again.pressed.connect(_draw_special.bind(m))
+	col.add_child(again)
+	var u := NxBuild.monster(m, true)               # with every skill it knows
+	var carried := NxBuild.loadout(m)
+	var slots := Growth.slots(m)
 	var card := RichTextLabel.new()
 	card.bbcode_enabled = true
 	card.fit_content = true
@@ -248,14 +217,15 @@ func _column(i: int) -> Control:
 	card.add_theme_font_size_override("bold_font_size", 16)
 	var t := "[b]HP[/b] %d   [b]AP[/b] %d   [b]Tempo[/b] %d\n" % [NxBattle.copy_hp(u), u.max_ap, u.tempo]
 	for id in u.traits:
-		t += "[b]Passive · %s[/b]: %s\n" % [NxContent.TRAITS[id][0], NxContent.TRAITS[id][1]]
+		t += "[b]Passive · %s[/b]: %s\n" % [BattleTerms.TRAITS[id][0], BattleTerms.TRAITS[id][1]]
 	t += "[b]Skills · its own, and %d of %d carried[/b] (it knows %d more)\n" % [carried.size(), slots, u.skills.size() - sp.skills.size()]
 	for c in u.skills:
 		var own: bool = sp.skills.has(c.id)
-		var line := "[b]%s[/b]%s: %s" % [c.name, " ★ its own, always with it" if own else "", NxContent.card_text(c)]
+		var line := "[b]%s[/b]%s: %s" % [c.name, " ★ its own, always with it" if own else "", BattleTerms.card_text(c)]
 		t += ("● %s\n" % line) if own or carried.has(c.id) else "[color=#%s]○ %s[/color]\n" % [UiTheme.DIM.to_html(false), line]
 	card.text = t.strip_edges()
-	col.add_child(card)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list_box(col).add_child(card)
 	var carry := HFlowContainer.new()
 	col.add_child(carry)
 	for c in u.skills:
@@ -267,106 +237,46 @@ func _column(i: int) -> Control:
 		x.custom_minimum_size = Vector2(0, 36)
 		x.tooltip_text = "Carried into the battle" if on else "Known, not carried"
 		x.pressed.connect(func():
+			m.carried = carried.duplicate()          # with nothing chosen it was the first it knows
 			if on:
 				m.carried.erase(id)
 			else:
 				m.carried.append(id)
 			_rebuild())
-
-	var rises := NxBuild.rises(NxSession.monster_rank, m.talent)
-	var left: int = rises - NxBuild.spent(sp, m.nodes, m.nature, m.specials)
-	var head := Label.new()
-	head.text = "Tree · %d of %d rises left" % [left, rises]
-	head.add_theme_color_override("font_color", UiTheme.ACCENT)
-	col.add_child(head)
-	var scroll := _list_box(col)
-	var tree := VBoxContainer.new()
-	tree.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tree.add_theme_constant_override("separation", 4)
-	scroll.add_child(tree)
-	var nodes := NxContent.nodes(sp, m.nature, m.specials)
-	var parts: Array = [["%s · its own skill" % sp.display_name, NxContent.own_nodes(sp)]]
-	parts.append(["Kin: " + NxContent.tree_name(sp.kin), NxContent.tree_nodes(sp.kin, sp.skills)])
-	parts.append(["Element: " + NxContent.tree_name(sp.element), NxContent.tree_nodes(sp.element, sp.skills)])
-	parts.append([NxContent.tree_name(m.nature), NxContent.tree_nodes(m.nature)])
-	parts.append(["Special (drawn from a pool, opens at %s)" % NxContent.TAMER_STAGES[NxContent.SPECIAL_STAGE - 1], NxContent.special_nodes(m.specials)])
-	for part: Array in parts:
-		var name := Label.new()
-		name.text = part[0]
-		name.add_theme_color_override("font_color", UiTheme.DIM)
-		tree.add_child(name)
-		if part[0].begins_with("Special"):
-			var again := Button.new()
-			again.text = "Draw the special branch anew"
-			again.add_theme_font_size_override("font_size", 14)
-			again.pressed.connect(func():
-				var rng := RandomNumberGenerator.new()
-				rng.randomize()
-				m.nodes = m.nodes.filter(func(id): return not NxContent.special_nodes(m.specials).any(func(n): return n.id == id))
-				m.specials = NxBuild.random_specials(sp, rng, m.talent)
-				_rebuild())
-			tree.add_child(again)
-		var said := false
-		for n: Dictionary in part[1]:
-			if n.has("group") and not said:           # of the masteries of a group a monster takes one
-				said = true
-				var one := Label.new()
-				one.text = "Mastery: choose one of these"
-				one.add_theme_font_size_override("font_size", 14)
-				one.add_theme_color_override("font_color", UiTheme.ACCENT)
-				tree.add_child(one)
-			if String(n.needs) == "":
-				_branch(tree, sp, m, nodes, n, 0, left)
 	return panel
 
 
-## A node and, indented below it, the nodes that need it.
-func _branch(parent: Control, sp: NxMonster, m: Dictionary, nodes: Array[Dictionary], n: Dictionary, depth: int, left: int) -> void:
-	var row := HBoxContainer.new()
-	var indent := Control.new()
-	indent.custom_minimum_size.x = depth * 30
-	row.add_child(indent)
-	var taken: bool = m.nodes.has(n.id)
-	var open: bool = String(n.needs) == "" or m.nodes.has(n.needs)
+## Draws the special branch of a monster anew by its talent.
+func _draw_special(g: Dictionary) -> void:
+	Growth.empty(g, "special")
+	g.specials = Growth.random_specials(NxContent.species(g.species), _dice(), g.talent)
+	Growth.trim(g)
+	_rebuild()
+
+
+## Opens the card on which nodes are learned.
+func _grow_button(g: Dictionary) -> Button:
 	var x := Button.new()
-	var tier := int(n.get("tier", 1))
-	var stage := NxBuild.tamer_stage(NxSession.monster_rank)
-	var price := NxBuild.price(n)
-	x.text = "%s%s · %s%s — %s%s" % ["↳ " if depth > 0 else "", NxContent.node_kind(n), n.name, "" if price == 1 else (" · free" if price == 0 else " · %d rises" % price), NxContent.node_text(n), "" if tier <= stage else "  (from %s)" % NxContent.TAMER_STAGES[tier - 1]]
-	x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	x.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	x.add_theme_font_size_override("font_size", 15)
-	x.custom_minimum_size.y = 44
-	x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	x.toggle_mode = true
-	x.button_pressed = taken
-	var other: bool = n.has("group") and nodes.any(func(o: Dictionary) -> bool: return o.get("group", "") == n.group and o.id != n.id and m.nodes.has(o.id))
-	x.disabled = not taken and (not open or left < price or tier > stage or other)
-	x.pressed.connect(func():
-		if taken:
-			NxBuild.drop(sp, m.nodes, n.id, m.nature, m.specials)
-		else:
-			m.nodes.append(n.id)
-		_rebuild())
-	row.add_child(x)
-	parent.add_child(row)
-	for child in nodes:
-		if String(child.needs) == String(n.id):
-			_branch(parent, sp, m, nodes, child, depth + 1, left)
+	x.text = "Grow · %d of %d SP left · %d nodes" % [Growth.left(g), Growth.total(g), g.nodes.size()]
+	x.custom_minimum_size.y = 52
+	x.pressed.connect(_card.open.bind(g))
+	return x
+
+
+func _dice() -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	return rng
 
 
 # ---------------------------------------------------------------- the tamer
 
-## The tamer: its rank, the skills it learned and carries, and under each skill the branch of its upgrades.
+## The tamer: its rank, the skills it learned, which of them it carries, and its passives.
 func _tamer_column() -> Control:
-	var rank := NxSession.tamer_rank
-	var stage := NxBuild.tamer_stage(rank)
-	var taken: Array = NxSession.tamer_nodes
-	var learned: Array = NxSession.tamer_skills
+	var g := NxSession.tamer
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.size_flags_stretch_ratio = 1.25
-	panel.custom_minimum_size.x = 480
+	panel.custom_minimum_size.x = 400
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	panel.add_child(col)
@@ -376,89 +286,54 @@ func _tamer_column() -> Control:
 	title.text = "Tamer"
 	title.add_theme_font_size_override("font_size", 24)
 	title.add_theme_color_override("font_color", UiTheme.ACCENT)
-	title.custom_minimum_size.x = 140
+	title.custom_minimum_size.x = 100
 	bar.add_child(title)
 	_bar_button(bar, "−", _change_tamer_rank.bind(-1))
 	var name := Label.new()
-	name.text = " %s " % NxBuild.tamer_rank_name(rank)
+	name.text = " %s " % Growth.rank_name(g.rank)
 	bar.add_child(name)
 	_bar_button(bar, "+", _change_tamer_rank.bind(1))
-
-	var picks := NxBuild.tamer_picks(rank)
-	var slots := NxBuild.tamer_slots(rank, taken)
-	while NxSession.tamer_carried.size() > slots:
-		NxSession.tamer_carried.pop_back()
-	var points := NxBuild.tamer_points(rank)
-	var left: int = points - taken.size()
-	var info := RichTextLabel.new()
-	info.bbcode_enabled = true
-	info.fit_content = true
-	info.add_theme_font_size_override("normal_font_size", 16)
-	info.add_theme_font_size_override("bold_font_size", 16)
-	info.text = "A stage opens skills and the next tier of upgrades; a step between gives 1 point.\n[b]Learned %d of %d · carried %d of %d · used per battle %d · points left %d of %d[/b]" % [learned.size(), picks, NxSession.tamer_carried.size(), slots, NxBuild.tamer_actions(rank), left, points]
+	col.add_child(_grow_button(g))
+	var slots := Growth.slots(g)
+	var info := Label.new()
+	info.text = "Learned %d of %d skills · carried %d of %d · used per battle %d" % [g.skills.size(), Growth.picks(g.rank), g.carried.size(), slots, Growth.TAMER_ACTIONS[Growth.stage(g.rank) - 1]]
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_theme_font_size_override("font_size", 16)
 	col.add_child(info)
-
-	var scroll := _list_box(col)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 4)
-	scroll.add_child(list)
-	var passive := Label.new()
-	passive.text = "The tamer"
-	passive.add_theme_font_size_override("font_size", 19)
-	passive.add_theme_color_override("font_color", UiTheme.ACCENT)
-	list.add_child(passive)
-	for n in NxContent.tamer_branch(&""):
-		_tamer_branch(list, n, 0, left, stage)
-	list.add_child(HSeparator.new())
-	var ids := NxContent.tamer_skill_ids()
-	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return NxContent.tamer_skill(a).tier < NxContent.tamer_skill(b).tier)
-	for id in ids:
-		var known: bool = learned.has(id)
-		var carried: bool = NxSession.tamer_carried.has(id)
-		var card: Dictionary = NxBuild.tamer(taken, [id]).skills[0]
+	_list_box(col).add_child(list)
+	for id: StringName in g.skills:
+		var carried: bool = g.carried.has(id)
+		var card := NxBuild.tamer_card(g, id)
 		var row := HBoxContainer.new()
 		list.add_child(row)
 		var head := Label.new()
 		head.text = card.name
 		head.add_theme_font_size_override("font_size", 19)
-		head.add_theme_color_override("font_color", UiTheme.ACCENT if known else UiTheme.DIM)
+		head.add_theme_color_override("font_color", UiTheme.ACCENT)
 		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(head)
-		var from: int = NxContent.tamer_skill(id).tier
-		var learn := _toggle(row, "Learned" if known else ("Learn" if from <= stage else "from " + NxContent.TAMER_STAGES[from - 1]), known, not known and (learned.size() >= picks or from > stage))
-		learn.custom_minimum_size.x = 96 if from <= stage else 170
-		learn.pressed.connect(func():
-			if known:
-				learned.erase(id)
-				NxSession.tamer_carried.erase(id)
-				for n in NxContent.tamer_branch(id):
-					taken.erase(n.id)
+		_toggle(row, "Carried" if carried else "Carry", carried, not carried and g.carried.size() >= slots).pressed.connect(func():
+			if carried:
+				g.carried.erase(id)
 			else:
-				learned.append(id)
-				if NxSession.tamer_carried.size() < slots:      # a new skill is carried while there is room
-					NxSession.tamer_carried.append(id)
+				g.carried.append(id)
 			_rebuild())
-		if known:
-			var carry := _toggle(row, "Carried" if carried else "Carry", carried, not carried and NxSession.tamer_carried.size() >= slots)
-			carry.pressed.connect(func():
-				if carried:
-					NxSession.tamer_carried.erase(id)
-				else:
-					NxSession.tamer_carried.append(id)
-				_rebuild())
-		var text := Label.new()
-		text.text = NxContent.tamer_card_text(card)
-		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		text.add_theme_font_size_override("font_size", 15)
-		if not known:
-			text.add_theme_color_override("font_color", UiTheme.DIM)
-		list.add_child(text)
-		for n in NxContent.tamer_branch(id):             # shown for a skill not learned too, to be read
-			if String(n.needs) == "":
-				_tamer_branch(list, n, 0, left if known else 0, stage)
-		list.add_child(HSeparator.new())
+		_text(list, BattleTerms.tamer_card_text(card))
+	for n in NxContent.tamer_branch(&""):
+		if g.nodes.has(n.id):
+			_text(list, "Passive · %s: %s" % [n.name, NxContent.tamer_node_text(n)])
 	return panel
+
+
+func _text(parent: Control, text: String) -> void:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override("font_size", 15)
+	parent.add_child(l)
 
 
 func _toggle(parent: Control, text: String, on: bool, off: bool) -> Button:
@@ -473,55 +348,8 @@ func _toggle(parent: Control, text: String, on: bool, off: bool) -> Button:
 	return x
 
 
-func _tamer_branch(parent: Control, n: Dictionary, depth: int, left: int, stage: int) -> void:
-	var taken: Array = NxSession.tamer_nodes
-	var row := HBoxContainer.new()
-	var indent := Control.new()
-	indent.custom_minimum_size.x = 14 + depth * 26
-	row.add_child(indent)
-	var has: bool = taken.has(n.id)
-	var open: bool = String(n.needs) == "" or taken.has(n.needs)
-	var tier := int(n.tier)
-	var x := Button.new()
-	x.text = "%s%s — %s%s" % ["↳ " if depth > 0 else "", n.name, NxContent.tamer_node_text(n), "" if tier <= stage else "  (from %s)" % NxContent.TAMER_STAGES[tier - 1]]
-	x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	x.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	x.add_theme_font_size_override("font_size", 15)
-	x.custom_minimum_size.y = 40
-	x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	x.toggle_mode = true
-	x.button_pressed = has
-	x.disabled = not has and (not open or left <= 0 or tier > stage)
-	x.pressed.connect(func():
-		if has:
-			NxBuild.drop_tamer_node(taken, n.id)
-		else:
-			taken.append(n.id)
-		_rebuild())
-	row.add_child(x)
-	parent.add_child(row)
-	for child in NxContent.tamer_branch(StringName(n.target)):
-		if String(child.needs) == String(n.id):
-			_tamer_branch(parent, child, depth + 1, left, stage)
-
-
-## A lower rank takes back what it no longer gives: upgrades above its tier or its points, skills and slots.
+## A lower rank takes back what it no longer gives.
 func _change_tamer_rank(by: int) -> void:
-	NxSession.tamer_rank = clampi(NxSession.tamer_rank + by, 0, NxBuild.tamer_max_rank())
-	var rank := NxSession.tamer_rank
-	var taken: Array = NxSession.tamer_nodes
-	var late := NxSession.tamer_skills.filter(func(id: StringName) -> bool: return NxContent.tamer_skill(id).tier > NxBuild.tamer_stage(rank))
-	while not late.is_empty() or NxSession.tamer_skills.size() > NxBuild.tamer_picks(rank):
-		var gone: StringName = late.pop_back() if not late.is_empty() else NxSession.tamer_skills[-1]
-		NxSession.tamer_skills.erase(gone)
-		NxSession.tamer_carried.erase(gone)
-		for n in NxContent.tamer_branch(gone):
-			taken.erase(n.id)
-	while NxSession.tamer_carried.size() > NxBuild.tamer_slots(rank, taken):
-		NxSession.tamer_carried.pop_back()
-	for n in NxContent.tamer_nodes():
-		if taken.has(n.id) and int(n.tier) > NxBuild.tamer_stage(rank):
-			NxBuild.drop_tamer_node(taken, n.id)
-	while taken.size() > NxBuild.tamer_points(rank):
-		NxBuild.drop_tamer_node(taken, taken[-1])
+	NxSession.tamer.rank = clampi(NxSession.tamer.rank + by, 0, Growth.max_rank())
+	Growth.trim(NxSession.tamer)
 	_rebuild()

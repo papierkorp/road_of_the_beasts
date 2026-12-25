@@ -137,7 +137,7 @@ func _load_kin(k: int) -> void:
 	var species := _species_of(k)
 	for i in species.size():
 		var id := species[i]
-		var f := BodyFigure.create(id, _t * WorldMeasure.MONSTER_SIZE * WorldMeasure.SIZES[WorldMeasure.SPECIES_SIZE.get(id, "medium")],
+		var f := BodyFigure.create(NxContent.look(id), _t * WorldMeasure.MONSTER_SIZE * WorldMeasure.SIZES[WorldMeasure.SPECIES_SIZE.get(id, "medium")],
 				WorldMeasure.VIEW_PITCH, WorldMeasure.VIEW_YAW, true)
 		_stage.add_child(f)
 		f.position = _clamp_in(spots[i % spots.size()] + Vector2(floorf(float(i) / spots.size()), 0) * _t * 0.7, rect)
