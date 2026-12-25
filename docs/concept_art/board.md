@@ -2,9 +2,9 @@
 
 What the board shows. Rules: [docs/battle.md §4](../battle/battle.md#4-the-board). Announced attacks and markers are lines the game lays over the squares and need no picture; neither do the bronze frame round the board and the lines between the squares.
 
-**Status: draft.** The prompts ask for stylized hand-painted fantasy (fresh colours, fine dark outlines), the earlier look of the overworld; whether the board follows the overworld into the pixel look ([pixel_style.md](pixel_style.md)) is open (T101); the monsters keep the look of their models. In the game: the plain ground, the Flow (Nano Banana 2 with a reference) and the four Blocks of the regions; only the meadow's is shown so far.
+**Status: draft.** The grounds follow the overworld into the muted pixel look ([pixel_style.md](pixel_style.md), style 1). The prompts of Flow and Blocks still ask for stylized hand-painted fantasy (fresh colours, fine dark outlines); whether they follow is judged once a new ground lies under them (T83). The monsters keep the look of their models. In the game: one plain ground for all regions, the Flow (Nano Banana 2 with a reference) and the four Blocks of the regions; only the meadow's is shown so far.
 
-**Every prompt with a reference picture** as the style reference: [the sunny screen](overworld/reference_sunny.png) or [the glade](overworld/reference_glade.png); the Blocks also with the plain ground once it is made.
+**The prompts of Flow and Blocks with a reference picture** as the style reference: [the sunny screen](overworld/reference_sunny.png) or [the glade](overworld/reference_glade.png); the Blocks also with the ground of their region once it is made.
 
 ## Two Layers
 
@@ -12,7 +12,7 @@ The board has two layers, and a picture belongs to exactly one of them.
 
 | Layer | What | How it is made | What the game does with it |
 |---|---|---|---|
-| The ground | what a Copy can step on: Plain, Flow | a flat picture, seen straight from above, quiet and of a middle brightness | lays it as the one sheet under all squares |
+| The ground | what a Copy can step on: the ground of the region, Flow | a flat picture, seen straight from above, quiet and of a middle brightness | lays it as the one sheet under all squares |
 | What stands | what takes a square: the Block (and every figure, [monsters.md](monsters.md)) | one object in three-quarter view from slightly above on flat grey; with the grey cut away a picture | stands it on its square with a shadow |
 
 - **The game marks the sides:** a Copy stands on a disc in the colour of its side (the opponent's with a rim of points, so a side is known without its colour), a Statue on a plinth, a Block on stone grey. So no picture paints a disc, a base, a ring or a shadow of its own.
@@ -21,23 +21,47 @@ The board has two layers, and a picture belongs to exactly one of them.
 
 ## The Looks
 
-**One Block per region:** every Block of a battle looks the same ([battle.md §4](../battle/battle.md#4-the-board)); the look follows the region the battle takes place in, so the board changes from region to region and never within a battle. **Each region has an obstacle of its own,** with its own form, not one block in another material: what they share is what makes them a Block, one heavy object about the size of its square, plainly in the way, that could be shoved one square and smashed. Which obstacle belongs to which region is a draft (T83).
+**One ground and one Block per region:** every Block of a battle looks the same ([battle.md §4](../battle/battle.md#4-the-board)); the look follows the region the battle takes place in, so the board changes from region to region and never within a battle. **Each region has an obstacle of its own,** with its own form, not one block in another material: what they share is what makes them a Block, one heavy object about the size of its square, plainly in the way, that could be shoved one square and smashed. Which obstacle belongs to which region is a draft (T83).
 
-| Region | Block |
-|---|---|
-| Meadow | broken tree trunk |
-| Snow | ice shards |
-| Desert | barrel cactus |
-| Mountain | broken stone lantern |
+| Region | Ground | Block |
+|---|---|---|
+| Meadow | short trodden grass | broken tree trunk |
+| Snow | firm trodden snow | ice shards |
+| Desert | hard packed sand | barrel cactus |
+| Mountain | worn bedrock | broken stone lantern |
 
 **In the game** a Block is a picture in `godot/battle/board/pictures/`, its ground cut away and its foot near the bottom edge; all four are made; each is `block_<region>.png`; a battle shows the meadow's until it knows its region, the show board all four. A model of a Block is not loaded by the game.
 
-## Plain
+## Ground
 
-The sheet under all squares: nothing happens here, and it must stay quiet so everything else stands out. One picture lies over the whole board (7 × 7 squares). **Done:** in the game as `godot/battle/board/pictures/plain.png` (Nano Banana 2).
+The sheet under all squares: nothing happens here, and it must stay quiet so everything else stands out. **One ground per region,** as with the Block; the frame round the board is lacquer and bronze in every region. One picture lies over the whole board (7 × 7 squares).
+
+**In the game** a ground is `godot/battle/board/pictures/ground_<region>.png`; a region without one shows `plain.png`, the grey stone of the earlier look. **Status: draft,** none of the four is made. The colours keep clear of what lies on them: no blue in the snow (Flow, the blue side), no gold in the sand (the amber side), no red.
+
+**No reference picture** for these four: it would pull them back to the painted look.
+
+### Ground: Meadow · `ground_meadow.png`
 
 ```text
-Seamless tileable top-down texture, 1024x1024, the ground of a board in a turn-based tactics game of a xianxia / wuxia fantasy world, seen straight down from directly above, no perspective, no horizon, in the painting style, colours and brushwork of the reference picture. Surface: one single continuous sheet of old weathered bedrock worn smooth, without any slabs, tiles, joints or grid of lines, a soft warm grey with a faint sage-green tone, a few soft patches of lighter and darker stone, a few short fine cracks drawn with thin dark lines, a few tiny tufts of moss and specks of sand, mostly empty and very quiet. Style: stylized hand-painted fantasy as in a modern hand-painted adventure game, soft painted brushwork, matte, low in contrast, of a middle brightness (around #8A8C84) so that dark creatures and bright effects both stand out on it; warm, even daylight; no strong highlights, no deep shadows. The game draws the grid of the board itself, so the picture has none. The texture must tile without seams on all four sides. No separate slabs, no joints, no tiles, no border, frame, grid lines, symbols, runes or text. No moss, no water, no objects, no characters.
+a seamless tileable ground texture of a short trodden meadow: very short grass in a muted grey sage green, a little olive in soft patches, with a few small worn spots of pale grey-brown earth and a very few tiny pebbles, mid-value like an overcast day, very low contrast, all details tiny, no part that stands out, no lines, no grid, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
+```
+
+### Ground: Snow · `ground_snow.png`
+
+```text
+a seamless tileable ground texture of firm trodden snow: packed snow in a soft neutral light grey, hardly any blue in it, clearly darker than white, with gentle slightly darker hollows, a few small spots of grey frozen earth and a very few tips of dry grass showing through, mid-value like an overcast day, very low contrast, all details tiny, no part that stands out, no lines, no grid, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
+```
+
+### Ground: Desert · `ground_desert.png`
+
+```text
+a seamless tileable ground texture of firm desert ground: hard packed sand in a pale greyish beige, not yellow, not orange, with a few soft low ripples made by the wind, fine grain and a very few tiny pebbles, mid-value like an overcast day, very low contrast, all details tiny, no part that stands out, no lines, no grid, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
+```
+
+### Ground: Mountain · `ground_mountain.png`
+
+```text
+a seamless tileable ground texture of worn mountain rock: one single sheet of old bedrock in a muted slate grey with a faint warm tone, soft patches of lighter and darker stone, fine grit in shallow hollows and a very few tiny specks of dull green lichen, no slabs, no joints, no deep cracks, mid-value like an overcast day, very low contrast, all details tiny, no part that stands out, no lines, no grid, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```
 
 ## Flow

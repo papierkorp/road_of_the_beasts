@@ -31,7 +31,8 @@ const FRAME_WIDTH := 18.0
 const GROUND_TONE := Color(0.80, 0.77, 0.67)
 const PLAIN_SPAN := 7.0          # squares one picture of the plain ground lies over: the largest board, so it never repeats
 const DISC_TEETH := 14            # the points of the disc under a figure of the opponent
-## The looks of a board, one per region, each with its Block `block_<look>.png`.
+## The looks of a board, one per region, each with its Block `block_<look>.png` and its ground
+## `ground_<look>.png`; a look without a ground of its own shows `plain.png`.
 const LOOKS: Array[StringName] = [&"meadow", &"snow", &"desert", &"mountain"]
 ## The look of a board while a battle does not know its region, and of a look without a picture.
 const LOOK_DEFAULT := &"meadow"
@@ -638,8 +639,10 @@ func _draw_ground() -> void:
 	var g := _ground
 	var sheet := Rect2(_origin, Vector2.ONE * _t * n)
 	g.draw_style_box(_frame, sheet.grow(FRAME_WIDTH))
-	var tex := _picture("plain")
-	g.draw_texture_rect_region(tex, sheet, Rect2(Vector2.ZERO, Vector2(tex.get_size()) * n / PLAIN_SPAN), GROUND_TONE)
+	var own := "ground_" + String(battle.board_look if battle.board_look != &"" else LOOK_DEFAULT)
+	var has_own := ResourceLoader.exists(ART_DIR + own + ".png")
+	var tex := _picture(own if has_own else "plain")
+	g.draw_texture_rect_region(tex, sheet, Rect2(Vector2.ZERO, Vector2(tex.get_size()) * n / PLAIN_SPAN), Color.WHITE if has_own else GROUND_TONE)
 	if battle.edge_round() > 0 and battle.edge_round() - battle.round_no <= 1:
 		for y in n:
 			for x in n:

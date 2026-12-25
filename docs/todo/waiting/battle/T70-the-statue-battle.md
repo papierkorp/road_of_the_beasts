@@ -21,6 +21,7 @@ The reworked progression ([monsters.md](../../../battle/monsters.md)):
 
 - **Numbers as they act:** a Copy has the HP of its monster, an announced attack deals the damage on its card; every number was made smaller for it (Vitality 1 HP, Weight and Edge 1, the Bolt 3).
 - **Start stats:** HP and Tempo add up to 6, Tempo 1 to 4; 3 AP, 4 AP with a Tempo of 1 or 2 (Stoneward, Thornback, Stormhorn). **Blueprint:** one point per stage.
+- **The stat branches feel dull:** the user thinks them over; they stay until then, without conditional values.
 - **Stat branch:** 7 nodes and a mastery, one of three; which masteries; with a point of HP at 2 HP, Giant gives 4 HP and Hale and Swift 2 HP.
 - **Special branch:** the pool has masteries too, 2 or 3 are drawn, one is taken; which they are; Swiftness of the pool gives 1.
 - **A third skill at Core** for every Kin and Element; nine are new (Rampage, Quake, Briar, Maelstrom, Poltergeist, Geyser, Rampart, Impale, Gale), the others came from the pool.
