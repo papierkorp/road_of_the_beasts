@@ -17,12 +17,14 @@ Each prompt is complete: copy the block, nothing to fill in, no reference pictur
 | Order | What | File |
 |---|---|---|
 | 1 | Map: made | [meadow/outside.md](overworld/meadow/outside.md), 1 to 11 |
-| 2 | Rooms: previews of eight kinds | [buildings/rooms.md](overworld/buildings/rooms.md), 1 to 8 |
+| 2 | Rooms: previews of each kind | [buildings/rooms.md](overworld/buildings/rooms.md), first 1, 2 and 7, then the others |
 | 3 | Grounds of the inner world | [inner_world/grounds.md](inner_world/grounds.md), 1 to 9 |
 | 4 | Landmarks, and the plain array anchor | [inner_world/landmarks.md](inner_world/landmarks.md), 1 to 8; [inner_world/arrays.md](inner_world/arrays.md), 1 |
 | 5 | Buildings of the inner world | [inner_world/buildings.md](inner_world/buildings.md), 1 to 14 |
 | 6 | Decorations | [inner_world/deco.md](inner_world/deco.md), 1 to 13 |
 | 7 | The things of a living room, for a hermit's hut at most | [meadow/interior.md](overworld/meadow/interior.md), 1 to 14 |
+| 8 | Buildings outside, then the single things of the rooms | [buildings/outside.md](overworld/buildings/outside.md); [workshop.md](overworld/buildings/workshop.md), [trade.md](overworld/buildings/trade.md), [training.md](overworld/buildings/training.md) |
+| 9 | The other regions | [mountain](overworld/mountain/outside.md), [desert](overworld/desert/outside.md), [snow](overworld/snow/outside.md) |
 
 What stands behind these numbers in a file is marked: in the look already, or not in the game yet.
 

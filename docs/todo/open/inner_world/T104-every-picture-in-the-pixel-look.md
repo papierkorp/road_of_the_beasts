@@ -1,7 +1,7 @@
 # T104 · Every picture in the pixel look
 
 **Decided:** every picture of the world is brought into the look of [pixel_style.md](../../../concept_art/pixel_style.md) once, piece by piece with new prompts and pictures; from then on only pictures that fit in style and view come in ([decisions.md](../../../decisions.md), Overworld).
-**Built/Measured:** the prompts are complete and checked by a test; the first group, the map, is made and in the game. The pictures of the earlier look are deleted; the house and the inner world show placeholders (`Placeholder`), and a picture put into its folder takes the place of its placeholder. `picture_intake.gd` cuts a picture out and holds it to `PictureRules`, whose ranges are set round the pictures of the map; of the 61 deleted pictures it would have turned away most, all pictures of the map pass. Filters on the earlier pictures changed little, so they have to be made again.
+**Built/Measured:** the prompts of the overworld (every region, buildings, rooms) and the inner world are complete, in this look at 60°, and checked by a test; the first group, the map, is made and in the game. The pictures of the earlier look are deleted; the house and the inner world show placeholders (`Placeholder`), and a picture put into its folder takes the place of its placeholder. `picture_intake.gd` cuts a picture out and holds it to `PictureRules`, whose ranges are set round the pictures of the map; of the 61 deleted pictures it would have turned away most, all pictures of the map pass. Filters on the earlier pictures changed little, so they have to be made again.
 **Prerequisites:** none; the look is a working value (T101), so the first group is small and looked at in the game before the next.
 **Sources:** the user: most things in the inner world still look sharp; a plan is needed so that pictures fit in the future.
 
@@ -15,6 +15,5 @@
 ## To do
 
 1. **The groups,** each: pictures by the user from the complete prompts, intake, a look in the game; in the order of [pixel_style.md](../../../concept_art/pixel_style.md#the-prompts-in-the-order-to-make-them): grounds, landmarks and array anchor, buildings, decorations; the house after T105.
-2. The prompts of the other regions and of the town buildings (`docs/concept_art/overworld/`: `mountain/`, `desert/`, `snow/`, `buildings/`) are of the earlier look; written again, complete, before a region is made.
 
 **Done when:** every picture of the map, the house and the inner world passes the rules without an exception, and the user has seen each group in the game.

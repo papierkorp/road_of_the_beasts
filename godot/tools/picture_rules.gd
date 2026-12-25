@@ -7,7 +7,7 @@ extends RefCounted
 ##
 ## `pictures()` gives for each picture of the `FOLDERS` {file, line (the measures), why (the reasons it is not as the
 ## rules ask; empty when it is)}; a thing by `thing_faults`, a ground by `ground_faults`.
-## `prompts()` gives for each prompt of the meadow, the house and the inner world {file, title, missing}: the sentences
+## `prompts()` gives for each prompt of the overworld and the inner world {file, title, missing}: the sentences
 ## that make the pictures one family and are not in it, and any gap left to fill in.
 ## The view (60°) cannot be measured: it is judged by eye in the game.
 
@@ -21,6 +21,9 @@ const NOT_LOOKED_AT := ["editor_tiles"]
 const WALLS := ["interior_wall"]
 const PROMPT_FILES := ["overworld/meadow/outside.md", "overworld/meadow/interior.md", "inner_world/grounds.md",
 		"overworld/buildings/rooms.md",
+		"overworld/buildings/outside.md", "overworld/buildings/workshop.md", "overworld/buildings/trade.md", "overworld/buildings/training.md",
+		"overworld/mountain/outside.md", "overworld/mountain/interior.md", "overworld/desert/outside.md", "overworld/desert/interior.md",
+		"overworld/snow/outside.md", "overworld/snow/interior.md",
 		"inner_world/landmarks.md", "inner_world/arrays.md", "inner_world/buildings.md", "inner_world/deco.md"]
 ## The sentences every prompt holds, then those of a thing that stands, of one that lies flat, of a ground, of a wall and of a whole room.
 const REQUIRED := ["pixel art, fine pixels", "mid-value like an overcast day", "no characters", "no text"]

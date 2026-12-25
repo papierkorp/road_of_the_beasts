@@ -2,7 +2,7 @@
 
 What every region of the overworld shares: its look, the base tile and how the game lays the pictures, and the tamer ([godot/README.md](../../godot/README.md#look-ink-on-paper)). The prompts of each region stand in a file of their own; each is a complete code block to copy. The rules of the overworld and its regions are not defined (T67).
 
-**Status: draft.** The prompts of the meadow, its house and the [inner world](inner_world/README.md) are written in the look below; those of the other regions and of the [buildings](overworld/buildings/outside.md) are of an earlier look (hand-painted, 45°) and are written again before a region is made. The tamer is in the game as a model (T63).
+**Status: draft.** Every prompt of the overworld and of the [inner world](inner_world/README.md) is written in the look below, seen at 60°. The tamer is in the game as a model (T63).
 
 ## The Look of the Overworld
 
@@ -41,6 +41,11 @@ What every region of the overworld shares: its look, the base tile and how the g
 | House on its own, barn | eaves 1.5, with roof about 2.5 | 3 × 2 |
 | Bazaar stall | 1.3 | 1 × 1 |
 | Training hall, alchemist's hall, smithy, trading house | about 3, the alchemist's hall about 4, the trading house about 5 | 6 × 3 |
+| Hall of the array masters, quest hall, house of beasts | about 3 to 4 | 6 × 3 |
+| Scripture pavilion | about 5 | 4 × 3 |
+| Arena | 1, its stand about 3 | 8 × 6 |
+| Hut of a hermit | about 2.5 | 3 × 2 |
+| Tomb entrance | about 3 | 4 × 3 |
 | Auction hall | about 4 | 8 × 4 |
 | Compound wall, its gate | wall 2; gate about 3.5 | 1 a piece; gate 4 × 2 |
 | Main hall of a clan | about 6 with its terrace | 10 × 5 |
@@ -96,7 +101,7 @@ The pictures of the meadow keep the names they have; those of another region beg
 
 - **The usual room:** the roof is off; the back wall stands as a band seen from the front, the side walls are thin cut tops, the front wall is a low band with a gap for the entrance. No wall leans or runs together.
 - **A place out of the ordinary** (a dream, a tomb, a secret realm): an island in the mist, without walls, its floor fading out at the edges.
-- **What rooms are for:** what happens in a wuxia story: workshops (smithing, alchemy, arrays), trade (trading houses, auction houses, a shop for each craft, markets with many stalls), elegant halls where sects and clans receive guests. Living and sleeping rooms are the exception: the hut of a hermit, an expert living alone in the wild, and that seldom.
+- **What rooms are for:** what happens in a wuxia story: workshops (smithing, alchemy, arrays), trade (trading houses, auction houses, a shop for each craft, markets with many stalls), elegant halls where sects and clans receive guests. Beside them: the quest hall and the scripture pavilion of a sect, teahouses, houses of beasts, arenas, the tomb of a master. Living and sleeping rooms are the exception: the hut of a hermit, an expert living alone in the wild, and that seldom. Townhouses, farmhouses and barns are fronts only.
 
 Previews of each kind: [rooms.md](overworld/buildings/rooms.md).
 

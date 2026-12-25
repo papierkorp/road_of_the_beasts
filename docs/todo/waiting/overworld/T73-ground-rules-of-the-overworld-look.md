@@ -20,7 +20,6 @@
 
 ## To do
 
-- The prompts of the mountains, the desert, the snow and the town buildings written again in this look: with T104.
 - The room inside a house: T105.
 
 ## Open

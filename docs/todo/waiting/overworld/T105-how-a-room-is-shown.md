@@ -1,7 +1,7 @@
 # T105 · How a Room Is Shown
 
 **Decided:** the usual room with its walls cut low, places out of the ordinary as an island in the mist, working values ([overworld.md](../../../concept_art/overworld.md#rooms)).
-**Built/Measured:** eight previews as prompts ([rooms.md](../../../concept_art/overworld/buildings/rooms.md)), untried. The room in the game (`interior_demo`) shows the old living room in placeholders.
+**Built/Measured:** 14 previews as prompts ([rooms.md](../../../concept_art/overworld/buildings/rooms.md)), untried. The room in the game (`interior_demo`) shows the old living room in placeholders.
 **Waiting for:** the user makes the previews and picks the first room to build.
 **Prerequisites:** the look of the world (T101); which rooms there are (T74).
 **Sources:** the user's choice among 24 previews.
