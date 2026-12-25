@@ -10,6 +10,8 @@ var species: StringName
 ## How its body looks (`MonsterBody.of_look`): {id, kin, body, color, mark}.
 var look := {}
 var name := ""
+## What stands under its name on the card, as the battle was told it (how far it has grown); no rule reads it.
+var rank := ""
 ## A Copy: its HP. A Statue: the hits of announced attacks it still stands.
 var hp := 1
 var max_hp := 1
@@ -83,6 +85,7 @@ func clone() -> NxUnit:
 	u.species = species
 	u.look = look
 	u.name = name
+	u.rank = rank
 	u.hp = hp
 	u.max_hp = max_hp
 	u.ap = ap

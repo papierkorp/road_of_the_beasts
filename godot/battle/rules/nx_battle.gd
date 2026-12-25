@@ -147,6 +147,7 @@ func _raise_statue(side: int, slot: int, m: NxUnit, at: Vector2i) -> NxUnit:
 	st.statue = true
 	st.species = m.species
 	st.look = m.look
+	st.rank = m.rank
 	st.name = "Statue of %s" % m.name
 	st.max_hp = maxi(1, m.statue_hits)
 	st.hp = st.max_hp

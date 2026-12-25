@@ -176,6 +176,7 @@ func _build_ui() -> void:
 	_foe.add_theme_font_size_override("normal_font_size", 19)
 	_foe.add_theme_font_size_override("bold_font_size", 19)
 	left.add_child(_foe)
+	left.add_child(HSeparator.new())
 	left.add_child(_title("What happened"))
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
@@ -187,7 +188,7 @@ func _build_ui() -> void:
 	# beside the left panel: put it away for more of the board, and look at squares without acting
 	var tools := HBoxContainer.new()
 	tools.add_theme_constant_override("separation", 8)
-	tools.position = Vector2(_room.x + 10, 10)
+	tools.position = Vector2(_room.x + 14, 14)
 	add_child(tools)
 	var fold := Button.new()
 	fold.text = "◀ Info"
@@ -195,7 +196,7 @@ func _build_ui() -> void:
 	fold.pressed.connect(func() -> void:
 		left_panel.visible = not left_panel.visible
 		fold.text = "◀ Info" if left_panel.visible else "Info ▶"
-		tools.position.x = (_room.x if left_panel.visible else 0.0) + 10
+		tools.position.x = (_room.x if left_panel.visible else 0.0) + 14
 		_left_open = left_panel.visible
 		_view.side_room = _side_room())
 	tools.add_child(fold)
@@ -225,6 +226,7 @@ func _build_ui() -> void:
 	_card.add_theme_font_size_override("normal_font_size", 20)
 	_card.add_theme_font_size_override("bold_font_size", 20)
 	right.add_child(_card)
+	right.add_child(HSeparator.new())
 	_hint = Label.new()
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.add_theme_color_override("font_color", UiTheme.DIM)
@@ -508,9 +510,9 @@ func _show_card() -> void:
 			var p: Dictionary = b.placing[0]
 			t += "[b]Statue %d of %d[/b]\n" % [b.units.size() + 1, b.units.size() + b.placing.size()]
 			t += _card_text(p.mould)
-		_card.text = t + _square_text(_look)
+		_card.text = t.strip_edges() + _square_text(_look)
 		return
-	_card.text = _card_text(shown) + _picked_text() + _square_text(_look)
+	_card.text = _card_text(shown).strip_edges() + _picked_text() + _square_text(_look)
 
 
 ## What the Statue of a monster does by its traits, and where its next Copy comes first.
@@ -530,7 +532,7 @@ func _picked_text() -> String:
 	var card: Dictionary = u.skills[_aim_skill]
 	if not BattleTerms.SHAPE_TITLES.has(card.shape) or card.kind in [&"dash", &"leap", &"marker", &"jump", &"gather", &"overdrive", &"wind"]:
 		return ""
-	return "\n[b]%s · %s[/b]\n%s" % [card.name, BattleTerms.SHAPE_TITLES[card.shape], BattleHelp.shape_picture(card.shape)]
+	return "\n%s\n[b]%s · %s[/b]\n%s" % [UiTheme.parting(), card.name, BattleTerms.SHAPE_TITLES[card.shape], BattleHelp.shape_picture(card.shape)]
 
 
 ## What lies on a square: its terrain and the announced attacks that will take it.
@@ -558,7 +560,7 @@ func _square_text(c: Vector2i) -> String:
 			lines.append("[color=#%s][b]%s[/b] of %s[/color] · %s" % [col, card.name, u.name, what])
 	if lines.is_empty():
 		return ""
-	return "\n\n[color=#%s]This square[/color]\n%s" % [UiTheme.ACCENT.to_html(false), "\n".join(lines)]
+	return "\n%s\n[color=#%s]This square[/color]\n%s" % [UiTheme.parting(), UiTheme.ACCENT.to_html(false), "\n".join(lines)]
 
 
 ## The direction a tapped square stands for: the side of the monster it lies on; on a diagonal, the direction
@@ -703,6 +705,8 @@ func _after() -> float:
 				"heal", "ap": colour = UiTheme.GOOD
 				"round", "over": colour = UiTheme.ACCENT
 				"announce", "resolve": colour = UiTheme.SIDE_TEXT[b.units[e.unit].side]
+			if e.type == "round" and e.text.begins_with("Round ") and not _lines.is_empty():
+				_lines.append(UiTheme.parting())
 			_lines.append("[color=#%s]%s[/color]" % [colour.to_html(false), e.text])
 	if _setup.showcase and b.active() != null:      # the show board: AP and Tempo never run out
 		b.active().ap = ENDLESS
@@ -892,7 +896,10 @@ func _refresh() -> void:
 	if not tamer.skills.is_empty():
 		var left_now := b.tamer_actions(own)
 		_tamer_box.add_child(_title("Tamer" if left_now > 50 else "Tamer · %d more" % left_now))
-		var row := HFlowContainer.new()
+		var row := GridContainer.new()
+		row.columns = 2
+		row.add_theme_constant_override("h_separation", 6)
+		row.add_theme_constant_override("v_separation", 6)
 		_tamer_box.add_child(row)
 		for i in tamer.skills.size():
 			var card: Dictionary = tamer.skills[i]
@@ -901,6 +908,8 @@ func _refresh() -> void:
 			x.tooltip_text = BattleTerms.tamer_card_text(card)
 			x.add_theme_font_size_override("font_size", 19)
 			x.custom_minimum_size = Vector2(0, 50)
+			x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			x.clip_text = true
 			x.toggle_mode = true
 			x.button_pressed = mine and i == _aim_tamer
 			x.disabled = not mine or not b.can_tamer(i)
@@ -1001,6 +1010,8 @@ func _foresee(p: NxBattle, aim: Dictionary) -> void:
 func _card_text(u: NxUnit) -> String:
 	var col: String = UiTheme.SIDE_TEXT[u.side].to_html(false)
 	var t := "[font_size=30][color=#%s][b]%s[/b][/color][/font_size]\n" % [col, u.name]
+	if u.rank != "":
+		t += "[color=#%s]%s[/color]\n" % [UiTheme.ACCENT.to_html(false), u.rank]
 	if u.statue:
 		var left := "none is due"
 		if u.next_copy > 0:

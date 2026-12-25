@@ -229,6 +229,12 @@ static func create() -> Theme:
 	t.set_color("font_color", "TooltipLabel", TEXT)
 	t.set_font_size("font_size", "TooltipLabel", SMALL)
 
+	var parting := StyleBoxLine.new()
+	parting.color = Color(BRONZE, 0.7)
+	parting.thickness = 2
+	t.set_stylebox("separator", "HSeparator", parting)
+	t.set_constant("separation", "HSeparator", 14)
+
 	t.set_stylebox("slider", "HSlider", tile(Color(TEXT, 0.15), Color.TRANSPARENT, 4.0, 0))
 	t.set_stylebox("grabber_area", "HSlider", tile(BRONZE, Color.TRANSPARENT, 4.0, 0))
 	t.set_stylebox("grabber_area_highlight", "HSlider", tile(ACCENT, Color.TRANSPARENT, 4.0, 0))
@@ -256,6 +262,11 @@ static func label(text: String, size := TEXT_SIZE, color := TEXT, wrap := false)
 	if wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
+
+
+## The same line inside a text in BBCode, on a line of its own.
+static func parting() -> String:
+	return "[hr width=100%% height=2 color=#%s]" % Color(BRONZE, 0.7).to_html()
 
 
 ## A picture mounted on silk as an album leaf, `size` pixels wide; the silk has the colour of the pictures' own paper.

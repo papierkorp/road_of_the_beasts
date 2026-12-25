@@ -234,7 +234,7 @@ func _column(i: int) -> Control:
 			continue                              # its own skill takes no place
 		var on: bool = carried.has(id)
 		var x := _toggle(carry, c.name, on, not on and carried.size() >= slots)
-		x.custom_minimum_size = Vector2(0, 36)
+		x.custom_minimum_size = Vector2(180, 44)
 		x.tooltip_text = "Carried into the battle" if on else "Known, not carried"
 		x.pressed.connect(func():
 			m.carried = carried.duplicate()          # with nothing chosen it was the first it knows
@@ -342,7 +342,7 @@ func _toggle(parent: Control, text: String, on: bool, off: bool) -> Button:
 	x.toggle_mode = true
 	x.button_pressed = on
 	x.disabled = off
-	x.custom_minimum_size = Vector2(96, 40)
+	x.custom_minimum_size = Vector2(110, 44)
 	x.add_theme_font_size_override("font_size", 18)
 	parent.add_child(x)
 	return x

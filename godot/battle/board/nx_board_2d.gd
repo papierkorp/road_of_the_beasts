@@ -25,6 +25,10 @@ const CAM_PITCH := BodyFigure.CAM_PITCH
 const LOOK_Y := BodyFigure.LOOK_Y
 const GROUND_LINE := Color(0.2, 0.19, 0.17, 0.22)     # the lines between the squares, dark on the light ground
 const ART_DIR := "res://battle/board/pictures/"
+## The frame round the board, in pixels, and the tone laid over the painted ground, so that it sits in the lacquer: a
+## warmer and darker stone.
+const FRAME_WIDTH := 18.0
+const GROUND_TONE := Color(0.80, 0.77, 0.67)
 const PLAIN_SPAN := 7.0          # squares one picture of the plain ground lies over: the largest board, so it never repeats
 const DISC_TEETH := 14            # the points of the disc under a figure of the opponent
 ## The looks of a board, one per region, each with its Block `block_<look>.png`.
@@ -54,6 +58,7 @@ var _t := 100.0                # a square in pixels
 var _origin := Vector2.ZERO
 var _stage: Node2D
 var _art := {}
+var _frame := FretBox.make(UiTheme.LACQUER, UiTheme.BRONZE, 0.0, 0, 3.0)
 var _ground: Node2D
 var _top: Node2D
 var _pieces: Array[Node2D] = []
@@ -98,7 +103,7 @@ func _layout() -> void:
 	var view := screen.size if screen != null else get_viewport().get_visible_rect().size
 	if screen != null and not screen.resized.is_connected(_on_resized):
 		screen.resized.connect(_on_resized)
-	var room := Rect2(side_room.x + 30.0, 80.0, view.x - side_room.x - side_room.y - 60.0, view.y - 130.0)
+	var room := Rect2(side_room.x + 36.0, 112.0, view.x - side_room.x - side_room.y - 72.0, view.y - 144.0)
 	_t = floorf(minf(room.size.x, room.size.y) / NxBattle.SIZE)
 	_origin = room.position + (room.size - Vector2.ONE * _t * NxBattle.SIZE) / 2.0
 	for p: Vector2i in _blocks:
@@ -632,12 +637,9 @@ func _draw_ground() -> void:
 	var n := NxBattle.SIZE
 	var g := _ground
 	var sheet := Rect2(_origin, Vector2.ONE * _t * n)
-	var plate := sheet.grow(_t * 0.1)
-	g.draw_rect(Rect2(plate.position + Vector2(0, _t * 0.14), plate.size), Color(UiTheme.INK, 0.85))
-	g.draw_rect(plate, Color(0.33, 0.30, 0.27))
-	g.draw_rect(plate, UiTheme.INK, false, 3.0)
+	g.draw_style_box(_frame, sheet.grow(FRAME_WIDTH))
 	var tex := _picture("plain")
-	g.draw_texture_rect_region(tex, sheet, Rect2(Vector2.ZERO, Vector2(tex.get_size()) * n / PLAIN_SPAN))
+	g.draw_texture_rect_region(tex, sheet, Rect2(Vector2.ZERO, Vector2(tex.get_size()) * n / PLAIN_SPAN), GROUND_TONE)
 	if battle.edge_round() > 0 and battle.edge_round() - battle.round_no <= 1:
 		for y in n:
 			for x in n:

@@ -17,6 +17,9 @@ var visits: Array[Dictionary] = []
 var trying := false
 
 const PICTURES := "res://look/figures/monsters/%s.png"
+## The least height of a node; every node of a branch is as high as the highest of them, and all are a quarter wide.
+const NODE_HIGH := 172.0
+const COLUMNS := 4
 const SHORT := {"own": "Own", "kin": "Kin", "element": "Element", "stats": "Stats", "special": "Special", "tamer": "All"}
 
 var _panel: PanelContainer
@@ -27,6 +30,7 @@ var _single := false
 ## The branch shown, and how far its tree is scrolled.
 var _branch := ""
 var _tree_scroll: ScrollContainer
+var _nodes: Array[Control] = []
 ## The list as a table instead of cards; kept while the game runs.
 static var _table := false
 
@@ -122,7 +126,8 @@ func _small_card(parent: Control, g: Dictionary) -> void:
 	words.add_child(UiTheme.label("%d of %d SP left" % [Growth.left(g), Growth.total(g)], UiTheme.TEXT_SIZE,
 			UiTheme.ACCENT if Growth.left(g) >= Growth.COST[-1] else UiTheme.DIM))
 	var place := UiTheme.label(place_of.call(g), UiTheme.SMALL, UiTheme.DIM, true)
-	place.custom_minimum_size.y = 50
+	place.custom_minimum_size.y = 60
+	place.max_lines_visible = 2
 	col.add_child(place)
 	var fits: Dictionary = fits_of.call(g)
 	var costs := _row(col, 6)
@@ -138,7 +143,7 @@ func _fill_table(parent: Control, all: Array) -> void:
 	grid.add_theme_constant_override("h_separation", 20)
 	grid.add_theme_constant_override("v_separation", 8)
 	parent.add_child(grid)
-	for text: String in ["", "Name", "Kin · Element", "Stage", "Talent", "SP left", "Own", "Kin", "Element", "Stats", "Special", "Home", ""]:
+	for text: String in ["", "Name", "Kin · Element · Stats", "Stage", "Talent", "SP left", "Own", "Kin", "Element", "Stats", "Special", "Home", ""]:
 		grid.add_child(UiTheme.label(text, UiTheme.SMALL, UiTheme.ACCENT))
 	for g: Dictionary in all:
 		var tamer := Growth.is_tamer(g)
@@ -235,7 +240,17 @@ func open(g: Dictionary) -> void:
 		right.add_child(UiTheme.label("%s: %s" % [NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature))], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
 	_tree(right, g, fits)
 	visible = true
+	# the texts wrap once they know their width, and only then the nodes can be made level: not seen until then
+	var tree := _tree_scroll
+	tree.modulate.a = 0.0
+	for k in 3:
+		await get_tree().process_frame
+	if not is_instance_valid(tree) or tree != _tree_scroll:
+		return
+	_level()
 	await get_tree().process_frame
+	if is_instance_valid(tree):
+		tree.modulate.a = 1.0
 	if is_instance_valid(_tree_scroll):
 		_tree_scroll.scroll_vertical = at
 
@@ -331,8 +346,12 @@ func _tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.custom_minimum_size.x = 10
 		heads.add_child(l)
+	_fill_row(heads, tiers.size())
 	var rows := _scroll(parent)
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_tree_scroll = rows.get_parent()
+	_tree_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
+	_nodes.clear()
 	rows.add_theme_constant_override("separation", 14)
 	# the chains: what hangs on one another shares a row, single nodes share the first
 	var chains := {"": []}
@@ -362,6 +381,7 @@ func _tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 			for n: Dictionary in chains[key]:
 				if int(n.get("tier", 1)) == tier:
 					_node(cell, g, n, fits)
+		_fill_row(row, tiers.size())
 	var masteries := all.filter(func(n: Dictionary) -> bool: return n.get("mastery", false))
 	if masteries.is_empty():
 		return
@@ -373,6 +393,25 @@ func _tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 		cell.custom_minimum_size.x = 10
 		last.add_child(cell)
 		_node(cell, g, n, fits)
+	_fill_row(last, masteries.size())
+
+
+## Empty cells up to COLUMNS, so that a node is as wide in every row.
+func _fill_row(row: Control, have: int) -> void:
+	for k in range(have, COLUMNS):
+		var cell := Control.new()
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.custom_minimum_size.x = 10
+		row.add_child(cell)
+
+
+## Makes every node as high as the highest, once their texts know how wide they are.
+func _level() -> void:
+	var high := NODE_HIGH
+	for box in _nodes:
+		high = maxf(high, box.get_combined_minimum_size().y)
+	for box in _nodes:
+		box.custom_minimum_size.y = high
 
 
 ## A node: its name, its price or that it is learned, what it does, and what it waits for.
@@ -389,6 +428,7 @@ func _node(parent: Control, g: Dictionary, n: Dictionary, fits: Dictionary) -> v
 	var col := _press_tile(parent, box, why == "", func() -> void:
 		Growth.learn(g, _branch, n, fits)
 		_done(g))
+	_nodes.append(col.get_parent_control())
 	var head := _row(col, 8)
 	var name := UiTheme.label(n.name, UiTheme.TEXT_SIZE, UiTheme.TEXT if has or why == "" else UiTheme.DIM, true)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -417,6 +457,7 @@ func _tamer_skills(parent: Control, g: Dictionary) -> void:
 		var b := _button(row, s.display_name, func() -> void:
 			Growth.learn_skill(g, id)
 			_done(g))
+		b.custom_minimum_size.x = 200
 		b.tooltip_text = BattleTerms.tamer_card_text(NxContent.tamer_card(id))
 		b.disabled = known or g.skills.size() >= most or s.tier > Growth.stage(g.rank)
 		if known:
@@ -439,7 +480,12 @@ func _kind(g: Dictionary) -> String:
 	if Growth.is_tamer(g):
 		return "The one who tames"
 	var sp := NxContent.species(g.species)
-	return "%s · %s" % [NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element)]
+	return "%s · %s · %s" % [NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element), _nature(g)]
+
+
+## Its stat branch in one word.
+func _nature(g: Dictionary) -> String:
+	return NxContent.tree_name(g.nature).trim_prefix("Stat branch: ")
 
 
 func _standing(g: Dictionary) -> String:

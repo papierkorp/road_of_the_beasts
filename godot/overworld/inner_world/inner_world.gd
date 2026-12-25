@@ -358,16 +358,16 @@ func _build_ui() -> void:
 	ui.add_child(top)
 	var leave := Button.new()
 	leave.text = "Leave (%s)" % UiTheme.key_text(&"inner_world")
-	leave.custom_minimum_size = Vector2(130, 62)
+	leave.custom_minimum_size = Vector2(178, 62)
 	leave.pressed.connect(_leave)
 	top.add_child(leave)
 	var menu := Button.new()
 	menu.text = "Menu (%s)" % UiTheme.key_text(&"pause")
-	menu.custom_minimum_size = Vector2(130, 62)
+	menu.custom_minimum_size = Vector2(178, 62)
 	menu.pressed.connect(_pause.open)
 	top.add_child(menu)
 	_view_button = Button.new()
-	_view_button.custom_minimum_size = Vector2(170, 62)
+	_view_button.custom_minimum_size = Vector2(178, 62)
 	_view_button.focus_mode = Control.FOCUS_NONE
 	_view_button.pressed.connect(func() -> void: _show_view(not _building))
 	top.add_child(_view_button)
@@ -440,7 +440,7 @@ func _build_ui() -> void:
 func _tool_button(parent: Control, text: String, kind: String, id: String) -> void:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 62)
+	b.custom_minimum_size = Vector2(178, 62)
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(func() -> void: _choose(kind, id))
 	parent.add_child(b)
@@ -452,7 +452,7 @@ func _tool_menu(parent: Control, text: String, kind: String, entries: Array) -> 
 	var b := MenuButton.new()
 	b.text = text + " ▾"
 	b.flat = false
-	b.custom_minimum_size = Vector2(0, 62)
+	b.custom_minimum_size = Vector2(178, 62)
 	b.focus_mode = Control.FOCUS_NONE
 	var pop := b.get_popup()
 	pop.theme = theme
@@ -558,6 +558,7 @@ func _offer_button(i: int) -> Button:
 func _blueprint_button(i: int) -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size.x = 330
 	b.toggle_mode = true
 	b.button_pressed = i == _blueprint
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT

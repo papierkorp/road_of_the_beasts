@@ -7,7 +7,9 @@ extends RefCounted
 ## The monster `g` as it fights; with `all`, with every skill it knows instead of those it carries.
 static func monster(g: Dictionary, all := false) -> NxUnit:
 	var carried: Variant = null if all else loadout(g)
-	return unit(NxContent.species(g.species), g.nodes, g.nature, g.blueprint, Growth.stage(g.rank), g.specials, carried)
+	var u := unit(NxContent.species(g.species), g.nodes, g.nature, g.blueprint, Growth.stage(g.rank), g.specials, carried)
+	u.rank = Growth.rank_name(g.rank)
+	return u
 
 
 ## The skills a monster carries beside its own: what it chose, as far as it still knows them and has room; with
