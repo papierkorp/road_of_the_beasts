@@ -2,7 +2,7 @@
 
 Prompts of the buildings of a wuxia and xianxia world, for every region until a region has its own; each is a complete code block to copy. The ground rules and the sizes: [overworld.md](../../overworld.md). Which buildings a map has and which can be entered are not defined (T67).
 
-**Status: draft, untried** in the look of [pixel_style.md](../../pixel_style.md) (T74). No picture of these is in the game; the two smithies stand on the map as blocks. The file names are a draft (T63).
+**Status: draft, untried** in the look of [pixel_style.md](../../pixel_style.md) (T74). The smithy of the village is in the game, that of the guild stands on the map as a block, the others are not made yet. The file names are a draft (T63).
 
 - **A world of its own:** grand old Chinese architecture of a fantasy world, not Japanese: pale plastered walls and stepped firewalls, dark timber and muted red lacquer, grey and dull glazed tiles, pale stone terraces, bronze and brass. No writing on signs and banners; the game sets its own.
 - **In a town** the buildings stand wall to wall in streets: 2 squares deep, 2, 3 or 4 squares wide, one height of the eaves; their ends straight and flush with a firewall, so that any two fit side by side. **In the country** a house stands on its own, its roof a little over its walls.

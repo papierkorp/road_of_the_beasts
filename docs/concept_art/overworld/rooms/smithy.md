@@ -204,7 +204,7 @@ In the game as plain drawings, in the smithy of the guild.
 
 ### 31. Door, frame · `smithy_door.png`
 
-An empty frame; the game hangs the leaves into it and opens them when the tamer comes near.
+An empty frame; the game hangs the leaf into it and opens it when the tamer comes near.
 
 ```text
 a single door frame of heavy brown timber with iron corner bands, its front laid out flat, higher than wide, a thick beam on top and a post on each side, the opening inside it one plain empty dark grey surface, no door leaf in it, for a wuxia / xianxia game, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, no ground, no shadow, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, iron and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
@@ -212,7 +212,7 @@ a single door frame of heavy brown timber with iron corner bands, its front laid
 
 ### 32. Door, leaf · `smithy_door_leaf.png`
 
-The left leaf; the game turns it over for the right one.
+The one leaf of the door, its hinges on the left; the game fits it to the opening.
 
 ```text
 a single narrow door leaf of upright brown timber boards, its front laid out flat, about twice as high as wide, two iron bands across it, a small iron ring as a handle near its right edge, straight edges, no frame around it, for a wuxia / xianxia game, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, no ground, no shadow, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, iron and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
