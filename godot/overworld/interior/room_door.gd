@@ -26,9 +26,9 @@ static func of(name: String, size: Vector2) -> RoomDoor:
 	var hole := Rect2(frame.position + OPENING.position * size, OPENING.size * size)
 	var framed := ResourceLoader.exists(RoomThing.ART % name)
 	if framed:
-		var picture := _picture(name, frame)
-		picture.show_behind_parent = true
-		d.add_child(picture)
+		var shown := picture(name, frame)
+		shown.show_behind_parent = true
+		d.add_child(shown)
 	d.draw.connect(func() -> void:
 		if not framed:
 			d.draw_rect(frame, FRAME)
@@ -39,7 +39,7 @@ static func of(name: String, size: Vector2) -> RoomDoor:
 	leaf.position = Vector2(hole.position.x, hole.end.y)      # its hinge
 	var r := Rect2(0.0, -hole.size.y, hole.size.x, hole.size.y)
 	if ResourceLoader.exists(RoomThing.ART % (name + "_leaf")):
-		leaf.add_child(_picture(name + "_leaf", r))
+		leaf.add_child(picture(name + "_leaf", r))
 	else:
 		leaf.draw.connect(func() -> void:
 			leaf.draw_rect(r, LEAF)
@@ -52,7 +52,8 @@ static func of(name: String, size: Vector2) -> RoomDoor:
 	return d
 
 
-static func _picture(name: String, r: Rect2) -> Sprite2D:
+## The picture `name` stretched to fill `r`.
+static func picture(name: String, r: Rect2) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = load(RoomThing.ART % name)
 	s.scale = Vector2.ONE * r.size.x / s.texture.get_width()

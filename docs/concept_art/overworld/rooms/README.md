@@ -15,13 +15,13 @@ One file for each kind of room, with every part and thing as a prompt of its own
 ## How a Room Is Put Together
 
 1. **Floor:** a tile over 5 × 5 squares.
-2. **Back wall:** pieces side by side, seen from the front, a little taller than a person, nothing hanging on them; tools and shelves are things of their own.
+2. **Back wall:** pieces side by side, seen from the front, a little taller than a person, nothing hanging on them; tools, shelves and windows are things of their own. Doors and stairs up go through it.
 3. **Front wall:** low pieces with a light cut top, a gap for the entrance with a post at each side and a doorstep before it.
 4. **Side walls:** only their cut top, a thin strip.
 5. **Heart:** the furnace, the cauldron, the dais: one large thing that names the room, in several kinds.
 6. **Things** along the walls; the middle stays free to walk.
 
-The previews are a picture of the mood, not a picture for the game. **The game makes** flames, steam, flicker, shadows and the light on the floor.
+The previews are a picture of the mood, not a picture for the game. **The game makes** flames, steam, flicker, shadows, the dark at the foot of the walls and one light over the whole room.
 
 ## Order
 

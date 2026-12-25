@@ -107,7 +107,7 @@ leads_to = "res://overworld/interior/smithy_guild_store.tscn"
 arrive = "Start"
 
 [node name="Stairs" type="Sprite2D" parent="Map/Walls"]
-position = Vector2(41.6, 320)
+position = Vector2(67.2, 188.8)
 script = ExtResource("3")
 what = "smithy_stairs"
 leads_to = "res://overworld/interior/smithy_guild_upper.tscn"
@@ -174,5 +174,5 @@ position = Vector2(582.4, 166.4)
 rotation = 3.1415927
 
 [node name="FromUpper" type="Marker2D" parent="Map"]
-position = Vector2(41.6, 358.4)
+position = Vector2(67.2, 236.8)
 rotation = 3.1415927

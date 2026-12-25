@@ -6,6 +6,10 @@
 **Prerequisites:** the look of the world (T101); which rooms there are (T74).
 **Sources:** the user's choice among 24 previews.
 
+## For the user to decide
+
+1. Doors in the side walls too? Draft: yes, for rooms that lie side by side; a side door is a gap in the cut wall with a post at each end and a threshold, like the entrance in front, since a side wall never shows its front. The door with a leaf stays in the back wall.
+
 ## To confirm (chosen without the user)
 
 - How a room is cut into pieces: back wall without things on it, low front wall, cut top of the side wall, post, doorstep.
@@ -14,12 +18,15 @@
 - Flames, steam, flicker and light on the floor made by the game.
 - The smithy 8 × 4 squares, so that all of it is seen at once; the wall 2 squares high, the furnaces 1.7 and 1.95 wide; where each thing stands.
 - The brick forge in the smithy of a village, the dragon furnace in that of the guild; both stand on the map (4 × 3 and 6 × 3 squares), the guild's as a block, the old house there is closed.
+- **What ties a room together,** made by the game for every thing alike: one light over all (dusk, warm round a fire), dark along the foot of the walls, a cast shadow to the lower right for each thing.
+- Stairs up run through a framed opening in the back wall and are lost in the dark; only their foot stands in the room.
 - Two floors: dark slabs around, a warmer middle way of large slabs from the door to the heart, a strip of cut stone between.
-- The hall of the guild 12 × 4 squares, its store 6 × 3, the upper storey 8 × 4; each room and storey seen on its own, a short fade between them; doors have one leaf and open when the tamer comes near; stairs are taken from their foot.
+- The hall of the guild 12 × 4 squares, its store 6 × 3, the upper storey 8 × 4; each room and storey seen on its own, a short fade between them; doors have one leaf and open when the tamer comes near; stairs are taken from their first step.
 
 ## To do
 
 1. The pictures of the floor and the things taken in as they come.
-2. Then the alchemy workshop and the reception hall the same way.
+2. Windows in the back wall ([smithy.md](../../../concept_art/overworld/rooms/smithy.md), 36), also in the other rooms; the game lays their daylight on the floor.
+3. Then the alchemy workshop and the reception hall the same way.
 
 **Done when:** the user has walked through a room built this way and it is kept or changed.

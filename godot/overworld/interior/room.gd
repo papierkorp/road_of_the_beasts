@@ -33,11 +33,22 @@ const ROUND := Vector4(0.23, 2.0, 0.23, 0.0)
 ## The light of a fire on the floor: its color and its width in squares.
 const GLOW := Color(0.95, 0.5, 0.2, 0.2)
 const GLOW_WIDE := 5.0
+## Where the light of a fire has its middle, from the foot of its furnace, and how far it reaches, in squares.
+const FIRE_AT := Vector2(0.0, 0.3)
+const FIRE_REACH := 6.0
+## The shadow of a thing: how high it lies against the thing, how far it leans, how dark it is.
+const CAST_HEIGHT := 0.35
+const CAST_LEAN := 0.9
+const CAST_DARK := 0.3
+## The dark round what is let into the floor or stands on it as part of the walls.
+const SHADE := Color(0.03, 0.03, 0.05, 0.5)
 
 ## The pictures of the floor and of the middle way, by name.
 @export var floor_pictures: Array[String] = []
 ## The colors of its plain grounds while the pictures are missing, by the tile; empty takes `FLOOR_COLORS`.
 @export var floor_tones: Array[Color] = []
+## The light away from any fire: 1 is the pictures as they are.
+@export var dusk := Color(0.76, 0.79, 0.86)
 ## Where the doorstep leads: a room of the same building and the marker there, or, empty, out onto the map.
 @export_file("*.tscn") var out_to := ""
 @export var out_at := "Start"
@@ -58,6 +69,9 @@ var _walker: Walker                       # the tamer's feet and how they walk, 
 var _floor: TileMapLayer
 var _area: Rect2                           # what the view may show, in squares
 var _glows: Array[Sprite2D] = []
+var _fires: Array[Vector2] = []           # the middle of their light, in squares
+var _light: ShaderMaterial
+var _lit := Rect2()                       # what it lies over, in squares
 var _clock := 0.0
 var _pause: PauseMenu
 var _glide := Glide.new()
@@ -90,6 +104,7 @@ func _ready() -> void:
 	_stage = Node2D.new()
 	_stage.y_sort_enabled = true
 	_world.add_child(_stage)
+	var low := {}                             # RoomThing -> its node: the cut walls
 	for n in $Map/Walls.get_children():
 		var part := n as RoomThing
 		var holder: Node2D
@@ -97,21 +112,29 @@ func _ready() -> void:
 			holder = RoomDoor.of(part.what, Vector2(part.size().x, part.size().z * Placeholder.FRONT) * _t)
 			_doors[part] = holder
 		else:
-			holder = _picture_of(part)
+			holder = RoomStairs.of(part.what, part.size().x * _t, part.size().y * _t) if part.what.ends_with("_stairs") else _picture_of(part)
+		if part.what.ends_with("_side") or part.what.ends_with("_front"):
+			low[part] = holder
 		if part.leads_to != "":
 			_ways.append(part)
 		if part.what.ends_with("_stairs_down"):     # one goes round the opening
 			_solids.append(Rect2(part.foot() - Vector2(part.size().x / 2.0, part.size().y - 0.5), Vector2(part.size().x, part.size().y - 0.5)))
+			_settle(holder, Rect2(Vector2(-0.5, -1.0) * Vector2(part.size().x, part.size().y), Vector2(part.size().x, part.size().y)))
 		elif part.what.ends_with("_stairs"):        # and onto the flight from its foot alone
 			for side: float in [-1.0, 1.0]:
 				_solids.append(Rect2(part.foot() + Vector2(side * part.size().x / 2.0 - 0.04, -part.size().y), Vector2(0.08, part.size().y - 0.1)))
+			_settle(holder, Rect2(-part.size().x / 2.0, -part.size().y, part.size().x, part.size().y))
 		_area = _area.expand(Vector2(_area.position.x, part.foot().y))
 		holder.position = part.foot() * _t
 		_world.add_child(holder)
+	_wall_shades()
 	_world.move_child(_shadows, -1)
+	for part: RoomThing in low:               # no shadow falls onto the cut walls
+		_world.move_child(low[part], -1)
 	_world.move_child(_stage, -1)
 	for n in $Map/Things.get_children():
 		_place(n as RoomThing)
+	_lay_light()
 	_player = BodyFigure.of_model(load(PERSON_MODEL), _t * WorldMeasure.PERSON_SIZE, WorldMeasure.VIEW_PITCH, WorldMeasure.VIEW_YAW, true)
 	_stage.add_child(_player)
 	_player_shadow = _shadow(Vector2.ZERO, 0.55, 0.36, 0.7)
@@ -270,6 +293,7 @@ func _place(thing: RoomThing) -> void:
 	holder.position = thing.foot() * _t
 	_stage.add_child(holder)
 	_solids.append(Rect2(thing.foot() - Vector2(size.x * 0.45, size.y), Vector2(size.x * 0.9, size.y)))
+	_cast(holder)
 	_shadow(holder.position - Vector2(0, _t * 0.05), size.x * 1.1, 0.3, 0.7)
 	if thing.texture != null and RoomThing.FIRE.has(thing.what):
 		var glow := _shadow(holder.position + Vector2(0, _t * 0.35), GLOW_WIDE, 0.6)
@@ -278,6 +302,110 @@ func _place(thing: RoomThing) -> void:
 		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		glow.material = mat
 		_glows.append(glow)
+		_fires.append(thing.foot() + FIRE_AT)
+
+
+## The shadow a thing casts: its outline laid back and to the right, as outside, only shorter and fainter.
+func _cast(holder: Node2D) -> void:
+	var s: Sprite2D = holder.get_child(0)
+	var lean := Node2D.new()
+	lean.position = holder.position
+	lean.scale = Vector2(1.0, CAST_HEIGHT)
+	lean.skew = CAST_LEAN
+	var c := Sprite2D.new()
+	c.texture = s.texture
+	c.flip_h = s.flip_h
+	c.texture_filter = s.texture_filter
+	c.scale = s.scale
+	c.offset = Vector2(0, -s.texture.get_height() / 2.0)
+	c.modulate = Color(0.0, 0.0, 0.0, CAST_DARK)
+	c.material = s.material
+	lean.add_child(c)
+	_shadows.add_child(lean)
+
+
+## The dark that lies where something stands up from the floor: over `r` (in squares), deepest at the side it comes from and
+## gone `toward` the other.
+func _shade(r: Rect2, toward: Vector2, dark: float) -> void:
+	var g := Gradient.new()
+	g.set_color(0, Color(0.03, 0.03, 0.05, dark))
+	g.set_color(1, Color(0.03, 0.03, 0.05, 0.0))
+	g.add_point(0.4, Color(0.03, 0.03, 0.05, dark * 0.4))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill_from = Vector2(maxf(-toward.x, 0.0), maxf(-toward.y, 0.0))
+	t.fill_to = t.fill_from + toward
+	t.width = 64
+	t.height = 64
+	var s := Sprite2D.new()
+	s.texture = t
+	s.centered = false
+	s.position = r.position * _t
+	s.scale = r.size * _t / 64.0
+	_shadows.add_child(s)
+
+
+## The dark along the foot of the back wall and of the side walls.
+func _wall_shades() -> void:
+	var f := Rect2(_floor.get_used_rect())
+	var rows := f.size.y
+	for c in _floor.get_used_cells():
+		if _tile_at(c) == STEP_TILE:              # the doorstep lies outside the room
+			rows = f.size.y - 1.0
+			break
+	_shade(Rect2(f.position, Vector2(f.size.x, 0.6)), Vector2.DOWN, 0.6)
+	_shade(Rect2(f.position, Vector2(0.45, rows)), Vector2.RIGHT, 0.45)
+	_shade(Rect2(Vector2(f.end.x - 0.45, f.position.y), Vector2(0.45, rows)), Vector2.LEFT, 0.45)
+
+
+## The dark on the floor all round `r` (squares from the foot of `holder`), a little more to the lower right, under its picture.
+func _settle(holder: Node2D, r: Rect2) -> void:
+	var box := StyleBoxFlat.new()
+	box.bg_color = SHADE
+	box.shadow_color = SHADE
+	box.shadow_size = roundi(_t * 0.16)
+	box.shadow_offset = Vector2(0.07, 0.06) * _t
+	var under := Node2D.new()
+	under.draw.connect(func() -> void: under.draw_style_box(box, Rect2(r.position * _t, r.size * _t).grow(-3.0)))
+	holder.add_child(under)
+	holder.move_child(under, 0)
+
+
+## The one light over everything (`room_light.gdshader`): dusk in the corners, warm round the fires.
+func _lay_light() -> void:
+	var r := ColorRect.new()
+	_lit = _area.grow_individual(0.07, 0.08, 0.07, 0.0)     # the side walls reach a little out of the view
+	r.position = _lit.position * _t
+	r.size = _lit.size * _t
+	r.z_index = 1
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_light = ShaderMaterial.new()
+	_light.shader = preload("res://overworld/interior/room_light.gdshader")
+	_light.set_shader_parameter("size", _lit.size)
+	_light.set_shader_parameter("dusk", dusk)
+	var front := Vector3(_lit.end.y, _lit.end.x, _lit.position.x)
+	for n in $Map/Walls.get_children():
+		if (n as RoomThing).what.ends_with("_front"):
+			front.x = (n as RoomThing).foot().y
+	for c in _floor.get_used_cells():
+		if _tile_at(c) == STEP_TILE:
+			front.y = minf(front.y, c.x)
+			front.z = maxf(front.z, c.x + 1.0)
+	_light.set_shader_parameter("front", front - Vector3(_lit.position.y, _lit.position.x, _lit.position.x))
+	r.material = _light
+	_world.add_child(r)
+	_flicker()
+
+
+## The light of the fires at this moment.
+func _flicker() -> void:
+	var now := PackedVector4Array()
+	var strong := 0.92 + 0.05 * sin(_clock * 5.0) + 0.03 * sin(_clock * 13.0 + 1.3)
+	for at in _fires:
+		now.append(Vector4(at.x - _lit.position.x, at.y - _lit.position.y, FIRE_REACH, strong))
+	_light.set_shader_parameter("count", now.size())
+	now.resize(4)
+	_light.set_shader_parameter("fires", now)
 
 
 ## A soft round shadow `wide` squares wide, its middle at `at`, flattened as seen from above.
@@ -326,6 +454,7 @@ func _process(delta: float) -> void:
 	_clock += delta
 	for glow in _glows:                       # the light flickers with the fire
 		glow.modulate.a = 0.82 + 0.1 * sin(_clock * 5.0) + 0.08 * sin(_clock * 13.0 + 1.3)
+	_flicker()
 	var dir := _walker.wanted()
 	if dir != Vector2.ZERO:
 		_walk(dir, delta)

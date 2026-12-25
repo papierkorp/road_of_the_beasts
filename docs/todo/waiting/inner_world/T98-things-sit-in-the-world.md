@@ -13,7 +13,8 @@
 
 ## To do
 
-1. **The size of the landmarks:** 2 × 2 squares and about 1.6 high cover about three rows of a home of 4 × 4 on screen. Looked at with the first new landmark; then the user decides whether the landmark, the smallest home or the height changes.
-2. When the game clock exists, call `_set_sun` from it.
+1. What ties the rooms together (T105: one light over everything, dark where a thing meets the ground, a thing that goes on into its surroundings instead of ending on them) carried over to the inner world, once the user likes it in the smithy.
+2. **The size of the landmarks:** 2 × 2 squares and about 1.6 high cover about three rows of a home of 4 × 4 on screen. Looked at with the first new landmark; then the user decides whether the landmark, the smallest home or the height changes.
+3. When the game clock exists, call `_set_sun` from it.
 
 **Done when:** the user says that decorations, landmarks and buildings belong together in the build view, or that the remaining difference is accepted.

@@ -9,6 +9,7 @@ layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1")
 floor_pictures = Array[String](["smithy_floor", "smithy_floor_2"])
+dusk = Color(0.84, 0.85, 0.89, 1)
 out_to = "res://overworld/interior/smithy_guild.tscn"
 out_at = "FromStore"
 

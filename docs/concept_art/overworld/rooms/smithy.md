@@ -220,7 +220,7 @@ a single narrow door leaf of upright brown timber boards, its front laid out fla
 
 ### 33. Stairs up · `smithy_stairs.png`
 
-1.2 squares wide.
+The game shows it 0.85 squares wide, running up through an opening in the back wall framed like the door, its upper steps lost in the dark.
 
 ```text
 a single straight flight of plain wooden stairs leading up and away from the camera, narrow and much longer than wide, the lowest step in front at the bottom of the image and the highest at the top, about ten broad worn steps, a thin timber string on each side, no railing, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, iron and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
@@ -240,4 +240,12 @@ The floor of the upper storey.
 
 ```text
 a seamless tileable ground texture of a floor of worn dark brown wooden boards running from left to right, about sixteen boards from top to bottom, hairline joints only slightly darker than the wood, faint grain, a few small nails, mid-value like an overcast day, very low contrast, all details tiny, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
+```
+
+### 36. Window · `smithy_window.png`
+
+A thing on the back wall, about 1.1 squares wide; the game lays its daylight on the floor. Not in the game yet (T105).
+
+```text
+a single small window of an old Chinese smithy, its front laid out flat, a little wider than high, a sturdy frame of brown timber with a thick sill, inside it a plain square lattice of thin timber bars before pale translucent paper, the paper dull and slightly yellowed, a little soot at the upper edge, no wall around it, for a wuxia / xianxia game, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, no ground, no shadow, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
 ```

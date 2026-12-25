@@ -9,7 +9,7 @@ layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1")
 floor_pictures = Array[String](["smithy_floor_upper"])
-floor_tones = Array[Color]([Color(0.44, 0.37, 0.3, 1)])
+dusk = Color(0.94, 0.92, 0.9, 1)
 
 [node name="Map" type="Node2D" parent="."]
 
