@@ -21,18 +21,17 @@ The game around the battle.
 
 ## 2. The Materials of the First Stage
 
-Working values, to be tried in the game. The first stage takes about 3 hours, 18 days of about 10 minutes, and needs about 206 materials from outside, about 3 gathering places a day; the 20 Kin materials for arrays and landmarks come from the homes. What materials are: [inner_world.md §4](../inner_world/inner_world.md#4-crafts).
+Working values, to be tried in the game. The first stage takes about 3 hours, 18 days of about 10 minutes, and needs about 194 materials from outside, about 3 gathering places a day; the 20 Kin materials for arrays and landmarks come from the homes. What materials are: [inner_world.md §4](../inner_world/inner_world.md#4-crafts).
 
 | What is made | How many | Materials for each |
 |---|---|---|
 | Pills | about 30: Gather Qi 15, Breakthrough 5, HP 5, Calm Mind 3, Swiftness 3 | 2 herbs |
 | Worn pieces | 6: boots, lantern, claws, each forged about twice | about 5 |
 | Arrays | 4 | 4 stone, 2 jade, 2 Kin material |
-| Meditation Pavilion | 1 | 4 wood, 4 stone |
+| Meditation Pavilion (not needed) | 1 | 4 wood, 4 stone |
 | Alchemy Cauldron | 1 | 6 stone, 4 clay |
 | Forging Furnace | 1 | 8 stone, 4 clay |
 | Array Workshop | 1 | 6 wood, 4 stone |
-| Storehouse | 1 | 8 wood, 4 clay |
 | Landmarks | 3 | 6 wood, 4 stone, 4 Kin material |
 | Grounds | about 40 squares | 1 clay for 4 squares |
 

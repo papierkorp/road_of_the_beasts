@@ -46,12 +46,12 @@ The tamer's own world, beside the overworld.
 | Zone | Its sky | Wished for by |
 |---|---|---|
 | Fire | embers, warm light | the Alchemy Cauldron |
-| Water | mist, cool light | the Spirit Spring, the Lotus Pool |
+| Water | mist, cool light | the Lotus Pool |
 | Wood | drifting pollen, green light | the Spirit Field |
-| Earth | dust in low sun | the Storehouse, the Heart |
+| Earth | dust in low sun | the Heart |
 | Metal | glints, clear cold light | the Forging Furnace, the Array Workshop |
-| Wind | leaves on the wind, moving clouds | the Drying Loft (better pills); the Wind Gate (a place to travel back to in the overworld) |
-| Thunder | flickers in low clouds | the Tempering Pit (better pieces); array plates charged here are stronger |
+| Wind | leaves on the wind, moving clouds | the Wind Gate |
+| Thunder | flickers in low clouds | array plates charged here are stronger |
 | Shadow | dusk, fireflies | the Meditation Pavilion |
 | Time | a slow shimmer | time runs here, faster by the grade (T92) |
 | Seclusion | still air, falling petals | the tamer refines Qi cheaper here; enlightenment taken here gives more |
@@ -121,25 +121,23 @@ The tamer's own world, beside the overworld.
 
 ## 5. Buildings
 
-**Status: nothing here is set.** Which buildings there are is being chosen anew (T91); how they are built and upgraded comes after that.
+Which buildings there are is a working value; how they are built and whether they have levels is not defined (T91).
 
 | Building | Wishes for (zone) | What it does |
 |---|---|---|
-| Heart of the World | Earth | the centre, fixed; the land grows from it; the pasture of the monsters without a home |
-| Meditation Pavilion | Shadow | helps the tamer grow; how: not defined |
-| Alchemy Cauldron | Fire | pills (T87) |
-| Drying Loft | Wind | a pill brewed from herbs dried here is one quality better |
-| Forging Furnace | Metal | worn pieces (T88) |
-| Tempering Pit | Thunder | raises a forged piece by one quality, once a piece |
-| Array Workshop | Metal | anchors and parts of arrays (T93) |
+| Heart of the World | Earth | stands from the start; the land grows from it; the pasture of the monsters without a home; tamer and monsters grow here |
+| Meditation Pavilion | Shadow | helps to spend the tamer's points anew |
+| Training Ground | not defined | the same for the stat branch of the monsters |
+| Lotus Pool | Water | the same for their special branch |
+| Alchemy Cauldron | Fire | pills made at home (T87) |
+| Forging Furnace | Metal | worn pieces made at home (T88) |
+| Array Workshop | Metal | anchors, parts of arrays and talismans made at home (T93) |
 | Spirit Field | Wood | herbs grown from seeds (T92) |
-| Spirit Spring | Water | spirit water for the crafts |
-| Lotus Pool | Water | a monster's talent can be read there |
-| Storehouse | Earth | holds materials; without it the store is small |
 | Wind Gate | Wind | travel back to a place visited in the overworld |
-| Incubation Pagoda | Fire | eggs from breeding (T92) |
-| Hall of the Legacy | Earth | the pieces of the master's legacy and the artifact (T84) |
+| Incubation Pagoda | Fire | eggs from breeding (T92); later |
+| Hall of the Legacy | Earth | the pieces of the master's legacy and the artifact (T84); later |
 
+- **Points can be spent anew:** what a monster or the tamer has spent in its branches can be taken back and spent otherwise. What was drawn (talent, stat branch, special branch, blueprint) stays. What it costs, and how a place helps: not defined (T91).
 - **A landmark for each Kin,** 2 × 2: an ancient spirit tree (Flora), a cliff aerie (Winged), a rock arch (Stone), a spring basin (Aquatic), a hive mound (Swarm), a den under roots (Beast), a stone gate shrine (Spirit), sunning stones (Scaled).
 - **Crafts are made in the overworld,** in the halls of the guilds; a workshop in the inner world is not needed, it lets the tamer practise the craft anywhere, as the inner world is entered anywhere.
 

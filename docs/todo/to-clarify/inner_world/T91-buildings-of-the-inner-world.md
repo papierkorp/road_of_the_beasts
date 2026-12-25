@@ -1,14 +1,18 @@
 # T91 · Buildings of the Inner World
 
-**Decided:** working values ([inner_world.md](../../../inner_world/inner_world.md)): the Heart alone is enough to grow, no other building is ever needed; every player's inner world shall look different; feng shui stays as the way to make it better; not too complicated; workshops are a convenience, crafts are made in the overworld; there may be buildings that have nothing to do with growth. The list of buildings is not set.
+**Decided:** working values ([inner_world.md](../../../inner_world/inner_world.md)): the Heart alone is enough to grow, no other building is ever needed; every player's inner world shall look different; feng shui stays as the way to make it better; not too complicated; workshops are a convenience, crafts are made in the overworld; there may be buildings that have nothing to do with growth. The 11 buildings of the table are there, the landmarks beside them; points can be spent anew.
 **Prerequisites:** none for which buildings there are; T93 (the zone of an array) for their wishes.
 
 ## For the user to decide
 
-Each a draft. First which buildings there are; how they are built, their levels and picks only after that.
+Each a draft.
 
-1. **The buildings (11 and the landmarks):** fixed: Heart. Growth, none needed: Meditation Pavilion (tamer), Training Ground (stat branch), Lotus Pool (special branch). Convenience: Alchemy Cauldron, Forging Furnace, Array Workshop, Spirit Field, Wind Gate. Later, with collection and story: Incubation Pagoda, Hall of the Legacy. Gone: Drying Loft, Tempering Pit, Spirit Spring, Storehouse. The other three branches of a monster have their place already: its Kin at the landmark on its ground, its Element in the zone, its own skill in its home.
-2. **What the growth buildings do:** there a spent point of that branch (or of the tamer) is taken back and spent anew; harmony makes it cheaper. Spending itself works at the Heart. Whether points can be taken back at all is not defined yet. Other way: a gain of Qi for that monster.
+1. **How one grows a monster (draft):** the tamer speaks to it anywhere in the inner world; its card opens with all five branches, and every rise is spent there. The Heart lists all monsters, so also those on the pasture, and holds the tamer's own card.
+2. **How a place helps (draft):** points can be taken back on the same card at any time for Qi; a fitting place makes it cheaper for its branch, harmony cheaper still, down to nothing. Kin: its home has the landmark of its Kin. Element: its home lies in the zone of its Element. Own skill: it has a home. Stats: a Training Ground stands. Special: a Lotus Pool stands. Tamer: a Meditation Pavilion stands. No walking to an anchor or a building is asked for.
+
+## To do
+
+- Take Drying Loft, Tempering Pit, Spirit Spring and Storehouse out of the build and the prompts, add the Training Ground (Agent, with the next work on the inner world).
 
 ## Later
 
