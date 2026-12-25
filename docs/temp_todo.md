@@ -16,7 +16,7 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-Handover of 2026-12-24, after the talk about the look of the world: camera and style of the overworld were compared with generated pictures and a trial map (T101).
+Handover of 2026-12-25, after the look of the world was chosen (T101) and the pictures of the map were made again in it (T104).
 
 - **Read first:** [vision.md](vision.md). The rules of battle, monsters and tamer are settled, the numbers stay working values; the game is rebuilt in a new repository the user creates, by [architecture.md](architecture.md), once the overworld is designed and built in `godot/` (T72, T67). The priority is the battle and the two progressions, without regard to the overworld.
 - **The rework is a draft** (T70; [monsters.md](battle/monsters.md)): 64 monsters, the 53 new ones not measured and not played; measured with the AI only ([S065 to S070](simulation_log.md)).
@@ -33,7 +33,7 @@ Handover of 2026-12-24, after the talk about the look of the world: camera and s
   3. **User:** plays the inner world, makes the further decorations (T86); the anchors wait for T93.
   4. Agent: takes in the pictures once they are sent, the picture rules of the new look (T104); then the rules of T73 and T98 rewritten.
 - **Not looked through:** T63, T67, T70, T72, T73, T74 and T98 were not touched. **Nobody checked:** the reworked content by hand; the battle on a phone; the new motions in the game.
-- **Tests:** 36 cases, 0 failures, run on 2026-12-24, headless.
+- **Tests:** 36 cases, 0 failures, run on 2026-12-25, headless.
 
 ## Open Questions for the User
 
