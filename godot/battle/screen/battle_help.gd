@@ -21,7 +21,7 @@ static func rules() -> Array:
 		["Statue and Copies", [
 			"A Statue is never moved, but by the Plinth of its own side · it has no HP: it stands the announced attacks its monster gives it (1 at first)",
 			"[b]The Element[/b] of a monster gives its Statue a trait and two of four paths, each a chain that ends in a mastery: Stone (more hits) · Host (more Copies) · Call (Copies sooner) · Plinth (a Statue its own side can push and pull) · a node says its price",
-			"A Copy has [b]HP[/b], [b]AP[/b] and [b]Tempo[/b], the skills its monster carries and its passives",
+			"A Copy has [b]HP[/b], [b]AP[/b], [b]Movement[/b] and [b]Speed[/b], the skills its monster carries and its passives",
 			"A monster says: how many Copies at one time (2 at first) · how many at the start (1) · after how many rounds the missing ones come (2)",
 			"Before round 1 the Statues are set by hand, on any free Plain square · the slowest monster's first, the fastest's last",
 			"A Copy comes at the start of a round, beside its Statue: north, west, south, east, the first free square · none while all four are taken",
@@ -35,7 +35,7 @@ static func rules() -> Array:
 			"A Copy at 0 HP falls · its Statue calls every Copy it misses when its rounds are over",
 		]],
 		["Round and turn", [
-			"A round: every Copy one turn, by Tempo · a tie: side one first; inside a side the earlier monster, then the earlier Copy",
+			"A round: every Copy one turn, the highest Speed first · a tie: side one first; inside a side the earlier monster, then the earlier Copy",
 			"Start of a turn, in order: its announced attack acts → a Bolt strikes → a Flow carries it → it gets its AP",
 			"In a turn, in any order: step · skill · end the turn",
 			"An extra turn (Overdrive, Last Call) comes at the end of the round · nothing is announced in it",
@@ -43,8 +43,7 @@ static func rules() -> Array:
 		]],
 		["Steps", [
 			"Onto a free neighbouring square",
-			"Costs 1 Tempo while any is left, then 1 AP",
-			"The order of the round stays that of the Tempo at the start",
+			"Costs 1 Movement while any is left, then 1 AP",
 		]],
 		["Skills", [
 			"Cost: the AP on the card · each skill once per turn · faces one of four directions",
@@ -58,7 +57,7 @@ static func rules() -> Array:
 			"[b]Leap over[/b] · lands on the furthest free square, over Copies and Blocks",
 			"[b]Turn[/b] · announced attacks in its shape now face its way, an ally's too",
 			"[b]Hold[/b] · an enemy cannot step in its next turn · of three turns at most one is held",
-			"[b]Self[/b] · for its own Copy: AP in its next turn, its Tempo full again, or two turns in the next round",
+			"[b]Self[/b] · for its own Copy: AP in its next turn, its Movement full again, or two turns in the next round",
 		]],
 		["The announced attack", [
 			"Its squares are marked with its damage until it acts",

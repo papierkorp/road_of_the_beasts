@@ -2,12 +2,13 @@ extends GdUnitTestSuite
 ## The rules of the battle (docs/battle/battle.md): Statues, Copies, announced attacks, the row a push moves, the tamer.
 
 
-func _monster(name: String, tempo: int, skills: Array, copies := 2, at_start := 1, rounds := 2) -> NxUnit:
+func _monster(name: String, movement: int, skills: Array, copies := 2, at_start := 1, rounds := 2) -> NxUnit:
 	var u := NxUnit.new()
 	u.name = name
 	u.max_hp = 3
 	u.max_ap = 3
-	u.tempo = tempo
+	u.movement = movement
+	u.speed = movement
 	u.copies = copies
 	u.copies_start = at_start
 	u.copy_rounds = rounds
@@ -358,7 +359,7 @@ func test_a_pull_moves_no_row_and_a_flow_carries_once() -> void:
 	assert_that(a.pos).is_equal(Vector2i(2, 3))
 
 
-func test_statues_are_set_in_the_order_of_tempo_and_a_copy_comes_beside_in_a_fixed_order_or_not_at_all() -> void:
+func test_statues_are_set_in_the_order_of_speed_and_a_copy_comes_beside_in_a_fixed_order_or_not_at_all() -> void:
 	NxBattle.SIZE = 7
 	var a: Array[NxUnit] = [_monster("Slow", 2, [&"ram", &"rend"]), _monster("Fast", 6, [&"ram", &"rend"])]
 	var b: Array[NxUnit] = [_monster("Mid", 4, [&"ram", &"rend"], 3, 1, 1)]
@@ -386,7 +387,7 @@ func test_statues_are_set_in_the_order_of_tempo_and_a_copy_comes_beside_in_a_fix
 	assert_int(mid.next_copy).is_equal(2)                          # it stays due
 
 
-func test_a_tie_in_tempo_goes_to_side_one_and_first_move_of_side_two_turns_it() -> void:
+func test_a_tie_in_speed_goes_to_side_one_and_first_move_of_side_two_turns_it() -> void:
 	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 3, [&"ram", &"rend"]))
 	assert_int(x.active().side).is_equal(0)
 	x.end_turn()

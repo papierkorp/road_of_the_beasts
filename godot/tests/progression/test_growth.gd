@@ -14,7 +14,7 @@ func _grown(rank: int) -> Dictionary:
 
 ## A monster that has learned `ids`, whatever they cost.
 func _who(species: StringName, ids: Array = [], rank := 15, nature: StringName = &"nature_striker") -> Dictionary:
-	var g := {species = species, talent = 1, nature = nature, blueprint = &"", specials = [], rank = rank, nodes = {}, bonds = {}, carried = []}
+	var g := {species = species, talent = 1, nature = nature, specials = [], rank = rank, nodes = {}, bonds = {}, carried = []}
 	for id: String in ids:
 		g.nodes[id] = 0
 	return g
@@ -37,14 +37,19 @@ func _learn_all(g: Dictionary, branch: String, fits: Dictionary, most := 99) -> 
 	return done
 
 
-func test_a_node_costs_20_15_or_10() -> void:
+func test_a_node_costs_by_what_it_does_and_each_help_takes_a_fifth_off() -> void:
 	var g := _grown(15)
-	assert_int(Growth.total(g)).is_equal(225)
+	assert_int(Growth.total(g)).is_equal(210)
 	var n: Dictionary = Growth.nodes(g, "kin")[0]
 	for helps in 3:
 		Growth.empty(g, "kin")
 		Growth.learn(g, "kin", n, {kin = ["ground", "landmark"].slice(0, helps)})
-		assert_int(Growth.spent(g)).is_equal([20, 15, 10][helps])
+		assert_int(Growth.spent(g)).is_equal([20, 16, 12][helps])
+	var who := _who(&"stoneward", [], 15, &"nature_bulwark")
+	for want: Array in [["heave_up1", 15], ["might", 15], ["tough", 20], ["steady", 20], ["vigor", 30], ["repertoire", 30], ["st_copies", 40], ["st_hits", 60]]:
+		assert_int(_price(who, want[0])).is_equal(want[1])
+	for x in Growth.all_nodes(who):
+		assert_bool(Growth.price(x) == 0 or Growth.PRICES.has(Growth.price(x))).is_true()
 
 
 func test_a_mastery_is_free_from_3_nodes_of_its_branch() -> void:
@@ -68,7 +73,7 @@ func test_what_is_gone_breaks_the_bond_and_every_point_comes_back() -> void:
 	assert_array(Growth.broken(g, {kin = ["ground", "landmark"]})).is_empty()
 	assert_array(Growth.broken(g, {})).is_equal(["kin"])               # bought at the full price: not bound
 	Growth.empty(g, "kin")
-	assert_int(Growth.spent(g)).is_equal(20)
+	assert_int(Growth.spent(g)).is_equal(Growth.price(Growth.nodes(g, "element")[0]))
 	assert_array(Growth.broken(g, {})).is_empty()
 
 
@@ -80,7 +85,7 @@ func test_the_special_branch_of_a_monster_at_home_opens_by_a_pool() -> void:
 	for fits: Dictionary in [{special = ["touch"]}, {special = ["touch", "harmony"]}]:
 		Growth.empty(g, "special")
 		Growth.learn(g, "special", n, fits)
-		assert_int(Growth.spent(g)).is_equal((20 if fits.special.size() == 1 else 15) * Growth.times(n))
+		assert_int(Growth.spent(g)).is_equal(Growth.price(n, fits.special.size() - 1))
 		assert_array(Growth.broken(g, fits)).is_empty()
 		assert_array(Growth.broken(g, {special = []})).is_equal(["special"])
 
@@ -93,7 +98,7 @@ func test_the_tamer_grows_by_the_same_points() -> void:
 	assert_str(Growth.why_not(t, "tamer", n, {})).is_equal("learn the skill first")
 	t.skills.append(StringName(n.target))
 	Growth.learn(t, "tamer", n, {tamer = ["stands", "harmony"]})
-	assert_int(Growth.left(t)).is_equal(35)
+	assert_int(Growth.left(t)).is_equal(33)
 
 
 func test_a_lower_rank_takes_back_what_was_learned_last() -> void:
@@ -119,14 +124,14 @@ func test_a_lower_rank_takes_back_what_was_learned_last() -> void:
 		assert_int(Growth.left(t)).is_greater_equal(0)
 
 
-func test_a_monster_starts_with_its_own_skill_alone_and_that_is_an_announced_attack() -> void:
+func test_a_monster_starts_with_the_first_skill_of_its_kin_and_its_own_an_announced_attack() -> void:
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		var u := NxBuild.monster(_who(id, [], 0))
-		assert_array(u.skills.map(func(c: Dictionary) -> StringName: return c.id)).is_equal([sp.signature])
+		assert_array(u.skills.map(func(c: Dictionary) -> StringName: return c.id)).is_equal([sp.signature, NxContent.tree(sp.kin).skills[0]])
 		assert_bool(u.skills[0].kind in [&"surge", &"leap"] and u.skills[0].own).is_true()
 		var open := _open(_who(id, [], 0))
-		assert_bool(open.has("learn_%s" % NxContent.tree(sp.element).skills[0])).is_true()      # the attack of its Element
+		assert_bool(open.has("learn_%s" % NxContent.tree(sp.element).skills[0])).is_true()
 		assert_bool(open.has("elem_statue")).is_false()                # every Element gives its Statue something, at Foundation
 		assert_bool(_open(_who(id, [], 4)).has("elem_statue")).is_true()
 
@@ -137,7 +142,7 @@ func test_the_element_raises_what_a_monster_gives_its_statue_and_a_path_node_cos
 	assert_array([plain.copies, plain.copies_start, plain.copy_rounds, plain.statue_hits]).is_equal([2, 1, 2, 1])
 	var grown := NxBuild.monster(_who(&"stoneward", ["st_copies", "st_hits", "st_hits2"]))
 	assert_array([grown.copies, grown.copies_start, grown.copy_rounds, grown.statue_hits]).is_equal([3, 1, 2, 3])
-	assert_array(["st_copies", "st_hits", "st_hits2", "st_start"].map(func(id: String) -> int: return _price(earth, id))).is_equal([40, 60, 0, 60])
+	assert_array(["st_copies", "st_hits", "st_hits2", "st_start"].map(func(id: String) -> int: return _price(earth, id))).is_equal([40, 60, 60, 60])
 	var fire := _who(&"emberfang")                                 # Fire: more Copies, the next sooner
 	assert_bool(_open(_who(&"emberfang", [], 0)).any(func(id: String) -> bool: return id.begins_with("st_"))).is_false()
 	var quick := NxBuild.monster(_who(&"emberfang", ["st_copies", "st_start", "st_rounds"]))
@@ -161,12 +166,12 @@ func test_every_branch_ends_in_a_choice_and_a_kin_and_an_element_teach_three_ski
 	var plain := NxBuild.monster(_who(&"emberfang"))
 	var keen := NxBuild.monster(_who(&"emberfang", ["striker_killer"]))      # Killer Instinct: both kinds of damage
 	assert_int(int(keen.skills[0].damage)).is_equal(int(plain.skills[0].damage) + 1)
-	for id in NxContent.species_ids():                             # its own mastery: one of two, after its upgrades
+	for id in NxContent.species_ids():                             # its own mastery: one of two, after one upgrade
 		var ups: Array = NxContent.own_nodes(NxContent.species(id)).filter(func(n: Dictionary) -> bool: return not n.get("mastery", false)).map(func(n: Dictionary) -> String: return n.id)
 		assert_bool(_open(_who(id)).has("own_mastery_1")).is_false()
-		var open := _open(_who(id, ups))
+		var open := _open(_who(id, [ups[0]]))
 		assert_bool(open.has("own_mastery_1") and open.has("own_mastery_2")).is_true()
-		assert_bool(_open(_who(id, ups + ["own_mastery_1"])).has("own_mastery_2")).is_false()
+		assert_bool(_open(_who(id, [ups[0], "own_mastery_1"])).has("own_mastery_2")).is_false()
 	assert_int(NxBuild.monster(_who(&"hivemite", ["own_mastery_2"])).copies).is_equal(3)      # an own mastery may raise the Statue
 	assert_int(_price(_who(&"hivemite"), "own_mastery_2")).is_equal(40)                       # and then costs as a Statue node does
 	assert_int(_price(_who(&"brinemaw"), "own_mastery_2")).is_equal(60)
@@ -175,7 +180,7 @@ func test_every_branch_ends_in_a_choice_and_a_kin_and_an_element_teach_three_ski
 func test_a_monster_fights_with_what_it_carries_and_the_tamer_with_its_upgrades() -> void:
 	var sp := NxContent.species(&"emberfang")
 	var taught: Array = NxContent.tree(sp.kin).skills
-	var g := _who(&"emberfang", taught.map(func(id: StringName) -> String: return "learn_%s" % id), 5)
+	var g := _who(&"emberfang", taught.slice(1).map(func(id: StringName) -> String: return "learn_%s" % id), 5)
 	assert_int(NxBuild.monster(g, true).skills.size()).is_equal(4)
 	g.carried = [taught[2]]
 	assert_array(NxBuild.monster(g).skills.map(func(c: Dictionary) -> StringName: return c.id)).is_equal([sp.signature, taught[2]])
@@ -186,3 +191,14 @@ func test_a_monster_fights_with_what_it_carries_and_the_tamer_with_its_upgrades(
 			t.nodes[n.id] = 20
 			assert_int(NxBuild.tamer(t).skills[0].uses).is_equal(1 + int(n.value))
 	assert_int(NxBuild.tamer(t).actions).is_equal(1)
+
+
+func test_the_stat_branch_says_what_the_stages_add_and_a_node_may_raise_speed() -> void:
+	for id in NxContent.natures():
+		assert_bool(NxContent.GROWTH.has(id)).is_true()
+	var sp := NxContent.species(&"emberfang")
+	var runner := NxBuild.monster(_who(&"emberfang", [], 15, &"nature_runner"))
+	assert_array([runner.max_hp, runner.max_ap, runner.movement, runner.speed]).is_equal([sp.hp + 2, sp.ap, sp.movement + 2, sp.speed])
+	assert_int(NxBuild.monster(_who(&"emberfang", ["quicker"], 15, &"nature_runner")).speed).is_equal(sp.speed + 10)
+	for id in NxContent.species_ids():
+		assert_int(NxContent.species(id).speed).is_between(1, 70 + 2)

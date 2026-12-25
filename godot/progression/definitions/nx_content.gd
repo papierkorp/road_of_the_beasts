@@ -9,13 +9,13 @@ const TREE_DIR := "res://progression/data/trees"
 const TAMER_SKILL_DIR := "res://progression/data/tamer_skills"
 ## The tree of the tamer (one of `TREE_DIR`).
 const TAMER_TREE := &"tamer"
-## The stat blueprint of a single monster, drawn when it spawns: the one stat point each stage after the first
-## adds, as [HP, AP, Tempo] for Foundation, Core and Immortal. `lean`: the Kin branches that draw it more often.
-const BLUEPRINTS := {
-	&"sturdy": {name = "Sturdy", growth = [[2, 0, 0], [2, 0, 0], [2, 0, 0]], lean = [&"kin_scaled", &"kin_stone"]},
-	&"swift": {name = "Swift", growth = [[0, 0, 1], [2, 0, 0], [0, 0, 1]], lean = [&"kin_winged", &"kin_swarm", &"kin_beast"]},
-	&"tireless": {name = "Tireless", growth = [[2, 0, 0], [0, 1, 0], [2, 0, 0]], lean = [&"kin_spirit"]},
-	&"even": {name = "Even", growth = [[2, 0, 0], [0, 0, 1], [2, 0, 0]], lean = [&"kin_flora", &"kin_aquatic"]},
+## What each stage after the first adds to a monster by the stat branch it was drawn with, as [HP, AP, Movement] for
+## Foundation, Core and Immortal.
+const GROWTH := {
+	&"nature_bulwark": [[2, 0, 0], [2, 0, 0], [2, 0, 0]],
+	&"nature_runner": [[0, 0, 1], [2, 0, 0], [0, 0, 1]],
+	&"nature_striker": [[2, 0, 0], [0, 1, 0], [2, 0, 0]],
+	&"nature_balanced": [[2, 0, 0], [0, 0, 1], [2, 0, 0]],
 }
 ## The stages of the tamer and of a monster, and the steps of each. A stage gives a skill, a slot and the next tier of upgrades; a
 ## step between two stages gives a point for one upgrade.
@@ -154,12 +154,22 @@ static func nodes(sp: NxMonster, nature: StringName = &"", specials: Array = [])
 	_ensure()
 	var out: Array[Dictionary] = []
 	out.append_array(own_nodes(sp))
-	out.append_array(tree_nodes(sp.kin, sp.skills))
-	out.append_array(tree_nodes(sp.element, sp.skills))
+	out.append_array(tree_nodes(sp.kin, known(sp)))
+	out.append_array(tree_nodes(sp.element, known(sp)))
 	if _trees.has(nature):
 		out.append_array(_trees[nature].nodes)
 	out.append_array(special_nodes(specials))
 	return out
+
+
+## The skills a monster knows from the start: its own and the first of its Kin.
+static func known(sp: NxMonster) -> Array[StringName]:
+	return sp.skills + ([first_skill(sp)] as Array[StringName])
+
+
+## The first skill of its Kin: known from the start, but carried like a learned one.
+static func first_skill(sp: NxMonster) -> StringName:
+	return tree(sp.kin).skills[0]
 
 
 ## A skill as nodes: the node that teaches it at `tier` (none when the monster knows it from the start) and its
@@ -187,13 +197,13 @@ static func own_nodes(sp: NxMonster) -> Array[Dictionary]:
 		var given: bool = m.effect in ["learn", "trait"]          # a skill or a passive of its own
 		var statue: bool = m.effect in STATUE_EFFECTS             # something for its Statue; else a change to its own skill
 		out.append({id = "own_mastery_%d" % (k + 1), name = m.name, needs = "", effect = m.effect, target = String(m.value) if given else ("" if statue else String(sp.signature)),
-			value = 0 if given else m.value, tier = 4, group = "own_mastery", mastery = true, times = int(m.get("times", 0))})
+			value = 0 if given else m.value, tier = 4, group = "own_mastery", mastery = true, price = int(m.get("price", 0))})
 	return out
 
 
 ## The nodes of a branch. A Kin: its passive, its skills (Qi Gathering, Foundation, Core) with their upgrades, a
-## skill slot and its masteries, of which one is taken. An Element: its skills (Qi Gathering: its announced attack;
-## Foundation; Core) with their upgrades, and its Statue: a trait and two paths, each ending in a mastery, of which one is taken. `known`: skills the monster has from the start.
+## skill slot and its masteries, of which one is taken. An Element: its skills (Qi Gathering; Foundation: its
+## announced attack; Core) with their upgrades, and its Statue: a trait and two paths, each ending in a mastery, of which one is taken. `known`: skills the monster has from the start.
 static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 	_ensure()
 	var out: Array[Dictionary] = []
@@ -263,15 +273,16 @@ static func element_ids() -> Array[StringName]:
 	return ids
 
 
-static func blueprint_text(id: StringName) -> String:
+## What the stages add by a stat branch, in words.
+static func growth_text(id: StringName) -> String:
 	var parts: Array[String] = []
-	var growth: Array = BLUEPRINTS[id].growth
+	var growth: Array = GROWTH[id]
 	for k in growth.size():
 		var g: Array = growth[k]
 		var gives: Array[String] = []
 		for j in 3:
 			if g[j] > 0:
-				gives.append("+%d %s" % [g[j], ["HP", "AP", "Tempo"][j]])
+				gives.append("+%d %s" % [g[j], ["HP", "AP", "Movement"][j]])
 		parts.append("%s %s" % [STAGES[k + 1], ", ".join(gives)])
 	return " · ".join(parts)
 
@@ -326,8 +337,8 @@ static func problems() -> Array[String]:
 			for sk in t.skills:
 				if not _skills.has(sk):
 					out.append("branch %s: unknown skill %s" % [id, sk])
-		if not kin and String(id).begins_with("elem_") and not t.skills.is_empty() and _skills.has(t.skills[0]) and (_skills[t.skills[0]] as NxSkill).kind != &"surge":
-			out.append("Element %s: its first skill %s is no announced attack" % [id, t.skills[0]])
+		if not kin and String(id).begins_with("elem_") and t.skills.size() > 1 and _skills.has(t.skills[1]) and (_skills[t.skills[1]] as NxSkill).kind != &"surge":
+			out.append("Element %s: its second skill %s is no announced attack" % [id, t.skills[1]])
 		if kin and ((t.passive != &"" and not BattleTerms.TRAITS.has(t.passive)) or t.masteries.any(func(m: StringName) -> bool: return not BattleTerms.TRAITS.has(m))):
 			out.append("Kin %s: its passive or one of its masteries is not known" % id)
 		if not kin and String(id).begins_with("elem_"):
@@ -399,7 +410,7 @@ static func node_kind(n: Dictionary) -> String:
 	match n.effect:
 		"learn": return "NEW SKILL"
 		"trait": return "PASSIVE"
-		"hp", "ap", "tempo": return "STAT"
+		"hp", "ap", "movement", "speed": return "STAT"
 		"slot": return "SKILL SLOT"
 		"all_instant", "all_announced": return "ALL SKILLS"
 	return "SKILL CHANGE"
@@ -420,7 +431,8 @@ static func _node_text(n: Dictionary) -> String:
 	match n.effect:
 		"hp": return "+%d HP" % n.value
 		"ap": return "+%d AP" % n.value
-		"tempo": return "+%d Tempo" % n.value
+		"movement": return "+%d Movement" % n.value
+		"speed": return "+%d Speed" % n.value
 		"slot": return "carries one more skill into a battle"
 		"copies": return "its Statue may have %d more Copy at one time" % n.value
 		"copies_start": return "%d more Copy stands at the start" % n.value

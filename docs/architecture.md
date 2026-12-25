@@ -52,7 +52,7 @@ The definitions, loaded once from `data/` by a registry and checked there.
 
 | Class | What it holds |
 |---|---|
-| `MonsterDef` | id, name, `kin`, `element`, start stats (HP, AP, Tempo), its own skill, its two own masteries, a `LookDef` |
+| `MonsterDef` | id, name, `kin`, `element`, start stats (HP, AP, Movement, Speed), its own skill, its two own masteries, a `LookDef` |
 | `LookDef` | the look alone: body, colour, model, paper figure, what its model strikes with. No rule reads it |
 | `SkillDef` | id, name, `kind`, cost, damage, push (below 0 a pull), shape, reach, hits to a Statue, `also`, what terrain it lays, up to three `UpgradeDef` |
 | `UpgradeDef` | name, `effect`, value |
@@ -75,15 +75,15 @@ The single monster and the tamer as the save keeps them, and the builder that tu
 
 | Class | What it holds |
 |---|---|
-| `MonsterRecord` | species id; what it drew at spawn (talent, stat branch, blueprint, special nodes); its rank; the nodes taken, the mastery chosen per branch; the skills it carries |
+| `MonsterRecord` | species id; what it drew at spawn (talent, stat branch, special nodes); its rank; the nodes taken, the mastery chosen per branch; the skills it carries |
 | `TamerRecord` | its rank; the skills learned and carried; the upgrades and passives taken |
 | `Growth` | stages and steps, skill points, the price of a node by its helps, masteries, the bond, slots, the tiers a stage opens ([monsters.md §6](battle/monsters.md#6-growth), [tamer.md §2](battle/tamer.md#2-stages)) |
-| `Spawner` | draws a new `MonsterRecord` for a species with a given rng: talent, stat branch, blueprint, special branch, and for a wild one its first nodes |
+| `Spawner` | draws a new `MonsterRecord` for a species with a given rng: talent, stat branch, special branch, and for a wild one its first nodes |
 | `Builder` | `fighter(record) -> Fighter` and `tamer(record) -> TamerLoadout`; checks the record against growth (skill points, slots, tiers) |
 
 **What the battle gets: `Fighter`** (immutable once built)
 
-- name, species id (for the look), HP, AP, Tempo, traits;
+- name, species id (for the look), HP, AP, Movement, Speed, traits;
 - `skills: Array[SkillCard]`: each skill with its upgrades already applied (cost, damage, push, shape, reach, hits, also), its own skill first;
 - `statue: StatueProfile`: hits it stands, Copies at one time, at the start, rounds until they come, HP more for its Copies, its trait, Plinth and Striding Plinth.
 
@@ -124,7 +124,7 @@ var fallen: Array[...]              # which Statues and Copies fell, per side
 **State: `BattleState`**, plain data that can be cloned cheaply (for the AI and the preview):
 
 - the board: size, terrain per square, the look of each Block, the ring that has fallen;
-- `StatueState` and `CopyState` as two classes. A Statue has hits, its profile, Copies called and when the next comes; a Copy has HP, AP, Tempo left, the turn state (held, guarded, still, marker, used skills) and its announced attack;
+- `StatueState` and `CopyState` as two classes. A Statue has hits, its profile, Copies called and when the next comes; a Copy has HP, AP, Movement left, the turn state (held, guarded, still, marker, used skills) and its announced attack;
 - the round, the order of turns and the number of turns in the round (to know an extra turn), the tamers (uses left, Bolts, Quick Hand);
 - `over` and `winner`.
 
@@ -145,7 +145,7 @@ var fallen: Array[...]              # which Statues and Copies fell, per side
 | File | Rules |
 |---|---|
 | `setup.gd` | drawing the board, setting the Statues, the first Copies |
-| `turns.gd` | the round, the order by Tempo and ties, the start of a turn in its order, extra turns, the end of the battle |
+| `turns.gd` | the round, the order by Speed and ties, the start of a turn in its order, extra turns, the end of the battle |
 | `movement.gd` | steps, push and pull of a row, Blocks moved, Flows, Statues and the Plinth |
 | `damage.gd` | damage and hits, Guard, Bodyguard, falling, the Copies a Statue calls again |
 | `skills/` | one handler per kind: area, preview and what it does; a table maps kind to handler |

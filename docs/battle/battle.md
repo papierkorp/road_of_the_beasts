@@ -10,7 +10,7 @@
 - **Every monster has a Statue, and a side has lost when its last Statue has fallen.** A Statue stands still and calls Copies of its monster; the Copies fight.
 - **A push acts at once; what fells a Statue is announced.** An announced attack acts at the start of its Copy's next turn: every other Copy has one turn to answer it, by leaving, by pushing the attacker, by pushing someone into its squares.
 - **Skills alone hurt.** A Copy loses HP to every skill; a Statue takes a hit from an announced attack and from nothing else. Only the falling edge takes everything ([§4](#4-the-board)).
-- **Three stats, small numbers:** everything can be counted in the head, and the board shows what will happen.
+- **Few stats, small numbers:** everything can be counted in the head, and the board shows what will happen.
 - **Two moments, no others:** when you do it · at the start of a Copy's turn.
 
 ## 2. Statue and Copies
@@ -32,27 +32,28 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 | Copies at the start | 1 |
 | Rounds until the missing Copies come | 2 |
 
-**A Copy** is the monster as it fights: its skills, its passives and three stats.
+**A Copy** is the monster as it fights: its skills, its passives and four stats.
 
 | Stat | What it does |
 |---|---|
 | HP | at 0 the Copy falls and leaves the board. A Copy has the HP of its monster |
-| AP | 3 at first, 4 with a Tempo of 1 or 2 ([monsters.md §1](monsters.md#1-a-monster)), more by nodes: what a turn may spend on steps and skills |
-| Tempo | the higher Tempo acts earlier in the round; it is also a store of free steps for the battle ([§3](#3-round-and-turn)) |
+| AP | 3 at first, 4 with a Movement of 1 or 2 ([monsters.md §1](monsters.md#1-a-monster)), more by nodes: what a turn may spend on steps and skills |
+| Movement | a store of free steps for the battle ([§3](#3-round-and-turn)) |
+| Speed | 1 to 100; the higher Speed acts earlier in the round |
 
 - **A Copy comes at the start of a round, beside its Statue:** on the first free square of north, west, south, east. While none of the four is free, no Copy comes; it stays due and is tried at the start of every round.
 - **A Copy that falls is replaced:** the set number of rounds later its Statue calls every Copy it misses by then, all at the same start of a round.
 
-**Setting the Statues:** before round 1 the sides set their Statues by hand, one at a time, on any free Plain square, the edge too. The Statue of the monster with the lowest Tempo is set first, that of the highest last: who sets later has seen more. On a tie side two sets first, then the later slot. After the last Statue every Statue calls the Copies it starts with.
+**Setting the Statues:** before round 1 the sides set their Statues by hand, one at a time, on any free Plain square, the edge too. The Statue of the monster with the lowest Speed is set first, that of the highest last: who sets later has seen more. On a tie side two sets first, then the later slot. After the last Statue every Statue calls the Copies it starts with.
 
 ## 3. Round and Turn
 
-- **A round:** every living Copy has one turn, in the order of Tempo. **On a tie side one goes first,** in every round; inside a side, the Copy of the earlier monster, then the earlier Copy. A round in which no Copy stands passes.
+- **A round:** every living Copy has one turn, in the order of Speed, the highest first. **On a tie side one goes first,** in every round; inside a side, the Copy of the earlier monster, then the earlier Copy. A round in which no Copy stands passes.
 - **An extra turn** (by a skill or a trait) comes at the end of the round, after every Copy has had its own. **Nothing is announced in an extra turn:** its attack would act before anyone could answer it.
 - **The start of a round, in this order:** the edge may fall ([§4](#4-the-board)) · due Copies come.
 - **The start of a turn, in this order:** the Copy's announced attack acts · a Bolt of its tamer strikes ([tamer.md](tamer.md)) · a Flow under it carries it · it gets its AP.
 - **In a turn,** in any order and as often as the AP allow:
-  - **Step:** onto a free neighbouring square, paid with **1 Tempo while the Copy has any left, then with 1 AP;** the order of the round stays that of the Tempo a Copy started with.
+  - **Step:** onto a free neighbouring square, paid with **1 Movement while the Copy has any left, then with 1 AP.**
   - **Skill:** the AP on its card; each skill once per turn.
   - **End the turn.** AP left over are lost.
 - **Four directions only:** steps, skills, pushes and pulls go north, east, south or west. There is no diagonal.
@@ -89,7 +90,7 @@ A skill faces one of the four directions and takes the squares of its shape ([mo
 | **Leap over** | at once | the Copy lands on the furthest free square within its range, over everything |
 | **Turn** | at once | the announced attack of every Copy in its shape now faces the way this skill faces; an ally's too |
 | **Hold** | at once | an enemy Copy in its shape cannot step in its next turn; it can still be pushed, pulled and use skills. After that turn nothing can hold it again until its turn after has begun: of three turns at most one is held |
-| **Self** | at once, or it ends the turn | for its own Copy alone: AP more in its next turn, its Tempo full again, or two turns in the next round, the second an extra turn ([§3](#3-round-and-turn)) |
+| **Self** | at once, or it ends the turn | for its own Copy alone: AP more in its next turn, its Movement full again, or two turns in the next round, the second an extra turn ([§3](#3-round-and-turn)) |
 
 **Damage:**
 

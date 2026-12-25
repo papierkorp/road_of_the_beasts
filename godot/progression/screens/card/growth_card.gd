@@ -124,7 +124,7 @@ func _small_card(parent: Control, g: Dictionary) -> void:
 	words.add_child(UiTheme.label(_kind(g), UiTheme.SMALL, UiTheme.DIM))
 	words.add_child(UiTheme.label(_standing(g), UiTheme.SMALL, UiTheme.TEXT, true))
 	words.add_child(UiTheme.label("%d of %d SP left" % [Growth.left(g), Growth.total(g)], UiTheme.TEXT_SIZE,
-			UiTheme.ACCENT if Growth.left(g) >= Growth.COST[-1] else UiTheme.DIM))
+			UiTheme.ACCENT if Growth.left(g) >= Growth.price({effect = "push"}, 2) else UiTheme.DIM))
 	var place := UiTheme.label(place_of.call(g), UiTheme.SMALL, UiTheme.DIM, true)
 	place.custom_minimum_size.y = 60
 	place.max_lines_visible = 2
@@ -188,8 +188,8 @@ func _cost(branch: String, fits: Dictionary, named: bool) -> Control:
 	var helps := Growth.helped(branch, fits)
 	var closed := Growth.closed(branch, fits)
 	var color: Color = [UiTheme.DIM, UiTheme.ACCENT, UiTheme.GOOD][helps]
-	var number := UiTheme.label("–" if closed else str(Growth.COST[helps]), UiTheme.TEXT_SIZE, color)
-	number.tooltip_text = "Closed: it needs a Lotus Pool of its own beside its home." if closed else "What a node of this branch costs now, in skill points."
+	var number := UiTheme.label("–" if closed else "full" if helps == 0 else Growth.price_text(helps), UiTheme.TEXT_SIZE, color)
+	number.tooltip_text = "Closed: it needs a Lotus Pool of its own beside its home." if closed else "What the home takes off the price of every node of this branch."
 	number.mouse_filter = Control.MOUSE_FILTER_STOP
 	if not named:
 		return number
@@ -235,9 +235,10 @@ func open(g: Dictionary) -> void:
 	_button(bar, "Close" if not _list.is_empty() else "Close (%s)" % UiTheme.key_text(&"pause"), close)
 	if Growth.is_tamer(g):
 		_tamer_skills(right, g)
-	elif _branch == "own":
+	elif _branch in ["own", "kin"]:           # the skill of the branch it knows from the start
 		var sp := NxContent.species(g.species)
-		right.add_child(UiTheme.label("%s: %s" % [NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature))], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
+		var id := sp.signature if _branch == "own" else NxContent.first_skill(sp)
+		right.add_child(UiTheme.label("%s, known from the start: %s" % [NxContent.skill(id).display_name, BattleTerms.card_text(NxContent.card(id))], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
 	_tree(right, g, fits)
 	visible = true
 	# the texts wrap once they know their width, and only then the nodes can be made level: not seen until then
@@ -322,7 +323,7 @@ func _branch_tile(parent: Control, g: Dictionary, branch: String, fits: Dictiona
 	if Growth.closed(branch, fits):
 		head.add_child(UiTheme.label("closed", UiTheme.TEXT_SIZE, UiTheme.WARN))
 	else:
-		head.add_child(UiTheme.label("%d SP" % Growth.COST[price], UiTheme.TEXT_SIZE, [UiTheme.TEXT, UiTheme.ACCENT, UiTheme.GOOD][price]))
+		head.add_child(UiTheme.label(Growth.price_text(price), UiTheme.TEXT_SIZE, [UiTheme.TEXT, UiTheme.ACCENT, UiTheme.GOOD][price]))
 	var bond: Array = g.bonds.get(branch, [])
 	for help: Array in Growth.HELP[branch]:
 		var on := helps.has(help[0])

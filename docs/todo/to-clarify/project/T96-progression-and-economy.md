@@ -10,6 +10,7 @@ To be talked over in this order; each recommendation is a draft.
 
 1. **The first quest:** what it is and gives (the Meditation Pavilion is no longer needed to rise).
 2. **The amounts of Qi and spirit stones:** what a battle gives, what a step costs, prices in towns. No draft yet.
+3. **What other tamers pay for their nodes:** the build lets every opponent pay the full price. Draft: wild monsters the full price, tamers of the middle regions one help, strong tamers both, as they have an inner world too.
 
 ## To confirm (chosen without the user)
 

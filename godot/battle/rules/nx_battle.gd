@@ -49,7 +49,7 @@ var winner := -1
 ## What happened since the list was last cleared: {type, unit, text, amount, from, to}. A step is a `move`, being
 ## moved a `push`; `use`, `announce` and `resolve` carry the square of the Copy and the square it faces.
 var events: Array[Dictionary] = []
-## What the sides still have to set before the battle starts: the Statues, in the order of the Tempo of their
+## What the sides still have to set before the battle starts: the Statues, in the order of the Speed of their
 ## monsters, the lowest first: {side, slot, mould}. `place_squares` names where, `place` sets one; `start` follows
 ## when it is empty.
 var placing: Array[Dictionary] = []
@@ -126,8 +126,8 @@ static func create(team_a: Array[NxUnit], team_b: Array[NxUnit], seed: int) -> N
 			_mould(teams[side][i], side)
 			b.placing.append({side = side, slot = i, mould = teams[side][i]})
 	b.placing.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:      # who sets later has seen more. A tie: side
-		if x.mould.tempo != y.mould.tempo:                                   # two first, then the later slot
-			return x.mould.tempo < y.mould.tempo
+		if x.mould.speed != y.mould.speed:                                   # two first, then the later slot
+			return x.mould.speed < y.mould.speed
 		if x.side != y.side:
 			return x.side > y.side
 		return x.slot > y.slot)
@@ -243,7 +243,7 @@ func _call_copy(st: NxUnit, now := false) -> bool:
 	u.max_hp = copy_hp(st.mould)
 	u.hp = u.max_hp
 	u.ap = 0
-	u.pace = u.tempo
+	u.pace = u.movement
 	u.fresh = u.traits.has(&"freshcall")
 	units.append(u)
 	_log("summon", u, "%s calls %s" % [st.name, u.name], 0, best, best)
@@ -395,7 +395,7 @@ func _next_round() -> void:
 				pass
 			if copies_of(st) >= st.copies:
 				st.next_copy = 0
-	# A tie in Tempo goes to side one, in every round: between an announcement and its attack every other Copy
+	# A tie in Speed goes to side one, in every round: between an announcement and its attack every other Copy
 	# has had a turn. First Move of side two alone turns it round, for the whole battle.
 	var first := 1 if tamers[1].passives.has(&"first") and not tamers[0].passives.has(&"first") else 0
 	var order: Array[NxUnit] = []
@@ -403,8 +403,8 @@ func _next_round() -> void:
 		if u.alive and not u.statue:
 			order.append(u)
 	order.sort_custom(func(a: NxUnit, b: NxUnit) -> bool:
-		if a.tempo != b.tempo:
-			return a.tempo > b.tempo
+		if a.speed != b.speed:
+			return a.speed > b.speed
 		if a.side != b.side:
 			return a.side == first
 		return a.slot < b.slot)
@@ -521,7 +521,7 @@ func end_turn() -> void:
 
 # ---------------------------------------------------------------- actions
 
-## What a step of the active Copy costs in AP. A step is paid with 1 Tempo while the Copy has any left, then with
+## What a step of the active Copy costs in AP. A step is paid with 1 Movement while the Copy has any left, then with
 ## 1 AP. The first two steps of a turn with Skitter and the second square of a Long Stride are free.
 func step_cost() -> int:
 	var u := active()
@@ -530,8 +530,8 @@ func step_cost() -> int:
 	return 1 if u.pace <= 0 else 0
 
 
-## The Tempo the next step takes: 1 while there is any left, and the step is not a free one.
-func step_tempo() -> int:
+## The Movement the next step takes: 1 while there is any left, and the step is not a free one.
+func step_movement() -> int:
 	var u := active()
 	if u.free_steps > 0 or u.stride:
 		return 0
@@ -550,7 +550,7 @@ func step(dir: int) -> bool:
 	var u := active()
 	var paid := not u.stride and u.free_steps <= 0
 	u.ap -= step_cost()
-	u.pace -= step_tempo()
+	u.pace -= step_movement()
 	if not u.stride and u.free_steps > 0:
 		u.free_steps -= 1
 	u.stride = paid and (u.traits.has(&"stride") or u.traits.has(&"aloft"))       # Long Stride, Aloft: one payment, two squares
@@ -594,9 +594,9 @@ func use_skill(i: int, dir: int) -> bool:
 		_after_action()
 		return true
 	if card.kind == &"wind":
-		u.pace = u.tempo
+		u.pace = u.movement
 		u.boost += int(card.damage)
-		_log("announce", u, "%s uses %s: its Tempo is full again" % [u.name, card.name], 0, u.pos, u.pos)
+		_log("announce", u, "%s uses %s: its Movement is full again" % [u.name, card.name], 0, u.pos, u.pos)
 		events[-1].kind = card.kind
 		_advance()
 		return true
@@ -1447,7 +1447,7 @@ func put_copy(side: int, m: NxUnit, c: Vector2i) -> NxUnit:
 	u.max_hp = copy_hp(m)
 	u.hp = u.max_hp
 	u.ap = 0
-	u.pace = u.tempo
+	u.pace = u.movement
 	units.append(u)
 	_log("summon", u, "%s stands" % u.name, 0, c, c)
 	if active() == null:

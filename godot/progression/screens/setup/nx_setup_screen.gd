@@ -145,7 +145,7 @@ func _column(i: int) -> Control:
 		pick.add_item(NxContent.species(id).display_name)
 	pick.select(ids.find(m.species))
 	pick.custom_minimum_size.y = 48
-	pick.item_selected.connect(func(k: int):          # a new monster: its branches and its blueprint are drawn
+	pick.item_selected.connect(func(k: int):          # a new monster: its branches are drawn
 		NxSession.team[i] = Growth.fresh(ids[k], _dice(), NxSession.monster_rank)
 		_rebuild())
 	col.add_child(pick)
@@ -183,20 +183,8 @@ func _column(i: int) -> Control:
 	gives.add_theme_font_size_override("font_size", 18)
 	gives.add_theme_color_override("font_color", UiTheme.DIM)
 	col.add_child(gives)
-	var prints: Array = NxContent.BLUEPRINTS.keys()
-	var stats := OptionButton.new()
-	for id: StringName in prints:
-		stats.add_item("Blueprint: %s" % NxContent.BLUEPRINTS[id].name)
-	stats.select(prints.find(m.blueprint))
-	stats.custom_minimum_size.y = 44
-	stats.clip_text = true
-	stats.tooltip_text = "What each stage adds to its stats. Drawn once when a monster spawns, more often the one its Kin leans to. Set here to try each."
-	stats.item_selected.connect(func(k: int):
-		m.blueprint = prints[k]
-		_rebuild())
-	col.add_child(stats)
 	var grows := Label.new()
-	grows.text = NxContent.blueprint_text(m.blueprint)
+	grows.text = "The stages add: " + NxContent.growth_text(m.nature)
 	grows.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	grows.add_theme_font_size_override("font_size", 18)
 	grows.add_theme_color_override("font_color", UiTheme.DIM)
@@ -215,7 +203,7 @@ func _column(i: int) -> Control:
 	card.fit_content = true
 	card.add_theme_font_size_override("normal_font_size", 18)
 	card.add_theme_font_size_override("bold_font_size", 18)
-	var t := "[b]HP[/b] %d   [b]AP[/b] %d   [b]Tempo[/b] %d\n" % [NxBattle.copy_hp(u), u.max_ap, u.tempo]
+	var t := "[b]HP[/b] %d   [b]AP[/b] %d   [b]Movement[/b] %d   [b]Speed[/b] %d\n" % [NxBattle.copy_hp(u), u.max_ap, u.movement, u.speed]
 	for id in u.traits:
 		t += "[b]Passive · %s[/b]: %s\n" % [BattleTerms.TRAITS[id][0], BattleTerms.TRAITS[id][1]]
 	t += "[b]Skills · its own, and %d of %d carried[/b] (it knows %d more)\n" % [carried.size(), slots, u.skills.size() - sp.skills.size()]

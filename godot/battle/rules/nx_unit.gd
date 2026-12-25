@@ -17,8 +17,11 @@ var hp := 1
 var max_hp := 1
 var ap := 0
 var max_ap := 1
-var tempo := 1
-## What is left of its Tempo to step with: it starts at `tempo`, a step takes 1 and nothing gives it back.
+## Steps it need not pay with AP, for the whole battle.
+var movement := 1
+## The higher acts earlier in the round, 1 to 100.
+var speed := 1
+## What is left of its Movement to step with: it starts at `movement`, a step takes 1 and nothing gives it back.
 var pace := 0
 ## AP it gets on top at the start of its next turn (Gather).
 var boost := 0
@@ -90,7 +93,8 @@ func clone() -> NxUnit:
 	u.max_hp = max_hp
 	u.ap = ap
 	u.max_ap = max_ap
-	u.tempo = tempo
+	u.movement = movement
+	u.speed = speed
 	u.pace = pace
 	u.boost = boost
 	u.twice = twice

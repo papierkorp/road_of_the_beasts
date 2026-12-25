@@ -7,22 +7,22 @@ extends SceneTree
 # Options, in any order after the rank:
 #   mirror            both sides fight with the same monsters, drawn once per battle
 #   species=a[:b]     the species of every monster (of side one : of side two) instead of one drawn
-#   nature=a[:b]      the stat branch; blueprint=a[:b] the blueprint; talent=n the talent
+#   nature=a[:b]      the stat branch; talent=n the talent
 #   plan=a[:b]        how a side spends its SP: `any` (at random), `statue` (Statue nodes first), `copies` (no
 #                     Statue node), `stats` (the stat branch first), `nostats` (no node of the stat branch)
 #   take=id+id[:…]    nodes a side takes before all others, whatever their tier; they are paid at the full price
 #   ban=id+id         nodes nobody takes; an id that ends in `*` bans every node that begins so (`st_*`)
 #   With `mirror`, a side two with another plan or other nodes to take keeps the monster of side one (species,
-#   talent, stat branch, blueprint, special branch) and spends its SP anew.
+#   talent, stat branch, special branch) and spends its SP anew.
 #   give=what+what    what one side gets on top, for nothing; the side changes with every battle, and the row says
-#                     how often it won. `hp:2` `ap:1` `tempo:1` `copies:1` `copies_start:1` `copy_rounds:-1`
+#                     how often it won. `hp:2` `ap:1` `movement:1` `speed:10` `copies:1` `copies_start:1` `copy_rounds:-1`
 #                     `statue_hits:1` `copy_hp_more:1` (a number added to the monster) · `flag:statue_moves` (also
 #                     statue_strides) · `trait:<name>` · `node:<id>` (a node of its
 #                     tree, with the nodes it needs) · `skill:<id>` (a skill it carries on top) ·
 #                     `instant:1`, `announced:2` (damage of all such skills)
 #   both=what+what    the same gifts, to both sides in every battle: a way to try another base value
 #   trace             prints what happens in every battle, line by line
-#   detail            lines `TALLY <group> <key> <games> <wins>` for species, Kin, Element, stat branch, blueprint,
+#   detail            lines `TALLY <group> <key> <games> <wins>` for species, Kin, Element, stat branch,
 #                     node taken, skill carried, and `USE <skill> <uses>`; `HIST` counts the battles by rounds
 
 var opt := {}
@@ -57,7 +57,6 @@ func _initialize() -> void:
 	var boths: Array = Array(String(opt.get("both", "")).split("+", false))
 	var species := _pair("species", "")
 	var natures := _pair("nature", "")
-	var blueprints := _pair("blueprint", "")
 	var plans := _pair("plan", "any")
 	var takes := _pair("take", "")
 	var ids := NxContent.species_ids()
@@ -78,7 +77,7 @@ func _initialize() -> void:
 						_spend(m, ranks[side], rng, plans[side], takes[side])
 				else:
 					var id: StringName = StringName(species[side]) if species[side] != "" else ids[rng.randi_range(0, ids.size() - 1)]
-					m = _monster(id, ranks[side], rng, natures[side], blueprints[side], plans[side], takes[side])
+					m = _monster(id, ranks[side], rng, natures[side], plans[side], takes[side])
 				if side == lucky:
 					for g: String in gives:
 						if g.begins_with("node:"):
@@ -106,7 +105,7 @@ func _initialize() -> void:
 			print("BATTLE %d" % n)
 			for side in 2:
 				for u: NxUnit in teams[side]:
-					print("  side %d: %s HP %d AP %d Tempo %d · %s · %s" % [side + 1, u.name, NxBattle.copy_hp(u), u.max_ap, u.tempo, ", ".join(u.skills.map(func(c: Dictionary) -> String: return c.name)), ", ".join(u.traits)])
+					print("  side %d: %s HP %d AP %d Movement %d Speed %d · %s · %s" % [side + 1, u.name, NxBattle.copy_hp(u), u.max_ap, u.movement, u.speed, ", ".join(u.skills.map(func(c: Dictionary) -> String: return c.name)), ", ".join(u.traits)])
 			for st in b.units:
 				if st.statue:
 					print("  %s (side %d) at %s, stands %d" % [st.name, st.side + 1, st.pos, st.hp])
@@ -179,7 +178,6 @@ func _initialize() -> void:
 					_count(tally, "kin", String(sp.kin), won)
 					_count(tally, "element", String(sp.element), won)
 					_count(tally, "nature", String(m.nature), won)
-					_count(tally, "blueprint", String(m.blueprint), won)
 					var statue_nodes := 0
 					for id in m.nodes:
 						_count(tally, "node", String(id), won)
@@ -215,17 +213,15 @@ func _count(tally: Dictionary, group: String, key: String, won: int) -> void:
 	tally[k][1] += won
 
 
-## A monster as `Growth.random_monster` draws it, with what the options fix: its talent, its stat branch, its blueprint,
+## A monster as `Growth.random_monster` draws it, with what the options fix: its talent, its stat branch,
 ## the nodes it takes first and how it spends the other SP.
-func _monster(id: StringName, rank: int, rng: RandomNumberGenerator, nature: String, blueprint: String, plan: String, take: String) -> Dictionary:
+func _monster(id: StringName, rank: int, rng: RandomNumberGenerator, nature: String, plan: String, take: String) -> Dictionary:
 	var m := Growth.fresh(id, rng, rank)
 	if opt.has("talent"):
 		m.talent = int(opt["talent"])
 		m.specials = Growth.random_specials(NxContent.species(id), rng, m.talent)
 	if nature != "":
 		m.nature = StringName(nature)
-	if blueprint != "":
-		m.blueprint = StringName(blueprint)
 	_spend(m, rank, rng, plan, take)
 	return m
 
@@ -279,7 +275,8 @@ func _give(u: NxUnit, g: String) -> void:
 	match what:
 		"hp": u.max_hp += int(value); u.hp = u.max_hp
 		"ap": u.max_ap += int(value)
-		"tempo": u.tempo += int(value); u.pace = u.tempo
+		"movement": u.movement += int(value); u.pace = u.movement
+		"speed": u.speed += int(value)
 		"copy_rounds": u.copy_rounds = maxi(1, u.copy_rounds + int(value))
 		"copies", "copies_start", "statue_hits", "copy_hp_more": u.set(what, int(u.get(what)) + int(value))
 		"flag": u.set(value, true)

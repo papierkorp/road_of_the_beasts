@@ -7,7 +7,7 @@ extends RefCounted
 ## The monster `g` as it fights; with `all`, with every skill it knows instead of those it carries.
 static func monster(g: Dictionary, all := false) -> NxUnit:
 	var carried: Variant = null if all else loadout(g)
-	var u := unit(NxContent.species(g.species), g.nodes, g.nature, g.blueprint, Growth.stage(g.rank), g.specials, carried)
+	var u := unit(NxContent.species(g.species), g.nodes, g.nature, Growth.stage(g.rank), g.specials, carried)
 	u.rank = Growth.rank_name(g.rank)
 	return u
 
@@ -21,23 +21,25 @@ static func loadout(g: Dictionary) -> Array:
 
 
 ## The monster of a species with the nodes `taken` (their ids, as an Array or as the keys of a Dictionary).
-static func unit(sp: NxMonster, taken, nature: StringName = &"", blueprint: StringName = &"", stage := 1, specials: Array = [], carried: Variant = null) -> NxUnit:
+static func unit(sp: NxMonster, taken, nature: StringName = &"", stage := 1, specials: Array = [], carried: Variant = null) -> NxUnit:
 	var u := NxUnit.new()
 	u.species = sp.id
 	u.look = NxContent.look(sp.id)
 	u.name = sp.display_name
 	u.max_hp = sp.hp
 	u.max_ap = sp.ap
-	u.tempo = sp.tempo
-	if NxContent.BLUEPRINTS.has(blueprint):
+	u.movement = sp.movement
+	u.speed = sp.speed
+	if NxContent.GROWTH.has(nature):
 		for k in mini(stage - 1, 3):
-			var g: Array = NxContent.BLUEPRINTS[blueprint].growth[k]
+			var g: Array = NxContent.GROWTH[nature][k]
 			u.max_hp += int(g[0])
 			u.max_ap += int(g[1])
-			u.tempo += int(g[2])
+			u.movement += int(g[2])
 	for s in sp.skills:
 		u.skills.append(NxContent.card(s))
 		u.skills[-1]["own"] = true
+	u.skills.append(NxContent.card(NxContent.first_skill(sp)))
 	var nodes := NxContent.nodes(sp, nature, specials)
 	for n in nodes:                       # new skills first, so that a node may change a learned skill
 		if taken.has(n.id) and n.effect == "learn":
@@ -49,7 +51,7 @@ static func unit(sp: NxMonster, taken, nature: StringName = &"", blueprint: Stri
 		for more: Dictionary in n.get("more", []):      # a node may do a second thing: {effect, target, value}
 			_apply_node(u, more)
 	u.hp = u.max_hp
-	u.pace = u.tempo
+	u.pace = u.movement
 	if carried != null:                   # it knows more than it carries
 		u.skills = u.skills.filter(func(c: Dictionary) -> bool: return sp.skills.has(c.id) or (carried as Array).has(c.id))
 	return u
@@ -60,7 +62,8 @@ static func _apply_node(u: NxUnit, n: Dictionary) -> void:
 	match n.effect:
 		"hp": u.max_hp += int(n.value)
 		"ap": u.max_ap += int(n.value)
-		"tempo": u.tempo += int(n.value)
+		"movement": u.movement += int(n.value)
+		"speed": u.speed += int(n.value)
 		"copies": u.copies += int(n.value)
 		"copies_start": u.copies_start += int(n.value)
 		"copy_rounds": u.copy_rounds = maxi(1, u.copy_rounds - int(n.value))

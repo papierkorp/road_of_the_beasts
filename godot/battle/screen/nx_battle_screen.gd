@@ -53,7 +53,7 @@ var _bench_species: OptionButton
 var _bench_side: OptionButton
 ## Each [text, what, ...]: &"play", &"copy", &"statue", &"ground" with its terrain and the look of a Block, &"clear".
 var _bench_items: Array = []
-## AP and Tempo of a Copy on the show board, filled up after every action.
+## AP and Movement of a Copy on the show board, filled up after every action.
 const ENDLESS := 99
 
 
@@ -90,7 +90,7 @@ func _new_battle() -> void:
 
 ## The show board: the Block of every region and the four Flows, row by row from the far side. No
 ## monster stands on it: the tools of the left panel set Copies, Statues, Blocks and Flows and clear squares
-## (`_bench_tap`), nothing ends the battle, and a Copy has endless AP and Tempo.
+## (`_bench_tap`), nothing ends the battle, and a Copy has endless AP and Movement.
 func _lay_showcase() -> void:
 	b.terrain.fill(NxBattle.PLAIN)
 	b.block_look.clear()
@@ -501,7 +501,7 @@ func _show_card() -> void:
 	var seen: int = _view.inspected
 	var shown := b.units[seen] if seen >= 0 and b.units[seen].alive else b.active()
 	if shown == null and _setup.showcase:           # the show board while no Copy stands
-		_card.text = "[font_size=30][color=#%s]Show board[/color][/font_size]\nChoose on the left what a tap on a square sets: a [b]Copy[/b] or a [b]Statue[/b] of the chosen monster for the chosen side, a [b]Block[/b] of a region, a [b]Flow[/b], Plain ground, or nothing (the square is cleared).\n\nA Copy has endless AP and Tempo and may use a skill again and again. Both sides are played here, nothing ends the battle, and a Statue calls no Copies.%s" % [UiTheme.ACCENT.to_html(false), _square_text(_look)]
+		_card.text = "[font_size=30][color=#%s]Show board[/color][/font_size]\nChoose on the left what a tap on a square sets: a [b]Copy[/b] or a [b]Statue[/b] of the chosen monster for the chosen side, a [b]Block[/b] of a region, a [b]Flow[/b], Plain ground, or nothing (the square is cleared).\n\nA Copy has endless AP and Movement and may use a skill again and again. Both sides are played here, nothing ends the battle, and a Statue calls no Copies.%s" % [UiTheme.ACCENT.to_html(false), _square_text(_look)]
 		return
 	if shown == null:                         # a statue battle before it starts: what to do, and whose Statue is set
 		var t := "[font_size=30][color=#%s]Set your Statues[/color][/font_size]\n" % UiTheme.ACCENT.to_html(false)
@@ -708,7 +708,7 @@ func _after() -> float:
 			if e.type == "round" and e.text.begins_with("Round ") and not _lines.is_empty():
 				_lines.append(UiTheme.parting())
 			_lines.append("[color=#%s]%s[/color]" % [colour.to_html(false), e.text])
-	if _setup.showcase and b.active() != null:      # the show board: AP and Tempo never run out
+	if _setup.showcase and b.active() != null:      # the show board: AP and Movement never run out
 		b.active().ap = ENDLESS
 		b.active().pace = ENDLESS
 		b.active().used.clear()
@@ -851,7 +851,7 @@ func _refresh() -> void:
 		var q := b.units[b.queue[k]]
 		var l := Label.new()
 		var state := "▶ " if k == b.turn and not b.over else "    "
-		l.text = "%s%s · T%d · %d HP" % [state, q.name, q.tempo, q.hp]
+		l.text = "%s%s · Speed %d · %d HP" % [state, q.name, q.speed, q.hp]
 		if q.boost > 0:
 			l.text += "  +%d AP" % q.boost
 		if q.held == 1 or q.held == 2:
@@ -961,7 +961,7 @@ func _refresh() -> void:
 	if _my_turn() and _aim_skill < 0 and _aim_tamer < 0 and not _aim_seal:
 		for dir in 4:
 			if b.can_step(dir):
-				_view.steps[u.pos + NxBattle.DIRS[dir]] = {cost = b.step_cost(), tempo = b.step_tempo()}
+				_view.steps[u.pos + NxBattle.DIRS[dir]] = {cost = b.step_cost(), movement = b.step_movement()}
 	if mine and _aim_skill >= 0:
 		var card: Dictionary = u.skills[_aim_skill]
 		var aim := {dirs = [], cells = [], hits = {}, moves = {}, falls = []}
@@ -988,7 +988,7 @@ func _refresh() -> void:
 		else:
 			_hint.text = "Tap the second square."
 	elif _aim_skill < 0:
-		_hint.text = "Endless AP and Tempo" if _setup.showcase else "%d AP · %d Tempo" % [u.ap, u.pace]
+		_hint.text = "Endless AP and Movement" if _setup.showcase else "%d AP · %d Movement" % [u.ap, u.pace]
 	else:
 		var picked: Dictionary = u.skills[_aim_skill]
 		_hint.text = "%s: %s\n%s" % [picked.name, BattleTerms.card_text(picked, true), "Tap the side it shall face." if _aim_dir < 0 else ("Tap the marked square or confirm." if _own_square(picked).x >= 0 else "Tap again or confirm.")]
@@ -1021,12 +1021,12 @@ Copies: %d of %d · %s (the missing ones come after %d rounds)
 When it falls its Copies stay and no more come" % ["the next announced attack" if u.hp == 1 else "%d announced attacks" % u.hp, _plinth_text(u.mould),
 			b.copies_of(u), u.copies, left, u.copy_rounds] + _statue_traits(u)
 	if not b.units.has(u):                    # a monster before its Statue stands
-		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Tempo[/b] %d\nIts Statue: stands %s · %d of %d Copies at the start · the missing ones come after %d rounds\n" % [NxBattle.copy_hp(u), u.max_ap, u.tempo, "1 announced attack" if u.statue_hits <= 1 else "%d announced attacks" % u.statue_hits, mini(u.copies_start, u.copies), u.copies, u.copy_rounds]
+		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Movement[/b] %d · [b]Speed[/b] %d\nIts Statue: stands %s · %d of %d Copies at the start · the missing ones come after %d rounds\n" % [NxBattle.copy_hp(u), u.max_ap, u.movement, u.speed, "1 announced attack" if u.statue_hits <= 1 else "%d announced attacks" % u.statue_hits, mini(u.copies_start, u.copies), u.copies, u.copy_rounds]
 	else:
 		if _setup.showcase:
-			t += "A Copy · [b]HP[/b] %d/%d · [b]AP[/b] endless (%d) · [b]Tempo[/b] endless (%d)\n" % [u.hp, u.max_hp, u.max_ap, u.tempo]
+			t += "A Copy · [b]HP[/b] %d/%d · [b]AP[/b] endless (%d) · [b]Movement[/b] endless (%d) · [b]Speed[/b] %d\n" % [u.hp, u.max_hp, u.max_ap, u.movement, u.speed]
 		else:
-			t += "A Copy · [b]HP[/b] %d/%d · [b]AP[/b] %d/%d · [b]Tempo[/b] %d/%d\n" % [u.hp, u.max_hp, u.ap, u.max_ap, u.pace, u.tempo]
+			t += "A Copy · [b]HP[/b] %d/%d · [b]AP[/b] %d/%d · [b]Movement[/b] %d/%d · [b]Speed[/b] %d\n" % [u.hp, u.max_hp, u.ap, u.max_ap, u.pace, u.movement, u.speed]
 		if u.held == 3:
 			t += "Was held: cannot be held in its next turn\n"
 		elif u.held > 0:

@@ -110,7 +110,7 @@ const TAMER_FLAGS := {
 }
 ## What the tamer has beside its skills, bought with the same points: name → [shown name, what it does].
 const TAMER_PASSIVES := {
-	&"first": ["First Move", "On a tie in Tempo your side always goes first; when both sides have it, side one does."],
+	&"first": ["First Move", "On a tie in Speed your side always goes first; when both sides have it, side one does."],
 	&"head": ["Head Start", "Your Copies have 1 AP more in round 1."],
 	&"slot": ["Extra Slot", "You carry one more skill into a battle."],
 	&"bond": ["Bond", "Every hit an announced attack deals an own Statue gives one more use of a tamer skill in this battle."],
@@ -210,7 +210,7 @@ static func card_text(c: Dictionary, brief := false) -> String:
 			parts.append("at once · %d AP more in its next turn" % c.damage)
 			return " · ".join(parts)
 		&"wind":
-			parts.append("ends the turn · its Tempo is full again")
+			parts.append("ends the turn · its Movement is full again")
 			if c.damage > 0:
 				parts.append("%d AP more in its next turn" % c.damage)
 			return " · ".join(parts)

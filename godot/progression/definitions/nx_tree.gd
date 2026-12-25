@@ -15,7 +15,7 @@ extends Resource
 @export var statue_trait: StringName
 ## Element: the two paths of the Statue its monsters can walk (`path` of the nodes in `data/trees/statue.tres`).
 @export var statue_paths: Array[StringName] = []
-## Kin: the skill of Qi Gathering and that of Foundation. Element: its announced attack (Qi Gathering) and the skill of Foundation.
+## Kin: the skill of Qi Gathering and that of Foundation. Element: the skill of Qi Gathering, its announced attack (Foundation), that of Core.
 @export var skills: Array[StringName] = []
 ## Kin: traits of which a monster takes one at Immortal.
 @export var masteries: Array[StringName] = []

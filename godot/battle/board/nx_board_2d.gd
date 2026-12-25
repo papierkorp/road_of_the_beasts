@@ -614,8 +614,8 @@ func _draw() -> void:
 			if steps.has(p):
 				draw_circle(r.get_center(), _t * 0.13, UiTheme.OCHRE)
 				draw_arc(r.get_center(), _t * 0.13, 0.0, TAU, 32, UiTheme.INK, 2.0, true)
-				if steps[p].get("tempo", 0) > 0:
-					note = "1 T" if steps[p].cost == 0 else "1 T + %d AP" % steps[p].cost
+				if steps[p].get("movement", 0) > 0:
+					note = "1 M" if steps[p].cost == 0 else "1 M + %d AP" % steps[p].cost
 					note_color = UiTheme.JADE.darkened(0.2)
 				elif steps[p].cost == 0:
 					note = "free"

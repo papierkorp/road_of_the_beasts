@@ -48,12 +48,13 @@ static func example() -> BattleSetup:
 	return s
 
 
-static func _fighter(name: String, tempo: int, color: Color, skills: Array) -> NxUnit:
+static func _fighter(name: String, movement: int, color: Color, skills: Array) -> NxUnit:
 	var u := NxUnit.new()
 	u.name = name
 	u.max_hp = 5
 	u.max_ap = 3
-	u.tempo = tempo
+	u.movement = movement
+	u.speed = movement * 20
 	u.look = {id = &"", kin = 0, body = "auto", color = color, mark = &""}
 	u.skills.assign(skills)
 	return u

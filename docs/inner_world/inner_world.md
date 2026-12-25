@@ -14,7 +14,7 @@ The tamer's own world, beside the overworld.
 - **A home is the whole connected patch** the player chooses, 8 squares at least. A home lying both on its Kin's ground and in its Element's zone gives both gains.
 - **One monster for each full 8 squares:** 8 to 15 squares hold one, 16 to 23 two, and so on.
 - **A home's squares are taken:** once a home is filled, its squares count for no other home, so the same squares serve the Kin or the Element, not both as two homes.
-- **Any monster may live in any home;** what it gains differs by whether the ground fits its Kin, the zone its Element, or both. What each gives: not defined (T90).
+- **Any monster may live in any home;** what it gains differs by whether the ground fits its Kin, the zone its Element, or both. What it takes off the price of nodes: [§5](#growing-at-home); whether it gives more: not defined (T90).
 - **Breeding:** two monsters share one home, by a certain array or landmark; not worked out (T92).
 
 ## 2. Building It Out
@@ -104,15 +104,15 @@ Which buildings there are is a working value; how they are built and whether the
 ### Growing at Home
 
 - **Speaking to a monster** anywhere in the inner world opens its card with its five branches; its skill points ([monsters.md §6](../battle/monsters.md#6-growth)) are spent there. **The Heart** lists the tamer and every monster, those on the pasture too, and leads from there to the skill tree, to the place where a monster lives, or straight to its side.
-- **Points can be spent anew:** a whole branch is emptied and every skill point paid in it comes back. What was drawn (talent, stat branch, special branch, blueprint) stays.
-- **A home makes nodes cheaper,** by branch and for its own monsters alone: 20 SP without help, 15 with one fitting thing, 10 with both (the special branch: 20 or 15); with both, spending the branch anew is free, else it costs Qi (how much: not defined).
+- **Points can be spent anew:** a whole branch is emptied and every skill point paid in it comes back. What was drawn (talent, stat branch, special branch) stays.
+- **A home makes nodes cheaper,** by branch and for its own monsters alone: each of two fitting things takes a fifth off the full price ([monsters.md §6](../battle/monsters.md#6-growth); in the special branch only the second does); with both, spending the branch anew is free, else it costs Qi (how much: not defined).
 
 | Branch | First | Second |
 |---|---|---|
 | Kin | on the ground of its Kin | the landmark of its Kin |
 | Element | in the zone of its Element | the zone is of grade 2 or more |
 | Stats | a Training Ground touches the home | its harmony is good |
-| Special | a Lotus Pool of its own touches the home: this only opens the branch | its harmony is good: 15 SP |
+| Special | a Lotus Pool of its own touches the home: this only opens the branch | its harmony is good |
 | Its own skill | it has a home | the home has 12 squares for each of its monsters |
 | The tamer: all | a Meditation Pavilion stands | its harmony is good |
 

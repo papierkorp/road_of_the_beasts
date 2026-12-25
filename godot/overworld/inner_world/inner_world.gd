@@ -1938,9 +1938,9 @@ func _info_at(c: Vector2i) -> String:
 	for m: Dictionary in h.monsters:
 		var sp := NxContent.species(m.own.species)
 		var fits := _fits_for(m.own)
-		text += "\n%s (%s, %s): Kin %s, Element %s\na node costs: %s" % [sp.display_name, _kin_name(sp.kin), _kin_name(sp.element),
+		text += "\n%s (%s, %s): Kin %s, Element %s\nprices: %s" % [sp.display_name, _kin_name(sp.kin), _kin_name(sp.element),
 				"✓" if sp.kin == kin else "✗", "✓" if sp.element == element else "✗",
-				", ".join(Growth.BRANCHES.map(func(x: String) -> String: return "%s %s" % [x, "closed" if Growth.closed(x, fits) else str(Growth.COST[Growth.helped(x, fits)])]))]
+				", ".join(Growth.BRANCHES.map(func(x: String) -> String: return "%s %s" % [x, "closed" if Growth.closed(x, fits) else Growth.price_text(Growth.helped(x, fits))]))]
 	return text
 
 
@@ -2167,11 +2167,13 @@ func _lay_state(s: Dictionary) -> void:
 				who = Growth.fresh(StringName(who), _rng) if NxContent.species(StringName(who)) != null else {}
 			if who != {} and NxContent.species(who.species) != null:
 				who.merge({carried = []})              # saves from before a monster kept what it carries
+				Growth.trim(who)
 				_add_monster(_homes[i], who)
 	_pasture.assign(s.get("pasture", []).filter(func(g: Dictionary) -> bool: return NxContent.species(g.species) != null))
 	_tamer = s.get("tamer", Growth.fresh_tamer())
 	for g: Dictionary in _pasture + [_tamer]:
 		g.merge({carried = []})
+		Growth.trim(g)
 	_hand = s.get("blueprints", {})
 	for b: Dictionary in s.get("buildings", []):
 		var def := _building_def(str(b.get("id", "")))

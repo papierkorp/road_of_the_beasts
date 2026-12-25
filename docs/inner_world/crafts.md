@@ -29,7 +29,7 @@ Alchemy, smithing and arrays: what each makes, how, and from what.
 | Growth: Gather Qi | gives Qi | none | 1 |
 | Growth: Breakthrough | eases a breakthrough | one a breakthrough | 1 |
 | Battle: HP | +2 HP for a monster’s Copies, for good | once a stage | 1 |
-| Battle: Tempo | +1 Tempo, for good | once a stage | 2 |
+| Battle: Movement | +1 Movement, for good | once a stage | 2 |
 | Battle: AP | +1 AP, for good | once a monster | 3 |
 | World: World-Widening | a further piece of land | rare | 1 |
 | World: Swiftness, Calm Mind | faster walking; more from enlightenment | for a time | 1 |

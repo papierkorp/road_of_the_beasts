@@ -2,7 +2,7 @@
 
 What a monster is made of and how it grows. The battle itself: [battle.md](battle.md).
 
-- **This file owns** the two axes of a monster (Kin and Element), the rule every branch is built by, the shapes and upgrades of a skill, the Statue, talent, blueprint and the skills a monster carries.
+- **This file owns** the two axes of a monster (Kin and Element), the rule every branch is built by, the shapes and upgrades of a skill, the Statue, talent and the skills a monster carries.
 - **Status:** the rules are decided and are the specification of the rebuild; the numbers are working values until played (T70). Every name and number of the content is a draft.
 
 ## 1. A Monster
@@ -12,13 +12,13 @@ What a monster is made of and how it grows. The battle itself: [battle.md](battl
 | **Kin** | the body: Scaled, Winged, Stone … | fixed for the monster; shared with every monster of that Kin |
 | **Element** | the power: Fire, Water, Wood … | fixed for the monster; shared with every monster of that Element |
 | **Its own skill** | a skill no other monster has: an announced attack that neither pushes nor pulls | the monster |
-| **Start stats, look** | HP, AP, Tempo | the monster |
-| **Talent, stat branch, blueprint, special branch** | what differs between two monsters of one kind | drawn when the single monster spawns, and seen when it is caught |
+| **Start stats, look** | HP, AP, Movement, Speed | the monster |
+| **Talent, stat branch, special branch** | what differs between two monsters of one kind | drawn when the single monster spawns, and seen when it is caught |
 
 - **A monster is the mould of a Statue** whose Copies fight as it ([battle.md §2](battle.md#2-statue-and-copies)).
 - **64 monsters are built,** one per pair of Kin and Element; the aim is about 100.
-- **A monster starts with its own skill alone;** every other skill is a node to learn. **Every own skill is an announced attack without a push or a pull,** as is a skill taught by an own mastery. They differ by shape, reach or a rush, and some do **one thing besides** when they act: hold the Copies struck, leave Blocks or Flows, or give their Copy 1 AP. Pushing and pulling are learned.
-- **Start stats:** HP and Tempo add up to 6, with Tempo from 1 to 4; 3 AP, and 4 AP with a Tempo of 1 or 2. HP are the HP of a Copy.
+- **A monster starts with two skills:** the first of its Kin, which acts at once, and its own; every other skill is a node to learn. **Every own skill is an announced attack without a push or a pull,** as is a skill taught by an own mastery. They differ by shape, reach or a rush, and some do **one thing besides** when they act: hold the Copies struck, leave Blocks or Flows, or give their Copy 1 AP.
+- **Start stats:** HP and Movement add up to 6, with Movement from 1 to 4; 3 AP, and 4 AP with a Movement of 1 or 2. Speed is 4 to 72, no two monsters alike. HP are the HP of a Copy.
 
 ## 2. Kins
 
@@ -39,18 +39,18 @@ The Kin gives **what the body does for itself:** a passive for its Copies, body 
 
 ## 3. Elements
 
-The Element gives **the skills of its power,** the first its announced attack, and **the Statue:** a trait and two paths ([§5](#5-the-statue)).
+The Element gives **the skills of its power,** the second its announced attack, and **the Statue:** a trait and two paths ([§5](#5-the-statue)).
 
-| Element | Skills (Qi Gathering: its announced attack; Foundation; Core) | Statue trait | Statue paths |
+| Element | Skills (Qi Gathering; Foundation: its announced attack; Core) | Statue trait | Statue paths |
 |---|---|---|---|
-| Fire | Blaze, Spark, Flare | Kindle | Host, Call |
-| Water | Tidal Wave, Riptide, Geyser | Wrath | Stone, Plinth |
-| Wood | Lash, Gather, Second Wind | Bodyguard | Host, Stone |
-| Earth | Landslide, Wall, Rampart | Splinter | Stone, Host |
-| Metal | Needle Rain, Slash, Impale | Retaliation | Stone, Call |
-| Wind | Wind Blade, Squall, Gale | Far Call | Host, Plinth |
-| Shadow | Wail, Feint, Shade Step | Last Call | Stone, Call |
-| Thunder | Thunderstrike, Jolt, Overdrive | Fresh Call | Call, Plinth |
+| Fire | Spark, Blaze, Flare | Kindle | Host, Call |
+| Water | Riptide, Tidal Wave, Geyser | Wrath | Stone, Plinth |
+| Wood | Gather, Lash, Second Wind | Bodyguard | Host, Stone |
+| Earth | Wall, Landslide, Rampart | Splinter | Stone, Host |
+| Metal | Slash, Needle Rain, Impale | Retaliation | Stone, Call |
+| Wind | Squall, Wind Blade, Gale | Far Call | Host, Plinth |
+| Shadow | Feint, Wail, Shade Step | Last Call | Stone, Call |
+| Thunder | Jolt, Thunderstrike, Overdrive | Fresh Call | Call, Plinth |
 
 **One trigger for the traits that answer:** an enemy Copy announces an attack whose squares hold the Statue (Kindle, Splinter, Retaliation, Last Call; Wrath lasts while such an attack waits). Bodyguard, Far Call and Fresh Call change how its Copies come and fall. The overview of the game shows what each trait does.
 
@@ -73,18 +73,17 @@ The Element gives **the skills of its power,** the first its announced attack, a
 
 | Branch | Nodes | What stands in it |
 |---|---|---|
-| **Kin** | up to 17 | its passive (Qi Gathering) · 3 skills with their upgrades · 1 skill slot (Foundation) · at Immortal a mastery, **one of three** |
-| **Element** | up to 17 | its 3 skills with their upgrades, the first an announced attack · its Statue: a trait and two paths, at Immortal a mastery, **one of two** ([§5](#5-the-statue)) |
+| **Kin** | up to 16 | its passive (Qi Gathering) · 3 skills, the first known from the start, with their upgrades · 1 skill slot (Foundation) · at Immortal a mastery, **one of three** |
+| **Element** | up to 17 | its 3 skills with their upgrades, the second an announced attack · its Statue: a trait and two paths, at Immortal a mastery, **one of two** ([§5](#5-the-statue)) |
 | **The monster itself** | up to 5 | the 3 upgrades of its own skill · its own mastery (Immortal), **one of two:** a skill of its own, a passive, a change to its own skill, or something for its Statue |
-| **Stat branch** | 8 | 7 nodes of HP, AP, Tempo and damage, and at Immortal a mastery, **one of three;** one of four branches, drawn |
+| **Stat branch** | 8 | 7 nodes of HP, AP, Movement, Speed and damage, and at Immortal a mastery, **one of three;** one of four branches, drawn |
 | **Special branch** | 5 to 9 and the upgrades of its skills | drawn from the pool ([§7](#7-talent-and-the-special-pool)); opens at Core; at Immortal a mastery, **one of those drawn** |
 
-- **Every branch ends in a choice:** at Immortal it offers masteries, and the monster takes one, for no skill points.
-- **The masteries of the stat branches:** Bulwark: 4 HP · Steadfast · Evasive. Runner: 2 Tempo · Long Stride · Eager. Striker: 1 more damage of both kinds · 1 AP · Raptor. Balanced: 1 AP · 2 HP and 1 Tempo · 1 more damage of both kinds.
+- **Every branch ends in a choice:** at Immortal it offers masteries, and the monster takes one, for no skill points but where it says a price.
 - **One home for every special thing;** the pool hands them out. Scaled: the rush that pushes · Winged: the leap over · Stone: the heavy push · Flora: holding · Spirit: marker and swap · Beast: damage near · Aquatic: pulls that hurt · Earth: Blocks · Water: Flows · Shadow: turning an attack · Fire: the widest announced area · Thunder: announced at a distance · Wind: the longest push · Metal: damage near · Wood: saved AP.
-- **A mastery opens with 3 nodes learned in its branch,** an own one with every upgrade of its own skill; that of a Statue needs only the node before it. A working value.
-- **Stats stand in the stat branch only** (and a few in the pool): Kin and Element give no stat node. Vitality is HP, Swiftness Tempo, Drive AP.
-- **Far more nodes than can be learned** is meant: about 47 on average, of which about 10 are learned at the full price, about 21 at the lowest (§6).
+- **A mastery opens with 3 nodes learned in its branch,** an own one with 1 upgrade of its own skill; that of a Statue needs only the node before it. A working value.
+- **Stats stand in the stat branch only** (and a few in the pool): Kin and Element give no stat node. Vitality is HP, Swiftness Movement, Quickness 10 Speed, Drive AP. Speed is raised in the stat branch alone.
+- **Far more nodes than can be learned** is meant: about 46 on average without the masteries, of which about 10 are learned at the full price, about 16 at the lowest (reckoned, §6).
 
 ## 5. The Statue
 
@@ -92,34 +91,43 @@ A monster grows on two sides that **share its skill points:** what is spent on t
 
 | Path | Foundation | Immortal: its mastery |
 |---|---|---|
-| Stone | Firm Stone (60 SP): the Statue stands 2 announced attacks | Unbroken Stone: it stands one more |
+| Stone | Firm Stone (60 SP): the Statue stands 2 announced attacks | Unbroken Stone (60 SP): it stands one more; 3 hits are the exception |
 | Host | Third Copy (40 SP): 3 Copies at one time | Vanguard (60 SP): 2 Copies stand at the start |
 | Call | Quick Call (40 SP): the missing Copies come after 1 round | Hale Call: its Copies have 2 HP more |
 | Plinth | Sworn Plinth (20 SP): its own side can push and pull the Statue, 1 square per action; its own side is that of the Copy whose skill acts | Striding Plinth: it goes as far as the skill moves |
 
-- **A node says its price:** most cost 20 SP and a mastery none; nodes of the Statue, and such masteries of the pool and of single monsters, may cost 40 or 60. What makes a node cheaper ([§6](#6-growth)) does so by the same share.
+- **What raises a Statue by hits or Copies** costs 40 or 60 SP ([§6](#6-growth)), masteries of the pool and of single monsters too.
 - **A path ends in a mastery that needs the node before it; a Statue takes one** of the paths walked.
 
 ## 6. Growth
 
 Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for the tamer.
 
-- **Skill points (SP)** are the one currency of growth, for monsters and the tamer, in the battle and in the overworld alike; a working value. A new monster has 45; **each step inside a stage gives 15** (45 a stage; reaching a stage gives none): 225 in all. More SP are found in the overworld; which: not defined (T67).
-- **A node costs 20 SP,** a few 40 or 60 ([§5](#5-the-statue)), less by the monster's home ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)).
-- **A wild monster and one of another tamer** pay the full price; their first 3 nodes teach skills, as far as one is open.
-- **A stage opens the next tier of every branch** and adds the stats of the blueprint.
-- **Skills carried beside its own:** 2 at Qi Gathering and Foundation, 3 at Core and Immortal; one more by the slot of its Kin, one more by the slot of the pool. **Its own skill is always with it and takes no place.** Which skills it carries is chosen before the battle.
+- **Skill points (SP)** are the one currency of growth, for monsters and the tamer, in the battle and in the overworld alike; a working value. A new monster has 30; **each step inside a stage gives 15** (45 a stage; reaching a stage gives none): 210 in all. More SP are found in the overworld; which: not defined (T67).
+- **A node has one of five prices,** by what it does; a mastery is free but where it raises the Statue by hits or Copies. Each of two things of the monster's home takes a fifth off ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)):
 
-**The stat blueprint** is drawn when a monster spawns, more often the one its Kin leans to:
-
-| Blueprint | Foundation | Core | Immortal | Kins that lean to it |
+| Price | What costs it | Full | One help | Both |
 |---|---|---|---|---|
-| Sturdy | +2 HP | +2 HP | +2 HP | Scaled, Stone |
-| Swift | +1 Tempo | +2 HP | +1 Tempo | Winged, Swarm, Beast |
-| Tireless | +2 HP | +1 AP | +2 HP | Spirit |
-| Even | +2 HP | +1 Tempo | +2 HP | Flora, Aquatic |
+| Small | more damage of announced skills, a longer push or reach | 15 | 12 | 9 |
+| Normal | a skill, a shape, a cheaper skill, more damage of one skill at once, a passive, HP, Movement, Speed | 20 | 16 | 12 |
+| Strong | AP, a skill slot, more damage of all skills at once | 30 | 24 | 18 |
+| Great | Third Copy, Quick Call and their like | 40 | 32 | 24 |
+| Greatest | a hit more, a Copy more at the start | 60 | 48 | 36 |
 
-A stage adds one point. **A point of HP is 2 HP,** in a blueprint as in a Vitality node.
+- **A wild monster and one of another tamer** pay the full price; their first 3 nodes teach skills, as far as one is open.
+- **A stage opens the next tier of every branch** and adds what its stat branch says (below).
+- **Skills carried beside its own:** 2 at Qi Gathering and Foundation, 3 at Core and Immortal; one more by the slot of its Kin, one more by the slot of the pool. **Its own skill is always with it and takes no place;** the first skill of its Kin takes one. Which skills it carries is chosen before the battle.
+
+**What the stages add** comes from the stat branch the monster was drawn with, without a price:
+
+| Stat branch | Foundation | Core | Immortal |
+|---|---|---|---|
+| Bulwark | +2 HP | +2 HP | +2 HP |
+| Runner | +1 Movement | +2 HP | +1 Movement |
+| Striker | +2 HP | +1 AP | +2 HP |
+| Balanced | +2 HP | +1 Movement | +2 HP |
+
+**A point of HP is 2 HP,** here as in a Vitality node.
 
 ## 7. Talent and the Special Pool
 
@@ -134,7 +142,6 @@ A stage adds one point. **A point of HP is 2 HP,** in a blueprint as in a Vitali
 - **The special branch opens at Core,** at home only by a [Lotus Pool](../inner_world/inner_world.md#growing-at-home); its masteries, of which it takes one, open at Immortal. All are drawn at spawn and seen from then on.
 - **A node of the pool may shut out a Kin or an Element.** A skill of the pool brings its upgrades.
 - **The nodes of the pool:** passives, a skill slot, stats, a skill of its own (Tackle) and skills that have a home in a Kin or an Element, shut for its members.
-- **The masteries of the pool:** Overdrive (the skill) · 1 AP · Relentless · Juggernaut · Pack Leader · Fierce · Evasive · Steadfast · Deep Stone (the Statue stands one more attack) · Brood (one more Copy at one time).
 
 ## 8. The Monsters
 
