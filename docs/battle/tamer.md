@@ -55,7 +55,7 @@ Bought with the same skill points as the upgrades; the number is the tier.
 
 | Passive | What it does |
 |---|---|
-| First Move (1) | on a tie in Speed the own side goes first; when both sides have it, side one does |
+| First Move (1) | the own Copies have 10 more Speed |
 | Head Start (2) | the own Copies have 1 AP more in round 1 |
 | Extra Slot (2) | one more skill is carried |
 | Bond (3) | every hit an announced attack deals an own Statue gives the tamer one more use of a skill in this battle, whether one was used or not; the falling edge gives none |

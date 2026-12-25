@@ -851,7 +851,7 @@ func _refresh() -> void:
 		var q := b.units[b.queue[k]]
 		var l := Label.new()
 		var state := "▶ " if k == b.turn and not b.over else "    "
-		l.text = "%s%s · Speed %d · %d HP" % [state, q.name, q.speed, q.hp]
+		l.text = "%s%s · Speed %d · %d HP" % [state, q.name, b.speed_of(q), q.hp]
 		if q.boost > 0:
 			l.text += "  +%d AP" % q.boost
 		if q.held == 1 or q.held == 2:
@@ -1026,7 +1026,7 @@ When it falls its Copies stay and no more come" % ["the next announced attack" i
 		if _setup.showcase:
 			t += "A Copy · [b]HP[/b] %d/%d · [b]AP[/b] endless (%d) · [b]Movement[/b] endless (%d) · [b]Speed[/b] %d\n" % [u.hp, u.max_hp, u.max_ap, u.movement, u.speed]
 		else:
-			t += "A Copy · [b]HP[/b] %d/%d · [b]AP[/b] %d/%d · [b]Movement[/b] %d/%d · [b]Speed[/b] %d\n" % [u.hp, u.max_hp, u.ap, u.max_ap, u.pace, u.movement, u.speed]
+			t += "A Copy · [b]HP[/b] %d/%d · [b]AP[/b] %d/%d · [b]Movement[/b] %d/%d · [b]Speed[/b] %d\n" % [u.hp, u.max_hp, u.ap, u.max_ap, u.pace, u.movement, b.speed_of(u)]
 		if u.held == 3:
 			t += "Was held: cannot be held in its next turn\n"
 		elif u.held > 0:

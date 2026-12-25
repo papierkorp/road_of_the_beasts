@@ -110,7 +110,7 @@ const TAMER_FLAGS := {
 }
 ## What the tamer has beside its skills, bought with the same points: name → [shown name, what it does].
 const TAMER_PASSIVES := {
-	&"first": ["First Move", "On a tie in Speed your side always goes first; when both sides have it, side one does."],
+	&"first": ["First Move", "Your Copies have 10 more Speed."],
 	&"head": ["Head Start", "Your Copies have 1 AP more in round 1."],
 	&"slot": ["Extra Slot", "You carry one more skill into a battle."],
 	&"bond": ["Bond", "Every hit an announced attack deals an own Statue gives one more use of a tamer skill in this battle."],

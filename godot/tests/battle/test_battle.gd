@@ -387,7 +387,7 @@ func test_statues_are_set_in_the_order_of_speed_and_a_copy_comes_beside_in_a_fix
 	assert_int(mid.next_copy).is_equal(2)                          # it stays due
 
 
-func test_a_tie_in_speed_goes_to_side_one_and_first_move_of_side_two_turns_it() -> void:
+func test_a_tie_in_speed_goes_to_side_one_and_first_move_adds_to_speed() -> void:
 	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 3, [&"ram", &"rend"]))
 	assert_int(x.active().side).is_equal(0)
 	x.end_turn()

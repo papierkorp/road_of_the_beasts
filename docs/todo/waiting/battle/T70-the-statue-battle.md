@@ -14,7 +14,7 @@ After playing:
 - Do Copies come back too fast or too slowly? What makes three against one stand?
 - The tamer: which skills, upgrades and passives stay, and are 180 SP right for them?
 - A void to push into: wanted or not.
-- **Losing without a turn of one's own:** in one battle watched at Core, Stillness on the only Copy, Trade Places and an announced attack in round 1 felled the Statue in round 2 before its side had acted. Draft: Stillness takes no turn from the only Copy of a side.
+- **Losing without a turn of one's own:** in one battle watched at Core, Stillness on the only Copy, Trade Places and an announced attack in round 1 felled the Statue in round 2 before its side had acted. Idea of the user: tamer skills from round 2 on, in round 1 only by a mastery or a dear node; Stillness stays and shall be dear (draft: it takes both uses of a battle).
 
 ## To confirm (chosen without the user)
 
@@ -25,7 +25,6 @@ The reworked progression ([monsters.md](../../../battle/monsters.md)):
 - **Runner** has 2 nodes of Movement and 2 of Speed for its 4 of Tempo; Striker and Balanced one of Speed each; Second Wind fills Movement alone.
 - **The price of each kind of node** ([monsters.md §6](../../../battle/monsters.md#6-growth)); Unbroken Stone costs 60 SP; every node of the tamer is normal, 20 SP.
 - **The first skill of the Kin takes a carried slot.**
-- **First Move is worth next to nothing now:** it settles a tie, and no two monsters start with the same Speed. Draft: the own Copies have 10 more Speed.
 - **The stat branches feel dull:** the user thinks them over; they stay until then, without conditional values.
 - **Stat branch:** 7 nodes and a mastery, one of three; which masteries; with a point of HP at 2 HP, Giant gives 4 HP and Hale and Swift 2 HP.
 - **Special branch:** the pool has masteries too, 2 or 3 are drawn, one is taken; which they are; Swiftness of the pool gives 1.

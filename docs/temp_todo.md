@@ -20,7 +20,7 @@ Handover of 2026-12-26.
 
 - **Read first:** [vision.md](vision.md). The rules of battle, monsters and tamer are settled, the numbers stay working values; the game is rebuilt in a new repository the user creates, by [architecture.md](architecture.md), once the overworld is designed and built in `godot/` (T72, T67). The priority is the battle and the two progressions, without regard to the overworld.
 - **The rework is a draft** (T70; [monsters.md](battle/monsters.md)): 64 monsters, the 53 new ones not measured and not played; measured with the AI only ([S065 to S070](simulation_log.md)).
-- **The progression was reviewed and changed (2026-12-26):** Speed and Movement for Tempo, five prices with a fifth off for each help, the first Kin skill from the start, the Element's skill at once first, one upgrade for the own mastery, growth by the stat branch ([decisions.md](decisions.md)); built, not played, not measured; S071 and older series compare no longer.
+- **The progression was reviewed and changed (2026-12-26):** Speed and Movement for Tempo, five prices with a fifth off for each help, the first Kin skill from the start, the Element's skill at once first, one upgrade for the own mastery, growth by the stat branch (a draft, T109) ([decisions.md](decisions.md)); the stats and what sets Kin, Element and own skill apart are talked over first (T109, T108), without measuring; built, not played, not measured; S071 and older series compare no longer.
 - **The build:** setup, random battle, an AI battle, a show board, the overview, the overworld demo, the inner world ([godot/README.md](../godot/README.md)); **the battle is told everything it uses (`BattleSetup`) and there is one progression (`Growth`)**, the borders checked by a test ([architecture.md §1](architecture.md#1-principles)); one pause menu (`pause`, Escape); `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
 - **The models** (T63, T75, T79): 35 species are 3D models (`look/figures/monsters/*.glb`, Git LFS). **Motion is made in the model file with Blender, Godot code for it is kept small** ([raw/README.md](../raw/README.md)). None played.
 - **The look of the screens:** lacquer and bronze everywhere (`UiTheme`); the pictures of the monsters come from their models (`tools/portraits.gd -- models`).
@@ -42,16 +42,16 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Own skills and two monsters a pair: hunter of Statues and hunter of Copies, more things a skill does besides, 8 pairs first | as drafted | T108 |
-| 2 | Progression and economy: what other tamers pay for nodes; the first quest; amounts of Qi and spirit stones | wild full, middle regions one help, strong tamers both; the rest no draft yet | T96 |
-| 3 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 4 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
-| 5 | Crafts: what a sect's own craft offers beside the guild | a recipe or pattern the guild does not have, for a rank with the sect | T94 |
-| 6 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
-| 7 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
-| 8 | Frame: the 16 parts of the milestones; more points or skills from the overworld | the examples in the task | T67 |
-| 9 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
-| 10 | The artifact of the master (later, after progression and economy) | a bell from the master’s tomb, three stages from beast kings | T84 |
+| 1 | Stats: the same start for all, two strengths of five drawn, steps bought several times, talent for more steps | as drafted | T109 |
+| 2 | What sets Kin, Element and own skill apart: the Element changes the skills of the Kin; hunter of Statues and of Copies; 8 pairs first | as drafted | T108 |
+| 3 | Progression and economy: what other tamers pay for nodes; the first quest; amounts of Qi and spirit stones | wild full, middle regions one help, strong tamers both; the rest no draft yet | T96 |
+| 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
+| 5 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
+| 6 | Crafts: what a sect's own craft offers beside the guild | a recipe or pattern the guild does not have, for a rank with the sect | T94 |
+| 7 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
+| 8 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
+| 9 | Frame: the 16 parts of the milestones; more points or skills from the overworld | the examples in the task | T67 |
+| 10 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
 
 ## Waiting for the User
 
@@ -85,7 +85,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T93 | [Arrays and Their Zones](todo/to-clarify/inner_world/T93-arrays.md) | to-clarify | inner_world |
 | T94 | [Crafts as Occupations](todo/to-clarify/inner_world/T94-crafts-as-occupations.md) | to-clarify | inner_world |
 | T100 | [Variants of decorations](todo/to-clarify/inner_world/T100-variants-of-decorations.md) | to-clarify | inner_world |
-| T108 | [Own Skills Apart, Two Monsters a Pair](todo/to-clarify/monsters/T108-own-skills-and-two-monsters-a-pair.md) | to-clarify | monsters |
+| T108 | [What Sets Kin, Element and Own Skill Apart](todo/to-clarify/monsters/T108-what-sets-kin-element-and-own-skill-apart.md) | to-clarify | monsters |
+| T109 | [Stats from the Stat Branch](todo/to-clarify/monsters/T109-stats-from-the-stat-branch.md) | to-clarify | monsters |
 | T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
 | T96 | [Progression and Economy](todo/to-clarify/project/T96-progression-and-economy.md) | to-clarify | project |

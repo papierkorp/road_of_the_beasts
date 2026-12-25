@@ -29,6 +29,8 @@ const FLOWS := 4
 const SMALL_BOARD := 2
 ## The order in which a Statue looks for the square of a Copy beside it: north, west, south, east (`DIRS`).
 const BESIDE: Array[int] = [0, 3, 2, 1]
+## The Speed First Move of a tamer adds to its Copies.
+const FIRST_MOVE := 10
 ## The edge falls: at the start of round `EDGE_FIRST` and of every `EDGE_EVERY`-th round after it the outermost
 ## ring of the board falls with all that stands on it, until one square is left. `rings`: how many fell.
 const EDGE_FIRST := 6
@@ -381,6 +383,11 @@ func statues_of(side: int) -> Array[NxUnit]:
 
 # ---------------------------------------------------------------- the round
 
+## The Speed a Copy acts by: its own and what First Move of its tamer adds.
+func speed_of(u: NxUnit) -> int:
+	return u.speed + (FIRST_MOVE if tamers[u.side].passives.has(&"first") else 0)
+
+
 func _next_round() -> void:
 	round_no += 1
 	if not seal.is_empty() and round_no > int(seal.until):      # the Copy it was laid with has fallen
@@ -396,17 +403,16 @@ func _next_round() -> void:
 			if copies_of(st) >= st.copies:
 				st.next_copy = 0
 	# A tie in Speed goes to side one, in every round: between an announcement and its attack every other Copy
-	# has had a turn. First Move of side two alone turns it round, for the whole battle.
-	var first := 1 if tamers[1].passives.has(&"first") and not tamers[0].passives.has(&"first") else 0
+	# has had a turn.
 	var order: Array[NxUnit] = []
 	for u in units:
 		if u.alive and not u.statue:
 			order.append(u)
 	order.sort_custom(func(a: NxUnit, b: NxUnit) -> bool:
-		if a.speed != b.speed:
-			return a.speed > b.speed
+		if speed_of(a) != speed_of(b):
+			return speed_of(a) > speed_of(b)
 		if a.side != b.side:
-			return a.side == first
+			return a.side == 0
 		return a.slot < b.slot)
 	queue.clear()
 	for u in order:

@@ -118,7 +118,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 - **A stage opens the next tier of every branch** and adds what its stat branch says (below).
 - **Skills carried beside its own:** 2 at Qi Gathering and Foundation, 3 at Core and Immortal; one more by the slot of its Kin, one more by the slot of the pool. **Its own skill is always with it and takes no place;** the first skill of its Kin takes one. Which skills it carries is chosen before the battle.
 
-**What the stages add** comes from the stat branch the monster was drawn with, without a price:
+**What the stages add** comes from the stat branch the monster was drawn with, without a price (a draft, as are the start stats and Speed of each monster):
 
 | Stat branch | Foundation | Core | Immortal |
 |---|---|---|---|
