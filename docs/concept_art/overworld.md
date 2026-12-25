@@ -99,7 +99,7 @@ The pictures of the meadow keep the names they have; those of another region beg
 
 **Status: working value.**
 
-- **The usual room:** the roof is off; the back wall stands as a band seen from the front, the side walls are thin cut tops, the front wall is a low band with a gap for the entrance. No wall leans or runs together.
+- **The usual room:** the roof is off; the back wall stands as a band seen from the front, the side walls are thin cut tops, the front wall is a low band with a gap for the entrance. No wall leans or runs together. Doors with a leaf stand in the back wall; a side wall has a gap with two posts instead, for rooms that lie side by side.
 - **A place out of the ordinary** (a dream, a tomb, a secret realm): an island in the mist, without walls, its floor fading out at the edges.
 - **What rooms are for:** what happens in a wuxia story: workshops (smithing, alchemy, arrays), trade (trading houses, auction houses, a shop for each craft, markets with many stalls), elegant halls where sects and clans receive guests. Beside them: the quest hall and the scripture pavilion of a sect, teahouses, houses of beasts, arenas, the tomb of a master. Living and sleeping rooms are the exception: the hut of a hermit, an expert living alone in the wild, and that seldom. Townhouses, farmhouses and barns are fronts only.
 

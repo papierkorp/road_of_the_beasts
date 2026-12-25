@@ -49,10 +49,23 @@ script = ExtResource("3")
 what = "smithy_wall"
 
 [node name="SideLeft" type="Sprite2D" parent="Map/Walls"]
+position = Vector2(-9.6, 166.4)
+script = ExtResource("3")
+what = "smithy_side"
+deep = 2.6
+
+[node name="Gap" type="Sprite2D" parent="Map/Walls"]
+position = Vector2(-9.6, 332.8)
+script = ExtResource("3")
+what = "smithy_gap"
+leads_to = "res://overworld/interior/smithy_guild_grinding.tscn"
+arrive = "Start"
+
+[node name="SideLeft2" type="Sprite2D" parent="Map/Walls"]
 position = Vector2(-9.6, 437.333)
 script = ExtResource("3")
 what = "smithy_side"
-deep = 6.830
+deep = 2.11
 
 [node name="SideRight" type="Sprite2D" parent="Map/Walls"]
 position = Vector2(777.6, 437.333)
@@ -161,11 +174,6 @@ position = Vector2(739.2, 307.2)
 script = ExtResource("3")
 what = "smithy_ore_2"
 
-[node name="Grindstone" type="Sprite2D" parent="Map/Things"]
-position = Vector2(601.6, 345.6)
-script = ExtResource("3")
-what = "smithy_grindstone"
-
 [node name="Start" type="Marker2D" parent="Map"]
 position = Vector2(416, 366.08)
 
@@ -176,3 +184,7 @@ rotation = 3.1415927
 [node name="FromUpper" type="Marker2D" parent="Map"]
 position = Vector2(67.2, 236.8)
 rotation = 3.1415927
+
+[node name="FromGrinding" type="Marker2D" parent="Map"]
+position = Vector2(35.2, 281.6)
+rotation = 1.5707964

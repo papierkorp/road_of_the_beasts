@@ -8,7 +8,7 @@ extends Control
 ## - `Walls`: what is wall or hangs on it, a `RoomThing` each, in the order of the tree; it stops nobody.
 ## - `Things`: what stands on the floor, a `RoomThing` each; its base stops the feet.
 ## - `Start`: a Marker2D on the square the tamer comes in on; further ones for its other ways in, by name.
-## A `RoomThing` with `leads_to` is a door (`RoomDoor`) or stairs: each room and each storey is a scene of its own, and the
+## A `RoomThing` with `leads_to` is a door (`RoomDoor`), a gap in a side wall (`RoomGap`) or stairs: each room and each storey is a scene of its own, and the
 ## view fades from one into the next.
 
 const WORLD_SCENE := "res://overworld/world/world_demo.tscn"
@@ -76,6 +76,7 @@ var _clock := 0.0
 var _pause: PauseMenu
 var _glide := Glide.new()
 var _ways: Array[RoomThing] = []
+var _gaps: Array[RoomGap] = []
 var _doors := {}                           # RoomThing -> RoomDoor
 var _dark: ColorRect
 
@@ -98,24 +99,34 @@ func _ready() -> void:
 	$Map.visible = false                      # the plan; the room is built from it
 	var used := Rect2(_floor.get_used_rect())
 	_area = used.grow_individual(ROUND.x, ROUND.y, ROUND.z, ROUND.w)
+	for n in $Map/Walls.get_children():
+		if (n as RoomThing).what.ends_with("_gap"):
+			_gaps.append(RoomGap.new(n as RoomThing, _inside()))
+			_area = _area.merge(Rect2(_gaps[-1].floor_rect))
 	_lay_floor()
 	_shadows = Node2D.new()
 	_world.add_child(_shadows)
 	_stage = Node2D.new()
 	_stage.y_sort_enabled = true
 	_world.add_child(_stage)
+	var set_into := {}                        # RoomThing -> its node
 	var low := {}                             # RoomThing -> its node: the cut walls
 	for n in $Map/Walls.get_children():
 		var part := n as RoomThing
 		var holder: Node2D
-		if part.what.ends_with("_door"):
+		if part.what.ends_with("_gap"):
+			for g in _gaps:
+				if g.thing == part:
+					holder = g.posts(_t)
+			low[part] = holder
+		elif part.what.ends_with("_door"):
 			holder = RoomDoor.of(part.what, Vector2(part.size().x, part.size().z * Placeholder.FRONT) * _t)
 			_doors[part] = holder
 		else:
 			holder = RoomStairs.of(part.what, part.size().x * _t, part.size().y * _t) if part.what.ends_with("_stairs") else _picture_of(part)
 		if part.what.ends_with("_side") or part.what.ends_with("_front"):
 			low[part] = holder
-		if part.leads_to != "":
+		if part.leads_to != "" and not part.way().is_empty():
 			_ways.append(part)
 		if part.what.ends_with("_stairs_down"):     # one goes round the opening
 			_solids.append(Rect2(part.foot() - Vector2(part.size().x / 2.0, part.size().y - 0.5), Vector2(part.size().x, part.size().y - 0.5)))
@@ -123,12 +134,15 @@ func _ready() -> void:
 		elif part.what.ends_with("_stairs"):        # and onto the flight from its foot alone
 			for side: float in [-1.0, 1.0]:
 				_solids.append(Rect2(part.foot() + Vector2(side * part.size().x / 2.0 - 0.04, -part.size().y), Vector2(0.08, part.size().y - 0.1)))
-			_settle(holder, Rect2(-part.size().x / 2.0, -part.size().y, part.size().x, part.size().y))
+		set_into[part] = holder
 		_area = _area.expand(Vector2(_area.position.x, part.foot().y))
 		holder.position = part.foot() * _t
 		_world.add_child(holder)
 	_wall_shades()
 	_world.move_child(_shadows, -1)
+	for part in _ways:                        # nor the dark at the foot of the wall onto what goes through it
+		if part.what.contains("_stairs"):
+			_world.move_child(set_into[part], -1)
 	for part: RoomThing in low:               # no shadow falls onto the cut walls
 		_world.move_child(low[part], -1)
 	_world.move_child(_stage, -1)
@@ -206,6 +220,16 @@ func _leave() -> void:
 
 # ---------------------------------------------------------------- the room
 
+## The room itself without the doorstep, in squares.
+func _inside() -> Rect2:
+	var f := Rect2(_floor.get_used_rect())
+	for c in _floor.get_used_cells():
+		if _tile_at(c) == STEP_TILE:
+			f.size.y -= 1.0
+			break
+	return f
+
+
 func _tile_at(c: Vector2i) -> int:
 	return _floor.get_cell_atlas_coords(c).x
 
@@ -215,7 +239,7 @@ func _tile_at(c: Vector2i) -> int:
 func _fits(p: Vector2) -> bool:
 	var feet := Walker.box(p)
 	for corner: Vector2 in [feet.position, Vector2(feet.end.x, feet.position.y), Vector2(feet.position.x, feet.end.y), feet.end]:
-		if _tile_at(Vector2i(corner.floor())) < 0:
+		if _tile_at(Vector2i(corner.floor())) < 0 and not _gaps.any(func(g: RoomGap) -> bool: return g.holds(corner)):
 			return false
 	var now := Walker.box(_walker.pos)
 	for b in _solids:
@@ -238,7 +262,11 @@ func _lay_floor() -> void:
 			for c in _floor.get_used_cells():
 				if _tile_at(c) == tile:
 					part.draw_texture_rect_region(tex, Rect2(Vector2(c) * _t, Vector2.ONE * _t),
-							Rect2(Vector2(c) / FLOOR_SPAN * tex.get_size(), tex.get_size() / FLOOR_SPAN)))
+							Rect2(Vector2(c) / FLOOR_SPAN * tex.get_size(), tex.get_size() / FLOOR_SPAN))
+			if tile == FLOOR_TILE:
+				for g in _gaps:
+					part.draw_texture_rect_region(tex, Rect2(g.floor_rect.position * _t, g.floor_rect.size * _t),
+							Rect2(g.floor_rect.position / FLOOR_SPAN * tex.get_size(), g.floor_rect.size / FLOOR_SPAN * tex.get_size())))
 		_world.add_child(part)
 	var kerb := Node2D.new()
 	kerb.draw.connect(func() -> void:
@@ -347,15 +375,16 @@ func _shade(r: Rect2, toward: Vector2, dark: float) -> void:
 
 ## The dark along the foot of the back wall and of the side walls.
 func _wall_shades() -> void:
-	var f := Rect2(_floor.get_used_rect())
-	var rows := f.size.y
-	for c in _floor.get_used_cells():
-		if _tile_at(c) == STEP_TILE:              # the doorstep lies outside the room
-			rows = f.size.y - 1.0
-			break
+	var f := _inside()
 	_shade(Rect2(f.position, Vector2(f.size.x, 0.6)), Vector2.DOWN, 0.6)
-	_shade(Rect2(f.position, Vector2(0.45, rows)), Vector2.RIGHT, 0.45)
-	_shade(Rect2(Vector2(f.end.x - 0.45, f.position.y), Vector2(0.45, rows)), Vector2.LEFT, 0.45)
+	for side: int in [-1, 1]:
+		var from := f.position.y
+		var x := f.position.x if side < 0 else f.end.x - 0.45
+		for g in _gaps:                           # no wall, no dark; one gap a side
+			if g.side == side:
+				_shade(Rect2(x, from, 0.45, g.floor_rect.position.y - from), Vector2(-side, 0.0), 0.45)
+				from = g.floor_rect.end.y
+		_shade(Rect2(x, from, 0.45, f.end.y - from), Vector2(-side, 0.0), 0.45)
 
 
 ## The dark on the floor all round `r` (squares from the foot of `holder`), a little more to the lower right, under its picture.
@@ -383,18 +412,34 @@ func _lay_light() -> void:
 	_light.shader = preload("res://overworld/interior/room_light.gdshader")
 	_light.set_shader_parameter("size", _lit.size)
 	_light.set_shader_parameter("dusk", dusk)
-	var front := Vector3(_lit.end.y, _lit.end.x, _lit.position.x)
+	var parts := PackedVector4Array()
+	var room := _inside()
+	var foot := room.end.y
 	for n in $Map/Walls.get_children():
 		if (n as RoomThing).what.ends_with("_front"):
-			front.x = (n as RoomThing).foot().y
+			foot = (n as RoomThing).foot().y
+	parts.append(_lit_part(Rect2(room.position.x - 0.3, _lit.position.y, room.size.x + 0.6, foot - _lit.position.y)))
 	for c in _floor.get_used_cells():
 		if _tile_at(c) == STEP_TILE:
-			front.y = minf(front.y, c.x)
-			front.z = maxf(front.z, c.x + 1.0)
-	_light.set_shader_parameter("front", front - Vector3(_lit.position.y, _lit.position.x, _lit.position.x))
+			parts.append(_lit_part(Rect2(c, Vector2.ONE)))
+	for g in _gaps:
+		parts.append(_lit_part(g.floor_rect))
+	_light.set_shader_parameter("part_count", parts.size())
+	parts.resize(8)
+	_light.set_shader_parameter("parts", parts)
 	r.material = _light
 	_world.add_child(r)
+	for g in _gaps:
+		var end := g.dark(_t, OUTSIDE)
+		end.z_index = 1
+		_world.add_child(end)
 	_flicker()
+
+
+## A part of the room for the light: from and to, in squares from the corner of the light.
+func _lit_part(r: Rect2) -> Vector4:
+	var from := r.position - _lit.position
+	return Vector4(from.x, from.y, from.x + r.size.x, from.y + r.size.y)
 
 
 ## The light of the fires at this moment.
@@ -484,6 +529,10 @@ func _walk(dir: Vector2, delta: float) -> void:
 		var way := part.way()
 		if not way.is_empty() and Vector2(way.to).dot(dir) > 0.5 and Rect2(part.foot() + way.on.position, way.on.size).has_point(_walker.pos + Walker.FOOT.position * Vector2(0, 1)):
 			_go(part.leads_to, part.arrive)
+			return
+	for g in _gaps:
+		if g.thing.leads_to != "" and g.through(_walker.pos, dir):
+			_go(g.thing.leads_to, g.thing.arrive)
 			return
 	if not _walker.walk(dir, delta):
 		return
