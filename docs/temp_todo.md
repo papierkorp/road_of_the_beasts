@@ -27,10 +27,9 @@ Handover of 2026-12-25, after the first room was built (T105).
 - **Rooms (T105, T74):** **two smithies stand in the game** (map, east along the path); the guild's has a store room, an upper storey and a grinding room as a test; the mood of smithy, alchemy workshop and reception hall is chosen; each has a file with all its parts as prompts, with four furnaces, four cauldrons and four fire sources ([rooms](concept_art/overworld/rooms/README.md)); previews of the 11 other rooms, signs of the crafts and stalls are prompts too. Village, city and closed grounds differ ([overworld.md](concept_art/overworld.md#places)); regional differences wait for the game.
 - **The inner world** (T86, T90, T93): a ground now fills its squares (the uneven line lies on their edge); the user wants to change more there, not yet named; everything is a working value. T73 and T98 are rewritten for 60° and the pixel look, as are all prompts of the overworld now.
 - **Next, in this order:**
-  1. **User:** walks through the smithy, makes its other things ([smithy.md](concept_art/overworld/rooms/smithy.md); T105).
-  2. **User:** makes the 9 grounds and the 8 landmarks of the inner world ([grounds.md](concept_art/inner_world/grounds.md), [landmarks.md](concept_art/inner_world/landmarks.md); T104), and names what else is to change there (T86).
-  3. Agent: takes in the pictures sent; after the smithy is liked, builds the alchemy workshop the same way (T104, T105).
-  4. **User:** talks over progression and economy (T96).
+  1. **User:** talks over progression, the inner world and its buildings (T91, then T90, T94, T96).
+  2. Agent: lays the city out on the map with blocks (gate, square, street, guild halls, trading house); **User:** makes its few large pictures ([outside.md](concept_art/overworld/buildings/outside.md); T74).
+  3. Later: the grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105): breadth before depth.
 - **Not looked through:** T63, T67, T70 and T72 were not touched. **Nobody checked:** the reworked content by hand; the battle on a phone; the new motions in the game.
 - **Tests:** 37 cases, 0 failures, run on 2026-12-25, headless.
 
@@ -40,12 +39,12 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Progression and economy: the first quest; amounts of Qi and spirit stones | no draft yet | T96 |
-| 2 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 3 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
-| 4 | Crafts: what a sect's own craft offers beside the guild | a recipe or pattern the guild does not have, for a rank with the sect | T94 |
-| 5 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
-| 6 | Inner world: what a landmark gives; the variants and upgrades of buildings | with the question of T90 | T91 |
+| 1 | Inner world: fewer buildings, one place for each progression; three levels with a pick of one of two; what a landmark gives | as drafted | T91 |
+| 2 | Progression and economy: the first quest; amounts of Qi and spirit stones | no draft yet | T96 |
+| 3 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
+| 4 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
+| 5 | Crafts: what a sect's own craft offers beside the guild | a recipe or pattern the guild does not have, for a rank with the sect | T94 |
+| 6 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
 | 7 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
 | 8 | Frame: the 16 parts of the milestones; more points or skills from the overworld | the examples in the task | T67 |
 | 9 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
