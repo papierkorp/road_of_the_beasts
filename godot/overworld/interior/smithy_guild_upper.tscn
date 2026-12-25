@@ -70,7 +70,7 @@ what = "smithy_front"
 wide = 2.66667
 
 [node name="StairsDown" type="Sprite2D" parent="Map/Walls"]
-position = Vector2(41.6, 320)
+position = Vector2(41.6, 352)
 script = ExtResource("3")
 what = "smithy_stairs_down"
 leads_to = "res://overworld/interior/smithy_guild.tscn"

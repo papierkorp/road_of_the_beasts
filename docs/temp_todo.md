@@ -27,7 +27,7 @@ Handover of 2026-12-25, after the first room was built (T105).
 - **Rooms (T105, T74):** **two smithies stand in the game** (map, east along the path); the guild's has a door, a store room and an upper storey as a test; the mood of smithy, alchemy workshop and reception hall is chosen; each has a file with all its parts as prompts, with four furnaces, four cauldrons and four fire sources ([rooms](concept_art/overworld/rooms/README.md)); previews of the 11 other rooms, signs of the crafts and stalls are prompts too. Village, city and closed grounds differ ([overworld.md](concept_art/overworld.md#places)); regional differences wait for the game.
 - **The inner world** (T86, T90, T93): a ground now fills its squares (the uneven line lies on their edge); the user wants to change more there, not yet named; everything is a working value. T73 and T98 are rewritten for 60° and the pixel look, as are all prompts of the overworld now.
 - **Next, in this order:**
-  1. **User:** walks through the smithy, sends the chosen stairs down (1), upper floor (4), anvil (1), then makes its other things ([smithy.md](concept_art/overworld/rooms/smithy.md); T105).
+  1. **User:** walks through the smithy, makes its other things ([smithy.md](concept_art/overworld/rooms/smithy.md); T105).
   2. **User:** makes the 9 grounds and the 8 landmarks of the inner world ([grounds.md](concept_art/inner_world/grounds.md), [landmarks.md](concept_art/inner_world/landmarks.md); T104), and names what else is to change there (T86).
   3. Agent: takes in the pictures sent; after the smithy is liked, builds the alchemy workshop the same way (T104, T105).
   4. **User:** talks over progression and economy (T96).

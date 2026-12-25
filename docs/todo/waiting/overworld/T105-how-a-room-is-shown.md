@@ -1,7 +1,7 @@
 # T105 · How a Room Is Shown
 
 **Decided:** the usual room with its walls cut low, places out of the ordinary as an island in the mist, the mood of smithy, alchemy workshop and reception hall; the furnace and the cauldron as the heart, in several kinds; working values ([overworld.md](../../../concept_art/overworld.md#rooms)).
-**Built/Measured:** the smithy as a scene laid out in the editor, twice: `smithy.tscn` with the brick forge, `smithy_guild.tscn` with the dragon furnace ([godot/README.md](../../../../godot/README.md)); the guild's has a door into a store room and stairs to an upper storey, as a test; in with pictures: both floors, back wall, front wall, both furnaces, tongs and hammers, door, stairs up; the other things are placeholders. The parts of the three rooms as prompts ([rooms](../../../concept_art/overworld/rooms/README.md)).
+**Built/Measured:** the smithy as a scene laid out in the editor, twice: `smithy.tscn` with the brick forge, `smithy_guild.tscn` with the dragon furnace ([godot/README.md](../../../../godot/README.md)); the guild's has a door into a store room and stairs to an upper storey, as a test; in with pictures: both floors, back wall, front wall, both furnaces, tongs and hammers, anvil, door, stairs, upper floor; the other things are placeholders. The parts of the three rooms as prompts ([rooms](../../../concept_art/overworld/rooms/README.md)).
 **Waiting for:** the user walks through the smithy, and makes its things.
 **Prerequisites:** the look of the world (T101); which rooms there are (T74).
 **Sources:** the user's choice among 24 previews.
