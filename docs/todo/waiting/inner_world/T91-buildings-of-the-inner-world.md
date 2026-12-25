@@ -1,0 +1,29 @@
+# T91 · Buildings of the Inner World
+
+**Decided:** working values ([inner_world.md](../../../inner_world/inner_world.md)): the Heart alone is enough to grow, no other building is ever needed; the 11 buildings of §5 and the landmarks; skill points, the price of a node by the home, the bond, several of one building; masteries from 3 nodes; a blueprint is a single thing with wishes of its own, used up when built; the tamer by the same points.
+**Built/Measured:** the inner world of the build has all of it to try: blueprints with drawn wishes, arrows while placing, the card of a monster and of the tamer, the list of the Heart, the grades of an array, the question before a bond breaks. The battle does not read it. Counted over all 64 monsters, SP spent at random, masteries apart: 47 nodes on average; learned at 20 SP 10, with two branches at 10 SP 15, with all at 10 SP 20 to 21. Not played.
+**Waiting for:** the user tries it in the inner world.
+**Prerequisites:** none.
+
+## To confirm (chosen without the user)
+
+1. **Three wishes a blueprint:** a zone it likes, a ground or a decoration beside it that it likes, one that it does not. Garden grass and other buildings are never named.
+2. **Good feng shui** is both likes met and the dislike not.
+3. **Workshops, Pavilion, Spirit Field and Wind Gate always like their own zone;** only the Training Ground and the Lotus Pool draw it too.
+4. **Taken down, a building gives its blueprint back** with the same wishes, so that moving it costs nothing.
+5. **A home is larger than needed** from 12 squares for each of its monsters.
+6. **A higher grade of a zone** is grade 2 or more.
+7. **The tamer's upgrades and passives are one branch,** so the bond empties them all at once.
+8. **Growing by speaking to a monster;** the Heart lists all and holds the tamer's card.
+9. **The Heart can be moved,** never taken away.
+
+## Later
+
+- The upgrade “Second Hearth” of [§6](../../../inner_world/inner_world.md#6-what-opens-when) (a cauldron and a forging furnace may stand twice) gives nothing, since every building may stand several times: it needs another effect.
+- What good feng shui gives the buildings that make nothing cheaper.
+- The Qi for emptying a branch; breakthroughs; more SP from the overworld (T96, T67).
+- Feng shui as a fourth craft that makes blueprints of one's own.
+- Skill points, prices and masteries in the battle (T70).
+- How buildings are built, whether they have levels, picks or variants.
+
+**Done when:** the user has tried it and the points above are confirmed or changed.

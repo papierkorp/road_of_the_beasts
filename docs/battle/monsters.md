@@ -84,6 +84,7 @@ A shape upgrade takes a skill one step up its family.
 - **Every branch ends in a choice:** at Immortal it offers masteries, and the monster takes one, for no rise.
 - **The masteries of the stat branches:** Bulwark: 4 HP · Steadfast · Evasive. Runner: 2 Tempo · Long Stride · Eager. Striker: 1 more damage of both kinds · 1 AP · Raptor. Balanced: 1 AP · 2 HP and 1 Tempo · 1 more damage of both kinds.
 - **One home for every special thing;** the pool hands them out. Scaled: the rush that pushes · Winged: the leap over · Stone: the heavy push · Flora: holding · Spirit: marker and swap · Beast: damage near · Aquatic: pulls that hurt · Earth: Blocks · Water: Flows · Shadow: turning an attack · Fire: the widest announced area · Thunder: announced at a distance · Wind: the longest push · Metal: damage near · Wood: saved AP.
+- **A mastery opens with 3 nodes learned in its branch,** an own one with every upgrade of its own skill; that of a Statue needs only the node before it. A working value, built in the inner world alone (T70).
 - **Stats stand in the stat branch only** (and a few in the pool): Kin and Element give no stat node. A stat node is named by its stat: Vitality (HP), Swiftness (Tempo), Drive (AP), numbered inside a branch.
 - **Far more nodes than can be learned** is meant: about 47 on average, of which about 10 are learned by the steps alone (§6).
 
@@ -105,7 +106,7 @@ A monster grows on two sides that **share its rises:** a rise spent on the Statu
 
 Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for the tamer.
 
-- **Skill points (SP), a working value, not built:** a rise is paid out as 15 SP, 225 in all; a node costs 20 SP for each rise named in this file, less by the monster's home ([inner_world.md §5](../inner_world/inner_world.md#5-buildings)). More SP are found in the overworld; which: not defined (T67).
+- **Skill points (SP), a working value, built in the inner world, not in the battle (T70):** a rise is paid out as 15 SP, 225 in all; a node costs 20 SP for each rise named in this file, less by the monster's home ([inner_world.md §5](../inner_world/inner_world.md#5-buildings)). More SP are found in the overworld; which: not defined (T67).
 - **A monster starts with 3 rises:** it has begun to cultivate. **Each step inside a stage gives 1 rise** (3 a stage; reaching a stage gives none): 12, with the 3 at the start 15 in all. What a node costs: [§5](#5-the-statue). A wild monster has spent its first 3 rises on skills, as far as one was open.
 - **A stage opens the next tier of every branch** and adds the stats of the blueprint.
 - **Skills carried beside its own:** 2 at Qi Gathering and Foundation, 3 at Core and Immortal; one more by the slot of its Kin, one more by the slot of the pool. **Its own skill is always with it and takes no place.** Which skills it carries is chosen before the battle.

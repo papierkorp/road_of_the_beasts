@@ -21,7 +21,7 @@ The game around the battle.
 
 ## 2. The Materials of the First Stage
 
-Working values, to be tried in the game. The first stage takes about 3 hours, 18 days of about 10 minutes, and needs about 194 materials from outside, about 3 gathering places a day; the 20 Kin materials for arrays and landmarks come from the homes. What materials are: [inner_world.md §4](../inner_world/inner_world.md#4-crafts).
+Working values, to be tried in the game. The first stage takes about 3 hours, 18 days of about 10 minutes, and needs about 194 materials from outside, about 3 gathering places a day; the 20 Kin materials for arrays and landmarks come from the homes. What materials are: [crafts.md](../inner_world/crafts.md).
 
 | What is made | How many | Materials for each |
 |---|---|---|

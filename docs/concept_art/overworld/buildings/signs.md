@@ -2,7 +2,7 @@
 
 Each craft has a sign of its own, seen outside at its building, inside on the wall and, where it is large enough, on the robes of its people; each is a complete code block to copy.
 
-**Status: draft, untried.** The sign is one pale shape without a ground, so that the game can color it and lay it on a board, a banner, a wall or a robe. Each is the sign of the one guild of its craft ([inner_world.md](../../../inner_world/inner_world.md#4-crafts)); a sect has its own.
+**Status: draft, untried.** The sign is one pale shape without a ground, so that the game can color it and lay it on a board, a banner, a wall or a robe. Each is the sign of the one guild of its craft ([crafts.md](../../../inner_world/crafts.md)); a sect has its own.
 
 ## 1. Alchemy · `sign_alchemy.png`
 

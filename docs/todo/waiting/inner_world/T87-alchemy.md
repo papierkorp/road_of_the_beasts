@@ -1,6 +1,6 @@
 # T87 · Alchemy
 
-**Decided:** working values ([inner_world.md §4](../../../inner_world/inner_world.md#4-crafts)): alchemy has its place in the inner world; pills make monsters and the tamer stronger; recipes are found by trying.
+**Decided:** working values ([crafts.md](../../../inner_world/crafts.md)): alchemy has its place in the inner world; pills make monsters and the tamer stronger; recipes are found by trying.
 **Waiting for:** what a battle gives and how a step is gained (T67).
 **Prerequisites:** T67, T92 (planting).
 **Sources:** the alchemy before the cut (git `b02a6d0^:docs/overworld.md` §6.6 and §7.5).

@@ -14,7 +14,7 @@ Each a draft. Working values: the land by pieces, systems opening with the tamer
 
 ## To confirm (chosen without the user)
 
-- The buildings in the build: Heart of the World (3 × 3, placeable anywhere, not fixed yet), Meditation Pavilion, Drying Loft, Spirit Spring, Spirit Field, Lotus Pool, Tempering Pit and Incubation Pagoda (2 × 2), Storehouse (3 × 2), Wind Gate (2 × 1) and Hall of the Legacy (4 × 3) added as buildings; the anchor 0.55 squares wide, half tinted by its zone.
+- The buildings in the build: Heart of the World (3 × 3, stands from the start, can be moved), Meditation Pavilion, Spirit Field, Lotus Pool and Incubation Pagoda (2 × 2), Training Ground (3 × 2), Wind Gate (2 × 1) and Hall of the Legacy (4 × 3) added as buildings; the anchor 0.55 squares wide, half tinted by its zone.
 - Two views (asked for by the user): the walk view is entered first; `B` (`inner_view`) switches; home edges and the info only in the build view; zoom limits.
 - The start land 16 × 10 squares of garden grass; 5 squares round the land kept in view; the key `I` (`inner_world`), lay with the left and take away with the right mouse button (`inner_place`, `inner_remove`), turn a piece with `R` (`inner_rotate`).
 - Three pieces offered at a time, one replaced when laid; a piece's new squares are garden grass.

@@ -1,6 +1,6 @@
 # T94 · Crafts as Occupations
 
-**Decided:** working values ([inner_world.md §4](../../../inner_world/inner_world.md#4-crafts)): alchemy, smithing and arrays each an optional occupation with its own tree; learning is never given; everything they make can be bought, making it oneself is cheaper; crafts are made in the overworld, a workshop in the inner world is a convenience; a craft rises by quests, a new rank by a challenge, one ladder with the standing at the guild or sect; one guild per craft, everywhere; sects and clans with a craft of their own only in their territory.
+**Decided:** working values ([crafts.md](../../../inner_world/crafts.md)): alchemy, smithing and arrays each an optional occupation with its own tree; learning is never given; everything they make can be bought, making it oneself is cheaper; crafts are made in the overworld, a workshop in the inner world is a convenience; a craft rises by quests, a new rank by a challenge, one ladder with the standing at the guild or sect; one guild per craft, everywhere; sects and clans with a craft of their own only in their territory.
 **Prerequisites:** none; T87, T88 and T93 hold the crafts themselves.
 
 ## For the user to decide

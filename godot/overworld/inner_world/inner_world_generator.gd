@@ -171,7 +171,7 @@ static func _homes(w: InnerWorld, rng: RandomNumberGenerator) -> void:
 		for k in w._room_of(h):
 			var fitting := species.filter(func(id: StringName) -> bool: return NxContent.species(id).kin == kin)
 			var pool: Array = fitting if not fitting.is_empty() and rng.randf() < 0.7 else species
-			w._add_monster(h, pool[rng.randi() % pool.size()])
+			w._add_monster(h, InnerGrowth.fresh(pool[rng.randi() % pool.size()], rng, rng.randi_range(0, NxBuild.tamer_max_rank())))
 		if rng.randf() < 0.5:
 			var kin_id: String = String(kin) if kin != &"" else InnerWorld.LANDMARKS[rng.randi() % InnerWorld.LANDMARKS.size()].id
 			for s in squares:

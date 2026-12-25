@@ -32,7 +32,8 @@
 | [`docs/battle/monsters.md`](docs/battle/monsters.md) | Die Monster: Kin und Element, die Regel der Äste, drei Upgrades je Skill, Wachstum, Talent, Blueprint, Special-Pool | 12 000 |
 | [`docs/battle/tamer.md`](docs/battle/tamer.md) | Der Tamer: Tamer-Skills, ihre Upgrades, Passive, Stufen | 8 000 |
 | [`docs/overworld/overworld.md`](docs/overworld/overworld.md) | Das Spiel um den Kampf; bisher nur, was gesetzt ist | 25 000 |
-| [`docs/inner_world/inner_world.md`](docs/inner_world/inner_world.md) | Die innere Welt: Bewohner, Ausbau und Wachstum, Böden, Gebäude, Feng Shui, Handwerk | 12 000 |
+| [`docs/inner_world/inner_world.md`](docs/inner_world/inner_world.md) | Die innere Welt: Bewohner, Ausbau und Wachstum, Böden, Gebäude, Feng Shui | 12 000 |
+| [`docs/inner_world/crafts.md`](docs/inner_world/crafts.md) | Das Handwerk: Alchemie, Schmieden, Arrays; Pillen und Materialien | 8 000 |
 | [`docs/decisions.md`](docs/decisions.md) | Entscheidungsprotokoll: Entscheidung, Verworfenes, Grund | wächst nur zeilenweise |
 | [`docs/temp_todo.md`](docs/temp_todo.md) | Einstieg jeder Sitzung: Stand, offene Fragen, worauf gewartet wird, Aufgabentabelle | 10 000 ohne die erzeugte Tabelle |
 | [`docs/todo/`](docs/todo/) | Eine Datei je Aufgabe, in Ordnern nach Status und Epic; der Ordner ist der Status | 6 000 je Aufgabe |

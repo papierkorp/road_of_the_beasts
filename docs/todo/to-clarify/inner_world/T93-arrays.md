@@ -1,6 +1,6 @@
 # T93 · Arrays and Their Zones
 
-**Decided:** working values ([inner_world.md §2](../../../inner_world/inner_world.md#2-building-it-out)): the zones as the eight Elements and zones of other kinds, and their uses (the table in §2); an array lays its zone by four anchors, independent of the pieces of land: the rectangle they span, areas never overlapping; arrays also in the overworld; an Element is made stronger by the grade of its array, a Kin by its landmark; arrays are the third craft (T94); it gets a craft puzzle of its own (the user); its parts are made by planting flags ([§4](../../../inner_world/inner_world.md#4-crafts)).
+**Decided:** working values ([inner_world.md §2](../../../inner_world/inner_world.md#2-building-it-out)): the zones as the eight Elements and zones of other kinds, and their uses (the table in §2); an array lays its zone by four anchors, independent of the pieces of land: the rectangle they span, areas never overlapping; arrays also in the overworld; an Element is made stronger by the grade of its array, a Kin by its landmark; arrays are the third craft (T94); it gets a craft puzzle of its own (the user); its parts are made by planting flags ([crafts.md](../../../inner_world/crafts.md)).
 **Built/Measured:** a prototype of the craft puzzle (`godot/overworld/arrays/`, main menu “Arrays (prototype)”).
 **Waiting for:** the craft puzzle to be tried in the game; nothing to decide the parts, the further anchor pictures wait for them (the user).
 **Prerequisites:** none; T90, T91 and T92 build on it.

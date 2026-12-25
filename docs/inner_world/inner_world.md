@@ -2,7 +2,7 @@
 
 The tamer's own world, beside the overworld.
 
-- **This file owns** the rules of the inner world: who lives there, how it is built out and grows, its grounds, zones and buildings, feng shui, and the crafts made there.
+- **This file owns** the rules of the inner world: who lives there, how it is built out and grows, its grounds, zones and buildings, and feng shui.
 - **The frame** stands in [vision.md §5](../vision.md#5-the-inner-world) and holds over this file.
 - **Status:** every rule here is a working value, set by the user to be tried in the game: whether it is too much, deep enough, fun or overwhelming is not known. What is open stands in the tasks of the epic `inner_world` ([temp_todo.md](../temp_todo.md)).
 
@@ -21,7 +21,7 @@ The tamer's own world, beside the overworld.
 
 - **The tamer builds it out alone:** grounds, things and buildings, which come from the overworld as blueprints, built with materials, or bought.
 - **Only the Heart of the World stands from the start,** and it is enough: the tamer and every monster can grow with it alone. No other building is ever needed to get on; each one helps, and the player builds which and where they like, so that no two inner worlds look alike.
-- **A blueprint of a building** names its materials; with all in the inventory it can be built. Plain ones are bought in towns, rare ones found or won; learning a craft gives that of its workshop.
+- **A blueprint is a single thing** with wishes of its own (§3), drawn when it is found: two of one kind of building differ. It names its materials; with all in the inventory it can be built, and that uses it up. A further building needs a further blueprint. Taken down, a building gives its blueprint back with the same wishes. The Heart has none. Plain ones are bought in towns, rare ones found or won; learning a craft gives one of its workshop.
 - **Upgrades of the inner world** come with the tamer's stage rises, as choices in its tree: one picked shuts out the other ([tamer.md §2](../battle/tamer.md#2-stages)); which they are: §6.
 - **A building is upgraded twice with materials,** which makes it stronger. A rare blueprint is a variant with an ability of its own (as a cauldron that brews two pills at once): the building is changed where it stands and keeps its upgrades.
 - **Systems open with the tamer's stages,** so that the start is easy to learn; alchemy and smithing are there from the start, as materials are (§6).
@@ -46,7 +46,7 @@ The tamer's own world, beside the overworld.
 | Zone | Its sky | Wished for by |
 |---|---|---|
 | Fire | embers, warm light | the Alchemy Cauldron |
-| Water | mist, cool light | the Lotus Pool |
+| Water | mist, cool light | single blueprints (§3) |
 | Wood | drifting pollen, green light | the Spirit Field |
 | Earth | dust in low sun | the Heart |
 | Metal | glints, clear cold light | the Forging Furnace, the Array Workshop |
@@ -72,52 +72,16 @@ The tamer's own world, beside the overworld.
 
 ## 3. Feng Shui
 
-- **Wish lists:** every building and thing names on its card what it likes and what it does not, one to three wishes, each +1 or −1; a wish may name a zone, a ground, or a building or thing that touches it. The sum is its harmony.
+- **Every blueprint has three wishes:** a zone it likes, something beside it that it likes (a ground or a decoration) and something beside it that it does not. A building with a zone in the table of §5 always likes that zone; the others are drawn for each blueprint.
+- **Harmony** is the likes met less the dislikes met. **Good feng shui:** both likes met, the dislike not.
 - **A neighbour touches an edge,** not only a corner; each counts once. Skies and monsters have no wishes and are no neighbours.
-- **Harmony never changes a number of the battle itself:** it changes how well a building works (its yield, the quality of what it makes, the price of nodes beside it).
+- **Harmony never changes a number of the battle itself:** it changes how well a building works (the price of nodes, its yield, the quality of what it makes).
 - **Nothing is hidden:** while a building is placed, every wish it meets shows an arrow.
-- **The five phases** are the guide by which the wishes are written; a player need not know them.
-- The wishes of each building, the range of harmony and a second, smaller play of grounds and zones: not defined (T90).
+- What good feng shui gives a workshop, the Spirit Field and the Wind Gate: not defined (T91).
 
 ## 4. Crafts
 
-- **Each craft has one job:** alchemy makes what is used up for growth, smithing what is worn, arrays places (zones here, seals in the overworld). What each makes rises with the stages and is added piece by piece.
-- **Grade and quality are two things:** the grade (1 to 4, one a tamer stage) is that of the material; the quality (Mortal, Earth, Heaven) is how well the puzzle of any of the three crafts went.
-- **Alchemy** makes pills that make monsters and the tamer stronger; its recipes are found by trying (T87).
-- **A pill is brewed turn by turn:** each turn an ingredient goes into the cauldron or one waits, then all in it cook; each is ripe for some turns only; a property two ripe ingredients share becomes the pill. Only what was seen is known. The level of the craft adds the fire, a third ingredient, further properties (harmful ones among them) and ingredients that change the fire.
-- **Smithing** makes pieces worn in the overworld, for its effects there (as places only a piece opens), none in a battle (T88).
-- **A piece is forged as a puzzle:** pieces of material are laid into the grid of a blank; where one element feeds another by the five phases a vein runs, else they crack. What runs through the veins decides what the piece does, the cracks its quality; the patterns are found out. Smithing so has a feng shui of its own.
-- **A part of an array is made as a puzzle:** flags are planted on a plate and the qi runs straight from each to the next until the circle closes through every eye of the pattern; lines never cross; the fewer flags, the higher the quality.
-- **Arrays** are the third craft (T93); they are also laid in the overworld, where they can open places; how: not defined (T93).
-- **Each craft is an occupation of its own,** taken or not: it has its own tree. Learning it is never given: alchemy, for instance, by finding out ingredients and their properties.
-- **Worn pieces and arrays belong to a stage,** stronger at a higher one; nothing wears out. Pills are what is used up.
-- **Everything a craft makes can also be bought;** making it oneself, once learned, is cheaper.
-- **One guild for each craft** (alchemy, smithing, arrays), recognised by all and present in every city and every region. **Sects and clans** are something else: some practise a craft too, but only in their own territory.
-- **A craft rises by quests;** a new rank is won by a challenge. The rank in a craft and the standing with its guild or sect are one and the same ladder. What the guilds do beyond that, and what a sect's craft offers: not defined (T94).
-
-### Pills and Materials
-
-| Pills | What they do | Limit | From stage |
-|---|---|---|---|
-| Growth: Gather Qi | gives Qi | none | 1 |
-| Growth: Breakthrough | eases a breakthrough | one a breakthrough | 1 |
-| Battle: HP | +2 HP for a monster’s Copies, for good | once a stage | 1 |
-| Battle: Tempo | +1 Tempo, for good | once a stage | 2 |
-| Battle: AP | +1 AP, for good | once a monster | 3 |
-| World: World-Widening | a further piece of land | rare | 1 |
-| World: Swiftness, Calm Mind | faster walking; more from enlightenment | for a time | 1 |
-
-| Material | Kinds | Used by |
-|---|---|---|
-| Herbs | 5 new ones each stage | alchemy |
-| By Kin, from homes | 8, the same at every stage | all three crafts, buildings |
-| Ores of the five phases (jade for Earth) | 5, the same | smithing; jade also arrays |
-| Wood, stone, clay | 3, the same | buildings; stone also arrays |
-| Beast core, from strong beasts | 1 | breakthroughs, the best pieces |
-
-- **Where they come from:** new herbs, ores and beast cores only from the overworld; the inner world gives a steady supply of Kin material and, from Foundation, of planted herbs. Wood, stone and clay are gathered at places of the overworld that grow again, or bought in towns.
-- **All materials but the herbs rise only in grade** with the stages, so patterns and blueprints stay valid.
-- **Everything is used raw;** nothing has to be refined first.
+Their rules, the pills and the materials: [crafts.md](crafts.md).
 
 ## 5. Buildings
 
@@ -126,9 +90,9 @@ Which buildings there are is a working value; how they are built and whether the
 | Building | Wishes for (zone) | What it does |
 |---|---|---|
 | Heart of the World | Earth | stands from the start; the land grows from it; the pasture of the monsters without a home; tamer and monsters grow here |
-| Meditation Pavilion | Shadow | helps the tamer grow; how: not defined (T91) |
-| Training Ground | not defined (T91) | makes the stat branch cheaper for the homes it touches |
-| Lotus Pool | Water | the same for the special branch |
+| Meditation Pavilion | Shadow | makes the nodes of the tamer cheaper |
+| Training Ground | by blueprint | makes the stat branch cheaper for the homes it touches |
+| Lotus Pool | by blueprint | the same for the special branch |
 | Alchemy Cauldron | Fire | pills made at home (T87) |
 | Forging Furnace | Metal | worn pieces made at home (T88) |
 | Array Workshop | Metal | anchors, parts of arrays and talismans made at home (T93) |
@@ -137,21 +101,24 @@ Which buildings there are is a working value; how they are built and whether the
 | Incubation Pagoda | Fire | eggs from breeding (T92); later |
 | Hall of the Legacy | Earth | the pieces of the master's legacy and the artifact (T84); later |
 
+### Growing at Home
+
+- **Speaking to a monster** anywhere in the inner world opens its card with its five branches; its skill points ([monsters.md §6](../battle/monsters.md#6-growth)) are spent there. **The Heart** lists the tamer and every monster, those on the pasture too.
 - **Points can be spent anew:** a whole branch is emptied and every skill point paid in it comes back. What was drawn (talent, stat branch, special branch, blueprint) stays.
-- **A home makes nodes cheaper,** by branch: 20 SP without help, 15 with one fitting thing, 10 with both; with both, spending the branch anew is free, else it costs Qi (how much: not defined).
+- **A home makes nodes cheaper,** by branch and for its own monsters alone: 20 SP without help, 15 with one fitting thing, 10 with both; with both, spending the branch anew is free, else it costs Qi (how much: not defined).
 
 | Branch | First | Second |
 |---|---|---|
 | Kin | on the ground of its Kin | the landmark of its Kin |
-| Element | in the zone of its Element | a higher grade of that zone |
+| Element | in the zone of its Element | the zone is of grade 2 or more |
 | Stats | a Training Ground touches the home | its harmony is good |
 | Special | a Lotus Pool touches the home | its harmony is good |
-| Its own skill | it has a home | the home is larger than needed |
+| Its own skill | it has a home | the home has 12 squares for each of its monsters |
+| The tamer: all | a Meditation Pavilion stands | its harmony is good |
 
-- **The bond:** a monster that bought a node cheaper is bound to what made it so. When that is gone, or the monster moves out, the branch is emptied and all its SP come back, to be spent at the price of that moment. The game warns before; materials come back as always.
+- **The bond:** a monster that bought a node cheaper is bound to what made it so. When that is gone, or the monster moves out, the branch is emptied and all its SP come back, to be spent at the price of that moment. The same holds for the tamer. The game asks before, and the change can be undone; materials come back as always.
 - **A building may stand several times,** at a price that does not rise.
 - **A landmark for each Kin,** 2 × 2: an ancient spirit tree (Flora), a cliff aerie (Winged), a rock arch (Stone), a spring basin (Aquatic), a hive mound (Swarm), a den under roots (Beast), a stone gate shrine (Spirit), sunning stones (Scaled).
-- **Crafts are made in the overworld,** in the halls of the guilds; a workshop in the inner world is not needed, it lets the tamer practise the craft anywhere, as the inner world is entered anywhere.
 
 ## 6. What Opens When
 

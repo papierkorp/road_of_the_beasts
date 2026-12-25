@@ -27,6 +27,7 @@ Four stages, each with 4 steps.
 | Tier of upgrades opened | 1 | 2 | 3 | 4 |
 
 - **Each step inside a stage gives 1 point** (3 a stage; reaching a stage gives none): 12 in all. A point buys one upgrade of a learned skill or one passive.
+- **Skill points, a working value, not in the battle yet (T70):** as for a monster, a point is paid out as 15 SP, and what costs a point costs 20 SP, less by the Meditation Pavilion ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)). Learning a skill costs none.
 - **Only upgrades make a skill stronger;** its base values do not rise with the stage.
 - **A second use opens at Core,** the stage from which the tamer may use two skills in a battle.
 - **A hit on a Statue stays answerable:** no tamer skill lets an announced attack hit a Statue before the other side has had its turn.
