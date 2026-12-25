@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"galewing"
+display_name = "Galewing"
+look_kin = 1
+look_body = "hawk"
+look_color = Color(0.55, 0.6, 0.7, 1)
+hp = 2
+ap = 3
+tempo = 4
+kin = &"kin_winged"
+element = &"elem_wind"
+signature = &"wingbeat"
+masteries = Array[Dictionary]([{"name": "Dive", "effect": "learn", "value": "dive"}, {"name": "Swift Call", "effect": "copy_rounds", "value": 1, "rises": 2}])

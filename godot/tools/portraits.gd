@@ -11,7 +11,7 @@ func _initialize() -> void:
 	var all := OS.get_cmdline_user_args().has("all")
 	var made := 0
 	for id in NxContent.species_ids():
-		var path := "res://figures/monsters/%s.png" % String(id)
+		var path := "res://look/figures/monsters/%s.png" % String(id)
 		if FileAccess.file_exists(path) and not all:
 			continue
 		var sp := NxContent.species(id)

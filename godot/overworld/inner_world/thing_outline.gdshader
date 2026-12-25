@@ -4,8 +4,8 @@ shader_type canvas_item;
 // The pictures of the small things are shrunk far more than those of the large ones, and so their own painted
 // outlines turn finer; this line makes them one family. Not for a picture drawn from a region (the fences).
 
-#include "res://effects/rim.gdshaderinc"
-#include "res://effects/pixels.gdshaderinc"
+#include "res://look/effects/rim.gdshaderinc"
+#include "res://look/effects/pixels.gdshaderinc"
 
 uniform float width = 1.2;
 uniform vec4 dark : source_color = vec4(0.12, 0.08, 0.06, 1.0);

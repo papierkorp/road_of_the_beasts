@@ -10,12 +10,12 @@
 ## Safety
 
 - **Branch:** `main`. Vor Änderungen Branch und Git-Status prüfen; bei anderem Branch anhalten und nachfragen, nicht selbst wechseln.
-- **Schreibbereich:** `docs/`, diese `CLAUDE.md`, `AGENTS.md` (verweist nur hierher) und der Ordner `godot/`. Keine Änderungen an anderen Pfaden.
+- **Schreibbereich:** `docs/`, diese `CLAUDE.md`, `AGENTS.md` (verweist nur hierher), `.gitattributes` und die Ordner `godot/` und `raw/`. Keine Änderungen an anderen Pfaden.
 - **Git:** keine Commits, Branchwechsel, Pulls oder Resets ohne ausdrücklichen Auftrag. Nutzeränderungen erhalten.
 - **Simulationsläufe nur auf ausdrücklichen Auftrag:** keine Messreihen (`godot/tools/sim.gd`) aus eigenem Antrieb, auch nicht zur Absicherung und nicht als stiller Teil einer Rückfrage-Option. Abgesichert wird mit den Regeltests (gdUnit) und kurzen gezielten Prüfungen; eine Serie höchstens vorschlagen.
 - **Ergebnisse von Läufen:** immer mittlere Runden und die Zahl der Kämpfe unter 3 und über 5 Runden nennen. Läufe liefern Indizien, keine Freigabe von Regeln, Preisen oder Balance.
 - **Validierung:** Dokumentprüfung, Rechenproben, Tests und Bot-Läufe sind keine Gameplay-Validierung.
-- **Daten:** genau ein Datenordner `godot/data/` mit einem Unterordner je Art; keine zweiten Sätze von Skills, Arten oder Bäumen; keine JSON-Dateien im Projekt (Python nur für die Blender-Skripte unter `godot/tools/blender/`). Nicht mehr Gebrauchtes löschen.
+- **Daten:** genau ein Datenordner `godot/progression/data/` mit einem Unterordner je Art; keine zweiten Sätze von Skills, Arten oder Bäumen; keine JSON-Dateien im Projekt (Python nur für die Blender-Skripte unter `raw/blender/`). Nicht mehr Gebrauchtes löschen.
 - **CPU:** volle Auslastung ist erlaubt.
 - **Szenen der Welt:** Karten und Räume, die der Nutzer sehen und von Hand ändern könnte, werden mit Godot-Werkzeugen im Editor angelegt (Szene mit TileMapLayer, ein Knoten je Ding, Marker), nicht als Buchstabenkarten oder Positionen im Code; Varianten stehen nebeneinander statt hinter einer Umschalttaste.
 - **Tasten:** Jede Taste und jeder Mausknopf ist eine Aktion in der Input Map (`godot/project.godot`). Im Code nie Tasten abfragen (`KEY_…`, `MOUSE_BUTTON_…`), sondern Aktionen; Tastennamen in Texten kommen aus `UiTheme.key_text(aktion)`.
@@ -39,6 +39,7 @@
 | [`docs/todo/`](docs/todo/) | Eine Datei je Aufgabe, in Ordnern nach Status und Epic; der Ordner ist der Status | 6 000 je Aufgabe |
 | [`docs/concept_art/`](docs/concept_art/README.md) | Prompts für einen Bildgenerator, einer je Ding des Kampfs; Entwurf, keine Regeln | — |
 | [`docs/simulation_log.md`](docs/simulation_log.md) | Messreihen, nur anhängen | — |
+| [`raw/README.md`](raw/README.md) | Rohdateien, die das Spiel nicht lädt: Originale der Modelle, Blender-Skripte, große Bilder | — |
 | [`godot/README.md`](godot/README.md) | Der Build: Aufbau, Inhalt anlegen, Tests, Android | — |
 
 ## Regeln für die Dokumente
@@ -47,7 +48,7 @@
 2. **Ersetzen statt ergänzen:** Eine neue Entscheidung ersetzt den alten Text.
 3. **Nach jeder Nutzerentscheidung,** im selben Schritt: den zuständigen Abschnitt ersetzen; eine Zeile im passenden Abschnitt von `docs/decisions.md` anhängen und eine überholte Zeile dort als ersetzt vermerken; den Punkt aus der Aufgabe und aus der Fragentabelle löschen und die nächste Frage nachrücken lassen; die Aufgabe verschieben, wenn sich ihr Status ändert; Skript „generate“. Daten und Entscheidungsgeschichte stehen ausschließlich in `docs/decisions.md`.
 4. **Vor einem Vorschlag,** der eine Regel ändert oder ein beschlossenes Thema neu öffnet: `docs/decisions.md` nach dem Thema durchsuchen (nicht ganz lesen); als ersetzt vermerkte Zeilen gelten nicht mehr. Verworfenes nur bei neuem Anlass wieder vorschlagen.
-5. **Jede Regel steht genau einmal;** anderswo wird verlinkt. Regeln stehen in den Regeldateien; die einzelnen Arten, Skills und Knoten stehen in den Datendateien unter `godot/data/`, und die Overview des Spiels zeigt sie.
+5. **Jede Regel steht genau einmal;** anderswo wird verlinkt. Regeln stehen in den Regeldateien; die einzelnen Arten, Skills und Knoten stehen in den Datendateien unter `godot/progression/data/`, und die Overview des Spiels zeigt sie.
 6. **Offene Fragen, Alternativen und Übergaben** stehen ausschließlich in der Aufgabenverwaltung (`docs/temp_todo.md`, `docs/todo/`). Regeldateien nennen eine Lücke höchstens als „not defined“.
 7. **Status einmal je Abschnitt oder Tabelle** kennzeichnen (beschlossen, working value), nicht an jeder Aussage. Ein Arbeitswert darf so in einer Regeldatei stehen; der Punkt, der ihn bestätigt, steht in der Aufgabe.
 8. **Testschalter, Messhinweise und ungenutzter Code** gehören nicht in die Regeldateien, sondern in die Godot-READMEs oder als Aufgabe in `docs/todo/`.
@@ -90,7 +91,7 @@ Der Ordner unter `docs/todo/` ist der Status und sagt, wer als Nächstes handeln
 - **Priorität:** aktuelle Nutzeranweisung vor älterer Übergabe.
 - **Entscheidungen:** grundlegendes Gameplay mit dem Nutzer klären; Beschlossenes nur bei neuem Anlass erneut öffnen.
 - **Rückfragen:** für Nutzerentscheidungen das AskUserQuestion-Tool verwenden (Empfehlung zuerst, gebündelt). Nicht nach dem nächsten Arbeitsschritt fragen: Er kommt aus „Next, in this order“; steht dort kein Agentenschritt, das sagen und auf den Nutzer warten.
-- **Modelle und Animationen:** Bewegung, Schwebehöhe, Clips und Netzkorrekturen gehören in die `.glb` (Blender, `godot/tools/blender/`), nicht in den Godot-Code; Godot-Code für Modelle und Animationen so gering wie möglich, nur was vom Augenblick abhängt (Drehung zum Ziel, Rückstoß, Aufleuchten). Vor dem Einbau einer Bewegung Bilder rendern und ansehen; das Original eines Modells vorher sichern (`godot/tools/README.md`).
+- **Modelle und Animationen:** Bewegung, Schwebehöhe, Clips und Netzkorrekturen gehören in die `.glb` (Blender, `raw/blender/`), nicht in den Godot-Code; Godot-Code für Modelle und Animationen so gering wie möglich, nur was vom Augenblick abhängt (Drehung zum Ziel, Rückstoß, Aufleuchten). Vor dem Einbau einer Bewegung Bilder rendern und ansehen; das Original eines Modells vorher sichern ([raw/README.md](raw/README.md)).
 - **Bild-Prompts:** immer vollständig ausschreiben, ein Codeblock je Bild, zum Kopieren ohne jede Anpassung: keine Platzhalter, keine Vorlage mit „hier einsetzen“, kein Stilsatz zum Anhängen, kein „wie oben, aber“; im Chat wie in `docs/concept_art/`.
 - **Bildvorschau:** Schickt der Nutzer ein Bild mit mehreren Versionen (meist vier je Prompt), ist das eine Vorschau zum Aussuchen, noch nicht zum Einbauen. Antwort je Prompt: welche Version passt (von links gezählt, kurz warum, wahlweise ein Ersatz) oder dass keine passt; dann den überarbeiteten Prompt vollständig für vier neue. Eingebaut wird erst das einzeln geschickte Bild in voller Größe.
 - **Tempo:** Der Nutzer will Änderungen in der Regel schnell umgesetzt haben; keine ungefragten Nebenarbeiten.

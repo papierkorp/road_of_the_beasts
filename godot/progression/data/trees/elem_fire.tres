@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="NxTree" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_tree.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"elem_fire"
+display_name = "Fire"
+special = "The widest announced areas (Blaze). Its Statue gives its Copies AP when it is threatened and can have more Copies, sooner (Host, Call)."
+skills = Array[StringName]([&"blaze", &"spark", &"flare"])
+statue_trait = &"kindle"
+statue_paths = Array[StringName]([&"host", &"call"])

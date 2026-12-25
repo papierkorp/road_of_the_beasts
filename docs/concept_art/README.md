@@ -8,7 +8,7 @@ Prompts for an image generator, **one prompt per thing of the battle**, each a c
 
 | File | What |
 |---|---|
-| [monsters.md](monsters.md) | 64 monsters, one for every square of the grid of Kin and Element (all built as data; a working picture of each lies in `godot/figures/monsters/`, rendered from its test body), each with the prompt of the reference picture of its 3D model (trial) |
+| [monsters.md](monsters.md) | 64 monsters, one for every square of the grid of Kin and Element (all built as data; a working picture of each lies in `godot/look/figures/monsters/`, rendered from its test body), each with the prompt of the reference picture of its 3D model (trial) |
 | [board.md](board.md) | the two layers of the board, in the look of the overworld: the ground of stone, and what stands on it; the Block with a look for each of the 8 Elements |
 | [overworld.md](overworld.md) | the overworld: what every region shares (look, base tile, how the game lays the pictures) and the tamer as a 3D model; the prompts of each region in a folder of its own under [overworld/](overworld/meadow/outside.md), outside and inside a house: meadow (outside in the game), mountains, desert, snow; the buildings, stalls and signs of a xianxia and wuxia town ([buildings/](overworld/buildings/outside.md)) and the rooms inside ([rooms/](overworld/rooms/README.md)) |
 | [inner_world/](inner_world/README.md) | the inner world: grounds, buildings, array anchor, landmarks, decoration, in the order to make them |

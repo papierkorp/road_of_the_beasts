@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="NxTree" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_tree.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"elem_wind"
+display_name = "Wind"
+special = "The longest pushes (Wind Blade, Gale). Its Copies come up to 2 steps from the Statue, toward the enemy; more Copies or a Statue its own side can move (Host, Plinth)."
+skills = Array[StringName]([&"windblade", &"squall", &"gale"])
+statue_trait = &"farcall"
+statue_paths = Array[StringName]([&"host", &"plinth"])

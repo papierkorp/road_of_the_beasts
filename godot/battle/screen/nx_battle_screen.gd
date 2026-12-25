@@ -2,7 +2,7 @@ extends Control
 ## The battle of the new draft (docs/battle/battle.md): the board, the order of the round, the card of a monster,
 ## its skills and a log that names the cause of every point of damage. The player's side is side 1 (blue, bottom).
 
-const SETUP_SCENE := "res://battle/setup/setup.tscn"
+const SETUP_SCENE := "res://progression/screens/setup/setup.tscn"
 const SELF_SCENE := "res://battle/screen/battle.tscn"
 const PACE := 0.55
 
@@ -403,7 +403,7 @@ func _show_rules() -> void:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.add_theme_font_size_override("normal_font_size", 18)
 	text.add_theme_font_size_override("bold_font_size", 18)
-	text.text = preload("res://battle/overview/nx_overview.gd").pages()[0][1]
+	text.text = preload("res://progression/screens/overview/nx_overview.gd").pages()[0][1]
 	scroll.add_child(text)
 
 
@@ -556,7 +556,7 @@ func _picked_text() -> String:
 	var card: Dictionary = u.skills[_aim_skill]
 	if not NxContent.SHAPE_TITLES.has(card.shape) or card.kind in [&"dash", &"leap", &"marker", &"jump", &"gather", &"overdrive", &"wind"]:
 		return ""
-	return "\n[b]%s · %s[/b]\n%s" % [card.name, NxContent.SHAPE_TITLES[card.shape], preload("res://battle/overview/nx_overview.gd").shape_picture(card.shape)]
+	return "\n[b]%s · %s[/b]\n%s" % [card.name, NxContent.SHAPE_TITLES[card.shape], preload("res://progression/screens/overview/nx_overview.gd").shape_picture(card.shape)]
 
 
 ## What lies on a square: its terrain and the announced attacks that will take it.

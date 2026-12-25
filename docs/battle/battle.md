@@ -127,4 +127,4 @@ The tamer reaches into the battle with tamer skills and has a progression of its
 
 ## 8. Content
 
-The monsters, their Kins and Elements: [monsters.md](monsters.md). Every skill, node and number is a file under `godot/data`; the overview of the game shows them all.
+The monsters, their Kins and Elements: [monsters.md](monsters.md). Every skill, node and number is a file under `godot/progression/data`; the overview of the game shows them all.
