@@ -24,19 +24,18 @@ static func small(full: Texture2D, wide: int) -> Texture2D:
 	return _small[key]
 
 
-## Shows the sprite `s`, whose picture and scale are set, in pixels at the same size, with the share `colour_kept` of
-## its colour, or with `material` (one that reads the picture by `pixel_uv`).
-static func dress(s: Sprite2D, colour_kept := 1.0, material: Material = null) -> void:
+## Shows the sprite `s`, whose picture and scale are set, in pixels at the same size, or with `material` (one that
+## reads the picture by `pixel_uv`).
+static func dress(s: Sprite2D, material: Material = null) -> void:
 	var before := s.scale.x
 	s.texture = small(s.texture, roundi(s.texture.get_width() * before / BLOCK))
 	s.scale = Vector2.ONE * BLOCK
 	s.offset *= before / BLOCK
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	s.material = material if material != null else look(colour_kept)
+	s.material = material if material != null else look()
 
 
-static func look(colour_kept := 1.0) -> ShaderMaterial:
+static func look() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://effects/pixels.gdshader")
-	m.set_shader_parameter("colour_kept", colour_kept)
 	return m

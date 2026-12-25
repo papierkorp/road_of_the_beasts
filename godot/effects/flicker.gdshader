@@ -9,7 +9,6 @@ uniform float speed = 5.0;
 uniform float phase = 0.0;
 uniform float warm_from = 0.3; // red minus blue, from where a part flickers
 uniform float width = 1.2;
-uniform float colour_kept = 1.0;
 uniform vec4 dark : source_color = vec4(0.12, 0.08, 0.06, 1.0);
 uniform float rim_strength = 0.85;
 
@@ -19,6 +18,5 @@ void fragment() {
 	float t = TIME * speed + phase;
 	float f = 0.5 + 0.25 * sin(t) + 0.15 * sin(t * 2.7 + 1.3) + 0.1 * sin(t * 6.1 + 4.0);
 	c.rgb *= 1.0 + amount * warm * (f * 2.0 - 0.6);
-	c.rgb = muted(c.rgb, colour_kept);
 	COLOR = rim_dark(TEXTURE, UV, fwidth(UV) * width, c, dark, rim_strength);
 }

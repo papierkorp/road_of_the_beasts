@@ -1,20 +1,28 @@
 class_name PictureRules
 extends RefCounted
-## The rules of the pictures of the inner world and of the prompts they are made from (docs/concept_art/overworld.md,
-## Ground Rules 2, 8, 10, 14 and Sizes), as one place for the tool `tools/picture_check.gd` and the test
-## `tests/content/test_picture_rules.gd`. Changes nothing.
+## The rules of the pictures of the world (map, house, inner world) and of the prompts they are made from
+## (docs/concept_art/pixel_style.md; docs/concept_art/overworld.md, Ground Rules 2, 8, 14 and Sizes), as one place for the
+## tools `tools/picture_check.gd` and `tools/picture_intake.gd` and the test `tests/content/test_picture_rules.gd`.
+## Changes nothing.
 ##
-## `pictures()` gives for each picture of `overworld/inner_world/pictures/` (buildings, decorations, landmarks, the array
-## anchor) {file, line (the measures), why (the reasons it is not as the rules ask; empty when it is)}: its margins round the
-## opaque part, the gap between its foot and the lower edge, the texels a square is made of, the light (the left and the top
-## are the lighter), the outline (is the rim darker than the inside), the saturation.
-## `prompts()` gives for each prompt of the meadow, the house and the inner world (docs/concept_art/pixel_style.md) {file,
-## title, missing}: the sentences that make the pictures one family and are not in it, and any gap left to fill in.
+## `pictures()` gives for each picture of the `FOLDERS` {file, line (the measures), why (the reasons it is not as the
+## rules ask; empty when it is)}; a thing by `thing_faults`, a ground by `ground_faults`.
+## `prompts()` gives for each prompt of the meadow, the house and the inner world {file, title, missing}: the sentences
+## that make the pictures one family and are not in it, and any gap left to fill in.
+## The view (60°) cannot be measured: it is judged by eye in the game.
 
-const PICTURES := "res://overworld/inner_world/pictures/"
+const MAP := "res://overworld/map/pictures/"
+const HOUSE := "res://overworld/interior/pictures/"
+const INNER := "res://overworld/inner_world/pictures/"
+const FOLDERS := [MAP, HOUSE, INNER]
+## Pictures of the folders that are no picture of the world.
+const NOT_LOOKED_AT := ["editor_tiles"]
+## The wall of a room: a flat piece edge to edge, held to the ranges of the colours alone.
+const WALLS := ["interior_wall"]
 const PROMPT_FILES := ["overworld/meadow/outside.md", "overworld/meadow/interior.md", "inner_world/grounds.md",
+		"overworld/meadow/room_views.md",
 		"inner_world/landmarks.md", "inner_world/arrays.md", "inner_world/buildings.md", "inner_world/deco.md"]
-## The sentences every prompt holds, then those of a thing that stands, of one that lies flat, of a ground and of a wall.
+## The sentences every prompt holds, then those of a thing that stands, of one that lies flat, of a ground, of a wall and of a whole room.
 const REQUIRED := ["pixel art, fine pixels", "mid-value like an overcast day", "no characters", "no text"]
 const STANDS := ["orthographic high-angle view, fixed camera 60 degrees above the horizon looking north",
 	"centered with space around it", "soft daylight from the upper left", "on a plain flat uniform light",
@@ -23,154 +31,223 @@ const LIES := ["seen from straight above, flat", "centered with space around it"
 const GROUND := ["pixel art, fine pixels", "mid-value like an overcast day", "low contrast",
 	"seen from straight above, flat evenly lit", "no objects, no horizon", "fills the whole image edge to edge"]
 const WALL := ["seen exactly from the front, flat, no perspective", "fills the whole image edge to edge", "no floor, no furniture"]
+const ROOM := ["orthographic high-angle view, fixed camera 60 degrees above the horizon looking north", "soft daylight from the upper left",
+	"no black areas", "angular shapes, no thick outlines"]
 ## What a prompt never holds: a gap to fill in, or a picture to hand over with it.
 const GAPS := ["THING", "SENTENCE", "reference picture", "<", "[", "{"]
 ## A margin (share of the picture's width or height) above which the thing is not filling its picture.
 const MARGIN_MOST := 0.06
-## The texels a square is made of: a picture far above this is shrunk so much that its outline and its detail turn
-## finer than those of the things beside it, one far below is soft.
+## The fewest pixels a square is made of: a picture below it is soft. Above, the game brings every picture to pixels of
+## one size (`Pixels`).
 const DENSITY_LEAST := 180.0
-const DENSITY_MOST := 600.0
-## A foot gap (squares) above which the thing floats over the lower edge of its picture.
-const FOOT_MOST := 0.03
-## The light: the lighter side is the left and the top; a difference (of 100) below this against it is a warning.
-const LIGHT_AGAINST := -3.0
-## The rim of an outlined thing is darker than its inside by at least this share.
-const OUTLINE_LEAST := 0.12
+## The light comes from the upper left: a difference of left to right or top to bottom (of 100) below this is against it.
+const LIGHT_AGAINST := -6.0
+## The ranges of a thing, round those of the things of the map the user likes: brightness, colour (saturation), and the
+## share of nearly black (below `BLACK`).
+const THING_BRIGHT := Vector2(0.26, 0.62)
+const THING_COLOUR := Vector2(0.04, 0.42)
+const BLACK := 0.12
+const BLACK_MOST := 0.2
+## The ranges of a ground: brightness, colour, and how far its brightness may stray (a calm ground lets figures stand out).
+const GROUND_BRIGHT := Vector2(0.3, 0.68)
+const GROUND_COLOUR := Vector2(0.04, 0.42)
+const GROUND_STRAY := 0.09
+## How much harder the step over the edge to the next copy may be than a step inside the picture.
+const SEAM_MOST := 1.6
+const SEAM_STEP := 8
 
 
 # ---------------------------------------------------------------- pictures
 
 static func pictures() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var world: GDScript = load("res://overworld/inner_world/inner_world.gd")
-	var consts: Dictionary = world.get_script_constant_map()
-	var names := DirAccess.get_files_at(PICTURES)
-	names.sort()
-	for f in names:
-		if not f.ends_with(".png") or not (f.begins_with("building_") or f.begins_with("deco_") or f.begins_with("landmark_") or f.begins_with("array_")):
+	for folder: String in FOLDERS:
+		if not DirAccess.dir_exists_absolute(folder):
 			continue
-		var wide := _wide_of(f, consts)
-		var img := (load(PICTURES + f) as Texture2D).get_image()
-		if img.is_compressed():
-			img.decompress()
-		img.convert(Image.FORMAT_RGBA8)
-		var w0 := img.get_width()
-		var h0 := img.get_height()
-		img.resize(maxi(1, w0 / 2), maxi(1, h0 / 2), Image.INTERPOLATE_BILINEAR)
-		var w := img.get_width()
-		var h := img.get_height()
-		var x0 := w
-		var x1 := -1
-		var y0 := h
-		var y1 := -1
-		for y in h:
-			for x in w:
-				if img.get_pixel(x, y).a > 0.1:
-					x0 = mini(x0, x)
-					x1 = maxi(x1, x)
-					y0 = mini(y0, y)
-					y1 = maxi(y1, y)
-		if x1 < 0:
-			out.append({file = f.trim_suffix(".png"), line = "", why = PackedStringArray(["empty"])})
-			continue
-		var ml := float(x0) / w
-		var mr := float(w - 1 - x1) / w
-		var mt := float(y0) / h
-		var mb := float(h - 1 - y1) / h
-		var per_texel := wide / w0 if wide > 0.0 else 0.0
-		var foot := mb * h0 * per_texel
-		var cw := float(x1 - x0 + 1) / w * w0 * per_texel
-		var ch := float(y1 - y0 + 1) / h * h0 * per_texel
-		var lum_l := 0.0
-		var n_l := 0
-		var lum_r := 0.0
-		var n_r := 0
-		var lum_t := 0.0
-		var n_t := 0
-		var lum_b := 0.0
-		var n_b := 0
-		var sat := 0.0
-		var n_all := 0
-		var rim := 0.0
-		var n_rim := 0
-		var inner := 0.0
-		var n_inner := 0
-		var third_x := maxf(1.0, (x1 - x0 + 1) / 3.0)
-		var third_y := maxf(1.0, (y1 - y0 + 1) / 3.0)
-		for y in range(y0, y1 + 1):
-			for x in range(x0, x1 + 1):
-				var c := img.get_pixel(x, y)
-				if c.a < 0.5:
-					continue
-				var l := c.get_luminance()
-				n_all += 1
-				sat += c.s
-				if x < x0 + third_x:
-					lum_l += l
-					n_l += 1
-				elif x > x1 - third_x:
-					lum_r += l
-					n_r += 1
-				if y < y0 + third_y:
-					lum_t += l
-					n_t += 1
-				elif y > y1 - third_y:
-					lum_b += l
-					n_b += 1
-				var edge := false
-				for d in [Vector2i(-2, 0), Vector2i(2, 0), Vector2i(0, -2), Vector2i(0, 2)]:
-					var px: int = x + d.x
-					var py: int = y + d.y
-					if px < 0 or py < 0 or px >= w or py >= h or img.get_pixel(px, py).a < 0.3:
-						edge = true
-						break
-				if edge:
-					rim += l
-					n_rim += 1
-				else:
-					inner += l
-					n_inner += 1
-		var light_x := (lum_l / maxi(1, n_l) - lum_r / maxi(1, n_r)) * 100.0
-		var light_y := (lum_t / maxi(1, n_t) - lum_b / maxi(1, n_b)) * 100.0
-		var dark := 1.0 - (rim / maxi(1, n_rim)) / maxf(0.001, inner / maxi(1, n_inner))
-		var why: PackedStringArray = []
-		var worst := maxf(maxf(ml, mr), maxf(mt, mb))
-		if worst > MARGIN_MOST:
-			why.append("margin %.0f%%" % (worst * 100.0))
-		if per_texel > 0.0 and (1.0 / per_texel < DENSITY_LEAST or 1.0 / per_texel > DENSITY_MOST):
-			why.append("density %.0f tex/sq" % (1.0 / per_texel))
-		if foot > FOOT_MOST:
-			why.append("foot gap %.2f sq" % foot)
-		if light_x < LIGHT_AGAINST:
-			why.append("lit from the right")
-		if dark < OUTLINE_LEAST:
-			why.append("no dark rim")
-		var line := "%4dx%-4d m %2.0f %2.0f %2.0f %2.0f | foot %.2f | wide %.2f | %4.0f tex/sq | %.2f x %.2f | light %5.1f %5.1f | rim %.2f | sat %.2f" % [w0, h0, ml * 100, mr * 100, mt * 100, mb * 100,
-				foot, wide, (1.0 / per_texel) if per_texel > 0.0 else 0.0, cw, ch, light_x, light_y, dark, sat / maxi(1, n_all)]
-		out.append({file = f.trim_suffix(".png"), line = line, why = why})
+		var names := DirAccess.get_files_at(folder)
+		names.sort()
+		for f in names:
+			if not f.ends_with(".png") or NOT_LOOKED_AT.has(f.get_basename()):
+				continue
+			var img := (load(folder + f) as Texture2D).get_image()
+			out.append(look_at(img, folder + f))
 	return out
 
 
+## The measures and faults of `img`, meant for the file `path` (its folder and name say what it is).
+static func look_at(img: Image, path: String) -> Dictionary:
+	var name := path.get_file().get_basename()
+	if img.is_compressed():
+		img.decompress()
+	img.clear_mipmaps()
+	img.convert(Image.FORMAT_RGBA8)
+	var out := {file = name, line = "", why = PackedStringArray()}
+	if is_ground(name):
+		_look_at_ground(img, out)
+	elif WALLS.any(func(w: String) -> bool: return name.begins_with(w)):
+		_judge_colours(_measure(img), out)
+	else:
+		_look_at_thing(img, wide_of(path), out)
+	return out
 
-## How many squares wide the picture `file` is shown: as the game lays it (`wide` of its entry, else its footprint).
-static func _wide_of(file: String, consts: Dictionary) -> float:
-	var base := file.trim_suffix(".png")
-	if base == "array_anchor":
-		return consts.ANCHOR_WIDE
-	if base.begins_with("landmark_"):
-		return 2.0
-	if base.begins_with("deco_fence"):
-		return consts.FENCE_WIDE
-	var list: Array = consts.DECO if base.begins_with("deco_") else consts.BUILDINGS
-	var id := base.trim_prefix("deco_").trim_prefix("building_")
-	if id == "furnace":
-		id = "forge"
-	for d: Dictionary in list:
-		if d.id == id:
-			return d.get("wide", float(d.size.x)) if d.get("wide", 0.0) > 0.0 else float(d.size.x)
+
+static func is_ground(name: String) -> bool:
+	return name == "ledge" or name.begins_with("ground_") or name.begins_with("inner_") or name.begins_with("interior_floor")
+
+
+static func _look_at_thing(img: Image, wide: float, out: Dictionary) -> void:
+	var m := _measure(img)
+	if m.box.size.x <= 0:
+		out.why.append("empty")
+		return
+	var size := Vector2(img.get_size())
+	var box := Rect2(m.box)
+	var margin := maxf(maxf(box.position.x, size.x - box.end.x) / size.x, maxf(box.position.y, size.y - box.end.y) / size.y)
+	if margin > MARGIN_MOST:
+		out.why.append("margin %.0f%%" % (margin * 100.0))
+	if wide <= 0.0:
+		out.why.append("no place in the game by this name")
+	elif size.x / wide < DENSITY_LEAST:
+		out.why.append("only %.0f pixels a square" % (size.x / wide))
+	if m.light.x < LIGHT_AGAINST:
+		out.why.append("lit from the right")
+	if m.light.y < LIGHT_AGAINST:
+		out.why.append("lit from below")
+	_judge_colours(m, out)
+	out.line = "%4dx%-4d margin %.2f | %.2f squares wide, %4.0f pixels a square | light %5.1f %5.1f | %s" % [
+			img.get_width(), img.get_height(), margin, wide, size.x / maxf(wide, 0.01), m.light.x, m.light.y, out.line]
+
+
+static func _judge_colours(m: Dictionary, out: Dictionary) -> void:
+	_in_range(m.bright, THING_BRIGHT, "too dark", "too bright", out)
+	_in_range(m.colour, THING_COLOUR, "without colour", "too colourful", out)
+	if m.black > BLACK_MOST:
+		out.why.append("%.0f%% nearly black" % (m.black * 100.0))
+	out.line = "bright %.2f colour %.2f black %.2f" % [m.bright, m.colour, m.black]
+
+
+static func _look_at_ground(img: Image, out: Dictionary) -> void:
+	var m := _measure(img)
+	_in_range(m.bright, GROUND_BRIGHT, "too dark", "too bright", out)
+	_in_range(m.colour, GROUND_COLOUR, "without colour", "too colourful", out)
+	if m.stray > GROUND_STRAY:
+		out.why.append("restless (%.2f)" % m.stray)
+	if m.box.size != img.get_size():
+		out.why.append("not filled edge to edge")
+	var seam := _seam(img)
+	if seam > SEAM_MOST:
+		out.why.append("a seam between copies (%.1f)" % seam)
+	out.line = "%4dx%-4d ground | bright %.2f colour %.2f stray %.3f seam %.1f" % [img.get_width(), img.get_height(), m.bright,
+			m.colour, m.stray, seam]
+
+
+static func _in_range(value: float, r: Vector2, below: String, above: String, out: Dictionary) -> void:
+	if value < r.x or value > r.y:
+		out.why.append("%s (%.2f)" % [below if value < r.x else above, value])
+
+
+## The opaque box, the mean brightness, its stray, the mean colour, the share of nearly black, the light (left less right,
+## top less bottom, of 100), read from the picture made smaller.
+static func _measure(full: Image) -> Dictionary:
+	var box := full.get_used_rect()
+	var out := {box = box, bright = 0.0, stray = 0.0, colour = 0.0, black = 0.0, light = Vector2.ZERO}
+	if box.size.x <= 0:
+		return out
+	var img := full.get_region(box)
+	var share := minf(1.0, 256.0 / maxi(box.size.x, box.size.y))
+	img.resize(maxi(1, roundi(box.size.x * share)), maxi(1, roundi(box.size.y * share)), Image.INTERPOLATE_BILINEAR)
+	var w := img.get_width()
+	var h := img.get_height()
+	var n := 0
+	var squares := 0.0
+	var side := PackedFloat32Array([0, 0, 0, 0])
+	var count := PackedInt32Array([0, 0, 0, 0])
+	for y in h:
+		for x in w:
+			var c := img.get_pixel(x, y)
+			if c.a < 0.5:
+				continue
+			var l := c.get_luminance()
+			n += 1
+			out.bright += l
+			squares += l * l
+			out.colour += c.s
+			out.black += 1.0 if l < BLACK else 0.0
+			var parts: Array[bool] = [x * 3 < w, x * 3 >= w * 2, y * 3 < h, y * 3 >= h * 2]
+			for k in 4:
+				if parts[k]:
+					side[k] += l
+					count[k] += 1
+	if n == 0:
+		return out
+	for key: String in ["bright", "colour", "black"]:
+		out[key] /= n
+	out.stray = sqrt(maxf(0.0, squares / n - out.bright * out.bright))
+	for k in 4:
+		side[k] /= maxi(1, count[k])
+	out.light = Vector2(side[0] - side[1], side[2] - side[3]) * 100.0
+	return out
+
+
+## The step of brightness from the last column to the first and the last row to the first, against the mean step inside over
+## `SEAM_STEP` pixels (a painted pixel is several wide); the harder of the two ways.
+static func _seam(img: Image) -> float:
+	var worst := 0.0
+	var w := img.get_width()
+	var h := img.get_height()
+	for way in 2:
+		var over := 0.0
+		var inside := 0.0
+		var long := h if way == 0 else w
+		var across := w if way == 0 else h
+		for k in long:
+			var mid := (k * 7) % (across - SEAM_STEP)
+			var at := func(i: int) -> float: return img.get_pixel(i if way == 0 else k, k if way == 0 else i).get_luminance()
+			over += absf(at.call(across - 1) - at.call(0))
+			inside += absf(at.call(mid + SEAM_STEP) - at.call(mid))
+		worst = maxf(worst, over / maxf(inside, 0.001))
+	return worst
+
+
+## How many squares wide the game shows the picture `path`; 0 when nothing there has this name.
+static func wide_of(path: String) -> float:
+	var name := path.get_file().get_basename()
+	if path.contains("/map/"):
+		return _map_wide(name)
+	if path.contains("/interior/"):
+		return _house_wide(name.trim_prefix("interior_"))
+	return _inner_wide(name)
+
+
+static func _map_wide(name: String) -> float:
+	var kind := name.rstrip("0123456789").trim_suffix("_")
+	return float(WorldThing.WIDE.get(kind, 0.5 if kind == "tallgrass" else 0.0))
+
+
+static func _house_wide(name: String) -> float:
+	var consts: Dictionary = (load("res://overworld/interior/interior_demo.gd") as GDScript).get_script_constant_map()
+	if name == "rug":
+		return consts.RUG.size.x
+	for t: Dictionary in consts.THINGS:
+		if t.pic == name:
+			return t.wide
 	return 0.0
 
+
+static func _inner_wide(name: String) -> float:
+	var consts: Dictionary = (load("res://overworld/inner_world/inner_world.gd") as GDScript).get_script_constant_map()
+	if name == "array_anchor":
+		return consts.ANCHOR_WIDE
+	if name.begins_with("deco_fence"):
+		return consts.FENCE_WIDE
+	var id := name.get_slice("_", 0)
+	id = name.trim_prefix(id + "_")
+	if name.begins_with("landmark_"):
+		return 2.0 if consts.LANDMARKS.any(func(l: Dictionary) -> bool: return l.id == "kin_" + id) else 0.0
+	for d: Dictionary in (consts.DECO if name.begins_with("deco_") else consts.BUILDINGS):
+		if d.id == ("forge" if id == "furnace" else id):
+			return d.get("wide", float(d.size.x))
+	return 0.0
 
 
 # ---------------------------------------------------------------- prompts
@@ -206,6 +283,8 @@ static func _missing(block: String) -> PackedStringArray:
 	var asked: Array = REQUIRED + STANDS
 	if block.begins_with("a seamless tileable ground texture"):
 		asked = GROUND
+	elif block.begins_with("a complete furnished room"):
+		asked = REQUIRED + ROOM
 	elif block.contains("piece of the back wall"):
 		asked = REQUIRED + WALL
 	elif block.contains("seen from straight above"):

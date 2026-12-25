@@ -1,7 +1,9 @@
 extends SceneTree
 ## Brings a generated picture of one thing on a plain coloured background into the game (docs/concept_art/pixel_style.md,
 ## The Way of a Picture into the Game): cuts the background out, also between branches, takes its colour off the rim, and
-## crops the thing, so that its foot is the lower edge. Prints what it measured; what looks off is marked WARN.
+## crops the thing, so that its foot is the lower edge. A ground and a wall are taken as they are. Then it holds the picture
+## to `PictureRules`: WARN marks what is off, and such a picture does not stay in the game (the test fails on it). The
+## folder and the name of the picture to write say what it is.
 ##
 ## godot --headless --path godot -s tools/picture_intake.gd -- <sent picture> <picture to write>
 
@@ -28,6 +30,10 @@ func _init() -> void:
 		quit(1)
 		return
 	img.convert(Image.FORMAT_RGBA8)
+	var name := args[1].get_file().get_basename()
+	if PictureRules.is_ground(name) or PictureRules.WALLS.any(func(k: String) -> bool: return name.begins_with(k)):
+		_finish(img, args[1])
+		return
 	var w := img.get_width()
 	var h := img.get_height()
 	var back := _background(img)
@@ -67,23 +73,17 @@ func _init() -> void:
 	if box.size.x < 8 or box.size.x > w - 2 or box.size.y > h - 2:
 		print("WARN the background is not plain or the thing touches the edge: ", box)
 	img = img.get_region(box)
-	var lum := 0.0
-	var dark := 0
-	var sat := 0.0
-	var n := 0
-	for y in img.get_height():
-		for x in img.get_width():
-			var c := img.get_pixel(x, y)
-			if c.a > 0.5:
-				n += 1
-				lum += c.get_luminance()
-				sat += c.s
-				dark += 1 if c.get_luminance() < 0.12 else 0
-	print("%s: %dx%d, brightness %.2f, saturation %.2f, nearly black %.0f%%, rim mended %d, remains of the background %d" % [
-			args[1].get_file(), img.get_width(), img.get_height(), lum / n, sat / n, 100.0 * dark / n, rim, left])
+	print("rim mended %d, remains of the background %d" % [rim, left])
 	if left > 200:
 		print("WARN much of the background's colour is left in the thing")
-	img.save_png(args[1])
+	_finish(img, args[1])
+
+
+## Writes the picture and says how it stands to the rules.
+func _finish(img: Image, path: String) -> void:
+	img.save_png(path)
+	var seen := PictureRules.look_at(img, path)
+	print("%s %s: %s  %s" % ["ok  " if seen.why.is_empty() else "WARN", seen.file, seen.line, ", ".join(seen.why)])
 	quit()
 
 

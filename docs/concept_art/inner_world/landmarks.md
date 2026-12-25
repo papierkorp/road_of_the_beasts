@@ -2,7 +2,7 @@
 
 The landmark of each Kin, 2 × 2 squares; each is a complete code block to copy, nothing to fill in. How to make them: [README.md](README.md).
 
-**Status: draft, untried** in the look of [pixel_style.md](../pixel_style.md); the game shows earlier pictures.
+**Status: draft, untried** in the look of [pixel_style.md](../pixel_style.md); the game shows placeholders until they are made.
 
 ## 1. Den under Roots · `landmark_beast.png`
 

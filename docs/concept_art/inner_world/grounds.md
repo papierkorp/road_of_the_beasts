@@ -2,7 +2,7 @@
 
 Seven grounds of a Kin and two plain ones; each is a complete code block to copy, nothing to fill in. How to make them: [README.md](README.md).
 
-**Status: draft, untried** in the look of [pixel_style.md](../pixel_style.md); the game shows earlier pictures. One picture covers 5 × 5 squares, so every detail is tiny.
+**Status: draft, untried** in the look of [pixel_style.md](../pixel_style.md); the game shows placeholders until they are made. One picture covers 5 × 5 squares, so every detail is tiny.
 
 ## 1. Forest Floor (Beast) · `inner_forest.png`
 

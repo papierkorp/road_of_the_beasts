@@ -1,8 +1,7 @@
 class_name InnerGround
 extends Node2D
 ## The ground of the inner world, drawn by one shader (`inner_ground.gdshader`) over the land: the ground of every
-## square from its picture, with an uneven line where one ground grows over another and over the edge of the land,
-## and moving water. It only draws; what lies where is the `TileMapLayer` of the inner world, read by `refresh`.
+## square from its picture, with an uneven line between two grounds and at the edge of the land, and moving water. It only draws; what lies where is the `TileMapLayer` of the inner world, read by `refresh`.
 
 ## Pixels each picture is made of before they go into the array.
 const PICTURE_PX := 1024
@@ -19,32 +18,26 @@ var _index := {}
 var _water := -1
 
 
-## `grounds`: [{id, picture, priority, water, span, as_painted}] in the order of the ground tile's columns.
-func setup(grounds: Array, square: float) -> void:
+## `grounds`: [{id, image, priority, water}] in the order of the ground tile's columns; `span` squares a picture.
+func setup(grounds: Array, square: float, span: float) -> void:
 	_square = square
 	var shader := load("res://overworld/inner_world/inner_ground.gdshader") as Shader
 	_material.shader = shader
 	var images: Array[Image] = []
 	var priorities := PackedFloat32Array()
 	priorities.resize(16)
-	var spans := PackedFloat32Array()
-	spans.resize(16)
-	var painted := PackedFloat32Array()
-	painted.resize(16)
 	for i in grounds.size():
 		var g: Dictionary = grounds[i]
-		var img := (load(g.picture) as Texture2D).get_image()
+		var img: Image = g.image
 		if img.is_compressed():
 			img.decompress()
 		img.clear_mipmaps()
 		img.convert(Image.FORMAT_RGBA8)
 		if img.get_width() != PICTURE_PX or img.get_height() != PICTURE_PX:
-			img.resize(PICTURE_PX, PICTURE_PX, Image.INTERPOLATE_LANCZOS)
+			img.resize(PICTURE_PX, PICTURE_PX, Image.INTERPOLATE_NEAREST if img.get_width() < PICTURE_PX else Image.INTERPOLATE_LANCZOS)
 		img.generate_mipmaps()
 		images.append(img)
 		priorities[i] = g.priority
-		spans[i] = g.span
-		painted[i] = 1.0 if g.as_painted else 0.0
 		_index[g.id] = i
 		if g.water:
 			_water = i
@@ -52,8 +45,7 @@ func setup(grounds: Array, square: float) -> void:
 	layers.create_from_images(images)
 	_material.set_shader_parameter("grounds", layers)
 	_material.set_shader_parameter("priority", priorities)
-	_material.set_shader_parameter("span", spans)
-	_material.set_shader_parameter("as_painted", painted)
+	_material.set_shader_parameter("span", span)
 	_material.set_shader_parameter("water_index", float(_water))
 	_material.set_shader_parameter("square_px", square)
 	material = _material

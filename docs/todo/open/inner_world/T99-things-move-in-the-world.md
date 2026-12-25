@@ -2,7 +2,7 @@
 
 **Decided:** the world is too still (only the monsters move); effects are written as reusable code outside the inner world, so any scene can use them.
 **Built/Measured:** `godot/effects/` holds `Effects` (`material`, `padded`), the shaders `wind_sway` and `flicker` and the shared rim line `rim.gdshaderinc`; the inner world sets them by thing id (`MOTION` in `inner_world.gd`): wind on the jar, bamboo, plum tree and bonsai, flicker on the lantern, furnace and cauldron. Seen in a test scene with large sprites (the crowns sway without being cut off); not yet judged by the user in the build view.
-**Waiting for:** nothing.
+**Waiting for:** the new pictures of these things (T104); a placeholder does not move.
 **Prerequisites:** none; the sun of T98 (`_set_sun`) and the game clock later drive the wind.
 **Sources:** user feedback on the build view: nothing stirs except the monsters (fire in the furnace, swaying flowers were named as examples).
 

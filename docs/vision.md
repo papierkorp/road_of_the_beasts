@@ -2,7 +2,7 @@
 
 - **This file owns** the frame of the game: what kind of game it is, its goal and the world around the battle. Read it first.
 - **Elsewhere:** the rules ([battle.md](battle/battle.md), [monsters.md](battle/monsters.md), [tamer.md](battle/tamer.md), [overworld.md](overworld/overworld.md)). Where a rule file contradicts this frame, the frame holds.
-- **Status:** what stands here was stated or decided by the user. What is “not defined” waits in task [T67](todo/waiting/overworld/T67-the-frame-of-a-collection-that-lasts.md).
+- **Status:** what stands here was stated or decided by the user. What is “not defined” waits in task [T67](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md).
 
 ---
 

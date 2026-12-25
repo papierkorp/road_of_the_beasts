@@ -2,7 +2,7 @@
 
 Things without a function; each is a complete code block to copy, nothing to fill in. Which things there are is a draft. How to make them: [README.md](README.md).
 
-**Status: draft, untried** in the look of [pixel_style.md](../pixel_style.md); the game shows earlier pictures. The side of the fence (`deco_fence_side.png`) has no prompt: it is put together from the parts of the fence.
+**Status: draft, untried** in the look of [pixel_style.md](../pixel_style.md); the game shows placeholders until they are made. The side of the fence (`deco_fence_side.png`) has no prompt: it is put together from the parts of the fence.
 
 ## 1. Stone Lantern · `deco_lantern.png`
 

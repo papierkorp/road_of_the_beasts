@@ -1,6 +1,6 @@
 extends SceneTree
-## Prints the checks of `PictureRules` (tools/picture_rules.gd): the pictures of the inner world and the prompts they are
-## made from, against the rules of the overworld look (docs/concept_art/overworld.md, Ground Rules). Changes nothing. A
+## Prints the checks of `PictureRules` (tools/picture_rules.gd): the pictures of the map, the house and the inner world and the
+## prompts they are made from, against the look of the world (docs/concept_art/pixel_style.md). Changes nothing. A
 ## picture line starts with `ok` or `WARN`, with the reasons after it; a prompt without a required sentence is a `FAIL`
 ## and the exit code is 1. The same rules run as a test in `tests/content/test_picture_rules.gd`.
 ##
@@ -15,7 +15,6 @@ func _init() -> void:
 	var warns := 0
 	var fails := 0
 	if what == "all" or what == "pictures":
-		print("picture: size, margins L R T B in %, foot gap (squares), squares wide, texels a square, thing in squares (wide x high), light L-R and T-B, rim darker by, saturation")
 		for p in PictureRules.pictures():
 			warns += 0 if p.why.is_empty() else 1
 			print("%s %-22s %s  %s" % ["ok  " if p.why.is_empty() else "WARN", p.file, p.line, ", ".join(p.why)])

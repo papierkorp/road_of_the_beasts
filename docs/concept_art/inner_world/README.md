@@ -2,7 +2,7 @@
 
 Prompts of the pictures of the inner world ([rules](../../inner_world/inner_world.md)). The look: [pixel_style.md](../pixel_style.md); the sizes: [overworld.md](../overworld.md#sizes).
 
-**Status: draft, untried** in the look of [pixel_style.md](../pixel_style.md). The pictures lie in `godot/overworld/inner_world/pictures/`; the game shows earlier ones, muted, until a new one is in (T104).
+**Status: draft, untried** in the look of [pixel_style.md](../pixel_style.md). The pictures lie in `godot/overworld/inner_world/pictures/`; what has none shows a placeholder of its size (T104).
 
 - **Each prompt is complete:** copy the block, nothing to fill in, no reference picture.
 - **View:** a picture in the wrong view is generated again, not corrected.

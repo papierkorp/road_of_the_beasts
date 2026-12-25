@@ -16,24 +16,23 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-Handover of 2026-12-25, after the look of the world was chosen (T101) and the pictures of the map were made again in it (T104).
+Handover of 2026-12-25, after the earlier pictures of the house and the inner world were taken out (T104) and six ways to show a room were written (T105).
 
 - **Read first:** [vision.md](vision.md). The rules of battle, monsters and tamer are settled, the numbers stay working values; the game is rebuilt in a new repository the user creates, by [architecture.md](architecture.md), once the overworld is designed and built in `godot/` (T72, T67). The priority is the battle and the two progressions, without regard to the overworld.
 - **The rework is a draft** (T70; [monsters.md](battle/monsters.md)): 64 monsters, the 53 new ones not measured and not played; measured with the AI only ([S065 to S070](simulation_log.md)).
 - **The build:** setup, random battle, an AI battle, a show board, the overview, the overworld demo, the inner world ([godot/README.md](../godot/README.md)); one folder per system, battle and overworld apart; one pause menu (`pause`, Escape); `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
 - **The models** (T63, T75, T79): 24 species are 3D models (`figures/monsters/*.glb`, Git LFS). **Motion is made in the model file with Blender, Godot code for it is kept small** ([tools/README.md](../godot/tools/README.md#models-in-blender)). All checked by numbers and rendered pictures, none played.
-- **The look of the world (T101), this session:** the camera is **60°** (three-quarter front, large roof over a short front wall, much ground), a working value; the look is **muted pixel art, style 1** (sage, olive, slate), a working value. Not cute does not mean dark: the first pixel grounds came out nearly black and too busy. What the generators can and cannot do and the picks are in [concept_art/pixel_style.md](concept_art/pixel_style.md); the rejected looks are in [decisions.md](decisions.md).
-- **The map:** `world_demo.tscn` (Overworld → a look) holds this look alone (Bright and style 2 are deleted), pictures in `overworld/map/pictures/`, the figures rendered at 45° without a stretch; laid out in the editor. Everything there, in the house, the inner world and the monster room is shown in pixels of one size (`Pixels`), the view glides (`Glide`); one walks with the keys only.
-- **The prompts** (T104): 117 complete prompts to copy as they stand, for the map, the house and the inner world, in the order of [pixel_style.md](concept_art/pixel_style.md#the-prompts-in-the-order-to-make-them); a test finds a gap or a missing sentence. The map is made and in the game (`tools/picture_intake.gd`).
-- **Overworld demo** (T73) and its pictures (T98, T74): T73 and T98 still speak of the 45° view and the look Bright, as do the prompts of the other regions and the town buildings.
-- **The inner world** (T86, T90, T93): [godot/README.md](../godot/README.md) and the task say what is built; everything is a working value.
+- **The look of the world (T101):** muted pixel art, style 1 (sage, olive, slate), camera at **60°**, working values; the user likes it on the map (`world_demo.tscn`, Overworld → a look). Everywhere pixels of one size (`Pixels`) and the gliding view (`Glide`). What the generators can and cannot do: [concept_art/pixel_style.md](concept_art/pixel_style.md); the rejected looks: [decisions.md](decisions.md).
+- **Pictures (T104), this session:** every picture of an earlier look is deleted from the house and the inner world; plain blocks with names and plain grounds stand in (`overworld/placeholder.gd`); a picture put into the folder takes its place. The rules of the pictures (`tools/picture_rules.gd`) now cover map, house and inner world with ranges taken from the map, without exceptions; `tools/picture_intake.gd` applies them.
+- **The house (T105):** made anew. First the way to show a room is chosen, from six prompts ([room_views.md](concept_art/overworld/meadow/room_views.md)); the furniture comes after.
+- **The inner world** (T86, T90, T93): a ground now fills its squares (the uneven line lies on their edge); the user wants to change more there, not yet named; everything is a working value. T73 and T98 are rewritten for 60° and the pixel look; the prompts of the other regions and the town buildings are still of the earlier look.
 - **Next, in this order:**
-  1. **User:** walks the map, the house and the inner world in the new look and makes the pictures of the room ([meadow/interior.md](concept_art/overworld/meadow/interior.md), 1 to 14; T104).
-  2. **User:** talks over progression and economy (T96).
-  3. **User:** plays the inner world, makes the further decorations (T86); the anchors wait for T93.
-  4. Agent: takes in the pictures once they are sent, the picture rules of the new look (T104); then the rules of T73 and T98 rewritten.
-- **Not looked through:** T63, T67, T70, T72, T73, T74 and T98 were not touched. **Nobody checked:** the reworked content by hand; the battle on a phone; the new motions in the game.
-- **Tests:** 36 cases, 0 failures, run on 2026-12-25, headless.
+  1. **User:** makes the six previews of a room and chooses ([room_views.md](concept_art/overworld/meadow/room_views.md); T105).
+  2. **User:** makes the 9 grounds and the 8 landmarks of the inner world ([grounds.md](concept_art/inner_world/grounds.md), [landmarks.md](concept_art/inner_world/landmarks.md); T104), and names what else is to change there (T86).
+  3. Agent: takes in the pictures sent; after the choice of the room, its prompts and its scene (T104, T105).
+  4. **User:** talks over progression and economy (T96).
+- **Not looked through:** T63, T67, T70, T72 and T74 were not touched. **Nobody checked:** the reworked content by hand; the battle on a phone; the new motions in the game.
+- **Tests:** 37 cases, 0 failures, run on 2026-12-25, headless.
 
 ## Open Questions for the User
 
@@ -56,17 +55,16 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| The overworld demo (Overworld → a look) in the pixel look | Whether the look holds, also in the house and the inner world; whether the view glides well; the 60° view | T101 |
-| The pictures made again in the 45° view (build view) | Whether they sit in the world now; make the remaining seven | T98 |
-| The inner world, second build (Overworld → map, key I or pause menu) | Laying pieces of land (R turns), painting the 12 grounds, arrays by two corners, homes of 8 squares with a monster, landmarks, the two buildings; whether it reads and feels right; kept after a restart | T86 |
+| The six previews of a room | Which walls one wants to see; whether the pictures stay straight | T105 |
+| The first new pictures in the inner world | Whether the look holds there too, whether a landmark of 2 × 2 fits a home | T101, T98, T104 |
+| The inner world, second build (Overworld → map, key I or pause menu) | What else is to change (the user has more, not yet named); laying land, painting grounds, arrays, homes with a monster | T86 |
 | Catching with the Seal (Battle → Wild Monster) | The Seal button in the right panel: whether 1 square for one turn catches at all, whether a catch asks for more than a win, the wild side keeping off it | T97 |
 | Keys in the settings (Settings → Keys) | Changing a key, cancelling with the pause key, “Reset” | T89 |
 | A wild battle from the map (World → walk into a wild monster) | Whether the example team against one wild monster plays well, the way back to the map, a beaten monster gone | T85 |
 | Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race, and whether the faster monster simply wins; the smaller numbers (HP 2 to 5, damage 1 to 4); own skills that hold, leave Blocks or Flows or give AP; the traits that answer an announcement (Kindle, Splinter, Retaliation, Last Call, Wrath); the price of Statue nodes against nodes for the Copies; the mastery choices of the stat and the special branch; the third skills; whether Copies come back too fast; the tamer skills on Copies, Quick Hand; the edge from round 6; whether Statues and Copies can be told apart at a glance | T70 |
 | The new repository | After the overworld is designed and built in `godot/` (T67): the user creates it and names its path; the agent then builds the rebuild in it | T72 |
 | A look through the screens, PC and phone | The paper figure of the Cragboar in a battle; the bodies at board size, the colours of the board (“Show Board”), the overview | T63 |
-| The overworld demo after the ground rules | The map with the figures on their stronger shadow; the map in the editor (`world_demo.tscn`: painting grounds, moving things); whether the view (and the views of things with a direction, rule 12, once their pictures are in), the tamer at 1 square, the four sizes of monsters, free walking and the outlines behind houses hold; free walking round the base of things, inside and out; the table of sizes | T73 |
-| Things in the build view (Overworld → map, key I) | The shadow, the calmer ground and the dark line of the same weight round every placed thing: whether buildings and decorations belong together now; which pictures are made again (views too high or too flat, T98) | T98 |
+| The overworld demo after the ground rules | The map in the editor (`world_demo.tscn`: painting grounds, moving things); whether the tamer at 1 square, the four sizes of monsters, free walking and the outlines behind houses hold; free walking round the base of things, inside and out; the table of sizes | T73 |
 | Pictures of the buildings and rooms | Whether the street houses stand side by side, the landmarks impress, the rooms of training, workshops and trade feel of a wuxia world and their things belong together | T74 |
 | Further 3D models | Whether the dark models replace the paper figure; a swarm, a floating and a rooted monster as a model; the Reedtoad, Driftwisp, Riverclaw and Mossback in battle and overworld; turns, rushes, Cast and Charge natural and quick; the HP number enough without a name | T63, T79 |
 
@@ -95,6 +93,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T74 | [Buildings of a Wuxia World](todo/waiting/overworld/T74-buildings-of-a-wuxia-world.md) | waiting | overworld |
 | T85 | [The First Wild Battle](todo/waiting/overworld/T85-the-first-wild-battle.md) | waiting | overworld |
 | T95 | [A Monster Tree for the Overworld](todo/waiting/overworld/T95-a-monster-tree-for-the-overworld.md) | waiting | overworld |
+| T105 | [How a Room Is Shown](todo/waiting/overworld/T105-how-a-room-is-shown.md) | waiting | overworld |
 | T63 | [The Look: Ink on Paper](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
 | T72 | [The Rebuild in a New Repository](todo/waiting/project/T72-the-rebuild-in-a-new-repository.md) | waiting | project |
 | T89 | [Keys in the Settings](todo/waiting/project/T89-keys-in-the-settings.md) | waiting | project |

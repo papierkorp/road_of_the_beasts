@@ -1,26 +1,19 @@
 # T98 · Things that sit in the world
 
-**Decided:** the world must look like one family, not only the decorations: the pictures are checked, the prompts made one pattern, and what the game can do is done in the game ([overworld.md](../../../concept_art/overworld.md#ground-rules) rule 14, a working value).
-**Built/Measured:** looked at by the agent in the game with screenshots. In the game, as drafts: a soft cast shadow under every building, landmark and decoration, driven by a sun (`SUN_*`, `SHADOW_*` in `inner_world.gd`; seen at default, noon, dusk and night), a calmer ground (`calm`, `colour_kept` in `inner_ground.gdshader`), a dark line of the same weight on screen round every placed building, landmark and decoration (`thing_outline.gdshader`, `OUTLINE_WIDTH`). Each reads better than before; the line did most for the small things. `godot/tools/picture_check.gd` measures the 38 pictures and checks the 47 prompts. Seen with the eye and measured: the pictures are tight crops (no gap at the foot), but they differ in the view (from about 10° to about 75° above the ground, estimated by eye) and in the texels a square is made of (189 to 1168).
-**Built/Measured (pictures):** ten pictures are made again in the 45° view, cut out, installed and pass `picture_check` (`deco_stele`, `rock`, `lantern`, `jar`, `incense`, `dummy`, `table`, `building_wind_gate`, `tempering_pit`, `lotus_pool`); the old ones are backed up outside the project. The check runs as a test (`tests/content/test_picture_rules.gd`).
-**Waiting for:** the user looks at the three drafts in the build view (Overworld → map, key I) and says whether buildings and decorations belong together now.
-**Prerequisites:** the look and the camera of the world (T101): the camera is 60° now, the rules and pictures here still assume 45°.
-**Sources:** screenshots of the build view: decorations, the furnace and the heart pedestal look pressed in and do not belong; the problem is general.
-
-## For the user to decide
-
-1. **Not built:** the feet of things dissolving into the grass; a grade of colour over everything. Each gave a small gain in the pictures; say if one is wanted.
+**Decided:** the world must look like one family, not only the decorations: one view (60°), one light, one look for every picture, and what the game can do is done in the game ([overworld.md](../../../concept_art/overworld.md#ground-rules) rule 14, a working value). Pictures that do not fit are taken out ([decisions.md](../../../decisions.md), Overworld).
+**Built/Measured:** in the inner world, as drafts: a soft cast shadow under every building, landmark and decoration, driven by a sun (`SUN_*`, `SHADOW_*` in `inner_world.gd`), a dark line of the same weight on screen round each of them (`thing_outline.gdshader`, `OUTLINE_WIDTH`), everything in pixels of one size (`Pixels`), and a ground that keeps its size (`WANDER`). The likely causes of the misfit: the earlier pictures were painted smoothly and seen from about 10° to 75°, many nearly from the front, so that a thing with a footprint of 2 × 2 squares showed no depth. They are deleted; all things of the inner world are placeholders.
+**Waiting for:** the first new pictures of the inner world (T104), looked at in the build view.
+**Prerequisites:** the look and the camera of the world (T101).
+**Sources:** the user: decorations look out of place, though better since the look was changed; the landmarks fit the homes neither in style nor in size.
 
 ## To confirm (chosen without the user)
 
-- **The standard:** exactly 45° (a cube as two equal squares), 180 to 600 texels a square, a tight crop; the values follow the pictures that already fit. Rule 14 in overworld.md.
-- **The sentence added to all 47 prompts** of deco, buildings, landmarks and arrays (the 45° wording). The view is set by the prompt alone; if a picture comes out in the wrong view it is made again.
-- **The drafts kept by the user:** the calmer ground (60 % toward its softer mip level, 75 % of the colour, every ground but water), the line (1.2 px, 85 %, not round fences and anchors).
-- **The shadow is driven by a sun** (`_set_sun(dir, reach, dark)` in `inner_world.gd`): default to the lower right (rule 8), reach 0.30, darkness 1.0; the shadow of every building, landmark and decoration turns and lengthens with it. Nothing calls it yet; the day and night clock will (working value, running game clock).
+- The dark line of 1.5 pixels at 85 %, not round fences and anchors.
+- The shadow driven by a sun (`_set_sun(dir, reach, dark)`): default to the lower right (rule 8), reach 0.30, darkness 1.0. Nothing calls it yet; the day and night clock will.
 
 ## To do
 
-1. The pictures are made again in T104, at 60°, not from the 45° prompts here.
+1. **The size of the landmarks:** 2 × 2 squares and about 1.6 high cover about three rows of a home of 4 × 4 on screen. Looked at with the first new landmark; then the user decides whether the landmark, the smallest home or the height changes.
 2. When the game clock exists, call `_set_sun` from it.
 
-**Done when:** the user says that decorations and buildings belong together in the build view, or that the remaining difference is accepted.
+**Done when:** the user says that decorations, landmarks and buildings belong together in the build view, or that the remaining difference is accepted.

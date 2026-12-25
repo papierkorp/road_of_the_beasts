@@ -1,7 +1,7 @@
 extends Control
-## The inside of a house seen from above, as the overworld is: a room of 7 × 5 squares with a wooden floor, a mat of
-## tatami under the bed, a wall of paper panels at the back and the door in the front wall. It is a picture to judge
-## the look by, like `world_demo.gd`: nothing in it has a rule. The tamer walks freely, as outside; walking out
+## The inside of a house seen from above, as the overworld is: a room of 7 × 5 squares with a wooden floor, a rug
+## under the bed, a wall at the back and the door in the front wall. How a room is shown is open (T105); until then
+## everything without a picture in `ART` is a `Placeholder`. Nothing in it has a rule. The tamer walks freely, as outside; walking out
 ## through the door leaves the house.
 
 const WORLD_SCENE := "res://overworld/world/world_demo.tscn"
@@ -9,7 +9,7 @@ const ART := "res://overworld/interior/pictures/interior_%s.png"
 const PERSON_MODEL := "res://overworld/player/tamer.glb"
 ## A little larger than the small house is outside (4 × 3), so that its things stand close, as in a lived-in room.
 const COLS := 7
-## The floor lies on rows `FLOOR_TOP` to `FLOOR_TOP + FLOOR_ROWS - 1`; the wall of screens is the two rows above, the
+## The floor lies on rows `FLOOR_TOP` to `FLOOR_TOP + FLOOR_ROWS - 1`; the back wall is the two rows above, the
 ## front wall one row below it, with the door in the columns `DOOR`.
 const FLOOR_TOP := 2
 const FLOOR_ROWS := 5
@@ -17,12 +17,15 @@ const DOOR: Array[int] = [3]
 ## The square the tamer stands on when it comes in.
 const DOOR_IN := Vector2i(3, 6)
 ## Squares of the floor one picture of it lies over, each way.
-const WOOD_SPAN := 4.0
-const TATAMI_SPAN := 3.0
-const TATAMI := Rect2i(0, 2, 2, 3)
-const WOOD := Color(0.42, 0.29, 0.2)
-## The share of their colour the pictures keep: they are of the earlier, brighter look and are to be made again.
-const COLOUR_KEPT := 0.6
+const FLOOR_SPAN := 5.0
+const RUG := Rect2i(0, 2, 2, 3)
+const WOOD := Color(0.36, 0.32, 0.29)
+## The colours of the placeholders, and how high those of the furniture stand, in squares.
+const FLOOR_COLOR := Color(0.55, 0.45, 0.36)
+const RUG_COLOR := Color(0.6, 0.36, 0.32)
+const WALL_COLOR := Color(0.72, 0.69, 0.62)
+const THING_COLOR := Color(0.5, 0.42, 0.34)
+const HIGH := {"bed": 0.3, "table": 0.45, "chair": 0.6, "lantern": 1.0, "shelf": 1.1, "screen": 1.1}
 ## Each: the picture, the square of its left foot, the squares along the row its foot is centred on, how many squares wide it is
 ## drawn (against the tamer, about 1 square high: [the sizes](../../docs/concept_art/overworld.md#sizes)), whether it is
 ## turned over.
@@ -142,48 +145,51 @@ func _fits(p: Vector2) -> bool:
 	return true
 
 
-## A floor picture tiled over `rect` (in squares), `span` squares to a tile.
-func _tile(pic: String, rect: Rect2i, span: float) -> Sprite2D:
-	var full: Texture2D = load(ART % pic)
-	var tex := Pixels.small(full, roundi(_t * span / Pixels.BLOCK))
+func _has_picture(pic: String) -> bool:
+	return ResourceLoader.exists(ART % pic)
+
+
+## The floor picture `pic` tiled over `rect` (in squares), or a plain ground of `color`.
+func _tile(pic: String, rect: Rect2i, color: Color) -> Sprite2D:
+	var full: Texture2D = load(ART % pic) if _has_picture(pic) else ImageTexture.create_from_image(Placeholder.ground(color))
+	var tex := Pixels.small(full, roundi(_t * FLOOR_SPAN / Pixels.BLOCK))
 	var s := Sprite2D.new()
 	s.texture = tex
 	s.centered = false
 	s.region_enabled = true
-	s.region_rect = Rect2(Vector2.ZERO, Vector2(rect.size) * tex.get_width() / span)
+	s.region_rect = Rect2(Vector2.ZERO, Vector2(rect.size) * tex.get_width() / FLOOR_SPAN)
 	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	s.material = Pixels.look(COLOUR_KEPT)
-	s.scale = Vector2.ONE * _t * span / tex.get_width()
+	s.material = Pixels.look()
+	s.scale = Vector2.ONE * _t * FLOOR_SPAN / tex.get_width()
 	s.position = Vector2(rect.position) * _t
 	return s
 
 
 func _lay_floor() -> void:
-	_world.add_child(_tile("floor_wood", Rect2i(0, FLOOR_TOP, COLS, FLOOR_ROWS), WOOD_SPAN))
-	_world.add_child(_tile("floor_tatami", TATAMI, TATAMI_SPAN))
+	_world.add_child(_tile("floor_wood", Rect2i(0, FLOOR_TOP, COLS, FLOOR_ROWS), FLOOR_COLOR))
+	_world.add_child(_tile("rug", RUG, RUG_COLOR))
 	var edge := Node2D.new()
 	edge.draw.connect(func() -> void:
-		edge.draw_rect(Rect2(Vector2(TATAMI.position) * _t, Vector2(TATAMI.size) * _t), UiTheme.INK, false, maxf(3.0, _t * 0.04))
 		edge.draw_rect(Rect2(Vector2(0, FLOOR_TOP) * _t, Vector2(COLS, FLOOR_ROWS) * _t), Color(UiTheme.INK, 0.25), false, 2.0))
 	_world.add_child(edge)
 	var mat := ColorRect.new()                    # the doorstep
-	mat.color = Color(0.74, 0.7, 0.62)
+	mat.color = Color(0.6, 0.6, 0.57)
 	mat.position = Vector2(DOOR[0], FLOOR_TOP + FLOOR_ROWS) * _t
 	mat.size = Vector2(DOOR.size(), 1) * _t
 	_world.add_child(mat)
 
 
-## The wall of paper panels at the back, wood along the sides and the front with the door left open.
+## The wall at the back, wood along the sides and the front with the door left open.
 func _lay_walls() -> void:
-	var pic: Texture2D = load(ART % "wall")
+	var pic: Texture2D = load(ART % "wall") if _has_picture("wall") else Placeholder.thing(Vector2(1.75, 0.12), 3.2, WALL_COLOR)
 	var pieces := ceili(COLS / 2.0)
 	var wide := float(COLS) / pieces
 	for k in pieces:
 		var s := Sprite2D.new()
 		s.texture = pic
 		s.scale = Vector2.ONE * _t * wide / pic.get_width()
-		Pixels.dress(s, COLOUR_KEPT)
+		Pixels.dress(s)
 		s.position = Vector2((k + 0.5) * wide * _t, FLOOR_TOP * _t - s.texture.get_height() * s.scale.y / 2.0 + _t * 0.04)
 		var holder := Node2D.new()                # behind everything that stands
 		holder.z_index = -1
@@ -208,20 +214,23 @@ func _lay_walls() -> void:
 ## One piece of furniture: its picture with the middle of its foot on its squares; its base stops the feet (`DEEP`).
 func _place(thing: Dictionary) -> void:
 	var at: Vector2i = thing.at
-	var pic: Texture2D = load(ART % thing.pic)
+	var pic: Texture2D = load(ART % thing.pic) if _has_picture(thing.pic) else Placeholder.thing(
+			Vector2(thing.wide, minf(DEEP.get(thing.pic, 0.4), 1.2)), HIGH.get(thing.pic, 0.5), THING_COLOR)
 	var holder := Node2D.new()
 	holder.position = Vector2(at.x + float(thing.blocks) / 2.0, at.y + 0.85) * _t
 	var s := Sprite2D.new()
 	s.texture = pic
 	s.scale = Vector2.ONE * _t * float(thing.wide) / pic.get_width()
-	Pixels.dress(s, COLOUR_KEPT)
+	Pixels.dress(s)
 	s.flip_h = thing.flip
 	s.position = Vector2(0, _t * 0.12 - s.texture.get_height() * s.scale.y / 2.0)
 	holder.add_child(s)
+	if not _has_picture(thing.pic):
+		Placeholder.name_it(holder, s, (thing.pic as String).capitalize(), _t)
 	_stage.add_child(holder)
 	var base := Vector2(float(thing.wide) * 0.85, DEEP.get(thing.pic, 0.4))
 	_solids.append(Rect2(holder.position / _t + Vector2(-base.x / 2.0, 0.12 - base.y), base))
-	# A soft shadow at its foot, as outside: the pictures are seen from the front, so the foot is their lowest line.
+	# A soft shadow at its foot, as outside.
 	_shadow(holder.position + Vector2(0, _t * 0.08), float(thing.wide) * 0.95, 0.3, 0.7)
 
 

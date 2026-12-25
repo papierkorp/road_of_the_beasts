@@ -2,7 +2,7 @@
 
 The buildings of [inner_world.md §5](../../inner_world/inner_world.md#5-buildings); each is a complete code block to copy, nothing to fill in. How to make them: [README.md](README.md).
 
-**Status: draft, untried** in the look of [pixel_style.md](../pixel_style.md); the game shows earlier pictures. The sizes are drafts.
+**Status: draft, untried** in the look of [pixel_style.md](../pixel_style.md); the game shows placeholders until they are made. The sizes are drafts.
 
 ## 1. Alchemy Cauldron · `building_cauldron.png`
 

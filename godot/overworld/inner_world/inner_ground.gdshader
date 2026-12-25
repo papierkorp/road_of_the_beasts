@@ -1,7 +1,7 @@
 shader_type canvas_item;
-// The ground of the inner world: every square of land shows its ground's picture (2 x 2 squares a picture, in the
-// array `grounds`); a ground of higher `priority` grows over the edge of a neighbour of lower priority in an uneven
-// line, and over the void beside the land; water moves and has a foam line where land meets it.
+// The ground of the inner world: every square of land shows its ground's picture (in the array `grounds`,
+// `span` squares a picture); the line between two grounds wanders evenly to both sides of the edge of their squares, so
+// that each keeps its size (`priority` only says on which side of the line a ground lies), as does the edge of the land; water moves and has a foam line where land meets it.
 
 uniform sampler2DArray grounds : filter_linear_mipmap, repeat_enable;
 // One pixel a square: r the index of the ground (as index / 255), a 1 where there is land.
@@ -11,16 +11,14 @@ uniform vec2 cell_count;
 uniform float square_px = 64.0;
 uniform float water_index = 4.0;
 uniform float priority[16];
-// Squares a picture of the ground covers each way, and whether it is shown as painted (1) or calmed (0).
-uniform float span[16];
-uniform float as_painted[16];
-// A calmer ground, so that things stand out on it instead of fighting its fine detail (working values, to look at): how far
-// the picture is blurred toward its own mean, and how much of its colour is kept.
-uniform float calm = 0.6;
-uniform float colour_kept = 0.75;
+// Squares a picture of the ground covers each way.
+uniform float span = 5.0;
 
-// How soft the line between two grounds is, in squares.
+// How soft the line between two grounds is, in squares, and that of a shore.
 const float EDGE = 0.03;
+const float SHORE = 0.14;
+// How far the line between two grounds may wander, in squares: half of it to either side at most.
+const float WANDER = 0.34;
 
 varying vec2 pos;
 
@@ -50,9 +48,8 @@ vec2 cell(vec2 c) {
 }
 
 vec3 ground_color(float idx, vec2 p, float lod) {
-	int k = int(idx);
-	vec2 uv = p / span[k];
-	lod = max(0.0, lod - log2(span[k] / 2.0));
+	vec2 uv = p / span;
+	lod = max(0.0, lod - log2(span / 2.0));
 	if (idx == water_index) {
 		vec2 flow = vec2(TIME * 0.010, TIME * 0.007);
 		vec2 wob = vec2(sin(p.y * 5.0 + TIME * 0.9), cos(p.x * 4.0 + TIME * 0.7)) * 0.006;
@@ -60,13 +57,7 @@ vec3 ground_color(float idx, vec2 p, float lod) {
 		vec3 b = textureLod(grounds, vec3(uv * 1.37 - flow * 1.6 - wob, idx), lod).rgb;
 		return mix(a, b, 0.5);
 	}
-	vec3 sharp = textureLod(grounds, vec3(uv, idx), lod).rgb;
-	vec3 soft = textureLod(grounds, vec3(uv, idx), lod + 2.5).rgb;
-	if (as_painted[k] > 0.5) {
-		return sharp;
-	}
-	vec3 c = mix(sharp, soft, calm);
-	return mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))), c, colour_kept);
+	return textureLod(grounds, vec3(uv, idx), lod).rgb;
 }
 
 void fragment() {
@@ -97,14 +88,16 @@ void fragment() {
 				continue;
 			}
 			to_land = min(to_land, d);
-			bool wins = own.y < 0.5 || priority[int(nb.x)] > priority[int(own.x)];
-			if (!wins) {
+			if (own.y > 0.5 && nb.x == own.x) {
 				continue;
 			}
-			float reach = own.y < 0.5 ? 1.0 - d : 0.30 + (n - 0.5) * 0.5;
-			float soft = own.x == water_index ? 0.14 : EDGE;
-			float w = own.y < 0.5 ? reach : 1.0 - smoothstep(reach - soft, reach, d);
-			if (own.y > 0.5 && own.x == water_index) {
+			// The higher ground gives way where the lower one gains, by the same line.
+			float line = (n - 0.5) * WANDER;
+			float reach = own.y < 0.5 ? 1.0 - d : (priority[int(nb.x)] > priority[int(own.x)] ? line : -line);
+			bool shore = own.x == water_index || nb.x == water_index;
+			float soft = 0.5 * (shore ? SHORE : EDGE);
+			float w = own.y < 0.5 ? reach : 1.0 - smoothstep(reach - soft, reach + soft, d);
+			if (own.y > 0.5 && shore) {
 				foam = max(foam, 4.0 * w * (1.0 - w));
 			}
 			if (w <= 0.0) {
@@ -123,7 +116,7 @@ void fragment() {
 	}
 	// The edge of the land wanders to both sides of the squares, so that no straight line is left.
 	float out_by = own.y > 0.5 ? -to_void : to_land;
-	float edge = 0.05 + (n - 0.5) * 0.5;
+	float edge = (n - 0.5) * WANDER;
 	alpha = 1.0 - smoothstep(edge - EDGE, edge, out_by);
 	if (foam > 0.0) {
 		float wave = 0.5 + 0.5 * sin(p.x * 9.0 + p.y * 7.0 + TIME * 1.4 + n * 6.0);

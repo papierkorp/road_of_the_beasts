@@ -17,22 +17,23 @@ Each prompt is complete: copy the block, nothing to fill in, no reference pictur
 | Order | What | File |
 |---|---|---|
 | 1 | Map: made | [meadow/outside.md](overworld/meadow/outside.md), 1 to 11 |
-| 2 | House: wall, plain wall, rug, floor, then the furniture | [meadow/interior.md](overworld/meadow/interior.md), 1 to 14 |
+| 2 | House: six previews of how a room is shown, to choose one (T105) | [meadow/room_views.md](overworld/meadow/room_views.md), 1 to 6 |
 | 3 | Grounds of the inner world | [inner_world/grounds.md](inner_world/grounds.md), 1 to 9 |
 | 4 | Landmarks, and the plain array anchor | [inner_world/landmarks.md](inner_world/landmarks.md), 1 to 8; [inner_world/arrays.md](inner_world/arrays.md), 1 |
 | 5 | Buildings of the inner world | [inner_world/buildings.md](inner_world/buildings.md), 1 to 14 |
 | 6 | Decorations | [inner_world/deco.md](inner_world/deco.md), 1 to 13 |
+| 7 | House, once the way is chosen: wall, plain wall, rug, floor, then the furniture | [meadow/interior.md](overworld/meadow/interior.md), 1 to 14 |
 
 What stands behind these numbers in a file is marked: in the look already, or not in the game yet.
 
 ## The way of a picture into the game
 
-**Status: draft** (T104); step 3 and the brightness and remains of step 4 are done by `godot/tools/picture_intake.gd`; the range of step 4 and the sheet of step 5 are not built.
+**Status: draft** (T104); steps 3 and 4 are done by `godot/tools/picture_intake.gd`; the sheet of step 5 is not built.
 
 1. **A complete prompt,** copied as it stands: view, light, background and style are the same sentences in each, only the thing and its colours change; a test finds a prompt without one of them or with a gap to fill in.
 2. **Preview and choice:** the user makes four per prompt and sends a preview of them; the agent says which to take, or that none fits and gives a reworked, complete prompt for four new ones. The one whose view fits best is taken, not the most beautiful one; a wrong view is made again, never corrected. The user then sends the chosen one in full size.
 3. **Intake by one tool:** cut out, the background's colour taken off the rim, cropped to the foot, always the same way; its size in squares is that of its kind (`WorldThing.WIDE`).
-4. **Measured:** brightness and colour within the range of the reference things (house, sign, path), the light from the upper left, a dark rim, no remains of the background, enough pixels for its size. What is off does not come in.
+4. **Measured:** a thing by brightness, colour and nearly black parts within the range round the things of the map, the light from the upper left, no remains of the background, a tight crop, enough pixels for its size; a ground by brightness, colour, calm and the seam between two copies. The ranges stand in `godot/tools/picture_rules.gd` alone. What is off does not come in; a test fails on it, without exceptions, and the thing keeps its placeholder.
 5. **Seen in the game:** a sheet with the thing beside the reference things and the tamer on the grass. The view cannot be measured safely; it is judged here: the top of a thing shows about as much more than its front as that of the house does.
 
 ## What the Generators Did

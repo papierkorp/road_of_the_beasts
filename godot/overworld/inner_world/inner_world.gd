@@ -46,17 +46,20 @@ const GROUNDS: Array[Dictionary] = [
 	{id = "sand", name = "Warm sand", kin = &"kin_scaled"},
 	{id = "moss", name = "Mist moss", kin = &"kin_spirit"},
 ]
-## The pictures of the grounds: those of the map laid as there and shown as painted, the earlier ones over
-## 2 x 2 squares and calmed; a ground without one shows the colour of its tile.
+## The pictures of the grounds, laid as on the map: three are those of the map, the others `inner_<id>.png`. A ground, a
+## building, a landmark, a decoration or the anchor without its picture shows a `Placeholder`; a picture put into the
+## folder takes its place.
 const PICTURES := "res://overworld/inner_world/pictures/"
 const MEADOW := "res://overworld/map/pictures/"
-const GROUND_PICTURES := {"garden": MEADOW + "ground_grass.png", "path": MEADOW + "ground_path.png",
-		"water": MEADOW + "ground_water.png", "forest": PICTURES + "inner_forest.png",
-		"soil": PICTURES + "inner_soil.png", "sand": PICTURES + "inner_sand.png",
-		"scree": PICTURES + "inner_scree.png", "cliff": PICTURES + "inner_cliff.png",
-		"moss": PICTURES + "inner_moss.png", "heath": PICTURES + "inner_heath.png",
-		"paving": PICTURES + "inner_paving.png", "gravel": PICTURES + "inner_gravel.png"}
-## Which ground grows over the edge of which: the higher over the lower, in an uneven line.
+const MAP_GROUNDS := {"garden": MEADOW + "ground_grass.png", "path": MEADOW + "ground_path.png",
+		"water": MEADOW + "ground_water.png"}
+## The colours of the grounds without a picture.
+const GROUND_COLORS := {"cliff": Color(0.56, 0.62, 0.68), "scree": Color(0.45, 0.43, 0.42), "soil": Color(0.42, 0.29, 0.2),
+		"heath": Color(0.55, 0.44, 0.6), "forest": Color(0.38, 0.4, 0.22), "sand": Color(0.78, 0.65, 0.42),
+		"moss": Color(0.38, 0.62, 0.55), "paving": Color(0.68, 0.66, 0.6), "gravel": Color(0.55, 0.54, 0.5)}
+## How high the placeholder of a landmark, a building, a decoration and an anchor stands, in squares, if it names no `high`.
+const HIGH := {"landmark": 1.6, "building": 1.4, "deco": 0.8, "anchor": 0.5}
+## On which side of the uneven line between two grounds each lies; no two are equal.
 const PRIORITY := {"water": 0, "cliff": 1, "scree": 2, "sand": 3, "gravel": 4, "paving": 5, "path": 6, "forest": 7,
 		"moss": 8, "soil": 9, "heath": 10, "garden": 11}
 ## The column of water in `GROUNDS`: nobody walks on it, nothing stands on it.
@@ -101,18 +104,18 @@ const LANDMARKS: Array[Dictionary] = [
 	{id = "kin_spirit", name = "Stone Gate Shrine", color = Color(0.7, 0.75, 0.85)},
 	{id = "kin_scaled", name = "Sunning Stones", color = Color(0.8, 0.6, 0.4)},
 ]
-## The buildings, without a function, each once; one without a picture in `PICTURES` is a coloured block.
+## The buildings, without a function, each once; one without a picture in `PICTURES` is a `Placeholder`.
 const BUILDINGS: Array[Dictionary] = [
 	{id = "heart", name = "Heart of the World", size = Vector2i(3, 3), color = Color(0.85, 0.75, 0.45)},
 	{id = "pavilion", name = "Meditation Pavilion", size = Vector2i(2, 2), color = Color(0.45, 0.35, 0.65)},
 	{id = "cauldron", name = "Alchemy Cauldron", size = Vector2i(2, 2), color = Color(0.66, 0.36, 0.27)},
 	{id = "drying_loft", name = "Drying Loft", size = Vector2i(2, 2), color = Color(0.75, 0.6, 0.3)},
 	{id = "forge", name = "Forging Furnace", size = Vector2i(2, 2), color = Color(0.45, 0.48, 0.55)},
-	{id = "spirit_spring", name = "Spirit Spring", size = Vector2i(2, 2), color = Color(0.3, 0.7, 0.75)},
-	{id = "spirit_field", name = "Spirit Field", size = Vector2i(2, 2), color = Color(0.4, 0.6, 0.3)},
-	{id = "lotus_pool", name = "Lotus Pool", size = Vector2i(2, 2), color = Color(0.4, 0.65, 0.8)},
+	{id = "spirit_spring", name = "Spirit Spring", size = Vector2i(2, 2), high = 0.8, color = Color(0.3, 0.7, 0.75)},
+	{id = "spirit_field", name = "Spirit Field", size = Vector2i(2, 2), high = 0.2, color = Color(0.4, 0.6, 0.3)},
+	{id = "lotus_pool", name = "Lotus Pool", size = Vector2i(2, 2), high = 0.2, color = Color(0.4, 0.65, 0.8)},
 	{id = "storehouse", name = "Storehouse", size = Vector2i(3, 2), color = Color(0.7, 0.65, 0.55)},
-	{id = "tempering_pit", name = "Tempering Pit", size = Vector2i(2, 2), color = Color(0.35, 0.3, 0.55)},
+	{id = "tempering_pit", name = "Tempering Pit", size = Vector2i(2, 2), high = 0.3, color = Color(0.35, 0.3, 0.55)},
 	{id = "wind_gate", name = "Wind Gate", size = Vector2i(2, 1), color = Color(0.8, 0.8, 0.75)},
 	{id = "pagoda", name = "Incubation Pagoda", size = Vector2i(2, 2), color = Color(0.8, 0.45, 0.25)},
 	{id = "legacy_hall", name = "Hall of the Legacy", size = Vector2i(4, 3), color = Color(0.35, 0.25, 0.2)},
@@ -124,14 +127,14 @@ const BUILDINGS: Array[Dictionary] = [
 const DECO: Array[Dictionary] = [
 	{id = "lantern", name = "Stone Lantern", size = Vector2i(1, 1), wide = 0.55, color = Color(0.6, 0.6, 0.55)},
 	{id = "dummy", name = "Training Dummy", size = Vector2i(1, 1), wide = 0.56, color = Color(0.55, 0.35, 0.2)},
-	{id = "bench", name = "Stone Bench", size = Vector2i(2, 1), wide = 1.5, color = Color(0.85, 0.8, 0.7), turn = "bench_side"},
-	{id = "bench_side", name = "Stone Bench", size = Vector2i(1, 2), wide = 0.75, color = Color(0.85, 0.8, 0.7),
+	{id = "bench", name = "Stone Bench", size = Vector2i(2, 1), wide = 1.5, high = 0.4, color = Color(0.85, 0.8, 0.7), turn = "bench_side"},
+	{id = "bench_side", name = "Stone Bench", size = Vector2i(1, 2), wide = 0.75, high = 0.4, color = Color(0.85, 0.8, 0.7),
 			turn = "bench", turned = true},
 	{id = "incense", name = "Incense Burner", size = Vector2i(1, 1), wide = 0.52, color = Color(0.65, 0.5, 0.2)},
-	{id = "table", name = "Stone Table", size = Vector2i(2, 2), color = Color(0.8, 0.7, 0.55)},
+	{id = "table", name = "Stone Table", size = Vector2i(2, 2), high = 0.45, color = Color(0.8, 0.7, 0.55)},
 	{id = "rock", name = "Scholar's Rock", size = Vector2i(1, 1), wide = 0.58, color = Color(0.6, 0.65, 0.7)},
-	{id = "bamboo", name = "Bamboo Clump", size = Vector2i(1, 1), wide = 2.06, color = Color(0.3, 0.6, 0.25)},
-	{id = "plum_tree", name = "Plum Tree", size = Vector2i(2, 2), color = Color(0.85, 0.5, 0.6)},
+	{id = "bamboo", name = "Bamboo Clump", size = Vector2i(1, 1), high = 2.0, wide = 2.06, color = Color(0.3, 0.6, 0.25)},
+	{id = "plum_tree", name = "Plum Tree", size = Vector2i(2, 2), high = 1.2, color = Color(0.85, 0.5, 0.6)},
 	{id = "bonsai", name = "Potted Pine", size = Vector2i(1, 1), wide = 0.41, color = Color(0.25, 0.5, 0.3)},
 	{id = "jar", name = "Flower Jar", size = Vector2i(1, 1), wide = 0.43, color = Color(0.5, 0.6, 0.8)},
 	{id = "stele", name = "Stele", size = Vector2i(1, 1), wide = 0.64, color = Color(0.55, 0.55, 0.5)},
@@ -159,8 +162,6 @@ const SUN_DARK := 1.0
 ## The dark line round every placed building, landmark and decoration, in screen pixels (`thing_outline.gdshader`; a working
 ## value, to look at).
 const OUTLINE_WIDTH := 1.5
-## The share of their colour the pictures keep: they are of the earlier, brighter look and are to be made again.
-const COLOUR_KEPT := 0.6
 ## Motion of a thing's picture, by its id: `kind` of an effect of `Effects` and the uniforms of its shader. A thing with
 ## motion draws its own rim line (the effect does), so it does not use the shared outline material.
 const MOTION := {
@@ -264,10 +265,8 @@ func _ready() -> void:
 	map.scale = Vector2.ONE * (_t / TILE)
 	_ground_layer.visible = false
 	_ground = InnerGround.new()
-	_ground.setup(GROUNDS.map(func(g: Dictionary) -> Dictionary: return {id = g.id, picture = GROUND_PICTURES[g.id],
-			priority = PRIORITY[g.id], water = g.id == "water",
-			span = WorldMap.GROUND_SPAN if (GROUND_PICTURES[g.id] as String).begins_with(MEADOW) else 2.0,
-			as_painted = (GROUND_PICTURES[g.id] as String).begins_with(MEADOW)}), _t)
+	_ground.setup(GROUNDS.map(func(g: Dictionary) -> Dictionary: return {id = g.id, image = _ground_image(g.id),
+			priority = PRIORITY[g.id], water = g.id == "water"}), _t, WorldMap.GROUND_SPAN)
 	_world.add_child(_ground)
 	_overlay = Node2D.new()
 	_overlay.draw.connect(_draw_overlay)
@@ -766,9 +765,10 @@ func _lay_fence(at: Vector2i, flat: bool, quiet: bool) -> void:
 		return
 	var node: Node2D
 	if flat:
-		node = _picture_node(Vector2i.ONE, load(PICTURES + "deco_fence.png"), at + Vector2i.UP, FENCE_WIDE)
+		node = _picture_node(Vector2i.ONE, _picture("deco_fence", Vector2(FENCE_WIDE, 0.1), 0.7, _building_def("fence").color), at + Vector2i.UP, FENCE_WIDE)
 	else:
-		node = _picture_node(Vector2i.ONE, load(PICTURES + "deco_fence_side.png"), at, FENCE_WIDE)
+		node = _picture_node(Vector2i.ONE, _picture("deco_fence_side", Vector2(0.1, 1.0), 0.7, _building_def("fence").color), at,
+				FENCE_WIDE if _has_picture("deco_fence_side") else 0.1)
 		node.position.x -= _t / 2.0
 		# Sorted by its upper end, so that the post of a line across lies over it at a corner.
 		node.position.y -= _t - 1.0
@@ -904,7 +904,7 @@ func _lay_array(zone: String, r: Rect2i, quiet: bool) -> void:
 	var a := {zone = zone, rect = r, nodes = [], sky = InnerSky.make(zone, _zone_def(zone).color, _zone_box(r), _t)}
 	_stage.add_child(a.sky)
 	for c in _corners(r):
-		var n := _picture_node(Vector2i.ONE, load(PICTURES + "array_anchor.png"), c, ANCHOR_WIDE)
+		var n := _picture_node(Vector2i.ONE, _picture("array_anchor", Vector2(ANCHOR_WIDE, ANCHOR_WIDE), HIGH.anchor, Color(0.7, 0.7, 0.68)), c, ANCHOR_WIDE)
 		n.modulate = Color.WHITE.lerp(_zone_def(zone).color, ANCHOR_TINT)
 		a.nodes.append(n)
 		_stage.add_child(n)
@@ -1099,7 +1099,8 @@ func _add_monster(h: Dictionary, species: StringName) -> void:
 	elif ResourceLoader.exists(SheetFigure.PAPERS % String(species)):
 		f = SheetFigure.of_picture(load(SheetFigure.PAPERS % String(species)), true, _t * 1.15)
 	else:
-		f = _block_node(Vector2i.ONE, Color(0.9, 0.85, 0.7), NxContent.species(species).display_name.left(4), Vector2i.ZERO, 0.6)
+		f = _picture_node(Vector2i.ONE, Placeholder.thing(Vector2(0.6, 0.4), 0.8, Color(0.9, 0.85, 0.7)), Vector2i.ZERO, 0.6)
+		Placeholder.name_it(f, f.get_child(0), NxContent.species(species).display_name, _t)
 	_stage.add_child(f)
 	var free := _home_free(h)
 	# spread over the home, each in its own part
@@ -1140,11 +1141,11 @@ func _lay_landmark(kin: String, at: Vector2i, quiet: bool) -> void:
 		return
 	var home := _landmark_home(Rect2i(at, Vector2i(2, 2)))
 	var def := _landmark_def(kin)
-	var picture := PICTURES + "landmark_%s.png" % kin.trim_prefix("kin_")
-	var node := _picture_node(Vector2i(2, 2), load(picture), at, 0.0, true) if ResourceLoader.exists(picture) else _block_node(
-			Vector2i(2, 2), def.color, def.name, at, 0.7)
-	if ResourceLoader.exists(picture):
-		_put_shadow(node, _t, 2.0 * _t)
+	var picture := "landmark_%s" % kin.trim_prefix("kin_")
+	var node := _picture_node(Vector2i(2, 2), _picture(picture, Vector2(2, 2), HIGH.landmark, def.color), at, 0.0, true)
+	if not _has_picture(picture):
+		Placeholder.name_it(node, node.get_child(0), def.name, _t)
+	_put_shadow(node, _t, 2.0 * _t)
 	_stage.add_child(node)
 	_landmarks.append({kin = kin, at = at, node = node})
 	var h: Dictionary = _homes[home]
@@ -1221,13 +1222,20 @@ func _place_building(id: String, at: Vector2i, quiet := false) -> void:
 			_say("It does not fit there.")
 		return
 	var def := _building_def(id)
-	var picture := PICTURES + "building_%s.png" % ("furnace" if id == "forge" else id)
-	if DECO.has(def):
-		picture = PICTURES + "deco_%s.png" % id
-	var node := _picture_node(def.size, load(picture), at, def.get("wide", 0.0), true, MOTION.get(id, {})) if ResourceLoader.exists(picture) else _block_node(
-			def.size, def.color, def.name, at, 0.55)
-	if ResourceLoader.exists(picture):
-		_put_shadow(node, def.size.x * _t / 2.0, (def.get("wide", 0.0) if def.get("wide", 0.0) > 0.0 else float(def.size.x)) * _t)
+	var kind := "deco" if DECO.has(def) else "building"
+	var picture := "%s_%s" % [kind, "furnace" if id == "forge" else id]
+	var wide: float = def.get("wide", float(def.size.x))
+	var made := _has_picture(picture)
+	if not made:
+		wide = minf(wide, def.size.x)
+	var deep := minf(wide, def.size.y) if def.has("wide") else float(def.size.y)
+	if id == "bench_side":
+		deep = _building_def("bench").wide
+	var node := _picture_node(def.size, _picture(picture, Vector2(wide, deep), def.get("high", HIGH[kind]), def.color), at, wide, true,
+			MOTION.get(id, {}) if made else {})
+	if not made:
+		Placeholder.name_it(node, node.get_child(0), def.name, _t)
+	_put_shadow(node, def.size.x * _t / 2.0, wide * _t)
 	var b := {id = id, at = at, node = node}
 	_buildings.append(b)
 	_stage.add_child(b.node)
@@ -1305,20 +1313,17 @@ func _picture_node(size: Vector2i, texture: Texture2D, at: Vector2i, wide := 0.0
 		texture = padded
 	sprite.texture = texture
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	sprite.material = Pixels.look(COLOUR_KEPT)
+	sprite.material = Pixels.look()
 	sprite.centered = false
 	sprite.scale = Vector2.ONE * (shown * _t / texture.get_width())
 	sprite.position = Vector2((size.x * _t - texture.get_width() * sprite.scale.x) / 2.0, -texture.get_height() * sprite.scale.y)
 	if covers and not motion.is_empty():
-		var effect := Effects.material(motion.kind, motion, OUTLINE_WIDTH)
-		effect.set_shader_parameter("colour_kept", COLOUR_KEPT)
-		sprite.material = effect
+		sprite.material = Effects.material(motion.kind, motion, OUTLINE_WIDTH)
 	elif covers:
 		if _outline_material == null:
 			_outline_material = ShaderMaterial.new()
 			_outline_material.shader = load("res://overworld/inner_world/thing_outline.gdshader")
 			_outline_material.set_shader_parameter("width", OUTLINE_WIDTH)
-			_outline_material.set_shader_parameter("colour_kept", COLOUR_KEPT)
 		sprite.material = _outline_material
 	holder.add_child(sprite)
 	if covers:
@@ -1326,37 +1331,18 @@ func _picture_node(size: Vector2i, texture: Texture2D, at: Vector2i, wide := 0.0
 	return holder
 
 
-## A placeholder block over `size` squares from `at`, with a text, its front wall `wall` squares high; its origin at
-## its foot, so that it sorts with the figures.
-func _block_node(size: Vector2i, color: Color, text: String, at: Vector2i, wall: float) -> Node2D:
-	var px := Vector2(size) * _t
-	var w := _t * wall
-	var holder := Node2D.new()
-	holder.position = Vector2(at.x, at.y + size.y) * _t
-	holder.draw.connect(func() -> void:
-		var roof := Rect2(Vector2(0, -px.y - w * 0.5), Vector2(px.x, px.y - w * 0.5))
-		var front := Rect2(Vector2(0, -w), Vector2(px.x, w))
-		holder.draw_rect(Rect2(Vector2(_t * 0.08, -_t * 0.1), Vector2(px.x, _t * 0.18)), Color(0, 0, 0, 0.18))
-		holder.draw_rect(front, color.darkened(0.35))
-		holder.draw_rect(roof, color)
-		holder.draw_rect(roof, UiTheme.INK, false, 3.0 * _t / TILE)
-		holder.draw_rect(front, UiTheme.INK, false, 3.0 * _t / TILE))
-	if text != "":
-		var l := Label.new()
-		l.text = text
-		l.theme = theme
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.position = Vector2(4, -px.y - w * 0.5)
-		l.size = Vector2(px.x - 8, px.y - w * 0.5)
-		l.add_theme_color_override("font_color", UiTheme.PAPER_LIGHT)
-		l.add_theme_color_override("font_outline_color", UiTheme.INK)
-		l.add_theme_constant_override("outline_size", roundi(6 * _t / TILE))
-		l.add_theme_font_size_override("font_size", roundi(18 * _t / TILE))
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		holder.add_child(l)
-	return holder
+func _has_picture(picture: String) -> bool:
+	return ResourceLoader.exists(PICTURES + picture + ".png")
+
+
+## The picture `picture` of the folder, else a placeholder `size` squares wide and deep and `high` squares high.
+func _picture(picture: String, size: Vector2, high: float, color: Color) -> Texture2D:
+	return load(PICTURES + picture + ".png") if _has_picture(picture) else Placeholder.thing(size, high, color)
+
+
+func _ground_image(id: String) -> Image:
+	var picture: String = MAP_GROUNDS.get(id, PICTURES + "inner_%s.png" % id)
+	return (load(picture) as Texture2D).get_image() if ResourceLoader.exists(picture) else Placeholder.ground(GROUND_COLORS[id])
 
 
 func _standing(id: String) -> Dictionary:

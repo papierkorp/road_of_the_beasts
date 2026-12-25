@@ -2,7 +2,7 @@
 
 The anchors of an array: one for every zone, and one for each of the ten zones in the same shape with its own crystal and carving; each is a complete code block to copy, nothing to fill in. The grade of an array is shown later by the anchor's material (stone, bronze, jade, gold); these are grade 1, stone. How to make them: [README.md](README.md).
 
-**Status: draft, untried** in the look of [pixel_style.md](../pixel_style.md); the game shows an earlier picture of the first one for all zones, in the colour of the zone.
+**Status: draft, untried** in the look of [pixel_style.md](../pixel_style.md); the game shows a placeholder for all zones, in the colour of the zone, until the first one is made.
 
 ## 1. Array Anchor, plain · `array_anchor.png`
 
