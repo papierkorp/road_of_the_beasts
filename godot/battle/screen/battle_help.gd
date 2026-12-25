@@ -98,7 +98,7 @@ static func rules() -> Array:
 static func rules_text() -> String:
 	var t := ""
 	for part: Array in rules():
-		t += "\n[font_size=22][color=#%s][b]%s[/b][/color][/font_size]\n" % [UiTheme.ACCENT.to_html(false), part[0]]
+		t += "\n[font_size=26][color=#%s][b]%s[/b][/color][/font_size]\n" % [UiTheme.ACCENT.to_html(false), part[0]]
 		for line: String in part[1]:
 			t += "  •  %s\n" % line
 	return t
@@ -115,9 +115,9 @@ static func shape_picture(shape: StringName) -> String:
 		ahead = maxi(ahead, o.x)
 		back = maxi(back, -o.x)
 		side = maxi(side, absi(o.y))
-	var hit := UiTheme.CINNABAR.to_html(false)
-	var own := UiTheme.INK.to_html(false)
-	var empty := UiTheme.INK.lerp(UiTheme.PAPER_LIGHT, 0.86).to_html(false)
+	var hit := UiTheme.WARN.to_html(false)
+	var own := UiTheme.TEXT.to_html(false)
+	var empty := UiTheme.LACQUER.lerp(UiTheme.TEXT, 0.16).to_html(false)
 	var t := ""
 	for x in range(ahead, -back - 1, -1):
 		for y in range(-side, side + 1):

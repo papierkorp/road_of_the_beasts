@@ -23,12 +23,12 @@ func _init() -> void:
 
 func _ready() -> void:
 	_dim = ColorRect.new()
-	_dim.color = Color(UiTheme.INK, 0.45)
+	_dim.color = Color(UiTheme.LACQUER, 0.6)
 	add_child(_dim)
 	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_panel = PanelContainer.new()
 	_panel.theme = UiTheme.create()
-	_panel.custom_minimum_size = Vector2(380, 0)
+	_panel.custom_minimum_size = Vector2(460, 0)
 	add_child(_panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
@@ -98,7 +98,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _button(parent: Control, text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(320, 52)
+	b.custom_minimum_size = Vector2(400, 62)
 	b.pressed.connect(action)
 	parent.add_child(b)
 	return b

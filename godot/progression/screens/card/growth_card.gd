@@ -42,8 +42,8 @@ func _ready() -> void:
 	add_child(dim)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_panel = PanelContainer.new()
-	_panel.theme = WorldTheme.create()
-	_panel.add_theme_stylebox_override("panel", FretBox.make(WorldTheme.LACQUER, WorldTheme.BRONZE, 46.0, 7, 4.0))
+	_panel.theme = UiTheme.create()
+	_panel.add_theme_stylebox_override("panel", FretBox.make(UiTheme.LACQUER, UiTheme.BRONZE, 46.0, 7, 4.0))
 	add_child(_panel)
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
 	_box = VBoxContainer.new()
@@ -77,7 +77,7 @@ func open_list(title: String, all: Array) -> void:
 	_branch = ""
 	_clear()
 	var bar := _row(_box, 14)
-	var head := WorldTheme.title(title)
+	var head := UiTheme.title(title)
 	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(head)
 	for table: bool in [false, true]:
@@ -104,7 +104,7 @@ func open_list(title: String, all: Array) -> void:
 
 func _small_card(parent: Control, g: Dictionary) -> void:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", FretBox.make(WorldTheme.LACQUER_LIGHT, WorldTheme.BRONZE, 20.0))
+	p.add_theme_stylebox_override("panel", FretBox.make(UiTheme.LACQUER_LIGHT, UiTheme.BRONZE, 20.0))
 	p.custom_minimum_size.x = 424
 	parent.add_child(p)
 	var col := VBoxContainer.new()
@@ -116,12 +116,12 @@ func _small_card(parent: Control, g: Dictionary) -> void:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(words)
-	words.add_child(WorldTheme.title(Growth.name_of(g), 28))
-	words.add_child(WorldTheme.label(_kind(g), WorldTheme.SMALL, WorldTheme.SILK_DIM))
-	words.add_child(WorldTheme.label(_standing(g), WorldTheme.SMALL, WorldTheme.SILK, true))
-	words.add_child(WorldTheme.label("%d of %d SP left" % [Growth.left(g), Growth.total(g)], WorldTheme.TEXT_SIZE,
-			WorldTheme.GOLD if Growth.left(g) >= Growth.COST[-1] else WorldTheme.SILK_DIM))
-	var place := WorldTheme.label(place_of.call(g), WorldTheme.SMALL, WorldTheme.SILK_DIM, true)
+	words.add_child(UiTheme.title(Growth.name_of(g), 28))
+	words.add_child(UiTheme.label(_kind(g), UiTheme.SMALL, UiTheme.DIM))
+	words.add_child(UiTheme.label(_standing(g), UiTheme.SMALL, UiTheme.TEXT, true))
+	words.add_child(UiTheme.label("%d of %d SP left" % [Growth.left(g), Growth.total(g)], UiTheme.TEXT_SIZE,
+			UiTheme.ACCENT if Growth.left(g) >= Growth.COST[-1] else UiTheme.DIM))
+	var place := UiTheme.label(place_of.call(g), UiTheme.SMALL, UiTheme.DIM, true)
 	place.custom_minimum_size.y = 50
 	col.add_child(place)
 	var fits: Dictionary = fits_of.call(g)
@@ -139,16 +139,16 @@ func _fill_table(parent: Control, all: Array) -> void:
 	grid.add_theme_constant_override("v_separation", 8)
 	parent.add_child(grid)
 	for text: String in ["", "Name", "Kin · Element", "Stage", "Talent", "SP left", "Own", "Kin", "Element", "Stats", "Special", "Home", ""]:
-		grid.add_child(WorldTheme.label(text, WorldTheme.SMALL, WorldTheme.GOLD))
+		grid.add_child(UiTheme.label(text, UiTheme.SMALL, UiTheme.ACCENT))
 	for g: Dictionary in all:
 		var tamer := Growth.is_tamer(g)
 		var fits: Dictionary = fits_of.call(g)
 		grid.add_child(_leaf(g, 72))
-		grid.add_child(WorldTheme.title(Growth.name_of(g), 24))
-		grid.add_child(WorldTheme.label("" if tamer else _kind(g), WorldTheme.SMALL))
-		grid.add_child(WorldTheme.label(Growth.rank_name(g.rank), WorldTheme.SMALL))
-		grid.add_child(WorldTheme.label("" if tamer else NxContent.TALENT_NAMES[g.talent - 1], WorldTheme.SMALL))
-		grid.add_child(WorldTheme.label("%d / %d" % [Growth.left(g), Growth.total(g)], WorldTheme.TEXT_SIZE, WorldTheme.GOLD))
+		grid.add_child(UiTheme.title(Growth.name_of(g), 24))
+		grid.add_child(UiTheme.label("" if tamer else _kind(g), UiTheme.SMALL))
+		grid.add_child(UiTheme.label(Growth.rank_name(g.rank), UiTheme.SMALL))
+		grid.add_child(UiTheme.label("" if tamer else NxContent.TALENT_NAMES[g.talent - 1], UiTheme.SMALL))
+		grid.add_child(UiTheme.label("%d / %d" % [Growth.left(g), Growth.total(g)], UiTheme.TEXT_SIZE, UiTheme.ACCENT))
 		for branch in Growth.BRANCHES:
 			if not tamer:
 				grid.add_child(_cost(branch, fits, false))
@@ -156,7 +156,7 @@ func _fill_table(parent: Control, all: Array) -> void:
 				grid.add_child(_cost(Growth.TAMER_BRANCH, fits, false))
 			else:
 				grid.add_child(Control.new())
-		var place := WorldTheme.label(place_of.call(g), WorldTheme.SMALL, WorldTheme.SILK_DIM, true)
+		var place := UiTheme.label(place_of.call(g), UiTheme.SMALL, UiTheme.DIM, true)
 		place.custom_minimum_size.x = 250
 		place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(place)
@@ -182,8 +182,8 @@ func _acts(row: HBoxContainer, g: Dictionary, wide: bool) -> void:
 func _cost(branch: String, fits: Dictionary, named: bool) -> Control:
 	var helps := Growth.helped(branch, fits)
 	var closed := Growth.closed(branch, fits)
-	var color: Color = [WorldTheme.SILK_DIM, WorldTheme.GOLD, WorldTheme.JADE][helps]
-	var number := WorldTheme.label("–" if closed else str(Growth.COST[helps]), WorldTheme.TEXT_SIZE, color)
+	var color: Color = [UiTheme.DIM, UiTheme.ACCENT, UiTheme.GOOD][helps]
+	var number := UiTheme.label("–" if closed else str(Growth.COST[helps]), UiTheme.TEXT_SIZE, color)
 	number.tooltip_text = "Closed: it needs a Lotus Pool of its own beside its home." if closed else "What a node of this branch costs now, in skill points."
 	number.mouse_filter = Control.MOUSE_FILTER_STOP
 	if not named:
@@ -192,7 +192,7 @@ func _cost(branch: String, fits: Dictionary, named: bool) -> Control:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", -2)
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var name := WorldTheme.label(SHORT[branch], 16, WorldTheme.SILK_DIM)
+	var name := UiTheme.label(SHORT[branch], 16, UiTheme.DIM)
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(name)
 	col.add_child(number)
@@ -216,7 +216,7 @@ func open(g: Dictionary) -> void:
 	right.add_theme_constant_override("separation", 12)
 	page.add_child(right)
 	var bar := _row(right, 12)
-	var head := WorldTheme.title(Growth.branch_name(g, _branch), 32)
+	var head := UiTheme.title(Growth.branch_name(g, _branch), 32)
 	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(head)
 	var had := Growth.learned(g, _branch)
@@ -232,7 +232,7 @@ func open(g: Dictionary) -> void:
 		_tamer_skills(right, g)
 	elif _branch == "own":
 		var sp := NxContent.species(g.species)
-		right.add_child(WorldTheme.label("%s: %s" % [NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature))], WorldTheme.TEXT_SIZE, WorldTheme.SILK, true))
+		right.add_child(UiTheme.label("%s: %s" % [NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature))], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
 	_tree(right, g, fits)
 	visible = true
 	await get_tree().process_frame
@@ -257,12 +257,12 @@ func _side(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(words)
-	words.add_child(WorldTheme.title(Growth.name_of(g), 32))
-	words.add_child(WorldTheme.label(_kind(g), WorldTheme.SMALL, WorldTheme.SILK_DIM))
-	words.add_child(WorldTheme.label(_standing(g), WorldTheme.SMALL, WorldTheme.SILK, true))
-	words.add_child(WorldTheme.label("%d of %d SP left" % [Growth.left(g), Growth.total(g)], 26, WorldTheme.GOLD))
+	words.add_child(UiTheme.title(Growth.name_of(g), 32))
+	words.add_child(UiTheme.label(_kind(g), UiTheme.SMALL, UiTheme.DIM))
+	words.add_child(UiTheme.label(_standing(g), UiTheme.SMALL, UiTheme.TEXT, true))
+	words.add_child(UiTheme.label("%d of %d SP left" % [Growth.left(g), Growth.total(g)], 26, UiTheme.ACCENT))
 	if place_of.call(g) != "":
-		col.add_child(WorldTheme.label(place_of.call(g), WorldTheme.SMALL, WorldTheme.SILK_DIM, true))
+		col.add_child(UiTheme.label(place_of.call(g), UiTheme.SMALL, UiTheme.DIM, true))
 	for branch in Growth.branches(g):
 		_branch_tile(col, g, branch, fits)
 	var room := Control.new()
@@ -285,34 +285,34 @@ func _side(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 		g.carried.clear()
 		_done(g))
 	for b: Button in aids.get_children():
-		b.add_theme_font_size_override("font_size", WorldTheme.SMALL)
+		b.add_theme_font_size_override("font_size", UiTheme.SMALL)
 
 
 ## A branch to choose: its name, its price now, what is learned, and what makes it cheaper.
 func _branch_tile(parent: Control, g: Dictionary, branch: String, fits: Dictionary) -> void:
 	var helps: Array = fits.get(branch, [])
 	var chosen := branch == _branch
-	var col := _press_tile(parent, WorldTheme.tile(WorldTheme.LACQUER_LIGHT.lightened(0.08) if chosen else WorldTheme.LACQUER_LIGHT,
-			WorldTheme.GOLD if chosen else Color(WorldTheme.BRONZE, 0.35), 10.0, 3 if chosen else 2), true, func() -> void:
+	var col := _press_tile(parent, UiTheme.tile(UiTheme.LACQUER_LIGHT.lightened(0.08) if chosen else UiTheme.LACQUER_LIGHT,
+			UiTheme.ACCENT if chosen else Color(UiTheme.BRONZE, 0.35), 10.0, 3 if chosen else 2), true, func() -> void:
 		_branch = branch
 		if is_instance_valid(_tree_scroll):
 			_tree_scroll.scroll_vertical = 0
 		open(g))
 	var head := _row(col, 8)
-	var name := WorldTheme.label(Growth.branch_name(g, branch), WorldTheme.TEXT_SIZE, WorldTheme.GOLD if chosen else WorldTheme.SILK)
+	var name := UiTheme.label(Growth.branch_name(g, branch), UiTheme.TEXT_SIZE, UiTheme.ACCENT if chosen else UiTheme.TEXT)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(name)
-	head.add_child(WorldTheme.label("%d learned" % Growth.learned(g, branch).count, WorldTheme.SMALL, WorldTheme.SILK_DIM))
+	head.add_child(UiTheme.label("%d learned" % Growth.learned(g, branch).count, UiTheme.SMALL, UiTheme.DIM))
 	var price := Growth.helped(branch, fits)
 	if Growth.closed(branch, fits):
-		head.add_child(WorldTheme.label("closed", WorldTheme.TEXT_SIZE, WorldTheme.SEAL))
+		head.add_child(UiTheme.label("closed", UiTheme.TEXT_SIZE, UiTheme.WARN))
 	else:
-		head.add_child(WorldTheme.label("%d SP" % Growth.COST[price], WorldTheme.TEXT_SIZE, [WorldTheme.SILK, WorldTheme.GOLD, WorldTheme.JADE][price]))
+		head.add_child(UiTheme.label("%d SP" % Growth.COST[price], UiTheme.TEXT_SIZE, [UiTheme.TEXT, UiTheme.ACCENT, UiTheme.GOOD][price]))
 	var bond: Array = g.bonds.get(branch, [])
 	for help: Array in Growth.HELP[branch]:
 		var on := helps.has(help[0])
-		col.add_child(WorldTheme.label("%s %s%s" % ["✓" if on else "○", help[1], "  (bound)" if bond.has(help[0]) else ""], WorldTheme.SMALL,
-				WorldTheme.JADE if on else WorldTheme.SILK_DIM))
+		col.add_child(UiTheme.label("%s %s%s" % ["✓" if on else "○", help[1], "  (bound)" if bond.has(help[0]) else ""], UiTheme.SMALL,
+				UiTheme.GOOD if on else UiTheme.DIM))
 
 
 ## The chosen branch: a row for each chain of nodes, a column for each stage, the masteries below.
@@ -327,7 +327,7 @@ func _tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	for t: int in tiers:
 		var k := t - 1
 		var open_now := Growth.stage(g.rank) > k
-		var l := WorldTheme.label(NxContent.STAGES[k] + ("" if open_now else " (closed)"), WorldTheme.TEXT_SIZE, WorldTheme.GOLD if open_now else WorldTheme.SILK_DIM)
+		var l := UiTheme.label(NxContent.STAGES[k] + ("" if open_now else " (closed)"), UiTheme.TEXT_SIZE, UiTheme.ACCENT if open_now else UiTheme.DIM)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.custom_minimum_size.x = 10
 		heads.add_child(l)
@@ -351,7 +351,7 @@ func _tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 		if chains[key].is_empty():
 			continue
 		if tamer:
-			rows.add_child(WorldTheme.title("Passives" if key == "" else NxContent.tamer_skill(StringName(key)).display_name, 24))
+			rows.add_child(UiTheme.title("Passives" if key == "" else NxContent.tamer_skill(StringName(key)).display_name, 24))
 		var row := _row(rows, 12)
 		for tier: int in tiers:
 			var cell := VBoxContainer.new()
@@ -365,7 +365,7 @@ func _tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	var masteries := all.filter(func(n: Dictionary) -> bool: return n.get("mastery", false))
 	if masteries.is_empty():
 		return
-	rows.add_child(WorldTheme.title("Mastery: one of these %d" % masteries.size(), 26))
+	rows.add_child(UiTheme.title("Mastery: one of these %d" % masteries.size(), 26))
 	var last := _row(rows, 12)
 	for n: Dictionary in masteries:
 		var cell := VBoxContainer.new()
@@ -381,32 +381,32 @@ func _node(parent: Control, g: Dictionary, n: Dictionary, fits: Dictionary) -> v
 	var why := Growth.why_not(g, _branch, n, fits)
 	var has := why == "learned"
 	var cost := Growth.price(n, Growth.helped(_branch, fits))
-	var box := WorldTheme.tile(WorldTheme.LACQUER.lightened(0.03), Color(WorldTheme.BRONZE, 0.25), 11.0)
+	var box := UiTheme.tile(UiTheme.LACQUER.lightened(0.03), Color(UiTheme.BRONZE, 0.25), 11.0)
 	if has:
-		box = WorldTheme.tile(WorldTheme.JADE_DEEP, WorldTheme.JADE, 11.0)
+		box = UiTheme.tile(UiTheme.JADE_DEEP, UiTheme.GOOD, 11.0)
 	elif why == "":
-		box = WorldTheme.tile(WorldTheme.LACQUER_LIGHT.lightened(0.08), WorldTheme.GOLD, 11.0)
+		box = UiTheme.tile(UiTheme.LACQUER_LIGHT.lightened(0.08), UiTheme.ACCENT, 11.0)
 	var col := _press_tile(parent, box, why == "", func() -> void:
 		Growth.learn(g, _branch, n, fits)
 		_done(g))
 	var head := _row(col, 8)
-	var name := WorldTheme.label(n.name, WorldTheme.TEXT_SIZE, WorldTheme.SILK if has or why == "" else WorldTheme.SILK_DIM, true)
+	var name := UiTheme.label(n.name, UiTheme.TEXT_SIZE, UiTheme.TEXT if has or why == "" else UiTheme.DIM, true)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(name)
 	var paid := "✓" if has else "free" if cost == 0 else "%d SP" % cost
-	var tag := WorldTheme.label(paid, WorldTheme.TEXT_SIZE, WorldTheme.JADE if has else WorldTheme.GOLD if why == "" else WorldTheme.SILK_DIM)
+	var tag := UiTheme.label(paid, UiTheme.TEXT_SIZE, UiTheme.GOOD if has else UiTheme.ACCENT if why == "" else UiTheme.DIM)
 	tag.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	head.add_child(tag)
-	col.add_child(WorldTheme.label(NxContent.tamer_node_text(n) if tamer else NxContent.node_text(n), WorldTheme.SMALL,
-			WorldTheme.SILK if has or why == "" else WorldTheme.SILK_DIM, true))
+	col.add_child(UiTheme.label(NxContent.tamer_node_text(n) if tamer else NxContent.node_text(n), UiTheme.SMALL,
+			UiTheme.TEXT if has or why == "" else UiTheme.DIM, true))
 	if why != "" and not has:
-		col.add_child(WorldTheme.label(why, WorldTheme.SMALL, WorldTheme.SEAL, true))
+		col.add_child(UiTheme.label(why, UiTheme.SMALL, UiTheme.WARN, true))
 
 
 ## The skills the tamer may learn: free, as many as its stage allows.
 func _tamer_skills(parent: Control, g: Dictionary) -> void:
 	var most := Growth.picks(g.rank)
-	parent.add_child(WorldTheme.label("Skills learned: %d of %d; learning costs no SP." % [g.skills.size(), most]))
+	parent.add_child(UiTheme.label("Skills learned: %d of %d; learning costs no SP." % [g.skills.size(), most]))
 	var row := HFlowContainer.new()
 	row.add_theme_constant_override("h_separation", 8)
 	row.add_theme_constant_override("v_separation", 8)
@@ -420,8 +420,8 @@ func _tamer_skills(parent: Control, g: Dictionary) -> void:
 		b.tooltip_text = BattleTerms.tamer_card_text(NxContent.tamer_card(id))
 		b.disabled = known or g.skills.size() >= most or s.tier > Growth.stage(g.rank)
 		if known:
-			b.add_theme_stylebox_override("disabled", WorldTheme.tile(WorldTheme.JADE_DEEP, WorldTheme.JADE))
-			b.add_theme_color_override("font_disabled_color", WorldTheme.SILK)
+			b.add_theme_stylebox_override("disabled", UiTheme.tile(UiTheme.JADE_DEEP, UiTheme.GOOD))
+			b.add_theme_color_override("font_disabled_color", UiTheme.TEXT)
 
 
 # ---------------------------------------------------------------- parts
@@ -429,9 +429,9 @@ func _tamer_skills(parent: Control, g: Dictionary) -> void:
 func _leaf(g: Dictionary, size: float) -> Control:
 	var path := PICTURES % String(g.get("species", ""))
 	if ResourceLoader.exists(path):
-		return WorldTheme.leaf(load(path), size)
-	var sign := WorldTheme.leaf(UiTheme.icon("tamer"), size)
-	(sign.get_child(0) as Control).modulate = WorldTheme.LACQUER
+		return UiTheme.leaf(load(path), size)
+	var sign := UiTheme.leaf(UiTheme.icon("tamer"), size)
+	(sign.get_child(0) as Control).modulate = UiTheme.LACQUER
 	return sign
 
 

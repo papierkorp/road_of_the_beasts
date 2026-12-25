@@ -185,21 +185,15 @@ func _build_ui() -> void:
 	bar.add_child(leave)
 	var hint := Label.new()
 	hint.text = "Walk: %s %s %s %s (faster with %s). %s: cheats" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run"), UiTheme.key_text(&"toggle_cheats")]
-	hint.add_theme_color_override("font_color", UiTheme.INK)
-	hint.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
+	hint.add_theme_color_override("font_color", UiTheme.TEXT)
+	hint.add_theme_color_override("font_outline_color", UiTheme.LACQUER)
 	hint.add_theme_constant_override("outline_size", 8)
 	bar.add_child(hint)
 	_note = Label.new()
 	_note.theme = theme
 	_note.visible = false
 	_note.add_theme_font_size_override("font_size", 28)
-	_note.add_theme_color_override("font_color", UiTheme.INK)
-	var plate := StyleBoxFlat.new()
-	plate.bg_color = UiTheme.PAPER_LIGHT
-	plate.border_color = UiTheme.INK
-	plate.set_border_width_all(3)
-	plate.set_content_margin_all(18)
-	_note.add_theme_stylebox_override("normal", plate)
+	_note.add_theme_stylebox_override("normal", UiTheme.board())
 	_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_note.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_note.grow_vertical = Control.GROW_DIRECTION_BEGIN

@@ -272,7 +272,7 @@ var _kept := {}
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	theme = WorldTheme.create()
+	theme = UiTheme.create()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rng.randomize()
 	_t = floorf(get_viewport_rect().size.y / WorldMeasure.ROWS_SEEN)
@@ -508,7 +508,7 @@ func _sync_tool() -> void:
 		text += "  %s takes away; into the empty, or %s: the pointer again." % [UiTheme.key_text(&"inner_remove"), UiTheme.key_text(&"pause")]
 	for kind: String in _tool_buttons:
 		if kind == _tool.kind:
-			_tool_buttons[kind].add_theme_stylebox_override("normal", WorldTheme.tile(WorldTheme.JADE_DEEP, WorldTheme.GOLD, 12.0, 3))
+			_tool_buttons[kind].add_theme_stylebox_override("normal", UiTheme.tile(UiTheme.JADE_DEEP, UiTheme.ACCENT, 12.0, 3))
 		else:
 			_tool_buttons[kind].remove_theme_stylebox_override("normal")
 	_tool_label.text = text if _building else "%s or a click walks, %s" % [keys, zoom]
@@ -550,7 +550,7 @@ func _offer_button(i: int) -> Button:
 		for c: Vector2i in cells:
 			var box := Rect2(o + Vector2(c - r.position) * u, Vector2(u, u))
 			b.draw_rect(box, Color(0.55, 0.72, 0.40))
-			b.draw_rect(box, WorldTheme.LACQUER, false, 2.0))
+			b.draw_rect(box, UiTheme.LACQUER, false, 2.0))
 	return b
 
 
@@ -585,7 +585,7 @@ func _plate(parent: Node) -> Label:
 	var p := PanelContainer.new()
 	p.theme = theme
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_theme_stylebox_override("panel", FretBox.make(Color(WorldTheme.LACQUER, 0.92), WorldTheme.BRONZE, 14.0, 0))
+	p.add_theme_stylebox_override("panel", FretBox.make(Color(UiTheme.LACQUER, 0.92), UiTheme.BRONZE, 14.0, 0))
 	parent.add_child(p)
 	var l := Label.new()
 	p.add_child(l)
@@ -1830,8 +1830,8 @@ func _draw_cursor() -> void:
 		var i := _home_of(_shown.own)
 		if i >= 0:
 			var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 220.0)
-			_draw_edge(_cursor, _homes[i].squares, Color(WorldTheme.GOLD, 0.6 + 0.4 * beat), 7.0)
-			_cursor.draw_arc(_shown.node.position - Vector2(0, _t * 0.4), _t * (0.8 + 0.15 * beat), 0.0, TAU, 48, WorldTheme.GOLD, _t * 0.07)
+			_draw_edge(_cursor, _homes[i].squares, Color(UiTheme.ACCENT, 0.6 + 0.4 * beat), 7.0)
+			_cursor.draw_arc(_shown.node.position - Vector2(0, _t * 0.4), _t * (0.8 + 0.15 * beat), 0.0, TAU, 48, UiTheme.ACCENT, _t * 0.07)
 	if _over_ui():
 		return
 	var c := _hovered()
@@ -1892,7 +1892,7 @@ func _draw_cursor() -> void:
 func _draw_wishes(wishes: Array, r: Rect2i) -> void:
 	for wish: Dictionary in wishes:
 		var found := InnerFengShui.met(self, wish, r)
-		var color := UiTheme.GOOD if wish.good else UiTheme.WARN
+		var color := UiTheme.JADE if wish.good else UiTheme.CINNABAR
 		if wish.kind == "zone" and not found.is_empty():
 			_cursor.draw_rect(Rect2(Vector2(r.position) * _t, Vector2(r.size) * _t).grow(-_t * 0.12), color, false, 6.0)
 		elif not found.is_empty():
@@ -1904,7 +1904,7 @@ func _draw_wishes(wishes: Array, r: Rect2i) -> void:
 	if _tool.id in ["training_ground", "lotus_pool"]:
 		for h in _homes:
 			if _touches(r, h):
-				_draw_edge(_cursor, h.squares, UiTheme.GOOD, 7.0)
+				_draw_edge(_cursor, h.squares, UiTheme.JADE, 7.0)
 
 
 ## What lies on `c`, in words: its ground, its zone, the building there or being laid with its wishes, and the home

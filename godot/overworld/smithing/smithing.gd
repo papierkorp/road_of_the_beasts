@@ -31,7 +31,7 @@ var _forge: Button
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.create()
-	var paper := UiTheme.paper_rect()
+	var paper := UiTheme.ground_rect()
 	add_child(paper)
 	var pause := PauseMenu.new()
 	add_child(pause)

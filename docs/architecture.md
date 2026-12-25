@@ -172,7 +172,7 @@ Its rules stand in [overworld.md](overworld/overworld.md). It is designed and bu
 ## 7. Figures and UI
 
 - `figures/`: `MonsterBody` (bodies from code, models, clips, movements), the figures of the board and of the overworld, the models and pictures of every monster. It reads `LookDef`, monster ids and battle events, never a rule. The Kins of a body come from `content/ids.gd`, not from a list of its own.
-- `ui/`: the theme (`UiTheme`: palette, fonts, controls), the paper shader, the settings panel and the one pause menu, which every scene of play adds and fills with its own entries.
+- `ui/`: the theme (`UiTheme`: palette, fonts, controls, the lacquer of every screen), the shader of the grounds, the settings panel and the one pause menu, which every scene of play adds and fills with its own entries.
 - Key names in texts come from `UiTheme.key_text(action)`; no code asks for a key.
 
 ## 8. App and Save

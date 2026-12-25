@@ -1,7 +1,7 @@
-# T63 · The Look: Ink on Paper
+# T63 · The Look of the Screens and Figures
 
-**Decided:** the style: ink on paper; the board of the battle is 2D; a monster is a paper figure of two views ([decisions.md](../../../decisions.md), Overworld and Battle).
-**Built/Measured:** the theme of every control, two fonts, the paper ground, the painted board of the battle with its terrain and announced attacks, and the bodies of the monsters from code with their movements ([godot/README.md](../../../../godot/README.md#look-ink-on-paper)). Seen as screenshots at 1920×1080 only.
+**Decided:** the screens in lacquer and bronze (T106), ink and paper on the board; the board of the battle is 2D; a monster is a paper figure of two views ([decisions.md](../../../decisions.md), Overworld and Battle).
+**Built/Measured:** the theme of every control, two fonts, the grounds, the painted board of the battle with its terrain and announced attacks, and the bodies of the monsters from code with their movements ([godot/README.md](../../../../godot/README.md#look)). Seen as screenshots at 1920×1080 only.
 **Waiting for:** the user looks through the screens on a PC and on the phone; the paper figures of the monsters, which the user generates from the prompts.
 **Sources:** [vision.md](../../../vision.md) (phone in landscape and PC); [concept_art/](../../../concept_art/README.md).
 

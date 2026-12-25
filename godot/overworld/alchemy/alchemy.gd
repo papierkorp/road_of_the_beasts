@@ -31,7 +31,7 @@ var _herbal: RichTextLabel
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.create()
-	add_child(UiTheme.paper_rect())
+	add_child(UiTheme.ground_rect())
 	add_child(PauseMenu.new())
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -87,8 +87,8 @@ func _ready() -> void:
 	_herbal = RichTextLabel.new()
 	_herbal.bbcode_enabled = true
 	_herbal.custom_minimum_size = Vector2(520, 0)
-	_herbal.add_theme_font_size_override("normal_font_size", 17)
-	_herbal.add_theme_font_size_override("bold_font_size", 17)
+	_herbal.add_theme_font_size_override("normal_font_size", 20)
+	_herbal.add_theme_font_size_override("bold_font_size", 20)
 	columns.add_child(_herbal)
 	_new_brew()
 
@@ -222,11 +222,11 @@ func _draw_pot() -> void:
 func _book_text() -> void:
 	var t := "[font_size=28]Herbal[/font_size]\n\n[table=3]"
 	for head: String in ["Ingredient", "Properties", "Ripe at"]:
-		t += _cell("[b]%s[/b]" % head, UiTheme.PAPER_SHADE)
+		t += _cell("[b]%s[/b]" % head, UiTheme.JADE_DEEP)
 	for i in AlchemyRules.LEVELS[_level - 1].ingredients:
 		var def: Dictionary = AlchemyRules.INGREDIENTS[i]
 		var k: Dictionary = _known.get(i, {seen = {}, props = {}})
-		var back: Color = UiTheme.PAPER_LIGHT if i % 2 == 0 else UiTheme.PAPER
+		var back: Color = UiTheme.LACQUER_LIGHT if i % 2 == 0 else UiTheme.LACQUER
 		var all := AlchemyRules.props(i, _level)
 		var props := PackedStringArray()
 		for n in all.size():

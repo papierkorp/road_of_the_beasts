@@ -18,7 +18,7 @@ static var _exact := false
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.create()
-	add_child(UiTheme.paper_rect())
+	add_child(UiTheme.ground_rect())
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
@@ -83,9 +83,10 @@ func _ready() -> void:
 		var text := RichTextLabel.new()
 		text.bbcode_enabled = true
 		text.fit_content = true
+		text.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS      # the pictures of the monsters are shown small
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		text.add_theme_font_size_override("normal_font_size", 17)
-		text.add_theme_font_size_override("bold_font_size", 17)
+		text.add_theme_font_size_override("normal_font_size", 20)
+		text.add_theme_font_size_override("bold_font_size", 20)
 		text.text = page[1]
 		scroll.add_child(text)
 		_texts.append(text)
@@ -138,7 +139,7 @@ static func _finish(text: String) -> String:
 		var title := parts[k].get_slice(char(2), 0)
 		var body := parts[k].get_slice(char(2), 1)
 		if _needle == "" or body.contains("[table") or _holds(title):
-			out += "\n[font_size=22][color=#%s][b]%s[/b][/color][/font_size]\n%s" % [UiTheme.ACCENT.to_html(false), title, body]
+			out += "\n[font_size=26][color=#%s][b]%s[/b][/color][/font_size]\n%s" % [UiTheme.ACCENT.to_html(false), title, body]
 	if out.strip_edges() == "":
 		out = "Nothing here holds “%s”." % _needle
 	return out

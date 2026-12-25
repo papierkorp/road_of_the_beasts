@@ -87,7 +87,7 @@ func _group(title: String, actions: Array) -> void:
 		for slot in SLOTS:
 			var b := Button.new()
 			b.text = UiTheme.event_text(events[slot]) if slot < events.size() else "—"
-			b.custom_minimum_size = Vector2(150, 40)
+			b.custom_minimum_size = Vector2(190, 48)
 			b.focus_mode = Control.FOCUS_NONE
 			b.pressed.connect(_wait.bind(action, slot, b))
 			grid.add_child(b)

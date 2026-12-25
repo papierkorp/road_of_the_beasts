@@ -198,8 +198,8 @@ func _build_ui() -> void:
 	bar.add_child(menu)
 	var hint := Label.new()
 	hint.text = "Walk: %s %s %s %s (faster with %s)" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"), UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east"), UiTheme.key_text(&"world_run")]
-	hint.add_theme_color_override("font_color", UiTheme.INK)
-	hint.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
+	hint.add_theme_color_override("font_color", UiTheme.TEXT)
+	hint.add_theme_color_override("font_outline_color", UiTheme.LACQUER)
 	hint.add_theme_constant_override("outline_size", 8)
 	bar.add_child(hint)
 

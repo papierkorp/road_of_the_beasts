@@ -25,7 +25,7 @@ var _again: Button
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.create()
-	add_child(UiTheme.paper_rect())
+	add_child(UiTheme.ground_rect())
 	add_child(PauseMenu.new())
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

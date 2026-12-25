@@ -96,8 +96,8 @@ func _build_ui() -> void:
 	_note = Label.new()
 	_note.theme = theme
 	_note.add_theme_font_size_override("font_size", 28)
-	_note.add_theme_color_override("font_color", UiTheme.INK)
-	_note.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
+	_note.add_theme_color_override("font_color", UiTheme.TEXT)
+	_note.add_theme_color_override("font_outline_color", UiTheme.LACQUER)
 	_note.add_theme_constant_override("outline_size", 8)
 	_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_note.grow_horizontal = Control.GROW_DIRECTION_BOTH

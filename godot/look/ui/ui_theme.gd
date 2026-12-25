@@ -1,10 +1,28 @@
 class_name UiTheme
 extends RefCounted
-## The look of every screen: ink on paper. A warm paper ground, ink-black text and lines, an ochre accent for
-## headings and numbers, cinnabar for the one thing that matters on a screen and for warnings, jade for what is good.
+## The look of every screen: dark lacquer framed in bronze (`FretBox`), silk for what is written, gold for headings and
+## prices, jade for what is learned and good, the red of a seal for what is closed, lost or a warning.
 ## Fonts: a serif with brush endings for titles, a plain sans for everything that is read (ui/fonts, SIL Open
-## Font License).
+## Font License). What is drawn on a board or a map has the palette of the painted world below.
 
+const LACQUER := Color(0.105, 0.12, 0.108)
+const LACQUER_LIGHT := Color(0.17, 0.19, 0.165)
+const BRONZE := Color(0.67, 0.55, 0.33)
+const JADE_DEEP := Color(0.17, 0.34, 0.27)
+
+const TEXT := Color(0.91, 0.87, 0.77)
+const DIM := Color(0.66, 0.63, 0.54)
+const ACCENT := Color(0.88, 0.76, 0.48)
+const WARN := Color(0.90, 0.47, 0.38)
+const GOOD := Color(0.55, 0.78, 0.63)
+## The two sides of a battle and what belongs to none, as text on lacquer.
+const SIDE_TEXT := [Color(0.55, 0.74, 0.95), Color(0.93, 0.70, 0.33), Color(0.70, 0.76, 0.55)]
+
+const TEXT_SIZE := 22
+const SMALL := 18
+const TITLE := 36
+
+## The palette of what is drawn on the ground of a world, a board or a plate: ink, paper and the colours of seals.
 const PAPER := Color(0.937, 0.902, 0.824)
 const PAPER_LIGHT := Color(0.968, 0.945, 0.886)
 const PAPER_SHADE := Color(0.893, 0.851, 0.757)
@@ -17,14 +35,6 @@ const OCHRE := Color(0.56, 0.39, 0.10)
 ## side. Cinnabar is no side: it is damage.
 const SIDE := [Color(0.20, 0.36, 0.56), Color(0.72, 0.50, 0.12), Color(0.36, 0.42, 0.24)]
 
-const TEXT := INK
-const DIM := INK_SOFT
-const ACCENT := OCHRE
-const PANEL := PAPER_LIGHT
-const BG := PAPER
-const WARN := CINNABAR
-const GOOD := JADE
-
 const TITLE_FONT := "res://look/ui/fonts/ShipporiMincho-Bold-Latin.ttf"
 const TEXT_FONT := "res://look/ui/fonts/SourceSans3.ttf"
 const PAPER_SHADER := "res://look/ui/paper.gdshader"
@@ -33,18 +43,22 @@ const ICONS := "res://look/ui/icons/%s.svg"
 static var _title: Font = null
 static var _text: Font = null
 static var _paper: ShaderMaterial = null
+static var _lacquer: ShaderMaterial = null
 
 
-static func _box(fill: Color, line: Color, width := 2, radius := 3, margin := 10) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = fill
-	sb.border_color = line
-	sb.set_border_width_all(width)
-	sb.border_width_bottom = width + (1 if width > 0 else 0)      # a brush stroke is heavier where it ends
-	sb.set_corner_radius_all(radius)
-	sb.set_content_margin_all(margin)
-	sb.anti_aliasing = true
-	return sb
+## A frame of lacquer with a double line of bronze and a fret in each corner.
+static func board(margin := 20.0) -> FretBox:
+	return FretBox.make(LACQUER, BRONZE, margin)
+
+
+## A flat tile with a line round it.
+static func tile(fill: Color, line := Color.TRANSPARENT, margin := 12.0, width := 2) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = fill
+	b.border_color = line
+	b.set_border_width_all(width)
+	b.set_content_margin_all(margin)
+	return b
 
 
 ## The font of titles; null while the font files are not imported (the engine font is used then).
@@ -63,6 +77,25 @@ static func text_font(weight := 500) -> Font:
 	return _text
 
 
+## The ground of a screen, dark lacquer with a faint grain, as a ColorRect that fills its parent.
+static func ground_rect() -> ColorRect:
+	if _lacquer == null and ResourceLoader.exists(PAPER_SHADER):
+		_lacquer = ShaderMaterial.new()
+		_lacquer.shader = load(PAPER_SHADER)
+		_lacquer.set_shader_parameter("paper", Color(0.20, 0.225, 0.20))
+		_lacquer.set_shader_parameter("shade", Color(0.085, 0.10, 0.09))
+		_lacquer.set_shader_parameter("grain", 0.012)
+	var bg := paper_rect()
+	bg.color = LACQUER_LIGHT
+	bg.material = _lacquer
+	return bg
+
+
+## Whether `node` is the ground of a screen or a world (`ground_rect`, `paper_rect`).
+static func is_ground(node: Node) -> bool:
+	return node is ColorRect and node.material is ShaderMaterial and node.material.shader != null and node.material.shader.resource_path == PAPER_SHADER
+
+
 ## The paper ground of a screen as a material for a ColorRect that fills it.
 static func paper_material() -> ShaderMaterial:
 	if _paper == null and ResourceLoader.exists(PAPER_SHADER):
@@ -71,10 +104,10 @@ static func paper_material() -> ShaderMaterial:
 	return _paper
 
 
-## A ColorRect that fills its parent with the paper ground.
+## A ColorRect that fills its parent with the paper ground, the void round a world.
 static func paper_rect() -> ColorRect:
 	var bg := ColorRect.new()
-	bg.color = BG
+	bg.color = PAPER
 	bg.material = paper_material()
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -88,7 +121,7 @@ static func icon(name: String) -> Texture2D:
 
 
 ## An icon as a control of `size` pixels in the given ink.
-static func icon_rect(name: String, size := 48, ink := INK) -> TextureRect:
+static func icon_rect(name: String, size := 48, ink := TEXT) -> TextureRect:
 	var r := TextureRect.new()
 	r.texture = icon(name)
 	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -106,71 +139,60 @@ static func handheld() -> bool:
 
 static func create() -> Theme:
 	var t := Theme.new()
-	t.default_font_size = 18
+	t.default_font_size = TEXT_SIZE
 	if text_font() != null:
 		t.default_font = text_font()
+	var none := StyleBoxEmpty.new()
 
 	t.set_color("font_color", "Label", TEXT)
 	t.set_color("default_color", "RichTextLabel", TEXT)
+	for kind: String in ["PanelContainer", "Panel", "AcceptDialog", "PopupPanel", "PopupMenu"]:
+		t.set_stylebox("panel", kind, board(18.0))
+	var window := tile(LACQUER, BRONZE, 18.0, 3)
+	window.expand_margin_top = 44.0
+	t.set_stylebox("embedded_border", "Window", window)
+	t.set_color("title_color", "Window", ACCENT)
+	t.set_font_size("title_font_size", "Window", 24)
+	t.set_constant("title_height", "Window", 44)
 
-	var panel := _box(PANEL, Color(INK, 0.85), 2, 4, 14)
-	panel.shadow_color = Color(INK, 0.14)
-	panel.shadow_size = 6
-	panel.shadow_offset = Vector2(0, 3)
-	t.set_stylebox("panel", "PanelContainer", panel)
-	t.set_stylebox("panel", "Panel", panel)
-	t.set_stylebox("panel", "PopupPanel", panel)
-	t.set_stylebox("panel", "PopupMenu", panel)
-	t.set_stylebox("panel", "AcceptDialog", panel)
-	t.set_stylebox("embedded_border", "Window", panel)
-	t.set_color("title_color", "Window", TEXT)
-
-	# a button is a paper slip with an ink line; pressed or chosen it is inked through
+	# a button is a tile of lacquer; pressed or chosen it is bronze through
 	for kind: String in ["Button", "OptionButton", "MenuButton"]:
-		t.set_stylebox("normal", kind, _box(PAPER_LIGHT, Color(INK, 0.7)))
-		t.set_stylebox("hover", kind, _box(Color(1.0, 0.985, 0.94), INK))
-		t.set_stylebox("pressed", kind, _box(INK, INK))
-		t.set_stylebox("hover_pressed", kind, _box(INK.lightened(0.12), INK))
-		t.set_stylebox("disabled", kind, _box(Color(PAPER_SHADE, 0.45), Color(INK, 0.2)))
-		t.set_stylebox("focus", kind, StyleBoxEmpty.new())
-		t.set_color("font_color", kind, TEXT)
-		t.set_color("font_hover_color", kind, TEXT)
-		t.set_color("font_focus_color", kind, TEXT)
-		t.set_color("font_pressed_color", kind, PAPER_LIGHT)
-		t.set_color("font_hover_pressed_color", kind, PAPER_LIGHT)
-		t.set_color("font_disabled_color", kind, Color(INK_SOFT, 0.55))
-		t.set_color("icon_normal_color", kind, INK)
-		t.set_color("icon_hover_color", kind, INK)
-		t.set_color("icon_pressed_color", kind, PAPER_LIGHT)
-		t.set_color("icon_disabled_color", kind, Color(INK_SOFT, 0.55))
-		t.set_font_size("font_size", kind, 16)
-	# the one action a screen is about: a cinnabar seal
-	t.set_type_variation("PrimaryButton", "Button")
-	t.set_stylebox("normal", "PrimaryButton", _box(CINNABAR, CINNABAR.darkened(0.35)))
-	t.set_stylebox("hover", "PrimaryButton", _box(CINNABAR.lightened(0.12), CINNABAR.darkened(0.35)))
-	t.set_stylebox("pressed", "PrimaryButton", _box(CINNABAR.darkened(0.3), INK))
-	t.set_stylebox("disabled", "PrimaryButton", _box(Color(CINNABAR, 0.25), Color(INK, 0.15)))
-	for state: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
-		t.set_color(state, "PrimaryButton", PAPER_LIGHT)
-	t.set_color("font_disabled_color", "PrimaryButton", Color(PAPER_LIGHT, 0.8))
+		t.set_stylebox("normal", kind, tile(LACQUER_LIGHT, Color(BRONZE, 0.7)))
+		t.set_stylebox("hover", kind, tile(LACQUER_LIGHT.lightened(0.12), ACCENT))
+		t.set_stylebox("pressed", kind, tile(BRONZE, ACCENT))
+		t.set_stylebox("hover_pressed", kind, tile(BRONZE.lightened(0.12), ACCENT))
+		t.set_stylebox("disabled", kind, tile(Color(LACQUER_LIGHT, 0.5), Color(BRONZE, 0.25)))
+		t.set_stylebox("focus", kind, none)
+		for state: String in ["font_color", "font_hover_color", "font_focus_color", "icon_normal_color", "icon_hover_color"]:
+			t.set_color(state, kind, TEXT)
+		for state: String in ["font_pressed_color", "font_hover_pressed_color", "icon_pressed_color"]:
+			t.set_color(state, kind, LACQUER)
+		for state: String in ["font_disabled_color", "icon_disabled_color"]:
+			t.set_color(state, kind, Color(DIM, 0.55))
+		t.set_font_size("font_size", kind, TEXT_SIZE)
+	t.set_constant("modulate_arrow", "OptionButton", 1)
+
 	t.set_color("font_color", "PopupMenu", TEXT)
-	t.set_color("font_hover_color", "PopupMenu", PAPER_LIGHT)
-	t.set_color("font_disabled_color", "PopupMenu", Color(INK_SOFT, 0.55))
-	t.set_stylebox("hover", "PopupMenu", _box(INK, INK, 0, 2, 4))
+	t.set_color("font_hover_color", "PopupMenu", LACQUER)
+	t.set_color("font_disabled_color", "PopupMenu", Color(DIM, 0.55))
+	t.set_color("font_separator_color", "PopupMenu", ACCENT)
+	t.set_font_size("font_size", "PopupMenu", TEXT_SIZE)
+	t.set_font_size("font_separator_size", "PopupMenu", TEXT_SIZE)
+	t.set_constant("v_separation", "PopupMenu", 10)
+	t.set_stylebox("hover", "PopupMenu", tile(BRONZE, BRONZE, 4.0, 0))
 
 	for kind: String in ["CheckButton", "CheckBox"]:
-		t.set_color("font_color", kind, TEXT)
-		t.set_color("font_hover_color", kind, TEXT)
-		t.set_color("font_pressed_color", kind, TEXT)
-		t.set_color("font_hover_pressed_color", kind, TEXT)
-		t.set_color("font_focus_color", kind, TEXT)
-		t.set_stylebox("focus", kind, StyleBoxEmpty.new())
-		t.set_stylebox("normal", kind, _box(Color(PAPER_SHADE, 0.6), Color(INK, 0.35), 1))
-		t.set_stylebox("pressed", kind, _box(PAPER_SHADE, Color(INK, 0.7), 1))
-		t.set_stylebox("hover", kind, _box(PAPER_LIGHT, Color(INK, 0.7), 1))
-		t.set_stylebox("hover_pressed", kind, _box(PAPER_LIGHT, INK, 1))
-
-	# the marks of check boxes and switches, drawn in ink (ui/icons)
+		for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+			t.set_color(state, kind, TEXT)
+		t.set_font_size("font_size", kind, TEXT_SIZE)
+		t.set_stylebox("focus", kind, none)
+		t.set_stylebox("normal", kind, tile(LACQUER_LIGHT, Color(BRONZE, 0.4), 10.0))
+		t.set_stylebox("pressed", kind, tile(JADE_DEEP, Color(GOOD, 0.6), 10.0))
+		t.set_stylebox("hover", kind, tile(LACQUER_LIGHT.lightened(0.12), ACCENT, 10.0))
+		t.set_stylebox("hover_pressed", kind, tile(JADE_DEEP.lightened(0.1), ACCENT, 10.0))
+		for state: String in ["checkbox_checked_color", "checkbox_unchecked_color", "button_checked_color", "button_unchecked_color"]:
+			t.set_color(state, kind, TEXT)
+	# the marks of check boxes and switches (ui/icons)
 	if icon("check_on") != null:
 		for state: String in ["checked", "checked_disabled"]:
 			t.set_icon(state, "CheckBox", icon("check_on"))
@@ -178,55 +200,80 @@ static func create() -> Theme:
 		for state: String in ["unchecked", "unchecked_disabled"]:
 			t.set_icon(state, "CheckBox", icon("check_off"))
 			t.set_icon(state, "CheckButton", icon("toggle_off"))
-		t.set_constant("icon_max_width", "CheckBox", 24)
-		t.set_constant("icon_max_width", "CheckButton", 44)
+		t.set_constant("icon_max_width", "CheckBox", 26)
+		t.set_constant("icon_max_width", "CheckButton", 48)
 
 	for kind: String in ["LineEdit", "TextEdit"]:
-		t.set_stylebox("normal", kind, _box(PAPER_LIGHT, Color(INK, 0.55), 1, 2, 8))
-		t.set_stylebox("focus", kind, _box(PAPER_LIGHT, INK, 2, 2, 8))
-		t.set_stylebox("read_only", kind, _box(Color(PAPER_SHADE, 0.6), Color(INK, 0.3), 1, 2, 8))
+		t.set_stylebox("normal", kind, tile(LACQUER, Color(BRONZE, 0.6), 10.0))
+		t.set_stylebox("focus", kind, tile(LACQUER, ACCENT, 10.0))
+		t.set_stylebox("read_only", kind, tile(LACQUER, Color(BRONZE, 0.25), 10.0))
 		t.set_color("font_color", kind, TEXT)
-		t.set_color("font_readonly_color", kind, INK_SOFT)
-		t.set_color("font_uneditable_color", kind, INK_SOFT)
-		t.set_color("font_placeholder_color", kind, Color(INK_SOFT, 0.6))
-		t.set_color("caret_color", kind, INK)
-		t.set_color("selection_color", kind, Color(OCHRE, 0.35))
-
+		t.set_color("font_readonly_color", kind, DIM)
+		t.set_color("font_uneditable_color", kind, DIM)
+		t.set_color("font_placeholder_color", kind, Color(DIM, 0.7))
+		t.set_color("caret_color", kind, ACCENT)
+		t.set_color("selection_color", kind, Color(BRONZE, 0.45))
 	for part: String in ["up_icon_modulate", "down_icon_modulate", "up_hover_icon_modulate", "down_hover_icon_modulate", "up_pressed_icon_modulate", "down_pressed_icon_modulate"]:
-		t.set_color(part, "SpinBox", INK)
-	t.set_constant("modulate_arrow", "OptionButton", 1)
+		t.set_color(part, "SpinBox", TEXT)
 
-	# tables and lists (the overview, the builders): paper with ink text, the chosen row inked through
-	for kind: String in ["Tree", "ItemList"]:
-		t.set_stylebox("panel", kind, _box(PAPER_LIGHT, Color(INK, 0.7), 1, 2, 4))
-		t.set_stylebox("focus", kind, StyleBoxEmpty.new())
-		t.set_stylebox("selected", kind, _box(INK, INK, 0, 2, 2))
-		t.set_stylebox("selected_focus", kind, _box(INK, INK, 0, 2, 2))
-		t.set_stylebox("hovered", kind, _box(Color(INK, 0.08), Color(INK, 0.0), 0, 2, 2))
-		t.set_color("font_color", kind, TEXT)
+	for kind: String in ["TabContainer", "TabBar"]:
+		t.set_stylebox("tab_selected", kind, tile(BRONZE, ACCENT))
+		t.set_stylebox("tab_unselected", kind, tile(LACQUER_LIGHT, Color(BRONZE, 0.5)))
+		t.set_stylebox("tab_hovered", kind, tile(LACQUER_LIGHT.lightened(0.12), ACCENT))
+		t.set_stylebox("tab_focus", kind, none)
+		t.set_color("font_selected_color", kind, LACQUER)
+		t.set_color("font_unselected_color", kind, TEXT)
 		t.set_color("font_hovered_color", kind, TEXT)
-		t.set_color("font_selected_color", kind, PAPER_LIGHT)
-		t.set_color("font_disabled_color", kind, Color(INK_SOFT, 0.6))
-		t.set_color("guide_color", kind, Color(INK, 0.12))
-	t.set_stylebox("title_button_normal", "Tree", _box(INK, INK, 0, 0, 6))
-	t.set_stylebox("title_button_hover", "Tree", _box(INK.lightened(0.15), INK, 0, 0, 6))
-	t.set_stylebox("title_button_pressed", "Tree", _box(INK.lightened(0.25), INK, 0, 0, 6))
-	t.set_color("title_button_color", "Tree", PAPER_LIGHT)
-	t.set_color("children_hl_line_color", "Tree", Color(INK, 0.3))
-	t.set_color("relationship_line_color", "Tree", Color(INK, 0.2))
-	t.set_stylebox("panel", "TooltipPanel", _box(PAPER_LIGHT, INK, 1, 3, 8))
+		t.set_font_size("font_size", kind, TEXT_SIZE)
+	t.set_stylebox("panel", "TooltipPanel", tile(LACQUER, BRONZE))
 	t.set_color("font_color", "TooltipLabel", TEXT)
+	t.set_font_size("font_size", "TooltipLabel", SMALL)
 
-	var groove := _box(Color(INK, 0.25), Color(INK, 0.0), 0, 2, 2)
-	t.set_stylebox("slider", "HSlider", groove)
-	t.set_stylebox("grabber_area", "HSlider", _box(INK, INK, 0, 2, 2))
-	t.set_stylebox("grabber_area_highlight", "HSlider", _box(INK, INK, 0, 2, 2))
+	t.set_stylebox("slider", "HSlider", tile(Color(TEXT, 0.15), Color.TRANSPARENT, 4.0, 0))
+	t.set_stylebox("grabber_area", "HSlider", tile(BRONZE, Color.TRANSPARENT, 4.0, 0))
+	t.set_stylebox("grabber_area_highlight", "HSlider", tile(ACCENT, Color.TRANSPARENT, 4.0, 0))
 	for bar: String in ["VScrollBar", "HScrollBar"]:
-		t.set_stylebox("scroll", bar, _box(Color(INK, 0.08), Color(INK, 0.0), 0, 3, 3))
-		t.set_stylebox("grabber", bar, _box(Color(INK, 0.45), Color(INK, 0.0), 0, 3, 3))
-		t.set_stylebox("grabber_highlight", bar, _box(Color(INK, 0.65), Color(INK, 0.0), 0, 3, 3))
-		t.set_stylebox("grabber_pressed", bar, _box(INK, INK, 0, 3, 3))
+		t.set_stylebox("scroll", bar, tile(Color(TEXT, 0.06), Color.TRANSPARENT, 5.0, 0))
+		t.set_stylebox("grabber", bar, tile(Color(BRONZE, 0.7), Color.TRANSPARENT, 5.0, 0))
+		t.set_stylebox("grabber_highlight", bar, tile(BRONZE, Color.TRANSPARENT, 5.0, 0))
+		t.set_stylebox("grabber_pressed", bar, tile(ACCENT, Color.TRANSPARENT, 5.0, 0))
 	return t
+
+
+## A heading in the brush serif.
+static func title(text: String, size := TITLE) -> Label:
+	var l := label(text, size, ACCENT)
+	if title_font() != null:
+		l.add_theme_font_override("font", title_font())
+	return l
+
+
+static func label(text: String, size := TEXT_SIZE, color := TEXT, wrap := false) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	if wrap:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+## A picture mounted on silk as an album leaf, `size` pixels wide; the silk has the colour of the pictures' own paper.
+static func leaf(picture: Texture2D, size: float) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", tile(PAPER, BRONZE, 5.0, 3))
+	p.custom_minimum_size = Vector2(size, size)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var r := TextureRect.new()
+	r.texture = picture
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(r)
+	return p
 
 
 ## The first key or button bound to an input action, as text for a hint or a button ("Space", "G"). Keys are

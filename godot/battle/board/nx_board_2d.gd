@@ -72,7 +72,7 @@ func build(p_battle: NxBattle) -> void:
 	_title = UiTheme.title_font() if UiTheme.title_font() != null else _font
 	var back := CanvasLayer.new()
 	back.layer = -1
-	back.add_child(UiTheme.paper_rect())
+	back.add_child(UiTheme.ground_rect())
 	add_child(back)
 	_ground = Node2D.new()
 	_ground.show_behind_parent = true

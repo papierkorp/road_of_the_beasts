@@ -2,7 +2,7 @@
 
 Step by step from a prompt to a rigged, animated model, with the **Reedtoad** as the example. Tools: SeaArt for the picture, Tripo for model, rig and animation.
 
-**Status: trial, draft.** The look in the game is ink on paper with the paper figure ([godot/README.md](../../godot/README.md#look-ink-on-paper)); this file serves one test of whether a 3D model can replace it for the battle and the overworld. The game shows a model with its clips ([godot/README.md](../../godot/README.md#look-ink-on-paper)); the Reedtoad is the first. The names of buttons and settings in SeaArt and Tripo are not checked against the tools and may differ.
+**Status: trial, draft.** The look on the board is ink on paper with the paper figure ([godot/README.md](../../godot/README.md#look)); this file serves one test of whether a 3D model can replace it for the battle and the overworld. The game shows a model with its clips ([godot/README.md](../../godot/README.md#look)); the Reedtoad is the first. The names of buttons and settings in SeaArt and Tripo are not checked against the tools and may differ.
 
 ## What Changes Against the Paper Figure
 

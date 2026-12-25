@@ -14,7 +14,7 @@ var _size: Label
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.create()
-	add_child(UiTheme.paper_rect())
+	add_child(UiTheme.ground_rect())
 	for p in NxContent.problems():
 		push_error("NxContent: " + p)
 	NxSession.complete()
@@ -180,7 +180,7 @@ func _column(i: int) -> Control:
 	col.add_child(gift)
 	var gives := Label.new()
 	gives.text = "%d special nodes, +%d SP at %s" % [NxContent.TALENT_NODES[m.talent - 1], NxContent.TALENT_SP[m.talent - 1], NxContent.STAGES[NxContent.SPECIAL_STAGE - 1]]
-	gives.add_theme_font_size_override("font_size", 14)
+	gives.add_theme_font_size_override("font_size", 18)
 	gives.add_theme_color_override("font_color", UiTheme.DIM)
 	col.add_child(gives)
 	var prints: Array = NxContent.BLUEPRINTS.keys()
@@ -198,13 +198,13 @@ func _column(i: int) -> Control:
 	var grows := Label.new()
 	grows.text = NxContent.blueprint_text(m.blueprint)
 	grows.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	grows.add_theme_font_size_override("font_size", 14)
+	grows.add_theme_font_size_override("font_size", 18)
 	grows.add_theme_color_override("font_color", UiTheme.DIM)
 	col.add_child(grows)
 	col.add_child(_grow_button(m))
 	var again := Button.new()
 	again.text = "Draw the special branch anew"
-	again.add_theme_font_size_override("font_size", 14)
+	again.add_theme_font_size_override("font_size", 18)
 	again.pressed.connect(_draw_special.bind(m))
 	col.add_child(again)
 	var u := NxBuild.monster(m, true)               # with every skill it knows
@@ -213,8 +213,8 @@ func _column(i: int) -> Control:
 	var card := RichTextLabel.new()
 	card.bbcode_enabled = true
 	card.fit_content = true
-	card.add_theme_font_size_override("normal_font_size", 16)
-	card.add_theme_font_size_override("bold_font_size", 16)
+	card.add_theme_font_size_override("normal_font_size", 18)
+	card.add_theme_font_size_override("bold_font_size", 18)
 	var t := "[b]HP[/b] %d   [b]AP[/b] %d   [b]Tempo[/b] %d\n" % [NxBattle.copy_hp(u), u.max_ap, u.tempo]
 	for id in u.traits:
 		t += "[b]Passive · %s[/b]: %s\n" % [BattleTerms.TRAITS[id][0], BattleTerms.TRAITS[id][1]]
@@ -284,7 +284,7 @@ func _tamer_column() -> Control:
 	col.add_child(bar)
 	var title := Label.new()
 	title.text = "Tamer"
-	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_font_size_override("font_size", 28)
 	title.add_theme_color_override("font_color", UiTheme.ACCENT)
 	title.custom_minimum_size.x = 100
 	bar.add_child(title)
@@ -298,7 +298,7 @@ func _tamer_column() -> Control:
 	var info := Label.new()
 	info.text = "Learned %d of %d skills · carried %d of %d · used per battle %d" % [g.skills.size(), Growth.picks(g.rank), g.carried.size(), slots, Growth.TAMER_ACTIONS[Growth.stage(g.rank) - 1]]
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.add_theme_font_size_override("font_size", 16)
+	info.add_theme_font_size_override("font_size", 18)
 	col.add_child(info)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -311,7 +311,7 @@ func _tamer_column() -> Control:
 		list.add_child(row)
 		var head := Label.new()
 		head.text = card.name
-		head.add_theme_font_size_override("font_size", 19)
+		head.add_theme_font_size_override("font_size", 22)
 		head.add_theme_color_override("font_color", UiTheme.ACCENT)
 		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(head)
@@ -332,7 +332,7 @@ func _text(parent: Control, text: String) -> void:
 	var l := Label.new()
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_font_size_override("font_size", 15)
+	l.add_theme_font_size_override("font_size", 18)
 	parent.add_child(l)
 
 
@@ -343,7 +343,7 @@ func _toggle(parent: Control, text: String, on: bool, off: bool) -> Button:
 	x.button_pressed = on
 	x.disabled = off
 	x.custom_minimum_size = Vector2(96, 40)
-	x.add_theme_font_size_override("font_size", 15)
+	x.add_theme_font_size_override("font_size", 18)
 	parent.add_child(x)
 	return x
 

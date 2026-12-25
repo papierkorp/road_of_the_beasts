@@ -143,7 +143,7 @@ func _set_next() -> void:
 	_end.disabled = true
 	_confirm.visible = false
 	_cancel.visible = false
-	_hint.add_theme_color_override("font_color", UiTheme.CINNABAR)
+	_hint.add_theme_color_override("font_color", UiTheme.WARN)
 	_show_card()
 	_view.refresh()
 
@@ -151,7 +151,7 @@ func _set_next() -> void:
 func _build_ui() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE          # taps beside the panels reach the board
 	var narrow := get_viewport_rect().size.x < 1500          # a phone: the board keeps the room
-	_room = Vector2(250 if narrow else 350, 350 if narrow else 460)
+	_room = Vector2(280 if narrow else 410, 390 if narrow else 540)
 
 	var left_panel := PanelContainer.new()
 	left_panel.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
@@ -173,15 +173,15 @@ func _build_ui() -> void:
 	_foe = RichTextLabel.new()
 	_foe.bbcode_enabled = true
 	_foe.fit_content = true
-	_foe.add_theme_font_size_override("normal_font_size", 15)
-	_foe.add_theme_font_size_override("bold_font_size", 15)
+	_foe.add_theme_font_size_override("normal_font_size", 19)
+	_foe.add_theme_font_size_override("bold_font_size", 19)
 	left.add_child(_foe)
 	left.add_child(_title("What happened"))
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
 	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_log.add_theme_font_size_override("normal_font_size", 16)
+	_log.add_theme_font_size_override("normal_font_size", 19)
 	left.add_child(_log)
 
 	# beside the left panel: put it away for more of the board, and look at squares without acting
@@ -191,7 +191,7 @@ func _build_ui() -> void:
 	add_child(tools)
 	var fold := Button.new()
 	fold.text = "◀ Info"
-	fold.custom_minimum_size = Vector2(96, 48)
+	fold.custom_minimum_size = Vector2(110, 58)
 	fold.pressed.connect(func() -> void:
 		left_panel.visible = not left_panel.visible
 		fold.text = "◀ Info" if left_panel.visible else "Info ▶"
@@ -201,14 +201,14 @@ func _build_ui() -> void:
 	tools.add_child(fold)
 	var help := Button.new()
 	help.text = "Rules"
-	help.custom_minimum_size = Vector2(96, 48)
+	help.custom_minimum_size = Vector2(110, 58)
 	help.tooltip_text = "Every rule of the battle in short points."
 	help.pressed.connect(_show_rules)
 	tools.add_child(help)
 	_look_only = Button.new()
 	_look_only.text = "Look"
 	_look_only.toggle_mode = true
-	_look_only.custom_minimum_size = Vector2(96, 48)
+	_look_only.custom_minimum_size = Vector2(110, 58)
 	_look_only.tooltip_text = "While it is on, a tap on a square only shows what is there."
 	tools.add_child(_look_only)
 
@@ -222,8 +222,8 @@ func _build_ui() -> void:
 	_card = RichTextLabel.new()
 	_card.bbcode_enabled = true
 	_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_card.add_theme_font_size_override("normal_font_size", 17)
-	_card.add_theme_font_size_override("bold_font_size", 17)
+	_card.add_theme_font_size_override("normal_font_size", 20)
+	_card.add_theme_font_size_override("bold_font_size", 20)
 	right.add_child(_card)
 	_hint = Label.new()
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -311,10 +311,10 @@ func _skill_face(card: Dictionary, faded: bool, picked := false) -> Control:
 	row.modulate.a = 0.45 if faded else 1.0
 	var tag := Label.new()
 	tag.text = what
-	tag.custom_minimum_size = Vector2(44, 0)
+	tag.custom_minimum_size = Vector2(52, 0)
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tag.add_theme_font_size_override("font_size", 13)
+	tag.add_theme_font_size_override("font_size", 16)
 	tag.add_theme_color_override("font_color", UiTheme.PAPER_LIGHT)
 	var plate := StyleBoxFlat.new()
 	plate.bg_color = UiTheme.CINNABAR if announced else UiTheme.INK_SOFT
@@ -325,8 +325,8 @@ func _skill_face(card: Dictionary, faded: bool, picked := false) -> Control:
 	var name := Label.new()
 	name.text = "%s · %d AP" % [card.name, int(card.cost)]
 	name.clip_text = true
-	if picked:                                # the button is inked through: its name in paper
-		name.add_theme_color_override("font_color", UiTheme.PAPER_LIGHT)
+	if picked:                                # the button is bronze through: its name in lacquer
+		name.add_theme_color_override("font_color", UiTheme.LACQUER)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(name)
@@ -375,8 +375,8 @@ func _show_rules() -> void:
 	text.bbcode_enabled = true
 	text.fit_content = true
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.add_theme_font_size_override("normal_font_size", 18)
-	text.add_theme_font_size_override("bold_font_size", 18)
+	text.add_theme_font_size_override("normal_font_size", 21)
+	text.add_theme_font_size_override("bold_font_size", 21)
 	text.text = BattleHelp.rules_text()
 	scroll.add_child(text)
 
@@ -384,7 +384,7 @@ func _show_rules() -> void:
 func _button(parent: Control, text: String, action: Callable) -> Button:
 	var x := Button.new()
 	x.text = text
-	x.custom_minimum_size = Vector2(0, 52)
+	x.custom_minimum_size = Vector2(0, 60)
 	x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	x.pressed.connect(action)
 	parent.add_child(x)
@@ -499,10 +499,10 @@ func _show_card() -> void:
 	var seen: int = _view.inspected
 	var shown := b.units[seen] if seen >= 0 and b.units[seen].alive else b.active()
 	if shown == null and _setup.showcase:           # the show board while no Copy stands
-		_card.text = "[font_size=26][color=#%s]Show board[/color][/font_size]\nChoose on the left what a tap on a square sets: a [b]Copy[/b] or a [b]Statue[/b] of the chosen monster for the chosen side, a [b]Block[/b] of a region, a [b]Flow[/b], Plain ground, or nothing (the square is cleared).\n\nA Copy has endless AP and Tempo and may use a skill again and again. Both sides are played here, nothing ends the battle, and a Statue calls no Copies.%s" % [UiTheme.OCHRE.to_html(false), _square_text(_look)]
+		_card.text = "[font_size=30][color=#%s]Show board[/color][/font_size]\nChoose on the left what a tap on a square sets: a [b]Copy[/b] or a [b]Statue[/b] of the chosen monster for the chosen side, a [b]Block[/b] of a region, a [b]Flow[/b], Plain ground, or nothing (the square is cleared).\n\nA Copy has endless AP and Tempo and may use a skill again and again. Both sides are played here, nothing ends the battle, and a Statue calls no Copies.%s" % [UiTheme.ACCENT.to_html(false), _square_text(_look)]
 		return
 	if shown == null:                         # a statue battle before it starts: what to do, and whose Statue is set
-		var t := "[font_size=26][color=#%s]Set your Statues[/color][/font_size]\n" % UiTheme.OCHRE.to_html(false)
+		var t := "[font_size=30][color=#%s]Set your Statues[/color][/font_size]\n" % UiTheme.ACCENT.to_html(false)
 		t += "The battle starts when all Statues stand. [b]Tap one of the marked squares[/b] to set the Statue named below; its Copies come beside it. The slowest monster sets first, and the other side sets its own in between.\n\n"
 		if not b.placing.is_empty():
 			var p: Dictionary = b.placing[0]
@@ -543,11 +543,11 @@ func _square_text(c: Vector2i) -> String:
 		NxBattle.FLOW_N, NxBattle.FLOW_E, NxBattle.FLOW_S, NxBattle.FLOW_W:
 			lines.append("[b]Flow[/b] · carries 1 square %s, on entering and at the start of a turn" % NxBattle.DIR_NAMES[b.ground(c) - NxBattle.FLOW_N])
 	if b.edge_round() > 0 and b.on_edge(c):
-		lines.append("[color=#%s][b]The edge[/b] · falls at the start of round %d[/color]" % [UiTheme.CINNABAR.to_html(false), b.edge_round()])
+		lines.append("[color=#%s][b]The edge[/b] · falls at the start of round %d[/color]" % [UiTheme.WARN.to_html(false), b.edge_round()])
 	for u in b.units:
 		if not u.alive:
 			continue
-		var col: String = UiTheme.SIDE[u.side].to_html(false)
+		var col: String = UiTheme.SIDE_TEXT[u.side].to_html(false)
 		if u.marker == c:
 			lines.append("[color=#%s][b]Marker[/b] of %s[/color]" % [col, u.name])
 		if not u.pending.is_empty() and c in b.pending_area(u):
@@ -697,12 +697,12 @@ func _end_turn() -> void:
 func _after() -> float:
 	for e in b.events:
 		if e.text != "":
-			var colour := UiTheme.INK
+			var colour := UiTheme.TEXT
 			match e.type:
-				"damage", "fall": colour = UiTheme.CINNABAR
-				"heal", "ap": colour = UiTheme.JADE
-				"round", "over": colour = UiTheme.OCHRE
-				"announce", "resolve": colour = UiTheme.SIDE[b.units[e.unit].side]
+				"damage", "fall": colour = UiTheme.WARN
+				"heal", "ap": colour = UiTheme.GOOD
+				"round", "over": colour = UiTheme.ACCENT
+				"announce", "resolve": colour = UiTheme.SIDE_TEXT[b.units[e.unit].side]
 			_lines.append("[color=#%s]%s[/color]" % [colour.to_html(false), e.text])
 	if _setup.showcase and b.active() != null:      # the show board: AP and Tempo never run out
 		b.active().ap = ENDLESS
@@ -802,7 +802,8 @@ func _show_end() -> void:
 	var l := Label.new()
 	l.text = "Draw" if b.winner == 2 else ("Side %d wins" % (b.winner + 1) if _human[1] else ("Victory" if b.winner == 0 else "Defeat"))
 	l.text += " · round %d" % b.round_no
-	l.add_theme_font_size_override("font_size", 40)
+	l.add_theme_font_size_override("font_size", 44)
+	l.add_theme_font_override("font", UiTheme.title_font())
 	l.add_theme_color_override("font_color", UiTheme.ACCENT)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(l)
@@ -859,7 +860,7 @@ func _refresh() -> void:
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		l.mouse_filter = Control.MOUSE_FILTER_STOP          # the pointer on a line shows that monster
 		l.mouse_entered.connect(_look_at.bind(q.pos if q.alive else Vector2i(-1, -1), q.index))
-		var col: Color = UiTheme.SIDE[q.side]
+		var col: Color = UiTheme.SIDE_TEXT[q.side]
 		l.add_theme_color_override("font_color", Color(col, 0.35) if not q.alive or k < b.turn else col)
 		_queue.add_child(l)
 	# the card
@@ -872,7 +873,7 @@ func _refresh() -> void:
 		var x := Button.new()
 		x.add_child(_skill_face(card, not mine or not b.can_use(i), i == _aim_skill))
 		x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		x.custom_minimum_size = Vector2(0, 52)
+		x.custom_minimum_size = Vector2(0, 60)
 		x.toggle_mode = true
 		x.button_pressed = i == _aim_skill
 		x.tooltip_text = BattleTerms.card_text(card)
@@ -898,8 +899,8 @@ func _refresh() -> void:
 			var x := Button.new()
 			x.text = "%s ×%d" % [card.name, b.tamer_left(own, i)]
 			x.tooltip_text = BattleTerms.tamer_card_text(card)
-			x.add_theme_font_size_override("font_size", 16)
-			x.custom_minimum_size = Vector2(0, 44)
+			x.add_theme_font_size_override("font_size", 19)
+			x.custom_minimum_size = Vector2(0, 50)
 			x.toggle_mode = true
 			x.button_pressed = mine and i == _aim_tamer
 			x.disabled = not mine or not b.can_tamer(i)
@@ -909,8 +910,8 @@ func _refresh() -> void:
 		var seal := Button.new()
 		seal.text = "Seal ×%d" % (b.seal_uses() - b.seals_laid)
 		seal.tooltip_text = "Lay it on a square. The wild monster is caught when its Copy falls on it, or its Statue falls while its Copy stands on it."
-		seal.add_theme_font_size_override("font_size", 16)
-		seal.custom_minimum_size = Vector2(0, 44)
+		seal.add_theme_font_size_override("font_size", 19)
+		seal.custom_minimum_size = Vector2(0, 50)
 		seal.toggle_mode = true
 		seal.button_pressed = _aim_seal
 		seal.disabled = not _my_turn() or not b.can_seal()
@@ -923,7 +924,7 @@ func _refresh() -> void:
 		var left := b.tamer_left(1 - own, i)
 		var text := "[hint=%s]%s ×%d[/hint]" % [BattleTerms.tamer_card_text(card).replace("[", "(").replace("]", ")"), card.name, left]
 		lines.append("[color=#%s]%s[/color]" % [UiTheme.DIM.to_html(false), text] if left <= 0 else text)
-	_foe.text = "[color=#%s]The other tamer[/color]: %s" % [UiTheme.SIDE[1].to_html(false), " · ".join(lines) if not lines.is_empty() else "no skills"]
+	_foe.text = "[color=#%s]The other tamer[/color]: %s" % [UiTheme.SIDE_TEXT[1].to_html(false), " · ".join(lines) if not lines.is_empty() else "no skills"]
 	_confirm.visible = _aim_skill >= 0 or _aim_tamer >= 0 or _aim_seal
 	_confirm.disabled = not ((_aim_skill >= 0 and _aim_dir >= 0) or _tamer_ready() or (_aim_seal and not _aim_cells.is_empty()))
 	_cancel.visible = _aim_skill >= 0 or _aim_tamer >= 0 or _aim_seal
@@ -998,8 +999,8 @@ func _foresee(p: NxBattle, aim: Dictionary) -> void:
 
 
 func _card_text(u: NxUnit) -> String:
-	var col: String = UiTheme.SIDE[u.side].to_html(false)
-	var t := "[font_size=26][color=#%s][b]%s[/b][/color][/font_size]\n" % [col, u.name]
+	var col: String = UiTheme.SIDE_TEXT[u.side].to_html(false)
+	var t := "[font_size=30][color=#%s][b]%s[/b][/color][/font_size]\n" % [col, u.name]
 	if u.statue:
 		var left := "none is due"
 		if u.next_copy > 0:
@@ -1018,7 +1019,7 @@ When it falls its Copies stay and no more come" % ["the next announced attack" i
 		if u.held == 3:
 			t += "Was held: cannot be held in its next turn\n"
 		elif u.held > 0:
-			t += "[color=#%s]Held: cannot step %s[/color]\n" % [UiTheme.CINNABAR.to_html(false), "in this turn" if u.held == 2 else "in its next turn"]
+			t += "[color=#%s]Held: cannot step %s[/color]\n" % [UiTheme.WARN.to_html(false), "in this turn" if u.held == 2 else "in its next turn"]
 		if u.guard > 0:
 			t += "Guarded until its next turn: takes no damage%s\n" % (" and is not moved" if u.guard == 2 else "")
 		if u.still > 0:

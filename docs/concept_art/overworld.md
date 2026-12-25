@@ -1,6 +1,6 @@
 # The Overworld, a Look
 
-What every region of the overworld shares: its look, the base tile and how the game lays the pictures, and the tamer ([godot/README.md](../../godot/README.md#look-ink-on-paper)). The prompts of each region stand in a file of their own; each is a complete code block to copy. The rules of the overworld and its regions are not defined (T67).
+What every region of the overworld shares: its look, the base tile and how the game lays the pictures, and the tamer ([godot/README.md](../../godot/README.md#look)). The prompts of each region stand in a file of their own; each is a complete code block to copy. The rules of the overworld and its regions are not defined (T67).
 
 **Status: draft.** Every prompt of the overworld and of the [inner world](inner_world/README.md) is written in the look below, seen at 60°. The tamer is in the game as a model (T63).
 

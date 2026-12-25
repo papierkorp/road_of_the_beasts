@@ -73,18 +73,14 @@ func _on_node_added(node: Node) -> void:
 
 
 func _fit(screen: Control) -> void:
-	if not is_instance_valid(screen) or screen.anchor_left != 0.0 or screen.anchor_right != 1.0 or _is_paper(screen):
+	if not is_instance_valid(screen) or screen.anchor_left != 0.0 or screen.anchor_right != 1.0 or UiTheme.is_ground(screen):
 		return
 	screen.offset_left = _inset
 	screen.offset_right = -_inset
 	for child in screen.get_children():
-		if _is_paper(child):
+		if UiTheme.is_ground(child):
 			child.offset_left = -_inset
 			child.offset_right = _inset
-
-
-func _is_paper(node: Node) -> bool:
-	return node is ColorRect and node.material != null and node.material == UiTheme.paper_material()
 
 
 ## A finger scrolls a list by dragging anything in it: what stands in a ScrollContainer hands its touches on to it
