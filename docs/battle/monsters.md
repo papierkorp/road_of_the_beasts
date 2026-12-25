@@ -16,7 +16,7 @@ What a monster is made of and how it grows. The battle itself: [battle.md](battl
 | **Talent, stat branch, blueprint, special branch** | what differs between two monsters of one kind | drawn when the single monster spawns, and seen when it is caught |
 
 - **A monster is the mould of a Statue** whose Copies fight as it ([battle.md §2](battle.md#2-statue-and-copies)).
-- **64 monsters are built,** one per pair of Kin and Element; about 100 are the aim.
+- **64 monsters are built,** one per pair of Kin and Element; the aim is about 100.
 - **A monster starts with its own skill alone;** every other skill is a node to learn. **Every own skill is an announced attack without a push or a pull,** as is a skill taught by an own mastery. They differ by shape, reach or a rush, and some do **one thing besides** when they act: hold the Copies struck, leave Blocks or Flows, or give their Copy 1 AP. Pushing and pulling are learned.
 - **Start stats:** HP and Tempo add up to 6, with Tempo from 1 to 4; 3 AP, and 4 AP with a Tempo of 1 or 2. HP are the HP of a Copy.
 
@@ -58,7 +58,7 @@ The Element gives **the skills of its power,** the first its announced attack, a
 
 **Every skill has up to three upgrades,** the same for every monster that can learn it, most often one that makes it stronger, one that makes it wider or longer, and a twist (cheaper, or something of its own); a skill has fewer where a step makes no sense. The first opens with the skill, the second a stage later, the third two stages later.
 
-**Twelve shapes in four families of three,** each family a ladder, the same for every skill: a shape upgrade is the next step, and every step holds the squares of the one before. A shape has a short name and a small picture.
+**Twelve shapes in four families of three,** each family a ladder, the same for every skill: a shape upgrade is the next step, and every step holds the squares of the one before.
 
 | Family | First step | Second step | Third step |
 |---|---|---|---|
@@ -83,7 +83,7 @@ The Element gives **the skills of its power,** the first its announced attack, a
 - **The masteries of the stat branches:** Bulwark: 4 HP · Steadfast · Evasive. Runner: 2 Tempo · Long Stride · Eager. Striker: 1 more damage of both kinds · 1 AP · Raptor. Balanced: 1 AP · 2 HP and 1 Tempo · 1 more damage of both kinds.
 - **One home for every special thing;** the pool hands them out. Scaled: the rush that pushes · Winged: the leap over · Stone: the heavy push · Flora: holding · Spirit: marker and swap · Beast: damage near · Aquatic: pulls that hurt · Earth: Blocks · Water: Flows · Shadow: turning an attack · Fire: the widest announced area · Thunder: announced at a distance · Wind: the longest push · Metal: damage near · Wood: saved AP.
 - **A mastery opens with 3 nodes learned in its branch,** an own one with every upgrade of its own skill; that of a Statue needs only the node before it. A working value.
-- **Stats stand in the stat branch only** (and a few in the pool): Kin and Element give no stat node. A stat node is named by its stat: Vitality (HP), Swiftness (Tempo), Drive (AP), numbered inside a branch.
+- **Stats stand in the stat branch only** (and a few in the pool): Kin and Element give no stat node. Vitality is HP, Swiftness Tempo, Drive AP.
 - **Far more nodes than can be learned** is meant: about 47 on average, of which about 10 are learned at the full price, about 21 at the lowest (§6).
 
 ## 5. The Statue
