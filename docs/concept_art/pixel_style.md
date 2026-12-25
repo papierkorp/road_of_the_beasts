@@ -17,12 +17,12 @@ Each prompt is complete: copy the block, nothing to fill in, no reference pictur
 | Order | What | File |
 |---|---|---|
 | 1 | Map: made | [meadow/outside.md](overworld/meadow/outside.md), 1 to 11 |
-| 2 | House: six previews of how a room is shown, to choose one (T105) | [meadow/room_views.md](overworld/meadow/room_views.md), 1 to 6 |
+| 2 | Rooms: previews of eight kinds | [buildings/rooms.md](overworld/buildings/rooms.md), 1 to 8 |
 | 3 | Grounds of the inner world | [inner_world/grounds.md](inner_world/grounds.md), 1 to 9 |
 | 4 | Landmarks, and the plain array anchor | [inner_world/landmarks.md](inner_world/landmarks.md), 1 to 8; [inner_world/arrays.md](inner_world/arrays.md), 1 |
 | 5 | Buildings of the inner world | [inner_world/buildings.md](inner_world/buildings.md), 1 to 14 |
 | 6 | Decorations | [inner_world/deco.md](inner_world/deco.md), 1 to 13 |
-| 7 | House, once the way is chosen: wall, plain wall, rug, floor, then the furniture | [meadow/interior.md](overworld/meadow/interior.md), 1 to 14 |
+| 7 | The things of a living room, for a hermit's hut at most | [meadow/interior.md](overworld/meadow/interior.md), 1 to 14 |
 
 What stands behind these numbers in a file is marked: in the look already, or not in the game yet.
 
@@ -38,7 +38,7 @@ What stands behind these numbers in a file is marked: in the look already, or no
 
 ## What the Generators Did
 
-- **Camera:** Nano Banana 2 holds 60° and the straight front view well for single things; a room cut open comes out as an isometric corner; "isometric" and "top-down" prompts drift (a block diorama, a flat map sheet). Z Image Turbo ignored the camera. The trees are seen more from the front than from 60°, which does not disturb beside the house.
+- **Camera:** Nano Banana 2 holds 60° and the straight front view well for single things; a room cut open holds the front view if the prompt says so (two of four previews straight at times, walls that lean out always in perspective); "isometric" and "top-down" prompts drift (a block diorama, a flat map sheet). Z Image Turbo ignored the camera. The trees are seen more from the front than from 60°, which does not disturb beside the house.
 - **Grounds:** a path picture can be a band with dark edges, which does not tile (use its middle, mirrored); a water picture can carry a brightness drift from top to bottom (remove it).
 - **Pixel size:** a picture has far more pixels than its square: at small widths rocks and signs turn to mush, so the map draws a rock 1.4, a bush 1.0 and a sign 0.65 squares wide and lets one ground picture cover 5 squares (`WorldThing.WIDE`, `WorldMap.GROUND_SPAN`).
 - **Picks in the game:** house 1, sign 4 (the only one not turned), pines 3 and 1, broadleaf tree 4, boulders 4 and 2, shrubs 2 and 1, tall grass 1 (not taken: a pine like a palm, broadleaf trees with thick black outlines and a dark underside); grass 4 (darkened to 82 %, as sent it looks like frost), water 1 (brightness drift taken out), path 2 (also the face of a rise).

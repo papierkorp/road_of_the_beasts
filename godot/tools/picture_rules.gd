@@ -20,7 +20,7 @@ const NOT_LOOKED_AT := ["editor_tiles"]
 ## The wall of a room: a flat piece edge to edge, held to the ranges of the colours alone.
 const WALLS := ["interior_wall"]
 const PROMPT_FILES := ["overworld/meadow/outside.md", "overworld/meadow/interior.md", "inner_world/grounds.md",
-		"overworld/meadow/room_views.md",
+		"overworld/buildings/rooms.md",
 		"inner_world/landmarks.md", "inner_world/arrays.md", "inner_world/buildings.md", "inner_world/deco.md"]
 ## The sentences every prompt holds, then those of a thing that stands, of one that lies flat, of a ground, of a wall and of a whole room.
 const REQUIRED := ["pixel art, fine pixels", "mid-value like an overcast day", "no characters", "no text"]

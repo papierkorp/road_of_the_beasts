@@ -7,7 +7,7 @@ Prompts of the buildings of a wuxia and xianxia world, for every region until a 
 - **A world of its own:** grand old Chinese architecture of a fantasy world, not Japanese: whitewashed walls and stepped firewalls, dark and red lacquered timber, grey and glazed tiles, white stone terraces, bronze, brass and red lanterns. No writing on signs and banners; the game sets its own.
 - **In a town** the buildings stand wall to wall in streets: 2 squares deep, 2, 3 or 4 squares wide, one height of the eaves; their ends straight and flush with a firewall, so that any two fit side by side. **In the country** a house stands on its own, its roof a little over its walls.
 - **What impresses:** a few landmarks much larger than the houses (a city gate, a pagoda, a colossal statue, the main hall of a clan), walled compounds of a clan or a school entered through a gate, and wide stairs and squares before the great buildings; the streets stay short.
-- **Inside:** the dwelling in each region ([meadow](../meadow/interior.md)); training and meditation ([training.md](training.md)), the workshops of alchemy and smithing ([workshop.md](workshop.md)), trade ([trade.md](trade.md)).
+- **Inside:** previews of whole rooms ([rooms.md](rooms.md)); single things of an earlier look for training and meditation ([training.md](training.md)), the workshops of alchemy and smithing ([workshop.md](workshop.md)), trade ([trade.md](trade.md)).
 - **Several pictures per prompt,** the one chosen whose door sits in the middle and whose ends are straightest.
 
 ## Townhouse, Narrow · `townhouse_narrow.png`

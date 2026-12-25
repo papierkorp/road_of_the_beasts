@@ -16,7 +16,7 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-Handover of 2026-12-25, after the earlier pictures of the house and the inner world were taken out (T104) and six ways to show a room were written (T105).
+Handover of 2026-12-25, after the earlier pictures of the house and the inner world were taken out (T104) and the way to show a room was chosen (T105).
 
 - **Read first:** [vision.md](vision.md). The rules of battle, monsters and tamer are settled, the numbers stay working values; the game is rebuilt in a new repository the user creates, by [architecture.md](architecture.md), once the overworld is designed and built in `godot/` (T72, T67). The priority is the battle and the two progressions, without regard to the overworld.
 - **The rework is a draft** (T70; [monsters.md](battle/monsters.md)): 64 monsters, the 53 new ones not measured and not played; measured with the AI only ([S065 to S070](simulation_log.md)).
@@ -24,12 +24,12 @@ Handover of 2026-12-25, after the earlier pictures of the house and the inner wo
 - **The models** (T63, T75, T79): 24 species are 3D models (`figures/monsters/*.glb`, Git LFS). **Motion is made in the model file with Blender, Godot code for it is kept small** ([tools/README.md](../godot/tools/README.md#models-in-blender)). All checked by numbers and rendered pictures, none played.
 - **The look of the world (T101):** muted pixel art, style 1 (sage, olive, slate), camera at **60°**, working values; the user likes it on the map (`world_demo.tscn`, Overworld → a look). Everywhere pixels of one size (`Pixels`) and the gliding view (`Glide`). What the generators can and cannot do: [concept_art/pixel_style.md](concept_art/pixel_style.md); the rejected looks: [decisions.md](decisions.md).
 - **Pictures (T104), this session:** every picture of an earlier look is deleted from the house and the inner world; plain blocks with names and plain grounds stand in (`overworld/placeholder.gd`); a picture put into the folder takes its place. The rules of the pictures (`tools/picture_rules.gd`) now cover map, house and inner world with ranges taken from the map, without exceptions; `tools/picture_intake.gd` applies them.
-- **The house (T105):** made anew. First the way to show a room is chosen, from six prompts ([room_views.md](concept_art/overworld/meadow/room_views.md)); the furniture comes after.
+- **Rooms (T105, T74):** walls cut low as the usual room, an island in the mist for special places; rooms for workshops, trade and receptions, hardly any living rooms ([overworld.md](concept_art/overworld.md#rooms)). Eight previews as prompts ([rooms.md](concept_art/overworld/buildings/rooms.md)); the prompts of the buildings outside are still of the earlier look.
 - **The inner world** (T86, T90, T93): a ground now fills its squares (the uneven line lies on their edge); the user wants to change more there, not yet named; everything is a working value. T73 and T98 are rewritten for 60° and the pixel look; the prompts of the other regions and the town buildings are still of the earlier look.
 - **Next, in this order:**
-  1. **User:** makes the six previews of a room and chooses ([room_views.md](concept_art/overworld/meadow/room_views.md); T105).
+  1. **User:** makes the previews of the rooms ([rooms.md](concept_art/overworld/buildings/rooms.md); T105) and says which rooms and buildings are added (T74).
   2. **User:** makes the 9 grounds and the 8 landmarks of the inner world ([grounds.md](concept_art/inner_world/grounds.md), [landmarks.md](concept_art/inner_world/landmarks.md); T104), and names what else is to change there (T86).
-  3. Agent: takes in the pictures sent; after the choice of the room, its prompts and its scene (T104, T105).
+  3. Agent: the prompts of the buildings outside in the pixel look (T74); takes in the pictures sent; builds the first room picked (T104, T105).
   4. **User:** talks over progression and economy (T96).
 - **Not looked through:** T63, T67, T70, T72 and T74 were not touched. **Nobody checked:** the reworked content by hand; the battle on a phone; the new motions in the game.
 - **Tests:** 37 cases, 0 failures, run on 2026-12-25, headless.
@@ -40,22 +40,22 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Progression and economy: the first quest; amounts of Qi and spirit stones | no draft yet | T96 |
-| 2 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 3 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
-| 4 | Crafts: the four ranks and their challenge; joining one school of three | as drafted | T94 |
-| 5 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
-| 6 | Inner world: what a landmark gives; the variants and upgrades of buildings | with the question of T90 | T91 |
-| 7 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
-| 8 | Frame: the 16 parts of the milestones; more points or skills from the overworld | the examples in the task | T67 |
-| 9 | The artifact of the master (later, after progression and economy) | a bell from the master’s tomb, three stages from beast kings | T84 |
+| 1 | Which rooms and buildings are added to workshops, trade and reception halls | first quest hall, scripture pavilion, teahouse, house of beasts, arena, tomb | T74 |
+| 2 | Progression and economy: the first quest; amounts of Qi and spirit stones | no draft yet | T96 |
+| 3 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
+| 4 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
+| 5 | Crafts: the four ranks and their challenge; joining one school of three | as drafted | T94 |
+| 6 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
+| 7 | Inner world: what a landmark gives; the variants and upgrades of buildings | with the question of T90 | T91 |
+| 8 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
+| 9 | Frame: the 16 parts of the milestones; more points or skills from the overworld | the examples in the task | T67 |
 | 10 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
 
 ## Waiting for the User
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| The six previews of a room | Which walls one wants to see; whether the pictures stay straight | T105 |
+| The previews of the rooms | Whether each feels of a wuxia world; which is built first; whether the pictures stay straight | T105 |
 | The first new pictures in the inner world | Whether the look holds there too, whether a landmark of 2 × 2 fits a home | T101, T98, T104 |
 | The inner world, second build (Overworld → map, key I or pause menu) | What else is to change (the user has more, not yet named); laying land, painting grounds, arrays, homes with a monster | T86 |
 | Catching with the Seal (Battle → Wild Monster) | The Seal button in the right panel: whether 1 square for one turn catches at all, whether a catch asks for more than a win, the wild side keeping off it | T97 |
@@ -81,6 +81,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T94 | [Crafts as Occupations](todo/to-clarify/inner_world/T94-crafts-as-occupations.md) | to-clarify | inner_world |
 | T100 | [Variants of decorations](todo/to-clarify/inner_world/T100-variants-of-decorations.md) | to-clarify | inner_world |
 | T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
+| T74 | [Buildings of a Wuxia World](todo/to-clarify/overworld/T74-buildings-of-a-wuxia-world.md) | to-clarify | overworld |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
 | T96 | [Progression and Economy](todo/to-clarify/project/T96-progression-and-economy.md) | to-clarify | project |
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
@@ -90,7 +91,6 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T88 | [Smithing](todo/waiting/inner_world/T88-smithing.md) | waiting | inner_world |
 | T98 | [Things that sit in the world](todo/waiting/inner_world/T98-things-sit-in-the-world.md) | waiting | inner_world |
 | T73 | [Ground Rules of the Overworld Look](todo/waiting/overworld/T73-ground-rules-of-the-overworld-look.md) | waiting | overworld |
-| T74 | [Buildings of a Wuxia World](todo/waiting/overworld/T74-buildings-of-a-wuxia-world.md) | waiting | overworld |
 | T85 | [The First Wild Battle](todo/waiting/overworld/T85-the-first-wild-battle.md) | waiting | overworld |
 | T95 | [A Monster Tree for the Overworld](todo/waiting/overworld/T95-a-monster-tree-for-the-overworld.md) | waiting | overworld |
 | T105 | [How a Room Is Shown](todo/waiting/overworld/T105-how-a-room-is-shown.md) | waiting | overworld |

@@ -88,7 +88,17 @@ What every region of the overworld shares: its look, the base tile and how the g
 
 The pictures of the meadow keep the names they have; those of another region begin with its name (`desert_ground.png`, `desert_tree_2.png`).
 
-**Inside a dwelling:** each region has its own room: floor, rug, wall and furniture fitted to its house, in `interior.md` beside its outside prompts. How a room is shown is not defined; six ways to compare: [room_views.md](overworld/meadow/room_views.md). The meadow's pictures are named `interior_<thing>.png` and its room is in the demo, in placeholders; those of another region `<region>_interior_<thing>.png`, not in the game.
+**Inside a dwelling:** each region has its own room: floor, rug, wall and furniture fitted to its house, in `interior.md` beside its outside prompts. The meadow's pictures are named `interior_<thing>.png` and its room is in the demo, in placeholders; those of another region `<region>_interior_<thing>.png`, not in the game.
+
+## Rooms
+
+**Status: working value.**
+
+- **The usual room:** the roof is off; the back wall stands as a band seen from the front, the side walls are thin cut tops, the front wall is a low band with a gap for the entrance. No wall leans or runs together.
+- **A place out of the ordinary** (a dream, a tomb, a secret realm): an island in the mist, without walls, its floor fading out at the edges.
+- **What rooms are for:** what happens in a wuxia story: workshops (smithing, alchemy, arrays), trade (trading houses, auction houses, a shop for each craft, markets with many stalls), elegant halls where sects and clans receive guests. Living and sleeping rooms are the exception: the hut of a hermit, an expert living alone in the wild, and that seldom.
+
+Previews of each kind: [rooms.md](overworld/buildings/rooms.md).
 
 ## Tamer · `tamer.glb`
 

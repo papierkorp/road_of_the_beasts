@@ -1,18 +1,17 @@
 # T105 · How a Room Is Shown
 
-**Decided:** the room of the demo is made anew; its earlier pictures are deleted ([decisions.md](../../../decisions.md), Overworld).
-**Built/Measured:** six complete prompts, one for each way to show a room, with the same furniture, colours and view ([room_views.md](../../../concept_art/overworld/meadow/room_views.md)): the back wall only, walls cut low all round, all four walls leaning out, an open hall with posts, the roof taken off on the map, an island in the mist. Untried. The room in the game (`interior_demo`) shows placeholders of the size of each thing.
-**Waiting for:** the user makes the six previews and chooses a way, or names what to mix.
-**Prerequisites:** none; the look of the world (T101).
-**Sources:** the user: the house is terrible; there were tests of which walls one sees, nothing was settled.
+**Decided:** the usual room with its walls cut low, places out of the ordinary as an island in the mist, working values ([overworld.md](../../../concept_art/overworld.md#rooms)).
+**Built/Measured:** eight previews as prompts ([rooms.md](../../../concept_art/overworld/buildings/rooms.md)), untried. The room in the game (`interior_demo`) shows the old living room in placeholders.
+**Waiting for:** the user makes the previews and picks the first room to build.
+**Prerequisites:** the look of the world (T101); which rooms there are (T74).
+**Sources:** the user's choice among 24 previews.
 
 ## To confirm (chosen without the user)
 
-- The six ways, and that they differ only in walls and surroundings; colours and mood of the room are tried after that.
-- The furniture (T104, the group of the house) waits for this choice.
+- The back wall lower than in the previews (about as tall as a person), reds and outlines quieter.
 
 ## To do
 
-1. After the choice: the prompts of wall, floor and furniture in [interior.md](../../../concept_art/overworld/meadow/interior.md) fitted to it, and the room laid out as a scene in the editor instead of in code (`interior_demo.gd`).
+1. The picked room built as a scene in the editor in place of `interior_demo.gd`, its wall, floor and things with single prompts.
 
-**Done when:** a way is chosen, stands in [overworld.md](../../../concept_art/overworld.md), and the user has walked through a room built that way.
+**Done when:** the user has walked through a room built this way and it is kept or changed.

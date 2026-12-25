@@ -1,10 +1,17 @@
 # T74 · Buildings of a Wuxia World
 
-**Decided:** a xianxia and wuxia world, not Japan; dwellings, training halls, workshops and buildings of trade, all four first; town houses wall to wall, country houses on their own; landmarks, walled compounds and wide stairs and squares for size ([concept_art/overworld.md](../../../concept_art/overworld.md#ground-rules), rule 13; [decisions.md](../../../decisions.md), Overworld).
-**Built/Measured:** prompts only ([buildings](../../../concept_art/overworld/buildings/outside.md), [training](../../../concept_art/overworld/buildings/training.md), [workshop](../../../concept_art/overworld/buildings/workshop.md), [trade](../../../concept_art/overworld/buildings/trade.md); the dwelling of the meadow with rugs, divider, moon gate, canopy bed). No picture made, nothing in the demo.
+**Decided:** a xianxia and wuxia world, not Japan; town houses wall to wall, country houses on their own; landmarks, walled compounds, wide stairs and squares; workshops, trade and reception halls first, living rooms a minimum ([concept_art/overworld.md](../../../concept_art/overworld.md#rooms); [decisions.md](../../../decisions.md), Overworld).
+**Built/Measured:** prompts only: eight previews of rooms in the pixel look ([rooms.md](../../../concept_art/overworld/buildings/rooms.md)); the buildings outside ([outside.md](../../../concept_art/overworld/buildings/outside.md)) and single things for [training](../../../concept_art/overworld/buildings/training.md), [workshop](../../../concept_art/overworld/buildings/workshop.md) and [trade](../../../concept_art/overworld/buildings/trade.md) in the earlier look. No picture made, nothing in the demo.
 **Waiting for:** the user to make pictures from the prompts (in the look of the overworld) and pick; a town to judge the ground rules by (T73).
 **Prerequisites:** none.
 **Sources:** [concept_art/overworld.md](../../../concept_art/overworld.md#sizes).
+
+## For the user to decide
+
+1. **Which rooms and buildings are added** (draft; the first group has a use in the rules already, the second gives mood):
+   - First: the quest hall of a sect (ranks), its scripture pavilion (blueprints, recipes), a teahouse or inn (rumours, meetings), a house of beasts (eggs, tamers), an arena, the tomb of a master.
+   - Second: a healing hall, the hall of a city lord, an ancestral hall, a cave for seclusion, a black market.
+   - Without a door: town houses, farmhouse and barn are fronts only.
 
 ## To confirm (chosen without the user)
 
@@ -17,6 +24,7 @@
 
 ## To do
 
+- The prompts of the buildings outside written again in the pixel look, with those missing: the hall of the array masters, the hut of a hermit, and what is decided above.
 - Build a street, a square with stalls and a compound into the demo once pictures are in, and a room of each kind.
 - Regional looks of the buildings, once one region's are chosen.
 

@@ -2,7 +2,7 @@
 
 Prompts of the room inside a house; each is a complete code block to copy, nothing to fill in. The look and the way of a picture into the game: [pixel_style.md](../../pixel_style.md); sizes and views: [overworld.md](../../overworld.md). Which houses can be entered, what a room holds and how the game shows a room are not defined (T67).
 
-**Status: draft, untried.** 1 to 14 are the things of the room in the demo (`interior_demo`), shown there as placeholders. They wait until it is chosen how a room is shown ([room_views.md](room_views.md), T105), which may change the prompts. The rest is not in the game yet.
+**Status: draft, untried.** 1 to 14 are the things of the room in the demo (`interior_demo`), shown there as placeholders. They come last: living rooms are the exception ([Rooms](../../overworld.md#rooms)), and these things serve a hermit's hut at most. The rest is not in the game yet.
 
 - **A xianxia and wuxia world, not Japan:** timber, pale plaster, lattice windows, lacquer, woollen rugs; no tatami and no walls of paper panels.
 - **No reference picture:** each prompt stands for itself.
