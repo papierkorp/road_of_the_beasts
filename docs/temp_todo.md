@@ -27,7 +27,7 @@ Handover of 2026-12-25, after the earlier pictures of the house and the inner wo
 - **Rooms (T105, T74):** the mood of smithy, alchemy workshop and reception hall is chosen; each has a file with all its parts as prompts, with four furnaces, four cauldrons and four fire sources ([rooms](concept_art/overworld/rooms/README.md)); previews of the 11 other rooms, signs of the crafts and stalls are prompts too. Village, city and closed grounds differ ([overworld.md](concept_art/overworld.md#places)); regional differences wait for the game.
 - **The inner world** (T86, T90, T93): a ground now fills its squares (the uneven line lies on their edge); the user wants to change more there, not yet named; everything is a working value. T73 and T98 are rewritten for 60° and the pixel look, as are all prompts of the overworld now.
 - **Next, in this order:**
-  1. **User:** makes the parts of the smithy ([smithy.md](concept_art/overworld/rooms/smithy.md), 1 to 7, then the furnaces; T105), and says whether a craft has one guild or three (T94).
+  1. **User:** makes the parts of the smithy ([smithy.md](concept_art/overworld/rooms/smithy.md), 1 to 7, then the furnaces; T105): sends the chosen ones of the first preview in full size, makes the floor anew.
   2. **User:** makes the 9 grounds and the 8 landmarks of the inner world ([grounds.md](concept_art/inner_world/grounds.md), [landmarks.md](concept_art/inner_world/landmarks.md); T104), and names what else is to change there (T86).
   3. Agent: takes in the pictures sent; builds the smithy as the first room (T104, T105).
   4. **User:** talks over progression and economy (T96).
@@ -43,7 +43,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | 1 | Progression and economy: the first quest; amounts of Qi and spirit stones | no draft yet | T96 |
 | 2 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
 | 3 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
-| 4 | Crafts: one guild per craft, or three organisations per craft to choose from | one guild per craft, one sign | T94 |
+| 4 | Crafts: what a sect's own craft offers beside the guild | a recipe or pattern the guild does not have, for a rank with the sect | T94 |
 | 5 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
 | 6 | Inner world: what a landmark gives; the variants and upgrades of buildings | with the question of T90 | T91 |
 | 7 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |

@@ -9,7 +9,7 @@ The forge hall of the smiths. The furnace is its heart: a thing of its own, of w
 ### 1. Floor · `smithy_floor.png`
 
 ```text
-a seamless tileable ground texture of a floor of large worn slabs of slate grey stone, about eight of them across the image, uneven edges, narrow dark joints, a few fine cracks, faint traces of soot and ash, mid-value like an overcast day, very low contrast, all details tiny, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
+a seamless tileable ground texture of a wide stone floor seen from far away, many small flat flagstones of dark blue-grey slate in mixed sizes, square and oblong, fitted together irregularly, not laid in rows like bricks, at least ten flagstones from left to right and ten from top to bottom, hairline joints only slightly darker than the stone, no raised or bright edges, a few fine cracks, faint traces of soot and ash, mid-value like an overcast day, very low contrast, all details tiny, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```
 
 ### 2. Middle Way · `smithy_floor_2.png`
@@ -109,7 +109,7 @@ a single cluster of angular dull red crystals growing from a broken grey rock, k
 ### 16. Tongs and Small Hammers · `smithy_tools.png`
 
 ```text
-a single wooden wall rail with two pairs of iron tongs and three small hammers hanging from it in a row, its front laid out flat, for a wuxia / xianxia game, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, no ground, no shadow, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, iron and umber brown palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+a single wooden wall rail with two pairs of iron tongs and three plain blocky smith's hammers with square heads and no claws hanging from it in a row, its front laid out flat, for a wuxia / xianxia game, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, no ground, no shadow, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, iron and umber brown palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
 ```
 
 ### 17. Great Hammers · `smithy_tools_2.png`

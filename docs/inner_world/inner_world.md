@@ -92,8 +92,8 @@ The tamer's own world, beside the overworld.
 - **Each craft is an occupation of its own,** taken or not: it has its own tree. Learning it is never given: alchemy, for instance, by finding out ingredients and their properties.
 - **Worn pieces and arrays belong to a stage,** stronger at a higher one; nothing wears out. Pills are what is used up.
 - **Everything a craft makes can also be bought;** making it oneself, once learned, is cheaper.
-- **Three organisations for each craft** (nine in all) stand in the world, with branches in most towns, as the sects and halls of the genre.
-- **A craft rises by quests;** a new rank is won by a challenge. What the organisations do: not defined (T94).
+- **One guild for each craft** (alchemy, smithing, arrays), recognised by all and present in every city and every region. **Sects and clans** are something else: some practise a craft too, but only in their own territory.
+- **A craft rises by quests;** a new rank is won by a challenge. What the guilds do beyond that, and what a sect's craft offers: not defined (T94).
 
 ### Pills and Materials
 
