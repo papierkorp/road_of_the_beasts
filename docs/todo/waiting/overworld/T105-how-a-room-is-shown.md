@@ -1,8 +1,8 @@
 # T105 · How a Room Is Shown
 
 **Decided:** the usual room with its walls cut low, places out of the ordinary as an island in the mist, the mood of smithy, alchemy workshop and reception hall; the furnace and the cauldron as the heart, in several kinds; working values ([overworld.md](../../../concept_art/overworld.md#rooms)).
-**Built/Measured:** the smithy as a scene laid out in the editor, twice: `smithy.tscn` with the brick forge, `smithy_guild.tscn` with the dragon furnace ([godot/README.md](../../../../godot/README.md)); the guild's has a door into a store room and stairs to an upper storey, as a test; in with pictures: floor, back wall, front wall, both furnaces, tongs and hammers; the middle way, doors, stairs and the other things are placeholders. The parts of the three rooms as prompts ([rooms](../../../concept_art/overworld/rooms/README.md)).
-**Waiting for:** the user walks through the smithy, and makes its middle way and things.
+**Built/Measured:** the smithy as a scene laid out in the editor, twice: `smithy.tscn` with the brick forge, `smithy_guild.tscn` with the dragon furnace ([godot/README.md](../../../../godot/README.md)); the guild's has a door into a store room and stairs to an upper storey, as a test; in with pictures: both floors, back wall, front wall, both furnaces, tongs and hammers, door, stairs up; the other things are placeholders. The parts of the three rooms as prompts ([rooms](../../../concept_art/overworld/rooms/README.md)).
+**Waiting for:** the user walks through the smithy, and makes its things.
 **Prerequisites:** the look of the world (T101); which rooms there are (T74).
 **Sources:** the user's choice among 24 previews.
 
@@ -14,7 +14,7 @@
 - Flames, steam, flicker and light on the floor made by the game.
 - The smithy 8 × 4 squares, so that all of it is seen at once; the wall 2 squares high, the furnaces 1.7 and 1.95 wide; where each thing stands.
 - The brick forge in the smithy of a village, the dragon furnace in that of the guild; both stand on the map (4 × 3 and 6 × 3 squares), the guild's as a block, the old house there is closed.
-- Two floors: dark slabs around, a lighter middle way from the door to the heart, a strip of cut stone between.
+- Two floors: dark slabs around, a warmer middle way of large slabs from the door to the heart, a strip of cut stone between.
 - The hall of the guild 12 × 4 squares, its store 6 × 3, the upper storey 8 × 4; each room and storey seen on its own, a short fade between them; doors have one leaf and open when the tamer comes near; stairs are taken from their foot.
 
 ## To do

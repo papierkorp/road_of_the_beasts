@@ -222,6 +222,8 @@ static func wide_of(path: String) -> float:
 	if path.contains("/map/"):
 		return _map_wide(name)
 	if path.contains("/interior/"):
+		if name.ends_with("_leaf"):             # it fills the opening of its door
+			return RoomThing.size_of(name.trim_suffix("_leaf")).x * RoomDoor.OPENING.size.x
 		return RoomThing.size_of(name).x
 	return _inner_wide(name)
 

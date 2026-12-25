@@ -5,7 +5,7 @@ extends Node2D
 ## its empty opening, `<name>_leaf.png` the leaf, fitted to the opening.
 
 ## Where the opening lies in the frame, in shares of it.
-const OPENING := Rect2(0.275, 0.235, 0.456, 0.705)
+const OPENING := Rect2(0.278, 0.234, 0.446, 0.738)
 const NEAR := 1.25               # squares
 const TIME := 0.22
 const FRAME := Color(0.33, 0.26, 0.2)

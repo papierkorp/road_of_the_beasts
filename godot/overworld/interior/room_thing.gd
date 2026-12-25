@@ -17,7 +17,7 @@ const SIZE := {
 	"smithy_bellows": Vector3(0.8, 0.5, 0.6), "smithy_anvil": Vector3(0.75, 0.4, 0.4),
 	"smithy_trough_side": Vector3(0.7, 1.5, 0.35), "smithy_rack": Vector3(1.2, 0.3, 0.8),
 	"smithy_coal": Vector3(1.1, 0.6, 0.35), "smithy_ore": Vector3(0.6, 0.45, 0.35), "smithy_grindstone": Vector3(0.7, 0.4, 0.6),
-	"smithy_door": Vector3(1.5, 0.0, 3.03), "smithy_stairs": Vector3(1.2, 2.0, 2.2), "smithy_stairs_down": Vector3(1.2, 2.0, 0.0),
+	"smithy_door": Vector3(1.5, 0.0, 3.01), "smithy_stairs": Vector3(1.2, 2.0, 2.2), "smithy_stairs_down": Vector3(1.2, 2.0, 0.0),
 	"smithy_desk": Vector3(1.7, 0.7, 0.45), "smithy_shelf": Vector3(1.6, 0.4, 1.3), "smithy_chest": Vector3(0.8, 0.45, 0.4),
 	"smithy_cushion": Vector3(0.6, 0.5, 0.1),
 }
