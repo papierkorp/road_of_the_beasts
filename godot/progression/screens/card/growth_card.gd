@@ -1,9 +1,9 @@
 class_name GrowthCard
 extends CanvasLayer
-## The card of one who grows (`Growth`), the one place where nodes are learned: its branches side by side, each with its
-## price now and what makes it cheaper, and every node to learn. The inner world opens it by speaking to a monster, the
-## setup of the battle by a button. And a list of all who grow (the Heart). `pause` closes it. `changed` after every
-## change.
+## The card of one who grows (`Growth`), the one place where nodes are learned: on the left who it is and its branches,
+## each with its price now and what makes it cheaper; on the right the chosen branch as a tree, a column for each stage.
+## The inner world opens it by speaking to a monster, the setup of the battle by a button. And the list of all who grow
+## (the Heart), as cards or as a table. `pause` goes back a page, then closes. `changed` after every change.
 
 signal changed
 
@@ -11,13 +11,24 @@ signal changed
 var fits_of := func(_g: Dictionary) -> Dictionary: return {}
 ## Where it lives, in words, `func(g: Dictionary) -> String`.
 var place_of := func(_g: Dictionary) -> String: return ""
+## What else the list offers for one who grows: {text, act: func(g), able: func(g) -> bool}; the card closes first.
+var visits: Array[Dictionary] = []
 ## Opened by the setup of the battle, to try things out: the rank is set there, and emptying a branch costs nothing.
 var trying := false
 
+const PICTURES := "res://look/figures/monsters/%s.png"
+const SHORT := {"own": "Own", "kin": "Kin", "element": "Element", "stats": "Stats", "special": "Special", "tamer": "All"}
+
 var _panel: PanelContainer
 var _box: VBoxContainer
-## The list the card was opened from: {title, all}, or {}.
+## The list the card was opened from: {title, all}, or {}; whether a card of it is open.
 var _list := {}
+var _single := false
+## The branch shown, and how far its tree is scrolled.
+var _branch := ""
+var _tree_scroll: ScrollContainer
+## The list as a table instead of cards; kept while the game runs.
+static var _table := false
 
 
 func _init() -> void:
@@ -27,20 +38,26 @@ func _init() -> void:
 
 func _ready() -> void:
 	var dim := ColorRect.new()
-	dim.color = Color(UiTheme.INK, 0.45)
+	dim.color = Color(0.03, 0.04, 0.03, 0.72)
 	add_child(dim)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_panel = PanelContainer.new()
-	_panel.theme = UiTheme.create()
+	_panel.theme = WorldTheme.create()
+	_panel.add_theme_stylebox_override("panel", FretBox.make(WorldTheme.LACQUER, WorldTheme.BRONZE, 46.0, 7, 4.0))
 	add_child(_panel)
-	_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 40)
+	_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
 	_box = VBoxContainer.new()
-	_box.add_theme_constant_override("separation", 10)
+	_box.add_theme_constant_override("separation", 14)
 	_panel.add_child(_box)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and (event.is_action_pressed(&"pause") or event.is_action_pressed(&"inner_talk")):
+	if not visible:
+		return
+	if event.is_action_pressed(&"pause") and _single and not _list.is_empty():
+		get_viewport().set_input_as_handled()
+		open_list(_list.title, _list.all)
+	elif event.is_action_pressed(&"pause") or event.is_action_pressed(&"inner_talk"):
 		get_viewport().set_input_as_handled()
 		close()
 
@@ -48,39 +65,216 @@ func _unhandled_input(event: InputEvent) -> void:
 func close() -> void:
 	visible = false
 	_list = {}
+	_branch = ""
 
 
-## The list `all` of those who grow; a press opens the card of one.
+# ---------------------------------------------------------------- the list
+
+## The list `all` of those who grow, as cards or as a table.
 func open_list(title: String, all: Array) -> void:
 	_list = {title = title, all = all}
+	_single = false
+	_branch = ""
 	_clear()
-	var bar := _bar(title)
+	var bar := _row(_box, 14)
+	var head := WorldTheme.title(title)
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(head)
+	for table: bool in [false, true]:
+		var b := _button(bar, "Table" if table else "Cards", func() -> void:
+			_table = table
+			open_list(title, all))
+		b.toggle_mode = true
+		b.button_pressed = table == _table
 	_button(bar, "Close (%s)" % UiTheme.key_text(&"pause"), close)
-	_say("The five numbers are what a node costs now: own skill · Kin · Element · stats · special.")
 	var rows := _scroll(_box)
-	for g: Dictionary in all:
-		var fits: Dictionary = fits_of.call(g)
-		var costs := Growth.branches(g).map(func(b: String) -> String:
-			return str(Growth.COST[(fits.get(b, []) as Array).size()]))
-		var b := _button(rows, "%s  ·  %s  ·  %d of %d SP left  ·  %s  ·  %s" % [Growth.name_of(g), Growth.rank_name(g.rank),
-				Growth.left(g), Growth.total(g), " · ".join(costs), place_of.call(g)], open.bind(g))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if _table:
+		_fill_table(rows, all)
+	else:
+		var grid := HFlowContainer.new()
+		grid.alignment = FlowContainer.ALIGNMENT_CENTER
+		grid.last_wrap_alignment = FlowContainer.LAST_WRAP_ALIGNMENT_BEGIN
+		grid.add_theme_constant_override("h_separation", 18)
+		grid.add_theme_constant_override("v_separation", 18)
+		rows.add_child(grid)
+		for g: Dictionary in all:
+			_small_card(grid, g)
 	visible = true
 
 
-func open(g: Dictionary) -> void:
-	_clear()
+func _small_card(parent: Control, g: Dictionary) -> void:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", FretBox.make(WorldTheme.LACQUER_LIGHT, WorldTheme.BRONZE, 20.0))
+	p.custom_minimum_size.x = 424
+	parent.add_child(p)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 10)
+	p.add_child(col)
+	var top := _row(col, 16)
+	top.add_child(_leaf(g, 150))
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(words)
+	words.add_child(WorldTheme.title(Growth.name_of(g), 28))
+	words.add_child(WorldTheme.label(_kind(g), WorldTheme.SMALL, WorldTheme.SILK_DIM))
+	words.add_child(WorldTheme.label(_standing(g), WorldTheme.SMALL, WorldTheme.SILK, true))
+	words.add_child(WorldTheme.label("%d of %d SP left" % [Growth.left(g), Growth.total(g)], WorldTheme.TEXT_SIZE,
+			WorldTheme.GOLD if Growth.left(g) >= Growth.COST[-1] else WorldTheme.SILK_DIM))
+	var place := WorldTheme.label(place_of.call(g), WorldTheme.SMALL, WorldTheme.SILK_DIM, true)
+	place.custom_minimum_size.y = 50
+	col.add_child(place)
 	var fits: Dictionary = fits_of.call(g)
-	var talent := "" if Growth.is_tamer(g) else "  ·  %s" % NxContent.TALENT_NAMES[g.talent - 1]
-	var bar := _bar("%s  ·  %s%s  ·  %d of %d SP left" % [Growth.name_of(g), Growth.rank_name(g.rank), talent,
-			Growth.left(g), Growth.total(g)])
+	var costs := _row(col, 6)
+	for branch in Growth.branches(g):
+		costs.add_child(_cost(branch, fits, true))
+	var acts := _row(col, 8)
+	_acts(acts, g, true)
+
+
+func _fill_table(parent: Control, all: Array) -> void:
+	var grid := GridContainer.new()
+	grid.columns = 13
+	grid.add_theme_constant_override("h_separation", 20)
+	grid.add_theme_constant_override("v_separation", 8)
+	parent.add_child(grid)
+	for text: String in ["", "Name", "Kin · Element", "Stage", "Talent", "SP left", "Own", "Kin", "Element", "Stats", "Special", "Home", ""]:
+		grid.add_child(WorldTheme.label(text, WorldTheme.SMALL, WorldTheme.GOLD))
+	for g: Dictionary in all:
+		var tamer := Growth.is_tamer(g)
+		var fits: Dictionary = fits_of.call(g)
+		grid.add_child(_leaf(g, 72))
+		grid.add_child(WorldTheme.title(Growth.name_of(g), 24))
+		grid.add_child(WorldTheme.label("" if tamer else _kind(g), WorldTheme.SMALL))
+		grid.add_child(WorldTheme.label(Growth.rank_name(g.rank), WorldTheme.SMALL))
+		grid.add_child(WorldTheme.label("" if tamer else NxContent.TALENT_NAMES[g.talent - 1], WorldTheme.SMALL))
+		grid.add_child(WorldTheme.label("%d / %d" % [Growth.left(g), Growth.total(g)], WorldTheme.TEXT_SIZE, WorldTheme.GOLD))
+		for branch in Growth.BRANCHES:
+			if not tamer:
+				grid.add_child(_cost(branch, fits, false))
+			elif branch == "own":
+				grid.add_child(_cost(Growth.TAMER_BRANCH, fits, false))
+			else:
+				grid.add_child(Control.new())
+		var place := WorldTheme.label(place_of.call(g), WorldTheme.SMALL, WorldTheme.SILK_DIM, true)
+		place.custom_minimum_size.x = 250
+		place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(place)
+		_acts(_row(grid, 6), g, false)
+
+
+## What can be done with one of the list: its tree, and the ways to it (`visits`).
+func _acts(row: HBoxContainer, g: Dictionary, wide: bool) -> void:
+	var tree := _button(row, "Skill tree", open.bind(g))
+	if wide:
+		tree.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for v in visits:
+		var b := _button(row, v.text, func() -> void:
+			close()
+			v.act.call(g))
+		b.disabled = not v.able.call(g)
+	for b: Button in row.get_children():
+		b.add_theme_font_size_override("font_size", 19)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+
+## The price of a branch now: jade at the lowest, gold with one help.
+func _cost(branch: String, fits: Dictionary, named: bool) -> Control:
+	var helps := (fits.get(branch, []) as Array).size()
+	var color: Color = [WorldTheme.SILK_DIM, WorldTheme.GOLD, WorldTheme.JADE][helps]
+	var number := WorldTheme.label(str(Growth.COST[helps]), WorldTheme.TEXT_SIZE, color)
+	number.tooltip_text = "What a node of this branch costs now, in skill points."
+	number.mouse_filter = Control.MOUSE_FILTER_STOP
+	if not named:
+		return number
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", -2)
+	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var name := WorldTheme.label(SHORT[branch], 16, WorldTheme.SILK_DIM)
+	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(name)
+	col.add_child(number)
+	return col
+
+
+# ---------------------------------------------------------------- one who grows
+
+func open(g: Dictionary) -> void:
+	var at := _tree_scroll.scroll_vertical if is_instance_valid(_tree_scroll) and _single else 0
+	_single = true
+	_clear()
+	if not Growth.branches(g).has(_branch):
+		_branch = Growth.branches(g)[0]
+	var fits: Dictionary = fits_of.call(g)
+	var page := _row(_box, 24)
+	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_side(page, g, fits)
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 12)
+	page.add_child(right)
+	var bar := _row(right, 12)
+	var head := WorldTheme.title(Growth.branch_name(g, _branch), 32)
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(head)
+	var had := Growth.learned(g, _branch)
+	var free := trying or (fits.get(_branch, []) as Array).size() == 2
+	var wipe := _button(bar, "Empty the branch: %d SP back%s" % [had.sp, "" if free else " (costs Qi, how much is open)"], func() -> void:
+		Growth.empty(g, _branch)
+		_done(g))
+	wipe.disabled = had.count == 0
+	if not _list.is_empty():
+		_button(bar, "Back to the list", func() -> void: open_list(_list.title, _list.all))
+	_button(bar, "Close" if not _list.is_empty() else "Close (%s)" % UiTheme.key_text(&"pause"), close)
+	if Growth.is_tamer(g):
+		_tamer_skills(right, g)
+	elif _branch == "own":
+		var sp := NxContent.species(g.species)
+		right.add_child(WorldTheme.label("%s: %s" % [NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature))], WorldTheme.TEXT_SIZE, WorldTheme.SILK, true))
+	_tree(right, g, fits)
+	visible = true
+	await get_tree().process_frame
+	if is_instance_valid(_tree_scroll):
+		_tree_scroll.scroll_vertical = at
+
+
+func _done(g: Dictionary) -> void:
+	changed.emit()
+	open(g)
+
+
+## Who it is, its skill points, and its branches to choose from.
+func _side(parent: Control, g: Dictionary, fits: Dictionary) -> void:
+	var col := VBoxContainer.new()
+	col.custom_minimum_size.x = 440
+	col.add_theme_constant_override("separation", 10)
+	parent.add_child(col)
+	var top := _row(col, 16)
+	top.add_child(_leaf(g, 160))
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(words)
+	words.add_child(WorldTheme.title(Growth.name_of(g), 32))
+	words.add_child(WorldTheme.label(_kind(g), WorldTheme.SMALL, WorldTheme.SILK_DIM))
+	words.add_child(WorldTheme.label(_standing(g), WorldTheme.SMALL, WorldTheme.SILK, true))
+	words.add_child(WorldTheme.label("%d of %d SP left" % [Growth.left(g), Growth.total(g)], 26, WorldTheme.GOLD))
+	if place_of.call(g) != "":
+		col.add_child(WorldTheme.label(place_of.call(g), WorldTheme.SMALL, WorldTheme.SILK_DIM, true))
+	for branch in Growth.branches(g):
+		_branch_tile(col, g, branch, fits)
+	var room := Control.new()
+	room.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(room)
 	# aids to try it out: in the game steps are won
+	var aids := _row(col, 8)
 	if not trying:
-		var step := _button(bar, "A step up (test)", func() -> void:
+		var step := _button(aids, "A step up (test)", func() -> void:
 			g.rank += 1
 			_done(g))
 		step.disabled = g.rank >= Growth.max_rank()
-	_button(bar, "Start anew (test)", func() -> void:
+	_button(aids, "Start anew (test)", func() -> void:
 		if not trying:
 			g.rank = 0
 		for b in Growth.branches(g):
@@ -89,94 +283,163 @@ func open(g: Dictionary) -> void:
 			g.skills.clear()
 		g.carried.clear()
 		_done(g))
-	if not _list.is_empty():
-		_button(bar, "Back to the list", func() -> void: open_list(_list.title, _list.all))
-	_button(bar, "Close (%s)" % UiTheme.key_text(&"pause"), close)
-	if place_of.call(g) != "":
-		_say(place_of.call(g))
-	if Growth.is_tamer(g):
-		_tamer_skills(g)
-	var columns := HBoxContainer.new()
-	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	columns.add_theme_constant_override("separation", 12)
-	_box.add_child(columns)
-	for branch in Growth.branches(g):
-		_branch(columns, g, branch, fits)
-	visible = true
+	for b: Button in aids.get_children():
+		b.add_theme_font_size_override("font_size", WorldTheme.SMALL)
 
 
-func _done(g: Dictionary) -> void:
-	changed.emit()
-	open(g)
-
-
-## A branch as a column: its name and price, what makes it cheaper, emptying it, its nodes.
-func _branch(parent: Control, g: Dictionary, branch: String, fits: Dictionary) -> void:
-	var col := VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", 4)
-	parent.add_child(col)
+## A branch to choose: its name, its price now, what is learned, and what makes it cheaper.
+func _branch_tile(parent: Control, g: Dictionary, branch: String, fits: Dictionary) -> void:
 	var helps: Array = fits.get(branch, [])
-	var head := _label(col, "%s  ·  %d SP" % [Growth.branch_name(g, branch), Growth.COST[helps.size()]], 20)
-	head.add_theme_color_override("font_color", UiTheme.ACCENT)
+	var chosen := branch == _branch
+	var col := _press_tile(parent, WorldTheme.tile(WorldTheme.LACQUER_LIGHT.lightened(0.08) if chosen else WorldTheme.LACQUER_LIGHT,
+			WorldTheme.GOLD if chosen else Color(WorldTheme.BRONZE, 0.35), 10.0, 3 if chosen else 2), true, func() -> void:
+		_branch = branch
+		if is_instance_valid(_tree_scroll):
+			_tree_scroll.scroll_vertical = 0
+		open(g))
+	var head := _row(col, 8)
+	var name := WorldTheme.label(Growth.branch_name(g, branch), WorldTheme.TEXT_SIZE, WorldTheme.GOLD if chosen else WorldTheme.SILK)
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(name)
+	head.add_child(WorldTheme.label("%d learned" % Growth.learned(g, branch).count, WorldTheme.SMALL, WorldTheme.SILK_DIM))
+	head.add_child(WorldTheme.label("%d SP" % Growth.COST[helps.size()], WorldTheme.TEXT_SIZE, [WorldTheme.SILK, WorldTheme.GOLD, WorldTheme.JADE][helps.size()]))
 	var bond: Array = g.bonds.get(branch, [])
 	for help: Array in Growth.HELP[branch]:
 		var on := helps.has(help[0])
-		var l := _label(col, "%s %s%s" % ["✓" if on else "○", help[1], "  (bound)" if bond.has(help[0]) else ""], 14)
-		l.add_theme_color_override("font_color", UiTheme.GOOD if on else UiTheme.DIM)
-	var had := Growth.learned(g, branch)
-	var free := trying or helps.size() == 2
-	var wipe := _button(col, "Empty: %d SP back, %s" % [had.sp, "free" if free else "costs Qi (how much is open)"], func() -> void:
-		Growth.empty(g, branch)
-		_done(g))
-	wipe.add_theme_font_size_override("font_size", 14)
-	wipe.disabled = had.count == 0
-	var rows := _scroll(col)
+		col.add_child(WorldTheme.label("%s %s%s" % ["✓" if on else "○", help[1], "  (bound)" if bond.has(help[0]) else ""], WorldTheme.SMALL,
+				WorldTheme.JADE if on else WorldTheme.SILK_DIM))
+
+
+## The chosen branch: a row for each chain of nodes, a column for each stage, the masteries below.
+func _tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	var tamer := Growth.is_tamer(g)
-	for n in Growth.nodes(g, branch):
-		if tamer and n.effect != "passive" and not g.skills.has(StringName(n.target)):
+	var all := Growth.nodes(g, _branch).filter(func(n: Dictionary) -> bool:
+		return not tamer or n.effect == "passive" or g.skills.has(StringName(n.target)))
+	var plain := all.filter(func(n: Dictionary) -> bool: return not n.get("mastery", false))
+	# only the stages that have nodes here, so that these are as wide as they can be
+	var tiers := range(1, 5).filter(func(t: int) -> bool: return plain.any(func(n: Dictionary) -> bool: return int(n.get("tier", 1)) == t))
+	var heads := _row(parent, 12)
+	for t: int in tiers:
+		var k := t - 1
+		var open_now := Growth.stage(g.rank) > k
+		var l := WorldTheme.label(NxContent.STAGES[k] + ("" if open_now else " (closed)"), WorldTheme.TEXT_SIZE, WorldTheme.GOLD if open_now else WorldTheme.SILK_DIM)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.custom_minimum_size.x = 10
+		heads.add_child(l)
+	var rows := _scroll(parent)
+	_tree_scroll = rows.get_parent()
+	rows.add_theme_constant_override("separation", 14)
+	# the chains: what hangs on one another shares a row, single nodes share the first
+	var chains := {"": []}
+	var root_of := {}
+	for n: Dictionary in plain:
+		var key := ""
+		if tamer:
+			key = String(n.target)
+		elif root_of.has(n.needs):
+			key = root_of[n.needs]
+		elif plain.any(func(o: Dictionary) -> bool: return o.needs == n.id):
+			key = n.id
+		root_of[n.id] = key
+		chains.get_or_add(key, []).append(n)
+	for key: String in chains:
+		if chains[key].is_empty():
 			continue
-		var why := Growth.why_not(g, branch, n, fits)
-		var has := why == "learned"
-		var cost := Growth.price(n, helps.size())
-		var what: String = NxContent.tamer_skill(StringName(n.target)).display_name + ": " if tamer and n.effect != "passive" else ""
-		var line := "%s%s%s" % ["     " if String(n.needs) != "" else "", what, n.name]
-		if has:
-			line += "  ·  %d SP" % g.nodes[n.id]
-		else:
-			line += "  ·  %s%s" % ["free" if cost == 0 else "%d SP" % cost, "" if why == "" else "  (%s)" % why]
-		var x := _button(rows, line, func() -> void:
-			Growth.learn(g, branch, n, fits)
-			_done(g))
-		x.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		x.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		x.add_theme_font_size_override("font_size", 14)
-		x.tooltip_text = "%s\n%s" % [line.strip_edges(), NxContent.tamer_node_text(n) if tamer else "%s: %s" % [NxContent.node_kind(n), NxContent.node_text(n)]]
-		x.disabled = why != ""
-		if has:                                    # inked through, as a chosen button
-			x.add_theme_stylebox_override("disabled", x.get_theme_stylebox("pressed", "Button"))
-			x.add_theme_color_override("font_disabled_color", UiTheme.PAPER_LIGHT)
+		if tamer:
+			rows.add_child(WorldTheme.title("Passives" if key == "" else NxContent.tamer_skill(StringName(key)).display_name, 24))
+		var row := _row(rows, 12)
+		for tier: int in tiers:
+			var cell := VBoxContainer.new()
+			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cell.custom_minimum_size.x = 10
+			cell.add_theme_constant_override("separation", 8)
+			row.add_child(cell)
+			for n: Dictionary in chains[key]:
+				if int(n.get("tier", 1)) == tier:
+					_node(cell, g, n, fits)
+	var masteries := all.filter(func(n: Dictionary) -> bool: return n.get("mastery", false))
+	if masteries.is_empty():
+		return
+	rows.add_child(WorldTheme.title("Mastery: one of these %d" % masteries.size(), 26))
+	var last := _row(rows, 12)
+	for n: Dictionary in masteries:
+		var cell := VBoxContainer.new()
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.custom_minimum_size.x = 10
+		last.add_child(cell)
+		_node(cell, g, n, fits)
+
+
+## A node: its name, its price or that it is learned, what it does, and what it waits for.
+func _node(parent: Control, g: Dictionary, n: Dictionary, fits: Dictionary) -> void:
+	var tamer := Growth.is_tamer(g)
+	var why := Growth.why_not(g, _branch, n, fits)
+	var has := why == "learned"
+	var cost := Growth.price(n, (fits.get(_branch, []) as Array).size())
+	var box := WorldTheme.tile(WorldTheme.LACQUER.lightened(0.03), Color(WorldTheme.BRONZE, 0.25), 11.0)
+	if has:
+		box = WorldTheme.tile(WorldTheme.JADE_DEEP, WorldTheme.JADE, 11.0)
+	elif why == "":
+		box = WorldTheme.tile(WorldTheme.LACQUER_LIGHT.lightened(0.08), WorldTheme.GOLD, 11.0)
+	var col := _press_tile(parent, box, why == "", func() -> void:
+		Growth.learn(g, _branch, n, fits)
+		_done(g))
+	var head := _row(col, 8)
+	var name := WorldTheme.label(n.name, WorldTheme.TEXT_SIZE, WorldTheme.SILK if has or why == "" else WorldTheme.SILK_DIM, true)
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(name)
+	var paid := "✓" if has else "free" if cost == 0 else "%d SP" % cost
+	var tag := WorldTheme.label(paid, WorldTheme.TEXT_SIZE, WorldTheme.JADE if has else WorldTheme.GOLD if why == "" else WorldTheme.SILK_DIM)
+	tag.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	head.add_child(tag)
+	col.add_child(WorldTheme.label(NxContent.tamer_node_text(n) if tamer else NxContent.node_text(n), WorldTheme.SMALL,
+			WorldTheme.SILK if has or why == "" else WorldTheme.SILK_DIM, true))
+	if why != "" and not has:
+		col.add_child(WorldTheme.label(why, WorldTheme.SMALL, WorldTheme.SEAL, true))
 
 
 ## The skills the tamer may learn: free, as many as its stage allows.
-func _tamer_skills(g: Dictionary) -> void:
+func _tamer_skills(parent: Control, g: Dictionary) -> void:
 	var most := Growth.picks(g.rank)
-	_say("Skills learned: %d of %d; learning costs no SP." % [g.skills.size(), most])
+	parent.add_child(WorldTheme.label("Skills learned: %d of %d; learning costs no SP." % [g.skills.size(), most]))
 	var row := HFlowContainer.new()
-	_box.add_child(row)
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
+	parent.add_child(row)
 	for id in NxContent.tamer_skill_ids():
 		var s := NxContent.tamer_skill(id)
+		var known: bool = g.skills.has(id)
 		var b := _button(row, s.display_name, func() -> void:
 			Growth.learn_skill(g, id)
 			_done(g))
 		b.tooltip_text = BattleTerms.tamer_card_text(NxContent.tamer_card(id))
-		b.disabled = g.skills.has(id) or g.skills.size() >= most or s.tier > Growth.stage(g.rank)
-		if g.skills.has(id):
-			b.add_theme_stylebox_override("disabled", b.get_theme_stylebox("pressed", "Button"))
-			b.add_theme_color_override("font_disabled_color", UiTheme.PAPER_LIGHT)
+		b.disabled = known or g.skills.size() >= most or s.tier > Growth.stage(g.rank)
+		if known:
+			b.add_theme_stylebox_override("disabled", WorldTheme.tile(WorldTheme.JADE_DEEP, WorldTheme.JADE))
+			b.add_theme_color_override("font_disabled_color", WorldTheme.SILK)
 
 
 # ---------------------------------------------------------------- parts
+
+func _leaf(g: Dictionary, size: float) -> Control:
+	var path := PICTURES % String(g.get("species", ""))
+	if ResourceLoader.exists(path):
+		return WorldTheme.leaf(load(path), size)
+	var sign := WorldTheme.leaf(UiTheme.icon("tamer"), size)
+	(sign.get_child(0) as Control).modulate = WorldTheme.LACQUER
+	return sign
+
+
+func _kind(g: Dictionary) -> String:
+	if Growth.is_tamer(g):
+		return "The one who tames"
+	var sp := NxContent.species(g.species)
+	return "%s · %s" % [NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element)]
+
+
+func _standing(g: Dictionary) -> String:
+	return Growth.rank_name(g.rank) + ("" if Growth.is_tamer(g) else " · %s" % NxContent.TALENT_NAMES[g.talent - 1])
+
 
 func _clear() -> void:
 	for c in _box.get_children():
@@ -184,33 +447,36 @@ func _clear() -> void:
 		c.queue_free()
 
 
-func _bar(title: String) -> HBoxContainer:
-	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override("separation", 10)
-	_box.add_child(bar)
-	var l := _label(bar, title, 24)
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return bar
+func _row(parent: Control, gap: int) -> HBoxContainer:
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", gap)
+	parent.add_child(r)
+	return r
 
 
-func _say(text: String) -> void:
-	_label(_box, text, 16)
-
-
-func _label(parent: Control, text: String, size: int) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", size)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	parent.add_child(l)
-	return l
+## A tile that can be pressed and grows with what is written in it; returns the column to write in.
+func _press_tile(parent: Control, box: StyleBox, able: bool, action: Callable) -> VBoxContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", box)
+	parent.add_child(p)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
+	p.add_child(col)
+	if able:
+		p.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		p.mouse_entered.connect(func() -> void: p.modulate = Color(1.18, 1.18, 1.18))
+		p.mouse_exited.connect(func() -> void: p.modulate = Color.WHITE)
+		p.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseButton and event.is_action_pressed(&"inner_place"):
+				p.accept_event()
+				action.call())
+	return col
 
 
 func _button(parent: Control, text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size.y = 34
 	b.pressed.connect(action)
 	parent.add_child(b)
 	return b
@@ -223,6 +489,6 @@ func _scroll(parent: Control) -> VBoxContainer:
 	parent.add_child(s)
 	var v := VBoxContainer.new()
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 4)
+	v.add_theme_constant_override("separation", 6)
 	s.add_child(v)
 	return v

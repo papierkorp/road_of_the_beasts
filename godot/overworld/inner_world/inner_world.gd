@@ -30,7 +30,7 @@ const BUILD_ZOOM_MOST := 1.5
 ## Pixels of the screen a second the walk keys move the build view.
 const PAN_SPEED := 900.0
 ## Room kept free for the bar at the top and the one at the bottom, in pixels.
-const BARS := 170.0
+const BARS := 230.0
 ## Squares round the land kept in view, so that a piece can be laid beside it.
 const MARGIN := 5
 ## The grounds, by the column of their tile in `Ground`: four plain ones, then one for each Kin.
@@ -229,6 +229,8 @@ var _pause: PauseMenu
 var _note: Label
 var _info: Label
 var _tool_label: Label
+## The buttons of the bar below by the kind of tool they choose ("": the pointer).
+var _tool_buttons := {}
 var _offers_box: HBoxContainer
 var _species_menu: PopupMenu
 var _note_serial := 0
@@ -236,6 +238,8 @@ var _rng := RandomNumberGenerator.new()
 ## What is chosen: {kind: "" (walk) | "land" | "ground" | "array" | "home" | "landmark" | "building" | "deco", id}.
 var _tool := {kind = "", id = ""}
 var _painting := false
+## The one the Heart was asked to show: marked in the build view until a tool is chosen or the view changes.
+var _shown := {}
 ## An array begun: its first corner, or (-1, -1).
 var _array_from := Vector2i(-1, -1)
 ## The three pieces offered, each an Array of cells (Vector2i); the one chosen, and how often it is turned.
@@ -268,7 +272,7 @@ var _kept := {}
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	theme = UiTheme.create()
+	theme = WorldTheme.create()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rng.randomize()
 	_t = floorf(get_viewport_rect().size.y / WorldMeasure.ROWS_SEEN)
@@ -324,9 +328,11 @@ func _ready() -> void:
 	_card = GrowthCard.new()
 	_card.fits_of = _fits_for
 	_card.place_of = _place_of
+	var lives := func(g: Dictionary) -> bool: return not _figure_of(g).is_empty()
+	_card.visits.assign([{text = "Show", act = _show_who, able = lives}, {text = "Go there", act = _go_to, able = lives}])
 	_card.changed.connect(_save)
 	add_child(_card)
-	_pause.busy = func() -> bool: return _card.visible
+	_pause.busy = func() -> bool: return _card.visible or _tool.kind != ""
 	_kept = _state()
 	_build_ui()
 	_show_view(false)
@@ -343,46 +349,52 @@ func _build_ui() -> void:
 	_top = HBoxContainer.new()
 	var top := _top
 	top.theme = theme
-	top.position = Vector2(14, 12)
+	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	top.offset_left = 14
+	top.offset_right = -14
+	top.offset_top = 12
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_theme_constant_override("separation", 12)
 	ui.add_child(top)
 	var leave := Button.new()
 	leave.text = "Leave (%s)" % UiTheme.key_text(&"inner_world")
-	leave.custom_minimum_size = Vector2(110, 48)
+	leave.custom_minimum_size = Vector2(130, 62)
 	leave.pressed.connect(_leave)
 	top.add_child(leave)
 	var menu := Button.new()
 	menu.text = "Menu (%s)" % UiTheme.key_text(&"pause")
-	menu.custom_minimum_size = Vector2(110, 48)
+	menu.custom_minimum_size = Vector2(130, 62)
 	menu.pressed.connect(_pause.open)
 	top.add_child(menu)
 	_view_button = Button.new()
-	_view_button.custom_minimum_size = Vector2(150, 48)
+	_view_button.custom_minimum_size = Vector2(170, 62)
 	_view_button.focus_mode = Control.FOCUS_NONE
 	_view_button.pressed.connect(func() -> void: _show_view(not _building))
 	top.add_child(_view_button)
-	_tool_label = Label.new()
-	_outline(_tool_label)
-	top.add_child(_tool_label)
-	_info = Label.new()
-	_info.theme = theme
-	_info.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_info.offset_left = -640
-	_info.offset_right = -16
-	_info.offset_top = 70
-	_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	for b: Button in top.get_children():
+		b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_tool_label = _plate(top)
+	_tool_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tool_label.get_parent_control().size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_info = _plate(ui)
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_outline(_info)
-	ui.add_child(_info)
+	var beside := _info.get_parent_control()
+	beside.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	beside.offset_left = -660
+	beside.offset_right = -14
+	beside.offset_top = 124
+	beside.offset_bottom = 124
 	var bottom := HBoxContainer.new()
 	bottom.theme = theme
 	bottom.add_theme_constant_override("separation", 10)
 	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
 	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom.offset_top = -64
-	bottom.offset_bottom = -10
+	bottom.offset_top = -78
+	bottom.offset_bottom = -14
+	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(bottom)
 	_bottom = bottom
+	_tool_button(bottom, "Pointer (%s)" % UiTheme.key_text(&"pause"), "", "")
 	_tool_button(bottom, "Land", "land", "")
 	_tool_menu(bottom, "Grounds", "ground", GROUNDS.map(func(g: Dictionary) -> Array:
 		return [g.id, g.name + ("" if g.kin == &"" else "  (%s)" % _kin_name(g.kin))]))
@@ -398,31 +410,29 @@ func _build_ui() -> void:
 	_offers_box.add_theme_constant_override("separation", 12)
 	_offers_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_offers_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_offers_box.offset_top = -170
-	_offers_box.offset_bottom = -74
+	_offers_box.offset_top = -220
+	_offers_box.offset_bottom = -94
+	_offers_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_offers_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	ui.add_child(_offers_box)
-	_note = Label.new()
-	_note.theme = theme
-	_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_note.offset_top = 76
-	_note.offset_bottom = 110
-	_note.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_note = _plate(ui)
 	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_outline(_note)
-	_note.visible = false
-	ui.add_child(_note)
-	_hint = Label.new()
-	_hint.theme = theme
-	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_hint.offset_top = -70
-	_hint.offset_bottom = -36
-	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_outline(_hint)
-	ui.add_child(_hint)
+	var above := _note.get_parent_control()
+	above.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	above.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	above.offset_top = 124
+	above.offset_bottom = 124
+	above.visible = false
+	_hint = _plate(ui)
+	var below := _hint.get_parent_control()
+	below.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	below.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	below.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	below.offset_top = -40
+	below.offset_bottom = -40
 	_species_menu = PopupMenu.new()
 	_species_menu.theme = theme
-	_species_menu.max_size = Vector2i(760, 640)
+	_species_menu.max_size = Vector2i(1100, 800)
 	_species_menu.id_pressed.connect(_species_chosen)
 	ui.add_child(_species_menu)
 
@@ -430,10 +440,11 @@ func _build_ui() -> void:
 func _tool_button(parent: Control, text: String, kind: String, id: String) -> void:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 48)
+	b.custom_minimum_size = Vector2(0, 62)
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(func() -> void: _choose(kind, id))
 	parent.add_child(b)
+	_tool_buttons[kind] = b
 
 
 ## A button that opens a list; each entry [id, text] chooses that tool.
@@ -441,7 +452,7 @@ func _tool_menu(parent: Control, text: String, kind: String, entries: Array) -> 
 	var b := MenuButton.new()
 	b.text = text + " ▾"
 	b.flat = false
-	b.custom_minimum_size = Vector2(0, 48)
+	b.custom_minimum_size = Vector2(0, 62)
 	b.focus_mode = Control.FOCUS_NONE
 	var pop := b.get_popup()
 	pop.theme = theme
@@ -449,10 +460,12 @@ func _tool_menu(parent: Control, text: String, kind: String, entries: Array) -> 
 		pop.add_item(entries[i][1], i)
 	pop.id_pressed.connect(func(i: int) -> void: _choose(kind, entries[i][0]))
 	parent.add_child(b)
+	_tool_buttons[kind] = b
 
 
 func _choose(kind: String, id: String) -> void:
 	_tool = {kind = kind, id = id}
+	_shown = {}
 	_blueprint = 0
 	if _has_blueprints(kind, id):
 		_fill_hand(id)
@@ -492,7 +505,12 @@ func _sync_tool() -> void:
 			if _building_def(_tool.id).has("edge"):
 				text = "Decoration: %s near a line between two squares sets the %s on it." % [place, _building_def(_tool.id).name]
 	if _tool.kind != "":
-		text += "  %s takes away." % UiTheme.key_text(&"inner_remove")
+		text += "  %s takes away; into the empty, or %s: the pointer again." % [UiTheme.key_text(&"inner_remove"), UiTheme.key_text(&"pause")]
+	for kind: String in _tool_buttons:
+		if kind == _tool.kind:
+			_tool_buttons[kind].add_theme_stylebox_override("normal", WorldTheme.tile(WorldTheme.JADE_DEEP, WorldTheme.GOLD, 12.0, 3))
+		else:
+			_tool_buttons[kind].remove_theme_stylebox_override("normal")
 	_tool_label.text = text if _building else "%s or a click walks, %s" % [keys, zoom]
 	for c in _offers_box.get_children():
 		c.queue_free()
@@ -516,7 +534,7 @@ func _sync_tool() -> void:
 ## A button showing piece `i` of the offer.
 func _offer_button(i: int) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(110, 90)
+	b.custom_minimum_size = Vector2(150, 124)
 	b.focus_mode = Control.FOCUS_NONE
 	b.toggle_mode = true
 	b.button_pressed = i == _offer
@@ -527,12 +545,12 @@ func _offer_button(i: int) -> Button:
 	var cells: Array = _offers[i]
 	b.draw.connect(func() -> void:
 		var r := _cells_rect(cells)
-		var u := minf(minf(80.0 / r.size.x, 70.0 / r.size.y), 18.0)
+		var u := minf(minf(120.0 / r.size.x, 100.0 / r.size.y), 26.0)
 		var o := (b.size - Vector2(r.size) * u) / 2.0
 		for c: Vector2i in cells:
 			var box := Rect2(o + Vector2(c - r.position) * u, Vector2(u, u))
 			b.draw_rect(box, Color(0.55, 0.72, 0.40))
-			b.draw_rect(box, UiTheme.INK, false, 2.0))
+			b.draw_rect(box, WorldTheme.LACQUER, false, 2.0))
 	return b
 
 
@@ -562,10 +580,16 @@ func _fill_hand(id: String) -> void:
 		hand.append(InnerFengShui.roll(_building_def(id), _rng))
 
 
-func _outline(l: Label) -> void:
-	l.add_theme_color_override("font_color", UiTheme.INK)
-	l.add_theme_color_override("font_outline_color", UiTheme.PAPER_LIGHT)
-	l.add_theme_constant_override("outline_size", 8)
+## A label on a plate of its own; the plate is its parent.
+func _plate(parent: Node) -> Label:
+	var p := PanelContainer.new()
+	p.theme = theme
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_theme_stylebox_override("panel", FretBox.make(Color(WorldTheme.LACQUER, 0.92), WorldTheme.BRONZE, 14.0, 0))
+	parent.add_child(p)
+	var l := Label.new()
+	p.add_child(l)
+	return l
 
 
 func _leave() -> void:
@@ -594,12 +618,12 @@ func _random_world(seed_value := -1) -> void:
 
 func _say(text: String) -> void:
 	_note.text = text
-	_note.visible = true
+	_note.get_parent_control().visible = true
 	_note_serial += 1
 	var serial := _note_serial
 	get_tree().create_timer(2.4).timeout.connect(func() -> void:
 		if serial == _note_serial:
-			_note.visible = false)
+			_note.get_parent_control().visible = false)
 
 
 # ---------------------------------------------------------------- views
@@ -611,7 +635,6 @@ func _show_view(build: bool) -> void:
 	_view_button.text = "%s (%s)" % ["Walk around" if build else "Build", UiTheme.key_text(&"inner_view")]
 	_bottom.visible = build
 	_top.visible = build
-	_info.visible = build
 	if build:
 		_fit_view()
 	else:
@@ -674,10 +697,11 @@ func _zoom(factor: float) -> void:
 func _process(delta: float) -> void:
 	_cursor.queue_redraw()
 	_show_ghosts()
-	_info.text = _info_at(_hovered())
+	_info.text = _info_at(_hovered()) if _building and not _over_ui() else ""
+	_info.get_parent_control().visible = _info.text != ""
 	var near := {} if _building or _card.visible else _talk_to()
-	_hint.visible = not near.is_empty()
-	if _hint.visible:
+	_hint.get_parent_control().visible = not near.is_empty()
+	if not near.is_empty():
 		_hint.text = "%s: %s" % [UiTheme.key_text(&"inner_talk"), "the Heart of the World" if near.has("heart") else "speak to %s" % Growth.name_of(near.own)]
 	if _card.visible:
 		return
@@ -705,6 +729,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_leave()
 		return
+	elif event.is_action_pressed(&"pause") and _tool.kind != "":
+		_drop_tool()
 	elif event.is_action_pressed(&"inner_talk") and not _building:
 		var near := _talk_to()
 		if near.is_empty():
@@ -734,10 +760,24 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_released(&"inner_place"):
 		_painting = false
 	elif event.is_action_pressed(&"inner_remove") and _building:
-		_remove(_hovered())
+		if _array_from.x >= 0 or not _remove(_hovered()):
+			_drop_tool()
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## Back to the pointer; an array begun is dropped first.
+func _drop_tool() -> void:
+	if _array_from.x >= 0:
+		_array_from = Vector2i(-1, -1)
+	elif _tool.kind != "":
+		_choose("", "")
+
+
+## Whether the pointer is over a button or a list, where nothing is laid.
+func _over_ui() -> bool:
+	return get_viewport().gui_get_hovered_control() != null
 
 
 ## The square under the pointer.
@@ -779,19 +819,19 @@ func _place(c: Vector2i) -> void:
 
 
 ## Takes away what is under `c`: a building, a landmark, an array by an anchor, a home.
-func _remove(c: Vector2i) -> void:
+func _remove(c: Vector2i) -> bool:
 	var e := _hovered_edge()
 	var f := _fence_at(e.at, e.flat)
 	if f >= 0 and e.near:
 		_fences[f].node.queue_free()
 		_fences.remove_at(f)
 		_save()
-		return
+		return true
 	var b := _building_at(c)
 	if b != {}:
 		if b.id == "heart":
 			_say("The Heart always stands; choose it below to move it.")
-			return
+			return true
 		b.node.queue_free()
 		_buildings.erase(b)
 		if not b.wishes.is_empty():               # its blueprint comes back, with the same wishes
@@ -819,9 +859,10 @@ func _remove(c: Vector2i) -> void:
 			_send_away(_homes[i], 0)
 		_homes.remove_at(i)
 	else:
-		return
+		return false
 	_overlay.queue_redraw()
 	_save()
+	return true
 
 
 # ---------------------------------------------------------------- fences
@@ -1240,6 +1281,8 @@ func _add_monster(h: Dictionary, who: Dictionary) -> void:
 	else:
 		f = _picture_node(Vector2i.ONE, Placeholder.thing(Vector2(0.6, 0.4), 0.8, Color(0.9, 0.85, 0.7)), Vector2i.ZERO, 0.6)
 		Placeholder.name_it(f, f.get_child(0), NxContent.species(species).display_name, _t)
+		for part: Node in f.get_children():            # a figure stands on its middle, a block on its corner
+			part.position.x -= _t / 2.0
 	_stage.add_child(f)
 	var free := _home_free(h)
 	# spread over the home, each in its own part
@@ -1323,6 +1366,30 @@ func _home_of(g: Dictionary) -> int:
 			if is_same(m.own, g):
 				return i
 	return -1
+
+
+## The one with a home as it stands there ({own, node, roam}), or {}.
+func _figure_of(g: Dictionary) -> Dictionary:
+	var i := _home_of(g)
+	return {} if i < 0 else _homes[i].monsters.filter(func(m: Dictionary) -> bool: return is_same(m.own, g))[0]
+
+
+## Shows in the build view where `g` lives.
+func _show_who(g: Dictionary) -> void:
+	_show_view(true)
+	_shown = _figure_of(g)
+	_build_mid = _shown.node.position
+	_build_scale = maxf(_fit_scale(), BUILD_ZOOM_MOST * 0.5)
+	_place_camera()
+	_say("%s lives here." % Growth.name_of(g))
+
+
+## Puts the tamer beside `g`.
+func _go_to(g: Dictionary) -> void:
+	var at := Vector2i((_figure_of(g).node.position / _t).floor())
+	_walker.pos = Walker.feet_of(_free_square(at + Vector2i.DOWN))
+	_player.position = Glide.on_pixels(_walker.pos * _t * _walk_zoom, get_viewport()) / _walk_zoom
+	_show_view(false)
 
 
 func _place_of(g: Dictionary) -> String:
@@ -1720,6 +1787,14 @@ func _draw_edge(on: Node2D, squares: Array, color: Color, width: float) -> void:
 
 ## What would be laid under the pointer: light where it may lie, red where it may not.
 func _draw_cursor() -> void:
+	if not _shown.is_empty() and _building:
+		var i := _home_of(_shown.own)
+		if i >= 0:
+			var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 220.0)
+			_draw_edge(_cursor, _homes[i].squares, Color(WorldTheme.GOLD, 0.6 + 0.4 * beat), 7.0)
+			_cursor.draw_arc(_shown.node.position - Vector2(0, _t * 0.4), _t * (0.8 + 0.15 * beat), 0.0, TAU, 48, WorldTheme.GOLD, _t * 0.07)
+	if _over_ui():
+		return
 	var c := _hovered()
 	var squares: Array[Vector2i] = []
 	var ok := false
