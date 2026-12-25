@@ -16,7 +16,7 @@ Each prompt is complete: copy the block, nothing to fill in, no reference pictur
 
 | Order | What | File |
 |---|---|---|
-| 1 | Map: sign and house (trees, shrubs, boulders and tall grass are made) | [meadow/outside.md](overworld/meadow/outside.md), 7 and 8 |
+| 1 | Map: made | [meadow/outside.md](overworld/meadow/outside.md), 1 to 11 |
 | 2 | House: wall, plain wall, rug, floor, then the furniture | [meadow/interior.md](overworld/meadow/interior.md), 1 to 14 |
 | 3 | Grounds of the inner world | [inner_world/grounds.md](inner_world/grounds.md), 1 to 9 |
 | 4 | Landmarks, and the plain array anchor | [inner_world/landmarks.md](inner_world/landmarks.md), 1 to 8; [inner_world/arrays.md](inner_world/arrays.md), 1 |
@@ -30,7 +30,7 @@ What stands behind these numbers in a file is marked: in the look already, or no
 **Status: draft** (T104); step 3 and the brightness and remains of step 4 are done by `godot/tools/picture_intake.gd`; the range of step 4 and the sheet of step 5 are not built.
 
 1. **A complete prompt,** copied as it stands: view, light, background and style are the same sentences in each, only the thing and its colours change; a test finds a prompt without one of them or with a gap to fill in.
-2. **Pictures:** four per prompt; the one whose view fits best is taken, not the most beautiful one. A wrong view is made again, never corrected.
+2. **Preview and choice:** the user makes four per prompt and sends a preview of them; the agent says which to take, or that none fits and gives a reworked, complete prompt for four new ones. The one whose view fits best is taken, not the most beautiful one; a wrong view is made again, never corrected. The user then sends the chosen one in full size.
 3. **Intake by one tool:** cut out, the background's colour taken off the rim, cropped to the foot, always the same way; its size in squares is that of its kind (`WorldThing.WIDE`).
 4. **Measured:** brightness and colour within the range of the reference things (house, sign, path), the light from the upper left, a dark rim, no remains of the background, enough pixels for its size. What is off does not come in.
 5. **Seen in the game:** a sheet with the thing beside the reference things and the tamer on the grass. The view cannot be measured safely; it is judged here: the top of a thing shows about as much more than its front as that of the house does.
@@ -39,5 +39,5 @@ What stands behind these numbers in a file is marked: in the look already, or no
 
 - **Camera:** Nano Banana 2 holds 60° and the straight front view well for single things; a room cut open comes out as an isometric corner; "isometric" and "top-down" prompts drift (a block diorama, a flat map sheet). Z Image Turbo ignored the camera. The trees are seen more from the front than from 60°, which does not disturb beside the house.
 - **Grounds:** a path picture can be a band with dark edges, which does not tile (use its middle, mirrored); a water picture can carry a brightness drift from top to bottom (remove it).
-- **Pixel size:** a picture has far more pixels than its square: at small widths rocks and signs turn to mush, so the map draws a rock 1.4, a bush 1.0 and a sign 0.9 squares wide and lets one ground picture cover 5 squares (`WorldThing.WIDE`, `WorldMap.GROUND_SPAN`).
-- **Picks in the game:** house 1 and sign 1 of the first try; of the lighter prompts pines 3 and 1, broadleaf tree 4, boulders 4 and 2, shrubs 2 and 1, tall grass 1 (not taken: a pine like a palm, broadleaf trees with thick black outlines and a dark underside); grass 4 (darkened to 82 %, as sent it looks like frost), water 1 (brightness drift taken out), path 2 (also the face of a rise).
+- **Pixel size:** a picture has far more pixels than its square: at small widths rocks and signs turn to mush, so the map draws a rock 1.4, a bush 1.0 and a sign 0.65 squares wide and lets one ground picture cover 5 squares (`WorldThing.WIDE`, `WorldMap.GROUND_SPAN`).
+- **Picks in the game:** house 1, sign 4 (the only one not turned), pines 3 and 1, broadleaf tree 4, boulders 4 and 2, shrubs 2 and 1, tall grass 1 (not taken: a pine like a palm, broadleaf trees with thick black outlines and a dark underside); grass 4 (darkened to 82 %, as sent it looks like frost), water 1 (brightness drift taken out), path 2 (also the face of a rise).

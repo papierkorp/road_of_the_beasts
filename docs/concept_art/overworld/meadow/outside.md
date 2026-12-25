@@ -2,7 +2,7 @@
 
 Prompts of the first region of the overworld, the meadow of the map in the game; each is a complete code block to copy, nothing to fill in. The look and the way of a picture into the game: [pixel_style.md](../../pixel_style.md); how the game lays the pictures: [overworld.md](../../overworld.md).
 
-**Status: draft.** 1 to 6 are made and in the game. 7 and 8, the sign and the house, come next: they are now the darkest things on the map. 9 to 11 are in the look already. From 12 on nothing is in the game yet.
+**Status: draft.** 1 to 8 are made and in the game, 9 to 11 are in the look already. From 12 on nothing is in the game yet.
 
 - **No reference picture:** each prompt stands for itself.
 - **The face of a rise** has no prompt: it is the picture of the path.
@@ -57,11 +57,15 @@ a single clump of tall wild grass, knee-high to a person, narrow upright blades 
 
 ## 7. Sign · `sign.png`
 
+**Done:** in the game.
+
 ```text
 a single weathered wooden signpost, waist-high to a person, one empty board without writing on a sturdy post, grey-brown wood, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated grey-brown, olive and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
 ```
 
 ## 8. House · `house.png`
+
+**Done:** in the game.
 
 ```text
 a single traditional Chinese wooden house of one storey with a curved roof of slate grey tiles, walls of worn olive-brown timber, a door in the middle of the front wall and one lattice window on each side of it, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the building faces the camera straight on and is not rotated, the roof is large and the front wall is a short strip, no side walls, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated sage green, olive and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter

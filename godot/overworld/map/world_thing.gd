@@ -7,7 +7,7 @@ extends Sprite2D
 ## The editor shows it at its width (`wide`) with the foot of the picture a little below the foot, as the game does.
 
 ## How many squares wide the picture stands for each kind; a kind not named stands 1 square wide.
-const WIDE := {"tree": 2.5, "bush": 1.0, "rock": 1.4, "sign": 0.9, "house": 4.0}
+const WIDE := {"tree": 2.5, "bush": 1.0, "rock": 1.4, "sign": 0.65, "house": 4.0}
 ## How far below the foot the bottom of the picture lies, in squares.
 const DROP := 0.18
 
