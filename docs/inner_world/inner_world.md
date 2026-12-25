@@ -74,7 +74,7 @@ The tamer's own world, beside the overworld.
 
 - **Wish lists:** every building and thing names on its card what it likes and what it does not, one to three wishes, each +1 or −1; a wish may name a zone, a ground, or a building or thing that touches it. The sum is its harmony.
 - **A neighbour touches an edge,** not only a corner; each counts once. Skies and monsters have no wishes and are no neighbours.
-- **Harmony never changes a number of the battle:** it changes how well a building works (its yield, the quality of what it makes, the Qi refined there).
+- **Harmony never changes a number of the battle itself:** it changes how well a building works (its yield, the quality of what it makes, the price of nodes beside it).
 - **Nothing is hidden:** while a building is placed, every wish it meets shows an arrow.
 - **The five phases** are the guide by which the wishes are written; a player need not know them.
 - The wishes of each building, the range of harmony and a second, smaller play of grounds and zones: not defined (T90).
@@ -126,9 +126,9 @@ Which buildings there are is a working value; how they are built and whether the
 | Building | Wishes for (zone) | What it does |
 |---|---|---|
 | Heart of the World | Earth | stands from the start; the land grows from it; the pasture of the monsters without a home; tamer and monsters grow here |
-| Meditation Pavilion | Shadow | helps to spend the tamer's points anew |
-| Training Ground | not defined | the same for the stat branch of the monsters |
-| Lotus Pool | Water | the same for their special branch |
+| Meditation Pavilion | Shadow | helps the tamer grow; how: not defined (T91) |
+| Training Ground | not defined (T91) | makes the stat branch cheaper for the homes it touches |
+| Lotus Pool | Water | the same for the special branch |
 | Alchemy Cauldron | Fire | pills made at home (T87) |
 | Forging Furnace | Metal | worn pieces made at home (T88) |
 | Array Workshop | Metal | anchors, parts of arrays and talismans made at home (T93) |
@@ -137,7 +137,19 @@ Which buildings there are is a working value; how they are built and whether the
 | Incubation Pagoda | Fire | eggs from breeding (T92); later |
 | Hall of the Legacy | Earth | the pieces of the master's legacy and the artifact (T84); later |
 
-- **Points can be spent anew:** what a monster or the tamer has spent in its branches can be taken back and spent otherwise. What was drawn (talent, stat branch, special branch, blueprint) stays. What it costs, and how a place helps: not defined (T91).
+- **Points can be spent anew:** a whole branch is emptied and every skill point paid in it comes back. What was drawn (talent, stat branch, special branch, blueprint) stays.
+- **A home makes nodes cheaper,** by branch: 20 SP without help, 15 with one fitting thing, 10 with both; with both, spending the branch anew is free, else it costs Qi (how much: not defined).
+
+| Branch | First | Second |
+|---|---|---|
+| Kin | on the ground of its Kin | the landmark of its Kin |
+| Element | in the zone of its Element | a higher grade of that zone |
+| Stats | a Training Ground touches the home | its harmony is good |
+| Special | a Lotus Pool touches the home | its harmony is good |
+| Its own skill | it has a home | the home is larger than needed |
+
+- **The bond:** a monster that bought a node cheaper is bound to what made it so. When that is gone, or the monster moves out, the branch is emptied and all its SP come back, to be spent at the price of that moment. The game warns before; materials come back as always.
+- **A building may stand several times,** at a price that does not rise.
 - **A landmark for each Kin,** 2 × 2: an ancient spirit tree (Flora), a cliff aerie (Winged), a rock arch (Stone), a spring basin (Aquatic), a hive mound (Swarm), a den under roots (Beast), a stone gate shrine (Spirit), sunning stones (Scaled).
 - **Crafts are made in the overworld,** in the halls of the guilds; a workshop in the inner world is not needed, it lets the tamer practise the craft anywhere, as the inner world is entered anywhere.
 

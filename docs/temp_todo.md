@@ -39,7 +39,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Growing a monster: by speaking to it; skill points for rises, nodes cheaper by its home | step 15, node 20, 15 or 10 by the home; a bond | T91 |
+| 1 | Masteries free or for SP; blueprints of the Training Ground with other wishes; the tamer | free with 3 nodes in the branch; 3 blueprints; as the monster | T91 |
 | 2 | Progression and economy: the first quest; amounts of Qi and spirit stones | no draft yet | T96 |
 | 3 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
 | 4 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
