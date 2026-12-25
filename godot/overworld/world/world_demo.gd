@@ -6,7 +6,7 @@ extends Control
 ## where it was, and a beaten monster is gone from the map until the game is started again. The map is laid out in the editor, in the child `Map` of the scene (`WorldMap`: grounds,
 ## rises, what stands, the markers); this script reads it and builds the world at the size of the window.
 
-const INTERIOR_SCENE := "res://overworld/interior/interior_demo.tscn"
+const INTERIOR_SCENE := "res://overworld/interior/smithy.tscn"
 ## The square the tamer stands on when it comes out of a house: in front of the door it went in by.
 static var _outside := Vector2i(-1, -1)
 const BATTLE_SCENE := "res://battle/screen/battle.tscn"

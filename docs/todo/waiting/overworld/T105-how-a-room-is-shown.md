@@ -1,8 +1,8 @@
 # T105 · How a Room Is Shown
 
 **Decided:** the usual room with its walls cut low, places out of the ordinary as an island in the mist, the mood of smithy, alchemy workshop and reception hall; the furnace and the cauldron as the heart, in several kinds; working values ([overworld.md](../../../concept_art/overworld.md#rooms)).
-**Built/Measured:** the parts of the three rooms as prompts ([rooms](../../../concept_art/overworld/rooms/README.md)), untried. The room in the game (`interior_demo`) shows the old living room in placeholders.
-**Waiting for:** the user makes floor, walls and doorstep of a first room (the smithy, as drafted).
+**Built/Measured:** the smithy as a scene laid out in the editor, twice: `smithy.tscn` with the brick forge, `smithy_guild.tscn` with the dragon furnace ([godot/README.md](../../../../godot/README.md)); in with pictures: back wall, front wall, both furnaces, tongs and hammers; floor and the other things are placeholders. The parts of the three rooms as prompts ([rooms](../../../concept_art/overworld/rooms/README.md)).
+**Waiting for:** the user walks through the smithy, and makes its floor and things.
 **Prerequisites:** the look of the world (T101); which rooms there are (T74).
 **Sources:** the user's choice among 24 previews.
 
@@ -12,9 +12,12 @@
 - The kinds: four furnaces (brick, bronze dragon, earth fire, meteor iron), four cauldrons (open bronze, pill tripod, three-tiered, jade), four fire sources (coal, earth fire, spirit flame, fire crystal); the better the workshop, the rarer the kind.
 - The floor of the reception hall a little darker than in the preview, so that figures read on it.
 - Flames, steam, flicker and light on the floor made by the game.
+- The smithy 8 × 4 squares, so that all of it is seen at once; the wall 2 squares high, the furnaces 1.7 and 1.95 wide; where each thing stands.
+- The brick forge in the plain smithy, the dragon furnace in that of the guild.
 
 ## To do
 
-1. The first room built as a scene in the editor in place of `interior_demo.gd`, from the single pictures; the furnace flickering.
+1. The pictures of the floor and the things taken in as they come.
+2. Then the alchemy workshop and the reception hall the same way.
 
 **Done when:** the user has walked through a room built this way and it is kept or changed.

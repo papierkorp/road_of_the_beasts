@@ -93,7 +93,7 @@ What every region of the overworld shares: its look, the base tile and how the g
 
 The pictures of the meadow keep the names they have; those of another region begin with its name (`desert_ground.png`, `desert_tree_2.png`).
 
-**Inside a dwelling:** each region has its own room: floor, rug, wall and furniture fitted to its house, in `interior.md` beside its outside prompts. The meadow's pictures are named `interior_<thing>.png` and its room is in the demo, in placeholders; those of another region `<region>_interior_<thing>.png`, not in the game.
+**Inside a dwelling:** each region has its own room: floor, rug, wall and furniture fitted to its house, in `interior.md` beside its outside prompts. The meadow's pictures are named `interior_<thing>.png`, those of another region `<region>_interior_<thing>.png`; none is in the game.
 
 ## Rooms
 

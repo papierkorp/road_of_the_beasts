@@ -5,7 +5,8 @@ extends SceneTree
 ## to `PictureRules`: WARN marks what is off, and such a picture does not stay in the game (the test fails on it). The
 ## folder and the name of the picture to write say what it is.
 ##
-## godot --headless --path godot -s tools/picture_intake.gd -- <sent picture> <picture to write>
+## godot --headless --path godot -s tools/picture_intake.gd -- <sent picture> <picture to write> [lift]
+## `lift` brings a picture that is too dark up to the brightness a thing needs, its light and dark kept in order.
 
 ## How much of the background's colour a pixel holds (0 none, 1 as much as the background): above `OUT` it is background,
 ## above `RIM` and beside the background it is a mix of both.
@@ -21,8 +22,8 @@ const CRUMB := 60
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 2:
-		print("usage: -- <sent picture> <picture to write>")
+	if args.size() < 2:
+		print("usage: -- <sent picture> <picture to write> [lift]")
 		quit(1)
 		return
 	var img := Image.load_from_file(args[0])
@@ -81,10 +82,39 @@ func _init() -> void:
 
 ## Writes the picture and says how it stands to the rules.
 func _finish(img: Image, path: String) -> void:
+	if OS.get_cmdline_user_args().has("lift"):
+		_lift(img)
 	img.save_png(path)
 	var seen := PictureRules.look_at(img, path)
 	print("%s %s: %s  %s" % ["ok  " if seen.why.is_empty() else "WARN", seen.file, seen.line, ", ".join(seen.why)])
 	quit()
+
+
+## Lifts the dark parts, step by step, until the thing is as bright as the rules ask and not too much of it is black.
+## The dull parts take the hue of the thing's lit side, as the cast of a deep shadow would show once it is lifted.
+func _lift(img: Image) -> void:
+	var lit := Vector3.ZERO
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a > 0.0 and c.v > 0.3 and c.s < 0.5:
+				lit += Vector3(c.r, c.g, c.b)
+	lit /= maxf(0.001, maxf(lit.x, maxf(lit.y, lit.z)))
+	for step in 12:
+		var m := PictureRules.measure(img)
+		if m.bright >= PictureRules.THING_BRIGHT.x + 0.01 and m.black <= PictureRules.BLACK_MOST:
+			print("lifted in %d steps" % step)
+			return
+		for y in img.get_height():
+			for x in img.get_width():
+				var c := img.get_pixel(x, y)
+				if c.a == 0.0 or c.v == 0.0:
+					continue
+				var part := Vector3(c.r, c.g, c.b) / c.v
+				if c.s < 0.5:
+					part = part.lerp(lit, 0.25)
+				part *= pow(c.v, 0.92)
+				img.set_pixel(x, y, Color(part.x, part.y, part.z, c.a))
 
 
 ## The colour of the background: the middle one of the pixels along the four edges.

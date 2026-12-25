@@ -87,7 +87,7 @@ static func look_at(img: Image, path: String) -> Dictionary:
 	if is_ground(name):
 		_look_at_ground(img, out)
 	elif is_wall(name):
-		_judge_colours(_measure(img), out)
+		_judge_colours(measure(img), out)
 	else:
 		_look_at_thing(img, wide_of(path), out)
 	return out
@@ -103,7 +103,7 @@ static func is_ground(name: String) -> bool:
 
 
 static func _look_at_thing(img: Image, wide: float, out: Dictionary) -> void:
-	var m := _measure(img)
+	var m := measure(img)
 	if m.box.size.x <= 0:
 		out.why.append("empty")
 		return
@@ -134,7 +134,7 @@ static func _judge_colours(m: Dictionary, out: Dictionary) -> void:
 
 
 static func _look_at_ground(img: Image, out: Dictionary) -> void:
-	var m := _measure(img)
+	var m := measure(img)
 	_in_range(m.bright, GROUND_BRIGHT, "too dark", "too bright", out)
 	_in_range(m.colour, GROUND_COLOUR, "without colour", "too colourful", out)
 	if m.stray > GROUND_STRAY:
@@ -155,7 +155,7 @@ static func _in_range(value: float, r: Vector2, below: String, above: String, ou
 
 ## The opaque box, the mean brightness, its stray, the mean colour, the share of nearly black, the light (left less right,
 ## top less bottom, of 100), read from the picture made smaller.
-static func _measure(full: Image) -> Dictionary:
+static func measure(full: Image) -> Dictionary:
 	var box := full.get_used_rect()
 	var out := {box = box, bright = 0.0, stray = 0.0, colour = 0.0, black = 0.0, light = Vector2.ZERO}
 	if box.size.x <= 0:
@@ -222,23 +222,13 @@ static func wide_of(path: String) -> float:
 	if path.contains("/map/"):
 		return _map_wide(name)
 	if path.contains("/interior/"):
-		return _house_wide(name.trim_prefix("interior_"))
+		return RoomThing.size_of(name).x
 	return _inner_wide(name)
 
 
 static func _map_wide(name: String) -> float:
 	var kind := name.rstrip("0123456789").trim_suffix("_")
 	return float(WorldThing.WIDE.get(kind, 0.5 if kind == "tallgrass" else 0.0))
-
-
-static func _house_wide(name: String) -> float:
-	var consts: Dictionary = (load("res://overworld/interior/interior_demo.gd") as GDScript).get_script_constant_map()
-	if name == "rug":
-		return consts.RUG.size.x
-	for t: Dictionary in consts.THINGS:
-		if t.pic == name:
-			return t.wide
-	return 0.0
 
 
 static func _inner_wide(name: String) -> float:
