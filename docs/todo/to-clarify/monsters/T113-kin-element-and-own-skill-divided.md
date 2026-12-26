@@ -26,13 +26,9 @@
 
 Ideas of the user for them: no damage to a Copy in round 1; breaking off the own attack; giving up a Copy for 1 damage around, or for 1 HP to every other own Copy.
 
-**Decided for the Kins:** two skills of position and a special one that no other Kin has · the same around the Copy is an upgrade, no skill of its own · a Flow carries before the announced attack acts (today after it) · hunters of Copies deal damage at once from the start, 1 to one target, more by upgrades · Winged: flying over others is its special skill · Stone: “cannot be moved” only as a buff to itself with few uses, never a passive.
+## Agreed as Working Values
 
-## For the user to decide
-
-1. **Swarm** has to be judged again: giving up its only Copy to push is too weak in the first rounds, and going beside another Copy does nothing while it is alone. Draft: first, it pushes 1, and 1 further for each own Copy beside it (3 at most); second, a Copy goes beside another own Copy or its own Statue; giving up a Copy to push all around becomes a mastery of Swarm.
-
-The other Kins are agreed as a working value, by five kinds: push · pull (a throw behind itself too) · Flow · hold · shift (stands elsewhere at once: swap, beside an own Copy).
+**The Kins:** two skills of position and a special one no other Kin has, by five kinds: push · pull (a throw behind itself too) · Flow · hold · shift (stands elsewhere at once). The same around the Copy is an upgrade, no skill of its own. A Flow carries before the announced attack acts (today after it).
 
 | Kin | First | Second | Special |
 |---|---|---|---|
@@ -41,18 +37,18 @@ The other Kins are agreed as a working value, by five kinds: push · pull (a thr
 | Stone | push: 2 | pull: throws who is ahead behind itself | Stand: cannot be moved until its next turn; once a battle |
 | Flora | pull: the 3 ahead | hold: one, by an upgrade all around | Runner: its next skill goes out from its Statue or another own Copy |
 | Spirit | shift: changes places | Flow: lays one, under a Copy too | Copy and Statue change places; once a battle |
-| Swarm | push: gives up a Copy, all around 1 | shift: a Copy goes beside any other own Copy | Split: gives up a Copy for two with 1 HP and no Movement; they act from the next round and do not split again |
+| Swarm | push: 1, and 1 further for each own Copy beside it, 3 at most | shift: a Copy goes beside another own Copy or its own Statue | Split: gives up a Copy for two with 1 HP and no Movement; they act from the next round and do not split again |
 | Beast | push: 1 and follows | push: jumps to a square, all around it 1 | Drive: pushes on and on and follows |
 | Aquatic | pull: 1 | Flow: lays one, under a Copy too | Drag: takes hold of someone and takes them along; needs a new passive |
 
-First and second together: push 7, pull 3, Flow 2, hold 2, shift 2. Recall goes to the own skills. Turning a waiting attack stays with Shadow: it changes no place.
+First and second together: push 7, pull 3, Flow 2, hold 2, shift 2. Recall goes to the own skills. Giving up a Copy to push all around 1 is a mastery of Swarm.
 
-2. **The two other skills of each Element** (draft), no damage at once, by four kinds: stronger (the own attack) · safer (who announces) · hinder (the other side) · reload (AP, Movement, Speed).
+**The two other skills of each Element,** no damage at once, by four kinds: stronger (the own attack) · safer (who announces) · hinder (the other side) · reload (AP, Movement, Speed).
 
 | Element | One | Two |
 |---|---|---|
 | Fire | stronger: the next attack a step larger | reload: 2 AP now, its Copy falls at the end of its next turn |
-| Metal | stronger: who runs into its next attack takes 2 | safer: its next attack cannot be turned or broken off |
+| Metal | stronger: who runs into its next attack takes 2 | safer: its next attack cannot be turned |
 | Water | hinder: every Flow turns the way it faces | safer: 1 step after announcing |
 | Wood | stronger: its attack a step larger for the battle | reload: 2 AP more in its next turn |
 | Wind | stronger: its next attack begins a square further | reload: 2 Movement |
@@ -60,6 +56,13 @@ First and second together: push 7, pull 3, Flow 2, hold 2, shift 2. Recall goes 
 | Earth | hinder: lays a Block | safer: the next skill that strikes it deals nothing |
 | Shadow | hinder: turns a waiting attack at once | reload: steals 1 AP |
 
-Later: how many of the 128 own skills are of which kind (draft: 32 each); what becomes of the skills and traits that no longer fit; prices of HP; whether battles still go beyond 4 rounds.
+**Breaking off a waiting attack** belongs to no Element: only to a few own skills (once a battle, draft) and to the tamer (Break). Hunters of Copies deal damage at once from the start, 1 to one target, more by upgrades.
+
+## For the user to decide
+
+1. **The own skills:** 32 of each kind, the two monsters of a pair of different kinds (draft).
+2. **The masteries** (draft): of a Kin one of three: its first skill, its special one, its passive. Of the own skill one of two. The special branch has none, since it holds weaker own skills.
+
+Later: which skills and traits of today no longer fit; prices of HP; whether battles still go beyond 4 rounds.
 
 **Done when:** Kins, Elements and own skills are defined, built as working values, and the rule files say so.

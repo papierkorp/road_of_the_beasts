@@ -29,7 +29,7 @@ Handover of 2026-12-26.
 - **The inner world** (T86, T90, T91): growing is built there to try; battle and setup use the same growth. Crafts: [crafts.md](inner_world/crafts.md).
 - **Raw files** lie in `raw/` beside `godot/` ([raw/README.md](../raw/README.md)); the originals of 11 models are still on the user's Windows machine (T79).
 - **Next, in this order:**
-  1. **User and agent:** talk T113 through: Kins, the other skills of the Elements, own skills. **User:** plays with two builds (T107); growing in the inner world (T91), T90 and T96 later.
+  1. **User and agent:** talk T113 through: own skills and masteries. **User:** plays with two builds (T107); growing in the inner world (T91), T90 and T96 later.
   2. Agent: builds T113 once the user says so; T108 and T109 are looked at again after it. Prompts for the 65 new monsters once it is clear they stay (T111).
   3. Agent: lays the city out on the map with blocks (gate, square, street, guild halls, trading house); **User:** makes its few large pictures ([outside.md](concept_art/overworld/buildings/outside.md); T74).
   4. Later: the grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105): breadth before depth.
@@ -42,8 +42,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Monsters: the two skills of position of Swarm | a push that grows with the Copies beside it; beside an own Copy or Statue | T113 |
-| 2 | Monsters: the two other skills of each Element | the table in the task: stronger, safer, hinder, reload | T113 |
+| 1 | Monsters: how the own skills are divided | 32 of each kind; the two monsters of a pair of different kinds | T113 |
+| 2 | Monsters: what the masteries are for | Kin: first skill, special one or passive; none in the special branch | T113 |
 | 3 | Progression and economy: what other tamers pay for nodes; the first quest; amounts of Qi and spirit stones | wild full, middle regions one help, strong tamers both; the rest no draft yet | T96 |
 | 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
 | 5 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
