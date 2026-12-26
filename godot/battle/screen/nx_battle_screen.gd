@@ -544,8 +544,6 @@ func _square_text(c: Vector2i) -> String:
 		NxBattle.BLOCK: lines.append("[b]Block[/b] · blocks steps and pushes · a push moves it 1 square")
 		NxBattle.FLOW_N, NxBattle.FLOW_E, NxBattle.FLOW_S, NxBattle.FLOW_W:
 			lines.append("[b]Flow[/b] · carries 1 square %s, on entering and at the start of a turn" % NxBattle.DIR_NAMES[b.ground(c) - NxBattle.FLOW_N])
-	if b.traps.has(c) and b.ground(c) == NxBattle.PLAIN:
-		lines.append("[color=#%s][b]Trap[/b] of side %d[/color] · the first Copy of the other side that comes onto it takes %d damage" % [UiTheme.SIDE_TEXT[int(b.traps[c][0])].to_html(false), int(b.traps[c][0]) + 1, int(b.traps[c][1])])
 	if b.edge_round() > 0 and b.on_edge(c):
 		lines.append("[color=#%s][b]The edge[/b] · falls at the start of round %d[/color]" % [UiTheme.WARN.to_html(false), b.edge_round()])
 	for u in b.units:

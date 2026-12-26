@@ -10,14 +10,16 @@ const TAMER_SKILL_DIR := "res://progression/data/tamer_skills"
 ## The tree of the tamer (one of `TREE_DIR`).
 const TAMER_TREE := &"tamer"
 ## The four stats, the same for every monster; there are no stats by species. Everyone starts at `start`, and every stat
-## can be trained from the first stage on, again and again: a training adds `step`, up to `most`. The first costs the
-## first number of `strong` for the two strengths of a stat branch and of `weak` for the others, every further one the
-## second number more (SP). `given`: what a monster of talent 2 has on top in its first strength, one of talent 3 in both.
+## can be trained from the first stage on, again and again: a training adds 1, up to `most`: [as a strength of the stat
+## branch, as another stat]. `strong` and `weak`: the SP of the first training, how many more later ones cost, and after how
+## many trainings that is added each time. `part`: so many trainings count as one node of the branch. `given`: what a
+## monster of talent 2 has on top in its first strength, one of talent 3 in both; it
+## ends at the same `most`.
 const STATS := {
-	&"hp": {name = "Vitality", word = "HP", start = 1, step = 1, most = 13, strong = [10, 3], weak = [16, 5], given = 1},
-	&"ap": {name = "Drive", word = "AP", start = 2, step = 1, most = 6, strong = [30, 15], weak = [45, 20], given = 1},
-	&"movement": {name = "Swiftness", word = "Movement", start = 0, step = 1, most = 8, strong = [10, 4], weak = [18, 6], given = 1},
-	&"speed": {name = "Quickness", word = "Speed", start = 1, step = 5, most = 100, strong = [5, 1], weak = [8, 2], given = 10},
+	&"hp": {name = "Vitality", word = "HP", start = 1, most = [13, 13], strong = [10, 3, 1], weak = [16, 5, 1], part = 1, given = 1},
+	&"ap": {name = "Drive", word = "AP", start = 2, most = [5, 4], strong = [30, 15, 1], weak = [45, 20, 1], part = 1, given = 1},
+	&"movement": {name = "Swiftness", word = "Movement", start = 0, most = [8, 8], strong = [10, 4, 1], weak = [18, 6, 1], part = 1, given = 1},
+	&"speed": {name = "Quickness", word = "Speed", start = 1, most = [100, 100], strong = [1, 1, 20], weak = [2, 1, 10], part = 10, given = 10},
 }
 ## The stages of the tamer and of a monster, and the steps of each. A stage gives a skill, a slot and the next tier of upgrades; a
 ## step between two stages gives a point for one upgrade.
@@ -290,30 +292,30 @@ static func element_ids() -> Array[StringName]:
 
 ## The nodes of a stat branch: every training of the four stats, its strengths first, and its masteries, of which one is
 ## taken. Always the same list; nobody changes it.
-static func stat_nodes(id: StringName) -> Array[Dictionary]:
-	if _stat_nodes.has(id):
-		return _stat_nodes[id]
+static func stat_nodes(id: StringName, talent := 1) -> Array[Dictionary]:
+	var key := "%s %d" % [id, talent]
+	if _stat_nodes.has(key):
+		return _stat_nodes[key]
 	var out: Array[Dictionary] = []
 	var t := tree(id)
 	if t == null:
 		return out
 	for stat: StringName in t.strengths + STATS.keys().filter(func(s: StringName) -> bool: return not t.strengths.has(s)):
 		var s: Dictionary = STATS[stat]
-		var cost: Array = s.strong if t.strengths.has(stat) else s.weak
+		var cost := stat_cost(id, stat)
 		var before := ""
-		var at: int = s.start
-		var k := 0
-		while at < s.most:
-			var by := mini(s.step, s.most - at)
-			var n := {id = "stat_%s_%d" % [stat, k + 1], name = "%s %d" % [s.name, k + 1], needs = before, effect = String(stat), target = "", value = by,
-				tier = 1, price = cost[0] + cost[1] * k, training = true}
+		var sum := 0
+		for k: int in s.most[0 if t.strengths.has(stat) else 1] - stat_start(id, stat, talent):
+			var n := {id = "stat_%s_%d" % [stat, k + 1], name = "%s %d" % [s.name, k + 1], needs = before, effect = String(stat), target = "", value = 1,
+				tier = 1, price = cost[0] + cost[1] * (k / cost[2]), training = true, part = s.part}
+			if s.part > 1:                        # a help takes its fifth off the sum: off 1 or 2 SP it cannot be taken
+				n.before = sum
+			sum += n.price
 			out.append(n)
 			before = n.id
-			at += by
-			k += 1
 	for m in t.masteries:
 		out.append({id = "stat_mastery_%s" % m, name = BattleTerms.TRAITS[m][0], needs = "", effect = "trait", target = String(m), value = 0, tier = 4, group = "stat_mastery", mastery = true})
-	_stat_nodes[id] = out
+	_stat_nodes[key] = out
 	return out
 
 
@@ -333,8 +335,8 @@ static func stat_cost(id: StringName, stat: StringName) -> Array:
 static func growth_text(id: StringName) -> String:
 	var costs: Array[String] = []
 	for stat: StringName in STATS:
-		costs.append("+%d %s %d SP" % [STATS[stat].step, STATS[stat].word, stat_cost(id, stat)[0]])
-	return "Trains %s cheaply · the first training: %s; every further one costs more" % [" and ".join(tree(id).strengths.map(func(s: StringName) -> String: return STATS[s].word)), ", ".join(costs)]
+		costs.append("+1 %s %d SP" % [STATS[stat].word, stat_cost(id, stat)[0]])
+	return "Trains %s cheaply · the first training: %s; later ones cost more" % [" and ".join(tree(id).strengths.map(func(s: StringName) -> String: return STATS[s].word)), ", ".join(costs)]
 
 
 ## The stat branches a monster can be drawn with.
@@ -376,7 +378,7 @@ static func problems() -> Array[String]:
 	for id in _skills:
 		if (_skills[id] as NxSkill).upgrades.size() > 3:
 			out.append("skill %s: %d upgrades, more than three" % [id, (_skills[id] as NxSkill).upgrades.size()])
-		if (_skills[id] as NxSkill).kind == &"terrain" and not (_skills[id] as NxSkill).lays in [&"block", &"flow", &"trap"]:
+		if (_skills[id] as NxSkill).kind == &"terrain" and not (_skills[id] as NxSkill).lays in [&"block", &"flow"]:
 			out.append("skill %s: lays the unknown %s" % [id, (_skills[id] as NxSkill).lays])
 	for id: StringName in _trees:
 		var t: NxTree = _trees[id]
@@ -506,7 +508,7 @@ static func _node_text(n: Dictionary) -> String:
 				&"gather": return "%s: %d AP more" % [target, n.value]
 				&"wind": return "%s: %d AP more in its next turn" % [target, n.value]
 				&"overdrive": return "%s: %d AP more in the first of the two turns" % [target, n.value]
-				&"terrain": return ("%s: its traps deal %d more damage" if sk.lays == &"trap" else "%s: %d damage to an enemy standing on what it lays") % [target, n.value]
+				&"terrain": return "%s: %d damage to an enemy standing on what it lays" % [target, n.value]
 				&"marker": return "%s: %d damage to the enemies around it on arrival" % [target, n.value]
 				&"swap": return "%s: %d damage to an enemy it changes with" % [target, n.value]
 				&"brace", &"ward": return "%s: %d AP more in its next turn" % [target, n.value]

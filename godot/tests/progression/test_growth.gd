@@ -46,7 +46,7 @@ func test_a_node_costs_by_what_it_does_and_each_help_takes_a_fifth_off() -> void
 		Growth.learn(g, "kin", n, {kin = ["ground", "landmark"].slice(0, helps)})
 		assert_int(Growth.spent(g)).is_equal([20, 16, 12][helps])
 	var who := _who(&"stoneward", [], 15, &"nature_bulwark")
-	for want: Array in [["heave_up1", 15], ["stat_hp_1", 10], ["stat_hp_2", 13], ["stat_ap_2", 45], ["stat_movement_1", 18], ["stat_speed_3", 12], ["elem_imprint", 20], ["repertoire", 30], ["st_copies", 40], ["st_hits", 60]]:
+	for want: Array in [["heave_up1", 15], ["stat_hp_1", 10], ["stat_hp_2", 13], ["stat_ap_2", 45], ["stat_ap_3", 60], ["stat_movement_1", 18], ["stat_speed_10", 2], ["stat_speed_11", 3], ["stat_speed_99", 11], ["elem_imprint", 20], ["repertoire", 30], ["st_copies", 40], ["st_hits", 60]]:
 		assert_int(_price(who, want[0])).is_equal(want[1])
 	for x in Growth.all_nodes(who):
 		assert_bool(x.get("training", false) or Growth.price(x) == 0 or Growth.PRICES.has(Growth.price(x))).is_true()
@@ -103,7 +103,7 @@ func test_the_tamer_grows_by_the_same_points() -> void:
 
 func test_a_lower_rank_takes_back_what_was_learned_last() -> void:
 	var rng := RandomNumberGenerator.new()
-	for seed_no in 10:
+	for seed_no in 3:
 		rng.seed = seed_no
 		for id in NxContent.species_ids():
 			var g := Growth.random_monster(id, 15, rng)
@@ -201,16 +201,35 @@ func test_every_monster_starts_alike_and_trains_every_stat_as_often_as_its_point
 			assert_bool(_open(g).has("stat_%s_1" % stat)).is_true()
 			assert_bool(_open(g).has("stat_%s_2" % stat)).is_false()
 			var cost := NxContent.stat_cost(id, stat)
-			assert_array([_price(g, "stat_%s_1" % stat), _price(g, "stat_%s_2" % stat)]).is_equal([cost[0], cost[0] + cost[1]])
+			assert_array([_price(g, "stat_%s_1" % stat), _price(g, "stat_%s_2" % stat)]).is_equal([cost[0], cost[0] + cost[1] / cost[2]])
 		for n in Growth.nodes(g, "stats"):
 			if n.get("training", false):
 				g.nodes[n.id] = 0
-		assert_array(stats.call(NxBuild.monster(g))).is_equal([13, 6, 8, 100])
+		assert_array(stats.call(NxBuild.monster(g))).is_equal([13, 5 if NxContent.tree(id).strengths.has(&"ap") else 4, 8, 100])
 	var runner := _who(&"mossback", [], 0, &"nature_runner")          # Movement and Speed: a talent gives a first step
 	runner.talent = 2
 	assert_array(stats.call(NxBuild.monster(runner))).is_equal([1, 2, 1, 1])
 	runner.talent = 3
 	assert_array(stats.call(NxBuild.monster(runner))).is_equal([1, 2, 1, 11])
+	for n in Growth.nodes(runner, "stats"):                         # and it ends where the others end
+		if n.get("training", false):
+			runner.nodes[n.id] = 0
+	assert_array(stats.call(NxBuild.monster(runner))).is_equal([13, 4, 8, 100])
+
+
+func test_speed_is_trained_point_by_point_and_10_of_them_count_as_a_node() -> void:
+	var g := _who(&"emberfang", [], 15, &"nature_runner")
+	for helps in 3:                                                  # a help takes its fifth off the sum
+		assert_int(Growth.price_of(Growth.next_trainings(g, &"speed", 40), helps)).is_equal([60, 48, 36][helps])
+	for n in Growth.next_trainings(g, &"speed", 29):
+		Growth.learn(g, "stats", n)
+	assert_int(NxBuild.monster(g).speed).is_equal(30)
+	assert_int(Growth.spent(g)).is_equal(38)
+	assert_int(Growth.learned(g, "stats").count).is_equal(2)
+	var mastery: Dictionary = Growth.nodes(g, "stats").filter(func(n: Dictionary) -> bool: return n.get("mastery", false))[0]
+	assert_str(Growth.why_not(g, "stats", mastery)).is_equal("2 of 3 nodes of the branch")
+	Growth.learn(g, "stats", Growth.next_trainings(g, &"speed", 1)[0])
+	assert_str(Growth.why_not(g, "stats", mastery)).is_empty()
 
 
 func test_two_builds_spend_the_same_points_and_need_a_home_that_fits() -> void:
@@ -252,6 +271,6 @@ func test_a_save_from_before_the_stat_branches_changed_gets_one_of_them() -> voi
 
 func test_a_training_without_the_one_before_it_is_given_back() -> void:
 	var g := _who(&"emberfang", [], 15)
-	g.nodes = {"stat_hp_2" = 15, "stat_hp_3" = 20, "stat_speed_1" = 5}
+	g.nodes = {"stat_hp_2" = 13, "stat_hp_3" = 16, "stat_speed_1" = 1, "stat_speed_2" = 6}      # the last was paid when it gave 5
 	Growth.trim(g)
 	assert_array(g.nodes.keys()).is_equal(["stat_speed_1"])

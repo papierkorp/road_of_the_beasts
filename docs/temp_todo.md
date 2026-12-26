@@ -19,7 +19,7 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 Handover of 2026-12-26.
 
 - **Read first:** [vision.md](vision.md). Priority: the battle and the two progressions. The rebuild in a new repository ([architecture.md](architecture.md)) comes once the overworld is designed and built in `godot/` (T72, T67).
-- **The progression is an experiment, all of it working values** (T108, T109; [monsters.md](battle/monsters.md)): four stats trained freely, each training dearer; six stat branches that differ by price; two builds (T107); **129 monsters,** the last of them Voidgazer of the Void; traps; masteries adapted. S072 measured what was there before the free training, the Void and the traps. **Not played.**
+- **The progression is an experiment, all of it working values** (T108, T109; [monsters.md](battle/monsters.md)): four stats trained freely, the more the dearer, Speed point by point; six stat branches that differ by price; two builds (T107); **129 monsters,** the last of them Voidgazer of the Void; masteries adapted. S072 measured what was there before the free training, and the Void. **Not played.**
 - **The build:** setup, random battle, an AI battle, a show board, the overview, the overworld demo, the inner world ([godot/README.md](../godot/README.md)); one progression (`Growth`) for all; `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
 - **The models** (T63, T75, T79): 35 species are 3D models (`look/figures/monsters/*.glb`, Git LFS). **Motion is made in the model file with Blender, Godot code for it is kept small** ([raw/README.md](../raw/README.md)). None played.
 - **The look of the screens:** lacquer and bronze everywhere (`UiTheme`); the pictures of the monsters come from `tools/portraits.gd`.
@@ -29,12 +29,12 @@ Handover of 2026-12-26.
 - **The inner world** (T86, T90, T91): growing is built there to try; battle and setup use the same growth. Crafts: [crafts.md](inner_world/crafts.md).
 - **Raw files** lie in `raw/` beside `godot/` ([raw/README.md](../raw/README.md)); the originals of 11 models are still on the user's Windows machine (T79).
 - **Next, in this order:**
-  1. **User:** plays with the training, the monsters, Voidgazer and traps (T108, T109), two builds (T107); growing in the inner world (T91), T90 and T96 later.
+  1. **User:** plays with the training, the monsters, Voidgazer (T108, T109), two builds (T107); growing in the inner world (T91), T90 and T96 later.
   2. Agent: after the user has played, changes what did not hold. Prompts for the 65 new monsters once it is clear they stay (T111).
   3. Agent: lays the city out on the map with blocks (gate, square, street, guild halls, trading house); **User:** makes its few large pictures ([outside.md](concept_art/overworld/buildings/outside.md); T74).
   4. Later: the grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105): breadth before depth.
 - **Not looked through:** T63, T67, T72 and T84.
-- **Tests:** 75 cases, 0 failures, run on 2026-12-26, headless.
+- **Tests:** 74 cases, 0 failures, run on 2026-12-26, headless.
 
 ## Open Questions for the User
 
@@ -65,7 +65,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | A wild battle from the map (World → walk into a wild monster) | Whether the example team against one wild monster plays well, the way back to the map, a beaten monster gone | T85 |
 | Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race; whether the faster monster simply wins; whether one loses without having acted; the small numbers (HP 1 to 6); the traits that answer an announcement; Statue nodes against nodes for the Copies; the mastery choices; whether Copies come back too fast; the tamer from round 2; the edge from round 6; whether Statues and Copies can be told apart at a glance | T70 |
 | The four grounds of the board ([board.md](concept_art/board.md#ground)) | Whether each stays quiet under monsters, Flow and marks | T83 |
-| The 129 monsters and the training of the stats (Battle → choose monster, stat branch, “Grow”) | Whether each Kin acts its own way and the imprint is felt; whether Swarm is special; whether the own skills are easy to read; whether everyone ends at the same Speed; whether 1 HP is a risk one likes; whether hastening and announcing in one turn is too cheap; Voidgazer and traps; Build 1 and 2 | T107, T108, T109 |
+| The 129 monsters and the training of the stats (Battle → choose monster, stat branch, “Grow”) | Whether each Kin acts its own way and the imprint is felt; whether Swarm is special; whether the own skills are easy to read; whether everyone ends at the same Speed; whether 1 HP is a risk one likes; whether hastening and announcing in one turn is too cheap; Voidgazer; Build 1 and 2 | T107, T108, T109 |
 | The new repository | After the overworld is designed and built in `godot/` (T67): the user creates it and names its path; the agent then builds the rebuild in it | T72 |
 | A look through the screens, PC and phone | The bodies at board size (“Show Board”), the overview; the look of lacquer and bronze in the battle and the menus: large enough, the board still easy to read | T63 |
 | The overworld demo after the ground rules | The map in the editor (`world_demo.tscn`: painting grounds, moving things); whether the tamer at 1 square, the four sizes of monsters, free walking and the outlines behind houses hold; free walking round the base of things, inside and out; the table of sizes | T73 |

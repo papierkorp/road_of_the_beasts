@@ -1,7 +1,7 @@
 # T108 · What Sets Kin, Element and Own Skill Apart
 
 **Decided:** own skills need not be equally strong; the aim is 128 monsters, two for each pair, if the own skills can carry it; the agent finished them alone, as a working value ([decisions.md](../../../decisions.md), Battle).
-**Built/Measured:** eight Kins, eight Elements with an imprint, the special pool, 128 monsters with an own skill each; measured with the AI ([S072](../../../simulation_log.md)): the species win 37 to 60 of 100. **After that, not measured:** Voidgazer, traps, the imprint of Metal, new masteries. All checked by rule tests, not played.
+**Built/Measured:** eight Kins, eight Elements with an imprint, the special pool, 128 monsters with an own skill each; measured with the AI ([S072](../../../simulation_log.md)): the species win 37 to 60 of 100. **After that, not measured:** Voidgazer, the imprint of Metal, new masteries. All checked by rule tests, not played.
 **Waiting for:** the user plays with the monsters.
 **Prerequisites:** —
 **Sources:** [monsters.md](../../../battle/monsters.md), S072, T70.
@@ -15,17 +15,14 @@ After playing:
 - Whether the own skills carry two monsters for each pair, and whether too many conditions have to be read (52 different things an own skill does besides).
 
 - **Voidgazer:** whether ruling over waiting attacks is fun or only annoys; whether choosing the direction late can still be answered.
-- **Traps:** whether one sees and uses them; whether laying them only on free squares is enough.
 
 **Draft of the agent:** fewer kinds of what an own skill does besides: those that only give 1 or 2 more damage under a condition become fewer or something that changes the board.
 
-Open ideas: further lasting effects on squares; stealing HP, which needs healing back in some form.
+Open ideas: traps and lasting effects on squares (traps were built and taken out: too much on the board); stealing HP, which needs healing back in some form.
 
 ## To confirm (chosen without the user)
 
-- **Metal:** the user's idea of damage for who runs or is pushed into a waiting attack is its imprint, 1 damage, once a turn; an attack that is moved onto a Copy does not count.
 - **The Void:** Stasis (a turn later, once), Collapse (pulls from around), Usurp (takes over, 2 AP), Fixed Point, Void Gaze (2 damage, a line of 2, direction chosen late); no imprint, the Statue trait of Shadow; name and body.
-- **Traps:** 1 damage, gone after one Copy, for enemies alone; Caltrops in the special pool of all; Pine Volley, Needle Storm and Sand Burst leave them.
 - **New passives as masteries:** Trample, Sky Dance, Monolith, Deep Roots, Haunt, Last Sting, Hunt, Dead Weight, First Blow, Reserve; 19 own masteries that doubled their Kin's or did nothing are replaced.
 - **An own skill may push or pull** (nine do: Bellwarden, Breezemidges, Duskorchid, Floodreed, Galewing, Kitespirit, Leechtide, Tidestele, Wavesailor): the older decision said it does neither.
 - **Changed after S072:** Retaliation gives its Copies 1 AP, for it felled every attacker with 1 HP; Run-up lengthens rushes; Rooted Weight gives 1 AP after a turn with 1 step at most; an imprint works on every skill at once and costs 20 SP; Burn Out gives 1 AP; Wall strikes who stands where a Block would.

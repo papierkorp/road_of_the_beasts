@@ -81,7 +81,7 @@ The Element gives **an imprint** (Foundation), **the skills of its power,** the 
 | **Special branch** | 5 to 9 and the upgrades of its skills | drawn from the pool ([§7](#7-talent-and-the-special-pool)); opens at Core; at Immortal a mastery, **one of those drawn** |
 
 - **Every branch ends in a choice:** at Immortal it offers masteries, and the monster takes one, for no skill points but where it says a price.
-- **A mastery opens with 3 nodes learned in its branch,** an own one with 1 upgrade of its own skill; that of a Statue needs only the node before it. A working value.
+- **A mastery opens with 3 nodes learned in its branch,** an own one with 1 upgrade of its own skill; that of a Statue needs only the node before it.
 
 ## 5. The Statue
 
@@ -115,20 +115,22 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 - **A wild monster and one of another tamer** pay the full price; their first 3 nodes teach skills, as far as one is open.
 - **Skills carried beside its own:** 2 at Qi Gathering and Foundation, 3 at Core and Immortal; one more by the slot of its Kin, one more by the slot of the pool. **Its own skill is always with it and takes no place;** the first skill of its Kin takes one. Which skills it carries is chosen before the battle.
 
-**Training the stats:** every monster can train all four from the start, as often as its SP allow; every training of a stat costs more than the one before. Its **stat branch,** one of six, drawn when it spawns, makes two of them cheap, its **strengths:** Bulwark HP and AP · Warden HP and Movement · Brawler HP and Speed · Skirmisher AP and Movement · Schemer AP and Speed · Runner Movement and Speed.
+**Training the stats:** every monster can train all four from the start, as often as its SP allow; the more it has of a stat, the dearer the next training. Its **stat branch,** one of six, drawn when it spawns, makes two of them cheap, its **strengths:** Bulwark HP and AP · Warden HP and Movement · Brawler HP and Speed · Skirmisher AP and Movement · Schemer AP and Speed · Runner Movement and Speed.
 
-| Stat | Start | A training | Ends at | A strength, SP | Another stat, SP |
+| Stat | Start | A training | Ends at, talent included | A strength, SP | Another stat, SP |
 |---|---|---|---|---|---|
 | HP | 1 | +1 | 13 | 10, then 3 more each time | 16, then 5 more |
-| AP | 2 | +1 | 6 | 30, then 15 more | 45, then 20 more |
+| AP | 2 | +1 | **5** as a strength, else 4 | 30, then 15 more | 45, then 20 more |
 | Movement | 0 | +1 | 8 | 10, then 4 more | 18, then 6 more |
-| Speed | 1 | +5 | 100 | 5, then 1 more | 8, then 2 more |
+| Speed | 1 | +1 | 100 | 1, and 1 more after every 20 | 2, and 1 more after every 10 |
+
+**10 trainings of Speed count as one node** for the mastery of the branch.
 
 **Two builds:** a monster whose home fits its Kin and its Element in all four things ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)) keeps two builds and changes between them; the same SP are spent a second time in the other.
 
 ## 7. Talent and the Special Pool
 
-**Talent** is drawn when a monster spawns and seen when it is caught. Gifted has the first training of its first strength for nothing, Blessed that of both.
+**Talent** is drawn when a monster spawns and seen when it is caught. Gifted has 1 more of its first strength for nothing (of Speed 10), Blessed of both.
 
 | Talent | Nodes drawn from the pool | Masteries drawn from the pool | SP on top, once, when the special branch opens | Of 100 monsters |
 |---|---|---|---|---|
@@ -138,10 +140,10 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 
 - **The special branch opens at Core,** at home only by a [Lotus Pool](../inner_world/inner_world.md#growing-at-home); its masteries, of which it takes one, open at Immortal. All are drawn at spawn and seen from then on.
 - **A node of the pool may shut out a Kin or an Element.** A skill of the pool brings its upgrades.
-- **The nodes of the pool:** every skill of all other Kins and Elements, a few skills of its own (Tackle, Overdrive, Caltrops, which lays traps), passives, a skill slot, stats.
+- **The nodes of the pool:** every skill of all other Kins and Elements, a few skills of its own (Tackle, Overdrive), passives, a skill slot, stats.
 
 ## 8. The Monsters
 
 The monsters stand in `godot/progression/data/monsters/`; the overview of the game shows each.
 
-- **An own mastery** is a strong skill of its own (without upgrades), a passive, a change to its own skill (it holds, it gives 1 AP, 1 more damage) or something for its Statue (one more hit, one more Copy, 2 Copies at the start, Copies a round sooner, 1 HP more for its Copies).
+- **An own mastery** is a strong skill of its own (without upgrades), a passive, a change to its own skill or something for its Statue (one more hit or Copy, Copies sooner or with 1 HP more).

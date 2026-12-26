@@ -133,7 +133,6 @@ const ALSO := {
 	&"triumph": "if it hits a Statue, its Copy has 2 AP more in the turn it acts",
 	&"glide": "after it is announced its Copy may take 1 free step, and the squares go with it",
 	&"late": "faces the way its side says as it acts, not before; until then all four ways are marked",
-	&"traps": "leaves a trap on every free square it took: the first enemy Copy that comes onto it takes 1 damage",
 	&"dugin": "while it waits, its Copy takes 1 less damage and is not moved more than 1 square",
 }
 
@@ -244,7 +243,7 @@ static func skill_tags(c: Dictionary) -> Dictionary:
 		where = "AROUND"
 	match c.get("also", &""):
 		&"hold": what.append("HOLD")
-		&"block", &"flow", &"flowon", &"undertow", &"wallin", &"traps": what.append("TERRAIN")
+		&"block", &"flow", &"flowon", &"undertow", &"wallin": what.append("TERRAIN")
 		&"drift", &"advance", &"home", &"switch", &"glide", &"behind": what.append("MOVE")
 		&"gather": what.append("SELF")
 	return {when = "ANNOUNCED" if c.kind in [&"surge", &"leap"] else "AT ONCE", what = what, where = where}
@@ -266,9 +265,6 @@ static func card_text(c: Dictionary, brief := false) -> String:
 		&"leap":
 			parts.append(("announced rush %d" % c.reach) if brief else "announced: at the start of its next turn it rushes up to %d squares straight and strikes the first monster in the way; ends the turn" % c.reach)
 		&"terrain":
-			if c.get("lays", &"block") == &"trap":
-				parts.append("lays a trap on every free square of %s: the first enemy Copy that comes onto it takes %d damage" % [shape, c.damage])
-				return " · ".join(parts)
 			var what: String = "a Block" if c.get("lays", &"block") == &"block" else "a Flow the way it faces"
 			parts.append("lays %s on %s" % [what, shape])
 			if c.damage > 0:

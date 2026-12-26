@@ -69,9 +69,6 @@ var placing: Array[Dictionary] = []
 var tamers: Array[Dictionary] = [new_tamer(), new_tamer()]
 ## The side whose tamer acts in the turn of an enemy (Quick Hand), set for that one use. -1: the side whose turn it is.
 var quick := -1
-## The traps on the board: square → [the side that laid it, its damage]. An enemy Copy that comes onto the square takes
-## the damage and the trap is gone. One under a Block or a Flow does nothing until the square is Plain again.
-var traps := {}
 ## The active Copy has to say which way its attack faces before it acts (Void Gaze): `use_skill` with that attack.
 var aiming := false
 var _still := 0
@@ -289,7 +286,6 @@ func clone() -> NxBattle:
 	var b := NxBattle.new()
 	b.terrain = terrain.duplicate()
 	b.under = under.duplicate()
-	b.traps = traps.duplicate()
 	b.aiming = aiming
 	b._still = _still
 	b.board_look = board_look
@@ -368,7 +364,6 @@ func _fall_edge() -> void:
 			if on_edge(Vector2i(x, y)):
 				terrain[_at(Vector2i(x, y))] = PLAIN
 				under.erase(Vector2i(x, y))
-				traps.erase(Vector2i(x, y))
 				block_look.erase(_at(Vector2i(x, y)))
 	rings += 1
 	_log("round", null, "The edge of the board falls")
@@ -553,7 +548,7 @@ func _go_on() -> void:
 	_carry(u)
 	if _check_over():
 		return
-	if not u.alive:                           # carried into a trap
+	if not u.alive:                           # carried into an attack of Riposte
 		_advance()
 		return
 	if still > 0:
@@ -1580,10 +1575,6 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 		&"dash", &"leap":
 			_dash(u, card, dir)
 		&"terrain":
-			if card.get("lays", &"block") == &"trap":
-				for c in area(u, card, dir):
-					_lay_trap(u, c, int(card.damage), card.name)
-				return
 			var block: bool = card.get("lays", &"block") == &"block"
 			var kind: int = BLOCK if block else FLOW_N + dir
 			var centre := u.pos + DIRS[dir] * BattleTerms.CUP_CENTRE.x
@@ -1692,9 +1683,6 @@ func _also(u: NxUnit, card: Dictionary, dir: int) -> void:
 				if ground(c) == PLAIN and unit_at(c) == null:
 					terrain[_at(c)] = BLOCK
 					_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[BLOCK]], 0, c, c)
-		&"traps":
-			for c in area(u, card, dir):
-				_lay_trap(u, c, 1, card.name)
 		&"doom":
 			_damage(u, u.hp, card.name, &"edge")
 		&"ward":
@@ -2131,31 +2119,16 @@ func _enter(u: NxUnit, c: Vector2i, how := "move") -> void:
 	_carry(u)
 
 
-## A Copy has come onto a square, whoever moved it: a trap of the other side strikes it and is gone; and who comes into the
-## squares of a waiting attack of a Copy with Riposte takes 1, once a turn.
+## A Copy has come onto a square, whoever moved it: who comes into the squares of a waiting attack of a Copy with Riposte
+## takes 1, once a turn.
 func _arrive(u: NxUnit) -> void:
-	if not u.alive or u.statue:
-		return
-	if traps.has(u.pos) and int(traps[u.pos][0]) != u.side and ground(u.pos) == PLAIN:
-		var hurt := int(traps[u.pos][1])
-		traps.erase(u.pos)
-		_log("terrain", null, "", 0, u.pos, u.pos)
-		_damage(u, hurt, "a trap", &"skill")
-	if not u.alive or u.cut == serial:
+	if not u.alive or u.statue or u.cut == serial:
 		return
 	for o in units:
 		if o.alive and o.side != u.side and not o.pending.is_empty() and o.traits.has(&"imp_metal") and u.pos in pending_area(o):
 			u.cut = serial
 			_damage(u, 1, "Riposte of %s" % o.name, &"skill")
 			return
-
-
-## Lays a trap of the side of `u` on a free Plain square.
-func _lay_trap(u: NxUnit, c: Vector2i, damage: int, cause: String) -> void:
-	if ground(c) != PLAIN or unit_at(c) != null:
-		return
-	traps[c] = [u.side, damage]
-	_log("terrain", null, "%s: a trap" % cause, 0, c, c)
 
 
 ## A Flow moves the Copy on it one square its way, once per action. It carries the Copy alone: no row moves,

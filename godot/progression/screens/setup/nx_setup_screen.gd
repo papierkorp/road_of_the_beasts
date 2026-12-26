@@ -260,7 +260,7 @@ func _draw_special(g: Dictionary) -> void:
 ## Opens the card on which nodes are learned.
 func _grow_button(g: Dictionary) -> Button:
 	var x := Button.new()
-	x.text = "Grow · %d of %d SP left · %d nodes" % [Growth.left(g), Growth.total(g), g.nodes.size()]
+	x.text = "Grow · %d of %d SP left" % [Growth.left(g), Growth.total(g)]
 	x.custom_minimum_size.y = 52
 	x.pressed.connect(_card.open.bind(g))
 	return x

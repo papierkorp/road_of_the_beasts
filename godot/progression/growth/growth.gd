@@ -128,7 +128,7 @@ static func nodes(g: Dictionary, branch: String) -> Array[Dictionary]:
 		"own": return NxContent.own_nodes(sp)
 		"kin": return NxContent.tree_nodes(sp.kin, NxContent.known(sp))
 		"element": return NxContent.tree_nodes(sp.element, NxContent.known(sp))
-		"stats": return NxContent.stat_nodes(g.nature)
+		"stats": return NxContent.stat_nodes(g.nature, int(g.get("talent", 1)))
 	return NxContent.special_nodes(g.specials)
 
 
@@ -158,7 +158,10 @@ static func left(g: Dictionary) -> int:
 
 ## What `n` costs with `helps` of the two helps of its branch.
 static func price(n: Dictionary, helps := 0) -> int:
-	return full_price(n) * (100 - HELP_OFF * clampi(helps, 0, 2)) / 100
+	var part := 100 - HELP_OFF * clampi(helps, 0, 2)
+	if n.has("before"):                       # cheap trainings: rounded over the sum, not each for itself
+		return ceili((n.before + full_price(n)) * part / 100.0) - ceili(n.before * part / 100.0)
+	return full_price(n) * part / 100
 
 
 ## What `n` costs without help: what it says, a mastery else nothing, any other node one of `PRICES` by what it does.
@@ -205,13 +208,15 @@ static func why_not(g: Dictionary, branch: String, n: Dictionary, fits := {}, al
 	if all.is_empty():
 		all = nodes(g, branch)
 	if String(n.needs) != "" and not g.nodes.has(n.needs):
+		if n.get("training", false):
+			return "needs the training before it"
 		return "needs %s" % all.filter(func(o: Dictionary) -> bool: return o.id == n.needs)[0].name
 	if n.has("group") and all.any(func(o: Dictionary) -> bool: return o.get("group", "") == n.group and g.nodes.has(o.id)):
 		return "one mastery only"
 	if n.get("mastery", false) and n.get("group", "") != "statue_mastery":      # that of a Statue needs its path alone
 		var plain := all.filter(func(o: Dictionary) -> bool: return not o.get("mastery", false))
 		var need := MASTERY_NODES_OWN if branch == "own" else MASTERY_NODES
-		var have := plain.filter(func(o: Dictionary) -> bool: return g.nodes.has(o.id)).size()
+		var have := _count(g, plain)
 		if have < need:
 			return "%d of %d nodes of the branch" % [have, need]
 	if price(n, helped(branch, fits)) > left(g):
@@ -245,6 +250,8 @@ static func open(g: Dictionary, fits := {}) -> Array:
 	for branch in branches(g):
 		var all := nodes(g, branch)
 		for n in all:
+			if n.get("training", false) and (g.nodes.has(n.id) or String(n.needs) != "" and not g.nodes.has(n.needs)):
+				continue                          # most of the trainings: seen at a glance
 			if why_not(g, branch, n, fits, all) == "":
 				out.append([branch, n])
 	return out
@@ -268,10 +275,16 @@ static func trim(g: Dictionary) -> void:
 		if not tiers.has(id):
 			g.nodes.erase(id)
 	for n in all_nodes(g):                    # a training whose one before is missing
-		if n.get("training", false) and String(n.needs) != "" and not g.nodes.has(n.needs):
-			g.nodes.erase(n.id)
-	while spent(g) > total(g) or g.nodes.keys().any(func(id: String) -> bool: return tiers[id] > stage(g.rank)):
-		g.nodes.erase(g.nodes.keys()[-1])
+		if n.get("training", false) and (String(n.needs) != "" and not g.nodes.has(n.needs) or int(g.nodes.get(n.id, 0)) > price(n)):
+			g.nodes.erase(n.id)               # or one that was paid when a training gave more
+	var ids: Array = g.nodes.keys()
+	var over := spent(g) - total(g)
+	var high := ids.filter(func(id: String) -> bool: return tiers[id] > stage(g.rank)).size()
+	while over > 0 or high > 0:
+		var last: String = ids.pop_back()
+		over -= int(g.nodes[last])
+		high -= int(tiers[last] > stage(g.rank))
+		g.nodes.erase(last)
 	for branch: String in g.bonds.keys():
 		if learned(g, branch).sp == 0:
 			g.bonds.erase(branch)
@@ -294,21 +307,31 @@ static func empty(g: Dictionary, branch: String) -> void:
 
 ## {count, sp} of the nodes learned in a branch.
 static func learned(g: Dictionary, branch: String) -> Dictionary:
-	var out := {count = 0, sp = 0}
+	var out := {count = _count(g, nodes(g, branch)), sp = 0}
 	for n in nodes(g, branch):
 		if g.nodes.has(n.id):
-			out.count += 1
 			out.sp += int(g.nodes[n.id])
 	return out
 
 
-## The last training of `stat` that was learned, or {}.
-static func trained(g: Dictionary, stat: StringName) -> Dictionary:
-	var last := {}
-	for n in nodes(g, "stats"):
-		if n.effect == String(stat) and g.nodes.has(n.id):
-			last = n
-	return last
+## How many of `list` are learned; of trainings that are small, so many as `part` says count as one.
+static func _count(g: Dictionary, list: Array) -> int:
+	var parts := {}
+	for n: Dictionary in list:
+		if g.nodes.has(n.id):
+			var part := int(n.get("part", 1))
+			parts[part] = parts.get(part, 0) + 1
+	return parts.keys().reduce(func(sum: int, part: int) -> int: return sum + parts[part] / part, 0)
+
+
+## The next `times` trainings of `stat`, fewer where it ends.
+static func next_trainings(g: Dictionary, stat: StringName, times: int) -> Array:
+	return nodes(g, "stats").filter(func(n: Dictionary) -> bool: return n.effect == String(stat) and n.get("training", false) and not g.nodes.has(n.id)).slice(0, times)
+
+
+## What `trainings` cost together.
+static func price_of(trainings: Array, helps := 0) -> int:
+	return trainings.reduce(func(sum: int, n: Dictionary) -> int: return sum + price(n, helps), 0)
 
 
 # ---------------------------------------------------------------- two builds
@@ -360,6 +383,8 @@ const SKILLS_FIRST := 3
 ## strengths.
 const TRAINS := 60
 const TRAINS_STRENGTHS := 75
+## So many trainings of Speed at most it takes in a row.
+const TRAINS_ROW := 10
 ## Passives of the tamer only a player can use.
 const FOR_PLAYERS: Array[String] = ["quick", "slot"]
 
@@ -430,6 +455,9 @@ static func spend(g: Dictionary, rng: RandomNumberGenerator, skills_first := 0, 
 				from = from.filter(func(x: Array) -> bool: return not x[1].get("training", false))
 		var pick: Array = from[rng.randi_range(0, from.size() - 1)]
 		learn(g, pick[0], pick[1])
+		if int(pick[1].get("part", 1)) > 1:       # small trainings come in a row
+			for n: Dictionary in next_trainings(g, StringName(pick[1].effect), rng.randi_range(0, TRAINS_ROW - 1)):
+				learn(g, pick[0], n)
 
 
 ## Lets a monster carry skills at random, as many as it has room for, beside those it carries.

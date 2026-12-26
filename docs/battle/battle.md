@@ -9,7 +9,7 @@
 
 - **Every monster has a Statue, and a side has lost when its last Statue has fallen.** A Statue stands still and calls Copies of its monster; the Copies fight.
 - **A push acts at once; what fells a Statue is announced.** An announced attack acts at the start of its Copy's next turn: the others can answer it, by leaving, by pushing the attacker, by pushing someone into its squares.
-- **Skills alone hurt,** and the traps they leave. A Copy loses HP to every skill; a Statue takes a hit from an announced attack and from nothing else. Only the falling edge takes everything ([§4](#4-the-board)).
+- **Skills alone hurt.** A Copy loses HP to every skill; a Statue takes a hit from an announced attack and from nothing else. Only the falling edge takes everything ([§4](#4-the-board)).
 - **Few stats, small numbers:** everything can be counted in the head, and the board shows what will happen.
 - **Two moments, no others:** when you do it · at the start of a Copy's turn.
 
@@ -67,7 +67,6 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 |---|---|
 | Plain | nothing |
 | Block | blocks steps and pushes; skills pass over it. **A push or a pull moves it,** always 1 square, if the square behind it is free. What lies under it stays, and a Flow carries it 1 square on. An announced attack breaks every Block in its squares, before anyone is moved |
-| Trap | lies on a Plain square and belongs to a side, with its damage. The first enemy Copy that comes onto it, by whatever way, takes the damage and the trap is gone |
 | Flow | has a direction. A Copy that enters is carried 1 square that way, at once; **a Flow carries a Copy once per action.** It carries the Copy alone: no row moves, and a square that is not free keeps the Copy where it is. A Copy still standing on it at the start of its own turn is carried again. A Flow carries no Statue |
 
 - **What lies on a board** (working values): 6 Blocks and 4 Flows on 7 × 7, 2 and 2 on 5 × 5, each on a square drawn for it alone, anywhere.
@@ -85,7 +84,7 @@ A skill faces one of the four directions and takes the squares of its shape ([mo
 | **Announced attack** | at the start of its Copy's next turn | damage and perhaps a push or pull; **announcing it ends the turn** |
 | **Rush** | at once | the Copy runs straight up to its range and enters every square on the way; the first in the way is struck and pushed, and the rush stops |
 | **Announced rush** | at the start of its Copy's next turn | a rush that strikes hard; as every announced attack it first breaks the Blocks on its way; announcing it ends the turn |
-| **Terrain** | at once | Free Plain squares of its shape become a Block, get a trap, or become a Flow that carries the way the skill faces. Laid as a cup, Blocks shut that square in and Flows carry back onto it. With damage it strikes an enemy who stands there |
+| **Terrain** | at once | Free Plain squares of its shape become a Block, or a Flow that carries the way the skill faces. Laid as a cup, Blocks shut that square in and Flows carry back onto it. With damage it strikes an enemy who stands there |
 | **Marker** | at once | the first use marks the square the Copy stands on; the next use brings it back there, once, if the square is free |
 | **Swap** | at once | changes places with the first Copy in its shape |
 | **Leap over** | at once | the Copy lands on the furthest free square within its range, over everything |
@@ -101,7 +100,7 @@ A skill faces one of the four directions and takes the squares of its shape ([mo
 - **A skill that acts at once** deals its damage to every Copy it strikes and nothing to a Statue.
 - **An announced attack** deals its damage to every Copy in its squares and **one hit to every Statue** in them. It deals the damage on its card, and many skills do one thing besides ([monsters.md §1](monsters.md#1-a-monster)).
 - **A skill hits everyone in its squares, the own side too.**
-- **Nothing else hurts:** no push, no ground but a trap; passives may deal 1 damage.
+- **Nothing else hurts:** no push, no ground; passives may deal 1 damage.
 - **Stealing:** AP are missing in the next turn of who was struck, 1 a turn at most; Movement is taken only from who has some left.
 - **From the Statue:** a few skills go out from the own Statue in place of the Copy, settled as it is used; an announced one still belongs to its Copy.
 - **One step wider** is the next shape of the ladder, for a rush 1 square, and where there is no wider shape 1 more damage.

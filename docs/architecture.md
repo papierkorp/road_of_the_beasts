@@ -190,7 +190,7 @@ Its rules stand in [overworld.md](overworld/overworld.md). It is designed and bu
 
 | Thing | How |
 |---|---|
-| `data/` (129 monsters, 203 skills, 26 branches, 9 tamer skills) | converted once by a tool that reads the old `.tres` with copies of the old classes; both are deleted afterwards |
+| `data/` (129 monsters, 202 skills, 26 branches, 9 tamer skills) | converted once by a tool that reads the old `.tres` with copies of the old classes; both are deleted afterwards |
 | Pictures, models, sounds | copied as they are with their folders, in Git LFS; `.import` files with LF |
 | `look/` | taken over and cleaned; the look fields come from `LookDef` |
 | `app/` | taken over; the menu calls `BattleRunner` |

@@ -12,5 +12,5 @@ damage = 2
 push = 0
 shape = &"reach23"
 reach = 0
-also = &"traps"
+also = &"shatter"
 upgrades = Array[Dictionary]([{"name": "Fierce Pine Volley", "effect": "damage", "value": 1}, {"name": "Wide Pine Volley", "effect": "shape", "value": "cross"}, {"name": "Quick Pine Volley", "effect": "cost", "value": 1}])

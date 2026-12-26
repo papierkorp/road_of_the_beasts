@@ -115,7 +115,7 @@ static func pages(filter := "") -> Array:
 		["Monsters", func() -> String: return _species()],
 		["Kins", func() -> String: return _kins()],
 		["Elements", func() -> String: return _elements()],
-		["Stat branches", func() -> String: return _branches(NxContent.natures(), "A monster draws one of these when it spawns. Every monster starts alike: 1 HP, 2 AP, no Movement, 1 Speed. Each of the four stats can be trained from the first stage on, as often as the SP allow; every training costs more than the one before, and the two strengths of the branch cost least. What they cost stands under Growth.")],
+		["Stat branches", func() -> String: return _branches(NxContent.natures(), "A monster draws one of these when it spawns. Every monster starts alike: 1 HP, 2 AP, no Movement, 1 Speed. Each of the four stats can be trained from the first stage on, as often as the SP allow; the more of a stat, the dearer its next training, and the two strengths of the branch cost least. What they cost stands under Growth.")],
 		["Special pool", func() -> String: return _pool()],
 		["Growth", func() -> String: return _growth()],
 		["Skills", func() -> String: return _skills()],
@@ -306,10 +306,10 @@ static func _growth() -> String:
 		var row: Array = ["[b]%s[/b]" % NxContent.tree_name(id)]
 		for stat: StringName in NxContent.STATS:
 			var cost := NxContent.stat_cost(id, stat)
-			var text := "%d, then %d more each" % [cost[0], cost[1]]
+			var text := ("%d, then %d more each time" % [cost[0], cost[1]]) if cost[2] == 1 else ("%d, and %d more after every %d" % cost)
 			row.append("[b]%s[/b]" % text if NxContent.tree(id).strengths.has(stat) else text)
 		rows.append(row)
-	t += _head("Training the stats") + "Every monster starts with %s, and trains each stat as often as its SP allow, from the first stage on: a training gives %s. In SP, the two strengths of a stat branch in bold; a Gifted monster has a first step in its first strength for nothing, a Blessed one in both.\n" % [", ".join(NxContent.STATS.values().map(func(s: Dictionary) -> String: return "%d %s" % [s.start, s.word])), ", ".join(NxContent.STATS.values().map(func(s: Dictionary) -> String: return "+%d %s (up to %d)" % [s.step, s.word, s.most]))] + _table(["Stat branch", "HP", "AP", "Movement", "Speed"], rows)
+	t += _head("Training the stats") + "Every monster starts with %s, and trains each stat as often as its SP allow, from the first stage on: a training gives 1. A stat can be trained up to: %s. In SP, the two strengths of a stat branch in bold; a Gifted monster has a first step in its first strength for nothing, a Blessed one in both.\n" % [", ".join(NxContent.STATS.values().map(func(s: Dictionary) -> String: return "%d %s" % [s.start, s.word])), ", ".join(NxContent.STATS.values().map(func(s: Dictionary) -> String: return ("%s %d" % [s.word, s.most[0]]) if s.most[0] == s.most[1] else ("%s %d as a strength, else %d" % [s.word, s.most[0], s.most[1]])))] + _table(["Stat branch", "HP", "AP", "Movement", "Speed"], rows)
 	return t
 
 

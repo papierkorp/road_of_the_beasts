@@ -240,7 +240,7 @@ func open(g: Dictionary) -> void:
 		var id := sp.signature if _branch == "own" else NxContent.first_skill(sp)
 		right.add_child(UiTheme.label("%s, known from the start: %s" % [NxContent.skill(id).display_name, BattleTerms.card_text(NxContent.card(id))], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
 	elif _branch == "stats":
-		right.add_child(UiTheme.label("Every stat can be trained from the start, as often as the SP allow; every training of a stat costs more than the one before. This branch trains %s cheaply." % " and ".join(NxContent.tree(g.nature).strengths.map(func(s: StringName) -> String: return NxContent.STATS[s].word)), UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
+		right.add_child(UiTheme.label("Every stat can be trained from the start, as often as the SP allow; the more it has of a stat, the dearer the next training. This branch trains %s cheaply." % " and ".join(NxContent.tree(g.nature).strengths.map(func(s: StringName) -> String: return NxContent.STATS[s].word)), UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
 		_training(right, g, fits)
 	_tree(right, g, fits)
 	visible = true
@@ -339,16 +339,6 @@ func _training(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	for stat: StringName in NxContent.STATS:
 		var s: Dictionary = NxContent.STATS[stat]
 		var strong := NxContent.tree(g.nature).strengths.has(stat)
-		var last := Growth.trained(g, stat)
-		var next := {}
-		var count := 0
-		for n in Growth.nodes(g, "stats"):
-			if n.effect == String(stat):
-				if g.nodes.has(n.id):
-					count += 1
-				elif next.is_empty():
-					next = n
-		var why := "as far as it goes" if next.is_empty() else Growth.why_not(g, "stats", next, fits)
 		var box := PanelContainer.new()
 		box.add_theme_stylebox_override("panel", UiTheme.tile(UiTheme.LACQUER_LIGHT.lightened(0.05), UiTheme.ACCENT if strong else Color(UiTheme.BRONZE, 0.35), 12.0))
 		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -357,19 +347,25 @@ func _training(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 		box.add_child(col)
 		col.add_child(UiTheme.label(s.word + (" · strength" if strong else ""), UiTheme.TEXT_SIZE, UiTheme.ACCENT if strong else UiTheme.TEXT))
 		col.add_child(UiTheme.title(str(now[stat]), 40))
-		col.add_child(UiTheme.label("trained %d times" % count, UiTheme.SMALL, UiTheme.DIM))
-		var acts := _row(col, 6)
-		var train := _button(acts, "–" if next.is_empty() else "+%d · %d SP" % [next.value, Growth.price(next, Growth.helped("stats", fits))], func() -> void:
-			Growth.learn(g, "stats", next, fits)
-			_done(g))
-		train.disabled = why != ""
-		train.tooltip_text = why
-		train.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if trying:                                # to try things out one training can be taken back
-			var less := _button(acts, "−", func() -> void:
-				g.nodes.erase(last.id)
+		var known := Growth.nodes(g, "stats").filter(func(n: Dictionary) -> bool: return n.effect == String(stat) and n.get("training", false) and g.nodes.has(n.id))
+		col.add_child(UiTheme.label("trained %d times" % known.size(), UiTheme.SMALL, UiTheme.DIM))
+		for times: int in ([1, 10] if int(s.part) > 1 else [1]):      # Speed grows in small steps: ten at once, too
+			var next := Growth.next_trainings(g, stat, times)
+			var cost := Growth.price_of(next, Growth.helped("stats", fits))
+			var acts := _row(col, 6)
+			var train := _button(acts, "–" if next.is_empty() else "+%d · %d SP" % [next.size(), cost], func() -> void:
+				for n: Dictionary in next:
+					Growth.learn(g, "stats", n, fits)
 				_done(g))
-			less.disabled = last.is_empty()
+			train.disabled = next.is_empty() or cost > Growth.left(g)
+			train.tooltip_text = "as far as it goes" if next.is_empty() else ("too few SP" if train.disabled else "")
+			train.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if trying:                            # to try things out trainings can be taken back
+				var less := _button(acts, "−" if times == 1 else "−%d" % times, func() -> void:
+					for n: Dictionary in known.slice(-times):
+						g.nodes.erase(n.id)
+					_done(g))
+				less.disabled = known.is_empty()
 
 
 ## A branch to choose: its name, its price now, what is learned, and what makes it cheaper.

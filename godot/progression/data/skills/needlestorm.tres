@@ -12,5 +12,5 @@ damage = 3
 push = 0
 shape = &"arc"
 reach = 0
-also = &"traps"
+also = &"bigger"
 upgrades = Array[Dictionary]([{"name": "Fierce Needle Storm", "effect": "damage", "value": 1}, {"name": "Wide Needle Storm", "effect": "shape", "value": "wide"}, {"name": "Quick Needle Storm", "effect": "cost", "value": 1}])

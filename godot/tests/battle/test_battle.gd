@@ -1179,35 +1179,6 @@ func test_there_are_two_monsters_for_every_pair_and_no_own_skill_twice() -> void
 	assert_bool(pairs.values().all(func(n: int) -> bool: return n == 2)).is_true()
 
 
-func test_a_trap_hurts_the_first_enemy_copy_that_comes_onto_it_however_it_comes() -> void:
-	var x := _duel([&"caltrops", &"shove"])
-	var foe := x.units[3]
-	x.units[1].pos = Vector2i(6, 0)
-	foe.pos = Vector2i(0, 3)
-	x.use_skill(0, 0)                                              # two squares ahead
-	assert_that(x.traps).is_equal({Vector2i(3, 2): [0, 1]})
-	x.step(0)
-	x.step(0)                                                      # its own side walks over it
-	assert_int(x.units[2].hp).is_equal(3)
-	assert_bool(x.traps.has(Vector2i(3, 2))).is_true()
-	x._enter(x.units[2], Vector2i(3, 4), "move")
-	foe.pos = Vector2i(3, 3)
-	x.units[2].ap = 9
-	x.use_skill(1, 0)                                              # pushed onto it and on
-	assert_int(foe.hp).is_equal(2)
-	assert_bool(x.traps.is_empty()).is_true()
-	x.terrain[3 * 7 + 3] = NxBattle.FLOW_E
-	x._lay_trap(x.units[2], Vector2i(3, 3), 1, "test")             # on Plain squares alone
-	assert_bool(x.traps.is_empty()).is_true()
-	assert_that(x.clone().traps).is_equal(x.traps)
-
-
-func test_an_own_skill_may_leave_traps() -> void:
-	var x := _own(&"traps", {shape = &"arc"})
-	_resolve(x)
-	assert_array(x.traps.keys()).contains_exactly_in_any_order([Vector2i(2, 3), Vector2i(4, 3)])      # not under who stands
-
-
 func test_who_runs_or_is_pushed_into_a_waiting_attack_of_metal_is_hurt_once_a_turn() -> void:
 	var x := _duel([&"rend"], [&"imp_metal"])
 	var a := x.units[2]
