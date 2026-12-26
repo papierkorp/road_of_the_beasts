@@ -11,5 +11,5 @@ look_body = "wasps"
 look_color = Color(0.36, 0.32, 0.46, 1)
 kin = &"kin_swarm"
 element = &"elem_shadow"
-signature = &"mothshroud"
-masteries = Array[Dictionary]([{"name": "Dusted Wings", "effect": "trait", "value": "evasive"}, {"name": "Night Flight", "effect": "copies_start", "value": 1, "price": 60}])
+signature = &"mothflight"
+masteries = Array[Dictionary]([{"name": "Swift Dusk", "effect": "trait", "value": "flighthaste"}, {"name": "Night Flight", "effect": "copies_start", "value": 1, "price": 60}])

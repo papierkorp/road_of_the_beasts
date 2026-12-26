@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"galesnap"
 display_name = "Gale Snap"
-kind = &"surge"
+kind = &"dash"
 cost = 2
-damage = 4
+damage = 1
 push = 0
 shape = &"front"
-reach = 0
-also = &"momentum"
-upgrades = Array[Dictionary]([{"name": "Fierce Gale Snap", "effect": "damage", "value": 1}, {"name": "Wide Gale Snap", "effect": "shape", "value": "line2"}, {"name": "Quick Gale Snap", "effect": "cost", "value": 1}])
+reach = 2
+also = &"runs"
+upgrades = Array[Dictionary]([{"name": "Long Gale Snap", "effect": "reach", "value": 1}, {"name": "Quick Gale Snap", "effect": "cost", "value": 1}, {"name": "Fierce Gale Snap", "effect": "damage", "value": 1}])

@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"souledge"
 display_name = "Soul Edge"
-kind = &"surge"
-cost = 1
-damage = 2
+kind = &"strike"
+cost = 2
+damage = 1
 push = 0
-shape = &"circle"
+shape = &"front"
 reach = 0
-also = &"pure"
-upgrades = Array[Dictionary]([{"name": "Fierce Soul Edge", "effect": "damage", "value": 1}, {"name": "Mighty Soul Edge", "effect": "damage", "value": 1}])
+also = &"ray"
+upgrades = Array[Dictionary]([{"name": "Fierce Soul Edge", "effect": "damage", "value": 1}, {"name": "Quick Soul Edge", "effect": "cost", "value": 1}])

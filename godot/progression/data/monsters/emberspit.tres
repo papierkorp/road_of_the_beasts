@@ -12,4 +12,4 @@ look_color = Color(0.8, 0.4, 0.25, 1)
 kin = &"kin_winged"
 element = &"elem_fire"
 signature = &"firespit"
-masteries = Array[Dictionary]([{"name": "Firestorm", "effect": "learn", "value": "firestorm"}, {"name": "Searing Spit", "effect": "damage", "value": 1}])
+masteries = Array[Dictionary]([{"name": "Close Spit", "effect": "also", "value": "lobany"}, {"name": "Ember Wings", "effect": "twist", "value": "afterstep"}])

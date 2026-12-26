@@ -12,4 +12,4 @@ look_color = Color(0.6, 0.6, 0.65, 1)
 kin = &"kin_spirit"
 element = &"elem_metal"
 signature = &"souledge"
-masteries = Array[Dictionary]([{"name": "Keen", "effect": "trait", "value": "fierce"}, {"name": "Thousand Cuts", "effect": "learn", "value": "thousandcuts"}])
+masteries = Array[Dictionary]([{"name": "Soul Harvest", "effect": "trait", "value": "hunt"}, {"name": "Faded Blade", "effect": "trait", "value": "evasive"}])

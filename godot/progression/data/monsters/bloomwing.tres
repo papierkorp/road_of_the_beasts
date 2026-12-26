@@ -11,5 +11,5 @@ look_body = "moth"
 look_color = Color(0.35, 0.6, 0.35, 1)
 kin = &"kin_winged"
 element = &"elem_wood"
-signature = &"pollencloud"
-masteries = Array[Dictionary]([{"name": "Flutter", "effect": "trait", "value": "stubborn"}, {"name": "Full Bloom", "effect": "trait", "value": "relentless"}])
+signature = &"flutter"
+masteries = Array[Dictionary]([{"name": "Petal Veil", "effect": "trait", "value": "petalveil"}, {"name": "Wide Wings", "effect": "trait", "value": "aloft"}])

@@ -12,4 +12,4 @@ look_color = Color(0.55, 0.6, 0.7, 1)
 kin = &"kin_winged"
 element = &"elem_wind"
 signature = &"wingbeat"
-masteries = Array[Dictionary]([{"name": "Dive", "effect": "learn", "value": "dive"}, {"name": "Swift Call", "effect": "copy_rounds", "value": 1, "price": 40}])
+masteries = Array[Dictionary]([{"name": "Full Span", "effect": "shape", "value": "span"}, {"name": "Homeward", "effect": "twist", "value": "home"}])

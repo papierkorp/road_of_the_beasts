@@ -576,8 +576,8 @@ func _square_text(c: Vector2i) -> String:
 			var what := "%d damage to Copies, %s to a Statue" % [b.skill_damage(u, card), "a hit" if int(card.get("hits", 1)) <= 1 else "%d hits" % card.hits] if int(card.damage) > 0 else "no damage"
 			if int(card.push) != 0:
 				what += ", %s %d" % ["pushes" if int(card.push) > 0 else "pulls", absi(int(card.push))]
-			if BattleTerms.ALSO.has(card.also):
-				what += " · " + BattleTerms.ALSO[card.also]
+			for text in BattleTerms.also_texts(card):
+				what += " · " + text
 			lines.append("[color=#%s][b]%s[/b] of %s[/color] · %s" % [col, card.name, u.name, what])
 		elif c in b.pending_light(u):
 			lines.append("[color=#%s][b]%s[/b] of %s[/color] · a light mark: 1 damage to a Copy, no hit to a Statue" % [col, b.pending_card(u).name, u.name])
@@ -637,7 +637,7 @@ func _pick_skill(i: int) -> void:
 	_aim_seal = false
 	_aim_tamer = -1
 	_aim_skill = i
-	_aim_fixed = b.active().skills[i].kind in BattleTerms.PICK_KINDS      # a square alone, no direction
+	_aim_fixed = b.active().skills[i].kind in BattleTerms.PICK_KINDS or b.active().skills[i].also in BattleTerms.PICK_ALSO      # a square alone, no direction
 	_aim_at = NxBattle.NOWHERE
 	_aim_dir = 0 if _aim_fixed or _own_square(b.active().skills[i]).x >= 0 else -1          # it faces nowhere
 	_refresh()
@@ -1017,13 +1017,14 @@ func _refresh() -> void:
 		elif _aim_dir >= 0:
 			if card.kind == &"surge" and not b.aiming:
 				card = card.merged(b.settled(u, card, _aim_dir, _aim_at))
-			aim.cells = [here] if here.x >= 0 else b.area(u, card, _aim_dir)
-			aim.light = b.light_area(u, card, _aim_dir) if not _aim_fixed or _aim_at.x >= 0 or card.also != &"fork" else []
+			aim.cells = [here] if here.x >= 0 else ([] if card.also in BattleTerms.PICK_ALSO and _aim_at.x < 0 else b.area(u, card, _aim_dir))
+			aim.light = b.light_area(u, card, _aim_dir) if not _aim_fixed or _aim_at.x >= 0 or (card.also != &"fork" and not card.also in BattleTerms.PICK_ALSO) else []
 			if _aim_fixed:
 				aim.dirs = [_choices()]
 				if _aim_at.x >= 0 and card.also in [&"cover", &"cover2"]:
 					aim.cells.append(_aim_at)
-			_foresee(b.preview(_aim_skill, _aim_dir, _aim_at), aim)
+			if not card.also in BattleTerms.PICK_ALSO or _aim_at.x >= 0:
+				_foresee(b.preview(_aim_skill, _aim_dir, _aim_at), aim)
 		_view.aim = aim
 	if b.over:
 		_hint.text = ""

@@ -11,5 +11,5 @@ look_body = "mites"
 look_color = Color(0.35, 0.6, 0.35, 1)
 kin = &"kin_swarm"
 element = &"elem_wood"
-signature = &"silknet"
-masteries = Array[Dictionary]([{"name": "Hatchlings", "effect": "copies_start", "value": 1, "price": 60}, {"name": "Web Anchor", "effect": "trait", "value": "stubborn"}])
+signature = &"silkthread"
+masteries = Array[Dictionary]([{"name": "Web Anchor", "effect": "trait", "value": "threadhold"}, {"name": "Hatchlings", "effect": "copies_start", "value": 1, "price": 60}])

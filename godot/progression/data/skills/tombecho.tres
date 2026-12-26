@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"tombecho"
 display_name = "Tomb Echo"
-kind = &"surge"
-cost = 1
-damage = 2
+kind = &"strike"
+cost = 2
+damage = 1
 push = 0
 shape = &"ring"
 reach = 0
-also = &"reverse"
-upgrades = Array[Dictionary]([{"name": "Fierce Tomb Echo", "effect": "damage", "value": 1}, {"name": "Wide Tomb Echo", "effect": "shape", "value": "ring2"}, {"name": "Mighty Tomb Echo", "effect": "damage", "value": 1}])
+also = &"gate"
+upgrades = Array[Dictionary]([{"name": "Wide Tomb Echo", "effect": "shape", "value": "ring2"}, {"name": "Fierce Tomb Echo", "effect": "damage", "value": 1}, {"name": "Wider Tomb Echo", "effect": "shape", "value": "burst"}])

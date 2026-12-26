@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"abyssalgrasp"
 display_name = "Abyssal Grasp"
-kind = &"surge"
-cost = 2
-damage = 1
+kind = &"passive"
+cost = 0
+damage = 0
 push = 0
-shape = &"block"
+shape = &"front"
 reach = 0
-also = &"leech"
-upgrades = Array[Dictionary]([{"name": "Fierce Abyssal Grasp", "effect": "damage", "value": 1}, {"name": "Quick Abyssal Grasp", "effect": "cost", "value": 1}])
+gives = {"trait": "grasp"}
+upgrades = Array[Dictionary]([{"name": "Long Arms", "effect": "trait", "value": "grasp3"}, {"name": "Dark Feast", "effect": "trait", "value": "graspap"}])

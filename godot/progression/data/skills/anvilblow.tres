@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"anvilblow"
 display_name = "Anvil Blow"
-kind = &"surge"
+kind = &"strike"
 cost = 2
 damage = 1
 push = 0
-shape = &"hammer"
+shape = &"front"
 reach = 0
-also = &"hasten"
-upgrades = Array[Dictionary]([{"name": "Fierce Anvil Blow", "effect": "damage", "value": 1}, {"name": "Quick Anvil Blow", "effect": "cost", "value": 1}])
+also = &"closed"
+upgrades = Array[Dictionary]([{"name": "Fierce Anvil Blow", "effect": "damage", "value": 1}, {"name": "Quick Anvil Blow", "effect": "cost", "value": 1}, {"name": "Long Anvil Blow", "effect": "shape", "value": "line2"}])

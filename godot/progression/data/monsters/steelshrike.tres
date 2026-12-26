@@ -12,4 +12,4 @@ look_color = Color(0.6, 0.64, 0.7, 1)
 kin = &"kin_winged"
 element = &"elem_metal"
 signature = &"shrikeimpale"
-masteries = Array[Dictionary]([{"name": "Butcher Bird", "effect": "trait", "value": "fierce"}, {"name": "Blood Thorn", "effect": "trait", "value": "bloodscent"}])
+masteries = Array[Dictionary]([{"name": "Butcher Bird", "effect": "trait", "value": "larder"}, {"name": "Blood Thorn", "effect": "trait", "value": "bloodscent"}])

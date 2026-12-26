@@ -11,5 +11,5 @@ look_body = "bear"
 look_color = Color(0.72, 0.68, 0.34, 1)
 kin = &"kin_beast"
 element = &"elem_thunder"
-signature = &"ramfury"
-masteries = Array[Dictionary]([{"name": "Rolling Thunder", "effect": "trait", "value": "relentless"}, {"name": "Thick Skull", "effect": "trait", "value": "steadfast"}])
+signature = &"thunderhead"
+masteries = Array[Dictionary]([{"name": "Ram Fury", "effect": "twist", "value": "fury"}, {"name": "Thick Skull", "effect": "trait", "value": "steadfast"}])

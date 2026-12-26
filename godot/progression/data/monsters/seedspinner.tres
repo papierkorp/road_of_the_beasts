@@ -11,5 +11,5 @@ look_body = "thornbush"
 look_color = Color(0.6, 0.75, 0.7, 1)
 kin = &"kin_flora"
 element = &"elem_wind"
-signature = &"seedstorm"
-masteries = Array[Dictionary]([{"name": "Drifting", "effect": "trait", "value": "stride"}, {"name": "Seedlings", "effect": "copies", "value": 1, "price": 40}])
+signature = &"quickseeds"
+masteries = Array[Dictionary]([{"name": "Fresh Shoots", "effect": "trait", "value": "freshcall"}, {"name": "Seedlings", "effect": "copies", "value": 1, "price": 40}])

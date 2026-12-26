@@ -102,9 +102,13 @@ var flown := false
 ## Squares it has stepped in this turn, and its turns without announcing its own skill.
 var walked := 0
 var idle := 0
+## In this turn: its skills have moved an enemy Copy (`chased`).
+var mauled := false
 ## A Copy that was swallowed: the index of who holds it and the round it comes back at the latest; -1: it is not.
 var inside := -1
 var out_at := 0
+## What its body has counted (`NxBattle`, bodies): what it gained in its life and what it did in this turn.
+var gained := {}
 ## A Statue: the squares its Copies fell on and which wait for the next ones (Brood), the Copies it has lost, and the
 ## skills its Copies may use no more in this battle.
 var graves: Array[Vector2i] = []
@@ -209,9 +213,11 @@ func clone() -> NxUnit:
 	u.flown = flown
 	u.walked = walked
 	u.idle = idle
+	u.mauled = mauled
 	u.inside = inside
 	u.out_at = out_at
 	u.graves = graves.duplicate()
 	u.lost = lost
 	u.spent = spent.duplicate()
+	u.gained = gained.duplicate()
 	return u

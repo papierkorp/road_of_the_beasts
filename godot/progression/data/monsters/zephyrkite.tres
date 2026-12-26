@@ -11,5 +11,5 @@ look_body = "hawk"
 look_color = Color(0.6, 0.78, 0.72, 1)
 kin = &"kin_winged"
 element = &"elem_wind"
-signature = &"longflight"
-masteries = Array[Dictionary]([{"name": "Tailfeathers", "effect": "trait", "value": "stride"}, {"name": "Diving Kite", "effect": "trait", "value": "raptor"}])
+signature = &"kiteglide"
+masteries = Array[Dictionary]([{"name": "Paper Kite", "effect": "trait", "value": "paperkite"}, {"name": "Long String", "effect": "trait", "value": "stride"}])

@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"nightclaws"
 display_name = "Night Claws"
-kind = &"surge"
+kind = &"strike"
 cost = 2
-damage = 4
+damage = 1
 push = 0
 shape = &"front"
 reach = 0
-also = &"pilfer"
-upgrades = Array[Dictionary]([{"name": "Fierce Night Claws", "effect": "damage", "value": 1}, {"name": "Wide Night Claws", "effect": "shape", "value": "line2"}, {"name": "Quick Night Claws", "effect": "cost", "value": 1}])
+also = &"unseen"
+upgrades = Array[Dictionary]([{"name": "Fierce Night Claws", "effect": "damage", "value": 1}, {"name": "Quick Night Claws", "effect": "cost", "value": 1}, {"name": "Long Night Claws", "effect": "shape", "value": "line2"}])

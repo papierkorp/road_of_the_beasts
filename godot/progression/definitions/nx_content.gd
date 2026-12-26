@@ -33,7 +33,7 @@ const SHAPE_LADDERS := [
 	["Broad", [&"arc", &"wide", &"block"]],
 	["Far", [&"far", &"reach23", &"cross"]],
 	["Around", [&"ring", &"ring2", &"burst"]],
-	["Special (no ladder; the Cup for terrain only)", [&"circle", &"hammer", &"claws", &"bend", &"cup"]],
+	["Special (no ladder; the Cup for terrain only)", [&"circle", &"hammer", &"claws", &"bend", &"cup", &"row", &"rows", &"legs", &"alllegs", &"ray", &"wings", &"span", &"halo", &"moon", &"zigzag", &"longzigzag", &"spot", &"plus", &"broadside", &"longbroadside"]],
 ]
 
 
@@ -362,17 +362,20 @@ static func problems() -> Array[String]:
 		var at: StringName = s.shape          # a shape upgrade is the next step of the ladder (a cup is a shape of its own; ahead to around is a step for skills that hold or push)
 		for up: Dictionary in s.upgrades:
 			if up.effect == "shape" and StringName(up.value) != &"cup":
-				if SHAPE_NEXT.get(at, &"") != StringName(up.value) and not (at in [&"front", &"line2"] and String(up.value).begins_with("ring")):
+				if SHAPE_NEXT.get(at, BattleTerms.SPECIAL_NEXT.get(at, &"")) != StringName(up.value) and not (at in [&"front", &"line2"] and String(up.value).begins_with("ring")) and not (at == &"claws" and StringName(up.value) == &"circle"):
 					out.append("skill %s: %s is no step of the ladder from %s" % [id, up.value, at])
 				at = StringName(up.value)
+			if up.effect in ["also", "twist"] and not BattleTerms.ALSO.has(StringName(up.value)):
+				out.append("skill %s: the upgrade %s does the unknown %s" % [id, up.name, up.value])
 		if s.also != &"" and not BattleTerms.ALSO.has(s.also):
 			out.append("skill %s: %s besides is unknown" % [id, s.also])
-		for key: String in s.gives.keys() + s.lesser.keys():
-			if not (key == "trait" and BattleTerms.TRAITS.has(StringName(s.gives.get(key, "")))) and not key in ["hp", "ap", "movement", "speed"]:
-				out.append("skill %s: gives the unknown %s" % [id, key])
+		for given: Dictionary in [s.gives, s.lesser]:
+			for key: String in given:
+				if not (key == "trait" and BattleTerms.TRAITS.has(StringName(given[key]))) and not key in ["hp", "ap", "movement", "speed"] + STATUE_EFFECTS:
+					out.append("skill %s: gives the unknown %s" % [id, key])
 		if s.kind == &"passive" and s.gives.is_empty():
 			out.append("skill %s: is no card and gives nothing" % id)
-		if not s.kind in [&"strike", &"surge", &"dash", &"leap", &"terrain", &"swap", &"turn", &"hold", &"jump", &"tide", &"delay", &"usurp", &"shot", &"throw", &"drive", &"shed", &"grip", &"castle", &"join", &"runner", &"breakoff", &"blast", &"passive"] + BattleTerms.SELF_KINDS:
+		if not s.kind in [&"strike", &"surge", &"dash", &"leap", &"terrain", &"swap", &"turn", &"hold", &"jump", &"tide", &"delay", &"usurp", &"shot", &"throw", &"drive", &"shed", &"grip", &"castle", &"join", &"runner", &"breakoff", &"blast", &"passive"] + BattleTerms.SELF_KINDS + BattleTerms.BOARD_KINDS + BattleTerms.TRICK_KINDS:
 			out.append("skill %s: unknown kind %s" % [id, s.kind])
 	for n in tamer_nodes():
 		if n.effect == "passive" and not BattleTerms.TAMER_PASSIVES.has(StringName(n.value)):
@@ -454,7 +457,7 @@ static func problems() -> Array[String]:
 		for n in all:
 			if String(n.needs) != "" and not ids.has(n.needs):
 				out.append("monster %s: node %s needs the unknown %s" % [id, n.id, n.needs])
-			if n.effect in ["learn", "damage", "push", "shape", "cost", "reach", "hits", "also", "uses", "gift"] and not _skills.has(StringName(n.target)):
+			if n.effect in ["learn", "damage", "push", "shape", "cost", "reach", "hits", "also", "twist", "uses", "gift"] and not _skills.has(StringName(n.target)):
 				out.append("monster %s: node %s names the unknown skill %s" % [id, n.id, n.target])
 			if n.effect == "trait" and not BattleTerms.TRAITS.has(StringName(n.target)):
 				out.append("monster %s: node %s names the unknown trait %s" % [id, n.id, n.target])
@@ -467,7 +470,7 @@ static func problems() -> Array[String]:
 static func card(id: StringName) -> Dictionary:
 	var s := skill(id)
 	return {id = s.id, name = s.display_name, kind = s.kind, cost = s.cost, damage = s.damage, push = s.push,
-		shape = s.shape, reach = s.reach, lays = s.lays, hits = s.hits, also = s.also, uses = s.uses, gives = s.gives}
+		shape = s.shape, reach = s.reach, lays = s.lays, hits = s.hits, also = s.also, uses = s.uses, gives = s.gives, twists = [] as Array[StringName]}
 
 
 ## What kind of thing a node of a monster's tree is, as its button says first.
@@ -515,7 +518,7 @@ static func _node_text(n: Dictionary) -> String:
 		"damage":
 			match kind:
 				&"gather": return "%s: %d AP more" % [target, n.value]
-				&"terrain": return "%s: %d damage to an enemy standing on what it lays" % [target, n.value]
+				&"terrain" when sk.damage == 0: return "%s: %d damage to an enemy standing on what it lays" % [target, n.value]
 				&"swap": return "%s: %d damage to an enemy it changes with" % [target, n.value]
 				&"ward": return "%s: %d AP more in its next turn" % [target, n.value]
 				&"burnout": return "%s: %d AP more" % [target, n.value]
@@ -529,17 +532,22 @@ static func _node_text(n: Dictionary) -> String:
 				&"nourish": return "%s: %d HP more" % [target, n.value]
 				&"tailwind": return "%s: %d Movement more" % [target, n.value]
 				&"quicken": return "%s: %d Speed more" % [target, n.value]
+				&"gnaw": return "%s: %d HP more" % [target, n.value]
+				&"swallow": return "%s: a Copy with %d HP more" % [target, n.value]
 			return "%s: +%d damage" % [target, n.value]
 		"push":
 			match kind:
 				&"swap": return "%s: then pushes the monster it changed with %d" % [target, n.value]
 				&"throw": return "%s: then pushes it on %d" % [target, n.value]
+				&"rockburst": return "%s: pushes who stands beside the Block %d away from it" % [target, n.value]
 				&"join": return "%s: pushes %d all around where it arrives" % [target, n.value]
 				&"jump": return "%s: pushes %d all around where it lands" % [target, n.value]
+				&"burrow", &"walk": return "%s: pushes %d all around where it arrives" % [target, n.value]
+				&"wake": return "%s: then pushes who stands ahead %d" % [target, n.value]
 			return "%s: moves %d further" % [target, n.value]
 		"cost": return "%s: costs %d AP less" % [target, n.value]
 		"hits": return "%s: %d more hit to a Statue" % [target, n.value]
-		"also": return "%s: %s" % [target, BattleTerms.ALSO.get(StringName(n.value), String(n.value))]
+		"also", "twist": return "%s: %s" % [target, BattleTerms.also_text(StringName(n.value), sk.reach)]
 		"reach":
 			if kind == &"grip":
 				return "%s: %d Movement more in this turn" % [target, n.value]
@@ -550,7 +558,7 @@ static func _node_text(n: Dictionary) -> String:
 			if kind == &"split":
 				return "%s: the new Copies have %d Movement" % [target, n.value]
 			return "%s: +%d squares" % [target, n.value]
-		"shape": return ("%s: on %s" if kind == &"terrain" or kind == &"swap" else "%s: hits %s") % [target, BattleTerms.shape_text(StringName(n.value))]
+		"shape": return ("%s: on %s" if kind in [&"terrain", &"swap", &"whirl", &"gate", &"swallow", &"gnaw", &"snuff"] else "%s: hits %s") % [target, BattleTerms.shape_text(StringName(n.value))]
 		"trait": return BattleTerms.TRAITS[StringName(n.target)][1]
 	return String(n.effect)
 

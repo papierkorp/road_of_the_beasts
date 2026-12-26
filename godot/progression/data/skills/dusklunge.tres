@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"dusklunge"
 display_name = "Dusk Lunge"
-kind = &"leap"
+kind = &"dash"
 cost = 2
-damage = 3
+damage = 1
 push = 0
 shape = &"front"
-reach = 3
+reach = 2
 also = &"through"
 upgrades = Array[Dictionary]([{"name": "Fierce Dusk Lunge", "effect": "damage", "value": 1}, {"name": "Long Dusk Lunge", "effect": "reach", "value": 1}, {"name": "Quick Dusk Lunge", "effect": "cost", "value": 1}])

@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"grassblades"
 display_name = "Grass Blades"
-kind = &"surge"
-cost = 1
-damage = 2
+kind = &"strike"
+cost = 2
+damage = 1
 push = 0
-shape = &"ring2"
+shape = &"ring"
 reach = 0
-also = &"waiting"
-upgrades = Array[Dictionary]([{"name": "Fierce Grass Blades", "effect": "damage", "value": 1}, {"name": "Wide Grass Blades", "effect": "shape", "value": "burst"}, {"name": "Mighty Grass Blades", "effect": "damage", "value": 1}])
+also = &"spreads"
+upgrades = Array[Dictionary]([{"name": "Fierce Grass Blades", "effect": "damage", "value": 1}, {"name": "Wide Grass Blades", "effect": "shape", "value": "ring2"}, {"name": "Quick Grass Blades", "effect": "cost", "value": 1}])

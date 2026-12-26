@@ -12,4 +12,4 @@ look_color = Color(0.6, 0.75, 0.7, 1)
 kin = &"kin_swarm"
 element = &"elem_wind"
 signature = &"locustcloud"
-masteries = Array[Dictionary]([{"name": "Devour", "effect": "trait", "value": "bloodscent"}, {"name": "Plague", "effect": "copy_rounds", "value": 1, "price": 40}])
+masteries = Array[Dictionary]([{"name": "Gale Front", "effect": "push", "value": 1}, {"name": "Plague", "effect": "copies", "value": 1, "price": 40}])

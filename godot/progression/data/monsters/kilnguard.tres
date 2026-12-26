@@ -11,5 +11,5 @@ look_body = "golem"
 look_color = Color(0.8, 0.4, 0.2, 1)
 kin = &"kin_stone"
 element = &"elem_fire"
-signature = &"kilnblast"
-masteries = Array[Dictionary]([{"name": "Furnace Heart", "effect": "trait", "value": "fierce"}, {"name": "Stoked", "effect": "trait", "value": "eager"}])
+signature = &"bankedheat"
+masteries = Array[Dictionary]([{"name": "Furnace Heart", "effect": "trait", "value": "everhot"}, {"name": "Stoked", "effect": "trait", "value": "eager"}])

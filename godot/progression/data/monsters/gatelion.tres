@@ -11,5 +11,5 @@ look_body = "colossus"
 look_color = Color(0.62, 0.52, 0.38, 1)
 kin = &"kin_stone"
 element = &"elem_earth"
-signature = &"gateoath"
-masteries = Array[Dictionary]([{"name": "Gatekeeper", "effect": "trait", "value": "braced"}, {"name": "Second Gate", "effect": "statue_hits", "value": 1, "price": 60}])
+signature = &"gateslam"
+masteries = Array[Dictionary]([{"name": "Shut Out", "effect": "trait", "value": "gatepin"}, {"name": "Second Gate", "effect": "statue_hits", "value": 1, "price": 60}])

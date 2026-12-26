@@ -6,11 +6,10 @@
 script = ExtResource("1")
 id = &"gravehop"
 display_name = "Grave Hop"
-kind = &"surge"
-cost = 1
-damage = 2
+kind = &"jump"
+cost = 2
+damage = 1
 push = 0
-shape = &"claws"
-reach = 0
-also = &"wallin"
-upgrades = Array[Dictionary]([{"name": "Fierce Grave Hop", "effect": "damage", "value": 1}, {"name": "Mighty Grave Hop", "effect": "damage", "value": 1}])
+shape = &"front"
+reach = 2
+upgrades = Array[Dictionary]([{"name": "Fierce Grave Hop", "effect": "damage", "value": 1}, {"name": "Strong Grave Hop", "effect": "push", "value": 1}, {"name": "Long Grave Hop", "effect": "reach", "value": 1}])

@@ -12,4 +12,4 @@ look_color = Color(0.6, 0.5, 0.35, 1)
 kin = &"kin_winged"
 element = &"elem_earth"
 signature = &"dustdive"
-masteries = Array[Dictionary]([{"name": "Carrion Sense", "effect": "trait", "value": "bloodscent"}, {"name": "Stoop", "effect": "trait", "value": "raptor"}])
+masteries = Array[Dictionary]([{"name": "Dust Cloud", "effect": "twist", "value": "block"}, {"name": "Carrion Feast", "effect": "twist", "value": "triumph"}])

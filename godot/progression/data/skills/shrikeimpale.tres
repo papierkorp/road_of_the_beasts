@@ -5,12 +5,13 @@
 [resource]
 script = ExtResource("1")
 id = &"shrikeimpale"
-display_name = "Shrike Impale"
-kind = &"surge"
-cost = 1
-damage = 2
+display_name = "Impale"
+kind = &"passive"
+cost = 0
+damage = 0
 push = 0
-shape = &"claws"
+shape = &"front"
 reach = 0
-also = &"pure"
-upgrades = Array[Dictionary]([{"name": "Fierce Shrike Impale", "effect": "damage", "value": 1}, {"name": "Mighty Shrike Impale", "effect": "damage", "value": 1}])
+gives = {"trait": "impale"}
+lesser = {"movement": 2}
+upgrades = Array[Dictionary]([{"name": "Barbed Thorns", "effect": "trait", "value": "impalehold"}, {"name": "Circling Wings", "effect": "movement", "value": 1}])

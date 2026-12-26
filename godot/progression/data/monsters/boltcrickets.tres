@@ -11,5 +11,5 @@ look_body = "mites"
 look_color = Color(0.74, 0.72, 0.36, 1)
 kin = &"kin_swarm"
 element = &"elem_thunder"
-signature = &"cricketleap"
-masteries = Array[Dictionary]([{"name": "Spring Legs", "effect": "trait", "value": "eager"}, {"name": "Thunder Chorus", "effect": "trait", "value": "firstblow"}])
+signature = &"chorus"
+masteries = Array[Dictionary]([{"name": "Close Choir", "effect": "trait", "value": "choir"}, {"name": "Full Choir", "effect": "copies", "value": 1, "price": 40}])

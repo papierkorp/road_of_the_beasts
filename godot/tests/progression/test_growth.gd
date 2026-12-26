@@ -46,7 +46,7 @@ func test_a_node_costs_by_what_it_does_and_each_help_takes_a_fifth_off() -> void
 		Growth.learn(g, "kin", n, {kin = ["ground", "landmark"].slice(0, helps)})
 		assert_int(Growth.spent(g)).is_equal([20, 16, 12][helps])
 	var who := _who(&"stoneward", [], 15, &"nature_bulwark")
-	for want: Array in [["bedrock_up1", 20], ["upheaval_up1", 20], ["shove_up1", 15], ["stat_hp_1", 10], ["stat_hp_2", 13], ["stat_ap_2", 45], ["stat_ap_3", 60], ["stat_movement_1", 18], ["stat_speed_10", 2], ["stat_speed_11", 3], ["stat_speed_99", 11], ["repertoire", 30], ["st_copies", 40], ["st_hits", 60]]:
+	for want: Array in [["bedrock_up1", 20], ["upheaval_up1", 20], ["shove_up1", 15], ["stat_hp_1", 8], ["stat_hp_2", 10], ["stat_ap_2", 45], ["stat_ap_3", 60], ["stat_movement_1", 18], ["stat_speed_10", 2], ["stat_speed_11", 3], ["stat_speed_99", 11], ["repertoire", 30], ["st_copies", 40], ["st_hits", 60]]:
 		assert_int(_price(who, want[0])).is_equal(want[1])
 	for x in Growth.all_nodes(who):
 		assert_bool(x.get("training", false) or Growth.price(x) == 0 or Growth.PRICES.has(Growth.price(x))).is_true()
@@ -232,7 +232,7 @@ func test_every_monster_starts_alike_and_trains_every_stat_as_often_as_its_point
 			if n.get("training", false):
 				g.nodes[n.id] = 0
 		assert_array(stats.call(NxBuild.monster(g))).is_equal([13, 5 if NxContent.tree(id).strengths.has(&"ap") else 4, 8, 100])
-	var runner := _who(&"mossback", [], 0, &"nature_runner")          # Movement and Speed: a talent gives a first step
+	var runner := _who(&"emberfang", [], 0, &"nature_runner")          # Movement and Speed: a talent gives a first step
 	runner.talent = 2
 	assert_array(stats.call(NxBuild.monster(runner))).is_equal([1, 2, 1, 1])
 	runner.talent = 3

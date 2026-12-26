@@ -381,7 +381,7 @@ func _draw_aim_mark(n: Node2D, u: NxUnit, y: float) -> void:
 ## `charge` for announcing an attack, `cast` for a skill without damage.
 static func _how(e: Dictionary) -> StringName:
 	var kind: StringName = e.get("kind", &"")
-	if e.type == "resolve" or kind in [&"strike", &"dash"]:
+	if e.type == "resolve" or kind in [&"strike", &"dash"] + BattleTerms.BOARD_KINDS:
 		return &"attack"
 	if e.type == "announce" and kind in [&"surge", &"leap"]:
 		return &"charge"

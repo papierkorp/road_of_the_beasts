@@ -11,5 +11,5 @@ look_body = "turtle"
 look_color = Color(0.52, 0.44, 0.34, 1)
 kin = &"kin_scaled"
 element = &"elem_earth"
-signature = &"boulderrun"
-masteries = Array[Dictionary]([{"name": "Mountain Shell", "effect": "trait", "value": "heavy"}, {"name": "Bedrock", "effect": "statue_hits", "value": 1, "price": 60}])
+signature = &"bouldershell"
+masteries = Array[Dictionary]([{"name": "Rolling Boulder", "effect": "trait", "value": "rollblock"}, {"name": "Mountain Shell", "effect": "trait", "value": "heavy"}])

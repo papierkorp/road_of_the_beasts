@@ -11,5 +11,5 @@ look_body = "wisp"
 look_color = Color(0.74, 0.72, 0.6, 1)
 kin = &"kin_spirit"
 element = &"elem_wind"
-signature = &"kiteclaws"
-masteries = Array[Dictionary]([{"name": "Cut String", "effect": "trait", "value": "aloft"}, {"name": "High Wind", "effect": "trait", "value": "juggernaut"}])
+signature = &"kitestring"
+masteries = Array[Dictionary]([{"name": "Second Kite", "effect": "copies", "value": 1, "price": 40}, {"name": "Cut String", "effect": "trait", "value": "aloft"}])

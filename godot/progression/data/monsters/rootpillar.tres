@@ -11,5 +11,5 @@ look_body = "colossus"
 look_color = Color(0.44, 0.42, 0.28, 1)
 kin = &"kin_stone"
 element = &"elem_wood"
-signature = &"rootcircle"
-masteries = Array[Dictionary]([{"name": "Spreading Roots", "effect": "copies", "value": 1, "price": 40}, {"name": "Bark Plates", "effect": "trait", "value": "evasive"}])
+signature = &"walkingroots"
+masteries = Array[Dictionary]([{"name": "Long Roots", "effect": "reach", "value": 1}, {"name": "Spreading Roots", "effect": "copies", "value": 1, "price": 40}])

@@ -11,5 +11,5 @@ look_body = "ghost"
 look_color = Color(0.76, 0.4, 0.24, 1)
 kin = &"kin_spirit"
 element = &"elem_fire"
-signature = &"pyrelament"
-masteries = Array[Dictionary]([{"name": "Funeral Fire", "effect": "trait", "value": "fierce"}, {"name": "Undying Coals", "effect": "copy_rounds", "value": 1, "price": 40}])
+signature = &"lastember"
+masteries = Array[Dictionary]([{"name": "Undying Coals", "effect": "trait", "value": "undying"}, {"name": "Funeral Fire", "effect": "trait", "value": "emberlarge"}])

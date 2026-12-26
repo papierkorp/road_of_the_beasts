@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"discharge"
 display_name = "Discharge"
-kind = &"surge"
+kind = &"strike"
 cost = 2
-damage = 2
+damage = 1
 push = 0
-shape = &"line2"
+shape = &"ring2"
 reach = 0
-also = &"early"
-upgrades = Array[Dictionary]([{"name": "Fierce Discharge", "effect": "damage", "value": 1}, {"name": "Wide Discharge", "effect": "shape", "value": "line3"}, {"name": "Quick Discharge", "effect": "cost", "value": 1}])
+also = &"slower"
+upgrades = Array[Dictionary]([{"name": "Fierce Discharge", "effect": "damage", "value": 1}, {"name": "Wide Discharge", "effect": "shape", "value": "burst"}, {"name": "Quick Discharge", "effect": "cost", "value": 1}])

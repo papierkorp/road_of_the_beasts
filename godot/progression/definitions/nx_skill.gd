@@ -21,7 +21,7 @@ extends Resource
 ## So many times a battle for all Copies of a monster together; 0: as often as it wants.
 @export var uses := 0
 ## An own skill that is no card (`passive`): what the monster has by it: {"hp", "ap", "movement", "speed": so much more,
-## "trait": a passive of `BattleTerms.TRAITS`}.
+## "trait": a passive of `BattleTerms.TRAITS`; "copies_start", "copy_rounds" and the like: what it gives its Statue}.
 @export var gives := {}
 ## What another monster gets of it from the special branch, where that is less than `gives`; empty: the same.
 @export var lesser := {}

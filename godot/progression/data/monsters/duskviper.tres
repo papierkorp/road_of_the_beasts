@@ -12,4 +12,4 @@ look_color = Color(0.32, 0.26, 0.42, 1)
 kin = &"kin_scaled"
 element = &"elem_shadow"
 signature = &"dusklunge"
-masteries = Array[Dictionary]([{"name": "Venom Scent", "effect": "trait", "value": "bloodscent"}, {"name": "Night Skin", "effect": "trait", "value": "evasive"}])
+masteries = Array[Dictionary]([{"name": "Twin Fangs", "effect": "trait", "value": "restless"}, {"name": "Night Skin", "effect": "trait", "value": "evasive"}])

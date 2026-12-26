@@ -82,7 +82,7 @@ static func _apply_node(u: NxUnit, n: Dictionary) -> void:
 				u.traits.append(StringName(n.target))
 				if n.target == "brood":
 					u.copies += 1
-		"damage", "push", "cost", "reach", "shape", "hits", "also", "uses":
+		"damage", "push", "cost", "reach", "shape", "hits", "also", "twist", "uses":
 			for c in u.skills:
 				if String(c.id) != String(n.get("target", "")):
 					continue
@@ -94,6 +94,7 @@ static func _apply_node(u: NxUnit, n: Dictionary) -> void:
 					"hits": c.hits = int(c.get("hits", 1)) + int(n.value)
 					"uses": c.uses += int(n.value)
 					"also": c.also = StringName(n.value)
+					"twist": c.twists.append(StringName(n.value))
 					"shape":
 						if not NxContent.shape_reaches(StringName(n.value), c.shape):      # the wider step stays, whichever was taken first
 							c.shape = StringName(n.value)

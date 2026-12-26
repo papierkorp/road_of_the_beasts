@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 
 ## The skills of these tests, their own: what the game's skills cost and deal may change without them.
 const CARDS := {
+	&"passthrough": {name = "Pass", kind = &"leap", cost = 2, damage = 3, push = 0, shape = &"front", reach = 4, lays = &"block", hits = 1, also = &"through"},
 	&"push": {name = "Push", kind = &"strike", cost = 2, damage = 1, push = 1, shape = &"front", reach = 0, lays = &"block", hits = 1, also = &""},
 	&"bite": {name = "Bite", kind = &"strike", cost = 1, damage = 1, push = 0, shape = &"front", reach = 0, lays = &"block", hits = 1, also = &""},
 	&"clawgrip": {name = "Claw Grip", kind = &"strike", cost = 2, damage = 1, push = -1, shape = &"far", reach = 0, lays = &"block", hits = 1, also = &""},
@@ -202,7 +203,7 @@ func test_a_push_moves_the_whole_row_until_the_edge_a_block_or_a_statue() -> voi
 func test_shapes_stand_on_four_ladders_and_a_diagonal_is_struck_and_not_moved() -> void:
 	for shape: StringName in NxContent.SHAPE_LADDERS[4][1]:        # a special shape is no step of a ladder
 		assert_bool(NxContent.SHAPE_NEXT.has(shape) or NxContent.SHAPE_NEXT.values().has(shape)).is_false()
-	assert_int(BattleTerms.SHAPE_TITLES.size()).is_equal(17)         # twelve shapes on ladders and five special ones
+	assert_int(BattleTerms.SHAPE_TITLES.size()).is_equal(NxContent.SHAPE_LADDERS.reduce(func(n: int, l: Array) -> int: return n + l[1].size(), 0))
 	for ladder: Array in NxContent.SHAPE_LADDERS.slice(0, 4):
 		var steps: Array = ladder[1]
 		for k in range(1, steps.size()):
@@ -773,49 +774,15 @@ func test_the_own_skills_of_the_first_eight_pairs() -> void:
 		x.use_skill(0, 0)
 		while not x.over and x.units[2].alive and not x.units[2].pending.is_empty():
 			x.end_turn()
-	var x := _duel([&"doomfall"])                                  # 2 hits to a Statue, and its Copy falls
-	x.units[1].max_hp = 3
-	x.units[1].hp = 3
-	x.units[3].pos = Vector2i(6, 6)
-	x.units[2].pos = Vector2i(3, 2)
-	act.call(x)
-	assert_int(x.units[1].hp).is_equal(1)
-	assert_bool(x.units[2].alive).is_false()
-	x = _duel([&"longflight"])                                     # over everyone, onto the last free square
+	var x := _duel([&"passthrough"])                               # over everyone, onto the last free square
 	x.units[1].pos = Vector2i(6, 0)
 	act.call(x)
 	assert_bool(x.units[3].alive).is_false()
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 0))
-	x = _duel([&"gateoath"])
-	x.use_skill(0, 0)
-	x._announced = true
-	x._damage(x.units[0], 1, "test", &"skill")
-	x._announced = false
-	assert_int(x.units[0].hp).is_equal(1)                          # while it waits its Statue takes no hit
-	assert_bool(x.units[0].spent.has(&"gateoath")).is_true()
-	x = _duel([&"reedmaze"])                                       # from its Statue at (3, 6)
-	x.units[2].pos = Vector2i(0, 5)
-	x.units[3].pos = Vector2i(3, 4)
-	act.call(x)
-	assert_that(x.units[3].pos).is_equal(Vector2i(3, 5))
-	x = _duel([&"stolenmask"])
-	x.units[3].pending = {skill = 1, dir = 2}
-	x._apply(x.units[2], x.units[2].skills[0], 0)
-	assert_int(x.units[3].pending.dir).is_equal(0)
-	assert_that(x.units[3].pos).is_equal(Vector2i(3, 4))
-	x = _duel([&"mothpyre"], [], 2)
-	x.units[4].pos = Vector2i(3, 3)
-	x.units[3].pos = Vector2i(3, 2)                                # 2 squares before the Statue of B
-	x._announced = true
-	x._apply(x.units[2], x.units[2].skills[0], 0)
-	assert_int(x.units[1].hp).is_equal(0)
-	assert_int(x.units[0].hp).is_equal(1)                          # its own Statue stands in it and is spared
-	assert_bool(x.units[2].alive or x.units[3].alive).is_false()
-	x = _duel([&"ramfury"])
+	x = _own(&"fury", {damage = 3})
 	act.call(x)
 	assert_int(x.queue.count(2)).is_equal(2)
-	x = _duel([&"tonguesnap"])
-	x.units[2].skills[0].own = true
+	x = _own(&"grows")
 	act.call(x)
 	assert_int(x.area(x.units[2], x.units[2].skills[0], 0).size()).is_equal(3)
 	x = _own(&"quickest")
@@ -826,19 +793,22 @@ func test_the_own_skills_of_the_first_eight_pairs() -> void:
 
 func test_a_swallowed_copy_counts_as_standing_and_comes_back() -> void:
 	var x := _duel([&"kelpswallow"])
-	x._apply(x.units[2], x.units[2].skills[0], 0)                  # 1 damage: 2 HP left, swallowed
-	assert_bool(x.units[3].alive).is_false()
-	assert_int(x.copies_of(x.units[1])).is_equal(2)
-	x._damage(x.units[2], 9, "test", &"skill")
-	assert_bool(x.units[-1].alive).is_true()
-	assert_int(x.units[-1].hp).is_equal(2)
-	assert_int(x.copies_of(x.units[1])).is_equal(2)
-	x = _duel([&"kelpswallow"])
-	x._apply(x.units[2], x.units[2].skills[0], 0)
-	while x.round_no < 1 + NxBattle.SWALLOW_ROUNDS:
-		x.end_turn()
-	assert_bool(x.units.any(func(u: NxUnit) -> bool: return u.inside >= 0)).is_false()
-	assert_int(x.copies_of(x.units[1])).is_equal(2)
+	x.use_skill(0, 0)                                              # it has 3 HP: too large
+	assert_bool(x.units[3].alive).is_true()
+	for falls in [true, false]:
+		x = _duel([&"kelpswallow"])
+		x.units[3].hp = 2
+		x.use_skill(0, 0)
+		assert_bool(x.units[3].alive).is_false()
+		assert_int(x.copies_of(x.units[1])).is_equal(2)
+		if falls:
+			x._damage(x.units[2], 9, "test", &"skill")
+			assert_bool(x.units[-1].alive).is_true()
+			assert_int(x.units[-1].hp).is_equal(2)
+		while x.round_no < 1 + NxBattle.SWALLOW_ROUNDS:
+			x.end_turn()
+		assert_bool(x.units.any(func(u: NxUnit) -> bool: return u.inside >= 0)).is_false()
+		assert_int(x.copies_of(x.units[1])).is_equal(2)
 
 
 func test_no_tamer_skill_in_round_1_but_on_an_own_copy_and_stillness_takes_two_uses() -> void:
@@ -933,10 +903,7 @@ func test_own_skills_that_ask_where_or_who_the_struck_copy_is() -> void:
 
 
 func test_own_skills_that_leave_something_behind_or_move_their_copy() -> void:
-	var x := _own(&"undertow")
-	_resolve(x)
-	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.FLOW_N)      # every edge is 3 away: the first
-	x = _own(&"wallin")
+	var x := _own(&"wallin")
 	_resolve(x)
 	assert_int(x.ground(Vector2i(3, 2))).is_equal(NxBattle.BLOCK)
 	x = _own(&"advance", {shape = &"line3"})
@@ -1097,9 +1064,9 @@ func test_void_gaze_says_which_way_it_faces_as_it_acts() -> void:
 	var x := _duel([&"voidgaze", &"shove"])
 	var foe := x.units[3]
 	x.units[4].alive = false
-	foe.pos = Vector2i(5, 4)
+	foe.pos = Vector2i(4, 4)
 	x.use_skill(0, 0)
-	assert_int(x.pending_area(x.units[2]).size()).is_greater(5)    # all four ways are marked
+	assert_int(x.pending_area(x.units[2]).size()).is_equal(4)      # all four ways are marked
 	x.end_turn()
 	assert_bool(x.aiming).is_true()
 	assert_bool(x.can_step(0) or x.can_use(1)).is_false()
@@ -1182,7 +1149,7 @@ func test_water_leaves_flows_and_ebb_gives_a_step_after_the_announcement() -> vo
 	assert_bool(x.can_use(2)).is_false()
 	x.step(1)
 	assert_int(x.serial).is_equal(me + 1)
-	assert_array(x.pending_area(a)).contains_exactly([Vector2i(4, 3)])
+	assert_array(x.pending_area(a)).contains_exactly([Vector2i(4, 3), Vector2i(4, 2)])
 	_until_turn_of(x, a)
 	assert_int(x.ground(Vector2i(4, 3))).is_equal(NxBattle.FLOW_N)
 	x = _duel([&"wave", &"ebb"])                                   # it may leave the step
@@ -1581,9 +1548,9 @@ func test_upgrades_of_the_skills_of_kins_and_elements_that_are_no_number() -> vo
 	var pace := x.units[2].pace
 	x.use_skill(0, 0, x.units[0].pos)
 	assert_int(x.units[2].pace).is_equal(pace + 1)
-	assert_int(x.area(x.units[2], x.units[2].skills[1], 0).size()).is_equal(2)
+	assert_int(x.area(x.units[2], x.units[2].skills[1], 0).size()).is_equal(3)
 	x.use_skill(1, 0)
-	assert_int(x.pending_area(x.units[2]).size()).is_equal(2)
+	assert_int(x.pending_area(x.units[2]).size()).is_equal(3)
 	x = _duel([&"bloom", &"longwind", &"jolt"])
 	_with(x, 0, &"hale")
 	_with(x, 1, &"glide")

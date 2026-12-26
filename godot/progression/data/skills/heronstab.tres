@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"heronstab"
 display_name = "Heron Stab"
-kind = &"surge"
+kind = &"strike"
 cost = 2
-damage = 4
+damage = 1
 push = 0
 shape = &"far"
 reach = 0
-also = &"wet"
-upgrades = Array[Dictionary]([{"name": "Fierce Heron Stab", "effect": "damage", "value": 1}, {"name": "Wide Heron Stab", "effect": "shape", "value": "reach23"}, {"name": "Quick Heron Stab", "effect": "cost", "value": 1}])
+also = &"patient"
+upgrades = Array[Dictionary]([{"name": "Fierce Heron Stab", "effect": "damage", "value": 1}, {"name": "Long Heron Stab", "effect": "shape", "value": "reach23"}, {"name": "Wide Heron Stab", "effect": "shape", "value": "cross"}])

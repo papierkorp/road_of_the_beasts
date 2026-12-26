@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"beetlegnaw"
 display_name = "Beetle Gnaw"
-kind = &"surge"
+kind = &"strike"
 cost = 2
-damage = 3
+damage = 1
 push = 0
-shape = &"arc"
+shape = &"front"
 reach = 0
-also = &"harvest"
-upgrades = Array[Dictionary]([{"name": "Fierce Beetle Gnaw", "effect": "damage", "value": 1}, {"name": "Wide Beetle Gnaw", "effect": "shape", "value": "wide"}, {"name": "Quick Beetle Gnaw", "effect": "cost", "value": 1}])
+also = &"breed"
+upgrades = Array[Dictionary]([{"name": "Fierce Beetle Gnaw", "effect": "damage", "value": 1}, {"name": "Long Beetle Gnaw", "effect": "shape", "value": "line2"}, {"name": "Quick Beetle Gnaw", "effect": "cost", "value": 1}])

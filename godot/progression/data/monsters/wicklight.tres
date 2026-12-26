@@ -11,5 +11,5 @@ look_body = "wisp"
 look_color = Color(0.8, 0.4, 0.2, 1)
 kin = &"kin_spirit"
 element = &"elem_fire"
-signature = &"candleflare"
-masteries = Array[Dictionary]([{"name": "Bright", "effect": "trait", "value": "eager"}, {"name": "Wildfire", "effect": "learn", "value": "wildfire"}])
+signature = &"snuffout"
+masteries = Array[Dictionary]([{"name": "Relight", "effect": "trait", "value": "relight"}, {"name": "Smoke", "effect": "trait", "value": "burstout"}])

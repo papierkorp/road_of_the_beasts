@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"cairnfall"
 display_name = "Cairn Fall"
-kind = &"surge"
+kind = &"shot"
 cost = 2
 damage = 1
 push = 0
-shape = &"hammer"
+shape = &"line3"
 reach = 0
-also = &"advance"
-upgrades = Array[Dictionary]([{"name": "Fierce Cairn Fall", "effect": "damage", "value": 1}, {"name": "Quick Cairn Fall", "effect": "cost", "value": 1}])
+also = &"distant"
+upgrades = Array[Dictionary]([{"name": "Fierce Cairn Fall", "effect": "damage", "value": 1}, {"name": "Rolling Cairn Fall", "effect": "also", "value": "distant2"}, {"name": "Quick Cairn Fall", "effect": "cost", "value": 1}])

@@ -12,4 +12,4 @@ look_color = Color(0.8, 0.4, 0.2, 1)
 kin = &"kin_beast"
 element = &"elem_fire"
 signature = &"roar"
-masteries = Array[Dictionary]([{"name": "Battle Cry", "effect": "trait", "value": "eager"}, {"name": "Bowl Over", "effect": "trait", "value": "juggernaut"}])
+masteries = Array[Dictionary]([{"name": "Terrible Roar", "effect": "twist", "value": "shake"}, {"name": "Battle Cry", "effect": "trait", "value": "eager"}])

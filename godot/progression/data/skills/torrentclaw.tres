@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"torrentclaw"
 display_name = "Torrent Claw"
-kind = &"surge"
+kind = &"strike"
 cost = 2
-damage = 3
+damage = 1
 push = 0
-shape = &"arc"
+shape = &"front"
 reach = 0
-also = &"undertow"
-upgrades = Array[Dictionary]([{"name": "Fierce Torrent Claw", "effect": "damage", "value": 1}, {"name": "Wide Torrent Claw", "effect": "shape", "value": "wide"}, {"name": "Quick Torrent Claw", "effect": "cost", "value": 1}])
+also = &"swept"
+upgrades = Array[Dictionary]([{"name": "Fierce Torrent Claw", "effect": "damage", "value": 1}, {"name": "Quick Torrent Claw", "effect": "cost", "value": 1}, {"name": "Long Torrent Claw", "effect": "shape", "value": "line2"}])

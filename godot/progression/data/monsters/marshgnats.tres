@@ -11,5 +11,5 @@ look_body = "wasps"
 look_color = Color(0.4, 0.5, 0.46, 1)
 kin = &"kin_swarm"
 element = &"elem_water"
-signature = &"gnatdrill"
-masteries = Array[Dictionary]([{"name": "Swamp Cloud", "effect": "trait", "value": "evasive"}, {"name": "Wet Season", "effect": "copy_rounds", "value": 1, "price": 40}])
+signature = &"gnatcloud"
+masteries = Array[Dictionary]([{"name": "Rising Swamp", "effect": "also", "value": "cloud2"}, {"name": "Wet Season", "effect": "copy_rounds", "value": 1, "price": 40}])

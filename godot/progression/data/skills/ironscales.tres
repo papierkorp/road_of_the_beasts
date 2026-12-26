@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ironscales"
+display_name = "Iron Scales"
+kind = &"passive"
+cost = 0
+damage = 0
+push = 0
+shape = &"front"
+reach = 0
+gives = {"hp": 1, "trait": "ironskin"}
+lesser = {"trait": "ironskin"}
+upgrades = Array[Dictionary]([{"name": "Thick Iron Scales", "effect": "hp", "value": 1}, {"name": "Stubborn Scales", "effect": "trait", "value": "stubborn"}])

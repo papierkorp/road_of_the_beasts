@@ -11,5 +11,5 @@ look_body = "mites"
 look_color = Color(0.64, 0.52, 0.38, 1)
 kin = &"kin_swarm"
 element = &"elem_earth"
-signature = &"termitecollapse"
-masteries = Array[Dictionary]([{"name": "Mound Walls", "effect": "trait", "value": "braced"}, {"name": "Second Mound", "effect": "statue_hits", "value": 1, "price": 60}])
+signature = &"gnaw"
+masteries = Array[Dictionary]([{"name": "Mound Builders", "effect": "trait", "value": "mound"}, {"name": "Second Mound", "effect": "statue_hits", "value": 1, "price": 60}])

@@ -11,5 +11,5 @@ look_body = "golem"
 look_color = Color(0.62, 0.24, 0.14, 1)
 kin = &"kin_stone"
 element = &"elem_fire"
-signature = &"lavaring"
-masteries = Array[Dictionary]([{"name": "Molten Core", "effect": "trait", "value": "fierce"}, {"name": "Magma Vein", "effect": "copy_rounds", "value": 1, "price": 40}])
+signature = &"eruption"
+masteries = Array[Dictionary]([{"name": "Basalt Field", "effect": "twist", "value": "block"}, {"name": "Molten Heart", "effect": "hits", "value": 1}])

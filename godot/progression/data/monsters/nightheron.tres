@@ -11,5 +11,5 @@ look_body = "hawk"
 look_color = Color(0.24, 0.26, 0.4, 1)
 kin = &"kin_winged"
 element = &"elem_shadow"
-signature = &"moonvolley"
-masteries = Array[Dictionary]([{"name": "Moon Eye", "effect": "copies", "value": 1, "price": 40}, {"name": "Shaded Wing", "effect": "trait", "value": "steadfast"}])
+signature = &"moonring"
+masteries = Array[Dictionary]([{"name": "Waning Moon", "effect": "twist", "value": "reverse"}, {"name": "Moon Flock", "effect": "copies", "value": 1, "price": 40}])

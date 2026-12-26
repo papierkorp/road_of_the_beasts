@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"strangle"
 display_name = "Strangle"
-kind = &"surge"
-cost = 1
+kind = &"strike"
+cost = 2
 damage = 1
 push = 0
-shape = &"cross"
+shape = &"front"
 reach = 0
 also = &"hold"
-upgrades = Array[Dictionary]([{"name": "Fierce Strangle", "effect": "damage", "value": 1}, {"name": "Mighty Strangle", "effect": "damage", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Long Strangle", "effect": "shape", "value": "line2"}, {"name": "Fierce Strangle", "effect": "damage", "value": 1}, {"name": "Quick Strangle", "effect": "cost", "value": 1}])

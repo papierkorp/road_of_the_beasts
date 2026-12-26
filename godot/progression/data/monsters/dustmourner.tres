@@ -11,5 +11,5 @@ look_body = "shade"
 look_color = Color(0.6, 0.52, 0.42, 1)
 kin = &"kin_spirit"
 element = &"elem_earth"
-signature = &"mourningdust"
-masteries = Array[Dictionary]([{"name": "Grave Dust", "effect": "trait", "value": "heavy"}, {"name": "Buried Name", "effect": "statue_hits", "value": 1, "price": 60}])
+signature = &"mourning"
+masteries = Array[Dictionary]([{"name": "Long Memory", "effect": "trait", "value": "mournall"}, {"name": "Grave Dust", "effect": "trait", "value": "heavy"}])

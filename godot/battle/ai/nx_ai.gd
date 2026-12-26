@@ -100,6 +100,10 @@ static func _choices(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> Arra
 	var all := b.picks(u, card, dir)
 	if all.is_empty():
 		return [NxBattle.NOWHERE]
+	if card.also in BattleTerms.PICK_ALSO:    # where the attack would hold an enemy
+		return _choices_held(b, u, card, dir, all)
+	if card.also == &"fork" and u.traits.has(&"ball"):      # it will stand there: near an enemy Statue
+		return _landings(b, u, all)
 	if card.also == &"fork":                  # where an enemy Copy stands
 		var held := all.filter(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c).side != u.side and not b.unit_at(c).statue)
 		return held if not held.is_empty() else all.slice(0, 1)
@@ -119,9 +123,17 @@ static func _choices(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> Arra
 static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 	if card.kind in BattleTerms.SELF_KINDS or card.kind in BattleTerms.PICK_KINDS or card.kind in [&"castle", &"blast"]:
 		return dir == 0                       # they face nowhere
+	if card.also in BattleTerms.PICK_ALSO:
+		return dir == 0 and not b.picks(u, card, dir).is_empty()
+	if card.kind in BattleTerms.TRICK_KINDS:
+		return _worth_trick(b, u, card, dir)
 	var squares := b.area(u, card, dir)
 	if squares.is_empty():
 		return false
+	if dir > 0 and card.kind == &"surge" and card.push == 0 and card.shape in BattleTerms.OUTWARD and card.also in [&"", &"twin"]:
+		return false                            # the same squares whatever way it faces
+	if card.kind in BattleTerms.BOARD_KINDS or card.also in [&"cloud", &"cloud2", &"gate", &"gate2"]:      # around, or not aimed at all: once
+		return (dir == 0 or card.kind == &"rockburst") and squares.any(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c).side != u.side and not b.unit_at(c).statue)
 	if dir > 0 and card.kind == &"surge" and card.also in [&"cover", &"cover2"]:
 		return false                            # around it, whatever way it faces
 	if card.kind == &"breakoff":
@@ -160,8 +172,9 @@ static func _key(b: NxBattle) -> String:
 	for x in b.units:
 		key += "|%d,%d,%d,%d,%d,%d,%d,%d" % [x.pos.x, x.pos.y, x.hp, x.guard, x.still, x.pace, x.boost, 2 * int(x.stride) + 4 * x.held]
 		key += ",%d,%d,%d,%d,%d,%d" % [x.haste_next, x.grown, x.burning, x.free_steps, x.chase, x.gripped]
+		key += ",%d,%d" % [x.max_ap, hash(x.gained)]
 		key += ",%d,%d,%d,%d,%d,%d" % [x.stoked, x.barbed, x.ebbing, x.further, x.via, x.bloomed]
-		key += ",%d" % (int(x.ward) + 2 * int(x.brace) + 4 * int(x.flown) + 8 * int(x.rooted) + 32 * int(x.stepped) + 64 * int(x.fast) + 128 * int(x.tempered) + 256 * int(x.bright) + 512 * int(x.thick) + 1024 * x.lasting.size())
+		key += ",%d" % (int(x.ward) + 2 * int(x.brace) + 4 * int(x.flown) + 8 * int(x.rooted) + 32 * int(x.stepped) + 64 * int(x.fast) + 128 * int(x.tempered) + 256 * int(x.bright) + 512 * int(x.thick) + 1024 * int(x.mauled) + 2048 * x.lasting.size())
 	return key
 
 
@@ -193,6 +206,8 @@ static func score(b: NxBattle, side: int) -> float:
 		total += (7.0 + 1.0 * u.hp + 0.3 * u.pace + 1.2 * u.boost) * sign
 		total += (0.08 * u.haste_next + 1.5 * u.grown + (2.0 if u.ward else 0.0) + (1.0 if u.brace else 0.0) - (5.0 if u.burning > 0 else 0.0)) * sign
 		total += (1.5 * u.bloomed + 1.2 * u.stoked + 0.8 * u.barbed + 0.6 * u.ebbing + 0.8 * u.further + (0.8 if u.tempered else 0.0) + (0.8 if u.fast else 0.0) - (3.0 if u.sprout else 0.0) + 0.4 * u.lasting.size() + (0.4 if u.bright else 0.0)) * sign
+		if not u.traits.is_empty():                 # what its body will give it here, and what it gave for good
+			total += (0.8 * b.place_ap(u) + 1.5 * int(u.gained.get(&"strucktree", 0))) * sign
 		if edge_near and b.on_edge(u.pos):
 			total -= 6.0 * sign
 		if u.side == 1 and not b.seal.is_empty() and u.pos in (b.seal.cells as Array):      # a wild Copy keeps off the Seal
@@ -301,3 +316,48 @@ static func act(b: NxBattle, a: Dictionary) -> void:
 		"step": b.step(a.dir)
 		"skill": b.use_skill(a.i, a.dir, a.at)
 		"tamer": b.use_tamer(a.i, a.cell, a.cell2)
+
+
+## Of the squares an own announced attack may be set on (`BattleTerms.PICK_ALSO`) those from which it holds an enemy, those
+## that hold a Statue first; six at most.
+static func _choices_held(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, all: Array[Vector2i]) -> Array[Vector2i]:
+	var statues: Array[Vector2i] = []
+	var copies: Array[Vector2i] = []
+	for c in all:
+		var foes := b.area(u, card.merged(b.settled(u, card, dir, c)), dir).map(func(o: Vector2i) -> NxUnit: return b.unit_at(o)).filter(func(t: NxUnit) -> bool: return t != null and t.side != u.side)
+		if foes.any(func(t: NxUnit) -> bool: return t.statue):
+			statues.append(c)
+		elif not foes.is_empty():
+			copies.append(c)
+	return (statues + copies).slice(0, 6)
+## The squares worth trying for the light mark of a Copy that will stand on it (Ball Lightning): where an enemy Copy
+## stands, and the two free ones nearest to an enemy Statue.
+static func _landings(b: NxBattle, u: NxUnit, all: Array[Vector2i]) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var free: Array[Vector2i] = []
+	for c in all:
+		var t := b.unit_at(c)
+		if t != null and t.side != u.side and not t.statue:
+			out.append(c)
+		elif t == null and b.ground(c) != NxBattle.BLOCK:
+			free.append(c)
+	var way := _way(b, u.side)
+	free.sort_custom(func(x: Vector2i, y: Vector2i) -> bool: return [way[x.y * NxBattle.SIZE + x.x], x.y, x.x] < [way[y.y * NxBattle.SIZE + y.x], y.y, y.x])
+	out.append_array(free.slice(0, 2))
+	return out if not out.is_empty() else all.slice(0, 1)
+
+
+## Whether an own skill that is a trick can do anything this way.
+static func _worth_trick(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
+	var squares := b.area(u, card, dir)
+	var others := squares.filter(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c) != u and not b.unit_at(c).statue)
+	match card.kind:
+		&"slip": return not others.is_empty() and b._open(u.pos + NxBattle.DIRS[dir] * 2)
+		&"toll": return not others.is_empty()
+		&"whirl": return dir == 0 and not others.is_empty()
+		&"pool": return dir == 0
+		&"snuff": return dir == 0 and squares.any(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c).side != u.side and not b.unit_at(c).pending.is_empty())
+		&"swallow": return others.any(func(c: Vector2i) -> bool: return b.unit_at(c).side != u.side and b.unit_at(c).hp <= int(card.damage))
+		&"gnaw": return squares.any(func(c: Vector2i) -> bool: return b.ground(c) == NxBattle.BLOCK)
+		&"gate": return not others.is_empty()
+	return not squares.is_empty()
