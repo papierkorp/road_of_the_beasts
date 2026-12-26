@@ -30,7 +30,9 @@ Ideas of the user for them: no damage to a Copy in round 1; breaking off the own
 
 ## For the user to decide
 
-1. **The skills of each Kin by five kinds** (draft): push · pull (a throw behind itself too) · Flow · hold · shift (stands elsewhere at once: swap, beside an own Copy).
+1. **Swarm** has to be judged again: giving up its only Copy to push is too weak in the first rounds, and going beside another Copy does nothing while it is alone. Draft: first, it pushes 1, and 1 further for each own Copy beside it (3 at most); second, a Copy goes beside another own Copy or its own Statue; giving up a Copy to push all around becomes a mastery of Swarm.
+
+The other Kins are agreed as a working value, by five kinds: push · pull (a throw behind itself too) · Flow · hold · shift (stands elsewhere at once: swap, beside an own Copy).
 
 | Kin | First | Second | Special |
 |---|---|---|---|
@@ -43,10 +45,20 @@ Ideas of the user for them: no damage to a Copy in round 1; breaking off the own
 | Beast | push: 1 and follows | push: jumps to a square, all around it 1 | Drive: pushes on and on and follows |
 | Aquatic | pull: 1 | Flow: lays one, under a Copy too | Drag: takes hold of someone and takes them along; needs a new passive |
 
-First and second together: push 7, pull 3, Flow 2, hold 2, shift 2. New against the draft before: Scaled coils (its Ram and Charge become one skill), Spirit lays a Flow (Recall goes to the own skills), Flora begins with the pull.
+First and second together: push 7, pull 3, Flow 2, hold 2, shift 2. Recall goes to the own skills. Turning a waiting attack stays with Shadow: it changes no place.
 
-2. **Turning a waiting attack** stays with Shadow (draft): it changes no place, only an announced attack.
-3. The two other skills of each Element: today many deal damage at once (Spark, Slash, Jolt); draft: they serve announced attacks (stronger, turned, safer).
+2. **The two other skills of each Element** (draft), no damage at once, by four kinds: stronger (the own attack) · safer (who announces) · hinder (the other side) · reload (AP, Movement, Speed).
+
+| Element | One | Two |
+|---|---|---|
+| Fire | stronger: the next attack a step larger | reload: 2 AP now, its Copy falls at the end of its next turn |
+| Metal | stronger: who runs into its next attack takes 2 | safer: its next attack cannot be turned or broken off |
+| Water | hinder: every Flow turns the way it faces | safer: 1 step after announcing |
+| Wood | stronger: its attack a step larger for the battle | reload: 2 AP more in its next turn |
+| Wind | stronger: its next attack begins a square further | reload: 2 Movement |
+| Thunder | hinder: an enemy has 10 Speed less in the next round | reload: 10 Speed more in the next round |
+| Earth | hinder: lays a Block | safer: the next skill that strikes it deals nothing |
+| Shadow | hinder: turns a waiting attack at once | reload: steals 1 AP |
 
 Later: how many of the 128 own skills are of which kind (draft: 32 each); what becomes of the skills and traits that no longer fit; prices of HP; whether battles still go beyond 4 rounds.
 

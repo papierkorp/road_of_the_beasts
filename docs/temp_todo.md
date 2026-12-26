@@ -42,8 +42,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Monsters: the skills of each Kin by five kinds (push, pull, Flow, hold, shift) | the table in the task | T113 |
-| 2 | Monsters: the two other skills of each Element | they serve announced attacks, no damage at once | T113 |
+| 1 | Monsters: the two skills of position of Swarm | a push that grows with the Copies beside it; beside an own Copy or Statue | T113 |
+| 2 | Monsters: the two other skills of each Element | the table in the task: stronger, safer, hinder, reload | T113 |
 | 3 | Progression and economy: what other tamers pay for nodes; the first quest; amounts of Qi and spirit stones | wild full, middle regions one help, strong tamers both; the rest no draft yet | T96 |
 | 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
 | 5 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
