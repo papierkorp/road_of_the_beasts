@@ -1117,3 +1117,26 @@ Later, at rank 6 (800 each): damage at once +3 gives 2 points, no more than +1.
 - **Fixed Point seems to hurt its own side:** who pushes an attacker away no longer moves the attack off its own Statue.
 
 **Limits:** as in S072. A single row of 800 is good for about 4 points, of 1600 for 3; monsters train at random, a player would not. Indications only, no approval of a rule or a number.
+
+## S074 · 2026-12-26 · Three against three on 7 × 7
+
+**Asked for by the user:** S073 was nearly all one against one.
+
+**Setup:** the state of S073; AI on both sides, three against three on 7 × 7, monsters drawn and grown at random.
+
+| Battle | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Round 9 or later | Draws | Side one / side two |
+|---|---|---|---|---|---|---|---|
+| rank 1 | 640 | 6.43 | 23 | 398 | 191 | 144 | 258 / 238 |
+| rank 5 | 640 | 5.18 | 55 | 244 | 67 | 59 | 297 / 284 |
+| rank 8 | 640 | 4.80 | 69 | 205 | 49 | 41 | 306 / 293 |
+| rank 13 | 640 | 4.28 | 86 | 135 | 20 | 18 | 310 / 312 |
+| rank 1, with tamers | 640 | 6.44 | 22 | 416 | 178 | 130 | 272 / 238 |
+| rank 5, with tamers | 640 | 4.76 | 86 | 216 | 50 | 44 | 324 / 272 |
+| rank 8, with tamers | 640 | 4.92 | 61 | 227 | 44 | 35 | 296 / 309 |
+| rank 13, with tamers | 640 | 4.21 | 93 | 126 | 20 | 15 | 304 / 321 |
+
+- **Long at the start:** at rank 1 more than 6 of 10 battles take over 5 rounds; the share falls with the rank.
+- **Round 9** is the second fall of the edge, which leaves 3 × 3: many battles of rank 1 last until then and many end in a draw.
+- **The faster monster** decides less than one against one: its side wins 43 to 53 of 100.
+
+**Limits:** as in S073; a row of 640 is good for about 4 points of 100. Indications only.
