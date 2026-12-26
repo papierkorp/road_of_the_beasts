@@ -96,12 +96,14 @@ static func _consider(b: NxBattle, side: int, path: Array[Dictionary], ctx: Dict
 
 ## Skips what can do nothing: a strike with nobody in it, an announcement or terrain nobody stands near.
 static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
-	if card.kind == &"gather" or card.kind == &"overdrive" or card.kind == &"wind":
+	if card.kind in BattleTerms.SELF_KINDS or card.kind == &"pass":
 		return dir == 0                       # they face nowhere
 	var squares := b.area(u, card, dir)
 	if squares.is_empty():
 		return false
-	if card.kind == &"dash" or card.kind == &"jump":
+	if card.kind == &"offer":
+		return b._offered(u, dir) != null
+	if card.kind == &"dash" or card.kind == &"jump" or card.kind == &"tide":
 		return true
 	if card.kind == &"turn":                  # only where an announced attack stands
 		return squares.any(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c) != u and not b.unit_at(c).pending.is_empty())
@@ -130,6 +132,8 @@ static func _key(b: NxBattle) -> String:
 	key += "|%d" % b.units.size()
 	for x in b.units:
 		key += "|%d,%d,%d,%d,%d,%d,%d,%d" % [x.pos.x, x.pos.y, x.hp, x.guard, x.still, x.pace, x.boost, int(x.twice) + 2 * int(x.stride) + 4 * x.held]
+		key += ",%d,%d,%d,%d,%d,%d,%d" % [x.haste_next, x.grown, x.whet, x.burning, x.free_steps, x.chase, x.gripped]
+		key += ",%d" % (int(x.ward) + 2 * int(x.brace) + 4 * int(x.flown) + 8 * int(x.rooted) + 16 * int(x.fed) + 32 * int(x.stepped))
 	return key
 
 
@@ -159,6 +163,7 @@ static func score(b: NxBattle, side: int) -> float:
 				total -= 50.0 * sign
 			continue
 		total += (7.0 + 1.0 * u.hp + 0.3 * u.pace + 1.2 * u.boost + (6.0 if u.twice else 0.0)) * sign
+		total += (0.08 * u.haste_next + 1.5 * u.grown + 1.5 * u.whet + (2.0 if u.ward else 0.0) + (1.0 if u.brace else 0.0) - (5.0 if u.burning > 0 else 0.0)) * sign
 		if edge_near and b.on_edge(u.pos):
 			total -= 6.0 * sign
 		if u.side == 1 and not b.seal.is_empty() and u.pos in (b.seal.cells as Array):      # a wild Copy keeps off the Seal
@@ -170,10 +175,11 @@ static func score(b: NxBattle, side: int) -> float:
 		if u.guard > 0:
 			total += 3.0 * sign
 		if not u.pending.is_empty():
-			var dmg := b.skill_damage(u, u.skills[u.pending.skill])
+			var card: Dictionary = u.skills[u.pending.skill]
+			var dmg := b.skill_damage(u, card)
 			for c in b.pending_area(u):
 				var t := b.unit_at(c)
-				if t != null and t != u:
+				if t != null and t != u and not (card.also == &"pyre" and t.copy_of == u.copy_of):
 					total += _held(b, t, dmg, side) * (1.0 if t.side != side else -1.0)
 		if mine:
 			total -= 0.5 * way[u.pos.y * NxBattle.SIZE + u.pos.x]

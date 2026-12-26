@@ -120,7 +120,7 @@ func _change_rank(by: int) -> void:
 
 
 func _rebuild() -> void:
-	_rank.text = "Monsters: %s · %d SP" % [Growth.rank_name(NxSession.monster_rank), Growth.SP_START + Growth.SP_STEP * Growth.steps(NxSession.monster_rank)]
+	_rank.text = "Monsters: %s · %d SP" % [Growth.rank_name(NxSession.monster_rank), Growth.SP_START + Growth.SP_STEP * Growth.steps(NxSession.monster_rank) + Growth.SP_STAGE * (Growth.stage(NxSession.monster_rank) - 1)]
 	for c in _columns.get_children():
 		c.queue_free()
 	_columns.add_child(_tamer_column())
@@ -173,7 +173,7 @@ func _column(i: int) -> Control:
 	gift.select(clampi(m.talent, 1, 3) - 1)
 	gift.custom_minimum_size.y = 44
 	gift.clip_text = true
-	gift.tooltip_text = "Drawn once when a monster spawns: how many nodes it draws from the special pool and how many SP it gets on top when that branch opens. Set here to try each; the special branch is drawn anew."
+	gift.tooltip_text = "Drawn once when a monster spawns: how many nodes it draws from the special pool, one more step in one or both strengths, and how many SP it gets on top when that branch opens. Set here to try each; the special branch is drawn anew."
 	gift.item_selected.connect(func(k: int):
 		m.talent = k + 1
 		_draw_special(m))
@@ -184,7 +184,7 @@ func _column(i: int) -> Control:
 	gives.add_theme_color_override("font_color", UiTheme.DIM)
 	col.add_child(gives)
 	var grows := Label.new()
-	grows.text = "The stages add: " + NxContent.growth_text(m.nature)
+	grows.text = NxContent.growth_text(m.nature)
 	grows.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	grows.add_theme_font_size_override("font_size", 18)
 	grows.add_theme_color_override("font_color", UiTheme.DIM)

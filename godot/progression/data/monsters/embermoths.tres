@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"embermoths"
+display_name = "Embermoths"
+look_kin = 3
+look_body = "wasps"
+look_color = Color(0.86, 0.46, 0.24, 1)
+kin = &"kin_swarm"
+element = &"elem_fire"
+signature = &"mothpyre"
+masteries = Array[Dictionary]([{"name": "Bright Wings", "effect": "trait", "value": "stride"}, {"name": "Ember Nest", "effect": "copy_rounds", "value": 1, "price": 40}])

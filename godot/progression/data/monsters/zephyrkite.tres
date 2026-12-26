@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"zephyrkite"
+display_name = "Zephyrkite"
+look_kin = 1
+look_body = "hawk"
+look_color = Color(0.6, 0.78, 0.72, 1)
+kin = &"kin_winged"
+element = &"elem_wind"
+signature = &"longflight"
+masteries = Array[Dictionary]([{"name": "Tailfeathers", "effect": "trait", "value": "stride"}, {"name": "Diving Kite", "effect": "trait", "value": "raptor"}])

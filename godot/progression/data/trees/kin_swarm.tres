@@ -6,7 +6,8 @@
 script = ExtResource("1")
 id = &"kin_swarm"
 display_name = "Swarm"
-special = "Small and quick: two free steps every turn, cheap bites and short rushes."
-passive = &"skitter"
-skills = Array[StringName]([&"bite", &"swarmout", &"scurry"])
+special = "Holds the ground with bodies: a new Copy comes where one fell, and it can fell its own for an effect; no Copy ever has more than 2 HP."
+passive = &"brood"
+skills = Array[StringName]([&"bite", &"offering", &"hatch"])
 masteries = Array[StringName]([&"fierce", &"relentless", &"stride"])
+passive_price = 30

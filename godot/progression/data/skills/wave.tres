@@ -12,4 +12,4 @@ damage = 2
 push = -1
 shape = &"line3"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Tidal Wave", "effect": "damage", "value": 1}, {"name": "Forceful Tidal Wave", "effect": "push", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Fierce Tidal Wave", "effect": "damage", "value": 1}, {"name": "Strong Tidal Wave", "effect": "push", "value": 1}])

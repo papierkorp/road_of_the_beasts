@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kelpcrab"
+display_name = "Kelpcrab"
+look_kin = 2
+look_body = "maw"
+look_color = Color(0.34, 0.5, 0.32, 1)
+kin = &"kin_aquatic"
+element = &"elem_wood"
+signature = &"kelpswallow"
+masteries = Array[Dictionary]([{"name": "Kelp Coat", "effect": "trait", "value": "evasive"}, {"name": "Slow Growth", "effect": "copy_hp", "value": 1}])

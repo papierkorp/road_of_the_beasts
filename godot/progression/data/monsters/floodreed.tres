@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"floodreed"
+display_name = "Floodreed"
+look_kin = 6
+look_body = "treant"
+look_color = Color(0.3, 0.52, 0.62, 1)
+kin = &"kin_flora"
+element = &"elem_water"
+signature = &"reedmaze"
+masteries = Array[Dictionary]([{"name": "Deep Reeds", "effect": "trait", "value": "evasive"}, {"name": "Spring Flood", "effect": "copy_rounds", "value": 1, "price": 40}])

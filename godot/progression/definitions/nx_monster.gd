@@ -1,7 +1,7 @@
 class_name NxMonster
 extends Resource
-## A monster of the battle (docs/battle/monsters.md): a member of one Kin and of one Element, with stats to start with
-## and a skill of its own: an announced attack with one thing of its own. Its
+## A monster of the battle (docs/battle/monsters.md): a member of one Kin and of one Element, with
+## a skill of its own: an announced attack with one thing of its own. Its
 ## branches are those of its Kin and its Element and the small one of its own skill.
 
 @export var id: StringName
@@ -10,11 +10,6 @@ extends Resource
 @export var look_kin := 0
 @export var look_body := "auto"
 @export var look_color := Color(0.6, 0.6, 0.6)
-@export var hp := 5
-@export var ap := 3
-@export var movement := 3
-## The higher acts earlier in the round, 1 to 100.
-@export var speed := 30
 ## Its Kin branch and its Element branch (`data/trees/kin_*`, `elem_*`).
 @export var kin: StringName
 @export var element: StringName

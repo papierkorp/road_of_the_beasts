@@ -8,7 +8,7 @@
 ## 1. The Idea
 
 - **Every monster has a Statue, and a side has lost when its last Statue has fallen.** A Statue stands still and calls Copies of its monster; the Copies fight.
-- **A push acts at once; what fells a Statue is announced.** An announced attack acts at the start of its Copy's next turn: every other Copy has one turn to answer it, by leaving, by pushing the attacker, by pushing someone into its squares.
+- **A push acts at once; what fells a Statue is announced.** An announced attack acts at the start of its Copy's next turn: the others can answer it, by leaving, by pushing the attacker, by pushing someone into its squares.
 - **Skills alone hurt.** A Copy loses HP to every skill; a Statue takes a hit from an announced attack and from nothing else. Only the falling edge takes everything ([§4](#4-the-board)).
 - **Few stats, small numbers:** everything can be counted in the head, and the board shows what will happen.
 - **Two moments, no others:** when you do it · at the start of a Copy's turn.
@@ -37,9 +37,9 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 | Stat | What it does |
 |---|---|
 | HP | at 0 the Copy falls and leaves the board. A Copy has the HP of its monster |
-| AP | 3 at first, 4 with a Movement of 1 or 2 ([monsters.md §1](monsters.md#1-a-monster)), more by nodes: what a turn may spend on steps and skills |
+| AP | 2 at first, more by the stat branch ([monsters.md §6](monsters.md#6-growth)): what a turn may spend on steps and skills |
 | Movement | a store of free steps for the battle ([§3](#3-round-and-turn)) |
-| Speed | 1 to 100; the higher Speed acts earlier in the round |
+| Speed | the higher Speed acts earlier in the round ([§3](#3-round-and-turn)) |
 
 - **A Copy comes at the start of a round, beside its Statue:** on the first free square of north, west, south, east. While none of the four is free, no Copy comes; it stays due and is tried at the start of every round.
 - **A Copy that falls is replaced:** the set number of rounds later its Statue calls every Copy it misses by then, all at the same start of a round.
@@ -49,6 +49,7 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 ## 3. Round and Turn
 
 - **A round:** every living Copy has one turn, in the order of Speed, the highest first. **On a tie side one goes first,** in every round; inside a side, the Copy of the earlier monster, then the earlier Copy. A round in which no Copy stands passes.
+- **Speed changed by a skill** counts in the next round alone, 20 up or down at most. A strike slows, a skill on oneself hastens. **Hastened, an announced attack may act before the other side has another turn;** AP pay for it.
 - **An extra turn** (by a skill or a trait) comes at the end of the round, after every Copy has had its own. **Nothing is announced in an extra turn:** its attack would act before anyone could answer it.
 - **The start of a round, in this order:** the edge may fall ([§4](#4-the-board)) · due Copies come.
 - **The start of a turn, in this order:** the Copy's announced attack acts · a Bolt of its tamer strikes ([tamer.md](tamer.md)) · a Flow under it carries it · it gets its AP.
@@ -90,20 +91,25 @@ A skill faces one of the four directions and takes the squares of its shape ([mo
 | **Leap over** | at once | the Copy lands on the furthest free square within its range, over everything |
 | **Turn** | at once | the announced attack of every Copy in its shape now faces the way this skill faces; an ally's too |
 | **Hold** | at once | an enemy Copy in its shape cannot step in its next turn; it can still be pushed, pulled and use skills. After that turn nothing can hold it again until its turn after has begun: of three turns at most one is held |
-| **Self** | at once, or it ends the turn | for its own Copy alone: AP more in its next turn, its Movement full again, or two turns in the next round, the second an extra turn ([§3](#3-round-and-turn)) |
+| **Self** | at once, or it ends the turn | for its own Copy alone: AP, Movement or Speed, cover against the next blow, a stronger announced attack, a wider own skill, or two turns in the next round, the second an extra turn ([§3](#3-round-and-turn)) |
+| **Offering** | at once | fells the own Copy ahead for an effect; its Statue replaces it as any other |
 
 **Damage:**
 
 - **A skill that acts at once** deals its damage to every Copy it strikes and nothing to a Statue.
-- **An announced attack** deals its damage to every Copy in its squares and **one hit to every Statue** in them. It deals the damage on its card, and some attacks do one thing besides when they act ([monsters.md §1](monsters.md#1-a-monster)).
+- **An announced attack** deals its damage to every Copy in its squares and **one hit to every Statue** in them. It deals the damage on its card, and many skills do one thing besides ([monsters.md §1](monsters.md#1-a-monster)).
 - **A skill hits everyone in its squares, the own side too.**
 - **Nothing else hurts:** no push, no ground.
+- **Stealing:** AP are missing in the next turn of who was struck, 1 a turn at most; Movement is taken only from who has some left.
+- **From the Statue:** a few skills go out from the own Statue in place of the Copy; an announced one still belongs to its Copy.
+- **One step wider** is the next shape of the ladder, for a rush 1 square, and where there is no wider shape 1 more damage.
 
 **The announced attack:**
 
 - Its squares are marked on the board with its damage until it acts.
 - **It belongs to its Copy, not to the squares:** it keeps its direction and moves with the Copy. Whoever pushes the Copy moves the attack.
 - It lapses when its Copy falls.
+- It can only be turned or broken off.
 
 **Push and pull:**
 

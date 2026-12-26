@@ -239,6 +239,9 @@ func open(g: Dictionary) -> void:
 		var sp := NxContent.species(g.species)
 		var id := sp.signature if _branch == "own" else NxContent.first_skill(sp)
 		right.add_child(UiTheme.label("%s, known from the start: %s" % [NxContent.skill(id).display_name, BattleTerms.card_text(NxContent.card(id))], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
+	elif _branch == "stats":
+		var given: Array = NxContent.tree(g.nature).strengths.map(func(s: StringName) -> String: return "+%d %s" % [NxContent.STATS[s].step, NxContent.STATS[s].word])
+		right.add_child(UiTheme.label("%s. Given from the start: %s" % [NxContent.growth_text(g.nature), " and ".join(given)], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
 	_tree(right, g, fits)
 	visible = true
 	# the texts wrap once they know their width, and only then the nodes can be made level: not seen until then

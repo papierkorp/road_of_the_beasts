@@ -302,7 +302,7 @@ func _bench_tap(c: Vector2i) -> void:
 
 
 ## What a skill button shows: a small tag of its kind (announced in red, else what it does), its name and its AP.
-func _skill_face(card: Dictionary, faded: bool, picked := false) -> Control:
+func _skill_face(card: Dictionary, cost: int, faded: bool, picked := false) -> Control:
 	var tags := BattleTerms.skill_tags(card)
 	var announced: bool = tags.when == "ANNOUNCED"
 	var what: String = "ANN" if announced else {"DAMAGE": "DMG", "TERRAIN": "LAND"}.get(tags.what[-1] if not tags.what.is_empty() else "SELF", tags.what[-1] if not tags.what.is_empty() else "SELF")
@@ -325,7 +325,7 @@ func _skill_face(card: Dictionary, faded: bool, picked := false) -> Control:
 	tag.add_theme_stylebox_override("normal", plate)
 	row.add_child(tag)
 	var name := Label.new()
-	name.text = "%s · %d AP" % [card.name, int(card.cost)]
+	name.text = "%s · %d AP" % [card.name, cost]
 	name.clip_text = true
 	if picked:                                # the button is bronze through: its name in lacquer
 		name.add_theme_color_override("font_color", UiTheme.LACQUER)
@@ -457,11 +457,11 @@ func _on_cell(c: Vector2i) -> void:
 			_aim_dir = dir
 			_refresh()
 		return
-	var d := c - u.pos
-	if absi(d.x) + absi(d.y) == 1 and b.unit_at(c) == null:
-		if b.step(NxBattle.DIRS.find(d)):
-			_after()
-		return
+	for dir in 4:
+		if c == b.step_square(dir) and b.unit_at(c) == null:
+			if b.step(dir):
+				_after()
+			return
 	_inspect(c)
 
 
@@ -530,7 +530,7 @@ func _picked_text() -> String:
 	if _aim_skill < 0 or u == null or _aim_skill >= u.skills.size():
 		return ""
 	var card: Dictionary = u.skills[_aim_skill]
-	if not BattleTerms.SHAPE_TITLES.has(card.shape) or card.kind in [&"dash", &"leap", &"marker", &"jump", &"gather", &"overdrive", &"wind"]:
+	if not BattleTerms.SHAPE_TITLES.has(card.shape) or card.kind in BattleTerms.NO_SHAPE:
 		return ""
 	return "\n%s\n[b]%s · %s[/b]\n%s" % [UiTheme.parting(), card.name, BattleTerms.SHAPE_TITLES[card.shape], BattleHelp.shape_picture(card.shape)]
 
@@ -584,11 +584,11 @@ func _dir_for(c: Vector2i) -> int:
 
 
 ## The one square a skill that faces nowhere is tapped on: the monster's own square for a skill on itself (Gather,
-## Wind, Overdrive), the square of the mark for a Marker; (-1, -1) for a skill that is aimed to a side.
+## Quicken), the square of the mark for a Marker, that of the other Copy for Pass On; (-1, -1) for a skill that is aimed to a side.
 func _own_square(card: Dictionary) -> Vector2i:
-	if card.kind in [&"gather", &"overdrive", &"wind"]:
+	if card.kind in BattleTerms.SELF_KINDS:
 		return b.active().pos
-	if card.kind == &"marker":
+	if card.kind == &"marker" or (card.kind == &"pass" and not b.area(b.active(), card, 0).is_empty()):
 		return b.area(b.active(), card, 0)[0]
 	return Vector2i(-1, -1)
 
@@ -875,7 +875,7 @@ func _refresh() -> void:
 	for i in u.skills.size():
 		var card: Dictionary = u.skills[i]
 		var x := Button.new()
-		x.add_child(_skill_face(card, not mine or not b.can_use(i), i == _aim_skill))
+		x.add_child(_skill_face(card, b.cost_of(u, i), not mine or not b.can_use(i), i == _aim_skill))
 		x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		x.custom_minimum_size = Vector2(0, 60)
 		x.toggle_mode = true
@@ -905,7 +905,7 @@ func _refresh() -> void:
 			var card: Dictionary = tamer.skills[i]
 			var x := Button.new()
 			x.text = "%s ×%d" % [card.name, b.tamer_left(own, i)]
-			x.tooltip_text = BattleTerms.tamer_card_text(card)
+			x.tooltip_text = BattleTerms.tamer_card_text(card) + ("\nFrom round %d on." % b.tamer_from if b.tamer_early() else "")
 			x.add_theme_font_size_override("font_size", 19)
 			x.custom_minimum_size = Vector2(0, 50)
 			x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -961,7 +961,7 @@ func _refresh() -> void:
 	if _my_turn() and _aim_skill < 0 and _aim_tamer < 0 and not _aim_seal:
 		for dir in 4:
 			if b.can_step(dir):
-				_view.steps[u.pos + NxBattle.DIRS[dir]] = {cost = b.step_cost(), movement = b.step_movement()}
+				_view.steps[b.step_square(dir)] = {cost = b.step_cost(dir), movement = b.step_movement(dir)}
 	if mine and _aim_skill >= 0:
 		var card: Dictionary = u.skills[_aim_skill]
 		var aim := {dirs = [], cells = [], hits = {}, moves = {}, falls = []}
@@ -1035,6 +1035,20 @@ When it falls its Copies stay and no more come" % ["the next announced attack" i
 			t += "Guarded until its next turn: takes no damage%s\n" % (" and is not moved" if u.guard == 2 else "")
 		if u.still > 0:
 			t += "Sits out its next turn\n"
+		if u.haste_next != 0:
+			t += "%+d Speed in the next round\n" % u.haste_next
+		if u.ward:
+			t += "The next skill that strikes it deals nothing\n"
+		if u.brace:
+			t += "Takes 1 less damage until its next turn\n"
+		if u.whet > 0:
+			t += "Its next announced attack deals %d more damage\n" % u.whet
+		if u.grown > 0:
+			t += "Its own skill is %d wider\n" % u.grown
+		if u.burning > 0:
+			t += "[color=#%s]Falls at the end of %s turn (Burn Out)[/color]\n" % [UiTheme.WARN.to_html(false), "its next" if u.burning == 2 else "this"]
+		if u.boost != 0:
+			t += "%+d AP in its next turn\n" % u.boost
 	if not u.pending.is_empty():
 		t += "[color=#%s]Announced: %s, facing %s[/color]\n" % [col, u.skills[u.pending.skill].name, NxBattle.DIR_NAMES[u.pending.dir]]
 	var name := "[color=#%s][b]%%s[/b][/color]" % UiTheme.ACCENT.to_html(false)      # the names stand out from what they do

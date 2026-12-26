@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"thunderram"
+display_name = "Thunderram"
+look_kin = 0
+look_body = "bear"
+look_color = Color(0.72, 0.68, 0.34, 1)
+kin = &"kin_beast"
+element = &"elem_thunder"
+signature = &"ramfury"
+masteries = Array[Dictionary]([{"name": "Rolling Thunder", "effect": "trait", "value": "relentless"}, {"name": "Thick Skull", "effect": "trait", "value": "steadfast"}])

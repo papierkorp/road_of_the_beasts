@@ -12,4 +12,4 @@ damage = 1
 push = 0
 shape = &"far"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Spark", "effect": "damage", "value": 1}, {"name": "Wide Spark", "effect": "shape", "value": "reach23"}, {"name": "Vast Spark", "effect": "shape", "value": "cross"}])
+upgrades = Array[Dictionary]([{"name": "Fierce Spark", "effect": "damage", "value": 1}, {"name": "Long Spark", "effect": "shape", "value": "reach23"}, {"name": "Wide Spark", "effect": "shape", "value": "cross"}])

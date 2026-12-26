@@ -6,7 +6,8 @@
 script = ExtResource("1")
 id = &"elem_fire"
 display_name = "Fire"
-special = "The widest announced areas (Blaze). Its Statue gives its Copies AP when it is threatened and can have more Copies, sooner (Host, Call)."
-skills = Array[StringName]([&"spark", &"blaze", &"flare"])
-statue_trait = &"kindle"
+special = "Copies that fall: who falls by its Kin skills hurts those around, its own fallen give the others AP, and it can burn a Copy for AP (Burn Out)."
+skills = Array[StringName]([&"spark", &"blaze", &"burnout"])
+statue_trait = &"ashes"
 statue_paths = Array[StringName]([&"host", &"call"])
+imprint = &"imp_fire"

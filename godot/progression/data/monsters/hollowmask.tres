@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"hollowmask"
+display_name = "Hollowmask"
+look_kin = 4
+look_body = "shade"
+look_color = Color(0.38, 0.32, 0.46, 1)
+kin = &"kin_spirit"
+element = &"elem_shadow"
+signature = &"stolenmask"
+masteries = Array[Dictionary]([{"name": "Empty Face", "effect": "trait", "value": "evasive"}, {"name": "Many Faces", "effect": "copies", "value": 1, "price": 40}])

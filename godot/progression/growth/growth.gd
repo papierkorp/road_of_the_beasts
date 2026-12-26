@@ -12,6 +12,8 @@ extends RefCounted
 ## SP of a new monster, and of every step between two stages; the tamer starts with none.
 const SP_START := 30
 const SP_STEP := 15
+## SP of a monster for every stage it has reached after the first.
+const SP_STAGE := 20
 ## The five prices a node may have, in SP without help: small, normal, strong, and two for what raises a Statue. A node
 ## with a `price` says it itself, the others have it by what they do (`full_price`).
 const PRICES: Array[int] = [15, 20, 30, 40, 60]
@@ -53,7 +55,7 @@ static func max_rank() -> int:
 	return NxContent.STAGES.size() * NxContent.STEPS - 1
 
 
-## The steps between two stages up to a rank: each gives SP. A stage gives none; it opens the next tier of nodes.
+## The steps between two stages up to a rank: each gives SP. A stage opens the next tier of nodes and gives a monster `SP_STAGE`.
 static func steps(rank: int) -> int:
 	return (stage(rank) - 1) * (NxContent.STEPS - 1) + rank % NxContent.STEPS
 
@@ -125,7 +127,7 @@ static func nodes(g: Dictionary, branch: String) -> Array[Dictionary]:
 		"own": return NxContent.own_nodes(sp)
 		"kin": return NxContent.tree_nodes(sp.kin, NxContent.known(sp))
 		"element": return NxContent.tree_nodes(sp.element, NxContent.known(sp))
-		"stats": return NxContent.tree_nodes(g.nature)
+		"stats": return NxContent.stat_nodes(g.nature).filter(func(n: Dictionary) -> bool: return int(n.get("talent", 1)) <= int(g.talent))
 	return NxContent.special_nodes(g.specials)
 
 
@@ -142,7 +144,7 @@ static func total(g: Dictionary) -> int:
 	var sp := SP_STEP * steps(g.rank)
 	if is_tamer(g):
 		return sp
-	return SP_START + sp + (NxContent.TALENT_SP[clampi(g.talent, 1, 3) - 1] if stage(g.rank) >= NxContent.SPECIAL_STAGE else 0)
+	return SP_START + sp + SP_STAGE * (stage(g.rank) - 1) + (NxContent.TALENT_SP[clampi(g.talent, 1, 3) - 1] if stage(g.rank) >= NxContent.SPECIAL_STAGE else 0)
 
 
 static func spent(g: Dictionary) -> int:
@@ -256,6 +258,8 @@ static func trim(g: Dictionary) -> void:
 				_forget(g, id)
 		while g.skills.size() > picks(g.rank):
 			_forget(g, g.skills[-1])
+	elif not NxContent.natures().has(g.nature):      # a save from before the stat branches changed
+		g.nature = NxContent.natures()[hash(g.species) % NxContent.natures().size()]
 	var tiers := {}
 	for n in all_nodes(g):
 		tiers[n.id] = int(n.get("tier", 1))

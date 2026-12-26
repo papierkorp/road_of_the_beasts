@@ -6,7 +6,8 @@
 script = ExtResource("1")
 id = &"elem_thunder"
 display_name = "Thunder"
-special = "Announced attacks at a distance (Thunderstrike) and two turns in one round (Overdrive). A new Copy has 1 AP more in its first turn; Copies sooner or a Statue its own side can move (Call, Plinth)."
-skills = Array[StringName]([&"jolt", &"thunderstrike", &"overdrive"])
+special = "Speed: its Kin skills slow who they strike, Quicken hastens itself."
+skills = Array[StringName]([&"jolt", &"thunderstrike", &"quicken"])
 statue_trait = &"freshcall"
 statue_paths = Array[StringName]([&"call", &"plinth"])
+imprint = &"imp_thunder"

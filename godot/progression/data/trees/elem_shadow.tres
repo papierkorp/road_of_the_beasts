@@ -6,7 +6,8 @@
 script = ExtResource("1")
 id = &"elem_shadow"
 display_name = "Shadow"
-special = "Turns an announced attack (Feint) and slips past (Shade Step). Its Statue calls a missing Copy at once when it is threatened; more hits or Copies sooner (Stone, Call)."
-skills = Array[StringName]([&"feint", &"wail", &"shadestep"])
+special = "Steals and turns: Movement by its Kin skills, AP by Pilfer; Feint turns a waiting attack."
+skills = Array[StringName]([&"feint", &"wail", &"pilfer"])
 statue_trait = &"lastcall"
 statue_paths = Array[StringName]([&"stone", &"call"])
+imprint = &"imp_shadow"

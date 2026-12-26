@@ -57,7 +57,9 @@ static func rules() -> Array:
 			"[b]Leap over[/b] · lands on the furthest free square, over Copies and Blocks",
 			"[b]Turn[/b] · announced attacks in its shape now face its way, an ally's too",
 			"[b]Hold[/b] · an enemy cannot step in its next turn · of three turns at most one is held",
-			"[b]Self[/b] · for its own Copy: AP in its next turn, its Movement full again, or two turns in the next round",
+			"[b]Self[/b] · for its own Copy: AP, Movement, Speed, cover, or a stronger attack",
+			"Speed changed by a skill counts in the next round alone, 20 at most · hastened, an announced attack may act before the other side has another turn",
+			"Stolen AP are missing in the next turn, 1 a turn at most · Movement is stolen only from who has some left",
 		]],
 		["The announced attack", [
 			"Its squares are marked with its damage until it acts",
@@ -85,7 +87,7 @@ static func rules() -> Array:
 			"7 × 7 → 5 × 5 → 3 × 3 → one square · no battle outlasts round %d" % (NxBattle.EDGE_FIRST + 2 * NxBattle.EDGE_EVERY),
 		]],
 		["The tamer", [
-			"A tamer skill: in the turn of an own Copy · costs no AP · a few per battle",
+			"A tamer skill: in the turn of an own Copy, from round 2 on · costs no AP · a few per battle, Stillness counts as two",
 			"Bolt: announced · strikes the Copies on its squares at the start of a turn · a Statue takes no hit",
 			"Guard: a Copy takes no damage until its next turn · by its upgrade it is not pushed or pulled either · Bodyguard still lets it fall",
 			"Quick Hand: in an enemy's turn, after its start, before its first action",

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="NxTree" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_tree.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"nature_schemer"
+display_name = "Stat branch: Schemer"
+strengths = Array[StringName]([&"speed", &"ap"])
+masteries = Array[StringName]([&"relentless", &"eager", &"juggernaut"])

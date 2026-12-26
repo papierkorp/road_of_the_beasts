@@ -23,7 +23,7 @@ var movement := 1
 var speed := 1
 ## What is left of its Movement to step with: it starts at `movement`, a step takes 1 and nothing gives it back.
 var pace := 0
-## AP it gets on top at the start of its next turn (Gather).
+## AP it gets on top at the start of its next turn (Gather); below 0: stolen from it.
 var boost := 0
 ## It takes two turns in the next round (Overdrive).
 var twice := false
@@ -34,7 +34,7 @@ var alive := true
 ## Held: 1 from the moment a skill holds it, 2 during its next turn, in which it cannot step, 3 from then until
 ## its turn after that has begun: nothing can hold it again so soon.
 var held := 0
-## Steps of this turn that cost nothing yet (Skitter, Stubborn).
+## Steps of this turn that cost nothing yet (Fly-by).
 var free_steps := 0
 ## Moved by a push, a pull or a Flow since its last turn began.
 var shoved := false
@@ -54,6 +54,39 @@ var stepped := false
 var guard := 0
 ## It sits out its next turn (Stillness): 1, and 2 when its announced attack lapses with it.
 var still := 0
+## What a change of Speed adds in this round and in the next (Quicken, a strike of Thunder).
+var haste := 0
+var haste_next := 0
+## Steps its own skill is wider for the rest of the battle (Bloom, Tongue Snap).
+var grown := 0
+## Damage its next announced attack deals more (Whet).
+var whet := 0
+## The next skill that strikes it deals nothing (Stone Skin).
+var ward := false
+## Takes 1 less damage until its next turn begins (Brace).
+var brace := false
+## Burn Out: it falls when so many of its turns have ended; 0: it does not burn.
+var burning := 0
+## The turn (`NxBattle.serial`) in which a skill last pulled it.
+var pulled := 0
+## AP were stolen from it since its last turn began: no more than 1 a turn.
+var robbed := false
+## In this turn: the direction one step is free in (Pursuit; -1: none) · who comes along on its next step (Drag; the
+## index, -1: nobody) · a Kin skill went out from its Statue (Roots) · the free step of Fly-by was given · a strike has
+## given AP (Lifeblood).
+var chase := -1
+var gripped := -1
+var rooted := false
+var flown := false
+var fed := false
+## A Copy that was swallowed: the index of who holds it and the round it comes back at the latest; -1: it is not.
+var inside := -1
+var out_at := 0
+## A Statue: the squares its Copies fell on and which wait for the next ones (Brood), the Copies it has lost, and the
+## skills its Copies may use no more in this battle.
+var graves: Array[Vector2i] = []
+var lost := 0
+var spent: Array[StringName] = []
 ## A Statue: the goal of its monster. It has no turn, is not moved (but by a mastery of its monster), calls the Copies of its monster and falls to
 ## announced attacks alone.
 var statue := false
@@ -125,4 +158,23 @@ func clone() -> NxUnit:
 	u.statue_moves = statue_moves
 	u.statue_strides = statue_strides
 	u.copy_hp_more = copy_hp_more
+	u.haste = haste
+	u.haste_next = haste_next
+	u.grown = grown
+	u.whet = whet
+	u.ward = ward
+	u.brace = brace
+	u.burning = burning
+	u.pulled = pulled
+	u.robbed = robbed
+	u.chase = chase
+	u.gripped = gripped
+	u.rooted = rooted
+	u.flown = flown
+	u.fed = fed
+	u.inside = inside
+	u.out_at = out_at
+	u.graves = graves.duplicate()
+	u.lost = lost
+	u.spent = spent.duplicate()
 	return u

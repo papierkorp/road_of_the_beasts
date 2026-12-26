@@ -31,6 +31,18 @@ const SHAPES := {
 	&"claws": [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)],
 	&"cup": [Vector2i(3, 0), Vector2i(2, -1), Vector2i(2, 1)],
 }
+## The ladder of the shapes: the next wider shape of each, the same for every skill; a shape upgrade of a skill is one
+## step on it. Every step holds the squares of the one before. Shapes without an entry are the widest.
+const SHAPE_NEXT := {
+	&"front": &"line2", &"line2": &"line3", &"arc": &"wide", &"wide": &"block",
+	&"far": &"reach23", &"reach23": &"cross", &"ring": &"ring2", &"ring2": &"burst",
+}
+## Skills a Copy uses on itself: they face nowhere and take no square. What they give is in `damage`.
+const SELF_KINDS: Array[StringName] = [&"gather", &"overdrive", &"wind", &"brace", &"burnout", &"bloom", &"ward", &"whet", &"tailwind", &"quicken", &"hatch"]
+## Skills that have no shape to show.
+const NO_SHAPE: Array[StringName] = [&"dash", &"leap", &"marker", &"jump", &"pass", &"tide", &"offer"] + SELF_KINDS
+## Tamer skills that act on an own Copy.
+const TAMER_OWN: Array[StringName] = [&"nudge", &"rally", &"guard", &"trade", &"now"]
 ## The square a cup stands around: a Flow laid in a cup carries toward it.
 const CUP_CENTRE := Vector2i(2, 0)
 ## What a shape takes, in words.
@@ -59,12 +71,35 @@ static func shape_text(shape: StringName) -> String:
 ## a diagonal has no such direction: who stands there is struck and not moved.
 const OUTWARD: Array[StringName] = [&"ring", &"ring2", &"burst", &"circle", &"claws"]
 
-## What an announced attack may do besides, once it has struck: name → what the card says.
+## What a skill may do besides: name → what the card says.
 const ALSO := {
 	&"hold": "an enemy Copy it strikes cannot step in its next turn",
 	&"block": "leaves a Block on every free square it took",
 	&"flow": "leaves a Flow toward its Copy on the squares it took",
 	&"gather": "its Copy has 1 AP more in the turn it acts",
+	&"flowon": "leaves a Flow the way it faces on the squares it took",
+	&"waiting": "2 more damage to who has an attack waiting",
+	&"embers": "1 more damage for each own Copy that has fallen in this battle, 2 at most",
+	&"rend": "2 more damage to who has lost HP",
+	&"crush": "1 more damage to who was pulled in this turn",
+	&"held": "1 damage to who was held before",
+	&"doom": "its own Copy falls once it has acted",
+	&"through": "strikes everyone in its way and stops on the last free square",
+	&"onward": "runs on over who falls",
+	&"back": "then runs back to where it began",
+	&"ward": "then the next skill that strikes its Copy deals nothing",
+	&"oath": "while it waits its Statue takes no hit; once a battle",
+	&"root": "goes out from its Statue",
+	&"behind": "then its Copy stands behind the first it struck, if that square is free",
+	&"mask": "changes places with the first enemy Copy struck that has an attack waiting, and turns that attack round",
+	&"pyre": "around every own Copy; then all own Copies fall",
+	&"quickest": "one step wider while no Copy on the board is faster",
+	&"fury": "if it fells an enemy Copy, its Copy has an extra turn at the end of the round",
+	&"grows": "each time it has acted it is one step wider for the rest of the battle",
+	&"swallow": "swallows the first enemy Copy struck that has 2 HP or less: it comes back when its Copy falls, after 3 rounds at the latest",
+	&"twice": "may be used twice in a turn, the second time for 0 AP",
+	&"slide": "pushes the Blocks in it 1 on and does not break them",
+	&"pilfer": "steals 1 AP of the next turn of who it strikes, 1 a turn at most",
 }
 
 ## Passives of a monster: name → [shown name, what it does]. The first of a Kin, its masteries, and some of the pool.
@@ -72,17 +107,30 @@ const TRAITS := {
 	&"heavy": ["Heavy", "is never moved more than 1 square and takes 1 less damage from skills that act at once"],
 	&"braced": ["Braced", "while its own announced attack waits: takes 1 less damage from skills and is not moved more than 1 square"],
 	&"aloft": ["Aloft", "cannot be held, a Flow does not carry it, and a step it pays for carries one square further, if it wants"],
-	&"thorned": ["Thorned Grasp", "an enemy Copy it holds takes 1 damage"],
+	&"runup": ["Run-up", "a rush that strikes from 2 squares off or more deals 1 more damage"],
+	&"flyby": ["Fly-by", "after its first strike at once on an enemy Copy in a turn it has 1 free step"],
+	&"planted": ["Rooted Weight", "in a turn in which it has not stepped, its skills at once push and pull 1 further"],
+	&"roots": ["Roots", "once a turn a skill of its Kin that would strike no enemy Copy from its own square goes out from its Statue, if it strikes one from there"],
+	&"brood": ["Brood", "its Statue may have 1 more Copy at one time, and a new Copy comes on the square where one fell; no Copy of it ever has more than 2 HP"],
+	&"pursuit": ["Pursuit", "after a skill at once has pushed an enemy Copy, one step the same way is free"],
+	&"drag": ["Drag", "who it has pulled comes along behind it on its next step in the turn, from a square beside it"],
+	&"imp_fire": ["Wildfire", "its Kin skills at once: when an enemy Copy falls by them, the enemies on the 4 squares around it take 1 damage"],
+	&"imp_water": ["Wake", "its Kin skills at once: they leave a Flow under who they strike, the way they face"],
+	&"imp_wood": ["Lifeblood", "its Kin skills at once: the first that strikes an enemy Copy in a turn gives 1 AP in its next turn"],
+	&"imp_earth": ["Rubble", "its Kin skills at once: they leave a Block where an enemy Copy stood that they moved"],
+	&"imp_metal": ["Riposte", "its Kin skills at once: 1 more damage to who has an attack waiting"],
+	&"imp_wind": ["Gale Force", "its Kin skills at once: they push and pull 1 square further"],
+	&"imp_shadow": ["Leech", "its Kin skills at once: they steal 1 Movement from who has any left"],
+	&"imp_thunder": ["Static", "its Kin skills at once: who they strike has 10 Speed less in the next round"],
+	&"ashes": ["Ashes", "its Statue: when an own Copy falls, the others have 1 AP more in their next turn"],
 	&"retaliation": ["Retaliation", "its Statue: an enemy Copy that announces an attack on it takes 1 damage"],
 	&"bodyguard": ["Bodyguard", "its Statue: an own Copy beside it falls in place of a hit"],
 	&"splinter": ["Splinter", "its Statue: when an enemy announces an attack on it, everything on the 4 squares around it is pushed 1 outward"],
 	&"farcall": ["Far Call", "its Statue: a Copy comes on the free square within 2 steps that lies nearest to an enemy Statue"],
-	&"kindle": ["Kindle", "its Statue: when an enemy announces an attack on it, each of its Copies has 1 AP more in its next turn"],
 	&"lastcall": ["Last Call", "its Statue: when an enemy announces an attack on it, it calls a Copy it misses at once, and that Copy takes a turn at the end of the round, in which it announces nothing"],
 	&"freshcall": ["Fresh Call", "its Statue: a new Copy has 1 AP more in its first turn"],
 	&"wrath": ["Wrath", "its Statue: while an enemy's announced attack holds it, its Copies deal 2 more damage"],
-	&"bodiless": ["Bodiless", "takes no damage from the skills of the Copies of its own side"],
-	&"skitter": ["Skitter", "its first two steps of a turn cost nothing"],
+	&"bodiless": ["Bodiless", "takes no damage from the skills of the Copies of its own side, and a step carries it through who stands in the way onto the square behind"],
 	&"bloodscent": ["Blood Scent", "its skills deal 1 more damage to a Copy that has already lost HP"],
 	&"grip": ["Barbed Grip", "an enemy Copy it pulls with a skill takes 1 damage"],
 	&"packleader": ["Pack Leader", "allies on the 4 squares around it deal 1 more damage with skills that act at once"],
@@ -114,6 +162,7 @@ const TAMER_PASSIVES := {
 	&"head": ["Head Start", "Your Copies have 1 AP more in round 1."],
 	&"slot": ["Extra Slot", "You carry one more skill into a battle."],
 	&"bond": ["Bond", "Every hit an announced attack deals an own Statue gives one more use of a tamer skill in this battle."],
+	&"opening": ["Opening Hand", "In round 1 you may use tamer skills that act on your own Copies."],
 	&"quick": ["Quick Hand", "Once per battle you may use a tamer skill in an enemy's turn, after its start and before its first action; it counts as a use."],
 	&"seal_wide": ["Wide Seal", "Against a wild monster: the Seal takes 5 squares, one and the 4 around it, instead of 1."],
 	&"seal_long": ["Lasting Seal", "Against a wild monster: the Seal lies a turn longer, until its Copy has had two more turns."],
@@ -125,22 +174,23 @@ const TAMER_PASSIVES := {
 ## AROUND, SELF). Made from the fields of the card; nothing is written down for it.
 static func skill_tags(c: Dictionary) -> Dictionary:
 	var what: Array[String] = []
-	if int(c.damage) > 0 and not c.kind in [&"gather", &"overdrive", &"wind"]:
+	if int(c.damage) > 0 and not c.kind in SELF_KINDS:
 		what.append("DAMAGE")
 	if int(c.push) > 0:
 		what.append("PUSH")
 	elif int(c.push) < 0:
 		what.append("PULL")
 	match c.kind:
-		&"dash", &"leap", &"marker", &"swap", &"jump": what.append("MOVE")
-		&"terrain": what.append("TERRAIN")
-		&"gather", &"overdrive", &"wind": what.append("SELF")
+		&"dash", &"leap", &"marker", &"swap", &"jump", &"pass": what.append("MOVE")
+		&"terrain", &"tide": what.append("TERRAIN")
 		&"turn": what.append("TURN")
 		&"hold": what.append("HOLD")
+	if c.kind in SELF_KINDS:
+		what.append("SELF")
 	var where := "FAR"
-	if c.kind in [&"gather", &"overdrive", &"wind", &"marker"]:
+	if c.kind in SELF_KINDS or c.kind == &"marker":
 		where = "SELF"
-	elif c.kind in [&"dash", &"leap", &"jump"]:
+	elif c.kind in [&"dash", &"leap", &"jump", &"pass", &"tide"]:
 		where = "FAR"
 	elif c.shape in [&"front", &"arc"]:
 		where = "NEAR"
@@ -148,7 +198,7 @@ static func skill_tags(c: Dictionary) -> Dictionary:
 		where = "AROUND"
 	match c.get("also", &""):
 		&"hold": what.append("HOLD")
-		&"block", &"flow": what.append("TERRAIN")
+		&"block", &"flow", &"flowon": what.append("TERRAIN")
 		&"gather": what.append("SELF")
 	return {when = "ANNOUNCED" if c.kind in [&"surge", &"leap"] else "AT ONCE", what = what, where = where}
 
@@ -205,6 +255,41 @@ static func card_text(c: Dictionary, brief := false) -> String:
 				parts.append("%d damage" % c.damage)
 			if c.push > 0:
 				parts.append("pushes %d" % c.push)
+			if ALSO.has(c.get("also", &"")):
+				parts.append(ALSO[c.also])
+			return " · ".join(parts)
+		&"offer":
+			parts.append("at once · fells the own Copy ahead · %d damage to the enemies on the 4 squares around it" % c.damage)
+			return " · ".join(parts)
+		&"pass":
+			parts.append("at once · changes places with the nearest own Copy, whose waiting attack goes with it")
+			return " · ".join(parts)
+		&"tide":
+			parts.append("at once · every Flow on the board turns the way it faces")
+			return " · ".join(parts)
+		&"brace":
+			parts.append("itself · takes 1 less damage until its next turn · %d AP more in that turn" % c.damage)
+			return " · ".join(parts)
+		&"burnout":
+			parts.append("itself · %d AP more now; its Copy falls at the end of its next turn" % c.damage)
+			return " · ".join(parts)
+		&"bloom":
+			parts.append("itself · its own skill is %s wider for the rest of the battle (a rush 1 further; where there is no wider shape 1 more damage)" % ("one step" if c.damage == 1 else "%d steps" % c.damage))
+			return " · ".join(parts)
+		&"ward":
+			parts.append("itself · the next skill that strikes it deals nothing%s" % (" · %d AP more in its next turn" % c.damage if c.damage > 0 else ""))
+			return " · ".join(parts)
+		&"whet":
+			parts.append("itself · its next announced attack deals %d more damage" % c.damage)
+			return " · ".join(parts)
+		&"tailwind":
+			parts.append("itself · %d Movement more" % c.damage)
+			return " · ".join(parts)
+		&"quicken":
+			parts.append("itself · %d Speed more in the next round" % c.damage)
+			return " · ".join(parts)
+		&"hatch":
+			parts.append("fells itself · every Copy its Statue misses comes at the start of the next round")
 			return " · ".join(parts)
 		&"gather":
 			parts.append("at once · %d AP more in its next turn" % c.damage)
@@ -249,7 +334,7 @@ static func tamer_card_text(c: Dictionary) -> String:
 		&"bolt": text = "Announced: %d damage to every Copy on %s; a Statue takes no hit, at the start of the next turn of the Copy in whose turn it is called." % [c.damage, where]
 		&"guard": text = "%s no damage until its next turn begins." % ("An own Copy takes" if c.shape == &"single" else "An own Copy and the own ones around it take")
 		&"trade": text = "Two of your Copies change places."
-		&"still": text = "An enemy Copy sits out its next turn."
+		&"still": text = "Takes two uses. An enemy Copy sits out its next turn."
 	for f in flags:
 		if TAMER_FLAGS.has(f) and f != &"all":
 			text += " " + TAMER_FLAGS[f]

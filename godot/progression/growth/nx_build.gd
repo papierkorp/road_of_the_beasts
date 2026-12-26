@@ -7,7 +7,7 @@ extends RefCounted
 ## The monster `g` as it fights; with `all`, with every skill it knows instead of those it carries.
 static func monster(g: Dictionary, all := false) -> NxUnit:
 	var carried: Variant = null if all else loadout(g)
-	var u := unit(NxContent.species(g.species), g.nodes, g.nature, Growth.stage(g.rank), g.specials, carried)
+	var u := unit(NxContent.species(g.species), g.nodes, g.nature, g.specials, carried)
 	u.rank = Growth.rank_name(g.rank)
 	return u
 
@@ -21,35 +21,33 @@ static func loadout(g: Dictionary) -> Array:
 
 
 ## The monster of a species with the nodes `taken` (their ids, as an Array or as the keys of a Dictionary).
-static func unit(sp: NxMonster, taken, nature: StringName = &"", stage := 1, specials: Array = [], carried: Variant = null) -> NxUnit:
+static func unit(sp: NxMonster, taken, nature: StringName = &"", specials: Array = [], carried: Variant = null) -> NxUnit:
 	var u := NxUnit.new()
 	u.species = sp.id
 	u.look = NxContent.look(sp.id)
 	u.name = sp.display_name
-	u.max_hp = sp.hp
-	u.max_ap = sp.ap
-	u.movement = sp.movement
-	u.speed = sp.speed
-	if NxContent.GROWTH.has(nature):
-		for k in mini(stage - 1, 3):
-			var g: Array = NxContent.GROWTH[nature][k]
-			u.max_hp += int(g[0])
-			u.max_ap += int(g[1])
-			u.movement += int(g[2])
+	u.max_hp = NxContent.stat_start(nature, &"hp")
+	u.max_ap = NxContent.stat_start(nature, &"ap")
+	u.movement = NxContent.stat_start(nature, &"movement")
+	u.speed = NxContent.stat_start(nature, &"speed")
 	for s in sp.skills:
 		u.skills.append(NxContent.card(s))
 		u.skills[-1]["own"] = true
 	u.skills.append(NxContent.card(NxContent.first_skill(sp)))
 	var nodes := NxContent.nodes(sp, nature, specials)
+	if NxContent.stat_start(nature, &"all_instant") > 0:      # a strength like any other: its first step is given
+		nodes.append({id = "", effect = "all_instant", target = "", value = NxContent.stat_start(nature, &"all_instant")})
 	for n in nodes:                       # new skills first, so that a node may change a learned skill
 		if taken.has(n.id) and n.effect == "learn":
 			u.skills.append(NxContent.card(StringName(n.target)))
 	for n in nodes:
-		if not taken.has(n.id):
+		if n.id != "" and not taken.has(n.id):
 			continue
 		_apply_node(u, n)
 		for more: Dictionary in n.get("more", []):      # a node may do a second thing: {effect, target, value}
 			_apply_node(u, more)
+	for c in u.skills:                     # what the imprint of its Element works on
+		c.kin = NxContent.tree(sp.kin).skills.has(c.id)
 	u.hp = u.max_hp
 	u.pace = u.movement
 	if carried != null:                   # it knows more than it carries
@@ -74,6 +72,8 @@ static func _apply_node(u: NxUnit, n: Dictionary) -> void:
 		"trait":
 			if not u.traits.has(StringName(n.target)):
 				u.traits.append(StringName(n.target))
+				if n.target == "brood":
+					u.copies += 1
 		"all_instant", "all_announced":
 			for c in u.skills:
 				var instant: bool = c.kind == &"strike" or c.kind == &"dash"
