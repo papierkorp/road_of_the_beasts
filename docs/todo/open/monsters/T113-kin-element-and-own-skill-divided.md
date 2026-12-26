@@ -2,7 +2,7 @@
 
 **Decided:** the aim (2 to 4 rounds, both sides can react); Kin is position, Element the announced attack; damage at once belongs to own skills; a family of shapes for each Element; what each announced attack does besides; Swarm gives up a Copy; the special branch holds own skills alone; Copy and Statue change places ([decisions.md](../../../decisions.md), Battle).
 **Built/Measured:** nothing; the game and the rule files hold the state before it. No building and no measuring until the user says so.
-**Prerequisites:** —
+**Prerequisites:** T114.
 **Sources:** [battle.md](../../../battle/battle.md), [monsters.md](../../../battle/monsters.md), S073 to S075. The Void is left out.
 
 ## The Draft
@@ -58,11 +58,12 @@ First and second together: push 7, pull 3, Flow 2, hold 2, shift 2. Recall goes 
 
 **Breaking off a waiting attack** belongs to no Element: only to a few own skills (once a battle, draft) and to the tamer (Break). Hunters of Copies deal damage at once from the start, 1 to one target, more by upgrades.
 
-## For the user to decide
+**The own skills:** 32 of each kind; the two monsters of a pair are of different kinds. **The masteries:** Kin one of three (its first skill, its special one, its passive), Element one of two for the Statue, own skill one of two, stat branch one of three; the special branch has none.
 
-1. **The own skills:** 32 of each kind, the two monsters of a pair of different kinds (draft).
-2. **The masteries** (draft): of a Kin one of three: its first skill, its special one, its passive. Of the own skill one of two. The special branch has none, since it holds weaker own skills.
+**The order:** first the 8 Kins, the 8 Elements and 16 own skills (T114), then the user plays, then the other 112.
 
-Later: which skills and traits of today no longer fit; prices of HP; whether battles still go beyond 4 rounds.
+## To do
+
+- After T114 is played: the other 112 own skills; prices of HP; whether battles still go beyond 4 rounds; the rule files.
 
 **Done when:** Kins, Elements and own skills are defined, built as working values, and the rule files say so.
