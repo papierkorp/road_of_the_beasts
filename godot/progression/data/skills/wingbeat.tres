@@ -10,6 +10,6 @@ kind = &"surge"
 cost = 2
 damage = 2
 push = 0
-shape = &"wings"
+shape = &"span"
 reach = 0
 upgrades = Array[Dictionary]([{"name": "Forceful Wingbeat", "effect": "push", "value": 1}, {"name": "Gliding Wingbeat", "effect": "twist", "value": "afterstep"}, {"name": "Fierce Wingbeat", "effect": "damage", "value": 1}])

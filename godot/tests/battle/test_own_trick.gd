@@ -10,6 +10,8 @@ func _duel(skills: Array, traits: Array = [], copies := 1) -> NxBattle:
 	a.traits.assign(traits)
 	NxBattle.SIZE = 7
 	var b := _monster("B", 1, [&"shove", &"lash"], 2)
+	preload("res://tests/battle/shapes.gd").small(a)
+	preload("res://tests/battle/shapes.gd").small(b)
 	var x := NxBattle.new()
 	x.terrain.resize(49)
 	NxBattle._mould(a, 0)
@@ -228,6 +230,7 @@ func test_the_cards_that_move_others() -> void:
 
 func test_the_cards_that_move_its_own_side() -> void:
 	var x := _duel([&"mothflight"], [&"flighthaste"], 2)
+	x.units[2].skills[0].reach = 2
 	x.units[3].pos = Vector2i(5, 4)
 	x.use_skill(0, 1)
 	assert_array([x.units[2].pos, x.units[3].pos, x.units[3].haste_next]).is_equal([Vector2i(5, 4), Vector2i(6, 4), 10])

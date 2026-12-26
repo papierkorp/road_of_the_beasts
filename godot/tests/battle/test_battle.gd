@@ -742,6 +742,7 @@ func _duel(skills: Array, traits: Array = [], copies := 1) -> NxBattle:
 		var elem: bool = id in NxContent.element_ids().map(func(k: StringName) -> StringName: return NxContent.tree(k).skills[0])
 		m.skills[-1].merge({kin = kin, elem = elem, first = NxContent.kin_ids().any(func(k: StringName) -> bool: return NxContent.tree(k).skills[0] == id),
 			special = NxContent.kin_ids().any(func(k: StringName) -> bool: return NxContent.tree(k).skills[2] == id)}, true)
+	preload("res://tests/battle/shapes.gd").small(m)
 	m.traits.assign(traits)
 	m.max_ap = 9
 	var x := _battle(m, _monster("B", 1, [&"ram", &"rend"], 2, 2))

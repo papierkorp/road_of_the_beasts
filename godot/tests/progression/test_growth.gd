@@ -46,7 +46,7 @@ func test_a_node_costs_by_what_it_does_and_each_help_takes_a_fifth_off() -> void
 		Growth.learn(g, "kin", n, {kin = ["ground", "landmark"].slice(0, helps)})
 		assert_int(Growth.spent(g)).is_equal([20, 16, 12][helps])
 	var who := _who(&"stoneward", [], 15, &"nature_bulwark")
-	for want: Array in [["bedrock_up1", 20], ["upheaval_up1", 20], ["shove_up1", 15], ["stat_hp_1", 8], ["stat_hp_2", 10], ["stat_ap_2", 45], ["stat_ap_3", 60], ["stat_movement_1", 18], ["stat_speed_10", 2], ["stat_speed_11", 3], ["stat_speed_99", 11], ["repertoire", 30], ["st_copies", 40], ["st_hits", 60]]:
+	for want: Array in [["bedrock_up1", 20], ["upheaval_up1", 20], ["shove_up1", 15], ["stat_hp_1", 5], ["stat_hp_2", 6], ["stat_ap_2", 45], ["stat_ap_3", 60], ["stat_movement_1", 18], ["stat_speed_10", 2], ["stat_speed_11", 3], ["stat_speed_99", 11], ["repertoire", 30], ["st_copies", 40], ["st_hits", 60]]:
 		assert_int(_price(who, want[0])).is_equal(want[1])
 	for x in Growth.all_nodes(who):
 		assert_bool(x.get("training", false) or Growth.price(x) == 0 or Growth.PRICES.has(Growth.price(x))).is_true()
@@ -145,22 +145,22 @@ func test_a_monster_starts_with_its_own_skill_the_attack_of_its_element_and_the_
 func test_what_a_monster_is_by_itself_and_what_another_gets_of_it() -> void:
 	var plain := NxBuild.monster(_who(&"emberfang"))
 	var stone := NxBuild.monster(_who(&"stoneward", ["bedrock_up1", "bedrock_up2", "bedrock_up3"]))
-	assert_int(stone.max_hp).is_equal(plain.max_hp + 6)
-	assert_int(NxBuild.monster(_who(&"stormhorn")).speed).is_equal(plain.speed + 20)
+	assert_int(stone.max_hp).is_equal(plain.max_hp + 11)
+	assert_int(NxBuild.monster(_who(&"stormhorn")).speed).is_equal(plain.speed + 30)
 	assert_int(NxBuild.monster(_who(&"magmascale")).max_ap).is_equal(plain.max_ap + 1)
 	assert_int(NxBuild.monster(_who(&"mistray")).movement).is_equal(plain.movement + 3)
 	assert_bool(NxBuild.monster(_who(&"windwraith", ["veil_up3"])).traits == ([&"veil", &"veilcall"] as Array[StringName])).is_true()
 	var g := _who(&"emberfang", ["sp_bedrock", "sp_veil", "sp_hush"])
 	g.specials = ["sp_bedrock", "sp_veil", "sp_hush"]
 	var other := NxBuild.monster(g, true)
-	assert_int(other.max_hp).is_equal(plain.max_hp + 2)                # weaker than its own
+	assert_int(other.max_hp).is_equal(plain.max_hp + 3)                # weaker than its own
 	assert_bool(other.traits.has(&"veil")).is_true()
 	assert_bool(other.skills[-1].id == &"hush" and not other.skills[-1].has("own")).is_true()
 
 
 func test_a_second_larger_shape_needs_the_first() -> void:
-	assert_bool(_open(_who(&"emberfang")).has("blaze_up2")).is_false()
-	assert_bool(_open(_who(&"emberfang", ["blaze_up1"])).has("blaze_up2")).is_true()
+	assert_bool(_open(_who(&"drownlily")).has("lilymoat_up2")).is_false()
+	assert_bool(_open(_who(&"drownlily", ["lilymoat_up1"])).has("lilymoat_up2")).is_true()
 
 
 func test_the_element_raises_what_a_monster_gives_its_statue_and_a_path_node_costs_more() -> void:

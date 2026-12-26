@@ -303,7 +303,7 @@ static func place(b: NxBattle) -> Vector2i:
 				else:
 					own = mini(own, d)
 		var mid := absi(c.x * 2 - NxBattle.SIZE + 1) + absi(c.y * 2 - NxBattle.SIZE + 1)
-		var key := [1 if b.on_edge(c) and foe == 99 else 0, -foe if foe < 99 else -mid, -own, hash([c, b.units.size(), hash(b.terrain)]) % 1000]
+		var key := [1 if b.on_edge(c) and (foe == 99 or b.placing.size() + b.units.filter(func(o: NxUnit) -> bool: return o.statue).size() > 2) else 0, -foe if foe < 99 else -mid, -own, hash([c, b.units.size(), hash(b.terrain)]) % 1000]
 		if best_key.is_empty() or key < best_key:
 			best = c
 			best_key = key

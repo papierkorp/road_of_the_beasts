@@ -326,7 +326,7 @@ const TRAITS := {
 	&"firstblow": ["First Blow", "its skills at once deal 1 more damage while it acts first in the round"],
 	&"reserve": ["Reserve", "1 AP it has left at the end of its turn is there in its next one"],
 	&"restless": ["Restless", "may use its own skill twice in a turn"],
-	&"overgrowth": ["Overgrowth", "its own skill grows for all its Copies at once, those that come later too"],
+	&"overgrowth": ["Wild Growth", "its own skill grows for all its Copies at once, those that come later too"],
 	&"flutter": ["Flutter", "after it has announced an attack it has 1 free step, and the squares go with it"],
 	&"flutter2": ["Long Flutter", "Flutter gives 2 free steps"],
 	&"petalveil": ["Petal Veil", "after it has announced an attack the next skill that strikes it deals nothing"],
@@ -352,9 +352,9 @@ const TRAITS := {
 	&"dowry": ["Dowry", "comes with 1 HP more for each Flow on the board, 3 at most"],
 	&"longveil": ["Long Veil", "its first step in a turn leaves a Flow behind it, the way it went"],
 	&"flowspeed": ["Fast Water", "has 5 Speed more for each Flow on the board as a round begins, 20 at most"],
-	&"nightbloom": ["Night Bloom", "has 1 AP more in every turn from round 2 on"],
+	&"nightbloom": ["Night Bloom", "has 1 AP more in every turn from round 3 on"],
 	&"nightdrift": ["Night Air", "Night Bloom gives 1 Movement in every turn too"],
-	&"earlydusk": ["Early Dusk", "Night Bloom begins in round 1"],
+	&"earlydusk": ["Early Dusk", "Night Bloom begins in round 2"],
 	&"mourning": ["Mourning", "has 1 HP more each time another Copy falls, of whichever side, 3 at most"],
 	&"wake": ["Wake", "Mourning gives 1 AP in its next turn too"],
 	&"mournall": ["Long Memory", "a new Copy has 1 HP more for each Copy that has fallen in this battle, 3 at most"],
@@ -382,10 +382,10 @@ const TRAITS := {
 	&"uncoil": ["Uncoiling", "has 2 Movement more each time its announced attack has acted"],
 	&"uncoilpush": ["Sudden Uncoiling", "when its announced attack has acted, everything on the 4 squares around it is pushed 1 outward"],
 	&"uncoilap": ["Spring Coil", "has 1 AP more in a turn in which its announced attack has acted"],
-	&"prowl": ["Unseen", "its steps are free while no enemy Copy stands within 2 squares"],
-	&"prowlnear": ["Deep Shadow", "Unseen ends only beside an enemy Copy"],
+	&"prowl": ["Unseen", "its steps are free while no enemy Copy stands within 3 squares"],
+	&"prowlnear": ["Deep Shadow", "Unseen ends only with an enemy Copy within 2 squares"],
 	&"ambush": ["Ambush", "has 1 AP more in a turn that begins with no enemy Copy within 2 squares"],
-	&"lastember": ["Last Ember", "has 1 AP more in a turn it begins with 1 HP"],
+	&"lastember": ["Last Ember", "has 2 Movement more in a turn it begins with 1 HP"],
 	&"emberspeed": ["Flaring Ember", "has 10 Speed more in a round it begins with 1 HP"],
 	&"emberlarge": ["Funeral Fire", "the attack of its Element is a step larger while it has 1 HP"],
 	&"undying": ["Undying Coals", "the first blow that would fell it leaves it 1 HP, once for each Copy"],
@@ -393,7 +393,6 @@ const TRAITS := {
 	&"longslide": ["Long Slide", "a Flow carries it 2 squares"],
 	&"riverborn": ["River Born", "has 1 AP more in its next turn after a Flow has carried it, 1 a turn at most"],
 	&"slickfur": ["Slick Fur", "after a Flow has carried it the next skill that strikes it deals nothing"],
-	&"heavyfoot": ["Heavy Roots", "a step costs it 1 more"],
 	&"anchored": ["Anchored", "after a turn without a step nothing moves it until its next turn"],
 	&"trample": ["Walking Crag", "a step against a Copy or a Block pushes it on 1 square"],
 	&"seedflight": ["Seed Flight", "a Copy called after the start comes with 2 Movement more"],
@@ -748,7 +747,7 @@ static func _card_text(c: Dictionary, brief: bool) -> String:
 				parts.append(ALSO[c.also])
 			return " · ".join(parts)
 		&"flight":
-			parts.append("at once · every own Copy flies up to %d squares the way it faces" % c.reach)
+			parts.append("at once · every own Copy flies %s the way it faces" % ("1 square" if c.reach == 1 else "up to %d squares" % c.reach))
 			return " · ".join(parts)
 		&"wake":
 			parts.append("at once · runs up to %d squares straight and leaves a Flow the way it ran on every square it left" % c.reach)

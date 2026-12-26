@@ -96,11 +96,16 @@ func test_ap_by_the_place_a_turn_begins_on() -> void:
 func test_ap_by_hp_by_the_round_and_by_who_was_first() -> void:
 	var far := Vector2i(0, 0)
 	assert_array([2, 3, 6].map(func(hp: int) -> int: return _ap(_duel([&"strongback", &"greatbear"]), Vector2i(3, 4), far, hp))).is_equal([3, 4, 5])
-	assert_array([1, 2].map(func(hp: int) -> int: return _ap(_duel([&"lastember"]), Vector2i(3, 4), far, hp))).is_equal([4, 3])
-	var x := _duel([&"nightbloom"])
-	assert_int(x.active().ap).is_equal(3)
-	assert_int(_ap(x, Vector2i(3, 4), far)).is_equal(4)
-	assert_int(_duel([&"nightbloom", &"earlydusk"]).active().ap).is_equal(4)
+	var x := _duel([&"lastember"])
+	var pace := x.active().pace
+	_ap(x, Vector2i(3, 4), far, 1)
+	assert_int(x.units[2].pace).is_equal(pace + 2)
+	for early in [false, true]:                                    # from round 3 on, or from round 2 on
+		x = _duel([&"nightbloom", &"earlydusk"] if early else [&"nightbloom"])
+		var gets := [x.active().ap]
+		for k in 2:
+			gets.append(_ap(x, Vector2i(3, 4), far))
+		assert_array(gets).is_equal([3, 4, 4] if early else [3, 3, 4])
 	x = _duel([&"stormfront", &"stormeye", &"stormwing"])
 	assert_array([x.active().ap, x.active().pace, x.active().ward]).is_equal([4, 4, true])
 	x.units[3].speed = 9                                           # now the enemy acts before it
@@ -150,10 +155,6 @@ func test_free_steps_and_movement() -> void:
 	x = _duel([&"riptide"])
 	x.use_skill(1, 0)
 	assert_int(x.units[2].pace).is_equal(5)
-	x = _duel([&"heavyfoot"])
-	x.step(1)
-	x.step(1)
-	assert_array([x.units[2].pace, x.units[2].ap]).is_equal([0, 2])
 
 
 func test_flutter_steps_after_the_announcement() -> void:

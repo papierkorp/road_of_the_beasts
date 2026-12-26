@@ -28,6 +28,8 @@ func _duel(skills: Array, also: StringName = &"", copies := 1, traits: Array = [
 		a.skills[0].also = also
 	a.traits.assign(traits)
 	var b := _monster("B", 1, [&"shove", &"lash"], 2)
+	preload("res://tests/battle/shapes.gd").small(a)
+	preload("res://tests/battle/shapes.gd").small(b)
 	NxBattle._mould(a, 0)
 	NxBattle._mould(b, 1)
 	x._raise_statue(0, 0, a, Vector2i(3, 6))

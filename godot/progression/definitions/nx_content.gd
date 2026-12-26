@@ -16,7 +16,7 @@ const TAMER_TREE := &"tamer"
 ## monster of talent 2 has on top in its first strength, one of talent 3 in both; it
 ## ends at the same `most`.
 const STATS := {
-	&"hp": {name = "Vitality", word = "HP", start = 1, most = [13, 13], strong = [8, 2, 1], weak = [12, 4, 1], part = 1, given = 1},
+	&"hp": {name = "Vitality", word = "HP", start = 1, most = [13, 13], strong = [5, 1, 1], weak = [8, 2, 1], part = 1, given = 1},
 	&"ap": {name = "Drive", word = "AP", start = 2, most = [5, 4], strong = [30, 15, 1], weak = [45, 20, 1], part = 1, given = 1},
 	&"movement": {name = "Swiftness", word = "Movement", start = 0, most = [8, 8], strong = [12, 4, 1], weak = [18, 6, 1], part = 1, given = 1},
 	&"speed": {name = "Quickness", word = "Speed", start = 1, most = [100, 100], strong = [1, 1, 20], weak = [2, 1, 10], part = 10, given = 10},

@@ -2,7 +2,7 @@
 
 What a monster is and how it grows. The battle: [battle.md](battle.md).
 
-- **Status:** the specification of the rebuild; the stat branches, Kins, Elements, own skills and all numbers are working values until played (T70, T109, T114).
+- **Status:** the specification of the rebuild; stat branches, Kins, Elements, own skills and all numbers are working values until played (T109, T114).
 
 ## 1. A Monster
 
@@ -16,7 +16,7 @@ What a monster is and how it grows. The battle: [battle.md](battle.md).
 - **A monster is the mould of a Statue** whose Copies fight as it ([battle.md §2](battle.md#2-statue-and-copies)).
 - **129 monsters:** two for each pair of Kin and Element, and Voidgazer of the Void, which has no Element.
 - **An attack asks, a Kin answers:** a monster starts with three skills, the attack of its Element, the first of its Kin, which acts at once, and its own; the others are learned. Only own skills deal damage at once.
-- **An own skill is of one of four kinds:** a hunter of Statues (one more announced attack, of an odd shape) · a hunter of Copies (damage at once, 1 at first) · a body (more of a stat) · a trick (a rule of its own). Sixteen monsters have theirs by these kinds; the others keep an announced attack until theirs is made (T113).
+- **An own skill is of one of four kinds:** a hunter of Statues (one more announced attack, of an odd shape) · a hunter of Copies (damage at once, 1 at first) · a body (more of a stat) · a trick (a rule of its own). The two monsters of a pair are of different kinds.
 - **Every monster starts alike:** 1 HP, 2 AP, no Movement, 1 Speed; more is trained ([§6](#6-growth)).
 
 ## 2. Kins
@@ -38,7 +38,7 @@ The Kin says **who stands where:** a passive, two skills of position and one no 
 
 ## 3. Elements
 
-The Element gives **the announced attack,** always with its monster: 2 AP, 2 damage, the first step of its family of shapes ([§4](#4-the-rule-of-the-branches)). Its two more skills deal no damage. It also gives **the Statue** a trait and two paths ([§5](#5-the-statue)).
+The Element gives **the announced attack,** always with its monster: 2 AP, 2 damage, the second step of its family of shapes ([§4](#4-the-rule-of-the-branches)); Shadow begins with the first and 1 damage. Its two more skills deal no damage. It also gives **the Statue** a trait and two paths ([§5](#5-the-statue)).
 
 | Element | Family | What its attack does besides | Two more skills | Statue trait | Statue paths |
 |---|---|---|---|---|---|
@@ -49,13 +49,13 @@ The Element gives **the announced attack,** always with its monster: 2 AP, 2 dam
 | Wind | Far | begins at the second or third square | a square further · Movement | Far Call | Host, Plinth |
 | Thunder | Far | a light mark on a second square of its choice, 2 from its shape at most | slows · hastens | Fresh Call | Call, Plinth |
 | Earth | Around | lays a Block beside its Copy as it announces | lays Blocks · cover against a blow | Splinter | Stone, Host |
-| Shadow | Around | turns a waiting attack in its squares as it announces | turns one at once · steals AP | Last Call | Stone, Call |
+| Shadow | Around | turns a waiting attack in its squares a quarter turn to the right as it announces | turns one at once · steals AP | Last Call | Stone, Call |
 
 **One trigger for the traits that answer:** an enemy Copy announces an attack whose squares hold the Statue (Splinter, Retaliation, Last Call; Wrath lasts while such an attack waits).
 
 ## 4. The Rule of the Branches
 
-**Every skill has up to three upgrades,** the same for every monster that can learn it. The first opens with the skill, the second a stage later, the third two stages later. The attack of an Element: two larger shapes, then 1 damage (Earth: a second Block).
+**Every skill has up to three upgrades,** the same for every monster that can learn it. The first opens with the skill, the second a stage later, the third two stages later. The attack of an Element: a larger shape, a change of its own, then 1 damage (Water and the Void have two).
 
 **Twelve shapes in four families of three,** each a ladder: a shape upgrade is the next step and holds the squares of the one before.
 
@@ -66,7 +66,7 @@ The Element gives **the announced attack,** always with its monster: 2 AP, 2 dam
 | Far | Shot: the second square ahead | Volley: the second and third | Cross: a cross, two squares ahead |
 | Around | Ring: the 4 squares around | Star: 2 squares in all 4 directions | Burst: every square within 2 steps |
 
-**Special shapes** stand on no ladder. Circle: the 8 squares around · Hammer: the square ahead and the 3 behind it · Claws: the 4 squares on the diagonals · Hook: 3 squares ahead and 1 to the side · Cup: 3 sides of the second square ahead, for terrain alone.
+**Special shapes** stand on no ladder. Circle: the 8 squares around · Hammer: the square ahead and the 3 behind it · Claws: the 4 squares on the diagonals · Hook: 3 squares ahead and 1 to the side · Cup: 3 sides of the second square ahead, for terrain alone. Own skills have more; their cards name the squares.
 
 | Branch | Nodes | What stands in it |
 |---|---|---|
@@ -96,7 +96,7 @@ A Statue takes one mastery of the paths walked. What raises it by hits or Copies
 
 Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for the tamer.
 
-- **Skill points (SP)** are the one currency of growth, for monsters and the tamer alike. A new monster has 50; **each step inside a stage gives 15** (45 a stage) and each stage a monster reaches 20: 290 in all. More SP from the overworld: not defined (T67).
+- **Skill points (SP)** are the one currency of growth, for monsters and the tamer alike. A new monster has 50; **each step inside a stage gives 15,** each stage reached 20: 290 in all. More SP from the overworld: not defined (T67).
 - **A node has one of five prices,** by what it does, a training its own (below). Each of two things of the monster's home takes a fifth off ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)):
 
 | Price | What costs it | Full | One help | Both |
@@ -114,9 +114,9 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 
 | Stat | Start | Ends at, talent included | A strength, SP | Another stat, SP |
 |---|---|---|---|---|
-| HP | 1 | 13 | 10, then 3 more each time | 16, then 5 more |
+| HP | 1 | 13 | 5, then 1 more each time | 8, then 2 more |
 | AP | 2 | **5** as a strength, else 4 | 30, then 15 more | 45, then 20 more |
-| Movement | 0 | 8 | 10, then 4 more | 18, then 6 more |
+| Movement | 0 | 8 | 12, then 4 more | 18, then 6 more |
 | Speed | 1 | 100 | 1, and 1 more after every 20 | 2, and 1 more after every 10 |
 
 **10 trainings of Speed count as one node** for the mastery.
@@ -134,7 +134,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 | Blessed | 6 | 30 | 10 |
 
 - **The special branch opens at Core,** at home only by a [Lotus Pool](../inner_world/inner_world.md#growing-at-home). Its nodes are drawn at spawn and seen from then on.
-- **The pool holds own skills of other monsters alone,** in a weaker form: without upgrades and mastery, a body with a smaller leap in its stat. Now: the sixteen.
+- **The pool holds own skills of other monsters alone,** in a weaker form: without upgrades and mastery, a body with a smaller leap in its stat.
 
 ## 8. The Monsters
 

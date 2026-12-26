@@ -660,8 +660,8 @@ func _step_price(dir: int) -> int:
 		if o.alive and not o.statue and o.side != u.side and o.traits.has(&"suction"):
 			var off := (o.pos - u.pos).abs()
 			if off.x + off.y == 1 or (o.traits.has(&"widesuction") and maxi(off.x, off.y) == 1):
-				return 2 + int(u.traits.has(&"heavyfoot"))
-	return 1 + int(u.traits.has(&"heavyfoot"))
+				return 2
+	return 1
 
 
 ## The square a step of the active Copy leads to: the next one, or with Bodiless the one behind who stands there.
@@ -3273,7 +3273,6 @@ func place_ap(u: NxUnit) -> int:
 			&"ambush": more += int(not _foe_within(u, 2))
 			&"strongback": more += int(u.hp >= 3)
 			&"greatbear": more += int(u.hp >= 6)
-			&"lastember": more += int(u.hp == 1)
 			&"oldidol": more += int(int(u.gained.get(&"overgrown", 0)) >= GROWN_MOST)
 	return more
 
@@ -3281,10 +3280,12 @@ func place_ap(u: NxUnit) -> int:
 ## Its turn has begun: it has its AP, and now those of its body.
 func _body_begins(u: NxUnit) -> void:
 	var more := place_ap(u)
-	var bloom: bool = u.traits.has(&"nightbloom") and round_no >= (1 if u.traits.has(&"earlydusk") else 2)
+	var bloom: bool = u.traits.has(&"nightbloom") and round_no >= (2 if u.traits.has(&"earlydusk") else 3)
 	more += int(bloom)
 	if bloom and u.traits.has(&"nightdrift"):
 		u.pace += 1
+	if u.traits.has(&"lastember") and u.hp == 1:
+		u.pace += 2
 	if u.traits.has(&"carrion") and u.copy_of >= 0:
 		var fallen := units[u.copy_of].lost
 		if u.traits.has(&"carrionfeast"):
@@ -3364,7 +3365,7 @@ func _body_announces(u: NxUnit) -> int:
 func _step_free(u: NxUnit) -> bool:
 	if u.traits.has(&"firststep") and u.walked < (2 if u.traits.has(&"firststep2") else 1):
 		return true
-	return u.traits.has(&"prowl") and not _foe_within(u, 1 if u.traits.has(&"prowlnear") else 2)
+	return u.traits.has(&"prowl") and not _foe_within(u, 2 if u.traits.has(&"prowlnear") else 3)
 
 
 ## Whether a step onto the taken square `c` pushes on what is there.

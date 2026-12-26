@@ -23,7 +23,7 @@ extends SceneTree
 #                     `instant:1`, `announced:2` (damage of all such skills)
 #   both=what+what    the same gifts, to both sides in every battle: a way to try another base value
 #   trace             prints what happens in every battle, line by line
-#   detail            lines `TALLY <group> <key> <games> <wins>` for species, Kin, Element, stat branch,
+#   detail            lines `TALLY <group> <key> <games> <wins> <rounds> <under 3> <over 5>` for species, Kin, Element, stat branch,
 #                     node taken, skill carried, and `USE <skill> <uses>`; `HIST` counts the battles by rounds
 
 var opt := {}
@@ -178,19 +178,19 @@ func _initialize() -> void:
 				var won := 1 if b.over and b.winner == side else 0
 				for m: Dictionary in made[side]:
 					var sp := NxContent.species(m.species)
-					_count(tally, "species", String(m.species), won)
-					_count(tally, "kin", String(sp.kin), won)
-					_count(tally, "element", String(sp.element), won)
-					_count(tally, "nature", String(m.nature), won)
+					_count(tally, "species", String(m.species), won, b.round_no)
+					_count(tally, "kin", String(sp.kin), won, b.round_no)
+					_count(tally, "element", String(sp.element), won, b.round_no)
+					_count(tally, "nature", String(m.nature), won, b.round_no)
 					var statue_nodes := 0
 					for id in m.nodes:
-						_count(tally, "node", String(id), won)
+						_count(tally, "node", String(id), won, b.round_no)
 						if String(id).begins_with("st_") or String(id) == "elem_statue":
 							statue_nodes += 1
-					_count(tally, "statue_nodes", str(statue_nodes), won)
+					_count(tally, "statue_nodes", str(statue_nodes), won, b.round_no)
 					for id in m.carried:
-						_count(tally, "carried", String(id), won)
-					_count(tally, "carried_n", str(m.carried.size()), won)
+						_count(tally, "carried", String(id), won, b.round_no)
+					_count(tally, "carried_n", str(m.carried.size()), won, b.round_no)
 	var c := float(count)
 	# ROW | team | rank | board | tamers | battles | mean rounds | under 3 | over 5 | side one / side two / draw | not ended |
 	# first Statue falls (mean round) | announced | losses of HP and hits | Copies felled | tamer skills | last setter won | fastest side won | the side given something won
@@ -203,18 +203,21 @@ func _initialize() -> void:
 	print(line)
 	if detail:
 		for key: String in tally:
-			print("TALLY %s %d %d" % [key, tally[key][0], tally[key][1]])
+			print("TALLY %s %d %d %d %d %d" % ([key] + tally[key]))
 		for key: String in uses:
 			print("USE %s %d" % [key, uses[key]])
 	quit()
 
 
-func _count(tally: Dictionary, group: String, key: String, won: int) -> void:
+func _count(tally: Dictionary, group: String, key: String, won: int, rounds: int) -> void:
 	var k := "%s %s" % [group, key]
 	if not tally.has(k):
-		tally[k] = [0, 0]
+		tally[k] = [0, 0, 0, 0, 0]
 	tally[k][0] += 1
 	tally[k][1] += won
+	tally[k][2] += rounds
+	tally[k][3] += int(rounds < 3)
+	tally[k][4] += int(rounds > 5)
 
 
 ## A monster as `Growth.random_monster` draws it, with what the options fix: its talent, its stat branch,
