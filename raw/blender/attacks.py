@@ -317,10 +317,56 @@ def seedspinner(arm):
     return bones, lunge(0.08, 0.03)
 
 
+def ironmane(arm):
+    """Pounce and bite: it crouches back, springs forward, the forelegs reach, the head snaps down between the spikes."""
+    reach = rest((0.2, 10), (0.32, -50), (0.45, -15))
+    push = rest((0.2, -15), (0.36, 30), (0.5, 8))
+    return {
+        "spine": {"lean": rest((0.2, 8), (0.3, -10), (0.4, 8))},
+        "chest": {"lean": rest((0.2, 6), (0.34, -6))},
+        "neck": {"lean": rest((0.25, -12), (0.36, 16), (0.5, 4))},
+        "head": {"lean": rest((0.25, -16), (0.36, 22), (0.5, 6))},
+        "front_upper.L": {"lean": reach}, "front_upper.R": {"lean": reach},
+        "hind_upper.L": {"lean": push}, "hind_upper.R": {"lean": push},
+        "tail_01": {"lean": rest((0.3, 18))},
+    }, lunge(0.28, 0.06, rest((0.18, -0.04), (0.3, 0.05), (0.4, 0.0)))
+
+
+def galehound(arm):
+    """Lunge and snap: it drops low on its forelegs, the long neck shoots forward, the jaws snap, it springs back."""
+    reach = rest((0.2, 14), (0.3, -40), (0.45, -10))
+    push = rest((0.2, -18), (0.34, 32), (0.5, 10))
+    return {
+        "spine": {"lean": rest((0.2, 10), (0.3, -8), (0.4, 6))},
+        "chest": {"lean": rest((0.2, 8), (0.34, -8))},
+        "neck": {"lean": rest((0.2, -14), (0.34, 22), (0.5, 6))},
+        "head": {"lean": rest((0.2, -22), (0.34, 26), (0.5, 8))},
+        "front_upper.L": {"lean": reach}, "front_upper.R": {"lean": reach},
+        "hind_upper.L": {"lean": push}, "hind_upper.R": {"lean": push},
+        "tail_01": {"lean": rest((0.3, 16))}, "tail_02": {"lean": rest((0.3, 12))},
+    }, lunge(0.3, 0.07, rest((0.18, -0.04), (0.3, 0.05), (0.4, 0.0)))
+
+
+def bladetail(arm):
+    """Blade lash: the body turns away and the tail winds back, then the body turns in and the tail whips its blade across."""
+    chain = ("tail_01", "tail_02", "tail_03", "tail_04", "tail_05", "tail_06")
+    bones = {
+        "spine": {"side": rest((0.25, -18), (0.36, 22), (0.55, 4))},
+        "chest": {"side": rest((0.25, -10), (0.36, 12))},
+        "neck_01": {"side": rest((0.25, 5), (0.36, -7))}, "neck_02": {"side": rest((0.25, 5), (0.36, -7))},
+        "head": {"lean": rest((0.25, -8), (0.36, 6))},
+        "front_upper.L": {"lean": rest((0.25, 8), (0.36, -12))}, "front_upper.R": {"lean": rest((0.25, 8), (0.36, -12))},
+    }
+    for i, n in enumerate(chain):
+        bones[n] = {"side": rest((0.25, -14 - 2 * i), (0.36, 34 + 4 * i), (0.55, 6)), "lean": rest((0.25, -6), (0.36, 10))}
+    bones["blade"] = {"side": rest((0.25, -10), (0.36, 24), (0.55, 4))}
+    return bones, lunge(0.1, 0.03)
+
+
 STYLES = {f.__name__: f for f in (emberfang, riverclaw, mossback, cragboar, thornback, tidestele, magmascale, reedtoad,
                                   rootcrag, mossidol, stoneward, tombwarrior, gloomcap, seedspinner,
                                   nightcoil, raincrane, kilnguard, drownlily, ashbloom, gravecrawler, silkbrood,
-                                  leechtide, abysskraken, hookvine, bladebamboo)}
+                                  leechtide, abysskraken, hookvine, bladebamboo, ironmane, galehound, bladetail)}
 
 
 def make(arm, model):

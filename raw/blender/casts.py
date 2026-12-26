@@ -24,7 +24,7 @@ FACING = {"bloomwing": (None, None), "emberspit": (None, None), "bladesoul": (No
 # the end of the wind-up of each attack, a share of the clip
 WIND = {"emberfang": 0.2, "cragboar": 0.2, "kilnguard": 0.3, "driftwisp": 0.22, "windwraith": 0.12, "duskbat": 0.2,
         "mistray": 0.28, "dunecrawler": 0.36, "dustvulture": 0.36, "razorcrow": 0.36, "hookvine": 0.28,
-        "bladebamboo": 0.28, "rootcrag": 0.28, "mossidol": 0.28, "stoneward": 0.28, "tombwarrior": 0.28, "gloomcap": 0.28, "seedspinner": 0.28}
+        "bladebamboo": 0.28, "rootcrag": 0.28, "ironmane": 0.2, "galehound": 0.2, "bladetail": 0.3, "mossidol": 0.28, "stoneward": 0.28, "tombwarrior": 0.28, "gloomcap": 0.28, "seedspinner": 0.28}
 TREMBLE = 0.006                       # units of the model, up and down
 TREMBLE_BEATS = 4                     # a second
 SWELL = {"reedtoad": 1.08}            # the root grows by so much at the height of its Cast
@@ -358,11 +358,31 @@ def seedspinner(c):
     return b, {"up": peak(0.02)}
 
 
+def ironmane(c):
+    """Howl: the head comes up and back, the chest swells, the forelegs plant."""
+    return {"spine": {"lean": peak(-4)}, "chest": {"lean": peak(-10)}, "neck": {"lean": peak(-22)},
+            "head": {"lean": peak(-30)}, "tail_01": {"lean": peak(8)}}, {"up": peak(0.02)}
+
+
+def galehound(c):
+    """Howl: the head rises, the neck stretches, the scarf and the tail lift."""
+    return {"spine": {"lean": peak(-5)}, "chest": {"lean": peak(-12)}, "neck": {"lean": peak(-26)},
+            "head": {"lean": peak(-34)}, "tail_01": {"lean": peak(-10)}, "tail_02": {"lean": peak(-8)}}, {"up": peak(0.02)}
+
+
+def bladetail(c):
+    """Raise the blade: the head lifts, the tail rises and stands the blade upright behind it."""
+    b = {"neck_01": {"lean": peak(-5)}, "neck_02": {"lean": peak(-5)}, "head": {"lean": peak(-14)}}
+    for n, v in (("tail_01", 6), ("tail_02", 8), ("tail_03", 10), ("tail_04", 10), ("tail_05", 8), ("tail_06", 6)):
+        b[n] = {"lean": peak(v)}
+    return b, {"up": peak(0.02)}
+
+
 STYLES = {f.__name__: f for f in (emberfang, riverclaw, mossback, cragboar, thornback, tidestele, magmascale, reedtoad,
                                   rootcrag, mossidol, stoneward, tombwarrior, gloomcap, seedspinner,
                                   nightcoil, duskbat, bloomwing, emberspit, raincrane, mistray, bladesoul, windwraith,
                                   driftwisp, kilnguard, drownlily, ashbloom, gravecrawler, silkbrood, leechtide,
-                                  abysskraken, dunecrawler, dustvulture, hookvine, bladebamboo)}
+                                  abysskraken, dunecrawler, dustvulture, hookvine, bladebamboo, ironmane, galehound, bladetail)}
 STYLES["razorcrow"] = dustvulture  # the same bones (razorcrow.py)
 
 

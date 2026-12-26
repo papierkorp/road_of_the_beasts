@@ -109,3 +109,39 @@ def make_idle(arm, frames=48):
     return act
 
 
+
+
+def limit_to_color(mesh, bone, keep, fallback, where=None):
+    """A small part that hangs from a thick one (a scarf, a chain) takes the weights of every point near it, since the
+    bone lies in the middle of the body. Only the points whose colour in the texture passes `keep(r, g, b)` keep their
+    weight on `bone`; the weight of the others goes to the group `fallback`. The colour of a point is the mean of the
+    colours at its uv of every corner. `where(point)`, if given, must hold for the point in the world as well (the red of a
+    mouth is no scarf)."""
+    import numpy as np
+    me = mesh.data
+    img = next(i for i in bpy.data.images if "basecolor" in i.name)
+    w, h = img.size
+    px = np.empty(w * h * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    px = px.reshape(h, w, 4)
+    uv = me.uv_layers.active.data
+    total = np.zeros((len(me.vertices), 3))
+    count = np.zeros(len(me.vertices))
+    for loop in me.loops:
+        u, v = uv[loop.index].uv
+        total[loop.vertex_index] += px[min(h - 1, max(0, int(v * h))), min(w - 1, max(0, int(u * w))), :3]
+        count[loop.vertex_index] += 1
+    colour = total / np.maximum(count, 1)[:, None]
+    group, back = mesh.vertex_groups[bone], mesh.vertex_groups[fallback]
+    kept = 0
+    for i, v in enumerate(me.vertices):
+        weight = next((g.weight for g in v.groups if g.group == group.index), None)
+        if weight is None:
+            continue
+        r, g, b = colour[i]
+        if keep(r, g, b) and (where is None or where(mesh.matrix_world @ v.co)):
+            kept += 1
+        else:
+            group.remove([i])
+            back.add([i], weight, "ADD")
+    return kept
