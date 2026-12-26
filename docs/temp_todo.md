@@ -43,7 +43,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
 | 1 | Monsters: may an own skill deal damage at once from the start | yes for hunters of Copies, 1 damage to one target; more from the second stage | T113 |
-| 2 | Monsters: the three skills of each Kin, without damage | the table in the task; the third of Swarm and Aquatic are open | T113 |
+| 2 | Monsters: two skills of position and a special one for each Kin; a Flow carries before the announced attack acts | yes to both; the table in the task | T113 |
 | 3 | Progression and economy: what other tamers pay for nodes; the first quest; amounts of Qi and spirit stones | wild full, middle regions one help, strong tamers both; the rest no draft yet | T96 |
 | 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
 | 5 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
