@@ -7,11 +7,20 @@
 
 ## For the user to decide
 
-Drafts:
+The draft of all of it: [content_draft.md](../../../battle/content_draft.md).
 
-1. **The Element changes the skills of the Kin:** one node per Element that adds one thing to every skill at once of the Kin, so that each pair plays its own way.
-2. **Two monsters of a pair by two ways to win:** one made to hit the Statue, one made to fell Copies; no Kin may then stand for one way alone. Beast does (damage up close): it would become the one that follows, stepping after what it struck.
-3. **About six more things an own skill may do besides:** its Copy lands on the struck square · breaks the announced attack of who is struck · changes places with who is struck · calls a missing own Copy when it fells one · more damage to who stands at a Block or at the edge · one more is open.
-4. **Try it on 8 pairs first,** one for each Kin and each Element, before 64 more are made.
+1. **The answer is safe** (its §2): no announced attack acts before every enemy Copy on the board has had a turn, whatever changes Speed in the battle. Without it Speed cannot be changed in the battle.
+2. **The eight Kins** (§3): each acts its own way.
+3. **The eight Elements** (§4): an imprint on every skill at once of the Kin.
+4. **The special pool** holds the skills of all other Kins and Elements.
+5. **The 128 own skills** (§6): two for a pair, one made for the Statue, one for the Copies; eight clearly stronger.
+6. **Build 8 pairs first** (16 monsters, one pair for each Kin and each Element), then the rest.
+
+Not in the draft, open ideas: traps and lasting effects on squares; stealing HP, which needs healing back in some form.
+
+## To do
+
+- After the points: the masteries of Kins, Elements and own skills by the new content.
+- 64 new monsters need a picture and a model each.
 
 **Done when:** the points are decided and the 8 pairs are played.

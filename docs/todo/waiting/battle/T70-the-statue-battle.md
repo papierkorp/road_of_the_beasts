@@ -14,7 +14,6 @@ After playing:
 - Do Copies come back too fast or too slowly? What makes three against one stand?
 - The tamer: which skills, upgrades and passives stay, and are 180 SP right for them?
 - A void to push into: wanted or not.
-- **Losing without a turn of one's own:** in one battle watched at Core, Stillness on the only Copy, Trade Places and an announced attack in round 1 felled the Statue in round 2 before its side had acted. Idea of the user: tamer skills from round 2 on, in round 1 only by a mastery or a dear node; Stillness stays and shall be dear (draft: it takes both uses of a battle).
 
 ## To confirm (chosen without the user)
 

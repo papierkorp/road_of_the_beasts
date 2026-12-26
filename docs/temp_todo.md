@@ -20,7 +20,7 @@ Handover of 2026-12-26.
 
 - **Read first:** [vision.md](vision.md). The rules of battle, monsters and tamer are settled, the numbers stay working values; the game is rebuilt in a new repository the user creates, by [architecture.md](architecture.md), once the overworld is designed and built in `godot/` (T72, T67). The priority is the battle and the two progressions, without regard to the overworld.
 - **The rework is a draft** (T70; [monsters.md](battle/monsters.md)): 64 monsters, the 53 new ones not measured and not played; measured with the AI only ([S065 to S070](simulation_log.md)).
-- **The progression was reviewed and changed (2026-12-26):** Speed and Movement for Tempo, five prices with a fifth off for each help, the first Kin skill from the start, the Element's skill at once first, one upgrade for the own mastery, growth by the stat branch (a draft, T109) ([decisions.md](decisions.md)); the stats and what sets Kin, Element and own skill apart are talked over first (T109, T108), without measuring; built, not played, not measured; S071 and older series compare no longer.
+- **The progression was reviewed and changed (2026-12-26):** Speed and Movement for Tempo, five prices with a fifth off for each help, the first Kin skill from the start ([decisions.md](decisions.md)); built, not played, not measured; S071 and older series compare no longer. **A draft of new Kins, Elements, stat branches and 128 own skills** stands in [content_draft.md](battle/content_draft.md): nothing of it is built; the details are talked over first, without measuring (T108, T109).
 - **The build:** setup, random battle, an AI battle, a show board, the overview, the overworld demo, the inner world ([godot/README.md](../godot/README.md)); **the battle is told everything it uses (`BattleSetup`) and there is one progression (`Growth`)**, the borders checked by a test ([architecture.md §1](architecture.md#1-principles)); one pause menu (`pause`, Escape); `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
 - **The models** (T63, T75, T79): 35 species are 3D models (`look/figures/monsters/*.glb`, Git LFS). **Motion is made in the model file with Blender, Godot code for it is kept small** ([raw/README.md](../raw/README.md)). None played.
 - **The look of the screens:** lacquer and bronze everywhere (`UiTheme`); the pictures of the monsters come from their models (`tools/portraits.gd -- models`).
@@ -30,9 +30,10 @@ Handover of 2026-12-26.
 - **The inner world** (T86, T90, T91): growing is built there to try, by skill points, prices by the home, the bond and blueprints with wishes; battle and setup use the same growth, so random monsters learn about 10 nodes. The crafts have a file of their own ([crafts.md](inner_world/crafts.md)).
 - **Raw files** lie in `raw/` beside `godot/` ([raw/README.md](../raw/README.md)); the originals of 11 models are still on the user's Windows machine (T79).
 - **Next, in this order:**
-  1. **User:** plays one against one at the first stage and at Core with the changed progression (T70), tries growing in the inner world (T91), then talks over T90 and T96; crafts, collection and story later.
-  2. Agent: lays the city out on the map with blocks (gate, square, street, guild halls, trading house); **User:** makes its few large pictures ([outside.md](concept_art/overworld/buildings/outside.md); T74).
-  3. Later: the grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105): breadth before depth.
+  1. **User:** looks through [content_draft.md](battle/content_draft.md) and decides T109 and T108; growing in the inner world (T91), T90 and T96 later.
+  2. Agent: builds the tamer rule of round 1 (T110); after the decisions the stat branches and the first 8 pairs.
+  3. Agent: lays the city out on the map with blocks (gate, square, street, guild halls, trading house); **User:** makes its few large pictures ([outside.md](concept_art/overworld/buildings/outside.md); T74).
+  4. Later: the grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105): breadth before depth.
 - **Not looked through:** T63, T67 and T72 were not touched. **Nobody checked:** the reworked content by hand; the battle on a phone; the new motions in the game.
 - **Tests:** 48 cases, 0 failures, run on 2026-12-26, headless.
 
@@ -42,8 +43,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Stats: the same start for all, two strengths of five drawn, steps bought several times, talent for more steps | as drafted | T109 |
-| 2 | What sets Kin, Element and own skill apart: the Element changes the skills of the Kin; hunter of Statues and of Copies; 8 pairs first | as drafted | T108 |
+| 1 | Stats: everyone starts with 2 HP (or 1), 2 AP, 0 Movement, 1 Speed; eight branches with two strengths each, two stats shut out | 2 HP, the eight branches as drafted | T109 |
+| 2 | The new Kins, Elements with an imprint and 128 own skills; no announced attack acts before it could be answered; 8 pairs first | as drafted | T108 |
 | 3 | Progression and economy: what other tamers pay for nodes; the first quest; amounts of Qi and spirit stones | wild full, middle regions one help, strong tamers both; the rest no draft yet | T96 |
 | 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
 | 5 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
@@ -106,6 +107,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T63 | [The Look of the Screens and Figures](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
 | T72 | [The Rebuild in a New Repository](todo/waiting/project/T72-the-rebuild-in-a-new-repository.md) | waiting | project |
 | T89 | [Keys in the Settings](todo/waiting/project/T89-keys-in-the-settings.md) | waiting | project |
+| T110 | [Tamer Skills From Round 2](todo/open/battle/T110-tamer-skills-from-round-2.md) | open | battle |
 | T99 | [Things move in the world](todo/open/inner_world/T99-things-move-in-the-world.md) | open | inner_world |
 | T101 | [The style of the world next to the monsters](todo/open/inner_world/T101-the-style-of-the-world-next-to-the-monsters.md) | open | inner_world |
 | T104 | [Every picture in the pixel look](todo/open/inner_world/T104-every-picture-in-the-pixel-look.md) | open | inner_world |

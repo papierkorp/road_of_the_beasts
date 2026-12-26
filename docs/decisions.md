@@ -207,6 +207,11 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-26 | First Move gives Speed | The passive adds Speed to the own Copies; a working value | settling a tie | with Speed from 1 to 100 a tie is rare | [tamer.md §4](battle/tamer.md#4-passives) |
 | 2026-12-26 | Own skills need not be even | The own skills of the monsters need not be equally strong, a few may be much stronger | balancing them against each other | it belongs to a monster collector | T108 |
 | 2026-12-26 | Collecting the same monster shall pay | Several of one species are worth catching, since their stats and talents differ and one wants the best; how is open (T109) | fewer things drawn, so that nobody catches the same one again (recommended by the agent) | it is part of collecting | T109 |
+| 2026-12-26 | Tamer skills from round 2 | In round 1 the tamer uses no skill; a dear node (60 SP) allows it in round 1 on own Copies alone; a working value | tamer skills from the first turn | nobody loses before having acted | [tamer.md §1](battle/tamer.md#1-using-tamer-skills) |
+| 2026-12-26 | Stillness takes both uses | Stillness takes two uses of a battle; a working value | one use as any other | taking a turn away is strong; it stays, but dear | [tamer.md §3](battle/tamer.md#3-skills-and-their-upgrades) |
+| 2026-12-26 | The race for Speed is wanted | That players raise Speed to act before each other is intended | damping it | it is a choice of the player | T109 |
+| 2026-12-26 | Stats come from the stat branch | No start stats by species and no Speed drawn by it: every monster starts alike and grows by a stat branch that allows some stats and not others; which branches and which start is open (T109) | start stats and Speed by species; every stat open to everyone | a Speed given at random says nothing; what is not possible makes a monster itself | T109 |
+| 2026-12-26 | Wanted among the new effects | Felling an own Copy for an effect, effects when a Copy falls, and the Statue as the place a skill goes out from; traps and lasting effects on squares are only noted as ideas | — | the user likes them; the skills are drafts | T108 |
 
 ## Overworld
 
