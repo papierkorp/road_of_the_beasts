@@ -21,18 +21,7 @@ def segment_distance(p, a, b):
     return (p - (a + ab * t)).length
 
 
-def make_rig(mesh, bones):
-    data = bpy.data.armatures.new("Armature")
-    arm = bpy.data.objects.new("Armature", data)
-    bpy.context.scene.collection.objects.link(arm)
-    bpy.context.view_layer.objects.active = arm
-    bpy.ops.object.mode_set(mode="EDIT")
-    for name, (head, tail, parent) in bones.items():
-        b = data.edit_bones.new(name)
-        b.head, b.tail = Vector(head), Vector(tail)
-        if parent:
-            b.parent = data.edit_bones[parent]
-    bpy.ops.object.mode_set(mode="OBJECT")
+def _by_distance(mesh, bones):
     # the weights: every point by its distance along the surface to every bone, the nearest ones most. Along the
     # surface, since the tip of a hook lies against the claws of a foot, and by the straight line they would share
     # their weights. The points of a seam (a place twice in the mesh) are one point here.
@@ -83,6 +72,24 @@ def make_rig(mesh, bones):
         total = sum(w.values())
         weights.append({n: x / total for n, x in w.items()})
     bm.free()
+    return weights
+
+
+def make_rig(mesh, bones, weights=None):
+    """`weights`: [{bone: weight}] for every point of the mesh (surface.py), else by the distance along the surface."""
+    data = bpy.data.armatures.new("Armature")
+    arm = bpy.data.objects.new("Armature", data)
+    bpy.context.scene.collection.objects.link(arm)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    for name, (head, tail, parent) in bones.items():
+        b = data.edit_bones.new(name)
+        b.head, b.tail = Vector(head), Vector(tail)
+        if parent:
+            b.parent = data.edit_bones[parent]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    if weights is None:
+        weights = _by_distance(mesh, bones)
     groups = {n: mesh.vertex_groups.new(name=n) for n in bones}
     for i, w in enumerate(weights):
         top = [kv for kv in sorted(w.items(), key=lambda kv: -kv[1])[:MOST] if kv[1] >= LEAST]

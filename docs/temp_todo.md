@@ -16,12 +16,12 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-Handover of 2026-12-26.
+Handover of 2026-12-27.
 
 - **Read first:** [vision.md](vision.md). Priority: the battle and the two progressions. The rebuild in a new repository ([architecture.md](architecture.md)) comes once the overworld is designed and built in `godot/` (T72, T67).
 - **The progression is an experiment, all of it working values** ([monsters.md](battle/monsters.md)). **Divided anew and built on 2026-12-26 (T114):** Kin is position without damage, the Element brings the announced attack every monster has from the start, a Flow carries before the attack acts, the special branch holds weaker own skills alone; **16 monsters** have a new own skill of four kinds, the other 112 keep an older announced attack until those are played (T113). Stats are trained freely, six stat branches, two builds (T107, T109). **Neither measured nor played;** S073 to S075 measured the state before it. **No measuring until the user asks for it.**
 - **The build:** setup, random battle, an AI battle, a show board, the overview, the overworld demo, the inner world ([godot/README.md](../godot/README.md)); one progression (`Growth`) for all; `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
-- **The models** (T63, T75, T79): 38 species are 3D models (`look/figures/monsters/*.glb`, Git LFS). **Motion is made in the model file with Blender, Godot code for it is kept small** ([raw/README.md](../raw/README.md)). None played. The newest three (Ironmane, Galehound, Bladetail) are rigged by hand with `raw/blender/quadruped.py`; their gait, attack and death are seen in Blender frames only.
+- **The models** (T63, T75, T79): 40 species are 3D models (`look/figures/monsters/*.glb`, Git LFS). **Motion is made in the model file with Blender, Godot code for it is kept small** ([raw/README.md](../raw/README.md)). None played. The newest three (Ironmane, Galehound, Bladetail) are rigged by hand with `raw/blender/quadruped.py`; their gait, attack and death are seen in Blender frames only. Boilcrab and Cinderwasps are rigged and animated by hand too (limbs cut along the surface, `raw/blender/surface.py`), seen as still frames in the game's renderer, not in a battle.
 - **The look of the screens:** lacquer and bronze everywhere (`UiTheme`); the pictures of the monsters come from `tools/portraits.gd`.
 - **The look of the world (T101):** muted pixel art, style 1 (sage, olive, slate), camera at **60°**, working values; the user likes it on the map (`world_demo.tscn`, Overworld → a look). [pixel_style.md](concept_art/pixel_style.md).
 - **Pictures (T104):** in the inner world plain blocks with names and plain grounds stand in (`overworld/placeholder.gd`); a picture put into the folder takes its place (`tools/picture_rules.gd`, `tools/picture_intake.gd`).
