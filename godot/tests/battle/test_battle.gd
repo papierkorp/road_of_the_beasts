@@ -1524,3 +1524,71 @@ func test_masteries_that_lengthen_what_a_kin_does() -> void:
 	x.step(0)
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 2))
 	assert_int(x.units[2].pace).is_equal(3)
+
+
+## A card with one of its upgrades that is no number.
+func _with(x: NxBattle, i: int, also: StringName, more := {}) -> void:
+	x.units[2].skills[i] = x.units[2].skills[i].merged({also = also}.merged(more), true)
+
+
+func test_upgrades_of_the_skills_of_kins_and_elements_that_are_no_number() -> void:
+	var x := _duel([&"tailwind", &"quicken", &"stoneskin", &"gather"], [], 2)      # shared
+	x.units[3].pos = Vector2i(2, 4)
+	for i in 4:
+		_with(x, i, &"shared")
+		x.use_skill(i, 0)
+	assert_array([x.units[3].pace, x.units[3].haste_next, x.units[3].ward, x.units[3].boost]).is_equal([x.units[2].pace, 10, true, 2])
+	x = _duel([&"barbs", &"needles"])                              # lasting: for the attack after the next too
+	_with(x, 0, &"lasting")
+	x.use_skill(0, 0)
+	x.use_skill(1, 0)
+	assert_int(x.units[2].barbed).is_equal(1)
+	_until_turn_of(x, x.units[2])
+	x.use_skill(1, 0)
+	assert_int(x.units[2].barbed).is_equal(0)
+	x = _duel([&"stoke", &"blaze"])                                # the light mark deals 2
+	_with(x, 0, &"bright")
+	x.use_skill(0, 0)
+	x.use_skill(1, 0)
+	assert_int(x.light_damage(x.pending_card(x.units[2]))).is_equal(2)
+	assert_bool(x.units[2].bright).is_false()
+	x = _duel([&"burnout"])                                        # falls a turn later
+	_with(x, 0, &"later")
+	x.use_skill(0, 0)
+	x.end_turn()
+	_until_turn_of(x, x.units[2])
+	x.end_turn()
+	assert_bool(x.units[2].alive).is_true()
+	_until_turn_of(x, x.units[2])
+	x.end_turn()
+	assert_bool(x.units[2].alive).is_false()
+	x = _duel([&"hightide"])                                       # lays a Flow, and all Flows carry
+	_with(x, 0, &"surging", {reach = 1})
+	x.units[3].pos = Vector2i(5, 3)
+	x.terrain[3 * 7 + 5] = NxBattle.FLOW_N
+	x.use_skill(0, 1)
+	assert_that(x.units[3].pos).is_equal(Vector2i(6, 3))
+	assert_int(x.ground(Vector2i(4, 4))).is_equal(NxBattle.FLOW_N + 1)
+	x = _duel([&"ram"])                                            # breaks the Block in its way
+	_with(x, 0, &"breach")
+	x.units[3].pos = Vector2i(3, 2)
+	x.terrain[3 * 7 + 3] = NxBattle.BLOCK
+	x.use_skill(0, 0)
+	assert_that(x.units[2].pos).is_equal(Vector2i(3, 3))
+	assert_that(x.units[3].pos).is_equal(Vector2i(3, 1))
+	x = _duel([&"runner", &"wave"])                                # the skill that goes out is a step larger
+	_with(x, 0, &"broad", {reach = 1})
+	var pace := x.units[2].pace
+	x.use_skill(0, 0, x.units[0].pos)
+	assert_int(x.units[2].pace).is_equal(pace + 1)
+	assert_int(x.area(x.units[2], x.units[2].skills[1], 0).size()).is_equal(2)
+	x.use_skill(1, 0)
+	assert_int(x.pending_area(x.units[2]).size()).is_equal(2)
+	x = _duel([&"bloom", &"longwind", &"jolt"])
+	_with(x, 0, &"hale")
+	_with(x, 1, &"glide")
+	_with(x, 2, &"slow2")
+	pace = x.units[2].pace
+	for i in 3:
+		x.use_skill(i, 0)
+	assert_array([x.units[2].hp, x.units[2].pace, x.units[3].haste_next]).is_equal([4, pace + 1, -20])

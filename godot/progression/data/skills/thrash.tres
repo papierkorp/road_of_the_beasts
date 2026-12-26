@@ -12,4 +12,4 @@ damage = 0
 push = -1
 shape = &"arc"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Wide Thrash", "effect": "shape", "value": "wide"}, {"name": "Strong Thrash", "effect": "push", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Wide Thrash", "effect": "shape", "value": "wide"}, {"name": "Strong Thrash", "effect": "push", "value": 1}, {"name": "Vast Thrash", "effect": "shape", "value": "block"}])

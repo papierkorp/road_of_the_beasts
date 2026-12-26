@@ -13,4 +13,4 @@ push = 1
 shape = &"front"
 reach = 0
 also = &"pack"
-upgrades = Array[Dictionary]([{"name": "Strong Jostle", "effect": "push", "value": 1}, {"name": "Long Jostle", "effect": "shape", "value": "line2"}])
+upgrades = Array[Dictionary]([{"name": "Strong Jostle", "effect": "push", "value": 1}, {"name": "Long Jostle", "effect": "shape", "value": "line2"}, {"name": "Longer Jostle", "effect": "shape", "value": "line3"}])

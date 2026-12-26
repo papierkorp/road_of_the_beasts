@@ -818,11 +818,14 @@ func settled(u: NxUnit, card: Dictionary, dir: int, at := NOWHERE) -> Dictionary
 		wider = 1 if card.also == &"kindle" and range(4).any(func(d: int) -> bool: return _offered(u, d) != null) else 0}
 	if u.via >= 0 and card.kind == &"surge":
 		out.via = u.via
+		out.thick = u.thick
 	if card.get("elem", false):
 		out.swell = u.stoked
 		out.barb = u.barbed
 		if u.tempered:
 			out.sure = true
+		if u.bright:
+			out.bright = true
 	if card.also in [&"gap", &"fork"]:
 		var chosen := picks(u, card, dir)
 		if not chosen.is_empty():
@@ -860,7 +863,8 @@ func use_skill(i: int, dir: int, at := NOWHERE) -> bool:
 	_carried.clear()
 	u.stride = false
 	if card.kind == &"gather":
-		u.boost += int(card.damage)
+		for o in _shares(u, card):
+			o.boost += int(card.damage)
 		_log("use", u, "%s uses %s: +%d AP in its next turn" % [u.name, card.name, int(card.damage)], 0, u.pos, u.pos)
 		events[-1].kind = card.kind
 		_after_action()
@@ -878,9 +882,15 @@ func use_skill(i: int, dir: int, at := NOWHERE) -> bool:
 			u.via = -1
 		if card.get("elem", false):
 			u.stoked = 0
-			u.barbed = 0
-			u.tempered = false
-			u.ebbing = 0
+			u.bright = false
+			for what: StringName in [&"barb", &"temper", &"ebb"]:
+				if u.lasting.has(what):
+					u.lasting.erase(what)
+					continue
+				match what:
+					&"barb": u.barbed = 0
+					&"temper": u.tempered = false
+					&"ebb": u.ebbing = 0
 			u.further = 0
 		if card.also == &"kindle":
 			for d in BESIDE:
@@ -912,9 +922,12 @@ func use_skill(i: int, dir: int, at := NOWHERE) -> bool:
 		events[-1].kind = card.kind
 		if card.kind == &"runner":
 			u.via = unit_at(at).index
+			u.thick = card.also == &"broad"
+			u.pace += int(card.reach)
 		else:
 			_enter(u, at, "teleport")
 			_push_around(u, skill_push(u, card))
+			u.ward = u.ward or card.also == &"ward"
 		_after_action()
 		return true
 	_log("use", u, "%s uses %s" % [u.name, card.name], 0, u.pos, u.pos + DIRS[dir])
@@ -947,7 +960,7 @@ func _as_announced(u: NxUnit, card: Dictionary, dir: int, at: Vector2i) -> void:
 			for c in pending_area(u):
 				var t := unit_at(c)
 				if t != null and t.side != u.side and _turns(t):
-					_turn(t, dir)
+					_turn(t, (int(t.pending.dir) + 1) % 4)
 					break
 
 
@@ -1066,12 +1079,16 @@ func _on_itself(u: NxUnit, card: Dictionary) -> void:
 	match card.kind:
 		&"burnout":
 			u.ap += by
-			u.burning = 2                       # the end of this turn is the first
-			_log("ap", u, "%s: +%d AP; it falls at the end of its next turn" % [u.name, by])
+			u.burning = 3 if card.also == &"later" else 2      # the end of this turn is the first
+			_log("ap", u, "%s: +%d AP; it falls at the end of its %s" % [u.name, by, "second turn from now" if card.also == &"later" else "next turn"])
 		&"bloom":
 			u.bloomed += by
+			if card.also == &"hale":
+				u.max_hp += 1
+				u.hp += 1
 		&"stoke":
 			u.stoked += by
+			u.bright = u.bright or card.also == &"bright"
 		&"barb":
 			u.barbed += by
 		&"temper":
@@ -1081,6 +1098,7 @@ func _on_itself(u: NxUnit, card: Dictionary) -> void:
 			u.ebbing += by
 		&"farther":
 			u.further += by
+			u.pace += 1 if card.also == &"glide" else 0
 		&"stand":
 			u.fast = true
 			u.brace = u.brace or by > 0
@@ -1100,12 +1118,27 @@ func _on_itself(u: NxUnit, card: Dictionary) -> void:
 					o.hp += by
 					_log("heal", o, "%s: +%d HP (%s)" % [o.name, by, card.name], by, o.pos, o.pos)
 		&"ward":
-			u.ward = true
-			u.boost += by
+			for o in _shares(u, card):
+				o.ward = true
+				o.boost += by
 		&"tailwind":
-			u.pace += by
+			for o in _shares(u, card):
+				o.pace += by
 		&"quicken":
-			_hasten(u, by)
+			for o in _shares(u, card):
+				_hasten(o, by)
+	if card.also == &"lasting" and not u.lasting.has(card.kind):
+		u.lasting.append(card.kind)
+
+
+## For whom a skill on oneself works: its Copy, and by its upgrade the own Copies on the 4 squares around it.
+func _shares(u: NxUnit, card: Dictionary) -> Array[NxUnit]:
+	var out: Array[NxUnit] = [u]
+	if card.also == &"shared":
+		for o in living(u.side):
+			if o != u and _steps_apart(o, u) == 1:
+				out.append(o)
+	return out
 
 
 ## The own Copy ahead that may fall for an attack (`kindle`).
@@ -1474,6 +1507,8 @@ func widened(u: NxUnit, card: Dictionary) -> Dictionary:
 	var steps := u.grown if card.get("own", false) else 0
 	if card.get("elem", false):
 		steps += u.bloomed + int(card.get("swell", u.stoked))
+	if not card.kind in BattleTerms.FROM_BODY and int(card.get("via", -1 if card.has("root") else u.via)) >= 0 and bool(card.get("thick", u.thick and not card.has("root"))):
+		steps += 1
 	if card.also == &"quickest" and not units.any(func(o: NxUnit) -> bool: return o.alive and not o.statue and speed_of(o) > speed_of(u)):
 		steps += 1
 	if card.also == &"grows" and not card.has("wider"):      # as it will be once it is announced
@@ -1588,7 +1623,7 @@ func area(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
 		var from := _acts_at(u, card)
 		for k in range(1, int(card.reach) + 1):     # an announced rush breaks the Blocks on its way, a rush at once stops
 			var c := from + DIRS[dir] * k
-			if not inside(c) or (ground(c) == BLOCK and card.kind == &"dash"):
+			if not inside(c) or (ground(c) == BLOCK and card.kind == &"dash" and card.also != &"breach"):
 				break
 			out.append(c)
 			if unit_at(c) != null and unit_at(c) != u and card.also != &"through":
@@ -1632,10 +1667,15 @@ func light_area(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
 	return out
 
 
+## What a light mark deals to a Copy.
+func light_damage(card: Dictionary) -> int:
+	return 2 if card.get("bright", false) else 1
+
+
 ## The announced attack of a Copy as it will act: its card with what was settled when it was announced.
 func pending_card(u: NxUnit) -> Dictionary:
 	var card: Dictionary = u.skills[u.pending.skill].merged({root = false, more = 0, wider = 0, swell = 0, barb = 0})
-	for key: String in ["root", "more", "wider", "at", "via", "pick", "swell", "barb"]:
+	for key: String in ["root", "more", "wider", "at", "via", "thick", "bright", "pick", "swell", "barb"]:
 		if u.pending.has(key):
 			card[key] = u.pending[key]
 	return card
@@ -1800,8 +1840,8 @@ func _after_strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 		var stood: Vector2i = x[1]
 		if t.alive and card.also == &"pilfer":
 			_pilfer(u, t)
-		if t.alive and card.also == &"slow":
-			_hasten(t, -10)
+		if t.alive and card.also in [&"slow", &"slow2"]:
+			_hasten(t, -10 if card.also == &"slow" else -20)
 		if t.alive and card.also == &"flowunder" and t.pos != stood and ground(t.pos) == PLAIN:
 			var way := DIRS.find((t.pos - stood).sign())
 			terrain[_at(t.pos)] = FLOW_N + way
@@ -1974,9 +2014,16 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 				_hold(u, card, dir)
 				_strike(u, card, dir)
 		&"tide":
+			var ahead := u.pos + DIRS[dir]
+			if int(card.reach) > 0 and inside(ahead) and ground(ahead) == PLAIN:
+				terrain[_at(ahead)] = FLOW_N + dir
 			for c in area(u, card, dir):
 				terrain[_at(c)] = FLOW_N + dir
 				_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[FLOW_N + dir]], 0, c, c)
+			if card.also == &"surging":
+				for o in units.duplicate():
+					if o.alive and not o.statue:
+						_carry(o)
 		_:
 			_strike(u, card, dir)
 	if card.also == &"follow" and _from == u.pos and not _struck.is_empty():
@@ -1990,7 +2037,7 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 		for c in light_area(u, card, dir):        # the light mark, once the heavy one has struck
 			var t := unit_at(c)
 			if t != null and t != u and not t.statue:
-				_damage(t, 1, _cause(u, card), &"skill")
+				_damage(t, light_damage(card), _cause(u, card), &"skill")
 	if card.kind in [&"surge", &"leap"] and u.alive:
 		_also(u, card, dir)
 
@@ -2304,6 +2351,9 @@ func _dash(u: NxUnit, card: Dictionary, dir: int) -> void:
 		return
 	for k in int(card.reach):
 		var c := u.pos + DIRS[dir]
+		if card.also == &"breach" and inside(c) and ground(c) == BLOCK:
+			_lift_block(c)
+			_log("terrain", null, "%s breaks a Block" % card.name, 0, c, c)
 		if not inside(c) or ground(c) == BLOCK:
 			break
 		var t := unit_at(c)

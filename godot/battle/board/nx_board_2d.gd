@@ -595,7 +595,7 @@ func _draw() -> void:
 				if card.also in [&"flowon", &"flow"] and battle.ground(c) == NxBattle.PLAIN:
 					arrows[c] = [Vector2(NxBattle.DIRS[int(u.pending.dir) if card.also == &"flowon" else (int(u.pending.dir) + 2) % 4]), UiTheme.SIDE[u.side]]
 			for c in battle.pending_light(u):
-				lights[u.side][c] = true
+				lights[u.side][c] = maxi(lights[u.side].get(c, 0), battle.light_damage(battle.pending_card(u)))
 	for bolt in battle.bolts:
 		for c: Vector2i in bolt.cells:
 			var text := "%d⚡" % int(bolt.damage)
@@ -629,7 +629,7 @@ func _draw() -> void:
 						note_color = col.darkened(0.2)
 				if lights[side].has(p):
 					_light(r.grow(-(0.05 + 0.07 * side) * _t), Color(col, 0.75 * pulse))
-					note += ("  " if note != "" else "") + "·1·"
+					note += ("  " if note != "" else "") + "·%d·" % lights[side][p]
 					note_color = col.darkened(0.2)
 			if not battle.seal.is_empty() and p in (battle.seal.cells as Array):      # the Seal: a red stamp on the ground
 				var stamp := r.grow(-0.09 * _t)

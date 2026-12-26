@@ -12,4 +12,4 @@ damage = 10
 push = 0
 shape = &"front"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Swift Quicken", "effect": "damage", "value": 10}])
+upgrades = Array[Dictionary]([{"name": "Swift Quicken", "effect": "damage", "value": 10}, {"name": "Shared Quicken", "effect": "also", "value": "shared"}])

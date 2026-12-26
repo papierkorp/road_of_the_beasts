@@ -161,7 +161,7 @@ static func _key(b: NxBattle) -> String:
 		key += "|%d,%d,%d,%d,%d,%d,%d,%d" % [x.pos.x, x.pos.y, x.hp, x.guard, x.still, x.pace, x.boost, 2 * int(x.stride) + 4 * x.held]
 		key += ",%d,%d,%d,%d,%d,%d" % [x.haste_next, x.grown, x.burning, x.free_steps, x.chase, x.gripped]
 		key += ",%d,%d,%d,%d,%d,%d" % [x.stoked, x.barbed, x.ebbing, x.further, x.via, x.bloomed]
-		key += ",%d" % (int(x.ward) + 2 * int(x.brace) + 4 * int(x.flown) + 8 * int(x.rooted) + 32 * int(x.stepped) + 64 * int(x.fast) + 128 * int(x.tempered))
+		key += ",%d" % (int(x.ward) + 2 * int(x.brace) + 4 * int(x.flown) + 8 * int(x.rooted) + 32 * int(x.stepped) + 64 * int(x.fast) + 128 * int(x.tempered) + 256 * int(x.bright) + 512 * int(x.thick) + 1024 * x.lasting.size())
 	return key
 
 
@@ -192,7 +192,7 @@ static func score(b: NxBattle, side: int) -> float:
 			continue
 		total += (7.0 + 1.0 * u.hp + 0.3 * u.pace + 1.2 * u.boost) * sign
 		total += (0.08 * u.haste_next + 1.5 * u.grown + (2.0 if u.ward else 0.0) + (1.0 if u.brace else 0.0) - (5.0 if u.burning > 0 else 0.0)) * sign
-		total += (1.5 * u.bloomed + 1.2 * u.stoked + 0.8 * u.barbed + 0.6 * u.ebbing + 0.8 * u.further + (0.8 if u.tempered else 0.0) + (0.8 if u.fast else 0.0) - (3.0 if u.sprout else 0.0)) * sign
+		total += (1.5 * u.bloomed + 1.2 * u.stoked + 0.8 * u.barbed + 0.6 * u.ebbing + 0.8 * u.further + (0.8 if u.tempered else 0.0) + (0.8 if u.fast else 0.0) - (3.0 if u.sprout else 0.0) + 0.4 * u.lasting.size() + (0.4 if u.bright else 0.0)) * sign
 		if edge_near and b.on_edge(u.pos):
 			total -= 6.0 * sign
 		if u.side == 1 and not b.seal.is_empty() and u.pos in (b.seal.cells as Array):      # a wild Copy keeps off the Seal
@@ -213,7 +213,7 @@ static func score(b: NxBattle, side: int) -> float:
 			for c in b.pending_light(u):
 				var t := b.unit_at(c)
 				if t != null and t != u and not t.statue:
-					total += _held(b, t, 1, side) * (1.0 if t.side != side else -1.0)
+					total += _held(b, t, b.light_damage(b.pending_card(u)), side) * (1.0 if t.side != side else -1.0)
 		if mine:
 			total -= 0.5 * way[u.pos.y * NxBattle.SIZE + u.pos.x]
 	return total
@@ -268,9 +268,10 @@ static func _way(b: NxBattle, side: int) -> PackedInt32Array:
 	return d
 
 
-## Where the side whose turn it is to set a Statue before the battle sets it (`NxBattle.placing`): off the edge,
-## which falls, while a square inside is free; then as far from the enemy Statues as it can, then from its own. Of equal squares the first in an order drawn from the
-## board, so that it is the same for the same battle.
+## Where the side whose turn it is to set a Statue before the battle sets it (`NxBattle.placing`). Before an enemy Statue
+## stands: inside the edge, which falls, and off the middle; then as far from the enemy Statues as it can, on the edge
+## too, then from its own. Of equal squares the first in an order drawn from the board, so that it is the same for the
+## same battle.
 static func place(b: NxBattle) -> Vector2i:
 	var p: Dictionary = b.placing[0]
 	var squares := b.place_squares()
@@ -286,7 +287,8 @@ static func place(b: NxBattle) -> Vector2i:
 					foe = mini(foe, d)
 				else:
 					own = mini(own, d)
-		var key := [1 if b.on_edge(c) else 0, -foe, -own, hash([c, b.units.size(), hash(b.terrain)]) % 1000]
+		var mid := absi(c.x * 2 - NxBattle.SIZE + 1) + absi(c.y * 2 - NxBattle.SIZE + 1)
+		var key := [1 if b.on_edge(c) and foe == 99 else 0, -foe if foe < 99 else -mid, -own, hash([c, b.units.size(), hash(b.terrain)]) % 1000]
 		if best_key.is_empty() or key < best_key:
 			best = c
 			best_key = key

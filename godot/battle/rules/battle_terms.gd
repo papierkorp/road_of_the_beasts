@@ -86,10 +86,20 @@ const ALSO := {
 	&"fork": "a light mark on a second square you choose, 2 squares from its shape at most: 1 damage to a Copy, no hit to a Statue",
 	&"cover": "as it is announced it lays a Block on a side of its Copy you choose",
 	&"cover2": "as it is announced it lays a Block on a side of its Copy you choose, and one on the side across",
-	&"divert": "as it is announced the first waiting attack of an enemy in its squares turns to the way you aim",
+	&"divert": "as it is announced the first waiting attack of an enemy in its squares makes a quarter turn to the right",
 	&"follow": "its Copy follows",
 	&"pack": "1 further for each own Copy beside its Copy, 3 at most",
 	&"toward": "the Flow carries toward its Copy",
+	&"bright": "its light mark deals 1 more damage",
+	&"lasting": "lasts for the attack after that one too",
+	&"shared": "works for the own Copies on the 4 squares around it too",
+	&"glide": "its Copy has 1 Movement more",
+	&"hale": "its Copy gets 1 HP",
+	&"later": "its Copy falls a turn later",
+	&"slow2": "who it strikes has 20 Speed less in the next round",
+	&"breach": "breaks the Blocks in its way",
+	&"broad": "that skill is a step larger",
+	&"surging": "then every Flow carries who stands on it",
 	&"flank": "1 more damage if another own Copy stands beside the target",
 	&"flowunder": "leaves a Flow under who it pulled, the way it was pulled",
 	&"anywhere": "from any distance",
@@ -280,6 +290,13 @@ static func skill_tags(c: Dictionary) -> Dictionary:
 
 ## One line that says everything a skill does.
 static func card_text(c: Dictionary, brief := false) -> String:
+	var text := _card_text(c, brief)
+	if (c.kind in SELF_KINDS or c.kind in PICK_KINDS) and ALSO.has(c.get("also", &"")):
+		text += " · " + ALSO[c.also]
+	return text
+
+
+static func _card_text(c: Dictionary, brief: bool) -> String:
 	if c.kind == &"passive":
 		return "always, no card: " + gives_text(c)
 	var parts: Array[String] = ["%d AP" % c.cost]
@@ -340,7 +357,9 @@ static func card_text(c: Dictionary, brief := false) -> String:
 				parts.append(ALSO[c.also])
 			return " · ".join(parts)
 		&"tide":
-			parts.append("at once · every Flow on the board turns the way it faces")
+			parts.append("at once · %severy Flow on the board turns the way it faces" % ("lays a Flow on the square ahead, then " if int(c.reach) > 0 else ""))
+			if ALSO.has(c.get("also", &"")):
+				parts.append(ALSO[c.also])
 			return " · ".join(parts)
 		&"shot":
 			parts.append("at once · the first monster on %s alone" % shape)

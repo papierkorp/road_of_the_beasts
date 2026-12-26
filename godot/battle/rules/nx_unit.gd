@@ -69,6 +69,11 @@ var barbed := 0
 var tempered := false
 var ebbing := 0
 var further := 0
+## Which of these last for its attack after the next one too (`lasting`), and whether the light mark of the next one deals 1 more.
+var lasting: Array[StringName] = []
+var bright := false
+## The skill that goes out from elsewhere (Runner) is a step larger.
+var thick := false
 ## HP it has got by announcing the attack of Wood.
 var sapped := 0
 ## Nothing moves it until its next turn begins (Stand).
@@ -185,6 +190,9 @@ func clone() -> NxUnit:
 	u.tempered = tempered
 	u.ebbing = ebbing
 	u.further = further
+	u.lasting = lasting.duplicate()
+	u.bright = bright
+	u.thick = thick
 	u.sapped = sapped
 	u.fast = fast
 	u.via = via

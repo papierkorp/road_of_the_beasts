@@ -16,9 +16,9 @@ const TAMER_TREE := &"tamer"
 ## monster of talent 2 has on top in its first strength, one of talent 3 in both; it
 ## ends at the same `most`.
 const STATS := {
-	&"hp": {name = "Vitality", word = "HP", start = 1, most = [13, 13], strong = [10, 3, 1], weak = [16, 5, 1], part = 1, given = 1},
+	&"hp": {name = "Vitality", word = "HP", start = 1, most = [13, 13], strong = [8, 2, 1], weak = [12, 4, 1], part = 1, given = 1},
 	&"ap": {name = "Drive", word = "AP", start = 2, most = [5, 4], strong = [30, 15, 1], weak = [45, 20, 1], part = 1, given = 1},
-	&"movement": {name = "Swiftness", word = "Movement", start = 0, most = [8, 8], strong = [10, 4, 1], weak = [18, 6, 1], part = 1, given = 1},
+	&"movement": {name = "Swiftness", word = "Movement", start = 0, most = [8, 8], strong = [12, 4, 1], weak = [18, 6, 1], part = 1, given = 1},
 	&"speed": {name = "Quickness", word = "Speed", start = 1, most = [100, 100], strong = [1, 1, 20], weak = [2, 1, 10], part = 10, given = 10},
 }
 ## The stages of the tamer and of a monster, and the steps of each. A stage gives a skill, a slot and the next tier of upgrades; a
@@ -543,6 +543,10 @@ static func _node_text(n: Dictionary) -> String:
 		"reach":
 			if kind == &"grip":
 				return "%s: %d Movement more in this turn" % [target, n.value]
+			if kind == &"runner":
+				return "%s: its Copy has %d Movement more" % [target, n.value]
+			if kind == &"tide":
+				return "%s: first lays a Flow on the square ahead" % target
 			if kind == &"split":
 				return "%s: the new Copies have %d Movement" % [target, n.value]
 			return "%s: +%d squares" % [target, n.value]

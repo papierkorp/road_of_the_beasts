@@ -13,4 +13,4 @@ push = 0
 shape = &"line2"
 reach = 0
 also = &"slow"
-upgrades = Array[Dictionary]([{"name": "Long Jolt", "effect": "shape", "value": "line3"}])
+upgrades = Array[Dictionary]([{"name": "Long Jolt", "effect": "shape", "value": "line3"}, {"name": "Hard Jolt", "effect": "also", "value": "slow2"}])
