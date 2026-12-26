@@ -8,7 +8,7 @@
 
 ## For the user to decide
 
-1. **Battles over 5 rounds at the start:** 23 of 100 at rank 1 (17 before the free training), 11 at rank 5, 8 at rank 8, 5 at rank 13 (S073). Draft, not measured: on 5 × 5 the edge falls from round 5, not 6. Three against three on 7 × 7 is longer still: 62 of 100 at rank 1, 32 at rank 8, 21 at rank 13 (S074); how long it may last is open.
+1. **Battles over 5 rounds at the start:** 23 of 100 at rank 1 (17 before the free training), 11 at rank 5, 8 at rank 8, 5 at rank 13 (S073). Draft, not measured: on 5 × 5 the edge falls from round 5, not 6. Three against three on 7 × 7 is longer still: 62 of 100 at rank 1, 32 at rank 8, 21 at rank 13 (S074; before the rework 5, 8 and 10, S075); how long it may last is open.
 
 After playing:
 

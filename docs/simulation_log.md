@@ -1140,3 +1140,43 @@ Later, at rank 6 (800 each): damage at once +3 gives 2 points, no more than +1.
 - **The faster monster** decides less than one against one: its side wins 43 to 53 of 100.
 
 **Limits:** as in S073; a row of 640 is good for about 4 points of 100. Indications only.
+
+## S075 · 2026-12-26 · Before and after the rework of the progression
+
+**Asked for by the user:** how S073 and S074 compare with the state before the rework.
+
+**Setup:** “before” is commit dc6bc1c (64 monsters, blueprints, Tempo), measured anew with the same tool, seeds and ranks; “now” are the rows of S073 and S074. AI on both sides. In brackets: of 100 battles.
+
+| Battle | State | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw | Copies felled per battle |
+|---|---|---|---|---|---|---|---|
+| one against one, 5 × 5, rank 1 | before | 6400 | 2.48 | 4697 (73) | 112 (2) | 3476 / 2760 / 164 | 0.5 |
+| one against one, 5 × 5, rank 1 | now | 6400 | 4.08 | 2078 (32) | 1459 (23) | 2963 / 2840 / 597 | 2.6 |
+| one against one, 5 × 5, rank 5 | before | 6400 | 2.55 | 4618 (72) | 191 (3) | 3471 / 2736 / 193 | 0.4 |
+| one against one, 5 × 5, rank 5 | now | 6400 | 3.23 | 3170 (50) | 679 (11) | 3151 / 3019 / 230 | 1.7 |
+| one against one, 5 × 5, rank 8 | before | 6400 | 2.65 | 4185 (65) | 200 (3) | 3241 / 2927 / 232 | 0.3 |
+| one against one, 5 × 5, rank 8 | now | 6400 | 3.04 | 3466 (54) | 516 (8) | 3132 / 3036 / 232 | 1.6 |
+| one against one, 5 × 5, rank 13 | before | 6400 | 2.78 | 3910 (61) | 274 (4) | 3193 / 2976 / 231 | 0.4 |
+| one against one, 5 × 5, rank 13 | now | 6400 | 2.80 | 3869 (60) | 313 (5) | 3163 / 3060 / 177 | 1.3 |
+| three against three, 7 × 7, rank 1 | before | 640 | 3.19 | 216 (34) | 33 (5) | 335 / 304 / 1 | 2.4 |
+| three against three, 7 × 7, rank 1 | now | 640 | 6.43 | 23 (4) | 398 (62) | 258 / 238 / 144 | 13.1 |
+| three against three, 7 × 7, rank 5 | before | 640 | 3.22 | 222 (35) | 34 (5) | 322 / 309 / 9 | 2.2 |
+| three against three, 7 × 7, rank 5 | now | 640 | 5.18 | 55 (9) | 244 (38) | 297 / 284 / 59 | 9.1 |
+| three against three, 7 × 7, rank 8 | before | 640 | 3.47 | 165 (26) | 50 (8) | 327 / 308 / 5 | 2.3 |
+| three against three, 7 × 7, rank 8 | now | 640 | 4.80 | 69 (11) | 205 (32) | 306 / 293 / 41 | 9.2 |
+| three against three, 7 × 7, rank 13 | before | 640 | 3.78 | 122 (19) | 67 (10) | 327 / 307 / 6 | 2.9 |
+| three against three, 7 × 7, rank 13 | now | 640 | 4.28 | 86 (13) | 135 (21) | 310 / 312 / 18 | 7.5 |
+| three against three, 7 × 7, tamers, rank 1 | before | 640 | 3.10 | 226 (35) | 18 (3) | 328 / 312 / 0 | 2.2 |
+| three against three, 7 × 7, tamers, rank 1 | now | 640 | 6.44 | 22 (3) | 416 (65) | 272 / 238 / 130 | 13.2 |
+| three against three, 7 × 7, tamers, rank 5 | before | 640 | 3.17 | 227 (35) | 27 (4) | 302 / 333 / 5 | 2.1 |
+| three against three, 7 × 7, tamers, rank 5 | now | 640 | 4.76 | 86 (13) | 216 (34) | 324 / 272 / 44 | 8.0 |
+| three against three, 7 × 7, tamers, rank 8 | before | 640 | 3.62 | 121 (19) | 45 (7) | 304 / 331 / 5 | 2.6 |
+| three against three, 7 × 7, tamers, rank 8 | now | 640 | 4.92 | 61 (10) | 227 (35) | 296 / 309 / 35 | 9.7 |
+| three against three, 7 × 7, tamers, rank 13 | before | 640 | 3.81 | 128 (20) | 71 (11) | 327 / 307 / 6 | 2.8 |
+| three against three, 7 × 7, tamers, rank 13 | now | 640 | 4.21 | 93 (15) | 126 (20) | 304 / 321 / 15 | 7.7 |
+
+- **Every row is longer now** but one against one at rank 13, which is as long as before; the gap is largest at rank 1 and closes with the rank.
+- **Before, battles grew longer with the rank; now they grow shorter.**
+- **Far more Copies fall now;** probably a main reason for the length: with 1 HP a Copy is often felled before its announced attack acts.
+- **Side one and side two** are closer together now one against one.
+
+**Limits:** as in S074. The two states differ in nearly everything (monsters, skills, stats, prices), so no single cause is shown. Indications only.
