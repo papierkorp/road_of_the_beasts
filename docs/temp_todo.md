@@ -43,8 +43,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Stats: everyone starts with 2 HP (or 1), 2 AP, 0 Movement, 1 Speed; eight branches with two strengths each, two stats shut out | 2 HP, the eight branches as drafted | T109 |
-| 2 | The new Kins, Elements with an imprint and 128 own skills; no announced attack acts before it could be answered; 8 pairs first | as drafted | T108 |
+| 1 | Stats: eight branches with two cheap strengths; every other stat dearer and with fewer steps | as drafted | T109 |
+| 2 | The new Kins (Swarm: one more Copy, 2 HP at most), Elements with an imprint, 128 own skills; 8 pairs first | as drafted | T108 |
 | 3 | Progression and economy: what other tamers pay for nodes; the first quest; amounts of Qi and spirit stones | wild full, middle regions one help, strong tamers both; the rest no draft yet | T96 |
 | 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
 | 5 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |

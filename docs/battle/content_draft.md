@@ -14,12 +14,13 @@
 
 ## 2. New Rules It Needs
 
-1. **The answer is safe:** an announced attack never acts before every enemy Copy on the board has had a turn since it was announced. Would it act sooner because a Speed changed, the turn of its Copy moves behind those Copies in that round.
-2. **Speed in the battle:** a change of Speed counts in the next round alone.
+1. **Speed in the battle:** a change counts in the next round alone and is one step, 10. Slowing comes with a strike, hastening is a buff to itself.
+2. **Hastening and announcing in one turn is a combination, not a mistake:** it may act before the other side has had another turn. It is paid for: 1 AP for the buff and 2 for the attack are more than the 2 AP of the start, announcing ends the turn, and it helps only against who is less than 10 ahead (10 with a tie won).
 3. **Stealing:** a Copy loses 1 AP a turn at most; Movement is taken only from who has some. HP are not stolen while there is no healing.
 4. **Felling an own Copy** is possible once a turn; its Statue replaces it as any other.
 5. **Going out from the Statue:** the squares are counted from the own Statue in place of the Copy; the attack still belongs to the Copy and lapses with it.
 6. **Small numbers:** a point of HP is 1 HP; skills at once deal 0 or 1, rarely 2.
+7. **A waiting attack is only turned or broken off,** nothing else. Delaying it, holding it to its squares, choosing its direction late and taking it over are kept for a monster of the **Void** (a Kin without an Element), not drafted yet.
 
 ## 3. Kins
 
@@ -32,7 +33,7 @@ The first skill is known from the start and costs 1 AP. Damage as D, push as P, 
 | **Stone** | stands and grows heavy | Rooted Weight: in a turn without a step its skills push 1 further | Shove: Jab, 2 P | Brace: takes 1 less damage until its next turn, 1 AP more in it | Quake: Ring, 1 D, 2 P |
 | **Flora** | acts from its Statue and holds | Roots: once a turn a skill of its Kin goes out from its Statue | Snare: Shot, holds | Thrash: Sweep, 1 D, 1 Z | Briar: Ring, holds, 1 D to who is held already |
 | **Spirit** | changes places | Bodiless: no damage from its own side; it may step through others | Shift: Volley, changes places | Recall: marks a square, later returns to it | Pass On: changes places with an own Copy anywhere, its waiting attack goes along |
-| **Swarm** | is many and spends itself | Brood: 1 more Copy at one time, each with 1 HP less, 1 at least | Bite: Jab, 1 D, 0 AP the second time in a turn | Offering: fells the own Copy ahead, 1 D to the 4 around it | Hatch: fells itself; both missing Copies come next round |
+| **Swarm** | is many and spends itself | Brood: 1 more Copy at one time, it comes in round 2; in return no Copy of it ever has more than 2 HP | Bite: Jab, 1 D, 0 AP the second time in a turn | Offering: fells the own Copy ahead, 1 D to the 4 around it | Hatch: fells itself; both missing Copies come next round |
 | **Beast** | follows its prey | Pursuit: it may step after who it has pushed, for nothing | Maul: Jab, 1 D, 1 P | Pounce: rush 2, 1 D | Rend: Jab, 1 D, 2 more to who has lost HP |
 | **Aquatic** | grips and drags | Drag: on a step it may take the Copy straight ahead along behind it, once a turn | Claw Grip: Shot, 1 Z | Whirlpool: Star, 1 Z | Crush: Jab, 1 D, 1 more to who was pulled this turn |
 
@@ -46,38 +47,41 @@ The first skill is known from the start and costs 1 AP. Damage as D, push as P, 
 | **Water** | Flows | leaves a Flow where the struck Copy stood, the way the skill faces | Riptide: lays 2 Flows ahead | Tidal Wave: Pike, 2 D, 1 Z | High Tide: every Flow on the board turns the way it faces | Wrath |
 | **Wood** | growing stronger | the first strike of a turn gives 1 AP in the next | Gather: 2 AP more in the next turn | Lash: Volley, 2 D | Bloom: one of its skills is one step wider for the battle | Bodyguard |
 | **Earth** | Blocks and cover | leaves a Block where the struck Copy stood, if it was moved | Wall: a Block ahead | Landslide: Swath, 2 D, Blocks in it are pushed 1 on | Stone Skin: the next skill that strikes it deals nothing | Splinter |
-| **Metal** | announced attacks | 1 more damage to who has an attack waiting | Slash: Claws, 1 D | Needle Rain: Sweep, 3 D, stays on its squares | Temper: its waiting attack acts one turn later, a hit and 1 D more | Retaliation |
+| **Metal** | announced attacks | 1 more damage to who has an attack waiting | Slash: Claws, 1 D | Needle Rain: Sweep, 3 D | Whet: its next announced attack deals 1 more damage | Retaliation |
 | **Wind** | the way across the board | pushes and pulls 1 square further | Squall: Pike, 2 Z | Wind Blade: Pike, 2 D, 2 P | Tailwind: 2 Movement to itself or an own Copy | Far Call |
 | **Shadow** | stealing and turning | steals 1 Movement | Feint: turns a waiting attack | Wail: Circle, 2 D | Pilfer: Jab, steals 1 AP of the next turn | Last Call |
-| **Thunder** | Speed | who is struck has 20 Speed less in the next round | Jolt: Lance, 1 D | Thunderstrike: Volley, 3 D | Quicken: 40 Speed more in the next round | Fresh Call |
+| **Thunder** | Speed | who is struck has 10 Speed less in the next round | Jolt: Lance, 1 D | Thunderstrike: Volley, 3 D | Quicken: a buff to itself, 10 Speed more in the next round | Fresh Call |
 
 **The special pool** holds every skill of the other Kins and Elements, so 42 skills without a new one, beside its passives, stats and skills of its own.
 
 ## 5. Stat Branches
 
-Every monster starts alike: **2 HP, 2 AP, 0 Movement, 1 Speed.** One of eight branches is drawn; the first step of its two strengths is free, its side stat has two steps, the other two stats are not in it.
+Every monster starts alike: **1 HP, 2 AP, 0 Movement, 1 Speed.** Going without HP is a risk one takes knowingly. One of eight branches is drawn. **Every stat can be bought: the two strengths of the branch are cheap and go far, the other three cost about twice as much and end early.** The first step of both strengths is free.
 
-| Branch | Strengths | Side stat | Plays as |
-|---|---|---|---|
-| Bulwark | HP, AP | Movement | stands and does much |
-| Brawler | HP, damage | Movement | trades blow for blow |
-| Warden | HP, Movement | Speed | gets in the way |
-| Runner | Movement, Speed | AP | is there first |
-| Striker | Speed, damage | HP | fells before it is answered |
-| Schemer | Speed, AP | Movement | does much before the others |
-| Skirmisher | Movement, damage | Speed | in, strike, out |
-| Adept | AP, damage | HP | many strikes in one turn |
+The most a stat can reach at Immortal, all steps bought:
 
-| A step | As a strength: SP for each | As the side stat |
+| Branch | HP | AP | Movement | Speed | Damage at once | SP for both strengths | SP for everything | Plays as |
+|---|---|---|---|---|---|---|---|---|
+| Bulwark | **6** | **4** | 2 | 21 | +1 | 125 | 325 | stands and does much |
+| Brawler | **6** | 3 | 2 | 21 | **+2** | 125 | 325 | trades blow for blow |
+| Warden | **6** | 3 | **4** | 21 | +1 | 155 | 345 | gets in the way |
+| Runner | 3 | 3 | **4** | **41** | +1 | 140 | 320 | is there first |
+| Striker | 3 | 3 | 2 | **41** | **+2** | 110 | 300 | fells before it is answered |
+| Schemer | 3 | **4** | 2 | **41** | +1 | 110 | 300 | does much before the others |
+| Skirmisher | 3 | 3 | **4** | 21 | **+2** | 110 | 300 | in, strike, out |
+| Adept | 3 | **4** | 2 | 21 | **+2** | 80 | 280 | many strikes in one turn |
+
+| A step | A strength: SP for each | Any other stat: SP for each |
 |---|---|---|
-| +1 HP | 15, 15, 20, 20, 30 | 20, 30 |
-| +1 Movement | 15, 20, 20, 30 | 20, 30 |
-| +10 Speed | 15, 20, 20, 30 | 20, 30 |
-| +1 damage at once | 30, 40 | 40 |
-| +1 AP | 30, 40 | 40, 60 |
+| +1 HP | 15 (free), 15, 20, 20, 30 | 30, 30 |
+| +1 Movement | 15 (free), 20, 20, 30 | 30, 40 |
+| +10 Speed | 15 (free), 20, 20, 30 | 30, 40 |
+| +1 AP | 30 (free), 40 | 60 |
+| +1 damage at once | 30 (free), 40 | 60 |
 
 - **Talent:** Gifted has one step more in one strength, Blessed in both, at the price of the last.
-- **A stage reached gives 20 SP.** Common to Immortal: 270 SP.
+- **A stage reached gives 20 SP.** Common to Immortal: 270 SP, for skills and Statue too, so nobody buys every stat.
+- **Swarm** never has more than 2 HP, so it draws only from the five branches without HP as a strength.
 
 ## 6. The Own Skills
 
@@ -91,7 +95,7 @@ Every monster starts alike: **2 HP, 2 AP, 0 Movement, 1 Speed.** One of eight br
 
 | Element | Monster | Made for | Own skill | AP | Squares | Damage | Besides |
 |---|---|---|---|---|---|---|---|
-| Fire | Magmascale | Statue | Magma Breath | 2 | Rush 3 | 3 | if its Copy is felled while it waits, it acts at once |
+| Fire | Magmascale | Statue | Magma Breath | 2 | Rush 3 | 3 | if its Copy is felled while it waits, who felled it takes 2 damage |
 | Fire | Cinderdrake (new) | Copies | Cinder Bite | 2 | Lance | 3 | who falls by it deals 1 damage to the 4 squares around |
 | Water | Tidewyrm (new) | Statue | Tidal Charge | 2 | Pike | 2 | leaves a Flow on every free square of it, the way it faces |
 | Water | Mirefang | Copies | Undertow | 2 | Jab | 4 | leaves a Flow under who is struck, toward the nearest edge |
@@ -99,11 +103,11 @@ Every monster starts alike: **2 HP, 2 AP, 0 Movement, 1 Speed.** One of eight br
 | Wood | Thornback | Copies | Shell Spin | 2 | Lance | 3 | who is struck cannot step in its next turn |
 | Earth | Boulderback (new) | Statue | Boulder Run | 2 | Pike | 2 | for a Block it breaks, the square behind that Block is struck too |
 | Earth | Dunecrawler | Copies | Sand Burst | 2 | Jab | 4 | 1 more damage to who stands beside a Block, a Statue or the edge |
-| Metal | Ironscale (new) ★ | Statue | Doomfall | 2 | Rush 3 | 3 | it waits two turns, stays on its squares even if its Copy is moved, and fells every Statue in it, whatever that one stands |
+| Metal | Ironscale (new) ★ | Statue | Doomfall | 2 | Rush 3 | 3 | deals a Statue 2 hits; its own Copy falls once it has acted |
 | Metal | Bladetail | Copies | Tail Blade | 2 | Lance | 3 | 2 more damage to who has an attack waiting |
 | Wind | Cloudserpent | Statue | Cloud Coil | 2 | Pike | 2 | its Copy has 1 Movement more as it is announced |
 | Wind | Galeskink (new) | Copies | Gale Snap | 2 | Jab | 4 | 1 more damage if its Copy was moved or stepped 2 squares since it was announced |
-| Shadow | Duskviper (new) | Statue | Dusk Lunge | 2 | Rush 3 | 3 | marks two directions; its player picks one as it acts |
+| Shadow | Duskviper (new) | Statue | Dusk Lunge | 2 | Rush 3 | 3 | goes on through Blocks and Copies up to its full length |
 | Shadow | Nightcoil | Copies | Constrict | 2 | Lance | 3 | steals 1 AP of the next turn from one Copy struck |
 | Thunder | Stormjiao | Statue | Dragon Bolt | 2 | Pike | 2 | is one step wider while no Copy on the board is faster (a rush: 1 further) |
 | Thunder | Sparkadder (new) | Copies | Forked Fang | 2 | Jab | 4 | jumps on to the nearest other enemy Copy within 2 squares, for 1 damage |
@@ -141,20 +145,20 @@ Every monster starts alike: **2 HP, 2 AP, 0 Movement, 1 Speed.** One of eight br
 | Wood | Rootpillar (new) | Copies | Root Circle | 2 | Ring | 2 | its Copy has 1 Movement more for each Copy struck |
 | Earth | Gatelion (new) ★ | Statue | Gate Oath | 2 | Hammer | 1 | while it waits, its own Statue takes no hit; once a battle |
 | Earth | Stoneward | Copies | Heave | 2 | Circle | 2 | once it has acted, the next skill that strikes its Copy deals no damage |
-| Metal | Bronzeguard | Statue | Halberd | 2 | Swath | 1 | stays on its squares, even if its Copy is moved |
-| Metal | Swordstele (new) | Copies | Sword Ring | 2 | Ring | 2 | acts a second time one turn later, for 1 damage |
+| Metal | Bronzeguard | Statue | Halberd | 2 | Swath | 1 | nothing turns it or breaks it off |
+| Metal | Swordstele (new) | Copies | Sword Ring | 2 | Ring | 2 | 1 more damage to who has more HP than its Copy |
 | Wind | Windcairn (new) | Statue | Cairn Fall | 2 | Hammer | 1 | once it has acted, its Copy stands on the furthest free square of it |
 | Wind | Bellwarden | Copies | Toll | 2 | Circle | 2 | pushes who is struck 3 squares, for 1 damage less |
 | Shadow | Tombwarrior | Statue | Tomb Cleave | 2 | Swath | 1 | once it has acted, its Copy may return to a free square beside its Statue |
 | Shadow | Tombgate (new) | Copies | Tomb Echo | 2 | Ring | 2 | the waiting attack of who is struck now faces the other way |
-| Thunder | Thunderanvil (new) | Statue | Anvil Blow | 2 | Hammer | 1 | once it has acted, its Copy has 30 Speed more in the next round |
-| Thunder | Thunderdrum | Copies | Drumroll | 2 | Circle | 2 | who is struck has 20 Speed less in the next round |
+| Thunder | Thunderanvil (new) | Statue | Anvil Blow | 2 | Hammer | 1 | once it has acted, its Copy has 10 Speed more in the next round |
+| Thunder | Thunderdrum | Copies | Drumroll | 2 | Circle | 2 | who is struck has 10 Speed less in the next round |
 
 ### Flora
 
 | Element | Monster | Made for | Own skill | AP | Squares | Damage | Besides |
 |---|---|---|---|---|---|---|---|
-| Fire | Emberlotus (new) | Statue | Lotus Flame | 2 | Cross | 1 | if its Copy is felled while it waits, it acts at once |
+| Fire | Emberlotus (new) | Statue | Lotus Flame | 2 | Cross | 1 | if its Copy is felled while it waits, who felled it takes 2 damage |
 | Fire | Ashbloom | Copies | Ash Burst | 2 | Star | 2 | who falls by it deals 1 damage to the 4 squares around |
 | Water | Drownlily | Statue | Lily Snare | 2 | Volley | 2 | leaves a Flow on every free square of it, the way it faces |
 | Water | Floodreed (new) ★ | Copies | Reed Maze | 2 | Burst | 1 | goes out from its own Statue and pulls everyone in it 1 square toward that Statue |
@@ -162,11 +166,11 @@ Every monster starts alike: **2 HP, 2 AP, 0 Movement, 1 Speed.** One of eight br
 | Wood | Strangleroot (new) | Copies | Strangle | 2 | Star | 2 | who is struck cannot step in its next turn |
 | Earth | Stonepine (new) | Statue | Pine Volley | 2 | Volley | 2 | for a Block it breaks, the square behind that Block is struck too |
 | Earth | Rootcrag | Copies | Root Wall | 2 | Burst | 1 | 1 more damage to who stands beside a Block, a Statue or the edge |
-| Metal | Bladebamboo | Statue | Bamboo Spears | 2 | Cross | 1 | may be announced late: it acts one turn later and deals a Statue 1 hit more |
+| Metal | Bladebamboo | Statue | Bamboo Spears | 2 | Cross | 1 | once it has hit a Statue, its Copy has 2 AP more in that turn |
 | Metal | Razorgrass (new) | Copies | Grass Blades | 2 | Star | 2 | 2 more damage to who has an attack waiting |
 | Wind | Seedspinner | Statue | Seed Storm | 2 | Volley | 2 | its Copy has 1 Movement more as it is announced |
 | Wind | Galethistle (new) | Copies | Thistle Burst | 2 | Burst | 1 | 1 more damage if its Copy was moved or stepped 2 squares since it was announced |
-| Shadow | Duskorchid (new) | Statue | Orchid Kiss | 2 | Cross | 1 | marks two directions; its player picks one as it acts |
+| Shadow | Duskorchid (new) | Statue | Orchid Kiss | 2 | Cross | 1 | goes on through Blocks and Copies up to its full length |
 | Shadow | Gloomcap | Copies | Spore Cloud | 2 | Star | 2 | steals 1 AP of the next turn from one Copy struck |
 | Thunder | Sparkthorn (new) | Statue | Thorn Cross | 2 | Volley | 2 | is one step wider while no Copy on the board is faster (a rush: 1 further) |
 | Thunder | Stormwillow | Copies | Lightning Lash | 2 | Burst | 1 | jumps on to the nearest other enemy Copy within 2 squares, for 1 damage |
@@ -188,7 +192,7 @@ Every monster starts alike: **2 HP, 2 AP, 0 Movement, 1 Speed.** One of eight br
 | Wind | Windwraith | Statue | Wraith Wind | 2 | Cross | 1 | after it is announced its Copy may take 1 free step, and it moves along |
 | Wind | Kitespirit (new) | Copies | Kite Claws | 2 | Claws | 2 | pushes who is struck 1 square |
 | Shadow | Driftwisp | Statue | Ghost Wind | 2 | Shot | 3 | once it has acted, its Copy may change places with another own Copy |
-| Shadow | Hollowmask (new) ★ | Copies | Stolen Mask | 2 | Circle | 2 | takes over the waiting attack of one Copy struck: it now waits with the Copy of Hollowmask |
+| Shadow | Hollowmask (new) ★ | Copies | Stolen Mask | 2 | Circle | 2 | changes places with one Copy struck, and the waiting attack of that Copy turns round |
 | Thunder | Thundermonk (new) | Statue | Thunder Sutra | 2 | Cross | 1 | costs 1 AP less while its Copy acts first in the round |
 | Thunder | Stormwisp | Copies | Ball Lightning | 2 | Claws | 2 | 1 more damage to who is slower than its Copy |
 
@@ -204,20 +208,20 @@ Every monster starts alike: **2 HP, 2 AP, 0 Movement, 1 Speed.** One of eight br
 | Wood | Barkbeetles (new) | Copies | Beetle Gnaw | 2 | Sweep | 3 | its Copy has 1 Movement more for each Copy struck |
 | Earth | Dune Ants | Statue | Ant Column | 2 | Swath | 1 | while it waits, its Copy takes 1 less damage and is moved 1 square at most |
 | Earth | Termitehost (new) | Copies | Termite Collapse | 2 | Ring | 2 | once it has acted, the next skill that strikes its Copy deals no damage |
-| Metal | Hivemite | Statue | Burrow Charge | 2 | Rush 2 | 3 | stays on its squares, even if its Copy is moved |
-| Metal | Needlewasps (new) | Copies | Needle Storm | 2 | Sweep | 3 | acts a second time one turn later, for 1 damage |
+| Metal | Hivemite | Statue | Burrow Charge | 2 | Rush 2 | 3 | nothing turns it or breaks it off |
+| Metal | Needlewasps (new) | Copies | Needle Storm | 2 | Sweep | 3 | 1 more damage to who has more HP than its Copy |
 | Wind | Galelocusts | Statue | Locust Cloud | 2 | Swath | 1 | once it has acted, its Copy stands on the furthest free square of it |
 | Wind | Breezemidges (new) | Copies | Midge Whirl | 2 | Ring | 2 | pushes who is struck 3 squares, for 1 damage less |
 | Shadow | Duskmoths (new) | Statue | Moth Shroud | 2 | Rush 2 | 3 | once it has acted, its Copy may return to a free square beside its Statue |
 | Shadow | Gravecrawler | Copies | Grave Swarm | 2 | Sweep | 3 | the waiting attack of who is struck now faces the other way |
-| Thunder | Boltcrickets (new) | Statue | Cricket Leap | 2 | Swath | 1 | once it has acted, its Copy has 30 Speed more in the next round |
-| Thunder | Sparkflies | Copies | Spark Dance | 2 | Ring | 2 | who is struck has 20 Speed less in the next round |
+| Thunder | Boltcrickets (new) | Statue | Cricket Leap | 2 | Swath | 1 | once it has acted, its Copy has 10 Speed more in the next round |
+| Thunder | Sparkflies | Copies | Spark Dance | 2 | Ring | 2 | who is struck has 10 Speed less in the next round |
 
 ### Beast
 
 | Element | Monster | Made for | Own skill | AP | Squares | Damage | Besides |
 |---|---|---|---|---|---|---|---|
-| Fire | Ashtiger (new) | Statue | Tiger Pounce | 2 | Rush 4 | 3 | if its Copy is felled while it waits, it acts at once |
+| Fire | Ashtiger (new) | Statue | Tiger Pounce | 2 | Rush 4 | 3 | if its Copy is felled while it waits, who felled it takes 2 damage |
 | Fire | Emberfang | Copies | Searing Roar | 2 | Jab | 4 | who falls by it deals 1 damage to the 4 squares around |
 | Water | Rapidotter (new) | Statue | Otter Run | 2 | Rush 3 | 3 | leaves a Flow on every free square of it, the way it faces |
 | Water | Riverclaw | Copies | Torrent Claw | 2 | Sweep | 3 | leaves a Flow under who is struck, toward the nearest edge |
@@ -225,11 +229,11 @@ Every monster starts alike: **2 HP, 2 AP, 0 Movement, 1 Speed.** One of eight br
 | Wood | Thicketboar (new) | Copies | Thicket Gore | 2 | Jab | 4 | who is struck cannot step in its next turn |
 | Earth | Cragboar | Statue | Tusk Charge | 2 | Rush 3 | 3 | for a Block it breaks, the square behind that Block is struck too |
 | Earth | Quarrybear (new) | Copies | Quarry Swipe | 2 | Sweep | 3 | 1 more damage to who stands beside a Block, a Statue or the edge |
-| Metal | Bladelynx (new) | Statue | Lynx Rush | 2 | Rush 4 | 3 | may be announced late: it acts one turn later and deals a Statue 1 hit more |
+| Metal | Bladelynx (new) | Statue | Lynx Rush | 2 | Rush 4 | 3 | once it has hit a Statue, its Copy has 2 AP more in that turn |
 | Metal | Ironmane | Copies | Iron Roar | 2 | Jab | 4 | 2 more damage to who has an attack waiting |
 | Wind | Galehound | Statue | Gale Rush | 2 | Rush 3 | 3 | its Copy has 1 Movement more as it is announced |
 | Wind | Windstag (new) | Copies | Antler Sweep | 2 | Sweep | 3 | 1 more damage if its Copy was moved or stepped 2 squares since it was announced |
-| Shadow | Nightpanther (new) | Statue | Panther Rush | 2 | Rush 4 | 3 | marks two directions; its player picks one as it acts |
+| Shadow | Nightpanther (new) | Statue | Panther Rush | 2 | Rush 4 | 3 | goes on through Blocks and Copies up to its full length |
 | Shadow | Gloomstalker | Copies | Night Claws | 2 | Jab | 4 | steals 1 AP of the next turn from one Copy struck |
 | Thunder | Stormhorn | Statue | Stampede | 2 | Rush 3 | 3 | is one step wider while no Copy on the board is faster (a rush: 1 further) |
 | Thunder | Thunderram (new) ★ | Copies | Ram Fury | 2 | Sweep | 3 | if it fells a Copy, its Copy has an extra turn, once a round |

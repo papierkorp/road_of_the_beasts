@@ -9,7 +9,7 @@
 
 The draft of all of it: [content_draft.md](../../../battle/content_draft.md).
 
-1. **The answer is safe** (its §2): no announced attack acts before every enemy Copy on the board has had a turn, whatever changes Speed in the battle. Without it Speed cannot be changed in the battle.
+1. **Swarm** (its §3): one more Copy, from round 2, and never more than 2 HP.
 2. **The eight Kins** (§3): each acts its own way.
 3. **The eight Elements** (§4): an imprint on every skill at once of the Kin.
 4. **The special pool** holds the skills of all other Kins and Elements.
@@ -20,6 +20,7 @@ Not in the draft, open ideas: traps and lasting effects on squares; stealing HP,
 
 ## To do
 
+- Draft a monster of the Void that delays, holds, aims late or takes over waiting attacks.
 - After the points: the masteries of Kins, Elements and own skills by the new content.
 - 64 new monsters need a picture and a model each.
 

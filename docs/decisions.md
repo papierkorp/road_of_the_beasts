@@ -212,6 +212,9 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-26 | The race for Speed is wanted | That players raise Speed to act before each other is intended | damping it | it is a choice of the player | T109 |
 | 2026-12-26 | Stats come from the stat branch | No start stats by species and no Speed drawn by it: every monster starts alike and grows by a stat branch that allows some stats and not others; which branches and which start is open (T109) | start stats and Speed by species; every stat open to everyone | a Speed given at random says nothing; what is not possible makes a monster itself | T109 |
 | 2026-12-26 | Wanted among the new effects | Felling an own Copy for an effect, effects when a Copy falls, and the Statue as the place a skill goes out from; traps and lasting effects on squares are only noted as ideas | — | the user likes them; the skills are drafts | T108 |
+| 2026-12-26 | 1 HP at the start | Every monster starts with 1 HP, 2 AP, 0 Movement and 1 Speed; more HP is a choice in the stat branch; a working value | 2 HP (recommended by the agent) | going without HP is a risk one takes knowingly | T109 |
+| 2026-12-26 | Changing Speed in the battle | Slowing comes with a strike, hastening is a buff to itself; hastening and then announcing may act before the other side has another turn; the amounts stay small, 40 is too much | a rule that no announced attack acts before every enemy Copy had a turn (recommended by the agent) | it is a combination that is paid with AP, and announcing ends the turn | T108 |
+| 2026-12-26 | A waiting attack is only turned | Delaying a waiting attack, holding it to its squares, choosing its direction late and taking it over are left out for now, or belong to a Void monster | giving them to Metal and Shadow (drafted by the agent) | turning is strong already, the others are stronger | T108 |
 
 ## Overworld
 
