@@ -12,4 +12,4 @@ look_color = Color(0.22, 0.32, 0.44, 1)
 kin = &"kin_aquatic"
 element = &"elem_water"
 signature = &"anglerlure"
-masteries = Array[Dictionary]([{"name": "Lure Light", "effect": "trait", "value": "grip"}, {"name": "Abyssal Calm", "effect": "copy_hp", "value": 1}])
+masteries = Array[Dictionary]([{"name": "Lure Light", "effect": "trait", "value": "reserve"}, {"name": "Abyssal Calm", "effect": "copy_hp", "value": 1}])

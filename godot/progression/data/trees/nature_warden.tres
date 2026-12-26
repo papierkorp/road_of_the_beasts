@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = &"nature_warden"
 display_name = "Stat branch: Warden"
 strengths = Array[StringName]([&"hp", &"movement"])
-masteries = Array[StringName]([&"heavy", &"evasive", &"sure"])
+masteries = Array[StringName]([&"heavy", &"evasive", &"stride"])

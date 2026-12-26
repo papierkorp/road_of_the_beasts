@@ -12,4 +12,4 @@ look_color = Color(0.4, 0.35, 0.5, 1)
 kin = &"kin_scaled"
 element = &"elem_shadow"
 signature = &"constrict"
-masteries = Array[Dictionary]([{"name": "Crushing Coils", "effect": "trait", "value": "grip"}, {"name": "Death Roll", "effect": "learn", "value": "deathroll"}])
+masteries = Array[Dictionary]([{"name": "Crushing Coils", "effect": "trait", "value": "bloodscent"}, {"name": "Death Roll", "effect": "learn", "value": "deathroll"}])

@@ -12,4 +12,4 @@ look_color = Color(0.6, 0.75, 0.7, 1)
 kin = &"kin_stone"
 element = &"elem_wind"
 signature = &"toll"
-masteries = Array[Dictionary]([{"name": "Resonance", "effect": "trait", "value": "heavy"}, {"name": "Deep Toll", "effect": "damage", "value": 1}])
+masteries = Array[Dictionary]([{"name": "Resonance", "effect": "trait", "value": "reserve"}, {"name": "Deep Toll", "effect": "damage", "value": 1}])

@@ -9,4 +9,4 @@ display_name = "Spirit"
 special = "Changes places: with others (Shift), with a marked square (Recall), with an own Copy whose attack waits (Pass On); it walks through who stands in the way."
 passive = &"bodiless"
 skills = Array[StringName]([&"shift", &"recall", &"passon"])
-masteries = Array[StringName]([&"evasive", &"steadfast", &"stubborn"])
+masteries = Array[StringName]([&"haunt", &"evasive", &"stride"])

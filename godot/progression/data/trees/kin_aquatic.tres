@@ -9,4 +9,4 @@ display_name = "Aquatic"
 special = "Grips and drags: it pulls, takes its prey along on its next step, and crushes who it has pulled."
 passive = &"drag"
 skills = Array[StringName]([&"clawgrip", &"whirlpool", &"crush"])
-masteries = Array[StringName]([&"juggernaut", &"fierce", &"evasive"])
+masteries = Array[StringName]([&"deadweight", &"grip", &"juggernaut"])

@@ -9,4 +9,4 @@ display_name = "Stone"
 special = "Stands and grows heavy: who hardly steps has more AP in its next turn, and it can brace itself for a blow."
 passive = &"planted"
 skills = Array[StringName]([&"shove", &"brace", &"quake"])
-masteries = Array[StringName]([&"stubborn", &"steadfast", &"juggernaut"])
+masteries = Array[StringName]([&"monolith", &"heavy", &"juggernaut"])

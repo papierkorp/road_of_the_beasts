@@ -1,4 +1,4 @@
-# T111 · Pictures and Models of the 64 New Monsters
+# T111 · Pictures and Models of the 65 New Monsters
 
 **Decided:** —
 **Built/Measured:** each has a body made in code and a working picture of it (`godot/tools/portraits.gd`); several share a body and differ in colour and sign.
@@ -7,7 +7,7 @@
 
 ## To do
 
-- A complete prompt for each of the 64, after those of the first 64; the grid of names in `concept_art/monsters.md` with both monsters of a pair.
+- A complete prompt for each of the 65 (with Voidgazer), after those of the first 64; the grid of names in `concept_art/monsters.md` with both monsters of a pair.
 - The pictures and models the user makes: as T79 and T63.
 
-**Done when:** every one of the 64 has a prompt; pictures and models follow one by one.
+**Done when:** every one of the 65 has a prompt; pictures and models follow one by one.

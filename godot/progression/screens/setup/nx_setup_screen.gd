@@ -160,11 +160,13 @@ func _column(i: int) -> Control:
 	third.item_selected.connect(func(k: int):
 		Growth.empty(m, "stats")
 		m.nature = natures[k]
+		m.erase("other")                          # its trainings had other prices
+		m.erase("build")
 		_rebuild())
 	col.add_child(third)
 
 	var what := Label.new()
-	what.text = "%s · %s" % [NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element)]
+	what.text = " · ".join(sp.trees.map(func(id: StringName) -> String: return NxContent.tree_name(id)))
 	what.add_theme_color_override("font_color", UiTheme.ACCENT)
 	col.add_child(what)
 	var gift := OptionButton.new()
@@ -173,7 +175,7 @@ func _column(i: int) -> Control:
 	gift.select(clampi(m.talent, 1, 3) - 1)
 	gift.custom_minimum_size.y = 44
 	gift.clip_text = true
-	gift.tooltip_text = "Drawn once when a monster spawns: how many nodes it draws from the special pool, one more step in one or both strengths, and how many SP it gets on top when that branch opens. Set here to try each; the special branch is drawn anew."
+	gift.tooltip_text = "Drawn once when a monster spawns: how many nodes it draws from the special pool, a first step in one or both strengths, and how many SP it gets on top when that branch opens. Set here to try each; the special branch is drawn anew."
 	gift.item_selected.connect(func(k: int):
 		m.talent = k + 1
 		_draw_special(m))
@@ -190,6 +192,19 @@ func _column(i: int) -> Control:
 	grows.add_theme_color_override("font_color", UiTheme.DIM)
 	col.add_child(grows)
 	col.add_child(_grow_button(m))
+	var builds := HBoxContainer.new()
+	col.add_child(builds)
+	for k in 2:
+		var on := k == int(m.get("build", 0))
+		var x := _toggle(builds, "Build %d" % (k + 1), on, on)
+		x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if on:
+			x.add_theme_stylebox_override("disabled", UiTheme.tile(UiTheme.JADE_DEEP, UiTheme.GOOD))
+			x.add_theme_color_override("font_disabled_color", UiTheme.TEXT)
+		x.tooltip_text = "Two builds of the same monster, each with all its skill points; here without a home that has to fit."
+		x.pressed.connect(func():
+			Growth.change_build(m)
+			_rebuild())
 	var again := Button.new()
 	again.text = "Draw the special branch anew"
 	again.add_theme_font_size_override("font_size", 18)

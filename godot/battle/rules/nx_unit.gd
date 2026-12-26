@@ -44,10 +44,15 @@ var traits: Array[StringName] = []
 var skills: Array[Dictionary] = []
 ## Indices of the skills used in this turn.
 var used: Array[int] = []
-## The announced attack: {skill, dir}, or empty.
+## The announced attack: {skill, dir}, or empty; `wait` turns longer (Stasis; `held_up`: it was once), `at` the square
+## it is counted from although its Copy moves (Fixed Point).
 var pending := {}
 ## The square it marked to return to; (-1, -1) without one.
 var marker := Vector2i(-1, -1)
+## Its announced attack waits a turn longer: this turn is one as any other, but it can announce nothing.
+var delayed := false
+## The turn (`NxBattle.serial`) in which it last ran into a waiting attack of Metal.
+var cut := 0
 ## It has stepped in this turn.
 var stepped := false
 ## Guarded by the tamer until its next turn begins: 1 takes no damage, 2 is not moved either.
@@ -146,6 +151,8 @@ func clone() -> NxUnit:
 	u.pending = pending.duplicate()
 	u.marker = marker
 	u.stepped = stepped
+	u.delayed = delayed
+	u.cut = cut
 	u.guard = guard
 	u.still = still
 	u.statue = statue

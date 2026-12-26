@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"voidgaze"
+display_name = "Void Gaze"
+kind = &"surge"
+cost = 2
+damage = 2
+push = 0
+shape = &"line2"
+reach = 0
+lays = &"block"
+also = &"late"
+upgrades = Array[Dictionary]([{"name": "Fierce Void Gaze", "effect": "damage", "value": 1}, {"name": "Long Void Gaze", "effect": "shape", "value": "line3"}, {"name": "Mighty Void Gaze", "effect": "damage", "value": 1}])

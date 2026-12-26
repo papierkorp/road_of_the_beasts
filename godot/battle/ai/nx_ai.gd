@@ -105,7 +105,11 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 		return b._offered(u, dir) != null
 	if card.kind == &"dash" or card.kind == &"jump" or card.kind == &"tide":
 		return true
-	if card.kind == &"turn":                  # only where an announced attack stands
+	if card.kind == &"usurp":
+		return b._waiting_in(u, card, dir) != null
+	if card.kind == &"terrain" and card.lays == &"trap" and not squares.any(func(c: Vector2i) -> bool: return b.ground(c) == NxBattle.PLAIN and b.unit_at(c) == null):
+		return false
+	if card.kind in [&"turn", &"delay"]:      # only where an announced attack stands
 		return squares.any(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c) != u and not b.unit_at(c).pending.is_empty())
 	if card.kind == &"marker":
 		return u.marker.x >= 0
@@ -129,7 +133,7 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 static func _key(b: NxBattle) -> String:
 	var u := b.active()
 	var key := "%d|%d|%s|%d|%s|%s|%d|%d" % [u.index, u.ap, str(u.used), hash(b.terrain), u.marker, str(b.tamer().used), b.bolts.size(), b.again]
-	key += "|%d|%d|%d" % [b.units.size(), mini(u.walked, 2), int(not u.pending.is_empty())]
+	key += "|%d|%d|%d" % [b.units.size(), mini(u.walked, 2), int(not u.pending.is_empty()) + 2 * int(b.aiming) + 4 * hash(b.traps)]
 	for x in b.units:
 		key += "|%d,%d,%d,%d,%d,%d,%d,%d" % [x.pos.x, x.pos.y, x.hp, x.guard, x.still, x.pace, x.boost, int(x.twice) + 2 * int(x.stride) + 4 * x.held]
 		key += ",%d,%d,%d,%d,%d,%d,%d" % [x.haste_next, x.grown, x.whet, x.burning, x.free_steps, x.chase, x.gripped]
@@ -150,6 +154,9 @@ static func score(b: NxBattle, side: int) -> float:
 			var t := b.unit_at(c)
 			if t != null and not t.statue:
 				total += _held(b, t, int(bolt.damage), side) * (1.0 if t.side != side else -1.0)
+	for c: Vector2i in b.traps:                # worth something where the other side is near
+		var near := b.units.any(func(o: NxUnit) -> bool: return o.alive and o.side != int(b.traps[c][0]) and not o.statue and absi(o.pos.x - c.x) + absi(o.pos.y - c.y) <= 2)
+		total += (1.0 if near else 0.3) * (1.0 if int(b.traps[c][0]) == side else -1.0)
 	if b.again >= 0:
 		total += 6.0 if b.units[b.again].side == side else -6.0
 	for u in b.units:
@@ -180,7 +187,7 @@ static func score(b: NxBattle, side: int) -> float:
 			for c in b.pending_area(u):
 				var t := b.unit_at(c)
 				if t != null and t != u and not (card.also == &"pyre" and t.side == u.side):
-					total += _held(b, t, dmg, side) * (1.0 if t.side != side else -1.0)
+					total += _held(b, t, dmg, side) * (1.0 if t.side != side else -1.0) * (0.5 if int(u.pending.get("wait", 0)) > 0 else 1.0)
 		if mine:
 			total -= 0.5 * way[u.pos.y * NxBattle.SIZE + u.pos.x]
 	return total

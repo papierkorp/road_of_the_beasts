@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxTree" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_tree.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kin_void"
+display_name = "Void"
+special = "Rules over attacks that wait: it holds them back a turn (Stasis), nails them to their squares (Fixed Point) and takes them over (Usurp). It has no Element; its Kin gives its Statue what an Element gives others."
+passive = &"fixedpoint"
+apart = true
+statue_trait = &"lastcall"
+statue_paths = Array[StringName]([&"stone", &"call"])
+skills = Array[StringName]([&"stasis", &"collapse", &"usurp"])
+masteries = Array[StringName]([&"relentless", &"steadfast", &"reserve"])

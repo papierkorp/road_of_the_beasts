@@ -12,4 +12,4 @@ look_color = Color(0.35, 0.6, 0.35, 1)
 kin = &"kin_spirit"
 element = &"elem_wood"
 signature = &"foxfire"
-masteries = Array[Dictionary]([{"name": "Nimble", "effect": "trait", "value": "stride"}, {"name": "Nine Tails", "effect": "copies", "value": 1, "price": 40}])
+masteries = Array[Dictionary]([{"name": "Nimble", "effect": "trait", "value": "eager"}, {"name": "Nine Tails", "effect": "copies", "value": 1, "price": 40}])

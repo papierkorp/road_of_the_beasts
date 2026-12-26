@@ -777,11 +777,11 @@ func test_the_imprint_of_an_element_works_on_the_kin_skills_at_once() -> void:
 	assert_int(x.units[2].boost).is_equal(1)
 	assert_int(x.units[3].haste_next).is_equal(-10)
 	assert_array([x.units[2].pace, x.units[3].pace]).is_equal([4, 0])
-	x = _duel([&"ram"], [&"imp_fire", &"imp_metal"])
+	x = _duel([&"ram"], [&"imp_fire", &"fierce"])
 	x.units[4].pos = Vector2i(2, 3)
 	x.units[3].hp = 2
 	x.units[3].pending = {skill = 1, dir = 0}
-	x.use_skill(0, 0)                                              # Metal: 2 damage; Fire: 1 to who stood beside
+	x.use_skill(0, 0)                                              # 2 damage; Fire: 1 to who stood beside
 	assert_bool(x.units[3].alive).is_false()
 	assert_int(x.units[4].hp).is_equal(2)
 
@@ -970,7 +970,8 @@ func test_no_tamer_skill_in_round_1_but_on_an_own_copy_and_stillness_takes_two_u
 func test_every_skill_can_be_used_every_way_and_leaves_a_sound_board() -> void:
 	for id in NxContent.skill_ids():
 		for dir in 4:
-			var x := _duel([id], [&"roots", &"brood", &"drag", &"pursuit", &"flyby", &"runup", &"ashes", &"imp_fire", &"imp_water", &"imp_wood", &"imp_earth", &"imp_metal", &"imp_wind", &"imp_shadow", &"imp_thunder"], 2)
+			var x := _duel([id], [&"roots", &"brood", &"drag", &"pursuit", &"flyby", &"runup", &"ashes", &"imp_fire", &"imp_water", &"imp_wood", &"imp_earth", &"imp_metal", &"imp_wind", &"imp_shadow", &"imp_thunder", &"fixedpoint", &"trample", &"skydance", &"monolith", &"deeproots", &"haunt", &"sting", &"hunt", &"deadweight", &"firstblow", &"reserve"], 2)
+			x.units[5].pending = {skill = 1, dir = 2}
 			x.units[3].pos = Vector2i(2, 4)
 			x.units[4].pos = Vector2i(3, 3)
 			x.units[5].pos = Vector2i(4, 4)
@@ -1170,8 +1171,148 @@ func test_there_are_two_monsters_for_every_pair_and_no_own_skill_twice() -> void
 	var own := {}
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		pairs["%s %s" % [sp.kin, sp.element]] = int(pairs.get("%s %s" % [sp.kin, sp.element], 0)) + 1
+		if sp.element != &"":                       # the Void stands beside the grid
+			pairs["%s %s" % [sp.kin, sp.element]] = int(pairs.get("%s %s" % [sp.kin, sp.element], 0)) + 1
 		assert_bool(own.has(sp.signature)).is_false()
 		own[sp.signature] = true
 	assert_int(pairs.size()).is_equal(64)
 	assert_bool(pairs.values().all(func(n: int) -> bool: return n == 2)).is_true()
+
+
+func test_a_trap_hurts_the_first_enemy_copy_that_comes_onto_it_however_it_comes() -> void:
+	var x := _duel([&"caltrops", &"shove"])
+	var foe := x.units[3]
+	x.units[1].pos = Vector2i(6, 0)
+	foe.pos = Vector2i(0, 3)
+	x.use_skill(0, 0)                                              # two squares ahead
+	assert_that(x.traps).is_equal({Vector2i(3, 2): [0, 1]})
+	x.step(0)
+	x.step(0)                                                      # its own side walks over it
+	assert_int(x.units[2].hp).is_equal(3)
+	assert_bool(x.traps.has(Vector2i(3, 2))).is_true()
+	x._enter(x.units[2], Vector2i(3, 4), "move")
+	foe.pos = Vector2i(3, 3)
+	x.units[2].ap = 9
+	x.use_skill(1, 0)                                              # pushed onto it and on
+	assert_int(foe.hp).is_equal(2)
+	assert_bool(x.traps.is_empty()).is_true()
+	x.terrain[3 * 7 + 3] = NxBattle.FLOW_E
+	x._lay_trap(x.units[2], Vector2i(3, 3), 1, "test")             # on Plain squares alone
+	assert_bool(x.traps.is_empty()).is_true()
+	assert_that(x.clone().traps).is_equal(x.traps)
+
+
+func test_an_own_skill_may_leave_traps() -> void:
+	var x := _own(&"traps", {shape = &"arc"})
+	_resolve(x)
+	assert_array(x.traps.keys()).contains_exactly_in_any_order([Vector2i(2, 3), Vector2i(4, 3)])      # not under who stands
+
+
+func test_who_runs_or_is_pushed_into_a_waiting_attack_of_metal_is_hurt_once_a_turn() -> void:
+	var x := _duel([&"rend"], [&"imp_metal"])
+	var a := x.units[2]
+	var foe := x.units[3]
+	a.skills[0].merge({kind = &"surge", shape = &"line3", push = 0}, true)
+	foe.pos = Vector2i(2, 3)
+	x.use_skill(0, 0)
+	x.serial += 1
+	x._enter(foe, Vector2i(3, 3), "move")
+	assert_int(foe.hp).is_equal(2)
+	x._enter(foe, Vector2i(3, 2), "push")                          # the same turn
+	assert_int(foe.hp).is_equal(2)
+	x.serial += 1
+	x._enter(foe, Vector2i(3, 1), "push")
+	assert_int(foe.hp).is_equal(1)
+	x._enter(a, Vector2i(3, 5), "push")                            # the attack that comes over it does not count
+	x._enter(a, Vector2i(3, 4), "push")
+	assert_int(foe.hp).is_equal(1)
+
+
+func test_the_void_holds_a_waiting_attack_back_nails_it_down_and_takes_it_over() -> void:
+	var waiting := func(skills: Array, traits: Array) -> NxBattle:
+		var y := _duel(skills, traits)
+		y.units[4].alive = false
+		y.units[3].pending = {skill = 1, dir = 2}
+		return y
+	var x: NxBattle = waiting.call([&"stasis"], [])
+	var foe := x.units[3]
+	x.use_skill(0, 0)
+	assert_int(int(foe.pending.wait)).is_equal(1)
+	x.end_turn()                                                   # its turn: the attack waits, it can step and strike
+	assert_int(x.active().index).is_equal(3)
+	assert_int(x.units[2].hp).is_equal(3)
+	assert_bool(x.can_use(0) and not x.can_use(1) and x.can_step(1)).is_true()
+	x.end_turn()
+	x.units[2].used.clear()
+	x.use_skill(0, 0)                                              # not a second time
+	assert_int(int(foe.pending.wait)).is_equal(0)
+	x.end_turn()
+	assert_bool(x.units[2].hp < 3 or not x.units[2].alive).is_true()
+	x = waiting.call([&"shove"], [&"fixedpoint"])                  # pushed away, the attack stays where it was
+	x.units[1].pos = Vector2i(6, 0)
+	x.use_skill(0, 0)
+	assert_that(x.units[3].pos).is_not_equal(Vector2i(3, 3))
+	assert_array(x.pending_area(x.units[3])).is_equal([Vector2i(3, 4)])
+	x = waiting.call([&"usurp"], [])
+	x.units[3].pos = Vector2i(3, 2)
+	assert_bool(x.use_skill(0, 1)).is_false()                      # nothing waits there
+	x.use_skill(0, 0)
+	assert_bool(x.units[3].pending.is_empty()).is_true()
+	assert_str(x.pending_card(x.units[2]).name).is_equal("Rend")
+	assert_int(x.active().index).is_equal(3)                       # it has announced: its turn is over
+	x.end_turn()
+	assert_int(x.units[2].skills.size()).is_equal(1)               # it has acted and is gone
+	assert_int(x.units[3].hp).is_equal(3)
+
+
+func test_void_gaze_says_which_way_it_faces_as_it_acts() -> void:
+	var x := _duel([&"voidgaze", &"shove"])
+	var foe := x.units[3]
+	x.units[4].alive = false
+	foe.pos = Vector2i(5, 4)
+	x.use_skill(0, 0)
+	assert_int(x.pending_area(x.units[2]).size()).is_greater(5)    # all four ways are marked
+	x.end_turn()
+	assert_bool(x.aiming).is_true()
+	assert_bool(x.can_step(0) or x.can_use(1)).is_false()
+	assert_bool(x.clone().aiming).is_true()
+	x.use_skill(0, 1)
+	assert_int(foe.hp).is_equal(1)
+	assert_int(x.active().index).is_equal(2)                       # and its turn goes on
+	assert_bool(x.can_step(0) and x.active().ap > 0).is_true()
+
+
+func test_the_masteries_of_the_kins_and_stat_branches() -> void:
+	var x := _duel([&"ram"], [&"trample"])
+	x.units[2].skills[0].merge({kind = &"dash", reach = 3, damage = 3, push = 0}, true)
+	x.units[1].pos = Vector2i(6, 0)
+	x.use_skill(0, 0)
+	assert_that(x.units[2].pos).is_equal(Vector2i(3, 1))           # Trample
+	x = _duel([&"ram", &"shove"], [&"skydance"])
+	x.use_skill(0, 0)
+	x.units[3].pos = Vector2i(3, 3)
+	x.use_skill(1, 0)
+	assert_int(x.units[2].free_steps).is_equal(2)                  # Sky Dance
+	x = _duel([&"ram"], [&"monolith", &"reserve"])
+	x.end_turn()
+	assert_bool(x.units[2].brace).is_true()
+	assert_int(x.units[2].boost).is_equal(1)                       # Reserve: 1 and no more
+	x = _duel([&"ram"], [&"haunt"])
+	x.step(0)
+	assert_that(x.units[2].pos).is_equal(Vector2i(3, 2))
+	assert_int(x.units[3].hp).is_equal(2)
+	x = _duel([&"ram"], [&"hunt", &"firstblow"])
+	x.units[3].hp = 2                                              # First Blow: 2 damage
+	x.use_skill(0, 0)
+	assert_bool(x.units[3].alive).is_false()
+	assert_int(x.units[2].ap).is_equal(9 - int(x.units[2].skills[0].cost) + 1)
+	x = _duel([&"ram"])
+	x.units[3].traits = [&"sting"] as Array[StringName]
+	x.units[3].hp = 1
+	x.use_skill(0, 0)
+	assert_int(x.units[2].hp).is_equal(2)                          # Last Sting
+	x = _duel([&"clawgrip"], [&"drag", &"deadweight"])
+	x.units[3].pos = Vector2i(3, 2)
+	x.use_skill(0, 0)
+	x.step(1)
+	assert_int(x.units[3].held).is_equal(1)

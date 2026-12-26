@@ -652,6 +652,9 @@ func _draw_ground() -> void:
 		for x in n:
 			if _is_flow(Vector2i(x, y)):
 				_draw_flow(Vector2i(x, y))
+	for p: Vector2i in battle.traps:
+		if battle.inside(p) and battle.ground(p) == NxBattle.PLAIN:
+			_draw_trap(p, UiTheme.SIDE[int(battle.traps[p][0])], int(battle.traps[p][1]))
 	var line := GROUND_LINE
 	for k in range(1, n):
 		g.draw_line(_origin + Vector2(k * _t, 0), _origin + Vector2(k * _t, n * _t), line, maxf(1.5, _t * 0.014), true)
@@ -713,6 +716,19 @@ func _draw_flow(p: Vector2i) -> void:
 	var head := PackedVector2Array([tip, tip - (d * 0.23 - side * 0.2) * _t, tip - d * _t * 0.13, tip - (d * 0.23 + side * 0.2) * _t])
 	g.draw_colored_polygon(head, Color(WATER, 0.8))
 	g.draw_polyline(head + PackedVector2Array([tip]), Color(WATER, 0.8), 1.5, true)
+
+
+## A trap: jaws in the colour of the side that laid it, with a point in the middle for each damage.
+func _draw_trap(p: Vector2i, color: Color, damage: int) -> void:
+	var c := _centre(p)
+	var jaws := PackedVector2Array()
+	for k in 24:
+		jaws.append(c + Vector2.from_angle(TAU * k / 24.0) * _t * (0.34 if k % 2 == 0 else 0.23))
+	_ground.draw_colored_polygon(jaws, Color(color, 0.35))
+	jaws.append(jaws[0])
+	_ground.draw_polyline(jaws, color.darkened(0.25), maxf(2.0, _t * 0.03), true)
+	for k in damage:
+		_ground.draw_circle(c + Vector2((k - (damage - 1) / 2.0) * 0.13, 0) * _t, _t * 0.045, UiTheme.INK)
 
 
 ## What a square says, above the figures.

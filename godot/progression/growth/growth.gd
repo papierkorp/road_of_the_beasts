@@ -6,11 +6,12 @@ extends RefCounted
 ##
 ## One who grows is a Dictionary: {species, talent, nature: its stat branch, specials: ids of its nodes of the
 ## pool, rank: its steps from 0, nodes: id → SP paid, in the order learned, bonds: branch → the helps that made a node
-## of it cheaper, carried: skills it takes into a battle}; the tamer has {tamer = true, skills: learned} in place of the
+## of it cheaper, carried: skills it takes into a battle, other: its second build {nodes, bonds, carried}, build: 0 or 1, which
+## of the two it has now}; the tamer has {tamer = true, skills: learned} in place of the
 ## first five. `fits` is what helps it now: branch → the keys of `HELP` that are met; {} where there is no home.
 
 ## SP of a new monster, and of every step between two stages; the tamer starts with none.
-const SP_START := 30
+const SP_START := 50
 const SP_STEP := 15
 ## SP of a monster for every stage it has reached after the first.
 const SP_STAGE := 20
@@ -113,7 +114,7 @@ static func branch_name(g: Dictionary, branch: String) -> String:
 	match branch:
 		"own": return "Its own skill"
 		"kin": return NxContent.tree_name(NxContent.species(g.species).kin)
-		"element": return NxContent.tree_name(NxContent.species(g.species).element)
+		"element": return NxContent.tree_name(NxContent.species(g.species).element) if NxContent.species(g.species).element != &"" else "No Element"
 		"stats": return NxContent.tree_name(g.nature)
 		"special": return "Special"
 	return "Skills and passives"
@@ -127,7 +128,7 @@ static func nodes(g: Dictionary, branch: String) -> Array[Dictionary]:
 		"own": return NxContent.own_nodes(sp)
 		"kin": return NxContent.tree_nodes(sp.kin, NxContent.known(sp))
 		"element": return NxContent.tree_nodes(sp.element, NxContent.known(sp))
-		"stats": return NxContent.stat_nodes(g.nature).filter(func(n: Dictionary) -> bool: return int(n.get("talent", 1)) <= int(g.talent))
+		"stats": return NxContent.stat_nodes(g.nature)
 	return NxContent.special_nodes(g.specials)
 
 
@@ -266,6 +267,9 @@ static func trim(g: Dictionary) -> void:
 	for id: String in g.nodes.keys():         # a save from before the branches changed
 		if not tiers.has(id):
 			g.nodes.erase(id)
+	for n in all_nodes(g):                    # a training whose one before is missing
+		if n.get("training", false) and String(n.needs) != "" and not g.nodes.has(n.needs):
+			g.nodes.erase(n.id)
 	while spent(g) > total(g) or g.nodes.keys().any(func(id: String) -> bool: return tiers[id] > stage(g.rank)):
 		g.nodes.erase(g.nodes.keys()[-1])
 	for branch: String in g.bonds.keys():
@@ -298,6 +302,45 @@ static func learned(g: Dictionary, branch: String) -> Dictionary:
 	return out
 
 
+## The last training of `stat` that was learned, or {}.
+static func trained(g: Dictionary, stat: StringName) -> Dictionary:
+	var last := {}
+	for n in nodes(g, "stats"):
+		if n.effect == String(stat) and g.nodes.has(n.id):
+			last = n
+	return last
+
+
+# ---------------------------------------------------------------- two builds
+
+## The branches whose helps have to be met, all of them, for a second build.
+const TWO_BUILDS: Array[String] = ["kin", "element"]
+
+
+## Why `g` cannot change between two builds now, or "". One who has no home to ask (`fits` is empty) can.
+static func why_one_build(g: Dictionary, fits: Dictionary) -> String:
+	if is_tamer(g):
+		return "monsters alone have two builds"
+	for branch in TWO_BUILDS:
+		if fits.is_empty() or nodes(g, branch).is_empty():
+			continue
+		for help: Array in HELP[branch]:
+			if not (fits.get(branch, []) as Array).has(help[0]):
+				return "needs %s" % help[1]
+	return ""
+
+
+## Changes to the other build: nodes, bonds and carried skills, for which the same SP are spent a second time.
+static func change_build(g: Dictionary) -> void:
+	var other: Dictionary = g.get("other", {nodes = {}, bonds = {}, carried = []})
+	g.other = {nodes = g.nodes, bonds = g.bonds, carried = g.carried}
+	g.nodes = other.nodes
+	g.bonds = other.bonds
+	g.carried = other.carried
+	g.build = 1 - int(g.get("build", 0))
+	trim(g)
+
+
 ## The branches whose bond is broken: something that made a node cheaper, or opened the branch, helps no more.
 static func broken(g: Dictionary, fits: Dictionary) -> Array[String]:
 	var out: Array[String] = []
@@ -313,6 +356,10 @@ static func broken(g: Dictionary, fits: Dictionary) -> Array[String]:
 
 ## So many of the first nodes of a monster that was not built by a player learn skills, as far as one is open.
 const SKILLS_FIRST := 3
+## Of 100 things it learns after them, how many are trainings of its stats, and of 100 trainings, how many go to its
+## strengths.
+const TRAINS := 60
+const TRAINS_STRENGTHS := 75
 ## Passives of the tamer only a player can use.
 const FOR_PLAYERS: Array[String] = ["quick", "slot"]
 
@@ -357,7 +404,8 @@ static func random_monster(species: StringName, rank: int, rng: RandomNumberGene
 	return g
 
 
-## Spends the SP of `g` at random, each time on a node that is open at that moment. `choose`, `func(open: Array) ->
+## Spends the SP of `g` at random, each time on a node that is open at that moment, more than every second time on a
+## training of its stats. `choose`, `func(open: Array) ->
 ## Array`, may narrow what it draws from ([branch, node] each).
 static func spend(g: Dictionary, rng: RandomNumberGenerator, skills_first := 0, choose := Callable()) -> void:
 	while true:                                   # a mastery that costs nothing is taken when the SP are spent, too
@@ -370,6 +418,16 @@ static func spend(g: Dictionary, rng: RandomNumberGenerator, skills_first := 0, 
 			from = choose.call(from)
 		if from.is_empty():
 			return
+		var trainings := from.filter(func(x: Array) -> bool: return x[1].get("training", false))
+		if not trainings.is_empty() and trainings.size() < from.size() and g.nodes.size() >= skills_first:
+			if rng.randi_range(1, 100) <= TRAINS:
+				from = trainings
+				var strengths: Array = NxContent.tree(g.nature).strengths
+				var strong := from.filter(func(x: Array) -> bool: return strengths.has(StringName(x[1].effect)))
+				if not strong.is_empty() and rng.randi_range(1, 100) <= TRAINS_STRENGTHS:
+					from = strong
+			else:
+				from = from.filter(func(x: Array) -> bool: return not x[1].get("training", false))
 		var pick: Array = from[rng.randi_range(0, from.size() - 1)]
 		learn(g, pick[0], pick[1])
 

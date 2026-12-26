@@ -9,17 +9,16 @@ const TREE_DIR := "res://progression/data/trees"
 const TAMER_SKILL_DIR := "res://progression/data/tamer_skills"
 ## The tree of the tamer (one of `TREE_DIR`).
 const TAMER_TREE := &"tamer"
-## The four stats, the same for every monster; there are no stats by species. Everyone starts at `start`; a step adds
-## `step`. The two strengths of a stat branch have the prices `strong` (in SP; the first step is given for nothing and is
-## worth `given`), any
-## other stat `weak`; `tiers` and `weak_tiers`: the stage that opens each step.
+## The four stats, the same for every monster; there are no stats by species. Everyone starts at `start`, and every stat
+## can be trained from the first stage on, again and again: a training adds `step`, up to `most`. The first costs the
+## first number of `strong` for the two strengths of a stat branch and of `weak` for the others, every further one the
+## second number more (SP). `given`: what a monster of talent 2 has on top in its first strength, one of talent 3 in both.
 const STATS := {
-	&"hp": {name = "Vitality", word = "HP", start = 1, step = 1, given = 1, strong = [15, 15, 20, 20, 30], tiers = [1, 1, 2, 3, 4], weak = [30, 30], weak_tiers = [2, 3]},
-	&"ap": {name = "Drive", word = "AP", start = 2, step = 1, given = 1, strong = [30, 40], tiers = [1, 3], weak = [60], weak_tiers = [3]},
-	&"movement": {name = "Swiftness", word = "Movement", start = 0, step = 1, given = 2, strong = [15, 20, 20], tiers = [1, 1, 2], weak = [30, 40], weak_tiers = [2, 3]},
-	&"speed": {name = "Quickness", word = "Speed", start = 1, step = 10, given = 10, strong = [15, 15, 15, 20], tiers = [1, 1, 2, 3], weak = [30, 40], weak_tiers = [2, 3]},
+	&"hp": {name = "Vitality", word = "HP", start = 1, step = 1, most = 13, strong = [10, 3], weak = [16, 5], given = 1},
+	&"ap": {name = "Drive", word = "AP", start = 2, step = 1, most = 6, strong = [30, 15], weak = [45, 20], given = 1},
+	&"movement": {name = "Swiftness", word = "Movement", start = 0, step = 1, most = 8, strong = [10, 4], weak = [18, 6], given = 1},
+	&"speed": {name = "Quickness", word = "Speed", start = 1, step = 5, most = 100, strong = [5, 1], weak = [8, 2], given = 10},
 }
-const ROMAN: Array[String] = ["I", "II", "III", "IV", "V", "VI"]
 ## The stages of the tamer and of a monster, and the steps of each. A stage gives a skill, a slot and the next tier of upgrades; a
 ## step between two stages gives a point for one upgrade.
 const STAGES: Array[String] = ["Qi Gathering", "Foundation", "Core", "Immortal"]
@@ -69,6 +68,7 @@ static var _skills := {}
 static var _species := {}
 static var _trees := {}
 static var _tamer_skills := {}
+static var _stat_nodes := {}
 static var _loaded := false
 
 
@@ -121,7 +121,7 @@ static func skill_ids() -> Array[StringName]:
 	return ids
 
 
-## The Kin branches (one of `TREE_DIR` each, named `kin_*`).
+## The Kin branches (one of `TREE_DIR` each, named `kin_*`), that of the Void too.
 static func kin_ids() -> Array[StringName]:
 	_ensure()
 	var ids: Array[StringName] = []
@@ -214,6 +214,7 @@ static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 				out[-1].price = t.passive_price
 		for k in t.skills.size():
 			out.append_array(skill_nodes(t.skills[k], 1 + k, known.has(t.skills[k])))
+		out.append_array(_statue_nodes(t))
 		out.append({id = "repertoire", name = "Repertoire", needs = "", effect = "slot", target = "", value = 1, tier = 2})
 		for m in t.masteries:
 			out.append({id = "mastery_%s" % m, name = BattleTerms.TRAITS[m][0], needs = "", effect = "trait", target = String(m), value = 0, tier = 4, group = "kin_mastery", mastery = true})
@@ -222,20 +223,27 @@ static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 			out.append_array(skill_nodes(t.skills[k], 1 + k, known.has(t.skills[k])))
 		if t.imprint != &"":
 			out.append({id = "elem_imprint", name = BattleTerms.TRAITS[t.imprint][0], needs = "", effect = "trait", target = String(t.imprint), value = 0, tier = 2})
-		if t.statue_trait != &"":
-			out.append({id = "elem_statue", name = BattleTerms.TRAITS[t.statue_trait][0], needs = "", effect = "trait", target = String(t.statue_trait), value = 0, tier = 2, statue = true})
-		if _trees.has(STATUE_TREE):
-			for n: Dictionary in (_trees[STATUE_TREE] as NxTree).nodes:      # the two paths this Element walks
-				if t.statue_paths.has(StringName(n.get("path", ""))):
-					out.append(n)
+		out.append_array(_statue_nodes(t))
 	elif String(id).begins_with("nature_"):
 		out = stat_nodes(id)
 	else:
 		out.append_array(t.nodes)
 		if id == SPECIAL_POOL:                  # and every skill of a Kin or an Element, but for its own members
-			for branch in kin_ids() + element_ids():
+			for branch in kin_ids().filter(func(k: StringName) -> bool: return not tree(k).apart) + element_ids():
 				for sk in tree(branch).skills:
 					out.append({id = "sp_%s" % sk, name = skill(sk).display_name, needs = "", effect = "learn", target = String(sk), value = 0, tier = SPECIAL_STAGE, not_for = [String(branch)]})
+	return out
+
+
+## What a branch gives the Statue: its trait and the two paths it walks. An Element does so, and the Void, which has none.
+static func _statue_nodes(t: NxTree) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if t.statue_trait != &"":
+		out.append({id = "elem_statue", name = BattleTerms.TRAITS[t.statue_trait][0], needs = "", effect = "trait", target = String(t.statue_trait), value = 0, tier = 2, statue = true})
+	if _trees.has(STATUE_TREE):
+		for n: Dictionary in (_trees[STATUE_TREE] as NxTree).nodes:
+			if t.statue_paths.has(StringName(n.get("path", ""))):
+				out.append(n)
 	return out
 
 
@@ -280,51 +288,53 @@ static func element_ids() -> Array[StringName]:
 	return ids
 
 
-## The nodes of a stat branch: the steps of its two strengths after the first, those of the other stats, and its
-## masteries, of which one is taken. A step with `talent` is there from that talent on: Gifted has one step more in
-## the first strength, Blessed in both.
+## The nodes of a stat branch: every training of the four stats, its strengths first, and its masteries, of which one is
+## taken. Always the same list; nobody changes it.
 static func stat_nodes(id: StringName) -> Array[Dictionary]:
+	if _stat_nodes.has(id):
+		return _stat_nodes[id]
 	var out: Array[Dictionary] = []
 	var t := tree(id)
 	if t == null:
 		return out
 	for stat: StringName in t.strengths + STATS.keys().filter(func(s: StringName) -> bool: return not t.strengths.has(s)):
 		var s: Dictionary = STATS[stat]
-		var strong := t.strengths.has(stat)
-		var prices: Array = s.strong if strong else s.weak
-		var tiers: Array = s.tiers if strong else s.weak_tiers
+		var cost: Array = s.strong if t.strengths.has(stat) else s.weak
 		var before := ""
-		for k in range(1 if strong else 0, prices.size() + (1 if strong else 0)):
-			var more := k >= prices.size()          # the step a talent gives
-			var n := {id = "stat_%s_%d" % [stat, k + 1], name = "%s %s" % [s.name, ROMAN[k]], needs = before, effect = String(stat), target = "", value = s.step,
-				tier = 4 if more else tiers[k], price = prices[-1] if more else prices[k]}
-			if more:
-				n.talent = 2 + t.strengths.find(stat)
+		var at: int = s.start
+		var k := 0
+		while at < s.most:
+			var by := mini(s.step, s.most - at)
+			var n := {id = "stat_%s_%d" % [stat, k + 1], name = "%s %d" % [s.name, k + 1], needs = before, effect = String(stat), target = "", value = by,
+				tier = 1, price = cost[0] + cost[1] * k, training = true}
 			out.append(n)
 			before = n.id
+			at += by
+			k += 1
 	for m in t.masteries:
 		out.append({id = "stat_mastery_%s" % m, name = BattleTerms.TRAITS[m][0], needs = "", effect = "trait", target = String(m), value = 0, tier = 4, group = "stat_mastery", mastery = true})
+	_stat_nodes[id] = out
 	return out
 
 
-## What a stat is worth in a stat branch with nothing learned, and at most.
-static func stat_start(id: StringName, stat: StringName) -> int:
+## What a stat is worth in a stat branch with nothing trained: a higher talent gives a first step in its strengths.
+static func stat_start(id: StringName, stat: StringName, talent := 1) -> int:
 	var t := tree(id)
-	return STATS[stat].start + (STATS[stat].given if t != null and t.strengths.has(stat) else 0)
+	var at := t.strengths.find(stat) if t != null else -1
+	return STATS[stat].start + (STATS[stat].given if at >= 0 and talent >= 2 + at else 0)
 
 
-static func stat_most(id: StringName, stat: StringName) -> int:
-	if tree(id).strengths.has(stat):
-		return stat_start(id, stat) + STATS[stat].step * (STATS[stat].strong.size() - 1)
-	return STATS[stat].start + STATS[stat].step * STATS[stat].weak.size()
+## What the trainings of a stat cost in a stat branch: the first, and how much more every further one.
+static func stat_cost(id: StringName, stat: StringName) -> Array:
+	return STATS[stat].strong if tree(id).strengths.has(stat) else STATS[stat].weak
 
 
-## A stat branch in words: its strengths and how far each stat goes.
+## A stat branch in words: its strengths, and what a training of each stat costs.
 static func growth_text(id: StringName) -> String:
-	var most: Array[String] = []
+	var costs: Array[String] = []
 	for stat: StringName in STATS:
-		most.append("%d %s" % [stat_most(id, stat), STATS[stat].word])
-	return "Strong in %s · at most %s" % [" and ".join(tree(id).strengths.map(func(s: StringName) -> String: return STATS[s].word)), ", ".join(most)]
+		costs.append("+%d %s %d SP" % [STATS[stat].step, STATS[stat].word, stat_cost(id, stat)[0]])
+	return "Trains %s cheaply · the first training: %s; every further one costs more" % [" and ".join(tree(id).strengths.map(func(s: StringName) -> String: return STATS[s].word)), ", ".join(costs)]
 
 
 ## The stat branches a monster can be drawn with.
@@ -354,7 +364,7 @@ static func problems() -> Array[String]:
 				at = StringName(up.value)
 		if s.also != &"" and not BattleTerms.ALSO.has(s.also):
 			out.append("skill %s: %s besides is unknown" % [id, s.also])
-		if not s.kind in [&"strike", &"surge", &"dash", &"leap", &"terrain", &"marker", &"swap", &"turn", &"hold", &"jump", &"offer", &"pass", &"tide"] + BattleTerms.SELF_KINDS:
+		if not s.kind in [&"strike", &"surge", &"dash", &"leap", &"terrain", &"marker", &"swap", &"turn", &"hold", &"jump", &"offer", &"pass", &"tide", &"delay", &"usurp"] + BattleTerms.SELF_KINDS:
 			out.append("skill %s: unknown kind %s" % [id, s.kind])
 	for n in tamer_nodes():
 		if n.effect == "passive" and not BattleTerms.TAMER_PASSIVES.has(StringName(n.value)):
@@ -366,7 +376,7 @@ static func problems() -> Array[String]:
 	for id in _skills:
 		if (_skills[id] as NxSkill).upgrades.size() > 3:
 			out.append("skill %s: %d upgrades, more than three" % [id, (_skills[id] as NxSkill).upgrades.size()])
-		if (_skills[id] as NxSkill).kind == &"terrain" and not (_skills[id] as NxSkill).lays in [&"block", &"flow"]:
+		if (_skills[id] as NxSkill).kind == &"terrain" and not (_skills[id] as NxSkill).lays in [&"block", &"flow", &"trap"]:
 			out.append("skill %s: lays the unknown %s" % [id, (_skills[id] as NxSkill).lays])
 	for id: StringName in _trees:
 		var t: NxTree = _trees[id]
@@ -403,7 +413,9 @@ static func problems() -> Array[String]:
 		if not _trees.has(sp.kin) or not String(sp.kin).begins_with("kin_"):
 			out.append("monster %s: unknown Kin %s" % [id, sp.kin])
 			continue
-		if not _trees.has(sp.element) or not String(sp.element).begins_with("elem_"):
+		if sp.element == &"" and tree(sp.kin).apart:      # the Void has no Element
+			pass
+		elif not _trees.has(sp.element) or not String(sp.element).begins_with("elem_"):
 			out.append("monster %s: unknown Element %s" % [id, sp.element])
 			continue
 		if not _skills.has(sp.signature):
@@ -494,7 +506,7 @@ static func _node_text(n: Dictionary) -> String:
 				&"gather": return "%s: %d AP more" % [target, n.value]
 				&"wind": return "%s: %d AP more in its next turn" % [target, n.value]
 				&"overdrive": return "%s: %d AP more in the first of the two turns" % [target, n.value]
-				&"terrain": return "%s: %d damage to an enemy standing on what it lays" % [target, n.value]
+				&"terrain": return ("%s: its traps deal %d more damage" if sk.lays == &"trap" else "%s: %d damage to an enemy standing on what it lays") % [target, n.value]
 				&"marker": return "%s: %d damage to the enemies around it on arrival" % [target, n.value]
 				&"swap": return "%s: %d damage to an enemy it changes with" % [target, n.value]
 				&"brace", &"ward": return "%s: %d AP more in its next turn" % [target, n.value]

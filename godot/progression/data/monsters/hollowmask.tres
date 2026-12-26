@@ -12,4 +12,4 @@ look_color = Color(0.38, 0.32, 0.46, 1)
 kin = &"kin_spirit"
 element = &"elem_shadow"
 signature = &"stolenmask"
-masteries = Array[Dictionary]([{"name": "Empty Face", "effect": "trait", "value": "evasive"}, {"name": "Many Faces", "effect": "copies", "value": 1, "price": 40}])
+masteries = Array[Dictionary]([{"name": "Empty Face", "effect": "trait", "value": "reserve"}, {"name": "Many Faces", "effect": "copies", "value": 1, "price": 40}])

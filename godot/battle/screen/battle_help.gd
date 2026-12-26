@@ -7,6 +7,7 @@ const TERRAIN := [
 	["Plain", "nothing"],
 	["Block", "blocks steps and pushes; skills pass over it; a push or a pull moves it 1 square; a Flow carries it; an announced attack breaks it"],
 	["Flow", "carries a Copy that enters 1 square its way, once per action, and again at the start of its turn · the Copy alone: no row moves, and a square not free keeps it"],
+	["Trap", "lies on a Plain square, seen by both sides · the first Copy of the other side that comes onto it, by itself or moved, takes its damage; then it is gone · a Statue springs none"],
 ]
 
 
@@ -28,7 +29,7 @@ static func rules() -> Array:
 			"When a Statue falls its Copies stay and no more come",
 		]],
 		["Damage", [
-			"Skills alone hurt · nothing else does: no push, no ground",
+			"Skills and what they leave behind hurt · no push and no edge of a Block does",
 			"[b]A skill at once[/b]: its damage to Copies · nothing to a Statue",
 			"[b]An announced attack[/b]: its damage to Copies and [b]one hit to a Statue[/b] · it acts at the start of its Copy's next turn: one turn to answer it",
 			"A skill hits everyone in its squares, the own side too",
@@ -51,7 +52,7 @@ static func rules() -> Array:
 			"[b]Announced attack[/b] · start of its Copy's next turn · announcing ends the turn",
 			"[b]Rush[/b] · at once · runs straight, enters every square · strikes and pushes the first in its way, then stops",
 			"[b]Announced rush[/b] · a rush that strikes hard, a turn later · breaks the Blocks on its way",
-			"[b]Terrain[/b] · at once · Plain squares become a Block or a Flow",
+			"[b]Terrain[/b] · at once · Plain squares become a Block or a Flow, or get a trap",
 			"[b]Marker[/b] · first use marks the own square · next use returns there, once",
 			"[b]Swap[/b] · changes places with the first Copy in its shape",
 			"[b]Leap over[/b] · lands on the furthest free square, over Copies and Blocks",

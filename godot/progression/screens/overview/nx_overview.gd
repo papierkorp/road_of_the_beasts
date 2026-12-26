@@ -115,7 +115,7 @@ static func pages(filter := "") -> Array:
 		["Monsters", func() -> String: return _species()],
 		["Kins", func() -> String: return _kins()],
 		["Elements", func() -> String: return _elements()],
-		["Stat branches", func() -> String: return _branches(NxContent.natures(), "A monster draws one of these when it spawns. Every monster starts alike: 1 HP, 2 AP, no Movement, 1 Speed. The first step of the two strengths of its branch is given for nothing; every other stat costs about twice as much and ends earlier.")],
+		["Stat branches", func() -> String: return _branches(NxContent.natures(), "A monster draws one of these when it spawns. Every monster starts alike: 1 HP, 2 AP, no Movement, 1 Speed. Each of the four stats can be trained from the first stage on, as often as the SP allow; every training costs more than the one before, and the two strengths of the branch cost least. What they cost stands under Growth.")],
 		["Special pool", func() -> String: return _pool()],
 		["Growth", func() -> String: return _growth()],
 		["Skills", func() -> String: return _skills()],
@@ -197,7 +197,7 @@ static func _species() -> String:
 	var heads: Array = [""]
 	for e in NxContent.element_ids():
 		heads.append(NxContent.tree_name(e))
-	for k in NxContent.kin_ids():
+	for k in NxContent.kin_ids().filter(func(x: StringName) -> bool: return not NxContent.tree(x).apart):
 		var row: Array = ["[b]%s[/b]" % NxContent.tree_name(k)]
 		for e in NxContent.element_ids():
 			var here: Array[String] = []
@@ -207,20 +207,24 @@ static func _species() -> String:
 					here.append(sp.display_name)
 			row.append(", ".join(here) if not here.is_empty() else "·")
 		grid.append(row)
-	t += _head("The grid") + _table(heads, grid)
+	t += _head("The grid") + _table(heads, grid) + "The Void has no Element: %s.\n" % ", ".join(NxContent.species_ids().filter(func(id: StringName) -> bool: return NxContent.species(id).element == &"").map(func(id: StringName) -> String: return NxContent.species(id).display_name))
 	var rows: Array = []
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		rows.append([picture(id, 64), "[b]%s[/b]" % sp.display_name, NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element),
+		rows.append([picture(id, 64), "[b]%s[/b]" % sp.display_name, NxContent.tree_name(sp.kin), _element(sp),
 			NxContent.skill(sp.signature).display_name, " or ".join(sp.masteries.map(func(m: Dictionary) -> String: return "%s (%s)" % [m.get("name", "·"), {"learn": "skill", "trait": "passive"}.get(m.get("effect", ""), "its Statue" if m.get("effect", "") in NxContent.STATUE_EFFECTS else "its own skill changed")]))])
 	t += _head("The monsters") + _table(["", "Monster", "Kin", "Element", "Own skill ★", "Own mastery: one of two"], rows)
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		t += _head("%s  ·  %s, %s" % [sp.display_name, NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element)])
+		t += _head("%s  ·  %s, %s" % [sp.display_name, NxContent.tree_name(sp.kin), _element(sp)])
 		t += picture(id, 160) + "\n"
 		t += "%s ★: %s\n" % [NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature), true)]
 		t += _nodes(NxContent.own_nodes(sp), sp)
 	return t
+
+
+static func _element(sp: NxMonster) -> String:
+	return NxContent.tree_name(sp.element) if sp.element != &"" else "no Element"
 
 
 ## The picture of a species as a tag for a text, `px` high; nothing if it has none (`figures/monsters/<id>.png`).
@@ -265,7 +269,7 @@ static func _elements() -> String:
 static func _branches(ids: Array, intro: String) -> String:
 	var t := intro + "\n"
 	for id: StringName in ids:
-		t += _head(NxContent.tree_name(id)) + (NxContent.growth_text(id) + "\n" if NxContent.natures().has(id) else "") + _nodes(NxContent.tree_nodes(id))
+		t += _head(NxContent.tree_name(id)) + (NxContent.growth_text(id) + "\n" if NxContent.natures().has(id) else "") + _nodes(NxContent.tree_nodes(id).filter(func(n: Dictionary) -> bool: return not n.get("training", false)))
 	return t
 
 
@@ -301,10 +305,11 @@ static func _growth() -> String:
 	for id in NxContent.natures():
 		var row: Array = ["[b]%s[/b]" % NxContent.tree_name(id)]
 		for stat: StringName in NxContent.STATS:
-			var most := str(NxContent.stat_most(id, stat))
-			row.append("[b]%s[/b]" % most if NxContent.tree(id).strengths.has(stat) else most)
+			var cost := NxContent.stat_cost(id, stat)
+			var text := "%d, then %d more each" % [cost[0], cost[1]]
+			row.append("[b]%s[/b]" % text if NxContent.tree(id).strengths.has(stat) else text)
 		rows.append(row)
-	t += _head("The most a stat reaches") + "By the stat branch a monster was drawn with, its strengths in bold. Gifted has one step more in the first strength, Blessed in both.\n" + _table(["Stat branch", "HP", "AP", "Movement", "Speed"], rows)
+	t += _head("Training the stats") + "Every monster starts with %s, and trains each stat as often as its SP allow, from the first stage on: a training gives %s. In SP, the two strengths of a stat branch in bold; a Gifted monster has a first step in its first strength for nothing, a Blessed one in both.\n" % [", ".join(NxContent.STATS.values().map(func(s: Dictionary) -> String: return "%d %s" % [s.start, s.word])), ", ".join(NxContent.STATS.values().map(func(s: Dictionary) -> String: return "+%d %s (up to %d)" % [s.step, s.word, s.most]))] + _table(["Stat branch", "HP", "AP", "Movement", "Speed"], rows)
 	return t
 
 

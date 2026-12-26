@@ -7,7 +7,7 @@ extends RefCounted
 ## The monster `g` as it fights; with `all`, with every skill it knows instead of those it carries.
 static func monster(g: Dictionary, all := false) -> NxUnit:
 	var carried: Variant = null if all else loadout(g)
-	var u := unit(NxContent.species(g.species), g.nodes, g.nature, g.specials, carried)
+	var u := unit(NxContent.species(g.species), g.nodes, g.nature, g.specials, carried, g.talent)
 	u.rank = Growth.rank_name(g.rank)
 	return u
 
@@ -21,15 +21,15 @@ static func loadout(g: Dictionary) -> Array:
 
 
 ## The monster of a species with the nodes `taken` (their ids, as an Array or as the keys of a Dictionary).
-static func unit(sp: NxMonster, taken, nature: StringName = &"", specials: Array = [], carried: Variant = null) -> NxUnit:
+static func unit(sp: NxMonster, taken, nature: StringName = &"", specials: Array = [], carried: Variant = null, talent := 1) -> NxUnit:
 	var u := NxUnit.new()
 	u.species = sp.id
 	u.look = NxContent.look(sp.id)
 	u.name = sp.display_name
-	u.max_hp = NxContent.stat_start(nature, &"hp")
-	u.max_ap = NxContent.stat_start(nature, &"ap")
-	u.movement = NxContent.stat_start(nature, &"movement")
-	u.speed = NxContent.stat_start(nature, &"speed")
+	u.max_hp = NxContent.stat_start(nature, &"hp", talent)
+	u.max_ap = NxContent.stat_start(nature, &"ap", talent)
+	u.movement = NxContent.stat_start(nature, &"movement", talent)
+	u.speed = NxContent.stat_start(nature, &"speed", talent)
 	for s in sp.skills:
 		u.skills.append(NxContent.card(s))
 		u.skills[-1]["own"] = true

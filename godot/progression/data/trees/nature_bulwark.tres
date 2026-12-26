@@ -7,4 +7,4 @@ script = ExtResource("1")
 id = &"nature_bulwark"
 display_name = "Stat branch: Bulwark"
 strengths = Array[StringName]([&"hp", &"ap"])
-masteries = Array[StringName]([&"steadfast", &"evasive", &"stubborn"])
+masteries = Array[StringName]([&"steadfast", &"stubborn", &"reserve"])

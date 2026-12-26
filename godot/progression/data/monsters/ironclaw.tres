@@ -12,4 +12,4 @@ look_color = Color(0.6, 0.6, 0.65, 1)
 kin = &"kin_aquatic"
 element = &"elem_metal"
 signature = &"pincer"
-masteries = Array[Dictionary]([{"name": "Vise", "effect": "trait", "value": "juggernaut"}, {"name": "Crushing Claw", "effect": "learn", "value": "crushingclaw"}])
+masteries = Array[Dictionary]([{"name": "Vise", "effect": "trait", "value": "fierce"}, {"name": "Crushing Claw", "effect": "learn", "value": "crushingclaw"}])

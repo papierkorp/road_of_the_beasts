@@ -12,4 +12,4 @@ look_color = Color(0.6, 0.75, 0.7, 1)
 kin = &"kin_spirit"
 element = &"elem_wind"
 signature = &"wraithwind"
-masteries = Array[Dictionary]([{"name": "Howl", "effect": "trait", "value": "aloft"}, {"name": "Gust Form", "effect": "trait", "value": "stride"}])
+masteries = Array[Dictionary]([{"name": "Howl", "effect": "trait", "value": "aloft"}, {"name": "Gust Form", "effect": "trait", "value": "juggernaut"}])

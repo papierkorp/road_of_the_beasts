@@ -10,7 +10,7 @@ extends Resource
 @export var look_kin := 0
 @export var look_body := "auto"
 @export var look_color := Color(0.6, 0.6, 0.6)
-## Its Kin branch and its Element branch (`data/trees/kin_*`, `elem_*`).
+## Its Kin branch and its Element branch, empty for the Void (`data/trees/kin_*`, `elem_*`).
 @export var kin: StringName
 @export var element: StringName
 ## The skill no other monster has: it knows it from the start and always carries it.
@@ -29,4 +29,4 @@ var skills: Array[StringName]:
 ## Its Kin branch and its Element branch.
 var trees: Array[StringName]:
 	get:
-		return [kin, element]
+		return [kin, element] if element != &"" else [kin]

@@ -1,15 +1,16 @@
 # T107 · Two Builds for a Monster with a Fitting Home
 
-**Decided:** a monster whose home fits in everything may keep two finished builds and change between them before a battle ([decisions.md](../../../decisions.md), Overworld); a working value.
-**Built/Measured:** nothing.
-**Waiting for:** the user tries the five prices and the two helps in the inner world (T91).
-**Prerequisites:** T91.
+**Decided:** a monster whose home fits may keep two finished builds and change between them before a battle ([decisions.md](../../../decisions.md), Overworld and Battle); a working value.
+**Built/Measured:** “Build 1” and “Build 2” on the card of a monster and in the setup, where it is free ([monsters.md §6](../../../battle/monsters.md#6-growth)). Not played.
+**Waiting for:** the user tries it in the inner world (with T91).
+**Prerequisites:** —
 
-## For the user to decide
+## To confirm (chosen without the user)
 
-After the prices were tried:
+- “Fits” asks for both helps of Kin and of Element; the other branches do not count.
+- The second build spends the same SP a second time.
+- Both builds share talent, stat branch and special branch; in the setup a new stat branch deletes the build put aside.
+- When the home no longer fits, the build put aside is kept but cannot be reached until it fits again; its own cheaper nodes are only checked once it is the one in use.
+- **The Void** has no Element and no landmark of its Kin, so it cannot have a second build at home.
 
-- What “fits in everything” asks for: both helps of every branch, or of Kin and Element alone (draft: Kin and Element).
-- Whether the second build is paid with the same skill points, spent a second time (draft: yes; else it is no gain).
-
-**Done when:** it is built and the user has tried it.
+**Done when:** the user has tried it.

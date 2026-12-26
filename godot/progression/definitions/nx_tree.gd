@@ -12,6 +12,9 @@ extends Resource
 @export var special := ""
 ## Kin: the passive of every member (a trait of `BattleTerms.TRAITS`); empty: none.
 @export var passive: StringName
+## Kin: its members have no Element, its skills are in nobody else's special pool, and it gives the Statue what an Element
+## gives it otherwise (the Void).
+@export var apart := false
 ## Kin: what the passive costs, if not the price of a passive (0).
 @export var passive_price := 0
 ## Element: what it adds to the skills at once of the Kin, a node at Foundation (a trait of `BattleTerms.TRAITS`).

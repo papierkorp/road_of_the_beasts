@@ -116,6 +116,7 @@ Which buildings there are is a working value; how they are built and whether the
 | Its own skill | it has a home | the home has 12 squares for each of its monsters |
 | The tamer: all | a Meditation Pavilion stands | its harmony is good |
 
+- **Two builds:** with both things of Kin and both of Element a monster changes at its card between two builds ([monsters.md §6](../battle/monsters.md#6-growth)).
 - **One Lotus Pool serves one monster:** the first of its homes that learns a node of the special branch by it, until that branch is empty. A wild monster has the branch open without a pool.
 - **The bond:** a monster that bought a node cheaper is bound to what made it so, one that learned by a Lotus Pool to a pool. When that is gone, or the monster moves out, the branch is emptied and all its SP come back, to be spent at the price of that moment. The same holds for the tamer. The game asks before, and the change can be undone; materials come back as always.
 - **A building may stand several times,** at a price that does not rise.

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"voidgazer"
+display_name = "Voidgazer"
+look_kin = 7
+look_body = "eye"
+look_color = Color(0.32, 0.22, 0.48, 1)
+kin = &"kin_void"
+element = &""
+signature = &"voidgaze"
+masteries = Array[Dictionary]([{"name": "Unblinking", "effect": "trait", "value": "evasive"}, {"name": "Event Horizon", "effect": "statue_hits", "value": 1, "price": 60}])

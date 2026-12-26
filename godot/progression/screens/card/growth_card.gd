@@ -240,8 +240,8 @@ func open(g: Dictionary) -> void:
 		var id := sp.signature if _branch == "own" else NxContent.first_skill(sp)
 		right.add_child(UiTheme.label("%s, known from the start: %s" % [NxContent.skill(id).display_name, BattleTerms.card_text(NxContent.card(id))], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
 	elif _branch == "stats":
-		var given: Array = NxContent.tree(g.nature).strengths.map(func(s: StringName) -> String: return "+%d %s" % [NxContent.STATS[s].given, NxContent.STATS[s].word])
-		right.add_child(UiTheme.label("%s. Given from the start: %s" % [NxContent.growth_text(g.nature), " and ".join(given)], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
+		right.add_child(UiTheme.label("Every stat can be trained from the start, as often as the SP allow; every training of a stat costs more than the one before. This branch trains %s cheaply." % " and ".join(NxContent.tree(g.nature).strengths.map(func(s: StringName) -> String: return NxContent.STATS[s].word)), UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
+		_training(right, g, fits)
 	_tree(right, g, fits)
 	visible = true
 	# the texts wrap once they know their width, and only then the nodes can be made level: not seen until then
@@ -282,8 +282,10 @@ func _side(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	words.add_child(UiTheme.label("%d of %d SP left" % [Growth.left(g), Growth.total(g)], 26, UiTheme.ACCENT))
 	if place_of.call(g) != "":
 		col.add_child(UiTheme.label(place_of.call(g), UiTheme.SMALL, UiTheme.DIM, true))
+	_builds(col, g, fits)
 	for branch in Growth.branches(g):
-		_branch_tile(col, g, branch, fits)
+		if not Growth.nodes(g, branch).is_empty():      # the Void has no Element
+			_branch_tile(col, g, branch, fits)
 	var room := Control.new()
 	room.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(room)
@@ -305,6 +307,69 @@ func _side(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 		_done(g))
 	for b: Button in aids.get_children():
 		b.add_theme_font_size_override("font_size", UiTheme.SMALL)
+
+
+## The two builds of a monster: the one it has now, and the change to the other.
+func _builds(parent: Control, g: Dictionary, fits: Dictionary) -> void:
+	if Growth.is_tamer(g):
+		return
+	var why := Growth.why_one_build(g, fits)
+	var row := _row(parent, 8)
+	for k in 2:
+		var b := _button(row, "Build %d" % (k + 1), func() -> void:
+			Growth.change_build(g)
+			_done(g))
+		b.toggle_mode = true
+		b.button_pressed = k == int(g.get("build", 0))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.disabled = b.button_pressed or why != ""
+		if b.button_pressed:                      # the one it has now stands out
+			b.add_theme_stylebox_override("disabled", UiTheme.tile(UiTheme.JADE_DEEP, UiTheme.GOOD))
+			b.add_theme_color_override("font_disabled_color", UiTheme.TEXT)
+		b.tooltip_text = "Each build spends the same skill points in its own way; change before a battle." if why == "" else "A second build %s." % why
+	if why != "":
+		parent.add_child(UiTheme.label("A second build %s" % why, UiTheme.SMALL, UiTheme.DIM, true))
+
+
+## The training of the four stats: a tile for each, what it is now, what the next training gives and costs.
+func _training(parent: Control, g: Dictionary, fits: Dictionary) -> void:
+	var u := NxBuild.monster(g)
+	var now := {&"hp": u.max_hp, &"ap": u.max_ap, &"movement": u.movement, &"speed": u.speed}
+	var row := _row(parent, 12)
+	for stat: StringName in NxContent.STATS:
+		var s: Dictionary = NxContent.STATS[stat]
+		var strong := NxContent.tree(g.nature).strengths.has(stat)
+		var last := Growth.trained(g, stat)
+		var next := {}
+		var count := 0
+		for n in Growth.nodes(g, "stats"):
+			if n.effect == String(stat):
+				if g.nodes.has(n.id):
+					count += 1
+				elif next.is_empty():
+					next = n
+		var why := "as far as it goes" if next.is_empty() else Growth.why_not(g, "stats", next, fits)
+		var box := PanelContainer.new()
+		box.add_theme_stylebox_override("panel", UiTheme.tile(UiTheme.LACQUER_LIGHT.lightened(0.05), UiTheme.ACCENT if strong else Color(UiTheme.BRONZE, 0.35), 12.0))
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(box)
+		var col := VBoxContainer.new()
+		box.add_child(col)
+		col.add_child(UiTheme.label(s.word + (" · strength" if strong else ""), UiTheme.TEXT_SIZE, UiTheme.ACCENT if strong else UiTheme.TEXT))
+		col.add_child(UiTheme.title(str(now[stat]), 40))
+		col.add_child(UiTheme.label("trained %d times" % count, UiTheme.SMALL, UiTheme.DIM))
+		var acts := _row(col, 6)
+		var train := _button(acts, "–" if next.is_empty() else "+%d · %d SP" % [next.value, Growth.price(next, Growth.helped("stats", fits))], func() -> void:
+			Growth.learn(g, "stats", next, fits)
+			_done(g))
+		train.disabled = why != ""
+		train.tooltip_text = why
+		train.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if trying:                                # to try things out one training can be taken back
+			var less := _button(acts, "−", func() -> void:
+				g.nodes.erase(last.id)
+				_done(g))
+			less.disabled = last.is_empty()
 
 
 ## A branch to choose: its name, its price now, what is learned, and what makes it cheaper.
@@ -338,11 +403,12 @@ func _branch_tile(parent: Control, g: Dictionary, branch: String, fits: Dictiona
 func _tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	var tamer := Growth.is_tamer(g)
 	var all := Growth.nodes(g, _branch).filter(func(n: Dictionary) -> bool:
-		return not tamer or n.effect == "passive" or g.skills.has(StringName(n.target)))
+		return not n.get("training", false) and (not tamer or n.effect == "passive" or g.skills.has(StringName(n.target))))
 	var plain := all.filter(func(n: Dictionary) -> bool: return not n.get("mastery", false))
 	# only the stages that have nodes here, so that these are as wide as they can be
 	var tiers := range(1, 5).filter(func(t: int) -> bool: return plain.any(func(n: Dictionary) -> bool: return int(n.get("tier", 1)) == t))
 	var heads := _row(parent, 12)
+	heads.visible = not tiers.is_empty()
 	for t: int in tiers:
 		var k := t - 1
 		var open_now := Growth.stage(g.rank) > k
@@ -484,7 +550,7 @@ func _kind(g: Dictionary) -> String:
 	if Growth.is_tamer(g):
 		return "The one who tames"
 	var sp := NxContent.species(g.species)
-	return "%s · %s · %s" % [NxContent.tree_name(sp.kin), NxContent.tree_name(sp.element), _nature(g)]
+	return " · ".join(sp.trees.map(func(id: StringName) -> String: return NxContent.tree_name(id)) + [_nature(g)])
 
 
 ## Its stat branch in one word.

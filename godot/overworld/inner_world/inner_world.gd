@@ -1208,7 +1208,7 @@ func _open_species(i: int) -> void:
 	var rows: Array = []
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		rows.append([int(sp.kin == kin) + int(sp.element == element), sp.display_name, sp])
+		rows.append([int(sp.kin == kin) + int(element != &"" and sp.element == element), sp.display_name, sp])
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] or (a[0] == b[0] and a[1] < b[1]))
 	_species_menu.clear()
 	var room := _room_of(h)
@@ -1225,8 +1225,8 @@ func _open_species(i: int) -> void:
 	_species_menu.add_separator("A new monster (test)")
 	for n in rows.size():
 		var sp: NxMonster = rows[n][2]
-		var marks := ("Kin ✓  " if sp.kin == kin else "") + ("Element ✓" if sp.element == element else "")
-		_species_menu.add_item("%s  (%s, %s)  %s" % [sp.display_name, _kin_name(sp.kin), _kin_name(sp.element), marks], n)
+		var marks := ("Kin ✓  " if sp.kin == kin else "") + ("Element ✓" if element != &"" and sp.element == element else "")
+		_species_menu.add_item("%s  (%s, %s)  %s" % [sp.display_name, _kin_name(sp.kin), _kin_name(sp.element) if sp.element != &"" else "no Element", marks], n)
 		var at := _species_menu.item_count - 1
 		_species_menu.set_item_metadata(at, sp.id)
 		_species_menu.set_item_disabled(at, full)

@@ -12,4 +12,4 @@ look_color = Color(0.4, 0.35, 0.5, 1)
 kin = &"kin_winged"
 element = &"elem_shadow"
 signature = &"screech"
-masteries = Array[Dictionary]([{"name": "Echo Sense", "effect": "trait", "value": "evasive"}, {"name": "Night Swarm", "effect": "copies", "value": 1, "price": 40}])
+masteries = Array[Dictionary]([{"name": "Echo Sense", "effect": "trait", "value": "firstblow"}, {"name": "Night Swarm", "effect": "copies", "value": 1, "price": 40}])

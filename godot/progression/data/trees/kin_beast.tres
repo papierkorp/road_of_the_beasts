@@ -9,4 +9,4 @@ display_name = "Beast"
 special = "Follows its prey: a free step after who it has pushed, and more damage to who is hurt."
 passive = &"pursuit"
 skills = Array[StringName]([&"maul", &"pounce", &"rend"])
-masteries = Array[StringName]([&"raptor", &"fierce", &"packleader"])
+masteries = Array[StringName]([&"hunt", &"raptor", &"bloodscent"])

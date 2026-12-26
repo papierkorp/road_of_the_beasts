@@ -544,6 +544,8 @@ func _square_text(c: Vector2i) -> String:
 		NxBattle.BLOCK: lines.append("[b]Block[/b] · blocks steps and pushes · a push moves it 1 square")
 		NxBattle.FLOW_N, NxBattle.FLOW_E, NxBattle.FLOW_S, NxBattle.FLOW_W:
 			lines.append("[b]Flow[/b] · carries 1 square %s, on entering and at the start of a turn" % NxBattle.DIR_NAMES[b.ground(c) - NxBattle.FLOW_N])
+	if b.traps.has(c) and b.ground(c) == NxBattle.PLAIN:
+		lines.append("[color=#%s][b]Trap[/b] of side %d[/color] · the first Copy of the other side that comes onto it takes %d damage" % [UiTheme.SIDE_TEXT[int(b.traps[c][0])].to_html(false), int(b.traps[c][0]) + 1, int(b.traps[c][1])])
 	if b.edge_round() > 0 and b.on_edge(c):
 		lines.append("[color=#%s][b]The edge[/b] · falls at the start of round %d[/color]" % [UiTheme.WARN.to_html(false), b.edge_round()])
 	for u in b.units:
@@ -978,6 +980,8 @@ func _refresh() -> void:
 		_hint.text = "Quick Hand: use a tamer skill before %s acts, or let it act." % u.name
 	elif not mine:
 		_hint.text = "%s acts." % u.name
+	elif b.aiming and _aim_skill < 0:
+		_hint.text = "%s acts now: pick it and say which way it faces." % u.skills[u.pending.skill].name
 	elif _aim_seal:
 		_hint.text = "Seal: tap a square." if _aim_cells.is_empty() else "Tap again or confirm."
 	elif _aim_tamer >= 0:
@@ -1050,7 +1054,8 @@ When it falls its Copies stay and no more come" % ["the next announced attack" i
 		if u.boost != 0:
 			t += "%+d AP in its next turn\n" % u.boost
 	if not u.pending.is_empty():
-		t += "[color=#%s]Announced: %s, facing %s[/color]\n" % [col, u.skills[u.pending.skill].name, NxBattle.DIR_NAMES[u.pending.dir]]
+		t += "[color=#%s]Announced: %s, %s%s%s[/color]\n" % [col, u.skills[u.pending.skill].name, "it faces the way its side says as it acts" if u.skills[u.pending.skill].also == &"late" else "facing " + NxBattle.DIR_NAMES[u.pending.dir],
+				" · acts a turn later" if int(u.pending.get("wait", 0)) > 0 else "", " · stays on its squares" if u.pending.has("at") else ""]
 	var name := "[color=#%s][b]%%s[/b][/color]" % UiTheme.ACCENT.to_html(false)      # the names stand out from what they do
 	if not u.traits.is_empty():
 		t += "\n"

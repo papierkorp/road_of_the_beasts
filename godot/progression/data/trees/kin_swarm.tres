@@ -9,5 +9,5 @@ display_name = "Swarm"
 special = "Holds the ground with bodies: a new Copy comes where one fell, and it can fell its own for an effect; no Copy ever has more than 2 HP."
 passive = &"brood"
 skills = Array[StringName]([&"bite", &"offering", &"hatch"])
-masteries = Array[StringName]([&"fierce", &"relentless", &"stride"])
+masteries = Array[StringName]([&"sting", &"fierce", &"packleader"])
 passive_price = 30

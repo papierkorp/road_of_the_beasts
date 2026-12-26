@@ -132,6 +132,8 @@ const ALSO := {
 	&"slow": "who it strikes has 10 Speed less in the next round",
 	&"triumph": "if it hits a Statue, its Copy has 2 AP more in the turn it acts",
 	&"glide": "after it is announced its Copy may take 1 free step, and the squares go with it",
+	&"late": "faces the way its side says as it acts, not before; until then all four ways are marked",
+	&"traps": "leaves a trap on every free square it took: the first enemy Copy that comes onto it takes 1 damage",
 	&"dugin": "while it waits, its Copy takes 1 less damage and is not moved more than 1 square",
 }
 
@@ -151,7 +153,7 @@ const TRAITS := {
 	&"imp_water": ["Wake", "its skills at once: they leave a Flow under who they strike, the way they face"],
 	&"imp_wood": ["Lifeblood", "its skills at once: the first that strikes an enemy Copy in a turn gives 1 AP in its next turn"],
 	&"imp_earth": ["Rubble", "its skills at once: they leave a Block where an enemy Copy stood that they moved"],
-	&"imp_metal": ["Riposte", "its skills at once: 1 more damage to who has an attack waiting"],
+	&"imp_metal": ["Riposte", "while an announced attack of it waits: an enemy Copy that runs or is moved into its squares takes 1 damage, once a turn"],
 	&"imp_wind": ["Gale Force", "its skills at once: they push and pull 1 square further"],
 	&"imp_shadow": ["Leech", "its skills at once: they steal 1 Movement from who has any left"],
 	&"imp_thunder": ["Static", "its skills at once: who they strike has 10 Speed less in the next round"],
@@ -177,6 +179,17 @@ const TRAITS := {
 	&"stride": ["Long Stride", "a step it pays for carries one square further, if it wants"],
 	&"sure": ["Surefooted", "a Flow does not carry it"],
 	&"eager": ["Eager", "has 1 AP more in round 1"],
+	&"fixedpoint": ["Fixed Point", "who its skills at once strike: its waiting attack stays on the squares it holds, wherever its Copy goes; a rush is not held"],
+	&"trample": ["Trample", "its rushes run on over who falls by them"],
+	&"skydance": ["Sky Dance", "has 1 free step after every strike at once on an enemy Copy, not after the first of a turn alone"],
+	&"monolith": ["Monolith", "after a turn in which it has stepped 1 square at most it takes 1 less damage until its next turn"],
+	&"deeproots": ["Deep Roots", "Roots works for every skill of its Kin in a turn, not once"],
+	&"haunt": ["Haunt", "a step carries it through who stands in the way, and an enemy Copy it walks through takes 1 damage"],
+	&"sting": ["Last Sting", "an enemy Copy whose skill fells it takes 1 damage"],
+	&"hunt": ["Hunt", "when an enemy Copy falls by a skill at once of it, it has 1 AP more in this turn"],
+	&"deadweight": ["Dead Weight", "who comes along by Drag cannot step in its next turn"],
+	&"firstblow": ["First Blow", "its skills at once deal 1 more damage while it acts first in the round"],
+	&"reserve": ["Reserve", "1 AP it has left at the end of its turn is there in its next one"],
 }
 ## What a tamer skill takes, in words.
 const TAMER_WHERE := {&"single": "a square", &"plus": "a square and the 4 around it", &"square": "a square and the 8 around it"}
@@ -216,7 +229,7 @@ static func skill_tags(c: Dictionary) -> Dictionary:
 	match c.kind:
 		&"dash", &"leap", &"marker", &"swap", &"jump", &"pass": what.append("MOVE")
 		&"terrain", &"tide": what.append("TERRAIN")
-		&"turn": what.append("TURN")
+		&"turn", &"delay", &"usurp": what.append("TURN")
 		&"hold": what.append("HOLD")
 	if c.kind in SELF_KINDS:
 		what.append("SELF")
@@ -231,7 +244,7 @@ static func skill_tags(c: Dictionary) -> Dictionary:
 		where = "AROUND"
 	match c.get("also", &""):
 		&"hold": what.append("HOLD")
-		&"block", &"flow", &"flowon", &"undertow", &"wallin": what.append("TERRAIN")
+		&"block", &"flow", &"flowon", &"undertow", &"wallin", &"traps": what.append("TERRAIN")
 		&"drift", &"advance", &"home", &"switch", &"glide", &"behind": what.append("MOVE")
 		&"gather": what.append("SELF")
 	return {when = "ANNOUNCED" if c.kind in [&"surge", &"leap"] else "AT ONCE", what = what, where = where}
@@ -253,6 +266,9 @@ static func card_text(c: Dictionary, brief := false) -> String:
 		&"leap":
 			parts.append(("announced rush %d" % c.reach) if brief else "announced: at the start of its next turn it rushes up to %d squares straight and strikes the first monster in the way; ends the turn" % c.reach)
 		&"terrain":
+			if c.get("lays", &"block") == &"trap":
+				parts.append("lays a trap on every free square of %s: the first enemy Copy that comes onto it takes %d damage" % [shape, c.damage])
+				return " · ".join(parts)
 			var what: String = "a Block" if c.get("lays", &"block") == &"block" else "a Flow the way it faces"
 			parts.append("lays %s on %s" % [what, shape])
 			if c.damage > 0:
@@ -282,6 +298,14 @@ static func card_text(c: Dictionary, brief := false) -> String:
 				parts.append("%d damage" % c.damage)
 			if c.push > 0:
 				parts.append("pushes %d" % c.push)
+			return " · ".join(parts)
+		&"delay":
+			parts.append("at once · an announced attack of an enemy on %s acts a turn later, once" % shape)
+			if c.damage > 0:
+				parts.append("%d damage" % c.damage)
+			return " · ".join(parts)
+		&"usurp":
+			parts.append("takes over the announced attack of the first enemy on %s: it is its own now, announced the way this skill faces; ends the turn" % shape)
 			return " · ".join(parts)
 		&"hold":
 			parts.append("at once · an enemy on %s cannot step in its next turn; it can still be moved" % shape)
