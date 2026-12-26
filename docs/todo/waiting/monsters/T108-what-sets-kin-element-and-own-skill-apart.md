@@ -3,7 +3,7 @@
 **Decided:** own skills need not be equally strong; the aim is 128 monsters, two for each pair, if the own skills can carry it; the agent finished them alone, as a working value ([decisions.md](../../../decisions.md), Battle).
 **Built/Measured:** eight Kins, eight Elements with an imprint, the special pool, 128 monsters with an own skill each; Voidgazer, the imprint of Metal, new masteries; measured with the AI ([S073](../../../simulation_log.md)): the species win 35 to 61 of 100. Not played.
 **Waiting for:** the user plays with the monsters.
-**Prerequisites:** —
+**Prerequisites:** T113, which divides Kin, Element and own skill anew.
 **Sources:** [monsters.md](../../../battle/monsters.md), S072, S073, T70.
 
 ## For the user to decide

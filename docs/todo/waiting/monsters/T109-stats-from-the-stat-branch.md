@@ -3,15 +3,14 @@
 **Decided:** several monsters of one species shall be worth catching for their stats and talents; everyone starts with 1 HP, 2 AP, 0 Movement, 1 Speed; branches with two cheap strengths each, as a working value; Speed starts at 1; free training of all four stats, each training dearer than the one before ([decisions.md](../../../decisions.md), Battle).
 **Built/Measured:** the training ([monsters.md §6](../../../battle/monsters.md#6-growth)), measured with the AI ([S073](../../../simulation_log.md)): for the same SP Speed is worth as much as HP and Movement, AP a little more. Not played.
 **Waiting for:** the user plays with the stat branches (the points “After playing”).
-**Prerequisites:** —
+**Prerequisites:** T113.
 **Sources:** [monsters.md §6](../../../battle/monsters.md#6-growth), S072, S073.
 
 ## For the user to decide
 
-1. **Battles over 5 rounds at the start:** 23 of 100 at rank 1 (17 before the free training), 11 at rank 5, 8 at rank 8, 5 at rank 13 (S073). Draft, not measured: on 5 × 5 the edge falls from round 5, not 6. Three against three on 7 × 7 is longer still: 62 of 100 at rank 1, 32 at rank 8, 21 at rank 13 (S074; before the rework 5, 8 and 10, S075); how long it may last is open.
+After T113 is built and played:
 
-After playing:
-
+- **The length:** the aim is 2 to 4 rounds. Now over 5 rounds, of 100: one against one 23, 11, 8, 5 and three against three 62, 38, 32, 21 at ranks 1, 5, 8, 13 (S073, S074). If it stays too long: cheaper HP, or an edge that falls earlier.
 - **Skirmisher** wins 45 to 47 of 100 up to rank 8 and 38 at rank 13: with SP spent at random it has 1.4 HP and Speed 6 there. Whether a player who buys some HP or Speed gets by.
 - **AP** beats HP and Speed 58 or 59 to 42 or 41 for about the same SP; whether it has to be dearer.
 - **Does everyone end at the same Speed?** Random monsters at the last step have a mean of 18 and 57 different values among 600, the highest 66.

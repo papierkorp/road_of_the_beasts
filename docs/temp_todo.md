@@ -19,7 +19,7 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 Handover of 2026-12-26.
 
 - **Read first:** [vision.md](vision.md). Priority: the battle and the two progressions. The rebuild in a new repository ([architecture.md](architecture.md)) comes once the overworld is designed and built in `godot/` (T72, T67).
-- **The progression is an experiment, all of it working values** (T108, T109; [monsters.md](battle/monsters.md)): four stats trained freely, the more the dearer, Speed point by point; six stat branches that differ by price; two builds (T107); **129 monsters,** the last of them Voidgazer of the Void; masteries adapted. Measured with the AI ([S073](simulation_log.md)). **Not played.**
+- **The progression is an experiment, all of it working values** (T108, T109; [monsters.md](battle/monsters.md)): four stats trained freely, the more the dearer, Speed point by point; six stat branches that differ by price; two builds (T107); **129 monsters,** the last of them Voidgazer of the Void; masteries adapted. Measured with the AI (S073 to S075 in [simulation_log.md](simulation_log.md)). **Not played.** **It is being divided anew in talk (T113): Kin is position, Element the announced attack, damage at once with the own skills. Nothing of that is built; no building, no measuring until the user says so.**
 - **The build:** setup, random battle, an AI battle, a show board, the overview, the overworld demo, the inner world ([godot/README.md](../godot/README.md)); one progression (`Growth`) for all; `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
 - **The models** (T63, T75, T79): 35 species are 3D models (`look/figures/monsters/*.glb`, Git LFS). **Motion is made in the model file with Blender, Godot code for it is kept small** ([raw/README.md](../raw/README.md)). None played.
 - **The look of the screens:** lacquer and bronze everywhere (`UiTheme`); the pictures of the monsters come from `tools/portraits.gd`.
@@ -29,8 +29,8 @@ Handover of 2026-12-26.
 - **The inner world** (T86, T90, T91): growing is built there to try; battle and setup use the same growth. Crafts: [crafts.md](inner_world/crafts.md).
 - **Raw files** lie in `raw/` beside `godot/` ([raw/README.md](../raw/README.md)); the originals of 11 models are still on the user's Windows machine (T79).
 - **Next, in this order:**
-  1. **User:** decides the edge (T109) and Fixed Point (T108); plays with the training, the monsters, Voidgazer (T108, T109), two builds (T107); growing in the inner world (T91), T90 and T96 later.
-  2. Agent: after the user has played, changes what did not hold. Prompts for the 65 new monsters once it is clear they stay (T111).
+  1. **User and agent:** talk T113 through: Kins, the other skills of the Elements, own skills. **User:** plays with two builds (T107); growing in the inner world (T91), T90 and T96 later.
+  2. Agent: builds T113 once the user says so; T108 and T109 are looked at again after it. Prompts for the 65 new monsters once it is clear they stay (T111).
   3. Agent: lays the city out on the map with blocks (gate, square, street, guild halls, trading house); **User:** makes its few large pictures ([outside.md](concept_art/overworld/buildings/outside.md); T74).
   4. Later: the grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105): breadth before depth.
 - **Not looked through:** T63, T67, T72 and T84.
@@ -42,8 +42,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Battle: 23 of 100 battles of new monsters take more than 5 rounds | on 5 × 5 the edge falls from round 5 | T109 |
-| 2 | Monsters: Fixed Point of the Void hurts its own side | it never nails an attack that holds its own Statue | T108 |
+| 1 | Monsters: may an own skill deal damage at once from the start | yes for hunters of Copies, 1 damage to one target; more from the second stage | T113 |
+| 2 | Monsters: the three skills of each Kin, without damage | the table in the task; the third of Swarm and Aquatic are open | T113 |
 | 3 | Progression and economy: what other tamers pay for nodes; the first quest; amounts of Qi and spirit stones | wild full, middle regions one help, strong tamers both; the rest no draft yet | T96 |
 | 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
 | 5 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
@@ -85,8 +85,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T93 | [Arrays and Their Zones](todo/to-clarify/inner_world/T93-arrays.md) | to-clarify | inner_world |
 | T94 | [Crafts as Occupations](todo/to-clarify/inner_world/T94-crafts-as-occupations.md) | to-clarify | inner_world |
 | T100 | [Variants of decorations](todo/to-clarify/inner_world/T100-variants-of-decorations.md) | to-clarify | inner_world |
-| T108 | [What Sets Kin, Element and Own Skill Apart](todo/to-clarify/monsters/T108-what-sets-kin-element-and-own-skill-apart.md) | to-clarify | monsters |
-| T109 | [Stats from the Stat Branch](todo/to-clarify/monsters/T109-stats-from-the-stat-branch.md) | to-clarify | monsters |
+| T113 | [Kin, Element and Own Skill, Divided Anew](todo/to-clarify/monsters/T113-kin-element-and-own-skill-divided.md) | to-clarify | monsters |
 | T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
 | T96 | [Progression and Economy](todo/to-clarify/project/T96-progression-and-economy.md) | to-clarify | project |
@@ -98,6 +97,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T91 | [Buildings of the Inner World](todo/waiting/inner_world/T91-buildings-of-the-inner-world.md) | waiting | inner_world |
 | T98 | [Things that sit in the world](todo/waiting/inner_world/T98-things-sit-in-the-world.md) | waiting | inner_world |
 | T107 | [Two Builds for a Monster with a Fitting Home](todo/waiting/inner_world/T107-two-builds-for-a-monster.md) | waiting | inner_world |
+| T108 | [What Sets Kin, Element and Own Skill Apart](todo/waiting/monsters/T108-what-sets-kin-element-and-own-skill-apart.md) | waiting | monsters |
+| T109 | [Stats from the Stat Branch](todo/waiting/monsters/T109-stats-from-the-stat-branch.md) | waiting | monsters |
 | T73 | [Ground Rules of the Overworld Look](todo/waiting/overworld/T73-ground-rules-of-the-overworld-look.md) | waiting | overworld |
 | T74 | [Buildings of a Wuxia World](todo/waiting/overworld/T74-buildings-of-a-wuxia-world.md) | waiting | overworld |
 | T85 | [The First Wild Battle](todo/waiting/overworld/T85-the-first-wild-battle.md) | waiting | overworld |
