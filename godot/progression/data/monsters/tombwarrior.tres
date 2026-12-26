@@ -12,4 +12,4 @@ look_color = Color(0.4, 0.35, 0.5, 1)
 kin = &"kin_stone"
 element = &"elem_shadow"
 signature = &"tombcleave"
-masteries = Array[Dictionary]([{"name": "Undying", "effect": "statue_hits", "value": 1, "price": 60}, {"name": "Grave Blade", "effect": "trait", "value": "fierce"}])
+masteries = Array[Dictionary]([{"name": "Grave Weight", "effect": "hits", "value": 1}, {"name": "Tomb Guard", "effect": "also", "value": "ward"}])

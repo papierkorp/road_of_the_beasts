@@ -19,7 +19,7 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 Handover of 2026-12-26.
 
 - **Read first:** [vision.md](vision.md). Priority: the battle and the two progressions. The rebuild in a new repository ([architecture.md](architecture.md)) comes once the overworld is designed and built in `godot/` (T72, T67).
-- **The progression is an experiment, all of it working values** (T108, T109; [monsters.md](battle/monsters.md)): four stats trained freely, the more the dearer, Speed point by point; six stat branches that differ by price; two builds (T107); **129 monsters,** the last of them Voidgazer of the Void; masteries adapted. Measured with the AI (S073 to S075 in [simulation_log.md](simulation_log.md)). **Not played.** **It is being divided anew in talk (T113): Kin is position, Element the announced attack, damage at once with the own skills. Nothing of that is built; no building, no measuring until the user says so.**
+- **The progression is an experiment, all of it working values** ([monsters.md](battle/monsters.md)). **Divided anew and built on 2026-12-26 (T114):** Kin is position without damage, the Element brings the announced attack every monster has from the start, a Flow carries before the attack acts, the special branch holds weaker own skills alone; **16 monsters** have a new own skill of four kinds, the other 112 keep an older announced attack until those are played (T113). Stats are trained freely, six stat branches, two builds (T107, T109). **Neither measured nor played;** S073 to S075 measured the state before it. **No measuring until the user asks for it.**
 - **The build:** setup, random battle, an AI battle, a show board, the overview, the overworld demo, the inner world ([godot/README.md](../godot/README.md)); one progression (`Growth`) for all; `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
 - **The models** (T63, T75, T79): 35 species are 3D models (`look/figures/monsters/*.glb`, Git LFS). **Motion is made in the model file with Blender, Godot code for it is kept small** ([raw/README.md](../raw/README.md)). None played.
 - **The look of the screens:** lacquer and bronze everywhere (`UiTheme`); the pictures of the monsters come from `tools/portraits.gd`.
@@ -29,12 +29,12 @@ Handover of 2026-12-26.
 - **The inner world** (T86, T90, T91): growing is built there to try; battle and setup use the same growth. Crafts: [crafts.md](inner_world/crafts.md).
 - **Raw files** lie in `raw/` beside `godot/` ([raw/README.md](../raw/README.md)); the originals of 11 models are still on the user's Windows machine (T79).
 - **Next, in this order:**
-  1. **User:** says whether to build the first state (T114). **User:** plays with two builds (T107); growing in the inner world (T91), T90 and T96 later.
-  2. Agent: builds T114 once the user says so; T108 and T109 are looked at again after it. Prompts for the 65 new monsters once it is clear they stay (T111).
+  1. **User:** plays the 16 monsters of the new division (T114); plays with two builds (T107); growing in the inner world (T91), T90 and T96 later.
+  2. Agent: after that the other 112 own skills (T113), T109 looked at again. Prompts for the 65 new monsters once it is clear they stay (T111).
   3. Agent: lays the city out on the map with blocks (gate, square, street, guild halls, trading house); **User:** makes its few large pictures ([outside.md](concept_art/overworld/buildings/outside.md); T74).
   4. Later: the grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105): breadth before depth.
 - **Not looked through:** T63, T67, T72 and T84.
-- **Tests:** 74 cases, 0 failures, run on 2026-12-26, headless.
+- **Tests:** 88 cases, 0 failures, run on 2026-12-26, headless.
 
 ## Open Questions for the User
 
@@ -42,15 +42,14 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Monsters: the 16 own skills of the first state, and whether to build it | the table in the task; yes | T114 |
-| 2 | Progression and economy: what other tamers pay for nodes; the first quest; amounts of Qi and spirit stones | wild full, middle regions one help, strong tamers both; the rest no draft yet | T96 |
-| 3 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 4 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
-| 5 | Crafts: what a sect's own craft offers beside the guild | a recipe or pattern the guild does not have, for a rank with the sect | T94 |
-| 6 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
-| 7 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
-| 8 | Frame: the 16 parts of the milestones; more points or skills from the overworld | the examples in the task | T67 |
-| 9 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
+| 1 | Progression and economy: what other tamers pay for nodes; the first quest; amounts of Qi and spirit stones | wild full, middle regions one help, strong tamers both; the rest no draft yet | T96 |
+| 2 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
+| 3 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
+| 4 | Crafts: what a sect's own craft offers beside the guild | a recipe or pattern the guild does not have, for a rank with the sect | T94 |
+| 5 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
+| 6 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
+| 7 | Frame: the 16 parts of the milestones; more points or skills from the overworld | the examples in the task | T67 |
+| 8 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
 
 ## Waiting for the User
 
@@ -66,7 +65,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | A wild battle from the map (World → walk into a wild monster) | Whether the example team against one wild monster plays well, the way back to the map, a beaten monster gone | T85 |
 | Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race; whether the faster monster simply wins; whether one loses without having acted; the small numbers (HP 1 to 6); the traits that answer an announcement; Statue nodes against nodes for the Copies; the mastery choices; whether Copies come back too fast; the tamer from round 2; the edge from round 6; whether Statues and Copies can be told apart at a glance | T70 |
 | The four grounds of the board ([board.md](concept_art/board.md#ground)) | Whether each stays quiet under monsters, Flow and marks | T83 |
-| The 129 monsters and the training of the stats (Battle → choose monster, stat branch, “Grow”) | Whether each Kin acts its own way and the imprint is felt; whether Swarm is special; whether the own skills are easy to read; whether everyone ends at the same Speed; whether 1 HP is a risk one likes; whether hastening and announcing in one turn is too cheap; Voidgazer; Build 1 and 2 | T107, T108, T109 |
+| The 16 monsters of the new division (Battle → choose monster, “Grow”): Lancefin, Cragboar, Tombwarrior, Hookvine, Razorcrow, Thornback, Ashbloom, Sparkflies, Stoneward, Stormhorn, Magmascale, Mistray, Windwraith, Driftwisp, Leechtide, Raincrane | Whether each Kin has a plan one feels and can answer an attack; whether the attacks of the Elements are told apart, light marks and Flow arrows readable; whether damage at once makes pushing pointless; whether battles last 2 to 4 rounds | T114, T113 |
+| The training of the stats | Whether everyone ends at the same Speed; whether 1 HP is a risk one likes; whether hastening and announcing in one turn is too cheap; Build 1 and 2 | T107, T109 |
 | The new repository | After the overworld is designed and built in `godot/` (T67): the user creates it and names its path; the agent then builds the rebuild in it | T72 |
 | A look through the screens, PC and phone | The bodies at board size (“Show Board”), the overview; the look of lacquer and bronze in the battle and the menus: large enough, the board still easy to read | T63 |
 | The overworld demo after the ground rules | The map in the editor (`world_demo.tscn`: painting grounds, moving things); whether the tamer at 1 square, the four sizes of monsters, free walking and the outlines behind houses hold; free walking round the base of things, inside and out; the table of sizes | T73 |
@@ -84,7 +84,6 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T93 | [Arrays and Their Zones](todo/to-clarify/inner_world/T93-arrays.md) | to-clarify | inner_world |
 | T94 | [Crafts as Occupations](todo/to-clarify/inner_world/T94-crafts-as-occupations.md) | to-clarify | inner_world |
 | T100 | [Variants of decorations](todo/to-clarify/inner_world/T100-variants-of-decorations.md) | to-clarify | inner_world |
-| T114 | [First State of the New Division, to Play](todo/to-clarify/monsters/T114-first-state-of-the-new-division.md) | to-clarify | monsters |
 | T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
 | T96 | [Progression and Economy](todo/to-clarify/project/T96-progression-and-economy.md) | to-clarify | project |
@@ -96,8 +95,9 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T91 | [Buildings of the Inner World](todo/waiting/inner_world/T91-buildings-of-the-inner-world.md) | waiting | inner_world |
 | T98 | [Things that sit in the world](todo/waiting/inner_world/T98-things-sit-in-the-world.md) | waiting | inner_world |
 | T107 | [Two Builds for a Monster with a Fitting Home](todo/waiting/inner_world/T107-two-builds-for-a-monster.md) | waiting | inner_world |
-| T108 | [What Sets Kin, Element and Own Skill Apart](todo/waiting/monsters/T108-what-sets-kin-element-and-own-skill-apart.md) | waiting | monsters |
 | T109 | [Stats from the Stat Branch](todo/waiting/monsters/T109-stats-from-the-stat-branch.md) | waiting | monsters |
+| T113 | [The Other 112 Own Skills](todo/waiting/monsters/T113-kin-element-and-own-skill-divided.md) | waiting | monsters |
+| T114 | [First State of the New Division, to Play](todo/waiting/monsters/T114-first-state-of-the-new-division.md) | waiting | monsters |
 | T73 | [Ground Rules of the Overworld Look](todo/waiting/overworld/T73-ground-rules-of-the-overworld-look.md) | waiting | overworld |
 | T74 | [Buildings of a Wuxia World](todo/waiting/overworld/T74-buildings-of-a-wuxia-world.md) | waiting | overworld |
 | T85 | [The First Wild Battle](todo/waiting/overworld/T85-the-first-wild-battle.md) | waiting | overworld |
@@ -111,7 +111,6 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T104 | [Every picture in the pixel look](todo/open/inner_world/T104-every-picture-in-the-pixel-look.md) | open | inner_world |
 | T79 | [Motion Baked into the Model Files](todo/open/monsters/T79-motion-baked-into-the-models.md) | open | monsters |
 | T111 | [Pictures and Models of the 65 New Monsters](todo/open/monsters/T111-pictures-and-models-of-the-64-new-monsters.md) | open | monsters |
-| T113 | [Kin, Element and Own Skill, Divided Anew](todo/open/monsters/T113-kin-element-and-own-skill-divided.md) | open | monsters |
 
-Closed: T66, T68, T69, T71, T75–T78, T80–T82, T102, T103, T106, T110, T112 ([todo/done/](todo/done/)).
+Closed: T66, T68, T69, T71, T75–T78, T80–T82, T102, T103, T106, T108, T110, T112 ([todo/done/](todo/done/)).
 <!-- tasks:end -->

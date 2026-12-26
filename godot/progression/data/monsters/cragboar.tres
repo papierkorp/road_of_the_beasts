@@ -12,4 +12,4 @@ look_color = Color(0.6, 0.5, 0.35, 1)
 kin = &"kin_beast"
 element = &"elem_earth"
 signature = &"tuskcharge"
-masteries = Array[Dictionary]([{"name": "Goring Tusks", "effect": "trait", "value": "juggernaut"}, {"name": "Avalanche", "effect": "learn", "value": "avalanche"}])
+masteries = Array[Dictionary]([{"name": "Breaker", "effect": "hits", "value": 1}, {"name": "Overrunning Tusks", "effect": "also", "value": "onward"}])

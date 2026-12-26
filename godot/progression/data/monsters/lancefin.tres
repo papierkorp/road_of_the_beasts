@@ -12,4 +12,4 @@ look_color = Color(0.56, 0.62, 0.7, 1)
 kin = &"kin_aquatic"
 element = &"elem_metal"
 signature = &"lancerun"
-masteries = Array[Dictionary]([{"name": "Straight Line", "effect": "trait", "value": "relentless"}, {"name": "Keen Snout", "effect": "trait", "value": "bloodscent"}])
+masteries = Array[Dictionary]([{"name": "Piercing Lance", "effect": "hits", "value": 1}, {"name": "Keen Snout", "effect": "trait", "value": "bloodscent"}])

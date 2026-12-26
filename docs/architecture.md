@@ -62,7 +62,7 @@ The definitions, loaded once from `data/` by a registry and checked there.
 | `Content` | the registry: `species(id)`, `skill(id)`, `branch(id)`, `tamer_skill(id)`, lists of ids, `problems()` |
 
 - **The nodes of a Kin and an Element** are still made from their fields by the rule of the branches ([monsters.md §4](battle/monsters.md#4-the-rule-of-the-branches)), in one function of `definitions/`, not written into the data.
-- **Ids** (`definitions/ids.gd`; those a card is written in belong to the battle): the skill kinds of [battle.md §5](battle/battle.md#5-skills) (`strike`, `announced`, `rush`, `announced_rush`, `terrain`, `marker`, `swap`, `leap`, `turn`, `hold`, `self`), the effects of nodes and upgrades, the traits, the shapes, the Statue paths, the tamer kinds. The data names them as `StringName`, readable in a `.tres`; `Content.problems()` reports any id not listed. The names of the code are those of the rule files: “announced”, not “surge”.
+- **Ids** (`definitions/ids.gd`; those a card is written in belong to the battle): the skill kinds of [battle.md §5](battle/battle.md#5-skills) (`strike`, `announced`, `rush`, `announced_rush`, `terrain`, `throw`, `drive`, `drag`, `join`, `swap`, `leap`, `turn`, `hold`, `break_off`, `self`), the effects of nodes and upgrades, the traits, the shapes, the Statue paths, the tamer kinds. The data names them as `StringName`, readable in a `.tres`; `Content.problems()` reports any id not listed. The names of the code are those of the rule files: “announced”, not “surge”.
 - **Read-only in play:** Godot keeps one instance of a loaded Resource, so a change to a loaded `MonsterDef` would change it for everyone; what changes in play lives in a record ([§4](#4-progression-progression)). The registry loads a folder with `ResourceLoader.list_directory`, which works in an exported build too.
 - **Texts** of skills, nodes and traits (card, overview) come from one file, `definitions/texts.gd`, never from the rules.
 - **Export fields:** never an array literal as the default of a packed array type ([godot/README.md](../godot/README.md#adding-content)); a test checks every class.
@@ -124,7 +124,7 @@ var fallen: Array[...]              # which Statues and Copies fell, per side
 **State: `BattleState`**, plain data that can be cloned cheaply (for the AI and the preview):
 
 - the board: size, terrain per square, the look of each Block, the ring that has fallen;
-- `StatueState` and `CopyState` as two classes. A Statue has hits, its profile, Copies called and when the next comes; a Copy has HP, AP, Movement left, the turn state (held, guarded, still, marker, used skills) and its announced attack;
+- `StatueState` and `CopyState` as two classes. A Statue has hits, its profile, Copies called and when the next comes; a Copy has HP, AP, Movement left, the turn state (held, guarded, still, used skills) and its announced attack;
 - the round, the order of turns and the number of turns in the round (to know an extra turn), the tamers (uses left, Bolts, Quick Hand);
 - `over` and `winner`.
 
@@ -134,7 +134,7 @@ var fallen: Array[...]              # which Statues and Copies fell, per side
 |---|---|
 | `PlaceStatue(square)` | setting the Statues ([battle.md §2](battle/battle.md#2-statue-and-copies)) |
 | `Step(dir)` | a step ([§3](battle/battle.md#3-round-and-turn)) |
-| `UseSkill(index, dir)` | a skill ([§5](battle/battle.md#5-skills)) |
+| `UseSkill(index, dir, square)` | a skill ([§5](battle/battle.md#5-skills)); the square only for one that asks for one |
 | `UseTamer(index, square, second)` | a tamer skill ([tamer.md](battle/tamer.md)) |
 | `EndTurn()`, `LetItAct()` | end the turn; let an enemy act without Quick Hand |
 
@@ -190,7 +190,7 @@ Its rules stand in [overworld.md](overworld/overworld.md). It is designed and bu
 
 | Thing | How |
 |---|---|
-| `data/` (129 monsters, 202 skills, 26 branches, 9 tamer skills) | converted once by a tool that reads the old `.tres` with copies of the old classes; both are deleted afterwards |
+| `data/` (129 monsters, 193 skills, 26 branches, 9 tamer skills) | converted once by a tool that reads the old `.tres` with copies of the old classes; both are deleted afterwards |
 | Pictures, models, sounds | copied as they are with their folders, in Git LFS; `.import` files with LF |
 | `look/` | taken over and cleaned; the look fields come from `LookDef` |
 | `app/` | taken over; the menu calls `BattleRunner` |

@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"kin_beast"
 display_name = "Beast"
-special = "Follows its prey: a free step after who it has pushed, and more damage to who is hurt."
+special = "Stays on its prey: it pushes and follows, jumps into a crowd, and drives one before it across the board."
 passive = &"pursuit"
-skills = Array[StringName]([&"maul", &"pounce", &"rend"])
-masteries = Array[StringName]([&"hunt", &"raptor", &"bloodscent"])
+skills = Array[StringName]([&"maul", &"pounce", &"drive"])
+masteries = Array[StringName]([&"strongarm", &"overrun", &"longchase"])

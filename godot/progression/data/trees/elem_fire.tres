@@ -6,8 +6,7 @@
 script = ExtResource("1")
 id = &"elem_fire"
 display_name = "Fire"
-special = "Copies that fall: who falls by its skills at once hurts those around, its own fallen give the others AP, and it can burn a Copy for AP (Burn Out)."
-skills = Array[StringName]([&"spark", &"blaze", &"burnout"])
+special = "Broad, and it glows: a light mark on the squares its next larger shape would take. Makes its attack larger, or burns a Copy for AP."
+skills = Array[StringName]([&"blaze", &"stoke", &"burnout"])
 statue_trait = &"ashes"
 statue_paths = Array[StringName]([&"host", &"call"])
-imprint = &"imp_fire"

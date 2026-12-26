@@ -221,10 +221,12 @@ func _column(i: int) -> Control:
 	var t := "[b]HP[/b] %d   [b]AP[/b] %d   [b]Movement[/b] %d   [b]Speed[/b] %d\n" % [NxBattle.copy_hp(u), u.max_ap, u.movement, u.speed]
 	for id in u.traits:
 		t += "[b]Passive · %s[/b]: %s\n" % [BattleTerms.TRAITS[id][0], BattleTerms.TRAITS[id][1]]
-	t += "[b]Skills · its own, and %d of %d carried[/b] (it knows %d more)\n" % [carried.size(), slots, u.skills.size() - sp.skills.size()]
+	t += "[b]Skills · its own, the attack of its Element, and %d of %d carried[/b] (it knows %d more)\n" % [carried.size(), slots, Growth.known_skills(m).size() - carried.size()]
+	if NxContent.skill(sp.signature).kind == &"passive":
+		t += "[b]%s[/b] ★ its own: %s\n" % [NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature))]
 	for c in u.skills:
-		var own: bool = sp.skills.has(c.id)
-		var line := "[b]%s[/b]%s: %s" % [c.name, " ★ its own, always with it" if own else "", BattleTerms.card_text(c)]
+		var own: bool = c.has("own") or c.has("elem")
+		var line := "[b]%s[/b]%s: %s" % [c.name, " ★ its own, always with it" if c.has("own") else (" ◆ the attack of its Element, always with it" if own else ""), BattleTerms.card_text(c)]
 		t += ("● %s\n" % line) if own or carried.has(c.id) else "[color=#%s]○ %s[/color]\n" % [UiTheme.DIM.to_html(false), line]
 	card.text = t.strip_edges()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -233,8 +235,8 @@ func _column(i: int) -> Control:
 	col.add_child(carry)
 	for c in u.skills:
 		var id: StringName = c.id
-		if sp.skills.has(id):
-			continue                              # its own skill takes no place
+		if c.has("own") or c.has("elem"):
+			continue                              # always with it: they take no place
 		var on: bool = carried.has(id)
 		var x := _toggle(carry, c.name, on, not on and carried.size() >= slots)
 		x.custom_minimum_size = Vector2(180, 44)

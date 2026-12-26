@@ -4,7 +4,7 @@ extends Control
 ## passives and terrain, and the tamer.
 
 ## What the filter can be set to with one tap, beside typing.
-const KINDS: Array[String] = ["NEW SKILL", "SKILL CHANGE", "ALL SKILLS", "PASSIVE", "MASTERY", "STAT", "STATUE", "SKILL SLOT"]
+const KINDS: Array[String] = ["NEW SKILL", "SKILL CHANGE", "PASSIVE", "MASTERY", "STAT", "STATUE", "SKILL SLOT"]
 
 var _texts: Array[RichTextLabel] = []
 var _field: LineEdit
@@ -53,7 +53,7 @@ func _ready() -> void:
 			["Elements", NxContent.element_ids().map(func(k: StringName) -> String: return NxContent.tree_name(k))],
 			["Monsters", NxContent.species_ids().map(func(k: StringName) -> String: return NxContent.species(k).display_name)],
 			["Stages", NxContent.STAGES], ["Kinds of node", KINDS],
-			["Skill: when", ["AT ONCE", "ANNOUNCED"]], ["Skill: what", ["DAMAGE", "PUSH", "PULL", "MOVE", "BattleHelp.TERRAIN", "SELF", "TURN", "HOLD"]], ["Skill: where", ["NEAR", "FAR", "AROUND"]]]:
+			["Skill: when", ["AT ONCE", "ANNOUNCED"]], ["Skill: what", ["DAMAGE", "PUSH", "PULL", "MOVE", "TERRAIN", "SELF", "TURN", "HOLD"]], ["Skill: where", ["NEAR", "FAR", "AROUND"]]]:
 		menu.add_separator(group[0])
 		words.append("")
 		for w: String in group[1]:
@@ -191,7 +191,7 @@ static func _nodes(nodes: Array, sp: NxMonster = null) -> String:
 
 
 static func _species() -> String:
-	var t := "A monster is a member of one Kin (its body) and one Element (its power). It has five branches: its own skill, its Kin, its Element, a stat branch and a special branch, the last two drawn when it spawns. It starts with two skills: the first of its Kin and its own ★, an announced attack. Its own is always with it and takes no place. At Immortal it takes one of its two own masteries: a strong skill of its own, a passive or a change to its own skill.\n"
+	var t := "A monster is a member of one Kin (its body) and one Element (its power). It has five branches: its own skill, its Kin, its Element, a stat branch and a special branch, the last two drawn when it spawns. It starts with three things: the first skill of its Kin, which moves others; the announced attack of its Element ◆; and its own skill ★, which hunts Statues or Copies, makes it more than others in a stat, or is a trick. The attack and its own skill are always with it and take no place. At Immortal it takes one of its two own masteries.\n"
 	# the grid: Kins down, Elements across
 	var grid: Array = []
 	var heads: Array = [""]
@@ -242,7 +242,7 @@ static func _members(branch: StringName) -> String:
 
 
 static func _kins() -> String:
-	var t := "The Kin is the body. Its branch: the passive every member can take, its skills (the first known from the start, the others from Foundation and Core) with their upgrades, one skill slot, and at Immortal its masteries, of which a monster takes one.\n"
+	var t := "The Kin is the body: it moves itself and others and deals no damage. Its branch: the passive every member can take, two skills of position and one no other Kin has (the first known from the start, the others from Foundation and Core) with their upgrades, one skill slot, and at Immortal three masteries, of which a monster takes one: for its first skill, its special one or its passive.\n"
 	t += _special(NxContent.kin_ids(), "Kin")
 	for id in NxContent.kin_ids():
 		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)]) + "[i]%s[/i]\n" % NxContent.tree(id).special + _nodes(NxContent.tree_nodes(id))
@@ -258,7 +258,7 @@ static func _special(ids: Array, what: String) -> String:
 
 
 static func _elements() -> String:
-	var t := "The Element is the power. Its branch: its skills (from Qi Gathering, Foundation and Core, the second its announced attack) with their upgrades, an imprint that adds something to every skill at once of the monster, and its Statue: a trait from Foundation and two of the four paths (Stone, Host, Call, Plinth). A path is a node from Foundation and a mastery at Immortal; a Statue takes one mastery. What is spent on the Statue is missing for the Copies, and what raises a Statue may cost 40 or 60 SP.\n"
+	var t := "The Element is the power. Its branch: its announced attack, known from the start, with its larger shapes; two more skills (from Foundation and Core) that make the attack stronger or safer, hinder the other side or give back AP, Movement or Speed, and deal no damage; and its Statue: a trait from Foundation and two of the four paths (Stone, Host, Call, Plinth). A path is a node from Foundation and a mastery at Immortal; a Statue takes one mastery. What is spent on the Statue is missing for the Copies, and what raises a Statue may cost 40 or 60 SP.\n"
 	t += _special(NxContent.element_ids(), "Element")
 	for id in NxContent.element_ids():
 		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)]) + "[i]%s[/i]\n" % NxContent.tree(id).special
@@ -274,15 +274,15 @@ static func _branches(ids: Array, intro: String) -> String:
 
 
 static func _pool() -> String:
-	var t := "The special branch of a monster opens at %s. When a monster spawns it draws nodes from this pool, as many as its talent says (%s: %d · %s: %d · %s: %d), from all of it: every skill of the other Kins and Elements stands in it. A node may shut out a Kin or an Element. A skill of the pool brings its upgrades. It also draws masteries of the pool (2, 2 or 3 by talent) that open at Immortal, and takes one of them.\n\n" % [
+	var t := "The special branch of a monster opens at %s. When a monster spawns it draws nodes from this pool, as many as its talent says (%s: %d · %s: %d · %s: %d), out of the own skills of other monsters. They are weaker here: without upgrades and masteries, and with a smaller leap in a stat.\n\n" % [
 		NxContent.STAGES[NxContent.SPECIAL_STAGE - 1], NxContent.TALENT_NAMES[0], NxContent.TALENT_NODES[0], NxContent.TALENT_NAMES[1], NxContent.TALENT_NODES[1], NxContent.TALENT_NAMES[2], NxContent.TALENT_NODES[2]]
 	var rows: Array = []
 	var nodes := NxContent.tree_nodes(NxContent.SPECIAL_POOL)
 	nodes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("tier", 1)) < int(b.get("tier", 1)))
 	for n in nodes:
-		var shut: Array = n.get("not_for", []).map(func(k) -> String: return NxContent.tree_name(StringName(k)))
-		rows.append([_stage(int(n.get("tier", 1))), NxContent.node_kind(n), "[b]%s[/b]" % n.name, NxContent.node_text(n), ", ".join(shut)])
-	return t + _table(["From", "Kind", "Node", "What it does", "Not for"], rows)
+		var whose := NxContent.species_ids().filter(func(id: StringName) -> bool: return NxContent.species(id).signature == StringName(n.target))
+		rows.append([_stage(int(n.get("tier", 1))), NxContent.node_kind(n), "[b]%s[/b]" % n.name, NxContent.node_text(n), ", ".join(whose.map(func(id: StringName) -> String: return NxContent.species(id).display_name))])
+	return t + _table(["From", "Kind", "Node", "What it does", "Own skill of"], rows)
 
 
 static func _growth() -> String:
@@ -296,7 +296,7 @@ static func _growth() -> String:
 	var names := {own = "Its own skill", kin = "Kin", element = "Element", stats = "Stat branch", special = "Special branch", tamer = "Tamer: skills and passives"}
 	for branch: String in Growth.HELP:
 		rows.append(["[b]%s[/b]" % names[branch], Growth.HELP[branch][0][1], Growth.HELP[branch][1][1]])
-	t += _head("What a node costs") + "One of five prices: %d SP (small: more damage of an announced skill, a longer push or reach), %d (normal: a skill, a shape, a passive, an imprint), %d (strong: a skill slot, damage of all skills at once), %d and %d (what raises a Statue). Each of the two helps of its branch takes %d in 100 off. A mastery is free unless it says a price, and opens with %d learned nodes of its branch, that of the own skill with %d, that of a Statue with the node before it. The special branch of a monster at home is closed until a Lotus Pool of its own touches the home, and only the good feng shui makes it cheaper; a wild monster has it open. A branch bought cheaper is bound to what helped it: when that is gone, the branch is emptied and its SP come back.\n" % (Growth.PRICES + ([Growth.HELP_OFF, Growth.MASTERY_NODES, Growth.MASTERY_NODES_OWN] as Array[int])) + _table(["Branch", "First help", "Second help"], rows)
+	t += _head("What a node costs") + "One of five prices: %d SP (small: more damage of an announced skill, a longer push or reach), %d (normal: a skill, a shape, a passive), %d (strong: a skill slot, AP), %d and %d (what raises a Statue). Each of the two helps of its branch takes %d in 100 off. A mastery is free unless it says a price, and opens with %d learned nodes of its branch, that of the own skill with %d, that of a Statue with the node before it. The special branch of a monster at home is closed until a Lotus Pool of its own touches the home, and only the good feng shui makes it cheaper; a wild monster has it open. A branch bought cheaper is bound to what helped it: when that is gone, the branch is emptied and its SP come back.\n" % (Growth.PRICES + ([Growth.HELP_OFF, Growth.MASTERY_NODES, Growth.MASTERY_NODES_OWN] as Array[int])) + _table(["Branch", "First help", "Second help"], rows)
 	rows = []
 	for k in 3:
 		rows.append(["[b]%s[/b]" % NxContent.TALENT_NAMES[k], NxContent.TALENT_NODES[k], "+%d" % NxContent.TALENT_SP[k], "%d of 100" % NxContent.TALENT_ODDS[k]])
@@ -323,7 +323,7 @@ static func _skills() -> String:
 		for k in tree.skills.size():
 			where[tree.skills[k]] = where.get(tree.skills[k], []) + ["%s (%s)" % [tree.display_name, _stage(1 + k)]]
 	for n in NxContent.tree_nodes(NxContent.SPECIAL_POOL):
-		if n.effect == "learn":
+		if n.effect in ["learn", "gift"]:
 			where[StringName(n.target)] = where.get(StringName(n.target), []) + ["Special pool"]
 	var rows: Array = []
 	for id in NxContent.skill_ids():

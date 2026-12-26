@@ -6,8 +6,7 @@
 script = ExtResource("1")
 id = &"elem_earth"
 display_name = "Earth"
-special = "Blocks and cover: its skills at once leave Blocks behind who they move, Wall strikes who stands where a Block would, Stone Skin takes a whole blow."
-skills = Array[StringName]([&"wall", &"landslide", &"stoneskin"])
+special = "Around, behind a Block it lays as it announces. Lays Blocks, or takes a whole blow."
+skills = Array[StringName]([&"upheaval", &"wall", &"stoneskin"])
 statue_trait = &"splinter"
 statue_paths = Array[StringName]([&"stone", &"host"])
-imprint = &"imp_earth"

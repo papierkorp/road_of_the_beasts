@@ -6,8 +6,7 @@
 script = ExtResource("1")
 id = &"elem_thunder"
 display_name = "Thunder"
-special = "Speed: its skills at once slow who they strike, Quicken hastens itself."
-skills = Array[StringName]([&"jolt", &"thunderstrike", &"quicken"])
+special = "Far, with a light mark on a second square of its choice. Slows an enemy, or hastens itself."
+skills = Array[StringName]([&"thunderstrike", &"jolt", &"quicken"])
 statue_trait = &"freshcall"
 statue_paths = Array[StringName]([&"call", &"plinth"])
-imprint = &"imp_thunder"

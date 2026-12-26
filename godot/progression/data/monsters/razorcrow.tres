@@ -12,4 +12,4 @@ look_color = Color(0.6, 0.6, 0.65, 1)
 kin = &"kin_winged"
 element = &"elem_metal"
 signature = &"razorfeathers"
-masteries = Array[Dictionary]([{"name": "Razor Beak", "effect": "trait", "value": "fierce"}, {"name": "Murder of Crows", "effect": "copies_start", "value": 1, "price": 60}])
+masteries = Array[Dictionary]([{"name": "Murder of Crows", "effect": "also", "value": "twice"}, {"name": "Carrion Hunt", "effect": "trait", "value": "hunt"}])

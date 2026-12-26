@@ -25,8 +25,6 @@ var speed := 1
 var pace := 0
 ## AP it gets on top at the start of its next turn (Gather); below 0: stolen from it.
 var boost := 0
-## It takes two turns in the next round (Overdrive).
-var twice := false
 ## Long Stride: the step it has paid for carries one more square.
 var stride := false
 var pos := Vector2i.ZERO
@@ -44,11 +42,9 @@ var traits: Array[StringName] = []
 var skills: Array[Dictionary] = []
 ## Indices of the skills used in this turn.
 var used: Array[int] = []
-## The announced attack: {skill, dir}, or empty; `wait` turns longer (Stasis; `held_up`: it was once), `at` the square
+## The announced attack: {skill, dir} and what was settled as it was announced (`NxBattle.settled`), or empty; `wait` turns longer (Stasis; `held_up`: it was once), `at` the square
 ## it is counted from although its Copy moves (Fixed Point).
 var pending := {}
-## The square it marked to return to; (-1, -1) without one.
-var marker := Vector2i(-1, -1)
 ## Its announced attack waits a turn longer: this turn is one as any other, but it can announce nothing.
 var delayed := false
 ## The turn (`NxBattle.serial`) in which it last ran into a waiting attack of Metal.
@@ -62,28 +58,42 @@ var still := 0
 ## What a change of Speed adds in this round and in the next (Quicken, a strike of Thunder).
 var haste := 0
 var haste_next := 0
-## Steps its own skill is wider for the rest of the battle (Bloom, Tongue Snap).
+## Steps its own skill is wider for the rest of the battle (`grows`).
 var grown := 0
-## Damage its next announced attack deals more (Whet).
-var whet := 0
+## Steps the attack of its Element is larger for the rest of the battle (Bloom), and what its next one has besides: steps
+## larger (Stoke), damage to who runs into it (Barbs), not to be turned (Temper), free steps after it is announced (Ebb),
+## squares further ahead (Long Wind).
+var bloomed := 0
+var stoked := 0
+var barbed := 0
+var tempered := false
+var ebbing := 0
+var further := 0
+## HP it has got by announcing the attack of Wood.
+var sapped := 0
+## Nothing moves it until its next turn begins (Stand).
+var fast := false
+## Where its next skill goes out from (Runner): the index of an own Copy or its Statue; -1: from itself.
+var via := -1
+## It came of a Split and does not split again.
+var sprout := false
+## The round it was called in.
+var born := 0
 ## The next skill that strikes it deals nothing (Stone Skin).
 var ward := false
-## Takes 1 less damage until its next turn begins (Brace).
+## Takes 1 less damage until its next turn begins (Stand, Monolith).
 var brace := false
 ## Burn Out: it falls when so many of its turns have ended; 0: it does not burn.
 var burning := 0
-## The turn (`NxBattle.serial`) in which a skill last pulled it.
-var pulled := 0
 ## AP were stolen from it since its last turn began: no more than 1 a turn.
 var robbed := false
-## In this turn: the direction one step is free in (Pursuit; -1: none) · who comes along on its next step (Drag; the
-## index, -1: nobody) · a Kin skill went out from its Statue (Roots) · the free step of Fly-by was given · a strike has
-## given AP (Lifeblood).
+## In this turn: the direction steps are free in (Pursuit; -1: none) and how many · who comes along on its steps (Drag;
+## the index, -1: nobody) · a Kin skill went out from its Statue (Roots) · the free step of Fly-by was given.
 var chase := -1
+var chases := 0
 var gripped := -1
 var rooted := false
 var flown := false
-var fed := false
 ## Squares it has stepped in this turn, and its turns without announcing its own skill.
 var walked := 0
 var idle := 0
@@ -138,7 +148,6 @@ func clone() -> NxUnit:
 	u.speed = speed
 	u.pace = pace
 	u.boost = boost
-	u.twice = twice
 	u.stride = stride
 	u.pos = pos
 	u.alive = alive
@@ -149,7 +158,6 @@ func clone() -> NxUnit:
 	u.skills = skills          # never changed during a battle
 	u.used = used.duplicate()
 	u.pending = pending.duplicate()
-	u.marker = marker
 	u.stepped = stepped
 	u.delayed = delayed
 	u.cut = cut
@@ -171,17 +179,26 @@ func clone() -> NxUnit:
 	u.haste = haste
 	u.haste_next = haste_next
 	u.grown = grown
-	u.whet = whet
+	u.bloomed = bloomed
+	u.stoked = stoked
+	u.barbed = barbed
+	u.tempered = tempered
+	u.ebbing = ebbing
+	u.further = further
+	u.sapped = sapped
+	u.fast = fast
+	u.via = via
+	u.sprout = sprout
+	u.born = born
 	u.ward = ward
 	u.brace = brace
 	u.burning = burning
-	u.pulled = pulled
 	u.robbed = robbed
 	u.chase = chase
+	u.chases = chases
 	u.gripped = gripped
 	u.rooted = rooted
 	u.flown = flown
-	u.fed = fed
 	u.walked = walked
 	u.idle = idle
 	u.inside = inside

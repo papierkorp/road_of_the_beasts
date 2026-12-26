@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"sparkdance"
 display_name = "Spark Dance"
-kind = &"surge"
-cost = 1
-damage = 2
+kind = &"strike"
+cost = 2
+damage = 1
 push = 0
-shape = &"ring"
+shape = &"front"
 reach = 0
-also = &"slow"
-upgrades = Array[Dictionary]([{"name": "Fierce Spark Dance", "effect": "damage", "value": 1}, {"name": "Wide Spark Dance", "effect": "shape", "value": "ring2"}, {"name": "Mighty Spark Dance", "effect": "damage", "value": 1}])
+also = &"flank"
+upgrades = Array[Dictionary]([{"name": "Fierce Spark Dance", "effect": "damage", "value": 1}, {"name": "Long Spark Dance", "effect": "shape", "value": "line2"}, {"name": "Quick Spark Dance", "effect": "cost", "value": 1}])

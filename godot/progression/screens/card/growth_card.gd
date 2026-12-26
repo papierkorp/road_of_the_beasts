@@ -235,9 +235,9 @@ func open(g: Dictionary) -> void:
 	_button(bar, "Close" if not _list.is_empty() else "Close (%s)" % UiTheme.key_text(&"pause"), close)
 	if Growth.is_tamer(g):
 		_tamer_skills(right, g)
-	elif _branch in ["own", "kin"]:           # the skill of the branch it knows from the start
+	elif _branch in ["own", "kin", "element"] and (_branch != "element" or NxContent.attack(NxContent.species(g.species)) != &""):      # the skill of the branch it knows from the start
 		var sp := NxContent.species(g.species)
-		var id := sp.signature if _branch == "own" else NxContent.first_skill(sp)
+		var id := {own = sp.signature, kin = NxContent.first_skill(sp), element = NxContent.attack(sp)}[_branch] as StringName
 		right.add_child(UiTheme.label("%s, known from the start: %s" % [NxContent.skill(id).display_name, BattleTerms.card_text(NxContent.card(id))], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
 	elif _branch == "stats":
 		right.add_child(UiTheme.label("Every stat can be trained from the start, as often as the SP allow; the more it has of a stat, the dearer the next training. This branch trains %s cheaply." % " and ".join(NxContent.tree(g.nature).strengths.map(func(s: StringName) -> String: return NxContent.STATS[s].word)), UiTheme.TEXT_SIZE, UiTheme.TEXT, true))

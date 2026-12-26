@@ -12,7 +12,7 @@ static func monster(g: Dictionary, all := false) -> NxUnit:
 	return u
 
 
-## The skills a monster carries beside its own: what it chose, as far as it still knows them and has room; with
+## The skills a monster carries beside its own and the attack of its Element: what it chose, as far as it still knows them and has room; with
 ## nothing chosen, the first it knows.
 static func loadout(g: Dictionary) -> Array:
 	var known := Growth.known_skills(g)
@@ -30,9 +30,15 @@ static func unit(sp: NxMonster, taken, nature: StringName = &"", specials: Array
 	u.max_ap = NxContent.stat_start(nature, &"ap", talent)
 	u.movement = NxContent.stat_start(nature, &"movement", talent)
 	u.speed = NxContent.stat_start(nature, &"speed", talent)
-	for s in sp.skills:
-		u.skills.append(NxContent.card(s))
+	var own := NxContent.skill(sp.signature)
+	if own.kind == &"passive":            # no card: what it is by itself
+		_give(u, own.gives)
+	else:
+		u.skills.append(NxContent.card(sp.signature))
 		u.skills[-1]["own"] = true
+	if NxContent.attack(sp) != &"":
+		u.skills.append(NxContent.card(NxContent.attack(sp)))
+		u.skills[-1]["elem"] = true
 	u.skills.append(NxContent.card(NxContent.first_skill(sp)))
 	var nodes := NxContent.nodes(sp, nature, specials)
 	for n in nodes:                       # new skills first, so that a node may change a learned skill
@@ -44,18 +50,22 @@ static func unit(sp: NxMonster, taken, nature: StringName = &"", specials: Array
 		_apply_node(u, n)
 		for more: Dictionary in n.get("more", []):      # a node may do a second thing: {effect, target, value}
 			_apply_node(u, more)
-	for c in u.skills:                     # what the imprint of its Element works on
-		c.kin = NxContent.tree(sp.kin).skills.has(c.id)
+	var taught := NxContent.tree(sp.kin).skills
+	for c in u.skills:                     # what the passives and masteries of its Kin work on
+		c.kin = taught.has(c.id)
+		c.first = c.id == taught[0]
+		c.special = taught.size() > 2 and c.id == taught[2]
 	u.hp = u.max_hp
 	u.pace = u.movement
 	if carried != null:                   # it knows more than it carries
-		u.skills = u.skills.filter(func(c: Dictionary) -> bool: return sp.skills.has(c.id) or (carried as Array).has(c.id))
+		u.skills = u.skills.filter(func(c: Dictionary) -> bool: return c.has("own") or c.has("elem") or (carried as Array).has(c.id))
 	return u
 
 
 ## What one node, or one part of it, does to the monster.
 static func _apply_node(u: NxUnit, n: Dictionary) -> void:
 	match n.effect:
+		"gift": _give(u, NxContent.gift(StringName(n.target)))
 		"hp": u.max_hp += int(n.value)
 		"ap": u.max_ap += int(n.value)
 		"movement": u.movement += int(n.value)
@@ -72,13 +82,7 @@ static func _apply_node(u: NxUnit, n: Dictionary) -> void:
 				u.traits.append(StringName(n.target))
 				if n.target == "brood":
 					u.copies += 1
-		"all_instant", "all_announced":
-			for c in u.skills:
-				var instant: bool = c.kind == &"strike" or c.kind == &"dash"
-				var announced: bool = c.kind == &"surge" or c.kind == &"leap"
-				if c.damage > 0 and ((n.effect == "all_instant" and instant) or (n.effect == "all_announced" and announced)):
-					c.damage += int(n.value)
-		"damage", "push", "cost", "reach", "shape", "hits", "also":
+		"damage", "push", "cost", "reach", "shape", "hits", "also", "uses":
 			for c in u.skills:
 				if String(c.id) != String(n.get("target", "")):
 					continue
@@ -88,10 +92,17 @@ static func _apply_node(u: NxUnit, n: Dictionary) -> void:
 					"cost": c.cost = maxi(1, c.cost - int(n.value))
 					"reach": c.reach += int(n.value)
 					"hits": c.hits = int(c.get("hits", 1)) + int(n.value)
+					"uses": c.uses += int(n.value)
 					"also": c.also = StringName(n.value)
 					"shape":
 						if not NxContent.shape_reaches(StringName(n.value), c.shape):      # the wider step stays, whichever was taken first
 							c.shape = StringName(n.value)
+
+
+## Stats and passives a monster has by a skill that is no card.
+static func _give(u: NxUnit, gives: Dictionary) -> void:
+	for key: String in gives:
+		_apply_node(u, {effect = key, value = 0, target = String(gives[key])} if key == "trait" else {effect = key, value = gives[key]})
 
 
 # ---------------------------------------------------------------- the tamer

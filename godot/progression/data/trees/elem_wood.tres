@@ -6,8 +6,7 @@
 script = ExtResource("1")
 id = &"elem_wood"
 display_name = "Wood"
-special = "Grows stronger: strikes give AP for the next turn, Gather saves them, Bloom widens its own skill for the battle."
-skills = Array[StringName]([&"gather", &"lash", &"bloom"])
+special = "Ahead, and it grows: 1 HP each time it announces. Its attack stays larger for the battle, or it saves AP."
+skills = Array[StringName]([&"lash", &"bloom", &"gather"])
 statue_trait = &"bodyguard"
 statue_paths = Array[StringName]([&"host", &"stone"])
-imprint = &"imp_wood"

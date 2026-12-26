@@ -6,7 +6,7 @@ extends RefCounted
 const TERRAIN := [
 	["Plain", "nothing"],
 	["Block", "blocks steps and pushes; skills pass over it; a push or a pull moves it 1 square; a Flow carries it; an announced attack breaks it"],
-	["Flow", "carries a Copy that enters 1 square its way, once per action, and again at the start of its turn · the Copy alone: no row moves, and a square not free keeps it"],
+	["Flow", "carries a Copy that enters 1 square its way, once per action, and again at the start of its turn, before its announced attack acts · the Copy alone: no row moves, and a square not free keeps it"],
 ]
 
 
@@ -29,16 +29,18 @@ static func rules() -> Array:
 		]],
 		["Damage", [
 			"Skills and what they leave behind hurt · no push and no edge of a Block does",
+			"The skills of a Kin and the two other skills of an Element deal no damage · damage at once belongs to a few own skills",
 			"[b]A skill at once[/b]: its damage to Copies · nothing to a Statue",
+			"[b]A light mark[/b] (Fire, Thunder): 1 damage to a Copy, no hit to a Statue",
 			"[b]An announced attack[/b]: its damage to Copies and [b]one hit to a Statue[/b] · it acts at the start of its Copy's next turn: one turn to answer it",
 			"A skill hits everyone in its squares, the own side too",
 			"A Copy at 0 HP falls · its Statue calls every Copy it misses when its rounds are over",
 		]],
 		["Round and turn", [
 			"A round: every Copy one turn, the highest Speed first · a tie: side one first; inside a side the earlier monster, then the earlier Copy",
-			"Start of a turn, in order: its announced attack acts → a Bolt strikes → a Flow carries it → it gets its AP",
+			"Start of a turn, in order: a Flow carries it → its announced attack acts → a Bolt strikes → it gets its AP",
 			"In a turn, in any order: step · skill · end the turn",
-			"An extra turn (Overdrive, Last Call) comes at the end of the round · nothing is announced in it",
+			"An extra turn (Last Call) comes at the end of the round · nothing is announced in it",
 			"Four directions, never diagonal",
 		]],
 		["Steps", [
@@ -52,17 +54,24 @@ static func rules() -> Array:
 			"[b]Rush[/b] · at once · runs straight, enters every square · strikes and pushes the first in its way, then stops",
 			"[b]Announced rush[/b] · a rush that strikes hard, a turn later · breaks the Blocks on its way",
 			"[b]Terrain[/b] · at once · Plain squares become a Block or a Flow",
-			"[b]Marker[/b] · first use marks the own square · next use returns there, once",
+			"[b]Throw[/b] · who is ahead lands behind the user, if that square is free",
+			"[b]Drive[/b] · pushes who is ahead square by square and follows",
+			"[b]Drag[/b] · takes hold of who is ahead: it comes along on every step of this turn",
 			"[b]Swap[/b] · changes places with the first Copy in its shape",
 			"[b]Leap over[/b] · lands on the furthest free square, over Copies and Blocks",
 			"[b]Turn[/b] · announced attacks in its shape now face its way, an ally's too",
 			"[b]Hold[/b] · an enemy cannot step in its next turn · of three turns at most one is held",
-			"[b]Self[/b] · for its own Copy: AP, Movement, Speed, cover, or a stronger attack",
+			"[b]Self[/b] · for its own Copy: AP, Movement, Speed, cover, or something for the next attack of its Element",
+			"[b]Once a battle[/b] · counted for all Copies of a monster together",
+			"[b]Given up[/b] · a skill that gives up its Copy: it falls as any other, and its Statue calls the next one",
 			"Speed changed by a skill counts in the next round alone, 20 at most · hastened, an announced attack may act before the other side has another turn",
 			"Stolen AP are missing in the next turn, 1 a turn at most · Movement is stolen only from who has some left",
 		]],
 		["The announced attack", [
 			"Its squares are marked with its damage until it acts",
+			"What it does besides is marked too: light marks as a broken frame, arrows where it will leave Flows",
+			"Every Element has its own, known from the start and always with its monster ◆ · its own skill ★ may be one more",
+			"A Flow under its Copy carries it first: the marks show where the attack will act",
 			"Belongs to its Copy, not to the squares: moves with it, keeps its direction",
 			"Push its Copy and the attack moves",
 			"Breaks every Block in its squares, before anyone is moved",

@@ -11,5 +11,5 @@ look_body = "wisp"
 look_color = Color(0.6, 0.7, 0.85, 1)
 kin = &"kin_spirit"
 element = &"elem_shadow"
-signature = &"ghostwind"
-masteries = Array[Dictionary]([{"name": "Restless Spirit", "effect": "trait", "value": "relentless"}, {"name": "Echoing Wind", "effect": "damage", "value": 1}])
+signature = &"hush"
+masteries = Array[Dictionary]([{"name": "Endless Hush", "effect": "uses", "value": 1}, {"name": "Restless Spirit", "effect": "trait", "value": "reserve"}])

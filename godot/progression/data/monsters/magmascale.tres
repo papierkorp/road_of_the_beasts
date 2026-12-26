@@ -11,5 +11,5 @@ look_body = "lizard"
 look_color = Color(0.8, 0.4, 0.2, 1)
 kin = &"kin_scaled"
 element = &"elem_fire"
-signature = &"magmabreath"
-masteries = Array[Dictionary]([{"name": "Molten Scales", "effect": "trait", "value": "steadfast"}, {"name": "Searing Hide", "effect": "trait", "value": "fierce"}])
+signature = &"moltencore"
+masteries = Array[Dictionary]([{"name": "Banked Embers", "effect": "trait", "value": "reserve"}, {"name": "Molten Scales", "effect": "trait", "value": "steadfast"}])

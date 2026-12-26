@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rainhook"
+display_name = "Rain Hook"
+kind = &"strike"
+cost = 1
+damage = 0
+push = -1
+shape = &"far"
+reach = 0
+also = &"flowunder"
+upgrades = Array[Dictionary]([{"name": "Strong Rain Hook", "effect": "push", "value": 1}, {"name": "Long Rain Hook", "effect": "shape", "value": "reach23"}, {"name": "Wide Rain Hook", "effect": "shape", "value": "cross"}])

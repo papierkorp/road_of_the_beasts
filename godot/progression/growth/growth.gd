@@ -65,8 +65,8 @@ static func steps(rank: int) -> int:
 const TAMER_PICKS: Array[int] = [2, 4, 5, 7]
 const TAMER_SLOTS: Array[int] = [1, 2, 2, 3]
 const TAMER_ACTIONS: Array[int] = [1, 1, 2, 2]
-## Skills a monster carries into a battle beside its own, by stage; a node may add one. Its own skill is always
-## with it and takes no place.
+## Skills a monster carries into a battle beside its own, by stage; a node may add one. Its own skill and the attack of
+## its Element are always with it and take no place.
 const SKILL_SLOTS: Array[int] = [2, 2, 3, 3]
 
 
@@ -86,7 +86,7 @@ static func slots(g: Dictionary) -> int:
 # ---------------------------------------------------------------- one who grows
 
 ## A new monster: talent, stat branch and special branch drawn, nothing learned; it knows
-## the first skill of its Kin.
+## its own skill, the attack of its Element and the first skill of its Kin.
 static func fresh(species: StringName, rng: RandomNumberGenerator, rank := 0) -> Dictionary:
 	var sp := NxContent.species(species)
 	var talent := random_talent(rng)
@@ -165,16 +165,16 @@ static func price(n: Dictionary, helps := 0) -> int:
 
 
 ## What `n` costs without help: what it says, a mastery else nothing, any other node one of `PRICES` by what it does.
-## Small: damage of announced skills, pushes and reach. Strong: AP, a skill slot, damage of all skills at once.
+## Small: damage of announced skills, pushes and reach. Strong: AP, a skill slot.
 static func full_price(n: Dictionary) -> int:
 	if n.has("price") or n.get("mastery", false):
 		return int(n.get("price", 0))
 	match n.effect:
-		"all_announced", "push", "reach": return PRICES[0]
+		"push", "reach": return PRICES[0]
 		"damage":
 			var sk := NxContent.skill(StringName(n.target))      # null: a tamer skill
 			return PRICES[0] if sk != null and sk.kind in [&"surge", &"leap"] else PRICES[1]
-		"ap", "slot", "all_instant": return PRICES[2]
+		"ap", "slot": return PRICES[2]
 	return PRICES[1]
 
 
@@ -271,6 +271,10 @@ static func trim(g: Dictionary) -> void:
 	var tiers := {}
 	for n in all_nodes(g):
 		tiers[n.id] = int(n.get("tier", 1))
+	if not is_tamer(g) and not g.specials.is_empty() and NxContent.special_nodes(g.specials).is_empty():      # a save from before the pool changed: drawn anew
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([g.species, g.specials])
+		g.specials = random_specials(NxContent.species(g.species), rng, g.talent)
 	for id: String in g.nodes.keys():         # a save from before the branches changed
 		if not tiers.has(id):
 			g.nodes.erase(id)
@@ -285,6 +289,9 @@ static func trim(g: Dictionary) -> void:
 		over -= int(g.nodes[last])
 		high -= int(tiers[last] > stage(g.rank))
 		g.nodes.erase(last)
+	if not is_tamer(g):
+		var known := known_skills(g)
+		g.carried = g.carried.filter(func(id: StringName) -> bool: return known.has(id))
 	for branch: String in g.bonds.keys():
 		if learned(g, branch).sp == 0:
 			g.bonds.erase(branch)
@@ -405,19 +412,16 @@ static func random_talent(rng: RandomNumberGenerator) -> int:
 	return 1
 
 
-## The special branch of a new monster: nodes of the pool its Kin and Element may have, drawn at random, and
-## masteries of the pool, of which it takes one; the higher its talent, the more of both.
+## The special branch of a new monster: nodes of the pool, drawn at random; the higher its talent, the more.
 static func random_specials(sp: NxMonster, rng: RandomNumberGenerator, talent := 1) -> Array:
 	var out := []
-	for masteries: bool in [false, true]:
-		var pool := NxContent.special_pool(sp).filter(func(n: Dictionary) -> bool: return n.get("mastery", false) == masteries)
-		var count: int = (NxContent.TALENT_MASTERIES if masteries else NxContent.TALENT_NODES)[clampi(talent, 1, 3) - 1]
-		for i in count:
-			if pool.is_empty():
-				break
-			var k := rng.randi_range(0, pool.size() - 1)
-			out.append(pool[k].id)
-			pool.remove_at(k)
+	var pool := NxContent.special_pool(sp)
+	for i in NxContent.TALENT_NODES[clampi(talent, 1, 3) - 1]:
+		if pool.is_empty():
+			break
+		var k := rng.randi_range(0, pool.size() - 1)
+		out.append(pool[k].id)
+		pool.remove_at(k)
 	return out
 
 
@@ -469,7 +473,7 @@ static func carry(g: Dictionary, rng: RandomNumberGenerator) -> void:
 		known.remove_at(k)
 
 
-## The skills a monster knows beside its own: the first of its Kin and what it learned.
+## The skills a monster knows beside its own and the attack of its Element: the first of its Kin and what it learned.
 static func known_skills(g: Dictionary) -> Array[StringName]:
 	var out: Array[StringName] = [NxContent.first_skill(NxContent.species(g.species))]
 	for n in all_nodes(g):

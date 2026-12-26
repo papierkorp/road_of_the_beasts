@@ -1,7 +1,7 @@
 class_name NxMonster
 extends Resource
 ## A monster of the battle (docs/battle/monsters.md): a member of one Kin and of one Element, with
-## a skill of its own: an announced attack with one thing of its own. Its
+## a skill of its own: an attack, a trick or something it always has. Its
 ## branches are those of its Kin and its Element and the small one of its own skill.
 
 @export var id: StringName
@@ -13,17 +13,11 @@ extends Resource
 ## Its Kin branch and its Element branch, empty for the Void (`data/trees/kin_*`, `elem_*`).
 @export var kin: StringName
 @export var element: StringName
-## The skill no other monster has: it knows it from the start and always carries it.
+## The skill no other monster has in full: it knows it from the start and always carries it.
 @export var signature: StringName
 ## What it alone gets at Immortal, one of these: {name, effect, value} each. `learn`: a strong skill of its own
 ## (value: its id) · `trait`: a passive (value: one of `BattleTerms.TRAITS`) · any other effect: a change to its own skill.
 @export var masteries: Array[Dictionary] = []
-
-
-## The skills it always carries: its own.
-var skills: Array[StringName]:
-	get:
-		return [signature]
 
 
 ## Its Kin branch and its Element branch.

@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"kin_spirit"
 display_name = "Spirit"
-special = "Changes places: with others (Shift), with a marked square (Recall), with an own Copy whose attack waits (Pass On); it walks through who stands in the way."
+special = "Changes places: with others, along the Flows it lays, and once a battle with its own Statue."
 passive = &"bodiless"
-skills = Array[StringName]([&"shift", &"recall", &"passon"])
-masteries = Array[StringName]([&"haunt", &"evasive", &"stride"])
+skills = Array[StringName]([&"shift", &"mistway", &"passage"])
+masteries = Array[StringName]([&"flicker", &"phase", &"ghoststep"])

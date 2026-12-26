@@ -6,8 +6,8 @@
 script = ExtResource("1")
 id = &"kin_swarm"
 display_name = "Swarm"
-special = "Holds the ground with bodies: a new Copy comes where one fell, and it can fell its own for an effect; no Copy ever has more than 2 HP."
+special = "Strong side by side: it pushes harder the more own Copies stand beside it, gathers at once, and one becomes two."
 passive = &"brood"
-skills = Array[StringName]([&"bite", &"offering", &"hatch"])
-masteries = Array[StringName]([&"sting", &"fierce", &"packleader"])
+skills = Array[StringName]([&"jostle", &"regroup", &"split"])
+masteries = Array[StringName]([&"pack2", &"split3", &"burstout"])
 passive_price = 30

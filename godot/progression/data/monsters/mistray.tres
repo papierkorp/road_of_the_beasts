@@ -11,5 +11,5 @@ look_body = "lizard"
 look_color = Color(0.6, 0.75, 0.7, 1)
 kin = &"kin_aquatic"
 element = &"elem_wind"
-signature = &"mistglide"
-masteries = Array[Dictionary]([{"name": "Mist Veil", "effect": "trait", "value": "evasive"}, {"name": "Glider", "effect": "trait", "value": "aloft"}])
+signature = &"weightless"
+masteries = Array[Dictionary]([{"name": "Glider", "effect": "trait", "value": "aloft"}, {"name": "Long Glide", "effect": "trait", "value": "stride"}])

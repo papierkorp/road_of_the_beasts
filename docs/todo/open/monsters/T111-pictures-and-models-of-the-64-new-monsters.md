@@ -2,7 +2,7 @@
 
 **Decided:** —
 **Built/Measured:** each has a body made in code and a working picture of it (`godot/tools/portraits.gd`); several share a body and differ in colour and sign.
-**Prerequisites:** T108 (whether the monsters stay).
+**Prerequisites:** T113 (whether the monsters stay).
 **Sources:** [concept_art/monsters.md](../../../concept_art/monsters.md), [concept_art/model_3d.md](../../../concept_art/model_3d.md).
 
 ## To do

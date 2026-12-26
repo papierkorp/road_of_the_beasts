@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"kin_stone"
 display_name = "Stone"
-special = "Stands and grows heavy: who hardly steps has more AP in its next turn, and it can brace itself for a blow."
+special = "Stands and moves the others: it shoves far, throws who is ahead behind itself, and once a battle nothing moves it."
 passive = &"planted"
-skills = Array[StringName]([&"shove", &"brace", &"quake"])
-masteries = Array[StringName]([&"monolith", &"heavy", &"juggernaut"])
+skills = Array[StringName]([&"shove", &"throw", &"stand"])
+masteries = Array[StringName]([&"pin", &"shieldwall", &"monolith"])

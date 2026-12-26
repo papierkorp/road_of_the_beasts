@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"jostle"
+display_name = "Jostle"
+kind = &"strike"
+cost = 1
+damage = 0
+push = 1
+shape = &"front"
+reach = 0
+also = &"pack"
+upgrades = Array[Dictionary]([{"name": "Strong Jostle", "effect": "push", "value": 1}, {"name": "Long Jostle", "effect": "shape", "value": "line2"}])

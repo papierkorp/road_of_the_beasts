@@ -12,4 +12,4 @@ look_color = Color(0.35, 0.6, 0.35, 1)
 kin = &"kin_flora"
 element = &"elem_wood"
 signature = &"hook"
-masteries = Array[Dictionary]([{"name": "Barbed Hook", "effect": "trait", "value": "grip"}, {"name": "Supple Vine", "effect": "trait", "value": "evasive"}])
+masteries = Array[Dictionary]([{"name": "Barbed Hook", "effect": "also", "value": "hold"}, {"name": "Rending Hook", "effect": "hits", "value": 1}])

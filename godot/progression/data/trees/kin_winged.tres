@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"kin_winged"
 display_name = "Winged"
-special = "Comes, strikes and is gone: a free step after its strike, a leap over everything (Vault), a rush that ends where it began (Swoop)."
+special = "Comes, pushes and is gone: from two squares away, in a rush that ends where it began, and over the heads of others."
 passive = &"flyby"
-skills = Array[StringName]([&"gust", &"vault", &"swoop"])
-masteries = Array[StringName]([&"skydance", &"aloft", &"evasive"])
+skills = Array[StringName]([&"gust", &"swoop", &"vault"])
+masteries = Array[StringName]([&"strongarm", &"highflight", &"skydance"])

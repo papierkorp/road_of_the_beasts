@@ -6,8 +6,7 @@
 script = ExtResource("1")
 id = &"elem_wind"
 display_name = "Wind"
-special = "The way across the board: its skills at once push and pull further, Tailwind gives Movement."
-skills = Array[StringName]([&"squall", &"windblade", &"tailwind"])
+special = "Far, at the second or the third square, as it chooses. Reaches further still, or gives Movement."
+skills = Array[StringName]([&"windblade", &"longwind", &"tailwind"])
 statue_trait = &"farcall"
 statue_paths = Array[StringName]([&"host", &"plinth"])
-imprint = &"imp_wind"

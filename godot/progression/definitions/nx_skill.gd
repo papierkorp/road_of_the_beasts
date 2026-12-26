@@ -5,8 +5,8 @@ extends Resource
 @export var id: StringName
 @export var display_name := ""
 ## strike: acts at once · surge: announced, acts at the start of the user's next turn · dash: the user rushes in a
-## line · leap: an announced rush · terrain: lays `lays` · marker: marks its square, then returns to it · swap:
-## changes places.
+## line · leap: an announced rush · terrain: lays `lays` · swap:
+## changes places · passive: no card at all, what the monster is by itself (`gives`). All kinds: `BattleTerms.card_text`.
 @export var kind: StringName = &"strike"
 @export var cost := 2
 @export var damage := 0
@@ -18,11 +18,18 @@ extends Resource
 @export var reach := 0
 ## An announced attack: the hits it deals to a Statue.
 @export var hits := 1
-## An announced attack: what it does besides, once it has struck (one of `BattleTerms.ALSO`); empty: nothing.
+## So many times a battle for all Copies of a monster together; 0: as often as it wants.
+@export var uses := 0
+## An own skill that is no card (`passive`): what the monster has by it: {"hp", "ap", "movement", "speed": so much more,
+## "trait": a passive of `BattleTerms.TRAITS`}.
+@export var gives := {}
+## What another monster gets of it from the special branch, where that is less than `gives`; empty: the same.
+@export var lesser := {}
+## What it does besides (one of `BattleTerms.ALSO`); empty: nothing.
 @export var also: StringName = &""
 ## Tamer skills (docs/battle/tamer.md) have kinds of their own: terrain, nudge, rally, now, break, bolt, guard, trade,
 ## still; `damage` is then also what a Rally gives.
-## The three upgrades every skill has, the same for every monster that can learn it: {name, effect, value}, in the
+## The upgrades of a skill, three at most, the same for every monster that can learn it: {name, effect, value}, in the
 ## order stronger, wider, twist. The first opens with the skill, the next a stage later, the last two stages later.
 @export var upgrades: Array[Dictionary] = []
 ## A tamer skill: the stage of the tamer from which it can be learned.

@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"kin_flora"
 display_name = "Flora"
-special = "Acts from its Statue and holds: its Kin skills reach who stands near its Statue, and hurt who is held already (Briar)."
+special = "Pulls the enemies ahead close and holds them; its skills can go out from its Statue or another own Copy."
 passive = &"roots"
-skills = Array[StringName]([&"snare", &"thrash", &"briar"])
-masteries = Array[StringName]([&"deeproots", &"stubborn", &"steadfast"])
+skills = Array[StringName]([&"thrash", &"snare", &"runner"])
+masteries = Array[StringName]([&"entangle", &"manyrunners", &"deeproots"])

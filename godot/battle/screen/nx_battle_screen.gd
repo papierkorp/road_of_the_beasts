@@ -26,6 +26,10 @@ var _cancel: Button
 var _end: Button
 var _aim_skill := -1
 var _aim_dir := -1
+## The square chosen besides, for a skill that takes one (`NxBattle.picks`), and whether the direction is settled, so that
+## a tap now chooses that square.
+var _aim_at := NxBattle.NOWHERE
+var _aim_fixed := false
 ## The Seal is being aimed (against a wild monster); it takes `_aim_cells` like a tamer skill.
 var _aim_seal := false
 ## The tamer skill being aimed, and the squares chosen for it (a Nudge takes two).
@@ -302,7 +306,7 @@ func _bench_tap(c: Vector2i) -> void:
 
 
 ## What a skill button shows: a small tag of its kind (announced in red, else what it does), its name and its AP.
-func _skill_face(card: Dictionary, cost: int, faded: bool, picked := false) -> Control:
+func _skill_face(card: Dictionary, cost: int, faded: bool, picked := false, left := -1) -> Control:
 	var tags := BattleTerms.skill_tags(card)
 	var announced: bool = tags.when == "ANNOUNCED"
 	var what: String = "ANN" if announced else {"DAMAGE": "DMG", "TERRAIN": "LAND"}.get(tags.what[-1] if not tags.what.is_empty() else "SELF", tags.what[-1] if not tags.what.is_empty() else "SELF")
@@ -325,8 +329,10 @@ func _skill_face(card: Dictionary, cost: int, faded: bool, picked := false) -> C
 	tag.add_theme_stylebox_override("normal", plate)
 	row.add_child(tag)
 	var name := Label.new()
-	name.text = "%s · %d AP" % [card.name, cost]
+	name.text = "%s · %d AP" % [card.name, cost] + ("" if left < 0 else " ×%d" % left)
 	name.clip_text = true
+	if name.text.length() > 15:               # a long name still fits half the panel
+		name.add_theme_font_size_override("font_size", 17)
 	if picked:                                # the button is bronze through: its name in lacquer
 		name.add_theme_color_override("font_color", UiTheme.LACQUER)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -397,7 +403,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"battle_cancel") and (_aim_skill >= 0 or _aim_tamer >= 0 or _aim_seal):
 		_cancel_aim()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed(&"battle_confirm") and ((_aim_skill >= 0 and _aim_dir >= 0) or _tamer_ready() or (_aim_seal and not _aim_cells.is_empty())):
+	elif event.is_action_pressed(&"battle_confirm") and (_skill_ready() or _tamer_ready() or (_aim_seal and not _aim_cells.is_empty())):
 		_confirm_aim()
 		get_viewport().set_input_as_handled()
 
@@ -447,6 +453,15 @@ func _on_cell(c: Vector2i) -> void:
 		else:
 			_cancel_aim()
 		return
+	if _aim_skill >= 0 and _aim_fixed:
+		if c == _aim_at and _skill_ready():
+			_confirm_aim()
+		elif c in _choices():
+			_aim_at = c
+			_refresh()
+		else:
+			_cancel_aim()
+		return
 	if _aim_skill >= 0:
 		var dir := _dir_for(c)
 		if dir < 0:
@@ -468,7 +483,13 @@ func _on_cell(c: Vector2i) -> void:
 ## The pointer rests on a square: the panel tells what stands and lies there; while a skill is aimed, the skill
 ## turns to that side.
 func _on_hover(c: Vector2i) -> void:
-	if _aim_tamer < 0 and _aim_skill >= 0 and _my_turn() and c.x >= 0:
+	if _aim_skill >= 0 and _aim_fixed and _my_turn():
+		if c in _choices() and c != _aim_at:
+			_aim_at = c
+			_look = c
+			_refresh()
+			return
+	elif _aim_tamer < 0 and _aim_skill >= 0 and _my_turn() and c.x >= 0:
 		var dir := _dir_for(c)
 		if dir >= 0 and dir != _aim_dir:
 			_aim_dir = dir
@@ -550,14 +571,16 @@ func _square_text(c: Vector2i) -> String:
 		if not u.alive:
 			continue
 		var col: String = UiTheme.SIDE_TEXT[u.side].to_html(false)
-		if u.marker == c:
-			lines.append("[color=#%s][b]Marker[/b] of %s[/color]" % [col, u.name])
 		if not u.pending.is_empty() and c in b.pending_area(u):
 			var card := b.pending_card(u)
 			var what := "%d damage to Copies, %s to a Statue" % [b.skill_damage(u, card), "a hit" if int(card.get("hits", 1)) <= 1 else "%d hits" % card.hits] if int(card.damage) > 0 else "no damage"
 			if int(card.push) != 0:
 				what += ", %s %d" % ["pushes" if int(card.push) > 0 else "pulls", absi(int(card.push))]
+			if BattleTerms.ALSO.has(card.also):
+				what += " · " + BattleTerms.ALSO[card.also]
 			lines.append("[color=#%s][b]%s[/b] of %s[/color] · %s" % [col, card.name, u.name, what])
+		elif c in b.pending_light(u):
+			lines.append("[color=#%s][b]%s[/b] of %s[/color] · a light mark: 1 damage to a Copy, no hit to a Statue" % [col, b.pending_card(u).name, u.name])
 	if lines.is_empty():
 		return ""
 	return "\n%s\n[color=#%s]This square[/color]\n%s" % [UiTheme.parting(), UiTheme.ACCENT.to_html(false), "\n".join(lines)]
@@ -584,13 +607,25 @@ func _dir_for(c: Vector2i) -> int:
 
 
 ## The one square a skill that faces nowhere is tapped on: the monster's own square for a skill on itself (Gather,
-## Quicken), the square of the mark for a Marker, that of the other Copy for Pass On; (-1, -1) for a skill that is aimed to a side.
+## Quicken), that of its Statue for Passage; (-1, -1) for a skill that is aimed to a side.
 func _own_square(card: Dictionary) -> Vector2i:
 	if card.kind in BattleTerms.SELF_KINDS:
 		return b.active().pos
-	if card.kind == &"marker" or (card.kind == &"pass" and not b.area(b.active(), card, 0).is_empty()):
+	if card.kind == &"castle" and not b.area(b.active(), card, 0).is_empty():
 		return b.area(b.active(), card, 0)[0]
 	return Vector2i(-1, -1)
+
+
+## The squares the picked skill takes one of, once its direction is known; empty: it asks for none.
+func _choices() -> Array[Vector2i]:
+	if _aim_skill < 0 or _aim_dir < 0 or b.aiming:
+		return []
+	return b.picks(b.active(), b.active().skills[_aim_skill], _aim_dir)
+
+
+## Everything the picked skill asks for is chosen.
+func _skill_ready() -> bool:
+	return _aim_skill >= 0 and _aim_dir >= 0 and (_choices().is_empty() or not _aim_fixed or _aim_at in _choices())
 
 
 func _pick_skill(i: int) -> void:
@@ -602,7 +637,9 @@ func _pick_skill(i: int) -> void:
 	_aim_seal = false
 	_aim_tamer = -1
 	_aim_skill = i
-	_aim_dir = 0 if _own_square(b.active().skills[i]).x >= 0 else -1          # it faces nowhere
+	_aim_fixed = b.active().skills[i].kind in BattleTerms.PICK_KINDS      # a square alone, no direction
+	_aim_at = NxBattle.NOWHERE
+	_aim_dir = 0 if _aim_fixed or _own_square(b.active().skills[i]).x >= 0 else -1          # it faces nowhere
 	_refresh()
 
 
@@ -671,13 +708,19 @@ func _confirm_aim() -> void:
 		else:
 			_refresh()
 		return
-	if not _my_turn() or _aim_skill < 0 or _aim_dir < 0:
+	if not _my_turn() or not _skill_ready():
+		return
+	if not _aim_fixed and _choices().size() > 1:      # the direction is settled: now the square
+		_aim_fixed = true
+		_aim_at = NxBattle.NOWHERE
+		_refresh()
 		return
 	var i := _aim_skill
 	var dir := _aim_dir
+	var at := _aim_at
 	_aim_skill = -1
 	_aim_dir = -1
-	if b.use_skill(i, dir):
+	if b.use_skill(i, dir, at):
 		_after()
 	else:
 		_refresh()
@@ -856,8 +899,6 @@ func _refresh() -> void:
 			l.text += "  +%d AP" % q.boost
 		if q.held == 1 or q.held == 2:
 			l.text += "  held"
-		if q.twice:
-			l.text += "  ×2 next round"
 		if not q.pending.is_empty():
 			l.text += "  ⚡ %s" % q.skills[q.pending.skill].name
 		l.clip_text = true
@@ -875,7 +916,7 @@ func _refresh() -> void:
 	for i in u.skills.size():
 		var card: Dictionary = u.skills[i]
 		var x := Button.new()
-		x.add_child(_skill_face(card, b.cost_of(u, i), not mine or not b.can_use(i), i == _aim_skill))
+		x.add_child(_skill_face(card, b.cost_of(u, i), not mine or not b.can_use(i), i == _aim_skill, b.uses_left(u, card)))
 		x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		x.custom_minimum_size = Vector2(0, 60)
 		x.toggle_mode = true
@@ -935,7 +976,7 @@ func _refresh() -> void:
 		lines.append("[color=#%s]%s[/color]" % [UiTheme.DIM.to_html(false), text] if left <= 0 else text)
 	_foe.text = "[color=#%s]The other tamer[/color]: %s" % [UiTheme.SIDE_TEXT[1].to_html(false), " · ".join(lines) if not lines.is_empty() else "no skills"]
 	_confirm.visible = _aim_skill >= 0 or _aim_tamer >= 0 or _aim_seal
-	_confirm.disabled = not ((_aim_skill >= 0 and _aim_dir >= 0) or _tamer_ready() or (_aim_seal and not _aim_cells.is_empty()))
+	_confirm.disabled = not (_skill_ready() or _tamer_ready() or (_aim_seal and not _aim_cells.is_empty()))
 	_cancel.visible = _aim_skill >= 0 or _aim_tamer >= 0 or _aim_seal
 	_end.disabled = not _my_turn()
 	# the board
@@ -968,9 +1009,21 @@ func _refresh() -> void:
 		var here := _own_square(card)
 		for dir in 4:
 			aim.dirs.append([here] if here.x >= 0 and dir == 0 else ([] if here.x >= 0 else b.area(u, card, dir)))
-		if _aim_dir >= 0:
+		if card.kind in BattleTerms.PICK_KINDS:
+			aim.dirs = [_choices()]
+			if _aim_at.x >= 0:
+				aim.cells = [_aim_at]
+				_foresee(b.preview(_aim_skill, 0, _aim_at), aim)
+		elif _aim_dir >= 0:
+			if card.kind == &"surge" and not b.aiming:
+				card = card.merged(b.settled(u, card, _aim_dir, _aim_at))
 			aim.cells = [here] if here.x >= 0 else b.area(u, card, _aim_dir)
-			_foresee(b.preview(_aim_skill, _aim_dir), aim)
+			aim.light = b.light_area(u, card, _aim_dir) if not _aim_fixed or _aim_at.x >= 0 or card.also != &"fork" else []
+			if _aim_fixed:
+				aim.dirs = [_choices()]
+				if _aim_at.x >= 0 and card.also in [&"cover", &"cover2"]:
+					aim.cells.append(_aim_at)
+			_foresee(b.preview(_aim_skill, _aim_dir, _aim_at), aim)
 		_view.aim = aim
 	if b.over:
 		_hint.text = ""
@@ -993,7 +1046,7 @@ func _refresh() -> void:
 		_hint.text = "Endless AP and Movement" if _setup.showcase else "%d AP · %d Movement" % [u.ap, u.pace]
 	else:
 		var picked: Dictionary = u.skills[_aim_skill]
-		_hint.text = "%s: %s\n%s" % [picked.name, BattleTerms.card_text(picked, true), "Tap the side it shall face." if _aim_dir < 0 else ("Tap the marked square or confirm." if _own_square(picked).x >= 0 else "Tap again or confirm.")]
+		_hint.text = "%s: %s\n%s" % [picked.name, BattleTerms.card_text(picked, true), "Tap the side it shall face." if _aim_dir < 0 else "Tap one of the marked squares." if _aim_fixed and _aim_at.x < 0 else ("Tap the marked square or confirm." if _own_square(picked).x >= 0 else "Tap again or confirm.")]
 	_view.refresh()
 
 
@@ -1043,8 +1096,29 @@ When it falls its Copies stay and no more come" % ["the next announced attack" i
 			t += "The next skill that strikes it deals nothing\n"
 		if u.brace:
 			t += "Takes 1 less damage until its next turn\n"
-		if u.whet > 0:
-			t += "Its next announced attack deals %d more damage\n" % u.whet
+		if u.fast:
+			t += "Stands fast: nothing moves it until its next turn\n"
+		if u.via >= 0:
+			t += "Its next skill goes out from %s (Runner)\n" % b.units[u.via].name
+		if u.gripped >= 0:
+			t += "Has hold of %s: it comes along on every step\n" % b.units[u.gripped].name
+		if u.sprout:
+			t += "Came of a Split: it does not split again\n"
+		var next: Array[String] = []            # what its next attack of its Element has besides
+		if u.stoked > 0:
+			next.append("%d larger" % u.stoked)
+		if u.barbed > 0:
+			next.append("%d more damage to who runs into it" % u.barbed)
+		if u.tempered:
+			next.append("cannot be turned")
+		if u.ebbing > 0:
+			next.append("%d free step after it is announced" % u.ebbing)
+		if u.further > 0:
+			next.append("begins %d further" % u.further)
+		if not next.is_empty():
+			t += "The next attack of its Element: %s\n" % ", ".join(next)
+		if u.bloomed > 0:
+			t += "The attack of its Element is %d larger\n" % u.bloomed
 		if u.grown > 0:
 			t += "Its own skill is %d wider\n" % u.grown
 		if u.burning > 0:
@@ -1062,7 +1136,7 @@ When it falls its Copies stay and no more come" % ["the next announced attack" i
 	if not u.skills.is_empty():
 		t += "\n"
 	for card in u.skills:
-		t += name % card.name + "%s · %s\n" % [" ★" if card.get("own", false) else "", BattleTerms.card_text(card, true)]
+		t += name % card.name + "%s · %s\n" % [" ★" if card.get("own", false) else (" ◆" if card.get("elem", false) else ""), BattleTerms.card_text(card, true)]
 	return t
 
 

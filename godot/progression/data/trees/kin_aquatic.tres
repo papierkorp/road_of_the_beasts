@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"kin_aquatic"
 display_name = "Aquatic"
-special = "Grips and drags: it pulls, takes its prey along on its next step, and crushes who it has pulled."
-passive = &"drag"
-skills = Array[StringName]([&"clawgrip", &"whirlpool", &"crush"])
-masteries = Array[StringName]([&"deadweight", &"grip", &"juggernaut"])
+special = "Draws others in and lets nobody go: it pulls, lays Flows toward itself, and takes who it holds along."
+passive = &"suction"
+skills = Array[StringName]([&"clawgrip", &"current", &"drag"])
+masteries = Array[StringName]([&"strongarm", &"deadweight", &"widesuction"])

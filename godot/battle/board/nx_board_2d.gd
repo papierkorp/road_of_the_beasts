@@ -556,18 +556,35 @@ func _hatch(r: Rect2, color: Color) -> void:
 	draw_rect(r, Color(color, minf(1.0, color.a + 0.25)), false, _t * 0.045)
 
 
+## A light mark: a broken frame, so that it is told from the hatching of a heavy one.
+func _light(r: Rect2, color: Color) -> void:
+	draw_rect(r, Color(color, 0.12))
+	var corners := [r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]
+	for k in 4:
+		draw_dashed_line(corners[k], corners[(k + 1) % 4], color, _t * 0.04, _t * 0.11)
+
+
+## The way a Flow will lie, at the side it points to.
+func _arrow(r: Rect2, d: Vector2, color: Color) -> void:
+	var tip := r.get_center() + d * _t * 0.42
+	var side := Vector2(-d.y, d.x) * _t * 0.13
+	var head := PackedVector2Array([tip, tip - d * _t * 0.16 + side, tip - d * _t * 0.16 - side])
+	draw_colored_polygon(head, color)
+	head.append(tip)
+	draw_polyline(head, UiTheme.INK, 1.5, true)
+
+
 func _draw() -> void:
 	if battle == null:
 		return
 	# the plate the squares lie on
 	var n := NxBattle.SIZE
-	var markers := {}
+	var arrows := {}                         # the way a Flow will lie that an attack leaves
+	var lights := [{}, {}]                   # light marks: Copies alone, 1 damage
 	var threats := [{}, {}]
 	for u in battle.units:
 		if not u.alive:
 			continue
-		if u.marker.x >= 0:
-			markers[u.marker] = UiTheme.SIDE[u.side]
 		if not u.pending.is_empty():
 			var card := battle.pending_card(u)
 			var text := ("%d" % battle.skill_damage(u, card)) if int(card.damage) > 0 else ""
@@ -575,6 +592,10 @@ func _draw() -> void:
 				text += "»" if int(card.push) > 0 else "«"
 			for c in battle.pending_area(u):
 				threats[u.side][c] = (threats[u.side][c] + "+" + text) if threats[u.side].has(c) else text
+				if card.also in [&"flowon", &"flow"] and battle.ground(c) == NxBattle.PLAIN:
+					arrows[c] = [Vector2(NxBattle.DIRS[int(u.pending.dir) if card.also == &"flowon" else (int(u.pending.dir) + 2) % 4]), UiTheme.SIDE[u.side]]
+			for c in battle.pending_light(u):
+				lights[u.side][c] = true
 	for bolt in battle.bolts:
 		for c: Vector2i in bolt.cells:
 			var text := "%d⚡" % int(bolt.damage)
@@ -583,6 +604,8 @@ func _draw() -> void:
 	for cells: Array in aim.get("dirs", []):
 		for c: Vector2i in cells:
 			aimed[c] = Color(UiTheme.OCHRE, 0.28)
+	for c: Vector2i in aim.get("light", []):
+		aimed[c] = Color(GOLD, 0.3)
 	for c: Vector2i in aim.get("cells", []):
 		aimed[c] = Color(GOLD, 0.6)
 	_notes.clear()
@@ -604,13 +627,17 @@ func _draw() -> void:
 					if threats[side][p] != "":
 						note += ("  " if note != "" else "") + threats[side][p]
 						note_color = col.darkened(0.2)
+				if lights[side].has(p):
+					_light(r.grow(-(0.05 + 0.07 * side) * _t), Color(col, 0.75 * pulse))
+					note += ("  " if note != "" else "") + "·1·"
+					note_color = col.darkened(0.2)
 			if not battle.seal.is_empty() and p in (battle.seal.cells as Array):      # the Seal: a red stamp on the ground
 				var stamp := r.grow(-0.09 * _t)
 				draw_rect(stamp, Color(UiTheme.CINNABAR, 0.16))
 				draw_rect(stamp, Color(UiTheme.CINNABAR, 0.9), false, maxf(2.0, _t * 0.035))
 				draw_arc(r.get_center(), _t * 0.3, 0.0, TAU, 40, Color(UiTheme.CINNABAR, 0.8), maxf(2.0, _t * 0.03), true)
-			if markers.has(p):
-				draw_arc(r.get_center(), _t * 0.25, 0.0, TAU, 40, markers[p], _t * 0.06, true)
+			if arrows.has(p):
+				_arrow(r, arrows[p][0], Color(arrows[p][1], 0.9))
 			if steps.has(p):
 				draw_circle(r.get_center(), _t * 0.13, UiTheme.OCHRE)
 				draw_arc(r.get_center(), _t * 0.13, 0.0, TAU, 32, UiTheme.INK, 2.0, true)
