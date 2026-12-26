@@ -29,8 +29,8 @@ Handover of 2026-12-26.
 - **The inner world** (T86, T90, T91): growing is built there to try; battle and setup use the same growth. Crafts: [crafts.md](inner_world/crafts.md).
 - **Raw files** lie in `raw/` beside `godot/` ([raw/README.md](../raw/README.md)); the originals of 11 models are still on the user's Windows machine (T79).
 - **Next, in this order:**
-  1. **User:** decides T112 (hits of a Statue), plays with the monsters and stat branches (T108, T109); growing in the inner world (T91), T90 and T96 later.
-  2. Agent: builds what is decided in T112; after the user has played, changes what did not hold. Prompts for the 64 new monsters once it is clear they stay (T111).
+  1. **User:** decides how far the stats reach (T109) and the idea for Metal (T108); plays with the monsters and stat branches; growing in the inner world (T91), T90 and T96 later.
+  2. Agent: builds what is decided in T109 and T108; after the user has played, changes what did not hold. Prompts for the 64 new monsters once it is clear they stay (T111).
   3. Agent: lays the city out on the map with blocks (gate, square, street, guild halls, trading house); **User:** makes its few large pictures ([outside.md](concept_art/overworld/buildings/outside.md); T74).
   4. Later: the grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105): breadth before depth.
 - **Not looked through:** T63, T67, T72 and T84.
@@ -42,8 +42,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Battle: does every Statue stand 2 hits at first? Half of the battles end in round 2 now, with 2 hits 4 of 100 | yes | T112 |
-| 2 | Battle: who acts first on a tie in Speed; now always the player, a large advantage | leave it; who acts second has 1 AP more in its first turn | T112 |
+| 1 | Monsters: how far the stats reach | HP 10, AP 5, Movement 7, Speed 100 as strengths; 5, 3, 4, 50 as others | T109 |
+| 2 | Monsters: who runs or is pushed into a waiting attack takes damage: for whom | the imprint of Metal, 1 damage, once a turn | T108 |
 | 3 | Progression and economy: what other tamers pay for nodes; the first quest; amounts of Qi and spirit stones | wild full, middle regions one help, strong tamers both; the rest no draft yet | T96 |
 | 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
 | 5 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
@@ -79,13 +79,14 @@ Only what can be decided today without a test. Every recommendation is a draft.
 <!-- tasks:start -->
 | ID | Task | Status | Epic |
 |---|---|---|---|
-| T112 | [How Long One Against One Lasts](todo/to-clarify/battle/T112-how-long-one-against-one-lasts.md) | to-clarify | battle |
 | T86 | [The Inner World](todo/to-clarify/inner_world/T86-the-inner-world.md) | to-clarify | inner_world |
 | T90 | [Ground, Zone and Landmark: Who Does What](todo/to-clarify/inner_world/T90-grounds-and-feng-shui.md) | to-clarify | inner_world |
 | T92 | [Life in the Inner World](todo/to-clarify/inner_world/T92-life-in-the-inner-world.md) | to-clarify | inner_world |
 | T93 | [Arrays and Their Zones](todo/to-clarify/inner_world/T93-arrays.md) | to-clarify | inner_world |
 | T94 | [Crafts as Occupations](todo/to-clarify/inner_world/T94-crafts-as-occupations.md) | to-clarify | inner_world |
 | T100 | [Variants of decorations](todo/to-clarify/inner_world/T100-variants-of-decorations.md) | to-clarify | inner_world |
+| T108 | [What Sets Kin, Element and Own Skill Apart](todo/to-clarify/monsters/T108-what-sets-kin-element-and-own-skill-apart.md) | to-clarify | monsters |
+| T109 | [Stats from the Stat Branch](todo/to-clarify/monsters/T109-stats-from-the-stat-branch.md) | to-clarify | monsters |
 | T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
 | T96 | [Progression and Economy](todo/to-clarify/project/T96-progression-and-economy.md) | to-clarify | project |
@@ -97,8 +98,6 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T91 | [Buildings of the Inner World](todo/waiting/inner_world/T91-buildings-of-the-inner-world.md) | waiting | inner_world |
 | T98 | [Things that sit in the world](todo/waiting/inner_world/T98-things-sit-in-the-world.md) | waiting | inner_world |
 | T107 | [Two Builds for a Monster with a Fitting Home](todo/waiting/inner_world/T107-two-builds-for-a-monster.md) | waiting | inner_world |
-| T108 | [What Sets Kin, Element and Own Skill Apart](todo/waiting/monsters/T108-what-sets-kin-element-and-own-skill-apart.md) | waiting | monsters |
-| T109 | [Stats from the Stat Branch](todo/waiting/monsters/T109-stats-from-the-stat-branch.md) | waiting | monsters |
 | T73 | [Ground Rules of the Overworld Look](todo/waiting/overworld/T73-ground-rules-of-the-overworld-look.md) | waiting | overworld |
 | T74 | [Buildings of a Wuxia World](todo/waiting/overworld/T74-buildings-of-a-wuxia-world.md) | waiting | overworld |
 | T85 | [The First Wild Battle](todo/waiting/overworld/T85-the-first-wild-battle.md) | waiting | overworld |
@@ -113,5 +112,5 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T79 | [Motion Baked into the Model Files](todo/open/monsters/T79-motion-baked-into-the-models.md) | open | monsters |
 | T111 | [Pictures and Models of the 64 New Monsters](todo/open/monsters/T111-pictures-and-models-of-the-64-new-monsters.md) | open | monsters |
 
-Closed: T66, T68, T69, T71, T75–T78, T80–T82, T102, T103, T106, T110 ([todo/done/](todo/done/)).
+Closed: T66, T68, T69, T71, T75–T78, T80–T82, T102, T103, T106, T110, T112 ([todo/done/](todo/done/)).
 <!-- tasks:end -->

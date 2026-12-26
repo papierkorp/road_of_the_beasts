@@ -220,6 +220,9 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-26 | The agent measures and finishes the monsters | The agent may run series, decide and refine alone, and finish the other monsters; all of it a working value | — | the user wants to go on with a whole set | T108 |
 | 2026-12-26 | Four stats, six stat branches | HP, AP, Movement and Speed; one branch for each pair of them; the first step of Movement gives 2, those of Speed are cheaper; chosen by the agent, a working value | the stat “damage at once” and its four branches (Brawler and Skirmisher have new strengths, Striker and Adept are gone) | damage at once was worth 2 to 4 of 100 wins, an AP 18 to 20 ([S072](simulation_log.md)) | [monsters.md §6](battle/monsters.md#6-growth) |
 | 2026-12-26 | 128 monsters | Two for each pair of Kin and Element, each with its own skill; an own skill may push or pull; numbers set by S072; chosen by the agent, a working value | — | the aim the user named | [monsters.md §8](battle/monsters.md#8-the-monsters) |
+| 2026-12-26 | One hit stays, also after S072 | A Statue stands 1 hit at first; battles over 5 rounds are far too long | 2 hits for every Statue (recommended by the agent again after S072: 4 of 100 battles end in round 2 in place of 59, mean 4.4 rounds) | battles shall not drag on | [battle.md §2](battle/battle.md#2-statue-and-copies) |
+| 2026-12-26 | A tie in Speed stays with side one | Side one acts first on a tie, without anything in return | 1 AP more in the first turn for who acts second (recommended by the agent) | the user | [battle.md §3](battle/battle.md#3-round-and-turn) |
+| 2026-12-26 | The stats shall reach further | The most a stat can reach is to be raised, Movement above all; how far is open (T109) | — | Speed ends at 41 on a scale of 100, 6 HP and 4 Movement are little beside what there was | T109 |
 
 ## Overworld
 

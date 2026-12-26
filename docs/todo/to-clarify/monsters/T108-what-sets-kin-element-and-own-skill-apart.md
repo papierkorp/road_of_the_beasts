@@ -14,6 +14,10 @@ After playing:
 - **Swarm:** whether coming back on the square where a Copy fell, spending its own Copies and the cap of 2 HP make it special, since every monster gets a second Copy in round 3 and the path Host gives a third.
 - Whether the own skills carry two monsters for each pair, and whether too many conditions have to be read (52 different things an own skill does besides).
 
+**Idea of the user:** a group whose waiting attacks hurt who runs or is pushed into them, for x damage. Draft of the agent: the imprint of Metal, in place of 1 more damage: an enemy Copy that enters the squares of a waiting attack of its Copies (step, rush, push, pull, Flow) takes 1, once a turn; an attack that is moved onto a Copy does not count.
+
+**Draft of the agent:** fewer kinds of what an own skill does besides: those that only give 1 or 2 more damage under a condition become fewer or something that changes the board.
+
 Open ideas: traps and lasting effects on squares; stealing HP, which needs healing back in some form.
 
 ## To confirm (chosen without the user)
