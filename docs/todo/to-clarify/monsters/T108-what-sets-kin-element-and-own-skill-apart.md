@@ -1,12 +1,14 @@
 # T108 · What Sets Kin, Element and Own Skill Apart
 
 **Decided:** own skills need not be equally strong; the aim is 128 monsters, two for each pair, if the own skills can carry it; the agent finished them alone, as a working value ([decisions.md](../../../decisions.md), Battle).
-**Built/Measured:** eight Kins, eight Elements with an imprint, the special pool, 128 monsters with an own skill each; measured with the AI ([S072](../../../simulation_log.md)): the species win 37 to 60 of 100. **After that, not measured:** Voidgazer, the imprint of Metal, new masteries. All checked by rule tests, not played.
+**Built/Measured:** eight Kins, eight Elements with an imprint, the special pool, 128 monsters with an own skill each; Voidgazer, the imprint of Metal, new masteries; measured with the AI ([S073](../../../simulation_log.md)): the species win 35 to 61 of 100. Not played.
 **Waiting for:** the user plays with the monsters.
 **Prerequisites:** —
-**Sources:** [monsters.md](../../../battle/monsters.md), S072, T70.
+**Sources:** [monsters.md](../../../battle/monsters.md), S072, S073, T70.
 
 ## For the user to decide
+
+1. **Fixed Point of the Void hurts its own side** (11 points of 100 below nothing in S073): who pushes an attacker away no longer moves the attack off its own Statue. Draft: it never nails an attack that holds its own Statue.
 
 After playing:
 
@@ -14,6 +16,7 @@ After playing:
 - **Swarm:** whether coming back on the square where a Copy fell, spending its own Copies and the cap of 2 HP make it special, since every monster gets a second Copy in round 3 and the path Host gives a third.
 - Whether the own skills carry two monsters for each pair, and whether too many conditions have to be read (52 different things an own skill does besides).
 
+- **Masteries:** Haunt gives 11 points of 100, Last Sting 5, Monolith, Hunt, First Blow, Reserve and Sky Dance next to nothing with the AI (S073); whether a player finds use for them.
 - **Voidgazer:** whether ruling over waiting attacks is fun or only annoys; whether choosing the direction late can still be answered.
 
 **Draft of the agent:** fewer kinds of what an own skill does besides: those that only give 1 or 2 more damage under a condition become fewer or something that changes the board.

@@ -1047,3 +1047,73 @@ Later, at rank 6 (800 each): damage at once +3 gives 2 points, no more than +1.
 - **Imprints and most Kin passives still read as next to nothing** (0 to 5 points).
 
 **Limits:** about 2.5 of 100 of the spread between species is chance; the AI looks one turn ahead and does not plan with Flows, Blocks, markers or saved AP, so what lives by them reads too low; nobody played these battles. Indications only, no approval of a rule or a number.
+
+## S073 · 2026-12-26 · Free training of the stats, Voidgazer and the new masteries
+
+**Asked for by the user** after the free training of the stats, Speed point by point and the end of AP at 5.
+
+**Setup:** as [S072](#s072--2026-12-26--the-new-kins-elements-and-stat-branches-and-128-monsters): AI on both sides, one against one on 5 × 5, monsters drawn and grown at random, no tamers unless said. Nothing was changed for it.
+
+| Battle | Battles | Mean rounds | Under 3 rounds | Over 5 rounds |
+|---|---|---|---|---|
+| rank 1 | 6400 | 4.08 | 2078 | 1459 |
+| rank 5 | 6400 | 3.23 | 3170 | 679 |
+| rank 8 | 6400 | 3.04 | 3466 | 516 |
+| rank 13 | 6400 | 2.80 | 3869 | 313 |
+| rank 8, both sides the same monster | 1600 | 3.30 | 845 | 200 |
+| rank 9, with tamers | 1600 | 2.72 | 1004 | 69 |
+| three against three on 7 × 7, rank 9, with tamers | 320 | 4.58 | 33 | 93 |
+| Voidgazer against any monster, rank 5 | 800 | 4.37 | 177 | 204 |
+| the same, rank 8 | 800 | 3.79 | 237 | 133 |
+| the same, rank 13 | 800 | 3.47 | 293 | 91 |
+
+**Length:** against S072 the battles over 5 rounds go from 17 to 23 of 100 at rank 1, 9 to 11 at rank 5, 10 to 8 at rank 8, 7 to 5 at rank 13; those under 3 rounds from 39 to 32, 52 to 50, 51 to 54 and 53 to 60.
+
+**Speed:** two random monsters have the same Speed in 9, 8, 5 and 3 of 100 pairs (ranks 1 / 5 / 8 / 13, 1200 monsters each). Side one wins 2963 to 2840, 3151 to 3019, 3132 to 3036 and 3163 to 3060; the side with the faster monster wins 57, 57, 54 and 56 of 100. With the same monster on both sides side one still wins 1052 to 464.
+
+**What a gift is worth** (same monster on both sides, 1600 battles a row, ranks 2 / 8; points of 100 above a gift of nothing; mean rounds 2.9 to 4.5, 30 to 63 of 100 battles under 3, 7 to 30 over 5):
+
+| Gift | Points |
+|---|---|
+| HP +1 | 10 / 11 |
+| HP +2 | 17 / 17 |
+| AP +1 | 16 / 13 |
+| Movement +1 | 10 / 6 |
+| Movement +2 | 19 / 11 |
+| Speed +1 | 18 / 18 |
+| Speed +5 | 18 / 18 |
+| Speed +10 | 18 / 18 |
+| Speed +20 | 18 / 19 |
+| Speed +40 | 18 / 19 |
+| Riposte, for monsters of Metal | 1 / 2 |
+
+**The same SP in one strength or the other** (rank 8, same monster and stat branch, wins of the decided battles of 100):
+
+| One side | The other | Wins | Battles | Mean rounds | Under 3 | Over 5 |
+|---|---|---|---|---|---|---|
+| Speed +40 (60 SP) | HP +4 (58 SP) | 51 : 49 | 1600 | 3.34 | 780 | 218 |
+| Speed +40 (60) | Movement +4 (64) | 50 : 50 | 1600 | 3.32 | 781 | 195 |
+| Speed +50 (90) | AP +2 (75) | 41 : 59 | 1600 | 3.10 | 840 | 151 |
+| HP +5 (80) | AP +2 (75) | 42 : 58 | 1600 | 2.96 | 903 | 115 |
+| HP +4 (58) | Movement +4 (64) | 42 : 58 | 1600 | 3.02 | 882 | 125 |
+| AP +2 (75) | Movement +4 (64) | 52 : 48 | 1600 | 2.45 | 1244 | 49 |
+
+**New masteries as a gift** (rank 13, any monster, 800 battles a row, points above nothing; mean rounds 2.7 to 3.0, 61 to 70 of 100 battles under 3, 5 to 9 over 5): Haunt +11, Last Sting +5, Monolith +1, Hunt +0, First Blow +0, Reserve -1, Sky Dance -1, Fixed Point (the passive of the Void) -11. Deep Roots, Dead Weight and Trample only work with a Kin passive or a rush and were not measured by this.
+
+**Stat branches,** wins of 100, ranks 1 / 5 / 8 / 13: Warden 44 / 47 / 51 / 54, Brawler 46 / 48 / 47 / 53, Bulwark 44 / 48 / 52 / 50, Schemer 49 / 49 / 47 / 50, Runner 44 / 50 / 47 / 47, **Skirmisher 45 / 47 / 45 / 38.** At rank 13 a Skirmisher has a mean of 1.4 HP and Speed 6; Warden, Brawler and Bulwark have 4.4 to 4.7 HP.
+
+**Kins at rank 8:** Beast 53, Swarm 50, Winged 48, Scaled 48, Aquatic 47, Spirit 47, Stone 46, Flora 46. **Elements at rank 8:** Thunder 51, Fire 50, Shadow 50, Metal 48, Earth 47, Water 47, Wood 47, Wind 46.
+
+**Species, all four ranks together (about 400 battles each):** 35 to 61, standard deviation 4.7. Top: Gatelion 61, Flashswift 59, Embermoths 57, Duneants 57. Foot: Rootpillar 35, Bellwarden 37, Kitespirit 39, Galethistle 39.
+
+**Voidgazer** wins 438 to 296 at rank 5, 348 to 415 at rank 8, 394 to 382 at rank 13; at rank 1 it won 27 of 100 (105 battles only).
+
+**What the rows show:**
+
+- **Speed is worth its price now, but as an order only:** one point more than the other is worth as much as 40. It weighs as much as HP or Movement for the same SP.
+- **AP is the strongest buy:** for about the same SP it beats HP and Speed 58 or 59 to 41 or 42, Movement 52 to 48.
+- **HP is the weakest buy** for a Warden, who does better with Movement.
+- **Skirmisher falls behind at the end;** probably because nothing makes it sturdy or fast, and further AP and Movement find little use.
+- **Fixed Point seems to hurt its own side:** who pushes an attacker away no longer moves the attack off its own Statue.
+
+**Limits:** as in S072. A single row of 800 is good for about 4 points, of 1600 for 3; monsters train at random, a player would not. Indications only, no approval of a rule or a number.

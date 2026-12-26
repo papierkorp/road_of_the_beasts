@@ -1,20 +1,23 @@
 # T109 · Stats from the Stat Branch
 
 **Decided:** several monsters of one species shall be worth catching for their stats and talents; everyone starts with 1 HP, 2 AP, 0 Movement, 1 Speed; branches with two cheap strengths each, as a working value; Speed starts at 1; free training of all four stats, each training dearer than the one before ([decisions.md](../../../decisions.md), Battle).
-**Built/Measured:** the training ([monsters.md §6](../../../battle/monsters.md#6-growth)), checked by rule tests. **Not measured:** [S072](../../../simulation_log.md) measured the stats before it. Not played.
+**Built/Measured:** the training ([monsters.md §6](../../../battle/monsters.md#6-growth)), measured with the AI ([S073](../../../simulation_log.md)): for the same SP Speed is worth as much as HP and Movement, AP a little more. Not played.
 **Waiting for:** the user plays with the stat branches (the points “After playing”).
 **Prerequisites:** —
-**Sources:** [monsters.md §6](../../../battle/monsters.md#6-growth), S072.
+**Sources:** [monsters.md §6](../../../battle/monsters.md#6-growth), S072, S073.
 
 ## For the user to decide
 
+1. **Battles over 5 rounds at the start:** 23 of 100 at rank 1 (17 before the free training), 11 at rank 5, 8 at rank 8, 5 at rank 13 (S073). Draft, not measured: on 5 × 5 the edge falls from round 5, not 6.
+
 After playing:
 
+- **Skirmisher** wins 45 to 47 of 100 up to rank 8 and 38 at rank 13: with SP spent at random it has 1.4 HP and Speed 6 there. Whether a player who buys some HP or Speed gets by.
+- **AP** beats HP and Speed 58 or 59 to 42 or 41 for about the same SP; whether it has to be dearer.
 - **Does everyone end at the same Speed?** Random monsters at the last step have a mean of 18 and 57 different values among 600, the highest 66.
 - Whether the rising prices make one weigh, or whether one stat is always bought first; whether a stat that is no strength is worth its price.
 - Whether 1 HP at the start is the wanted risk.
 - **Acting twice before an answer:** Quicken and an announced attack in one turn need 3 AP, or 2 with an own skill that costs 1.
-- **Battles over 5 rounds** must not become more (S072: 10 of 100 at rank 8, 17 at rank 1); a measuring series only if the user asks for it.
 
 ## To confirm (chosen without the user)
 
