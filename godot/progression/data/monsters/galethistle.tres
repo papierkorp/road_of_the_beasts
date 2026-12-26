@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"galethistle"
+display_name = "Galethistle"
+look_kin = 6
+look_body = "thornbush"
+look_color = Color(0.66, 0.6, 0.74, 1)
+kin = &"kin_flora"
+element = &"elem_wind"
+signature = &"thistleburst"
+masteries = Array[Dictionary]([{"name": "Thistledown", "effect": "trait", "value": "aloft"}, {"name": "Wind Sown", "effect": "copy_rounds", "value": 1, "price": 40}])

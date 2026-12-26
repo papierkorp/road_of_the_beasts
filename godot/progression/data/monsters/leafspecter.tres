@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"leafspecter"
+display_name = "Leafspecter"
+look_kin = 4
+look_body = "shade"
+look_color = Color(0.46, 0.56, 0.32, 1)
+kin = &"kin_spirit"
+element = &"elem_wood"
+signature = &"leafomen"
+masteries = Array[Dictionary]([{"name": "Falling Leaves", "effect": "trait", "value": "stride"}, {"name": "Autumn Host", "effect": "copies", "value": 1, "price": 40}])

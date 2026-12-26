@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"steelshrike"
+display_name = "Steelshrike"
+look_kin = 1
+look_body = "hawk"
+look_color = Color(0.6, 0.64, 0.7, 1)
+kin = &"kin_winged"
+element = &"elem_metal"
+signature = &"shrikeimpale"
+masteries = Array[Dictionary]([{"name": "Butcher Bird", "effect": "trait", "value": "fierce"}, {"name": "Blood Thorn", "effect": "trait", "value": "bloodscent"}])

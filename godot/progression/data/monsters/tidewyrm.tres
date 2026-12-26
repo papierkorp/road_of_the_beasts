@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tidewyrm"
+display_name = "Tidewyrm"
+look_kin = 2
+look_body = "serpent"
+look_color = Color(0.24, 0.48, 0.66, 1)
+kin = &"kin_scaled"
+element = &"elem_water"
+signature = &"tidalcharge"
+masteries = Array[Dictionary]([{"name": "Undertide", "effect": "trait", "value": "sure"}, {"name": "Deep Coils", "effect": "copy_hp", "value": 1}])

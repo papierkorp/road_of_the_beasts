@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cinderdrake"
+display_name = "Cinderdrake"
+look_kin = 2
+look_body = "serpent"
+look_color = Color(0.72, 0.26, 0.16, 1)
+kin = &"kin_scaled"
+element = &"elem_fire"
+signature = &"cinderbite"
+masteries = Array[Dictionary]([{"name": "Coal Heart", "effect": "trait", "value": "fierce"}, {"name": "Last Ember", "effect": "copy_rounds", "value": 1, "price": 40}])

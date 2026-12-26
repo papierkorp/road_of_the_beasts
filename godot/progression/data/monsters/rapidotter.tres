@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rapidotter"
+display_name = "Rapidotter"
+look_kin = 0
+look_body = "wolf"
+look_color = Color(0.38, 0.46, 0.5, 1)
+kin = &"kin_beast"
+element = &"elem_water"
+signature = &"otterrun"
+masteries = Array[Dictionary]([{"name": "River Born", "effect": "trait", "value": "sure"}, {"name": "Slick Fur", "effect": "trait", "value": "evasive"}])

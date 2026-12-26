@@ -35,13 +35,11 @@ static func unit(sp: NxMonster, taken, nature: StringName = &"", specials: Array
 		u.skills[-1]["own"] = true
 	u.skills.append(NxContent.card(NxContent.first_skill(sp)))
 	var nodes := NxContent.nodes(sp, nature, specials)
-	if NxContent.stat_start(nature, &"all_instant") > 0:      # a strength like any other: its first step is given
-		nodes.append({id = "", effect = "all_instant", target = "", value = NxContent.stat_start(nature, &"all_instant")})
 	for n in nodes:                       # new skills first, so that a node may change a learned skill
 		if taken.has(n.id) and n.effect == "learn":
 			u.skills.append(NxContent.card(StringName(n.target)))
 	for n in nodes:
-		if n.id != "" and not taken.has(n.id):
+		if not taken.has(n.id):
 			continue
 		_apply_node(u, n)
 		for more: Dictionary in n.get("more", []):      # a node may do a second thing: {effect, target, value}

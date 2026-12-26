@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"strangleroot"
+display_name = "Strangleroot"
+look_kin = 6
+look_body = "treant"
+look_color = Color(0.32, 0.42, 0.24, 1)
+kin = &"kin_flora"
+element = &"elem_wood"
+signature = &"strangle"
+masteries = Array[Dictionary]([{"name": "Crushing Vines", "effect": "trait", "value": "grip"}, {"name": "Creeping", "effect": "trait", "value": "stride"}])

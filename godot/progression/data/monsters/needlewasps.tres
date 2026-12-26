@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"needlewasps"
+display_name = "Needlewasps"
+look_kin = 3
+look_body = "wasps"
+look_color = Color(0.62, 0.64, 0.72, 1)
+kin = &"kin_swarm"
+element = &"elem_metal"
+signature = &"needlestorm"
+masteries = Array[Dictionary]([{"name": "Needle Point", "effect": "trait", "value": "bloodscent"}, {"name": "Quick Stingers", "effect": "trait", "value": "eager"}])

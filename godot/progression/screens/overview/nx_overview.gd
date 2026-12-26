@@ -254,7 +254,7 @@ static func _special(ids: Array, what: String) -> String:
 
 
 static func _elements() -> String:
-	var t := "The Element is the power. Its branch: its skills (from Qi Gathering, Foundation and Core, the second its announced attack) with their upgrades, an imprint that adds something to every skill at once of the Kin, and its Statue: a trait from Foundation and two of the four paths (Stone, Host, Call, Plinth). A path is a node from Foundation and a mastery at Immortal; a Statue takes one mastery. What is spent on the Statue is missing for the Copies, and what raises a Statue may cost 40 or 60 SP.\n"
+	var t := "The Element is the power. Its branch: its skills (from Qi Gathering, Foundation and Core, the second its announced attack) with their upgrades, an imprint that adds something to every skill at once of the monster, and its Statue: a trait from Foundation and two of the four paths (Stone, Host, Call, Plinth). A path is a node from Foundation and a mastery at Immortal; a Statue takes one mastery. What is spent on the Statue is missing for the Copies, and what raises a Statue may cost 40 or 60 SP.\n"
 	t += _special(NxContent.element_ids(), "Element")
 	for id in NxContent.element_ids():
 		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)]) + "[i]%s[/i]\n" % NxContent.tree(id).special
@@ -292,7 +292,7 @@ static func _growth() -> String:
 	var names := {own = "Its own skill", kin = "Kin", element = "Element", stats = "Stat branch", special = "Special branch", tamer = "Tamer: skills and passives"}
 	for branch: String in Growth.HELP:
 		rows.append(["[b]%s[/b]" % names[branch], Growth.HELP[branch][0][1], Growth.HELP[branch][1][1]])
-	t += _head("What a node costs") + "One of five prices: %d SP (small: more damage of an announced skill, a longer push or reach), %d (normal: a skill, a shape, a passive), %d (strong: an imprint, a skill slot, damage of all skills at once), %d and %d (what raises a Statue). Each of the two helps of its branch takes %d in 100 off. A mastery is free unless it says a price, and opens with %d learned nodes of its branch, that of the own skill with %d, that of a Statue with the node before it. The special branch of a monster at home is closed until a Lotus Pool of its own touches the home, and only the good feng shui makes it cheaper; a wild monster has it open. A branch bought cheaper is bound to what helped it: when that is gone, the branch is emptied and its SP come back.\n" % (Growth.PRICES + ([Growth.HELP_OFF, Growth.MASTERY_NODES, Growth.MASTERY_NODES_OWN] as Array[int])) + _table(["Branch", "First help", "Second help"], rows)
+	t += _head("What a node costs") + "One of five prices: %d SP (small: more damage of an announced skill, a longer push or reach), %d (normal: a skill, a shape, a passive, an imprint), %d (strong: a skill slot, damage of all skills at once), %d and %d (what raises a Statue). Each of the two helps of its branch takes %d in 100 off. A mastery is free unless it says a price, and opens with %d learned nodes of its branch, that of the own skill with %d, that of a Statue with the node before it. The special branch of a monster at home is closed until a Lotus Pool of its own touches the home, and only the good feng shui makes it cheaper; a wild monster has it open. A branch bought cheaper is bound to what helped it: when that is gone, the branch is emptied and its SP come back.\n" % (Growth.PRICES + ([Growth.HELP_OFF, Growth.MASTERY_NODES, Growth.MASTERY_NODES_OWN] as Array[int])) + _table(["Branch", "First help", "Second help"], rows)
 	rows = []
 	for k in 3:
 		rows.append(["[b]%s[/b]" % NxContent.TALENT_NAMES[k], NxContent.TALENT_NODES[k], "+%d" % NxContent.TALENT_SP[k], "%d of 100" % NxContent.TALENT_ODDS[k]])
@@ -304,7 +304,7 @@ static func _growth() -> String:
 			var most := str(NxContent.stat_most(id, stat))
 			row.append("[b]%s[/b]" % most if NxContent.tree(id).strengths.has(stat) else most)
 		rows.append(row)
-	t += _head("The most a stat reaches") + "By the stat branch a monster was drawn with, its strengths in bold. Gifted has one step more in the first strength, Blessed in both.\n" + _table(["Stat branch", "HP", "AP", "Movement", "Speed", "Damage at once"], rows)
+	t += _head("The most a stat reaches") + "By the stat branch a monster was drawn with, its strengths in bold. Gifted has one step more in the first strength, Blessed in both.\n" + _table(["Stat branch", "HP", "AP", "Movement", "Speed"], rows)
 	return t
 
 

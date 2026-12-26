@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"duskmoths"
+display_name = "Duskmoths"
+look_kin = 3
+look_body = "wasps"
+look_color = Color(0.36, 0.32, 0.46, 1)
+kin = &"kin_swarm"
+element = &"elem_shadow"
+signature = &"mothshroud"
+masteries = Array[Dictionary]([{"name": "Dusted Wings", "effect": "trait", "value": "evasive"}, {"name": "Night Flight", "effect": "copies_start", "value": 1, "price": 60}])

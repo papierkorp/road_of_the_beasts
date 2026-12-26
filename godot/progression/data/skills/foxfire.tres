@@ -6,10 +6,11 @@
 script = ExtResource("1")
 id = &"foxfire"
 display_name = "Fox Fire"
-kind = &"leap"
+kind = &"surge"
 cost = 1
 damage = 2
 push = 0
-shape = &"front"
-reach = 2
-upgrades = Array[Dictionary]([{"name": "Fierce Fox Fire", "effect": "damage", "value": 1}, {"name": "Long Fox Fire", "effect": "reach", "value": 1}])
+shape = &"circle"
+reach = 0
+also = &"ripe"
+upgrades = Array[Dictionary]([{"name": "Fierce Fox Fire", "effect": "damage", "value": 1}, {"name": "Mighty Fox Fire", "effect": "damage", "value": 1}])

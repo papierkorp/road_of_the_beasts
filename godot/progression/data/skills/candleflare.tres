@@ -12,5 +12,5 @@ damage = 3
 push = 0
 shape = &"far"
 reach = 0
-also = &"gather"
-upgrades = Array[Dictionary]([{"name": "Fierce Candle Flare", "effect": "damage", "value": 1}, {"name": "Long Candle Flare", "effect": "shape", "value": "reach23"}, {"name": "Quick Candle Flare", "effect": "cost", "value": 1}])
+also = &"kindle"
+upgrades = Array[Dictionary]([{"name": "Fierce Candle Flare", "effect": "damage", "value": 1}, {"name": "Wide Candle Flare", "effect": "shape", "value": "reach23"}, {"name": "Quick Candle Flare", "effect": "cost", "value": 1}])

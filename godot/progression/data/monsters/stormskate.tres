@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stormskate"
+display_name = "Stormskate"
+look_kin = 2
+look_body = "lizard"
+look_color = Color(0.44, 0.52, 0.7, 1)
+kin = &"kin_aquatic"
+element = &"elem_thunder"
+signature = &"skateshock"
+masteries = Array[Dictionary]([{"name": "Charged Fins", "effect": "trait", "value": "eager"}, {"name": "Skimming", "effect": "trait", "value": "stride"}])

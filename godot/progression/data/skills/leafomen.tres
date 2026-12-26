@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"leafomen"
+display_name = "Leaf Omen"
+kind = &"surge"
+cost = 2
+damage = 3
+push = 0
+shape = &"far"
+reach = 0
+also = &"grows"
+upgrades = Array[Dictionary]([{"name": "Fierce Leaf Omen", "effect": "damage", "value": 1}, {"name": "Wide Leaf Omen", "effect": "shape", "value": "reach23"}, {"name": "Quick Leaf Omen", "effect": "cost", "value": 1}])

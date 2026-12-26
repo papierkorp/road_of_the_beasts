@@ -88,18 +88,51 @@ const ALSO := {
 	&"onward": "runs on over who falls",
 	&"back": "then runs back to where it began",
 	&"ward": "then the next skill that strikes its Copy deals nothing",
-	&"oath": "while it waits its Statue takes no hit; once a battle",
-	&"root": "goes out from its Statue",
+	&"oath": "the first time in a battle: while it waits its Statue takes no hit",
 	&"behind": "then its Copy stands behind the first it struck, if that square is free",
 	&"mask": "changes places with the first enemy Copy struck that has an attack waiting, and turns that attack round",
-	&"pyre": "around every own Copy; then all own Copies fall",
+	&"pyre": "around every own Copy and hurts nobody of its own side; then all own Copies fall",
 	&"quickest": "one step wider while no Copy on the board is faster",
 	&"fury": "if it fells an enemy Copy, its Copy has an extra turn at the end of the round",
-	&"grows": "each time it has acted it is one step wider for the rest of the battle",
+	&"grows": "each time it is announced it is one step wider for the rest of the battle",
 	&"swallow": "swallows the first enemy Copy struck that has 2 HP or less: it comes back when its Copy falls, after 3 rounds at the latest",
 	&"twice": "may be used twice in a turn, the second time for 0 AP",
 	&"slide": "pushes the Blocks in it 1 on and does not break them",
 	&"pilfer": "steals 1 AP of the next turn of who it strikes, 1 a turn at most",
+	&"grudge": "if its Copy is felled while it waits, who felled it takes 2 damage",
+	&"flarefall": "who falls by it hurts the enemies on the 4 squares around for 1",
+	&"undertow": "leaves a Flow under who it strikes, toward the nearest edge",
+	&"either": "goes out from its Statue if it would hold no enemy from its own square",
+	&"shatter": "1 more damage for each Block it breaks, 2 at most",
+	&"corner": "1 more damage to who stands beside a Block, a Statue or the edge",
+	&"windup": "its Copy has 1 Movement more as it is announced",
+	&"momentum": "1 more damage if its Copy stepped 2 squares or more in the turn it was announced",
+	&"chain": "jumps on to the nearest other enemy Copy within 2 squares of who it struck, for 1 damage",
+	&"kindle": "as it is announced, an own Copy beside its Copy falls for it: then it is one step wider",
+	&"recoil": "its own Copy takes 1 damage once it has acted",
+	&"tideborne": "one step wider while its Copy stands on a Flow",
+	&"wet": "1 more damage to who stands on a Flow",
+	&"ripe": "1 more damage for each turn its Copy had without it, 2 at most",
+	&"wallin": "leaves a Block behind who it strikes, if that square is free",
+	&"both": "acts ahead of its Copy and behind it",
+	&"pure": "no passive and no skill lessens its damage",
+	&"switch": "then its Copy changes places with the nearest own Copy",
+	&"leech": "steals 1 Movement from every Copy it strikes that has any left",
+	&"early": "costs 1 AP less while its Copy acts first in the round, never less than 1",
+	&"outpace": "1 more damage to who is slower than its Copy",
+	&"rekindle": "then every Copy its Statue misses comes at the start of the next round",
+	&"drift": "its Copy is carried 1 square the way it faces just before it acts",
+	&"harvest": "its Copy has 1 Movement more for each enemy Copy it strikes",
+	&"firm": "nothing turns it or breaks it off",
+	&"bigger": "1 more damage to who has more HP than its Copy",
+	&"advance": "then its Copy stands on the furthest free square of it",
+	&"home": "then its Copy returns to the first free square beside its Statue",
+	&"reverse": "the waiting attack of who it strikes faces the other way",
+	&"hasten": "then its Copy has 10 Speed more in the next round",
+	&"slow": "who it strikes has 10 Speed less in the next round",
+	&"triumph": "if it hits a Statue, its Copy has 2 AP more in the turn it acts",
+	&"glide": "after it is announced its Copy may take 1 free step, and the squares go with it",
+	&"dugin": "while it waits, its Copy takes 1 less damage and is not moved more than 1 square",
 }
 
 ## Passives of a monster: name → [shown name, what it does]. The first of a Kin, its masteries, and some of the pool.
@@ -107,23 +140,23 @@ const TRAITS := {
 	&"heavy": ["Heavy", "is never moved more than 1 square and takes 1 less damage from skills that act at once"],
 	&"braced": ["Braced", "while its own announced attack waits: takes 1 less damage from skills and is not moved more than 1 square"],
 	&"aloft": ["Aloft", "cannot be held, a Flow does not carry it, and a step it pays for carries one square further, if it wants"],
-	&"runup": ["Run-up", "a rush that strikes from 2 squares off or more deals 1 more damage"],
+	&"runup": ["Run-up", "its rushes go 1 square further, those at once and the announced ones"],
 	&"flyby": ["Fly-by", "after its first strike at once on an enemy Copy in a turn it has 1 free step"],
-	&"planted": ["Rooted Weight", "in a turn in which it has not stepped, its skills at once push and pull 1 further"],
+	&"planted": ["Rooted Weight", "after a turn in which it has stepped 1 square at most it has 1 AP more in its next turn"],
 	&"roots": ["Roots", "once a turn a skill of its Kin that would strike no enemy Copy from its own square goes out from its Statue, if it strikes one from there"],
 	&"brood": ["Brood", "its Statue may have 1 more Copy at one time, and a new Copy comes on the square where one fell; no Copy of it ever has more than 2 HP"],
 	&"pursuit": ["Pursuit", "after a skill at once has pushed an enemy Copy, one step the same way is free"],
 	&"drag": ["Drag", "who it has pulled comes along behind it on its next step in the turn, from a square beside it"],
-	&"imp_fire": ["Wildfire", "its Kin skills at once: when an enemy Copy falls by them, the enemies on the 4 squares around it take 1 damage"],
-	&"imp_water": ["Wake", "its Kin skills at once: they leave a Flow under who they strike, the way they face"],
-	&"imp_wood": ["Lifeblood", "its Kin skills at once: the first that strikes an enemy Copy in a turn gives 1 AP in its next turn"],
-	&"imp_earth": ["Rubble", "its Kin skills at once: they leave a Block where an enemy Copy stood that they moved"],
-	&"imp_metal": ["Riposte", "its Kin skills at once: 1 more damage to who has an attack waiting"],
-	&"imp_wind": ["Gale Force", "its Kin skills at once: they push and pull 1 square further"],
-	&"imp_shadow": ["Leech", "its Kin skills at once: they steal 1 Movement from who has any left"],
-	&"imp_thunder": ["Static", "its Kin skills at once: who they strike has 10 Speed less in the next round"],
+	&"imp_fire": ["Wildfire", "its skills at once: when an enemy Copy falls by them, the enemies on the 4 squares around it take 1 damage"],
+	&"imp_water": ["Wake", "its skills at once: they leave a Flow under who they strike, the way they face"],
+	&"imp_wood": ["Lifeblood", "its skills at once: the first that strikes an enemy Copy in a turn gives 1 AP in its next turn"],
+	&"imp_earth": ["Rubble", "its skills at once: they leave a Block where an enemy Copy stood that they moved"],
+	&"imp_metal": ["Riposte", "its skills at once: 1 more damage to who has an attack waiting"],
+	&"imp_wind": ["Gale Force", "its skills at once: they push and pull 1 square further"],
+	&"imp_shadow": ["Leech", "its skills at once: they steal 1 Movement from who has any left"],
+	&"imp_thunder": ["Static", "its skills at once: who they strike has 10 Speed less in the next round"],
 	&"ashes": ["Ashes", "its Statue: when an own Copy falls, the others have 1 AP more in their next turn"],
-	&"retaliation": ["Retaliation", "its Statue: an enemy Copy that announces an attack on it takes 1 damage"],
+	&"retaliation": ["Retaliation", "its Statue: when an enemy announces an attack on it, its Copies have 1 AP more in their next turn"],
 	&"bodyguard": ["Bodyguard", "its Statue: an own Copy beside it falls in place of a hit"],
 	&"splinter": ["Splinter", "its Statue: when an enemy announces an attack on it, everything on the 4 squares around it is pushed 1 outward"],
 	&"farcall": ["Far Call", "its Statue: a Copy comes on the free square within 2 steps that lies nearest to an enemy Statue"],
@@ -198,7 +231,8 @@ static func skill_tags(c: Dictionary) -> Dictionary:
 		where = "AROUND"
 	match c.get("also", &""):
 		&"hold": what.append("HOLD")
-		&"block", &"flow", &"flowon": what.append("TERRAIN")
+		&"block", &"flow", &"flowon", &"undertow", &"wallin": what.append("TERRAIN")
+		&"drift", &"advance", &"home", &"switch", &"glide", &"behind": what.append("MOVE")
 		&"gather": what.append("SELF")
 	return {when = "ANNOUNCED" if c.kind in [&"surge", &"leap"] else "AT ONCE", what = what, where = where}
 
@@ -222,7 +256,7 @@ static func card_text(c: Dictionary, brief := false) -> String:
 			var what: String = "a Block" if c.get("lays", &"block") == &"block" else "a Flow the way it faces"
 			parts.append("lays %s on %s" % [what, shape])
 			if c.damage > 0:
-				parts.append("%d damage to an enemy standing on it" % c.damage)
+				parts.append("%d damage to an enemy that stands there" % c.damage)
 			return " · ".join(parts)
 		&"marker":
 			var around := (" and pushes %d all around" % c.push) if c.push > 0 else ""
@@ -280,7 +314,7 @@ static func card_text(c: Dictionary, brief := false) -> String:
 			parts.append("itself · the next skill that strikes it deals nothing%s" % (" · %d AP more in its next turn" % c.damage if c.damage > 0 else ""))
 			return " · ".join(parts)
 		&"whet":
-			parts.append("itself · its next announced attack deals %d more damage" % c.damage)
+			parts.append("itself · its next announced attack deals %d more damage · 1 AP more in its next turn" % c.damage)
 			return " · ".join(parts)
 		&"tailwind":
 			parts.append("itself · %d Movement more" % c.damage)

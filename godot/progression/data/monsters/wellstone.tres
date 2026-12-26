@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"wellstone"
+display_name = "Wellstone"
+look_kin = 5
+look_body = "colossus"
+look_color = Color(0.36, 0.52, 0.6, 1)
+kin = &"kin_stone"
+element = &"elem_water"
+signature = &"wellsurge"
+masteries = Array[Dictionary]([{"name": "Deep Well", "effect": "copy_hp", "value": 1}, {"name": "Welling Up", "effect": "trait", "value": "eager"}])

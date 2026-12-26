@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"windstag"
+display_name = "Windstag"
+look_kin = 0
+look_body = "wolf"
+look_color = Color(0.7, 0.72, 0.6, 1)
+kin = &"kin_beast"
+element = &"elem_wind"
+signature = &"antlersweep"
+masteries = Array[Dictionary]([{"name": "Leaping Gait", "effect": "trait", "value": "stride"}, {"name": "Free Herd", "effect": "copies", "value": 1, "price": 40}])

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"quarryswipe"
+display_name = "Quarry Swipe"
+kind = &"surge"
+cost = 2
+damage = 3
+push = 0
+shape = &"arc"
+reach = 0
+also = &"corner"
+upgrades = Array[Dictionary]([{"name": "Fierce Quarry Swipe", "effect": "damage", "value": 1}, {"name": "Wide Quarry Swipe", "effect": "shape", "value": "wide"}, {"name": "Quick Quarry Swipe", "effect": "cost", "value": 1}])

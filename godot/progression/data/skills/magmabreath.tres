@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"magmabreath"
 display_name = "Magma Breath"
-kind = &"surge"
+kind = &"leap"
 cost = 2
-damage = 2
+damage = 3
 push = 0
-shape = &"line3"
-reach = 0
-also = &"block"
-upgrades = Array[Dictionary]([{"name": "Fierce Magma Breath", "effect": "damage", "value": 1}, {"name": "Quick Magma Breath", "effect": "cost", "value": 1}])
+shape = &"front"
+reach = 2
+also = &"grudge"
+upgrades = Array[Dictionary]([{"name": "Fierce Magma Breath", "effect": "damage", "value": 1}, {"name": "Long Magma Breath", "effect": "reach", "value": 1}, {"name": "Quick Magma Breath", "effect": "cost", "value": 1}])

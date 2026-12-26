@@ -6,11 +6,11 @@
 script = ExtResource("1")
 id = &"silknet"
 display_name = "Silk Net"
-kind = &"surge"
+kind = &"leap"
 cost = 2
-damage = 1
+damage = 3
 push = 0
-shape = &"cross"
-reach = 0
-also = &"hold"
-upgrades = Array[Dictionary]([{"name": "Fierce Silk Net", "effect": "damage", "value": 1}, {"name": "Quick Silk Net", "effect": "cost", "value": 1}])
+shape = &"front"
+reach = 2
+also = &"gather"
+upgrades = Array[Dictionary]([{"name": "Fierce Silk Net", "effect": "damage", "value": 1}, {"name": "Long Silk Net", "effect": "reach", "value": 1}, {"name": "Quick Silk Net", "effect": "cost", "value": 1}])

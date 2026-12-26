@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"thundermonk"
+display_name = "Thundermonk"
+look_kin = 4
+look_body = "shade"
+look_color = Color(0.76, 0.62, 0.32, 1)
+kin = &"kin_spirit"
+element = &"elem_thunder"
+signature = &"thundersutra"
+masteries = Array[Dictionary]([{"name": "Sudden Insight", "effect": "trait", "value": "eager"}, {"name": "Iron Body", "effect": "trait", "value": "fierce"}])

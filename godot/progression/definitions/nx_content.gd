@@ -9,15 +9,15 @@ const TREE_DIR := "res://progression/data/trees"
 const TAMER_SKILL_DIR := "res://progression/data/tamer_skills"
 ## The tree of the tamer (one of `TREE_DIR`).
 const TAMER_TREE := &"tamer"
-## The five stats, the same for every monster; there are no stats by species. Everyone starts at `start`; a step adds
-## `step`. The two strengths of a stat branch have the prices `strong` (in SP; the first step is given for nothing), any
+## The four stats, the same for every monster; there are no stats by species. Everyone starts at `start`; a step adds
+## `step`. The two strengths of a stat branch have the prices `strong` (in SP; the first step is given for nothing and is
+## worth `given`), any
 ## other stat `weak`; `tiers` and `weak_tiers`: the stage that opens each step.
 const STATS := {
-	&"hp": {name = "Vitality", word = "HP", start = 1, step = 1, strong = [15, 15, 20, 20, 30], tiers = [1, 1, 2, 3, 4], weak = [30, 30], weak_tiers = [2, 3]},
-	&"ap": {name = "Drive", word = "AP", start = 2, step = 1, strong = [30, 40], tiers = [1, 3], weak = [60], weak_tiers = [3]},
-	&"movement": {name = "Swiftness", word = "Movement", start = 0, step = 1, strong = [15, 20, 20, 30], tiers = [1, 1, 2, 3], weak = [30, 40], weak_tiers = [2, 3]},
-	&"speed": {name = "Quickness", word = "Speed", start = 1, step = 10, strong = [15, 20, 20, 30], tiers = [1, 1, 2, 3], weak = [30, 40], weak_tiers = [2, 3]},
-	&"all_instant": {name = "Edge", word = "damage at once", start = 0, step = 1, strong = [30, 40], tiers = [1, 2], weak = [60], weak_tiers = [3]},
+	&"hp": {name = "Vitality", word = "HP", start = 1, step = 1, given = 1, strong = [15, 15, 20, 20, 30], tiers = [1, 1, 2, 3, 4], weak = [30, 30], weak_tiers = [2, 3]},
+	&"ap": {name = "Drive", word = "AP", start = 2, step = 1, given = 1, strong = [30, 40], tiers = [1, 3], weak = [60], weak_tiers = [3]},
+	&"movement": {name = "Swiftness", word = "Movement", start = 0, step = 1, given = 2, strong = [15, 20, 20], tiers = [1, 1, 2], weak = [30, 40], weak_tiers = [2, 3]},
+	&"speed": {name = "Quickness", word = "Speed", start = 1, step = 10, given = 10, strong = [15, 15, 15, 20], tiers = [1, 1, 2, 3], weak = [30, 40], weak_tiers = [2, 3]},
 }
 const ROMAN: Array[String] = ["I", "II", "III", "IV", "V", "VI"]
 ## The stages of the tamer and of a monster, and the steps of each. A stage gives a skill, a slot and the next tier of upgrades; a
@@ -200,7 +200,7 @@ static func own_nodes(sp: NxMonster) -> Array[Dictionary]:
 
 ## The nodes of a branch. A Kin: its passive, its skills (Qi Gathering, Foundation, Core) with their upgrades, a
 ## skill slot and its masteries, of which one is taken. An Element: its skills (Qi Gathering; Foundation: its
-## announced attack; Core) with their upgrades, its imprint on the Kin skills at once, and its Statue: a trait and two paths, each ending in a mastery, of which one is taken. `known`: skills the monster has from the start.
+## announced attack; Core) with their upgrades, its imprint on the skills at once, and its Statue: a trait and two paths, each ending in a mastery, of which one is taken. `known`: skills the monster has from the start.
 static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 	_ensure()
 	var out: Array[Dictionary] = []
@@ -221,7 +221,7 @@ static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 		for k in t.skills.size():
 			out.append_array(skill_nodes(t.skills[k], 1 + k, known.has(t.skills[k])))
 		if t.imprint != &"":
-			out.append({id = "elem_imprint", name = BattleTerms.TRAITS[t.imprint][0], needs = "", effect = "trait", target = String(t.imprint), value = 0, tier = 2, price = 30})
+			out.append({id = "elem_imprint", name = BattleTerms.TRAITS[t.imprint][0], needs = "", effect = "trait", target = String(t.imprint), value = 0, tier = 2})
 		if t.statue_trait != &"":
 			out.append({id = "elem_statue", name = BattleTerms.TRAITS[t.statue_trait][0], needs = "", effect = "trait", target = String(t.statue_trait), value = 0, tier = 2, statue = true})
 		if _trees.has(STATUE_TREE):
@@ -310,11 +310,13 @@ static func stat_nodes(id: StringName) -> Array[Dictionary]:
 ## What a stat is worth in a stat branch with nothing learned, and at most.
 static func stat_start(id: StringName, stat: StringName) -> int:
 	var t := tree(id)
-	return STATS[stat].start + (STATS[stat].step if t != null and t.strengths.has(stat) else 0)
+	return STATS[stat].start + (STATS[stat].given if t != null and t.strengths.has(stat) else 0)
 
 
 static func stat_most(id: StringName, stat: StringName) -> int:
-	return STATS[stat].start + STATS[stat].step * (STATS[stat].strong if tree(id).strengths.has(stat) else STATS[stat].weak).size()
+	if tree(id).strengths.has(stat):
+		return stat_start(id, stat) + STATS[stat].step * (STATS[stat].strong.size() - 1)
+	return STATS[stat].start + STATS[stat].step * STATS[stat].weak.size()
 
 
 ## A stat branch in words: its strengths and how far each stat goes.

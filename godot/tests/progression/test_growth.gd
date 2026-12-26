@@ -13,7 +13,7 @@ func _grown(rank: int) -> Dictionary:
 
 
 ## A monster that has learned `ids`, whatever they cost.
-func _who(species: StringName, ids: Array = [], rank := 15, nature: StringName = &"nature_striker") -> Dictionary:
+func _who(species: StringName, ids: Array = [], rank := 15, nature: StringName = &"nature_brawler") -> Dictionary:
 	var g := {species = species, talent = 1, nature = nature, specials = [], rank = rank, nodes = {}, bonds = {}, carried = []}
 	for id: String in ids:
 		g.nodes[id] = 0
@@ -46,7 +46,7 @@ func test_a_node_costs_by_what_it_does_and_each_help_takes_a_fifth_off() -> void
 		Growth.learn(g, "kin", n, {kin = ["ground", "landmark"].slice(0, helps)})
 		assert_int(Growth.spent(g)).is_equal([20, 16, 12][helps])
 	var who := _who(&"stoneward", [], 15, &"nature_bulwark")
-	for want: Array in [["heave_up1", 15], ["stat_hp_2", 15], ["stat_ap_2", 40], ["stat_movement_1", 30], ["elem_imprint", 30], ["repertoire", 30], ["st_copies", 40], ["st_hits", 60]]:
+	for want: Array in [["heave_up1", 15], ["stat_hp_2", 15], ["stat_ap_2", 40], ["stat_movement_1", 30], ["elem_imprint", 20], ["repertoire", 30], ["st_copies", 40], ["st_hits", 60]]:
 		assert_int(_price(who, want[0])).is_equal(want[1])
 	for x in Growth.all_nodes(who):
 		assert_bool(Growth.price(x) == 0 or Growth.PRICES.has(Growth.price(x))).is_true()
@@ -194,8 +194,8 @@ func test_every_monster_starts_alike_and_its_stat_branch_says_how_far_each_stat_
 	var stats := func(u: NxUnit) -> Array: return [u.max_hp, u.max_ap, u.movement, u.speed]
 	assert_array(stats.call(NxBuild.unit(NxContent.species(&"emberfang"), []))).is_equal([1, 2, 0, 1])
 	assert_array(stats.call(NxBuild.monster(_who(&"emberfang", [], 0, &"nature_bulwark")))).is_equal([2, 3, 0, 1])
-	assert_array(stats.call(NxBuild.monster(_who(&"mossback", [], 0, &"nature_runner")))).is_equal([1, 2, 1, 11])
-	assert_int(NxContent.natures().size()).is_equal(8)
+	assert_array(stats.call(NxBuild.monster(_who(&"mossback", [], 0, &"nature_runner")))).is_equal([1, 2, 2, 11])
+	assert_int(NxContent.natures().size()).is_equal(6)
 	for id in NxContent.natures():
 		var g := _who(&"emberfang", [], 15, id)
 		for talent: int in [1, 2, 3]:
@@ -209,11 +209,8 @@ func test_every_monster_starts_alike_and_its_stat_branch_says_how_far_each_stat_
 				var at := NxContent.tree(id).strengths.find(s)
 				return NxContent.stat_most(id, s) + (int(NxContent.STATS[s].step) if at >= 0 and talent >= 2 + at else 0))
 			assert_array(stats.call(u)).is_equal(most)
-			if talent == 1:                                             # nobody can pay for every stat
-				assert_int(all.reduce(func(sum: int, n: Dictionary) -> int: return sum + Growth.price(n), 0)).is_greater(Growth.total(g))
-	var before := NxBuild.monster(_who(&"emberfang", [], 0, &"nature_runner"))
-	var fierce := NxBuild.monster(_who(&"emberfang", [], 0, &"nature_striker"))
-	assert_int(int(fierce.skills[1].damage)).is_equal(int(before.skills[1].damage) + 1)      # Maul acts at once
+			if talent == 1:                                             # every stat takes most of what there is
+				assert_int(all.reduce(func(sum: int, n: Dictionary) -> int: return sum + Growth.price(n), 0) * 4).is_greater(Growth.total(g) * 3)
 
 
 func test_the_pool_holds_every_skill_of_the_other_kins_and_elements() -> void:

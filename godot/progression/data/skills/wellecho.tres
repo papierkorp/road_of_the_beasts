@@ -12,5 +12,5 @@ damage = 1
 push = 0
 shape = &"cross"
 reach = 0
-also = &"flow"
+also = &"tideborne"
 upgrades = Array[Dictionary]([{"name": "Fierce Well Echo", "effect": "damage", "value": 1}, {"name": "Quick Well Echo", "effect": "cost", "value": 1}])

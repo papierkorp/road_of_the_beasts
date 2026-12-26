@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"deepangler"
+display_name = "Deepangler"
+look_kin = 2
+look_body = "maw"
+look_color = Color(0.22, 0.32, 0.44, 1)
+kin = &"kin_aquatic"
+element = &"elem_water"
+signature = &"anglerlure"
+masteries = Array[Dictionary]([{"name": "Lure Light", "effect": "trait", "value": "grip"}, {"name": "Abyssal Calm", "effect": "copy_hp", "value": 1}])

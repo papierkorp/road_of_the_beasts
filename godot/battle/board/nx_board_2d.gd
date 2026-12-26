@@ -569,7 +569,7 @@ func _draw() -> void:
 		if u.marker.x >= 0:
 			markers[u.marker] = UiTheme.SIDE[u.side]
 		if not u.pending.is_empty():
-			var card: Dictionary = u.skills[u.pending.skill]
+			var card := battle.pending_card(u)
 			var text := ("%d" % battle.skill_damage(u, card)) if int(card.damage) > 0 else ""
 			if int(card.push) != 0:
 				text += "»" if int(card.push) > 0 else "«"

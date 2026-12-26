@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"windcairn"
+display_name = "Windcairn"
+look_kin = 5
+look_body = "golem"
+look_color = Color(0.66, 0.7, 0.68, 1)
+kin = &"kin_stone"
+element = &"elem_wind"
+signature = &"cairnfall"
+masteries = Array[Dictionary]([{"name": "Loose Stones", "effect": "trait", "value": "stride"}, {"name": "Balanced Stack", "effect": "copies_start", "value": 1, "price": 60}])

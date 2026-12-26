@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bladewidow"
+display_name = "Bladewidow"
+look_kin = 4
+look_body = "shade"
+look_color = Color(0.6, 0.56, 0.64, 1)
+kin = &"kin_spirit"
+element = &"elem_metal"
+signature = &"widowcut"
+masteries = Array[Dictionary]([{"name": "Widow's Grief", "effect": "trait", "value": "bloodscent"}, {"name": "Thousand Threads", "effect": "trait", "value": "relentless"}])

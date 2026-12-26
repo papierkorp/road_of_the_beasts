@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"emberlotus"
+display_name = "Emberlotus"
+look_kin = 6
+look_body = "thornbush"
+look_color = Color(0.8, 0.38, 0.3, 1)
+kin = &"kin_flora"
+element = &"elem_fire"
+signature = &"lotusflame"
+masteries = Array[Dictionary]([{"name": "Burning Heart", "effect": "trait", "value": "fierce"}, {"name": "Lotus Seeds", "effect": "copies", "value": 1, "price": 40}])

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"razorgrass"
+display_name = "Razorgrass"
+look_kin = 6
+look_body = "thornbush"
+look_color = Color(0.58, 0.66, 0.52, 1)
+kin = &"kin_flora"
+element = &"elem_metal"
+signature = &"grassblades"
+masteries = Array[Dictionary]([{"name": "Cutting Edge", "effect": "trait", "value": "fierce"}, {"name": "Blood Meadow", "effect": "trait", "value": "bloodscent"}])

@@ -16,7 +16,7 @@ What a monster is made of and how it grows. The battle itself: [battle.md](battl
 | **Talent, stat branch, special branch** | what differs between two of one kind | drawn at spawn, seen when it is caught |
 
 - **A monster is the mould of a Statue** whose Copies fight as it ([battle.md §2](battle.md#2-statue-and-copies)).
-- **72 monsters are built,** one per pair of Kin and Element and a second one for eight pairs; the aim is two for each pair.
+- **128 monsters,** two for each pair of Kin and Element.
 - **A monster starts with two skills:** the first of its Kin, which acts at once, and its own; every other skill is a node to learn. **Every own skill is an announced attack,** as is a skill taught by an own mastery. Many do **one thing besides**; the card says it.
 - **Every monster starts alike:** 1 HP, 2 AP, no Movement, 1 Speed; its stat branch gives a first step in two of them ([§6](#6-growth)). HP are the HP of a Copy.
 
@@ -26,9 +26,9 @@ The Kin gives **what the body does for itself:** a passive for its Copies, body 
 
 | Kin | How it acts: its passive |
 |---|---|
-| Scaled | takes a run-up: Run-up, a rush that strikes from 2 squares off or more deals 1 more damage |
+| Scaled | takes a run-up: Run-up, its rushes go 1 square further |
 | Winged | strikes and is gone: Fly-by, 1 free step after its first strike of a turn |
-| Stone | stands and grows heavy: Rooted Weight, in a turn without a step its skills at once push 1 further |
+| Stone | stands and grows heavy: Rooted Weight, after a turn with 1 step at most it has 1 AP more in the next |
 | Flora | acts from its Statue and holds: Roots, once a turn a Kin skill that would strike no enemy Copy goes out from its Statue, if it strikes one from there |
 | Spirit | changes places: Bodiless, no damage from its own side, and it steps through others |
 | Swarm | holds the ground with bodies: Brood (30 SP), 1 more Copy at one time, a new Copy comes on the square where one fell, and no Copy ever has more than 2 HP |
@@ -39,9 +39,9 @@ The Kin gives **what the body does for itself:** a passive for its Copies, body 
 
 ## 3. Elements
 
-The Element gives **an imprint** on the Kin (30 SP, Foundation), **the skills of its power,** the second its announced attack, and **the Statue:** a trait and two paths ([§5](#5-the-statue)).
+The Element gives **an imprint** (Foundation), **the skills of its power,** the second its announced attack, and **the Statue:** a trait and two paths ([§5](#5-the-statue)).
 
-**The imprint works on every skill at once of the Kin that strikes an enemy Copy,** and on no other skill.
+**The imprint works on every skill at once that strikes an enemy Copy,** whatever branch it comes from.
 
 | Element | About | Imprint | Statue trait | Statue paths |
 |---|---|---|---|---|
@@ -78,7 +78,7 @@ The Element gives **an imprint** on the Kin (30 SP, Foundation), **the skills of
 | **Kin** | up to 16 | its passive (Qi Gathering) · 3 skills, the first known from the start, with their upgrades · 1 skill slot (Foundation) · at Immortal a mastery, **one of three** |
 | **Element** | up to 17 | its imprint · its 3 skills with their upgrades, the second an announced attack · its Statue: a trait and two paths, at Immortal a mastery, **one of two** ([§5](#5-the-statue)) |
 | **The monster itself** | up to 5 | the 3 upgrades of its own skill · its own mastery (Immortal), **one of two:** a skill of its own, a passive, a change to its own skill, or something for its Statue |
-| **Stat branch** | 10 to 13 | the steps of the five stats, and at Immortal a mastery, **one of three;** one of eight branches, drawn |
+| **Stat branch** | 8 to 11 | the steps of the four stats, and at Immortal a mastery, **one of three;** one of six branches, drawn |
 | **Special branch** | 5 to 9 and the upgrades of its skills | drawn from the pool ([§7](#7-talent-and-the-special-pool)); opens at Core; at Immortal a mastery, **one of those drawn** |
 
 - **Every branch ends in a choice:** at Immortal it offers masteries, and the monster takes one, for no skill points but where it says a price.
@@ -109,8 +109,8 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 | Price | What costs it | Full | One help | Both |
 |---|---|---|---|---|
 | Small | more damage of announced skills, a longer push or reach | 15 | 12 | 9 |
-| Normal | a skill, a shape, a cheaper skill, more damage of one skill at once, a passive | 20 | 16 | 12 |
-| Strong | an imprint, a skill slot, more damage of all skills at once | 30 | 24 | 18 |
+| Normal | a skill, a shape, a cheaper skill, more damage of one skill at once, a passive, an imprint | 20 | 16 | 12 |
+| Strong | a skill slot, more damage of all skills at once | 30 | 24 | 18 |
 | Great | Third Copy, Quick Call and their like | 40 | 32 | 24 |
 | Greatest | a hit more, a Copy more at the start | 60 | 48 | 36 |
 
@@ -118,24 +118,23 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 - **A stage opens the next tier of every branch.**
 - **Skills carried beside its own:** 2 at Qi Gathering and Foundation, 3 at Core and Immortal; one more by the slot of its Kin, one more by the slot of the pool. **Its own skill is always with it and takes no place;** the first skill of its Kin takes one. Which skills it carries is chosen before the battle.
 
-**The stat branch** is one of eight, drawn when the monster spawns. Every stat can be bought in each: its **two strengths** are cheap and go far, and their first step is given; the other three cost about twice as much and end early. The most a stat reaches, strengths in bold (working values):
+**The stat branch** is one of six, drawn when the monster spawns: one for each pair of the four stats. Every stat can be bought in each: its **two strengths** are cheap and go far, and their first step is given; the other two cost about twice as much and end early. The most a stat reaches, strengths in bold (working values):
 
-| Stat branch | HP | AP | Movement | Speed | Damage at once |
-|---|---|---|---|---|---|
-| Bulwark | **6** | **4** | 2 | 21 | 1 |
-| Brawler | **6** | 3 | 2 | 21 | **2** |
-| Warden | **6** | 3 | **4** | 21 | 1 |
-| Runner | 3 | 3 | **4** | **41** | 1 |
-| Striker | 3 | 3 | 2 | **41** | **2** |
-| Schemer | 3 | **4** | 2 | **41** | 1 |
-| Skirmisher | 3 | 3 | **4** | 21 | **2** |
-| Adept | 3 | **4** | 2 | 21 | **2** |
+| Stat branch | HP | AP | Movement | Speed |
+|---|---|---|---|---|
+| Bulwark | **6** | **4** | 2 | 21 |
+| Warden | **6** | 3 | **4** | 21 |
+| Brawler | **6** | 3 | 2 | **41** |
+| Skirmisher | 3 | **4** | **4** | 21 |
+| Schemer | 3 | **4** | 2 | **41** |
+| Runner | 3 | 3 | **4** | **41** |
 
 | A step | As a strength, SP | As another stat, SP |
 |---|---|---|
 | +1 HP | given, 15, 20, 20, 30 | 30, 30 |
-| +1 Movement, +10 Speed | given, 20, 20, 30 | 30, 40 |
-| +1 AP, +1 damage at once | given, 40 | 60 |
+| +1 AP | given, 40 | 60 |
+| +1 Movement | 2 given, 20, 20 | 30, 40 |
+| +10 Speed | given, 15, 15, 20 | 30, 40 |
 
 ## 7. Talent and the Special Pool
 

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"kitespirit"
+display_name = "Kitespirit"
+look_kin = 4
+look_body = "wisp"
+look_color = Color(0.74, 0.72, 0.6, 1)
+kin = &"kin_spirit"
+element = &"elem_wind"
+signature = &"kiteclaws"
+masteries = Array[Dictionary]([{"name": "Cut String", "effect": "trait", "value": "aloft"}, {"name": "High Wind", "effect": "trait", "value": "juggernaut"}])

@@ -7,6 +7,7 @@ extends SceneTree
 # Options, in any order after the rank:
 #   mirror            both sides fight with the same monsters, drawn once per battle
 #   species=a[:b]     the species of every monster (of side one : of side two) instead of one drawn
+#   kin=a element=a   draws only monsters of that Kin or Element (`stone`, `water`)
 #   nature=a[:b]      the stat branch; talent=n the talent
 #   plan=a[:b]        how a side spends its SP: `any` (at random), `statue` (Statue nodes first), `copies` (no
 #                     Statue node), `stats` (the stat branch first), `nostats` (no node of the stat branch)
@@ -60,6 +61,9 @@ func _initialize() -> void:
 	var plans := _pair("plan", "any")
 	var takes := _pair("take", "")
 	var ids := NxContent.species_ids()
+	for key: String in ["kin", "element"]:
+		if opt.has(key):
+			ids = ids.filter(func(id: StringName) -> bool: return String(NxContent.species(id).get(key)).ends_with("_" + opt[key]))
 	var sum := {rounds = 0, under3 = 0, over5 = 0, win0 = 0, win1 = 0, draw = 0, open = 0, first = 0, firsts = 0, announced = 0, hits = 0, copies = 0, tamer = 0, lastwin = 0, set = 0, fastwin = 0, given = 0, givenwin = 0}
 	var tally := {}
 	var uses := {}

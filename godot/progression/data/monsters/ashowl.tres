@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ashowl"
+display_name = "Ashowl"
+look_kin = 1
+look_body = "hawk"
+look_color = Color(0.42, 0.36, 0.34, 1)
+kin = &"kin_winged"
+element = &"elem_fire"
+signature = &"ashtalons"
+masteries = Array[Dictionary]([{"name": "Ember Sight", "effect": "trait", "value": "bloodscent"}, {"name": "Ash Brood", "effect": "copy_rounds", "value": 1, "price": 40}])

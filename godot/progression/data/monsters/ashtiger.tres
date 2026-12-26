@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"ashtiger"
+display_name = "Ashtiger"
+look_kin = 0
+look_body = "tiger"
+look_color = Color(0.56, 0.34, 0.28, 1)
+kin = &"kin_beast"
+element = &"elem_fire"
+signature = &"tigerpounce"
+masteries = Array[Dictionary]([{"name": "Burning Trail", "effect": "trait", "value": "stride"}, {"name": "Ash Coat", "effect": "trait", "value": "steadfast"}])

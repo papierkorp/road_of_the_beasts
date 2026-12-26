@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"boltcrickets"
+display_name = "Boltcrickets"
+look_kin = 3
+look_body = "mites"
+look_color = Color(0.74, 0.72, 0.36, 1)
+kin = &"kin_swarm"
+element = &"elem_thunder"
+signature = &"cricketleap"
+masteries = Array[Dictionary]([{"name": "Spring Legs", "effect": "trait", "value": "eager"}, {"name": "Thunder Chorus", "effect": "trait", "value": "packleader"}])

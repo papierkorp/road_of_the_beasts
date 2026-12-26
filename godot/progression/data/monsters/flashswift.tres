@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"flashswift"
+display_name = "Flashswift"
+look_kin = 1
+look_body = "moth"
+look_color = Color(0.86, 0.8, 0.4, 1)
+kin = &"kin_winged"
+element = &"elem_thunder"
+signature = &"flashdive"
+masteries = Array[Dictionary]([{"name": "First Flash", "effect": "trait", "value": "eager"}, {"name": "Thunder Dive", "effect": "trait", "value": "raptor"}])

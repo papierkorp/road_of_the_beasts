@@ -79,6 +79,9 @@ var gripped := -1
 var rooted := false
 var flown := false
 var fed := false
+## Squares it has stepped in this turn, and its turns without announcing its own skill.
+var walked := 0
+var idle := 0
 ## A Copy that was swallowed: the index of who holds it and the round it comes back at the latest; -1: it is not.
 var inside := -1
 var out_at := 0
@@ -172,6 +175,8 @@ func clone() -> NxUnit:
 	u.rooted = rooted
 	u.flown = flown
 	u.fed = fed
+	u.walked = walked
+	u.idle = idle
 	u.inside = inside
 	u.out_at = out_at
 	u.graves = graves.duplicate()

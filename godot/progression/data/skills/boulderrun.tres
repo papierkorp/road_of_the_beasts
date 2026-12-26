@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NxSkill" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_skill.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"boulderrun"
+display_name = "Boulder Run"
+kind = &"surge"
+cost = 2
+damage = 2
+push = 0
+shape = &"line3"
+reach = 0
+also = &"shatter"
+upgrades = Array[Dictionary]([{"name": "Fierce Boulder Run", "effect": "damage", "value": 1}, {"name": "Quick Boulder Run", "effect": "cost", "value": 1}])

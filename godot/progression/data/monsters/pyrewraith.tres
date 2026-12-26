@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pyrewraith"
+display_name = "Pyrewraith"
+look_kin = 4
+look_body = "ghost"
+look_color = Color(0.76, 0.4, 0.24, 1)
+kin = &"kin_spirit"
+element = &"elem_fire"
+signature = &"pyrelament"
+masteries = Array[Dictionary]([{"name": "Funeral Fire", "effect": "trait", "value": "fierce"}, {"name": "Undying Coals", "effect": "copy_rounds", "value": 1, "price": 40}])

@@ -993,3 +993,57 @@ One side given something for nothing (mirror, as in S066):
 **Limits:** one seed per gift row, 240 battles per skill (±3 of 100), so only differences of 6 or more are real; a gift says what a thing adds to a monster that already has all it has, not what it is worth at its place in a tree; the AI plays both sides and looks one turn ahead and does not use Quick Hand, so a thing it cannot play toward reads as worthless; the share of a species or a skill without a gift also holds the species that carry it; nobody played these battles. Indications only, no approval of a rule or a number.
 
 **Correction to S071 (2026-12-24):** the line “HP is near nothing” holds only for these short battles: 0.5 to 0.7 Copies fall per battle in 2.5 to 3 rounds, and the AI never clears the Copies of the other side to make announced attacks sure. HP and damage act through dead Copies, so this test hardly shows their use; it does not show that they are worth nothing. Damage on announced skills reading as nothing fits their purpose (they fell Statues). Follow-up in T103.
+
+## S072 · 2026-12-26 · The new Kins, Elements and stat branches, and 128 monsters
+
+**Asked for by the user:** test, decide and refine alone, then finish the other monsters.
+
+**Setup:** `tools/sim.gd`, AI on both sides, one against one on 5 × 5, all species drawn at random, no tamers unless said. Each state was measured, changed and measured again; the rows below are the state built at the end, those before it are named “before”. About 6 of 100 battles without tamers are draws at the lowest rank and 3 at the highest, so an even share is 47 to 48 of 100.
+
+| Battle, the state at the end | Battles | Mean rounds | Under 3 rounds | Over 5 rounds |
+|---|---|---|---|---|
+| rank 1 | 6400 | 3.69 | 2496 | 1095 |
+| rank 5 | 6400 | 3.12 | 3317 | 583 |
+| rank 8 | 6400 | 3.18 | 3235 | 615 |
+| rank 13 | 6400 | 3.01 | 3362 | 456 |
+| rank 8, both sides the same monster | 1600 | 3.30 | 814 | 197 |
+| rank 9, with tamers | 1600 | 2.82 | 937 | 84 |
+| rank 9, with tamers, **every Statue stands 1 hit more** | 1600 | 4.38 | 66 | 338 |
+| before: the build with 72 monsters, rank 8 | 1200 | 3.64 | 483 | 187 |
+| before: all 128 monsters, no number changed, rank 8 | 6400 | 3.73 | 2427 | 1088 |
+
+Single rows of a state just before the end (800 each, rank 9, tamers): 7 × 7 in place of 5 × 5 gives 3.91 rounds (257 under 3, 161 over 5); two Copies at the start 2.54 (568 under 3, 23 over 5). Three against three on 7 × 7 with tamers, 320 each: rank 5 4.46 rounds (49 under 3, 79 over 5), rank 11 5.16 (28 under 3, 129 over 5). Rank 8 against 4, 9 against 8 and 12 against 8 (800 each): the higher rank wins 73, 55 and 65 of 100 (3.03, 3.16, 3.06 rounds; 433, 412, 439 under 3; 67, 78, 74 over 5).
+
+**What a gift is worth** (same monster on both sides, 1600 battles a row, the build with 72 monsters, rank 2 / rank 8; points of 100 above a gift of nothing; mean rounds 3.4 to 5.0, 276 to 894 battles under 3, 238 to 572 over 5):
+
+| Gift | Points | Gift | Points |
+|---|---|---|---|
+| AP +1 | 20 / 18 | HP +1, +2 | 7, 13 / 8, 14 |
+| Speed +10, +20, +40 | 18 / 19, all alike | Movement +1, +2, +3 | 10, 17, 23 / 10, 17, 22 |
+| Copy at the start +1 | 18 / 20 | Statue hit +1 | 12 / 15 |
+| Copies +1 | 13 / 12 | Copies a round sooner | 15 / 14 |
+| Damage at once +1 | 3 / 4 | Damage announced +1 | 0 / 0 |
+
+Later, at rank 6 (800 each): damage at once +3 gives 2 points, no more than +1.
+
+**What was changed for it:**
+
+- **The stat “damage at once” is gone;** it was worth next to nothing, and its branches trailed by up to 20 of 100. Four stats, six branches. The first step of Movement gives 2; steps of Speed are cheaper.
+- **Retaliation** hurt who announced: at 1 HP it felled every attacker, and battles took 6.1 rounds (its side won 33 of 100). It now gives its Copies 1 AP.
+- **Burn Out** gave 23 points: 1 AP in place of 2. **Wall, Riptide, Snare, Claw Grip** deal 1 damage; **Whet, Bloom** give more.
+- **Imprints** gave 0 to 1 point for 30 SP: they work on every skill at once and cost 20. **Run-up and Rooted Weight** gave nothing and are new.
+- **Own skills:** rushes are shorter, skills around the Copy cost 1 AP (they hold the own Statue on this board), single ones were moved.
+
+**The state at the end,** wins of 100, ranks 1 / 5 / 8 / 13:
+
+- **Stat branches:** Warden 51 / 50 / 52 / 51, Bulwark 51 / 50 / 49 / 49, Skirmisher 50 / 49 / 49 / 47, Schemer 46 / 48 / 47 / 49, Runner 46 / 48 / 47 / 50, Brawler 39 / 44 / 44 / 45.
+- **Kins at rank 8:** Beast 52, Swarm 52, Aquatic 49, Flora 48, Scaled 48, Stone 46, Spirit 45, Winged 45. **Elements:** Shadow 50, Fire 50, Metal 50, Wood 49, Thunder 48, Wind 47, Earth 46, Water 45.
+- **Species, all four ranks together (about 400 battles each):** 37 to 60, with a standard deviation of 4.8 (before: 19 to 64). Top: Nightpanther 60, Gatelion 59, Embermoths 58, Stormhorn, Duskmoths, Thunderram 57. Foot: Rootpillar 37, Zephyrkite 39, Kitespirit 39, Windcairn, Bellwarden, Marshheron 40.
+
+**What the rows show besides:**
+
+- **Half of the battles end in round 2:** announced in round 1, hit at the start of round 2. The other side has had one turn. With tamers it is 59 of 100. A second hit of every Statue brings it to 4 of 100 and most battles into rounds 3 to 5.
+- **Acting first is the largest single advantage:** with the same monster on both sides the first side wins 1095 to 434. On a tie in Speed that is always side one; the amount of Speed above the other does not matter.
+- **Imprints and most Kin passives still read as next to nothing** (0 to 5 points).
+
+**Limits:** about 2.5 of 100 of the spread between species is chance; the AI looks one turn ahead and does not plan with Flows, Blocks, markers or saved AP, so what lives by them reads too low; nobody played these battles. Indications only, no approval of a rule or a number.

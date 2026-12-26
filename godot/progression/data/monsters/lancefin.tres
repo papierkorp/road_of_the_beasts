@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"lancefin"
+display_name = "Lancefin"
+look_kin = 2
+look_body = "serpent"
+look_color = Color(0.56, 0.62, 0.7, 1)
+kin = &"kin_aquatic"
+element = &"elem_metal"
+signature = &"lancerun"
+masteries = Array[Dictionary]([{"name": "Straight Line", "effect": "trait", "value": "relentless"}, {"name": "Keen Snout", "effect": "trait", "value": "bloodscent"}])

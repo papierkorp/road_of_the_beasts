@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"termitehost"
+display_name = "Termitehost"
+look_kin = 3
+look_body = "mites"
+look_color = Color(0.64, 0.52, 0.38, 1)
+kin = &"kin_swarm"
+element = &"elem_earth"
+signature = &"termitecollapse"
+masteries = Array[Dictionary]([{"name": "Mound Walls", "effect": "trait", "value": "braced"}, {"name": "Second Mound", "effect": "statue_hits", "value": 1, "price": 60}])

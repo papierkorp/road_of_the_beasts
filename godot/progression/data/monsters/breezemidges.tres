@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"breezemidges"
+display_name = "Breezemidges"
+look_kin = 3
+look_body = "wasps"
+look_color = Color(0.68, 0.78, 0.74, 1)
+kin = &"kin_swarm"
+element = &"elem_wind"
+signature = &"midgewhirl"
+masteries = Array[Dictionary]([{"name": "Drifting", "effect": "trait", "value": "aloft"}, {"name": "Whirling Cloud", "effect": "trait", "value": "juggernaut"}])

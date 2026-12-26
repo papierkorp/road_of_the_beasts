@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"marshgnats"
+display_name = "Marshgnats"
+look_kin = 3
+look_body = "wasps"
+look_color = Color(0.4, 0.5, 0.46, 1)
+kin = &"kin_swarm"
+element = &"elem_water"
+signature = &"gnatdrill"
+masteries = Array[Dictionary]([{"name": "Swamp Cloud", "effect": "trait", "value": "evasive"}, {"name": "Wet Season", "effect": "copy_rounds", "value": 1, "price": 40}])

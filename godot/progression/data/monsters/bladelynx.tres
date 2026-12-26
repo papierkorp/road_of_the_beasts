@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bladelynx"
+display_name = "Bladelynx"
+look_kin = 0
+look_body = "tiger"
+look_color = Color(0.62, 0.62, 0.64, 1)
+kin = &"kin_beast"
+element = &"elem_metal"
+signature = &"lynxrush"
+masteries = Array[Dictionary]([{"name": "Sharp Eye", "effect": "trait", "value": "bloodscent"}, {"name": "Twin Claws", "effect": "trait", "value": "relentless"}])

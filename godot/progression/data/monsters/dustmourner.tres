@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dustmourner"
+display_name = "Dustmourner"
+look_kin = 4
+look_body = "shade"
+look_color = Color(0.6, 0.52, 0.42, 1)
+kin = &"kin_spirit"
+element = &"elem_earth"
+signature = &"mourningdust"
+masteries = Array[Dictionary]([{"name": "Grave Dust", "effect": "trait", "value": "heavy"}, {"name": "Buried Name", "effect": "statue_hits", "value": 1, "price": 60}])

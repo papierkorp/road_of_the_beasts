@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"lavagolem"
+display_name = "Lavagolem"
+look_kin = 5
+look_body = "golem"
+look_color = Color(0.62, 0.24, 0.14, 1)
+kin = &"kin_stone"
+element = &"elem_fire"
+signature = &"lavaring"
+masteries = Array[Dictionary]([{"name": "Molten Core", "effect": "trait", "value": "fierce"}, {"name": "Magma Vein", "effect": "copy_rounds", "value": 1, "price": 40}])

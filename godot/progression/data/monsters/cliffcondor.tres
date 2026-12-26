@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"cliffcondor"
+display_name = "Cliffcondor"
+look_kin = 1
+look_body = "hawk"
+look_color = Color(0.5, 0.46, 0.42, 1)
+kin = &"kin_winged"
+element = &"elem_earth"
+signature = &"condorgrip"
+masteries = Array[Dictionary]([{"name": "Great Wings", "effect": "trait", "value": "aloft"}, {"name": "Cliff Nest", "effect": "statue_hits", "value": 1, "price": 60}])

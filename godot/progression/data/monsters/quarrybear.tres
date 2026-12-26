@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"quarrybear"
+display_name = "Quarrybear"
+look_kin = 0
+look_body = "bear"
+look_color = Color(0.54, 0.5, 0.46, 1)
+kin = &"kin_beast"
+element = &"elem_earth"
+signature = &"quarryswipe"
+masteries = Array[Dictionary]([{"name": "Stone Hide", "effect": "trait", "value": "heavy"}, {"name": "Quarry Wall", "effect": "statue_hits", "value": 1, "price": 60}])

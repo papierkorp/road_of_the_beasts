@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"elem_water"
 display_name = "Water"
-special = "Flows: its Kin skills leave one under who they strike, and High Tide turns every Flow of the board."
+special = "Flows: its skills at once leave one under who they strike, and High Tide turns every Flow of the board."
 skills = Array[StringName]([&"riptide", &"wave", &"hightide"])
 statue_trait = &"wrath"
 statue_paths = Array[StringName]([&"stone", &"plinth"])

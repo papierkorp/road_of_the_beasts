@@ -11,6 +11,6 @@ cost = 2
 damage = 3
 push = 0
 shape = &"front"
-reach = 5
+reach = 4
 also = &"through"
 upgrades = Array[Dictionary]([{"name": "Fierce Long Flight", "effect": "damage", "value": 1}, {"name": "Long Long Flight", "effect": "reach", "value": 1}, {"name": "Quick Long Flight", "effect": "cost", "value": 1}])

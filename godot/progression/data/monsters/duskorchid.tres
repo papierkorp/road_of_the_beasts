@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"duskorchid"
+display_name = "Duskorchid"
+look_kin = 6
+look_body = "mushroom"
+look_color = Color(0.46, 0.28, 0.48, 1)
+kin = &"kin_flora"
+element = &"elem_shadow"
+signature = &"orchidkiss"
+masteries = Array[Dictionary]([{"name": "Sweet Scent", "effect": "trait", "value": "grip"}, {"name": "Night Bloom", "effect": "trait", "value": "evasive"}])

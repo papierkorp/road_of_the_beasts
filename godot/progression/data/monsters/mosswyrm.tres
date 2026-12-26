@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"mosswyrm"
+display_name = "Mosswyrm"
+look_kin = 2
+look_body = "serpent"
+look_color = Color(0.36, 0.5, 0.28, 1)
+kin = &"kin_scaled"
+element = &"elem_wood"
+signature = &"overgrowncharge"
+masteries = Array[Dictionary]([{"name": "Root Coils", "effect": "trait", "value": "braced"}, {"name": "Old Growth", "effect": "copies", "value": 1, "price": 40}])

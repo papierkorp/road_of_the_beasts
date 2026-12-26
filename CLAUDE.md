@@ -31,7 +31,6 @@
 | [`docs/battle/battle.md`](docs/battle/battle.md) | Regeln des Kampfs: Zug, Brett, Skills, wie Auren wirken, Tree of Life | 12 000 |
 | [`docs/battle/monsters.md`](docs/battle/monsters.md) | Die Monster: Kin und Element, die Regel der Äste, drei Upgrades je Skill, Wachstum, Talent, Blueprint, Special-Pool | 12 000 |
 | [`docs/battle/tamer.md`](docs/battle/tamer.md) | Der Tamer: Tamer-Skills, ihre Upgrades, Passive, Stufen | 8 000 |
-| [`docs/battle/content_draft.md`](docs/battle/content_draft.md) | Entwurf der noch nicht gebauten eigenen Skills; keine Regeln; entfällt, wenn entschieden | 26 000 |
 | [`docs/overworld/overworld.md`](docs/overworld/overworld.md) | Das Spiel um den Kampf; bisher nur, was gesetzt ist | 25 000 |
 | [`docs/inner_world/inner_world.md`](docs/inner_world/inner_world.md) | Die innere Welt: Bewohner, Ausbau und Wachstum, Böden, Gebäude, Feng Shui | 12 000 |
 | [`docs/inner_world/crafts.md`](docs/inner_world/crafts.md) | Das Handwerk: Alchemie, Schmieden, Arrays; Pillen und Materialien | 8 000 |

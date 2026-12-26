@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"elem_metal"
 display_name = "Metal"
-special = "Announced attacks: it punishes who has one waiting and sharpens its own (Whet)."
+special = "Announced attacks: it punishes who has one waiting and sharpens its own (Whet), and a threat to its Statue gives its Copies AP."
 skills = Array[StringName]([&"slash", &"needles", &"whet"])
 statue_trait = &"retaliation"
 statue_paths = Array[StringName]([&"stone", &"call"])

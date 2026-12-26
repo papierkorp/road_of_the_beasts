@@ -67,8 +67,8 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 | Terrain | What it does |
 |---|---|
 | Plain | nothing |
-| Block | blocks steps and pushes; skills pass over it. **A push or a pull moves it,** always 1 square, if the square behind it is free. What it comes to stand on lies under it unchanged, and a Flow carries it 1 square on. An announced attack breaks every Block in its squares, before anyone is moved |
-| Flow | has a direction. A Copy that enters is carried 1 square that way, at once; **a Flow carries a Copy once per action.** It carries the Copy alone: no row moves, and a square that is not free (the edge, a Block, anyone on it) keeps the Copy where it is. A Copy still standing on it at the start of its own turn is carried again. A Flow carries no Statue |
+| Block | blocks steps and pushes; skills pass over it. **A push or a pull moves it,** always 1 square, if the square behind it is free. What lies under it stays, and a Flow carries it 1 square on. An announced attack breaks every Block in its squares, before anyone is moved |
+| Flow | has a direction. A Copy that enters is carried 1 square that way, at once; **a Flow carries a Copy once per action.** It carries the Copy alone: no row moves, and a square that is not free keeps the Copy where it is. A Copy still standing on it at the start of its own turn is carried again. A Flow carries no Statue |
 
 - **What lies on a board** (working values): 6 Blocks and 4 Flows on 7 × 7, 2 and 2 on 5 × 5, each on a square drawn for it alone, anywhere.
 - **Every Block of a board has the same look,** the look of the board ([concept_art/board.md](../concept_art/board.md#the-looks)), whoever laid it. A look changes no rule.
@@ -85,7 +85,7 @@ A skill faces one of the four directions and takes the squares of its shape ([mo
 | **Announced attack** | at the start of its Copy's next turn | damage and perhaps a push or pull; **announcing it ends the turn** |
 | **Rush** | at once | the Copy runs straight up to its range and enters every square on the way; the first in the way is struck and pushed, and the rush stops |
 | **Announced rush** | at the start of its Copy's next turn | a rush that strikes hard; as every announced attack it first breaks the Blocks on its way; announcing it ends the turn |
-| **Terrain** | at once | Plain squares of its shape become a Block, or a Flow that carries the way the skill faces. Laid as a cup (3 sides of the second square ahead, open toward the user), Blocks shut that square in and Flows carry back onto it |
+| **Terrain** | at once | Plain squares of its shape become a Block, or a Flow that carries the way the skill faces. Laid as a cup (3 sides of the second square ahead, open toward the user), Blocks shut that square in and Flows carry back onto it. With damage it strikes an enemy who stands there |
 | **Marker** | at once | the first use marks the square the Copy stands on; the next use brings it back there, once, if the square is free |
 | **Swap** | at once | changes places with the first Copy in its shape |
 | **Leap over** | at once | the Copy lands on the furthest free square within its range, over everything |
@@ -101,7 +101,7 @@ A skill faces one of the four directions and takes the squares of its shape ([mo
 - **A skill hits everyone in its squares, the own side too.**
 - **Nothing else hurts:** no push, no ground.
 - **Stealing:** AP are missing in the next turn of who was struck, 1 a turn at most; Movement is taken only from who has some left.
-- **From the Statue:** a few skills go out from the own Statue in place of the Copy; an announced one still belongs to its Copy.
+- **From the Statue:** a few skills go out from the own Statue in place of the Copy, settled as it is used; an announced one still belongs to its Copy.
 - **One step wider** is the next shape of the ladder, for a rush 1 square, and where there is no wider shape 1 more damage.
 
 **The announced attack:**

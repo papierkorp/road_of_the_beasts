@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"inkshade"
+display_name = "Inkshade"
+look_kin = 2
+look_body = "maw"
+look_color = Color(0.26, 0.22, 0.34, 1)
+kin = &"kin_aquatic"
+element = &"elem_shadow"
+signature = &"inkspear"
+masteries = Array[Dictionary]([{"name": "Ink Cloud", "effect": "trait", "value": "steadfast"}, {"name": "Many Arms", "effect": "copies", "value": 1, "price": 40}])

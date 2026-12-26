@@ -129,7 +129,7 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 static func _key(b: NxBattle) -> String:
 	var u := b.active()
 	var key := "%d|%d|%s|%d|%s|%s|%d|%d" % [u.index, u.ap, str(u.used), hash(b.terrain), u.marker, str(b.tamer().used), b.bolts.size(), b.again]
-	key += "|%d" % b.units.size()
+	key += "|%d|%d|%d" % [b.units.size(), mini(u.walked, 2), int(not u.pending.is_empty())]
 	for x in b.units:
 		key += "|%d,%d,%d,%d,%d,%d,%d,%d" % [x.pos.x, x.pos.y, x.hp, x.guard, x.still, x.pace, x.boost, int(x.twice) + 2 * int(x.stride) + 4 * x.held]
 		key += ",%d,%d,%d,%d,%d,%d,%d" % [x.haste_next, x.grown, x.whet, x.burning, x.free_steps, x.chase, x.gripped]
@@ -175,11 +175,11 @@ static func score(b: NxBattle, side: int) -> float:
 		if u.guard > 0:
 			total += 3.0 * sign
 		if not u.pending.is_empty():
-			var card: Dictionary = u.skills[u.pending.skill]
+			var card := b.pending_card(u)
 			var dmg := b.skill_damage(u, card)
 			for c in b.pending_area(u):
 				var t := b.unit_at(c)
-				if t != null and t != u and not (card.also == &"pyre" and t.copy_of == u.copy_of):
+				if t != null and t != u and not (card.also == &"pyre" and t.side == u.side):
 					total += _held(b, t, dmg, side) * (1.0 if t.side != side else -1.0)
 		if mine:
 			total -= 0.5 * way[u.pos.y * NxBattle.SIZE + u.pos.x]

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"duskviper"
+display_name = "Duskviper"
+look_kin = 2
+look_body = "serpent"
+look_color = Color(0.32, 0.26, 0.42, 1)
+kin = &"kin_scaled"
+element = &"elem_shadow"
+signature = &"dusklunge"
+masteries = Array[Dictionary]([{"name": "Venom Scent", "effect": "trait", "value": "bloodscent"}, {"name": "Night Skin", "effect": "trait", "value": "evasive"}])

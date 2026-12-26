@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tombgate"
+display_name = "Tombgate"
+look_kin = 5
+look_body = "colossus"
+look_color = Color(0.32, 0.32, 0.38, 1)
+kin = &"kin_stone"
+element = &"elem_shadow"
+signature = &"tombecho"
+masteries = Array[Dictionary]([{"name": "Sealed Door", "effect": "trait", "value": "braced"}, {"name": "Second Tomb", "effect": "statue_hits", "value": 1, "price": 60}])

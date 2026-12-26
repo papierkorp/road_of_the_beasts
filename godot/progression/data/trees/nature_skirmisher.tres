@@ -6,5 +6,5 @@
 script = ExtResource("1")
 id = &"nature_skirmisher"
 display_name = "Stat branch: Skirmisher"
-strengths = Array[StringName]([&"movement", &"all_instant"])
+strengths = Array[StringName]([&"ap", &"movement"])
 masteries = Array[StringName]([&"stride", &"raptor", &"bloodscent"])
