@@ -26,24 +26,27 @@
 
 Ideas of the user for them: no damage to a Copy in round 1; breaking off the own attack; giving up a Copy for 1 damage around, or for 1 HP to every other own Copy.
 
+**Decided for the Kins:** two skills of position and a special one that no other Kin has · the same around the Copy is an upgrade, no skill of its own · a Flow carries before the announced attack acts (today after it) · hunters of Copies deal damage at once from the start, 1 to one target, more by upgrades · Winged: flying over others is its special skill · Stone: “cannot be moved” only as a buff to itself with few uses, never a passive.
+
 ## For the user to decide
 
-1. **Damage at once from the start?** Draft: yes for the hunters of Copies, 1 damage to one target close by; 2 damage or more squares from the second stage; in the special branch from Core, where it opens.
-2. **Two skills of position and one that fits the Kin?** An idea of the user; draft: yes, the third is the special one. The same around the Copy is an upgrade, no skill of its own (Snare, Shove, Claw Grip). The table is a draft; decided are the second of Swarm and the third of Aquatic:
+1. **The skills of each Kin by five kinds** (draft): push · pull (a throw behind itself too) · Flow · hold · shift (stands elsewhere at once: swap, beside an own Copy).
 
-| Kin | First | Second | Third, its special one |
+| Kin | First | Second | Special |
 |---|---|---|---|
-| Scaled | Ram: pushes 1 | Charge: runs and pushes 2; upgrade: runs on through | Shed: steps 1 and leaves its skin behind as a Block |
-| Winged | Gust: pushes 1 from 2 squares away | Vault: jumps over others | Swoop: runs, pushes 1 and is back |
-| Stone | Shove: pushes 2 | Toss: throws who is ahead behind itself | Stand: cannot be moved until its next turn (an exception to “nothing makes a Copy stand”) |
-| Flora | Snare: holds | Thrash: pulls the 3 ahead | Runner: its next skill goes out from its Statue or another own Copy |
-| Spirit | Shift: changes places | Recall: back to its mark | Copy and Statue change places |
-| Swarm | gives up a Copy, pushes all around 1 | a Copy goes beside any other own Copy | Split: gives up a Copy for two with 1 HP and no Movement (idea of the user); they act from the next round, and do not split again |
-| Beast | Maul: pushes 1 and follows | Pounce: jumps to a square and pushes all around it 1 (idea of the user) | Drive: pushes on and on and follows |
-| Aquatic | Claw Grip: pulls | Current: lays a Flow, under a Copy too (idea of the user) | Drag: takes hold of someone and takes them along on its next steps; needs a new passive |
+| Scaled | push: runs up to 2 and pushes 1 | hold: coils around who is beside it | Shed: steps 1 and leaves its skin behind as a Block |
+| Winged | push: 1 from 2 squares away | push: runs, pushes 1 and is back | Vault: flies over others |
+| Stone | push: 2 | pull: throws who is ahead behind itself | Stand: cannot be moved until its next turn; once a battle |
+| Flora | pull: the 3 ahead | hold: one, by an upgrade all around | Runner: its next skill goes out from its Statue or another own Copy |
+| Spirit | shift: changes places | Flow: lays one, under a Copy too | Copy and Statue change places; once a battle |
+| Swarm | push: gives up a Copy, all around 1 | shift: a Copy goes beside any other own Copy | Split: gives up a Copy for two with 1 HP and no Movement; they act from the next round and do not split again |
+| Beast | push: 1 and follows | push: jumps to a square, all around it 1 | Drive: pushes on and on and follows |
+| Aquatic | pull: 1 | Flow: lays one, under a Copy too | Drag: takes hold of someone and takes them along; needs a new passive |
 
-3. **A Flow carries before the announced attack acts?** Today the attack acts first and the Flow carries after it ([battle.md §3](../../../battle/battle.md#3-round-and-turn)). Draft: the Flow first, so that a Flow under an attacker moves its attack; the answer to it is a Block or a Copy in the way.
-4. The two other skills of each Element: today many deal damage at once (Spark, Slash, Jolt); draft: they serve announced attacks (stronger, turned, safer).
+First and second together: push 7, pull 3, Flow 2, hold 2, shift 2. New against the draft before: Scaled coils (its Ram and Charge become one skill), Spirit lays a Flow (Recall goes to the own skills), Flora begins with the pull.
+
+2. **Turning a waiting attack** stays with Shadow (draft): it changes no place, only an announced attack.
+3. The two other skills of each Element: today many deal damage at once (Spark, Slash, Jolt); draft: they serve announced attacks (stronger, turned, safer).
 
 Later: how many of the 128 own skills are of which kind (draft: 32 each); what becomes of the skills and traits that no longer fit; prices of HP; whether battles still go beyond 4 rounds.
 
