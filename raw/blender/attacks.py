@@ -130,6 +130,17 @@ def nightcoil(arm):
     return bones, lunge(0.12, 0.04)
 
 
+def mirefang(arm):
+    """Lunge of the viper: the thick neck draws back and up, the head shoots forward low, the tail braces."""
+    neck = ["neck_%d" % i for i in range(6)] + ["head"]
+    back = [-9, -10, -10, -4, 6, 8, 8]
+    strike = [16, 18, 16, 6, -10, -16, -20]
+    bones = {n: {"lean": rest((0.25, a), (0.36, b), (0.55, 0.5 * b))} for n, a, b in zip(neck, back, strike)}
+    for i in range(3, 11):
+        bones["tail_%d" % i] = {"side": rest((0.25, 3), (0.36, -4), (0.6, 2))}
+    return bones, lunge(0.14, 0.04)
+
+
 def raincrane(arm):
     """Beak stab: the neck coils into an S and spears forward."""
     return {
@@ -365,7 +376,7 @@ def bladetail(arm):
 
 STYLES = {f.__name__: f for f in (emberfang, riverclaw, mossback, cragboar, thornback, tidestele, magmascale, reedtoad,
                                   rootcrag, mossidol, stoneward, tombwarrior, gloomcap, seedspinner,
-                                  nightcoil, raincrane, kilnguard, drownlily, ashbloom, gravecrawler, silkbrood,
+                                  nightcoil, mirefang, raincrane, kilnguard, drownlily, ashbloom, gravecrawler, silkbrood,
                                   leechtide, abysskraken, hookvine, bladebamboo, ironmane, galehound, bladetail)}
 
 

@@ -130,6 +130,16 @@ def nightcoil(c):
     return b, None
 
 
+def mirefang(c):
+    """Rises out of its ring: the neck straightens, the head looks down and sways, the tail tip beats."""
+    neck = ["neck_%d" % i for i in range(6)]
+    b = {n: {"lean": peak(v)} for n, v in zip(neck, [2, -3, -8, -10, -10, -6])}
+    b["head"] = {"lean": peak(26), "side": rest((0.35, 8), (0.5, -8), (0.65, 5), (0.8, 0))}
+    for i in range(5, 11):
+        b["tail_%d" % i] = {"side": rest((0.25, 6), (0.4, -6), (0.55, 6), (0.7, -3))}
+    return b, None
+
+
 def duskbat(c):
     """Spread: the wings open wide and hold (+ lifts a wing, the other way opens it flat; duskbat.py)."""
     side = {"L": 1.0, "R": -1.0}
@@ -380,7 +390,7 @@ def bladetail(c):
 
 STYLES = {f.__name__: f for f in (emberfang, riverclaw, mossback, cragboar, thornback, tidestele, magmascale, reedtoad,
                                   rootcrag, mossidol, stoneward, tombwarrior, gloomcap, seedspinner,
-                                  nightcoil, duskbat, bloomwing, emberspit, raincrane, mistray, bladesoul, windwraith,
+                                  nightcoil, mirefang, duskbat, bloomwing, emberspit, raincrane, mistray, bladesoul, windwraith,
                                   driftwisp, kilnguard, drownlily, ashbloom, gravecrawler, silkbrood, leechtide,
                                   abysskraken, dunecrawler, dustvulture, hookvine, bladebamboo, ironmane, galehound, bladetail)}
 STYLES["razorcrow"] = dustvulture  # the same bones (razorcrow.py)
