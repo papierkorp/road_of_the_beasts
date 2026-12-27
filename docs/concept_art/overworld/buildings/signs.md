@@ -1,49 +1,89 @@
 # The Overworld: Signs of Guilds, Sects and Cities
 
-Who a building belongs to is read from its sign: outside at the building, inside on the wall, on banners and, where it is large enough, on robes. Each is a complete code block to copy.
+Who a building belongs to is read from its sign: outside at the building, inside on the wall, on banners and, where it is large enough, on robes. Each is a complete code block to copy; of several versions of one sign one is chosen.
 
 **Status: draft, untried.** The sign is one pale shape, so that the game can color it and lay it on a board, a banner, a wall or a robe. The guilds of the three crafts are set ([crafts.md](../../../inner_world/crafts.md)); the guilds of tamers and merchants, the sects and the cities are proposals with working titles, their names not defined (T74).
 
-**The frame says what it is:** round a guild, eight-sided a sect, square (a seal) a city. **The color says where:** a guild has the same color everywhere, a sect and a city have their own.
+**A guild has no ring and no frame,** the figure stands alone. Whether a sect (eight-sided) and a city (square, a seal) have one: a draft. **The color says where:** a guild has the same color everywhere, a sect and a city have their own.
 
 ## Guild of Alchemists · `sign_alchemy.png`
 
-A cauldron, steam above it.
+A cauldron alone.
 
 ```text
-a single simple emblem, a flat stencil sign: a round-bellied cauldron on three legs with two upright handles, three short wisps of steam above it, inside a plain round ring around it, the ring and the figure one flat color, pale bone, without shading, texture or gradient, few large shapes with wide gaps between them, thick even lines, bold enough to be read at a very small size, exactly symmetrical from left to right, no second emblem, no variations beside it, for a wuxia / xianxia game, grand old Chinese ornament, not Japanese, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, the background shows through every gap of the emblem, no ground, no shadow, no scenery, no characters, no text, no UI, clean pixel art, fine pixels, crisp hard edges, a single pale bone color, mid-value like an overcast day, no black areas, angular shapes, no thick outlines, plain and clear, mature and atmospheric
+a single simple emblem, a flat stencil sign: an old Chinese bronze cauldron with a round belly on three sturdy legs, two upright handles on its rim, one broad band across its belly left open as a gap, nothing above it, no steam, no smoke, no fire, the whole emblem one flat color, pale bone, without shading, texture or gradient, few large shapes with wide gaps between them, thick even lines, bold enough to be read at a very small size, exactly symmetrical from left to right, no outer ring and no frame around it, no second emblem, no variations beside it, for a wuxia / xianxia game, grand old Chinese ornament, not Japanese, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, the background shows through every gap of the emblem, no ground, no shadow, no scenery, no characters, no text, no UI, clean pixel art, fine pixels, crisp hard edges, a single pale bone color, mid-value like an overcast day, no black areas, angular shapes, no thick outlines, plain and clear, mature and atmospheric
 ```
 
 ## Guild of Smiths · `sign_smithing.png`
 
-A hammer over a flame.
+A hammer with a flat face and a pointed end, before a flame.
 
 ```text
-a single simple emblem, a flat stencil sign: an upright smith's hammer in front of a broad three-pointed flame, inside a plain round ring around it, the ring and the figure one flat color, pale bone, without shading, texture or gradient, few large shapes with wide gaps between them, thick even lines, bold enough to be read at a very small size, exactly symmetrical from left to right, no second emblem, no variations beside it, for a wuxia / xianxia game, grand old Chinese ornament, not Japanese, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, the background shows through every gap of the emblem, no ground, no shadow, no scenery, no characters, no text, no UI, clean pixel art, fine pixels, crisp hard edges, a single pale bone color, mid-value like an overcast day, no black areas, angular shapes, no thick outlines, plain and clear, mature and atmospheric
+a single simple emblem, a flat stencil sign: a large flame with one tall tip in the middle and lower tips to both sides, in front of it an upright smith's hammer, its head lying level with a flat striking face on the left and tapering to a point on the right, its straight handle reaching down a little below the flame, a wide open gap all around the hammer sets it apart from the flame, the whole emblem one flat color, pale bone, without shading, texture or gradient, few large shapes with wide gaps between them, thick even lines, bold enough to be read at a very small size, no outer ring and no frame around it, no second emblem, no variations beside it, for a wuxia / xianxia game, grand old Chinese ornament, not Japanese, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, the background shows through every gap of the emblem, no ground, no shadow, no scenery, no characters, no text, no UI, clean pixel art, fine pixels, crisp hard edges, a single pale bone color, mid-value like an overcast day, no black areas, angular shapes, no thick outlines, plain and clear, mature and atmospheric
 ```
 
-## Guild of Array Masters · `sign_arrays.png`
+## Guild of Array Masters, Version A · `sign_arrays.png`
 
-Four points, joined to a square, round a middle.
+Eight groups of bars round a turning middle.
 
 ```text
-a single simple emblem, a flat stencil sign: four round points at top, bottom, left and right joined by straight lines to a square standing on its corner, one large dot in the middle, inside a plain round ring around it, the ring and the figure one flat color, pale bone, without shading, texture or gradient, few large shapes with wide gaps between them, thick even lines, bold enough to be read at a very small size, exactly symmetrical from left to right, no second emblem, no variations beside it, for a wuxia / xianxia game, grand old Chinese ornament, not Japanese, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, the background shows through every gap of the emblem, no ground, no shadow, no scenery, no characters, no text, no UI, clean pixel art, fine pixels, crisp hard edges, a single pale bone color, mid-value like an overcast day, no black areas, angular shapes, no thick outlines, plain and clear, mature and atmospheric
+a single simple emblem, a flat stencil sign: eight groups of three short straight parallel bars arranged as an octagon, some of the bars broken in the middle, around a round disc divided by one S-shaped gap into two equal turning halves, the whole emblem one flat color, pale bone, without shading, texture or gradient, few large shapes with wide gaps between them, thick even lines, bold enough to be read at a very small size, no outer ring and no frame around it, no second emblem, no variations beside it, for a wuxia / xianxia game, grand old Chinese ornament, not Japanese, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, the background shows through every gap of the emblem, no ground, no shadow, no scenery, no characters, no text, no UI, clean pixel art, fine pixels, crisp hard edges, a single pale bone color, mid-value like an overcast day, no black areas, angular shapes, no thick outlines, plain and clear, mature and atmospheric
 ```
 
-## Guild of Beast Tamers · `sign_tamers.png`
+## Guild of Array Masters, Version B · `sign_arrays.png`
 
-A horned beast, seen from the front; for the House of Beasts.
+A star of two squares with a core.
 
 ```text
-a single simple emblem, a flat stencil sign: the head of a horned beast seen exactly from the front, two large horns curving upward, two narrow slanted eyes as gaps, a broad muzzle, inside a plain round ring around it, the ring and the figure one flat color, pale bone, without shading, texture or gradient, few large shapes with wide gaps between them, thick even lines, bold enough to be read at a very small size, exactly symmetrical from left to right, no second emblem, no variations beside it, for a wuxia / xianxia game, grand old Chinese ornament, not Japanese, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, the background shows through every gap of the emblem, no ground, no shadow, no scenery, no characters, no text, no UI, clean pixel art, fine pixels, crisp hard edges, a single pale bone color, mid-value like an overcast day, no black areas, angular shapes, no thick outlines, plain and clear, mature and atmospheric
+a single simple emblem, a flat stencil sign: an eight-pointed star made of two large interlaced square outlines, one standing on its side and one on its corner, their bands passing over and under each other with small gaps, a solid four-pointed star in the empty middle, the whole emblem one flat color, pale bone, without shading, texture or gradient, few large shapes with wide gaps between them, thick even lines, bold enough to be read at a very small size, exactly symmetrical from left to right, no outer ring and no frame around it, no second emblem, no variations beside it, for a wuxia / xianxia game, grand old Chinese ornament, not Japanese, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, the background shows through every gap of the emblem, no ground, no shadow, no scenery, no characters, no text, no UI, clean pixel art, fine pixels, crisp hard edges, a single pale bone color, mid-value like an overcast day, no black areas, angular shapes, no thick outlines, plain and clear, mature and atmospheric
+```
+
+## Guild of Array Masters, Version C · `sign_arrays.png`
+
+A formation with four gates, seen from above.
+
+```text
+a single simple emblem, a flat stencil sign: the plan of a magic formation, two square outlines one inside the other, each broken by an opening in the middle of all four sides, the inner one turned to stand on its corner, a solid round core in the middle, one small solid diamond before each of the four outer openings, the whole emblem one flat color, pale bone, without shading, texture or gradient, few large shapes with wide gaps between them, thick even lines, bold enough to be read at a very small size, exactly symmetrical from left to right, no outer ring and no frame around it, no second emblem, no variations beside it, for a wuxia / xianxia game, grand old Chinese ornament, not Japanese, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, the background shows through every gap of the emblem, no ground, no shadow, no scenery, no characters, no text, no UI, clean pixel art, fine pixels, crisp hard edges, a single pale bone color, mid-value like an overcast day, no black areas, angular shapes, no thick outlines, plain and clear, mature and atmospheric
+```
+
+## Guild of Beast Tamers, Version A · `sign_tamers.png`
+
+A qilin.
+
+```text
+a single simple emblem, a flat stencil sign: the head and neck of a qilin in profile looking to the left, one branched antler swept back, a long narrow muzzle with a short beard, a flowing mane of four large pointed locks, one narrow eye as a gap, the whole emblem one flat color, pale bone, without shading, texture or gradient, few large shapes with wide gaps between them, thick even lines, bold enough to be read at a very small size, no outer ring and no frame around it, no second emblem, no variations beside it, for a wuxia / xianxia game, grand old Chinese ornament, not Japanese, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, the background shows through every gap of the emblem, no ground, no shadow, no scenery, no characters, no text, no UI, clean pixel art, fine pixels, crisp hard edges, a single pale bone color, mid-value like an overcast day, no black areas, angular shapes, no thick outlines, plain and clear, mature and atmospheric
+```
+
+## Guild of Beast Tamers, Version B · `sign_tamers.png`
+
+A dragon curled into a circle.
+
+```text
+a single simple emblem, a flat stencil sign: a Chinese dragon curled into a nearly closed circle, its horned head at the top biting toward the tip of its own tail, a row of large triangular spines along its back, four short claws, the middle of the circle empty, the whole emblem one flat color, pale bone, without shading, texture or gradient, few large shapes with wide gaps between them, thick even lines, bold enough to be read at a very small size, no outer ring and no frame around it, no second emblem, no variations beside it, for a wuxia / xianxia game, grand old Chinese ornament, not Japanese, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, the background shows through every gap of the emblem, no ground, no shadow, no scenery, no characters, no text, no UI, clean pixel art, fine pixels, crisp hard edges, a single pale bone color, mid-value like an overcast day, no black areas, angular shapes, no thick outlines, plain and clear, mature and atmospheric
+```
+
+## Guild of Beast Tamers, Version C · `sign_tamers.png`
+
+The beast mask of old bronze vessels.
+
+```text
+a single simple emblem, a flat stencil sign: a beast mask as on ancient Chinese bronze vessels, seen exactly from the front, two large eyes, two broad horns curled inward in square spirals, a straight ridge as the nose, an upper jaw with two fangs and no lower jaw, all made of thick angular bands, the whole emblem one flat color, pale bone, without shading, texture or gradient, few large shapes with wide gaps between them, thick even lines, bold enough to be read at a very small size, exactly symmetrical from left to right, no outer ring and no frame around it, no second emblem, no variations beside it, for a wuxia / xianxia game, grand old Chinese ornament, not Japanese, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, the background shows through every gap of the emblem, no ground, no shadow, no scenery, no characters, no text, no UI, clean pixel art, fine pixels, crisp hard edges, a single pale bone color, mid-value like an overcast day, no black areas, angular shapes, no thick outlines, plain and clear, mature and atmospheric
+```
+
+## Guild of Beast Tamers, Version D · `sign_tamers.png`
+
+A hand and a claw.
+
+```text
+a single simple emblem, a flat stencil sign: an open human hand reaching up from below and the clawed paw of a large beast reaching down from above, their palms facing each other, one small solid diamond in the gap between them, the whole emblem one flat color, pale bone, without shading, texture or gradient, few large shapes with wide gaps between them, thick even lines, bold enough to be read at a very small size, no outer ring and no frame around it, no second emblem, no variations beside it, for a wuxia / xianxia game, grand old Chinese ornament, not Japanese, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, the background shows through every gap of the emblem, no ground, no shadow, no scenery, no characters, no text, no UI, clean pixel art, fine pixels, crisp hard edges, a single pale bone color, mid-value like an overcast day, no black areas, angular shapes, no thick outlines, plain and clear, mature and atmospheric
 ```
 
 ## Guild of Merchants · `sign_merchants.png`
 
-A coin and a balance; for the auction hall and the trading house.
+A balance.
 
 ```text
-a single simple emblem, a flat stencil sign: a balance with a straight beam and two hanging pans, a round coin with a square hole in its middle above the beam, inside a plain round ring around it, the ring and the figure one flat color, pale bone, without shading, texture or gradient, few large shapes with wide gaps between them, thick even lines, bold enough to be read at a very small size, exactly symmetrical from left to right, no second emblem, no variations beside it, for a wuxia / xianxia game, grand old Chinese ornament, not Japanese, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, the background shows through every gap of the emblem, no ground, no shadow, no scenery, no characters, no text, no UI, clean pixel art, fine pixels, crisp hard edges, a single pale bone color, mid-value like an overcast day, no black areas, angular shapes, no thick outlines, plain and clear, mature and atmospheric
+a single simple emblem, a flat stencil sign: a balance, a straight level beam on an upright post with a broad stepped foot, the ends of the beam curled upward, a shallow bowl hanging on two cords from each end, both at the same height, nothing above the beam, no coin, the whole emblem one flat color, pale bone, without shading, texture or gradient, few large shapes with wide gaps between them, thick even lines, bold enough to be read at a very small size, exactly symmetrical from left to right, no outer ring and no frame around it, no second emblem, no variations beside it, for a wuxia / xianxia game, grand old Chinese ornament, not Japanese, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, the background shows through every gap of the emblem, no ground, no shadow, no scenery, no characters, no text, no UI, clean pixel art, fine pixels, crisp hard edges, a single pale bone color, mid-value like an overcast day, no black areas, angular shapes, no thick outlines, plain and clear, mature and atmospheric
 ```
 
 ## Sect of the Mountains · `sign_sect_mountain.png`

@@ -382,6 +382,7 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-27 | Two builds stay | They are kept and tried although emptying is free | dropping them; two builds for every monster | the user | T107 |
 | 2026-12-27 | The first stage keeps its systems | Feng shui, smithing, landmarks and arrays are all there from the first stage | any of them from Foundation on | the user: all four are needed | [inner_world.md §6](inner_world/inner_world.md#6-what-opens-when) |
 | 2026-12-27 | Later tamers 25 % off | Wild monsters pay the full price for their nodes, tamers of later regions 25 % less; a working value | a higher rank alone | the user | [monsters.md §6](battle/monsters.md#6-growth) |
+| 2026-12-27 | Signs of the guilds stand alone | No ring round them; alchemy a cauldron without steam, smithing a flame with a hammer pointed at one end, merchants a balance with nothing above it; the array masters and the beast tamers still open | a ring round every guild; steam; a bull for the tamers (rather dragon, phoenix or qilin); a coin over the balance | the user, from the first previews | [signs.md](concept_art/overworld/buildings/signs.md) |
 
 ## Way of Working
 
