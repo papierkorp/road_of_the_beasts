@@ -303,7 +303,7 @@ static func trim(g: Dictionary) -> void:
 		var known := known_skills(g)
 		g.carried = g.carried.filter(func(id: StringName) -> bool: return known.has(id))
 	for branch: String in g.bonds.keys():
-		if learned(g, branch).sp == 0:
+		if learned(g, branch).count == 0:        # not by its SP: a mastery is free and bound all the same
 			g.bonds.erase(branch)
 	g.carried = g.carried.slice(0, slots(g))
 

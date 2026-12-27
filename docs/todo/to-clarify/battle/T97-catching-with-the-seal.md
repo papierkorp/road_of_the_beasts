@@ -7,7 +7,16 @@
 
 ## For the user to decide
 
-1. **Which talisman gives which Seal:** draft: the quality of the talisman: Mortal the plain Seal, Earth a wide one, Heaven a wide one that also lasts a turn longer; Second Seal goes, one more talisman is enough for a second try. The quality now sets how many a lot gives ([tamer.md §5](../../../battle/tamer.md#5-catching)); that would go.
+1. **The kinds of Seal** (set: names of their own, always the same effect, the better the dearer). Draft of four:
+
+| Seal | What it does |
+|---|---|
+| Paper Seal | 1 square, one turn |
+| Jade Seal | 5 squares, one turn |
+| Golden Seal | 5 squares, one turn longer |
+| Heavenly Seal, very rare | catches as soon as any Copy of the wild monster falls, wherever it stands |
+
+2. **What goes with it:** draft: a talisman no longer has to be of the monster's stage, and the second Seal in a battle goes. The quality of the array puzzle goes on setting how many one lot gives.
 
 After trying it:
 
@@ -22,7 +31,7 @@ After trying it:
 
 ## To do
 
-- The three upgrades leave the tamer's tree once point 1 is decided.
+- The three upgrades leave the tamer's tree once the kinds are decided.
 - The Seal talisman in an inventory (its pattern, “Soul Seal”, is in the array prototype), and the caught monster joining the collection, once items and a collection are built.
 
 ## Ideas for later

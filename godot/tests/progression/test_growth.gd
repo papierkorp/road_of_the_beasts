@@ -81,6 +81,16 @@ func test_what_is_gone_breaks_the_bond_and_every_point_comes_back() -> void:
 	assert_array(Growth.broken(g, {kin = [], element = []})).is_empty()
 
 
+func test_a_free_mastery_stays_bound_when_the_world_is_loaded_or_the_build_changed() -> void:
+	var g := _grown(15)
+	Growth.learn(g, "kin", Growth.nodes(g, "kin")[-1], {kin = ["ground"]})
+	Growth.trim(g)
+	assert_array(Growth.broken(g, {kin = []})).is_equal(["kin"])
+	Growth.change_build(g)
+	Growth.change_build(g)
+	assert_array(Growth.broken(g, {kin = []})).is_equal(["kin"])
+
+
 func test_the_first_help_opens_a_branch_at_home_and_the_second_makes_it_cheaper() -> void:
 	for branch in Growth.BRANCHES:
 		var g := _grown(15)

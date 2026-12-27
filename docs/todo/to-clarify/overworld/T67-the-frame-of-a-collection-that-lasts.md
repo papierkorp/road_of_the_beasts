@@ -11,7 +11,11 @@ Each a draft. Working values already ([overworld.md §1](../../../overworld/over
 
 1. **The milestones themselves:** the 16 parts for each stage. Examples (drafts): Winged (where): the peak of a mountain; Aquatic: the bottom of a lake; Beast: a hunt with its mate; Fire (with what): a Fire pill taken; Water: a battle won in rain; Shadow: a night in an old tomb.
 2. **The SP of the overworld:** how much of the range of 50 to 150 a monster can get, and by what (pills, quests, places). Later, when more of the overworld stands.
-3. **A challenge of several battles (the user's idea):** the player goes in with 5 to 10 monsters; one that falls in a battle cannot be used in the battles after it. Open: whether “falls” means its Statue (draft: yes), whether everyone is back after the challenge (draft: yes, nothing is lost for good), where such challenges stand (draft: at the strong opponents of a region and in the sects).
-4. **Skills for the overworld:** does the tamer get some beside those for the battle?
+3. **Skills for the overworld:** does the tamer get some beside those for the battle?
+
+## Ideas for later (the user's; not to be asked about now)
+
+- **Raising steers what a monster becomes:** its stat branch, and which skills its special branch offers, perhaps narrowed to one Element or one Kin. It would give raising something catching cannot.
+- **A challenge of several battles:** the player goes in with 5 to 10 monsters; one that falls cannot be used in the battles after it.
 
 **Done when:** the points are decided and written into [vision.md](../../../vision.md) and [overworld.md](../../../overworld/overworld.md).
