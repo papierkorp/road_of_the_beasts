@@ -14,6 +14,16 @@ const OUT := 0.72
 const RIM := 0.25
 ## How far a pixel may lie from the background in brightness and still be it.
 const NEAR := 0.22
+## How far a colour may stray from the hue of the background, as a share of the background's colour, and still be it: red
+## lacquer holds much of magenta's colour and is none.
+const HUE_STRAY := 0.2
+## The same for the mix along the rim, which holds some of the thing.
+const RIM_STRAY := 0.45
+## A shadow on the background: its hue, darker, at least so much of its colour, and joined to the background.
+const SHADE := 0.4
+const SHADE_STRAY := 0.16
+## A patch of background shut in by the thing (between branches, in a railing) is it only when its mean colour lies this near.
+const SHUT_IN_NEAR := 0.17
 ## Pixels round the background in which a mix is looked for.
 const REACH := 3
 ## Patches smaller than this many pixels are remains, not the thing.
@@ -40,15 +50,20 @@ func _init() -> void:
 	var back := _background(img)
 	var key := _chroma(back)
 	var share := PackedFloat32Array()
+	var stray := PackedFloat32Array()
 	var clear := PackedByteArray()
 	share.resize(w * h)
+	stray.resize(w * h)
 	clear.resize(w * h)
 	for y in h:
 		for x in w:
 			var c := img.get_pixel(x, y)
 			var s := _chroma(c).dot(key) / key.length_squared()
 			share[y * w + x] = s
-			clear[y * w + x] = 1 if s > OUT and absf(c.get_luminance() - back.get_luminance()) < NEAR else 0
+			stray[y * w + x] = (_chroma(c) - key * s).length() / key.length()
+			clear[y * w + x] = 1 if s > OUT and stray[y * w + x] < HUE_STRAY and absf(c.get_luminance() - back.get_luminance()) < NEAR else 0
+	_clear_shade(clear, share, stray, w, h)
+	_keep_shut_in(img, back, clear, w, h)
 	_drop_crumbs(clear, w, h)
 	var rim := 0
 	var left := 0
@@ -58,8 +73,8 @@ func _init() -> void:
 			if clear[i] == 1:
 				img.set_pixel(x, y, Color(0, 0, 0, 0))
 				continue
-			if share[i] <= RIM or not _beside(clear, w, h, x, y):
-				if share[i] > OUT:
+			if share[i] <= RIM or stray[i] > RIM_STRAY or not _beside(clear, w, h, x, y):
+				if share[i] > OUT and stray[i] < HUE_STRAY:
 					left += 1
 				continue
 			var a := clampf(1.0 - share[i], 0.0, 1.0)
@@ -146,6 +161,51 @@ func _beside(clear: PackedByteArray, w: int, h: int, x: int, y: int) -> bool:
 			if at.x >= 0 and at.y >= 0 and at.x < w and at.y < h and clear[at.y * w + at.x] == 1:
 				return true
 	return false
+
+
+## Makes shadows that lie on the background, joined to it, background too.
+func _clear_shade(clear: PackedByteArray, share: PackedFloat32Array, stray: PackedFloat32Array, w: int, h: int) -> void:
+	var open := PackedInt32Array()
+	for i in w * h:
+		if clear[i] == 1:
+			open.append(i)
+	var k := 0
+	while k < open.size():
+		var i := open[k]
+		k += 1
+		for n: int in [i - 1 if i % w > 0 else -1, i + 1 if i % w < w - 1 else -1, i - w, i + w]:
+			if n >= 0 and n < w * h and clear[n] == 0 and share[n] > SHADE and stray[n] < SHADE_STRAY:
+				clear[n] = 1
+				open.append(n)
+
+
+## Gives back to the thing the patches shut in by it whose mean colour is not the background's: a lantern, a red post.
+func _keep_shut_in(img: Image, back: Color, clear: PackedByteArray, w: int, h: int) -> void:
+	var seen := PackedByteArray()
+	seen.resize(w * h)
+	for start in w * h:
+		if clear[start] == 0 or seen[start] == 1:
+			continue
+		var patch := PackedInt32Array([start])
+		seen[start] = 1
+		var open := false
+		var sum := Vector3.ZERO
+		var k := 0
+		while k < patch.size():
+			var i := patch[k]
+			k += 1
+			var x := i % w
+			var y := i / w
+			open = open or x == 0 or y == 0 or x == w - 1 or y == h - 1
+			var c := img.get_pixel(x, y)
+			sum += Vector3(c.r, c.g, c.b)
+			for n: int in [i - 1 if x > 0 else -1, i + 1 if x < w - 1 else -1, i - w, i + w]:
+				if n >= 0 and n < w * h and clear[n] == 1 and seen[n] == 0:
+					seen[n] = 1
+					patch.append(n)
+		if not open and (sum / patch.size()).distance_to(Vector3(back.r, back.g, back.b)) > SHUT_IN_NEAR:
+			for i in patch:
+				clear[i] = 0
 
 
 ## Makes patches of the thing smaller than `CRUMB` background.

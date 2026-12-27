@@ -1,8 +1,8 @@
 # T74 · Buildings of a Wuxia World
 
 **Decided:** a xianxia and wuxia world, not Japan; town houses wall to wall, country houses on their own; landmarks, walled compounds, wide stairs and squares; workshops, trade and reception halls first, living rooms a minimum; village, city and closed grounds trade and build differently ([concept_art/overworld.md](../../../concept_art/overworld.md#places); [decisions.md](../../../decisions.md), Overworld).
-**Built/Measured:** prompts only, untried: 11 previews of the other rooms, the parts of smithy, alchemy workshop and reception hall, single things of training and trade ([rooms](../../../concept_art/overworld/rooms/README.md)); the buildings ([outside.md](../../../concept_art/overworld/buildings/outside.md)), the stalls ([stalls.md](../../../concept_art/overworld/buildings/stalls.md)), the signs of the crafts ([signs.md](../../../concept_art/overworld/buildings/signs.md)). Nothing in the demo.
-**Waiting for:** the user to make pictures from the prompts (in the look of the overworld) and pick; a town to judge the ground rules by (T73); regional differences seen in the game before they are decided.
+**Built/Measured:** prompts only, untried: 11 previews of the other rooms, the parts of smithy, alchemy workshop and reception hall, single things of training and trade ([rooms](../../../concept_art/overworld/rooms/README.md)); the buildings ([outside.md](../../../concept_art/overworld/buildings/outside.md)), the stalls ([stalls.md](../../../concept_art/overworld/buildings/stalls.md)), the signs of the crafts ([signs.md](../../../concept_art/overworld/buildings/signs.md)). In the demo (map, east of the guild smithy): a street of eight houses, the house of beasts, a square with the auction hall, a walled compound with gate and main hall; all closed, no rooms.
+**Waiting for:** the user to walk the street and the compound and judge them (T73); pictures of the other buildings; regional differences seen in the game before they are decided.
 **Prerequisites:** none.
 **Sources:** [concept_art/overworld.md](../../../concept_art/overworld.md#sizes).
 
@@ -10,7 +10,9 @@
 
 - The sizes of the buildings in the table ([Sizes](../../../concept_art/overworld.md#sizes)): street houses 2, 3 or 4 × 2; a house on its own 3 × 2; training hall, alchemist's hall, smithy and trading house 6 × 3 (alchemy and smithing are guilds with a hall of their own, not a shop between houses); auction hall 8 × 4; main hall 10 × 5; city gate 9 × 3; pagoda 4 × 4, about 9 high; colossal statue 3 × 3, about 7 high.
 - The sizes, places and contents of the new ones: quest hall, scripture pavilion, teahouse, house of beasts, arena, hermit's hut, tomb, hall of the array masters.
-- The stepped plastered firewall at both ends of a street house, so that any two stand side by side.
+- The stepped plastered firewall at both ends of a street house: the pictures have none; the houses stand wall to wall with their eaves overlapping. Keep it so, or make them again with firewalls.
+- The layout of the street, the square and the compound on the map; the gate of the compound shown open.
+- Large buildings may have 85 instead of 180 pixels to a square: a generated picture holds no more at their size.
 - The drawings of the three signs; which stalls a village and a city have; the counter that hands out in a sect.
 - What each building holds inside: the training hall a dummy, weapon rack, drum, cushions, incense, weights; trade a counter, shelves, a treasure stand, an auction stage, seats, a money chest, a rug.
 - Rugs as pictures seen from above with a border, laid under a group of things, instead of a seamless mat.
@@ -20,7 +22,7 @@
 ## To do
 
 - Later, for mood: a healing hall, the hall of a city lord, an ancestral hall, a cave for seclusion, a black market.
-- Build a street, a square with stalls and a compound into the demo once pictures are in, and a room of each kind.
+- Stalls for the square once their pictures are in; a room of each kind behind the doors.
 - Regional differences (material, color, roof, or none), once a town stands in the game.
 
 **Done when:** the user has judged a street, a compound and the rooms of each kind in the demo, and the prompts are kept or changed.

@@ -42,6 +42,10 @@ const MARGIN_MOST := 0.06
 ## The fewest pixels a square is made of: a picture below it is soft. Above, the game brings every picture to pixels of
 ## one size (`Pixels`).
 const DENSITY_LEAST := 180.0
+## The same for a large building (`LARGE` squares wide or more), which no generated picture holds at that size: as many as
+## the game shows of a square at 1920 × 1080 (`Pixels.BLOCK`).
+const DENSITY_LEAST_LARGE := 85.0
+const LARGE := 5.0
 ## The light comes from the upper left: a difference of left to right or top to bottom (of 100) below this is against it.
 const LIGHT_AGAINST := -6.0
 ## The ranges of a thing, round those of the things of the map the user likes: brightness, colour (saturation), and the
@@ -93,9 +97,10 @@ static func look_at(img: Image, path: String) -> Dictionary:
 	return out
 
 
-## The wall of a room (`<room>_wall`, `_wall_2`): a flat piece edge to edge, held to the ranges of the colours alone.
+## The wall of a room (`<room>_wall`, `_wall_2`): a flat piece edge to edge, held to the ranges of the colours alone. The
+## wall of a compound stands on the map: a thing.
 static func is_wall(name: String) -> bool:
-	return name.contains("_wall")
+	return name.contains("_wall") and not name.begins_with("compound_")
 
 
 static func is_ground(name: String) -> bool:
@@ -114,11 +119,11 @@ static func _look_at_thing(img: Image, wide: float, out: Dictionary) -> void:
 		out.why.append("margin %.0f%%" % (margin * 100.0))
 	if wide <= 0.0:
 		out.why.append("no place in the game by this name")
-	elif size.x / wide < DENSITY_LEAST:
+	elif size.x / wide < (DENSITY_LEAST_LARGE if wide >= LARGE else DENSITY_LEAST):
 		out.why.append("only %.0f pixels a square" % (size.x / wide))
 	if m.light.x < LIGHT_AGAINST:
 		out.why.append("lit from the right")
-	if m.light.y < LIGHT_AGAINST:
+	if m.light.y < LIGHT_AGAINST and not WorldThing.BUILDINGS.has(WorldThing.kind_of(out.file)):   # dark tiles over pale plaster and stone say nothing of the light
 		out.why.append("lit from below")
 	_judge_colours(m, out)
 	out.line = "%4dx%-4d margin %.2f | %.2f squares wide, %4.0f pixels a square | light %5.1f %5.1f | %s" % [
@@ -229,7 +234,7 @@ static func wide_of(path: String) -> float:
 
 
 static func _map_wide(name: String) -> float:
-	var kind := name.rstrip("0123456789").trim_suffix("_")
+	var kind := WorldThing.kind_of(name)
 	return float(WorldThing.WIDE.get(kind, 0.5 if kind == "tallgrass" else 0.0))
 
 

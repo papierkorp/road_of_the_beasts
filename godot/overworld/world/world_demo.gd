@@ -34,19 +34,13 @@ const SHADOW := {"tree": 0.6, "sign": 0.5}
 ## that one walks close round it and behind it. A thing not named stops 0.6 × 0.35.
 const BASE := {"tree": Vector2(0.5, 0.3), "bush": Vector2(0.65, 0.35),
 		"rock": Vector2(0.8, 0.45), "sign": Vector2(0.3, 0.2)}
-## A thing with straight walls lies on a soft box instead, so wide a share of its width and 0.8 squares deep.
-const BOX_SHADOW := {"house": 0.9, "smithy": 0.9, "guild_smithy": 0.9}
-## The houses by their kind: their squares, the middle of their front row on the foot of the picture, and the
-## squares of the front row that are the door.
-const HOUSES := {"house": {size = Vector2i(4, 3), door = [1, 2]}, "smithy": {size = Vector2i(4, 3), door = [1, 2]},
-		"guild_smithy": {size = Vector2i(6, 3), door = [2, 3]}}
+## A building (`WorldThing.BUILDINGS`) lies on a soft box instead, so wide a share of its width and 0.8 squares deep,
+const BOX_SHADOW := 0.9
 ## and casts its outline, so much lower than itself and leaning so far (radians) to the right.
 const CAST_HEIGHT := 0.55
 const CAST_LEAN := 0.75
 const DIRS := Walker.DIRS
 
-## What a figure behind it shows through as an outline: a house or a tree.
-const COVERS: Array[String] = ["house", "smithy", "guild_smithy", "tree"]
 ## The figure behind something: a pale line round it and a faint dark fill, so that it reads on light leaves and
 ## on a dark trunk alike; the line so many pixels of the figure's picture wide.
 const GHOST := Color(0.08, 0.1, 0.09, 0.3)
@@ -272,11 +266,14 @@ func _build() -> void:
 	for thing in _map.things():
 		var kind := thing.kind()
 		var foot := thing.foot()
-		if HOUSES.has(kind):
-			var h: Dictionary = HOUSES[kind]
+		if WorldThing.BUILDINGS.has(kind):
+			var h: Dictionary = WorldThing.BUILDINGS[kind]
 			var corner := Vector2i(roundi(foot.x - h.size.x / 2.0), roundi(foot.y - 0.72) - (h.size.y - 1))
 			for dy in h.size.y:
 				for dx in h.size.x:
+					var before: bool = dy >= h.size.y - int(h.get("steps", 0))
+					if (before and dx not in h.door) or (h.get("open", false) and dx in h.door):
+						continue
 					_blocked[corner + Vector2i(dx, dy)] = true
 			for dx: int in h.door:
 				if thing.leads_to != "":
@@ -331,9 +328,11 @@ func _place_player(c: Vector2i) -> void:
 func _stand(thing: WorldThing) -> void:
 	var kind := thing.kind()
 	var holder := Node2D.new()
-	holder.position = thing.foot() * _t
+	var front: float = WorldThing.BUILDINGS.get(kind, {}).get("front", 0.0) * _t   # it sorts so far behind its foot
+	holder.position = thing.foot() * _t - Vector2(0, front)
 	var c := Vector2i((thing.foot() - Vector2(0.5, 0.72)).round())
-	if kind not in BOX_SHADOW:
+	var building := WorldThing.BUILDINGS.has(kind)
+	if not building:
 		_taken[c] = true
 		var b: Vector2 = BASE.get(kind, Vector2(0.6, 0.35))
 		_solids.append(Rect2(holder.position / _t + Vector2(0.06 - b.x / 2.0, 0.18 - b.y), b))
@@ -343,23 +342,26 @@ func _stand(thing: WorldThing) -> void:
 	s.flip_h = thing.flip_h
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	s.scale = Vector2.ONE * _t * wide / s.texture.get_width()
-	s.position = Vector2(0, _t * WorldThing.DROP - s.texture.get_height() * s.scale.y / 2.0)
+	s.position = Vector2(0, front + _t * WorldThing.DROP - s.texture.get_height() * s.scale.y / 2.0)
 	Pixels.dress(s)
 	holder.add_child(s)
 	if thing.texture == null:
-		if HOUSES.has(kind):                  # the door of the block, where one goes in
+		if building:                          # the door of the block, where one goes in
 			var door := ColorRect.new()
 			door.color = Placeholder.LINE
 			door.size = Vector2(0.9, 0.85) * _t
 			door.position = Vector2(-0.45, WorldThing.DROP - 0.87) * _t
 			holder.add_child(door)
 		Placeholder.name_it(holder, s, kind.capitalize(), _t)
-	if kind in COVERS:
+	if building or kind == "tree":            # a figure behind it shows through as an outline
 		_covers.append({sprite = s, foot = holder.position.y + _t * WorldThing.DROP})
 	_stage.add_child(holder)
-	if kind in BOX_SHADOW:
-		_cast(holder.position + Vector2(0, _t * WorldThing.DROP), s)
-		_box_shadow(holder.position + Vector2(0, _t * 0.02), Vector2(wide * BOX_SHADOW[kind], 0.8))
+	if building:
+		if WorldThing.BUILDINGS[kind].get("flat", false):
+			return
+		var wall: float = front - _t * WorldThing.BUILDINGS[kind].get("steps", 0)          # the foot of its walls or terrace
+		_cast(holder.position + Vector2(0, wall + _t * WorldThing.DROP), s)
+		_box_shadow(holder.position + Vector2(0, wall + _t * 0.02), Vector2(wide * BOX_SHADOW, 0.8))
 	else:
 		_shadow(holder.position + Vector2(0, _t * 0.12), wide * SHADOW.get(kind, 0.7))
 

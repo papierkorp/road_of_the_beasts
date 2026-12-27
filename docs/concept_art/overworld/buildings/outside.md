@@ -2,7 +2,7 @@
 
 Prompts of the buildings of a wuxia and xianxia world, for every region until a region has its own; each is a complete code block to copy. The ground rules and the sizes: [overworld.md](../../overworld.md). Which buildings a map has and which can be entered are not defined (T67).
 
-**Status: draft, untried** in the look of [pixel_style.md](../../pixel_style.md) (T74). The smithy of the village is in the game, that of the guild stands on the map as a block, the others are not made yet. The file names are a draft (T63).
+**Status: draft, untried** in the look of [pixel_style.md](../../pixel_style.md) (T74). The smithy of the village is in the game, that of the guild stands on the map as a block; what is marked Done stands on the map, closed, without a room; the others are not made yet. The file names are a draft (T63).
 
 - **A world of its own:** grand old Chinese architecture of a fantasy world, not Japanese: pale plastered walls and stepped firewalls, dark timber and muted red lacquer, grey and dull glazed tiles, pale stone terraces, bronze and brass. No writing on signs and banners; the game sets its own.
 - **In a town** the buildings stand wall to wall in streets: 2 squares deep, 2, 3 or 4 squares wide, one height of the eaves; their ends straight and flush with a firewall, so that any two fit side by side. **In the country** a house stands on its own, its roof a little over its walls.
@@ -14,6 +14,8 @@ Prompts of the buildings of a wuxia and xianxia world, for every region until a 
 
 ## Townhouse, Narrow · `townhouse_narrow.png`
 
+**Done:** on the map, three looks (`townhouse_narrow`, `_2`, `_3`).
+
 A street house 2 × 2 squares.
 
 ```text
@@ -21,6 +23,8 @@ a single narrow two-storey townhouse in grand old Chinese style, a little higher
 ```
 
 ## Townhouse · `townhouse.png`
+
+**Done:** on the map.
 
 A street house 3 × 2 squares.
 
@@ -30,6 +34,8 @@ a single two-storey townhouse in grand old Chinese style, about as wide as high,
 
 ## Townhouse, Wide · `townhouse_wide.png`
 
+**Done:** on the map, two looks (`townhouse_wide`, `_2`).
+
 A street house 4 × 2 squares, of a wealthier family.
 
 ```text
@@ -37,6 +43,8 @@ a single wide two-storey townhouse of a wealthy family in grand old Chinese styl
 ```
 
 ## Small Shop · `shop_small.png`
+
+**Done:** on the map, its door on the right.
 
 A street house 3 × 2 squares, its whole front open.
 
@@ -94,6 +102,8 @@ a single scripture pavilion of a sect in grand old Chinese style, higher than wi
 
 ## Teahouse · `teahouse.png`
 
+**Done:** on the map.
+
 A street house 4 × 2 squares: rumours and meetings.
 
 ```text
@@ -101,6 +111,8 @@ a single two-storey teahouse in old Chinese style, wider than high, dark timber 
 ```
 
 ## House of Beasts · `beast_house.png`
+
+**Done:** on the map.
 
 6 × 3 squares: eggs, and other tamers.
 
@@ -133,6 +145,8 @@ a single entrance to the ancient tomb of a great master in old Chinese style, wi
 ```
 
 ## Auction Hall · `auction_hall.png`
+
+**Done:** on the map.
 
 8 × 4 squares, free-standing on a square, a landmark of trade.
 
@@ -180,6 +194,8 @@ a single simple barn in old Chinese style, wider than high, walls of weathered w
 
 ## Compound Wall · `compound_wall.png`, `compound_wall_top.png`
 
+**Done:** on the map, one piece of a square's length cut from the middle of each picture.
+
 The wall of a clan or a school: a piece one square wide, about twice as high as the tamer; pieces stand side by side. Running up and down the map only its top is seen (`compound_wall_top`).
 
 ```text
@@ -194,6 +210,8 @@ a straight strip of the top of the outer wall of a clan compound in old Chinese 
 
 ## Compound Gate · `compound_gate.png`
 
+**Done:** on the map, the wall stubs cut off, the two wings painted open so that one walks through.
+
 4 × 2 squares, in a compound wall.
 
 ```text
@@ -201,6 +219,8 @@ a single gate house of a clan compound in grand old Chinese style, wider than hi
 ```
 
 ## Main Hall · `main_hall.png`
+
+**Done:** on the map.
 
 10 × 5 squares, at the back of a compound: its terrace and stairs take the lower part.
 
