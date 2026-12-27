@@ -30,6 +30,9 @@ const STANDS := ["orthographic high-angle view, fixed camera 60 degrees above th
 	"centered with space around it", "soft daylight from the upper left", "on a plain flat uniform light",
 	"no ground, no shadow on the ground, no scenery", "no black areas", "angular shapes, no thick outlines"]
 const LIES := ["seen from straight above, flat", "centered with space around it", "on a plain flat uniform light", "no shadow"]
+## What hangs flat on a wall of the map (a board, a banner).
+const HANGS := ["seen exactly from the front like a flat elevation drawing", "centered with space around it", "on a plain flat uniform light",
+	"no wall, no ground, no shadow, no scenery", "no black areas", "angular shapes, no thick outlines"]
 const GROUND := ["pixel art, fine pixels", "mid-value like an overcast day", "low contrast",
 	"seen from straight above, flat evenly lit", "no objects, no horizon", "fills the whole image edge to edge"]
 const WALL := ["seen exactly from the front, flat, no perspective", "fills the whole image edge to edge", "no floor, no furniture"]
@@ -291,6 +294,8 @@ static func _missing(block: String) -> PackedStringArray:
 		asked = REQUIRED + ROOM
 	elif block.contains("piece of the back wall"):
 		asked = REQUIRED + WALL
+	elif block.contains("like a flat elevation drawing"):
+		asked = REQUIRED + HANGS
 	elif block.contains("seen from straight above"):
 		asked = REQUIRED + LIES
 	for s: String in asked:

@@ -13,6 +13,13 @@
 [ext_resource type="Texture2D" path="res://overworld/map/pictures/rock.png" id="24_sa1ux"]
 [ext_resource type="Texture2D" path="res://overworld/map/pictures/tree_3.png" id="26_pine3"]
 [ext_resource type="Texture2D" path="res://overworld/map/pictures/bush_2.png" id="27_bush2"]
+[ext_resource type="Script" path="res://overworld/signs/guild_sign.gd" id="60_guild"]
+[ext_resource type="Texture2D" path="res://overworld/signs/pictures/sign_board.png" id="61_sign"]
+[ext_resource type="Texture2D" path="res://overworld/signs/pictures/sign_board_2.png" id="62_sign"]
+[ext_resource type="Texture2D" path="res://overworld/signs/pictures/sign_banner.png" id="63_sign"]
+[ext_resource type="Texture2D" path="res://overworld/signs/pictures/sign_merchants.png" id="64_sign"]
+[ext_resource type="Texture2D" path="res://overworld/signs/pictures/sign_tamers.png" id="65_sign"]
+[ext_resource type="Texture2D" path="res://overworld/signs/pictures/sign_smithing.png" id="66_sign"]
 
 [node name="WorldDemo" type="Control" unique_id=925024725]
 layout_mode = 3
@@ -789,6 +796,13 @@ script = ExtResource("5_h14qa")
 what = "guild_smithy"
 leads_to = "res://overworld/interior/smithy_guild.tscn"
 
+[node name="Board" type="Sprite2D" parent="Map/Things/GuildSmithy"]
+position = Vector2(-108.8, -60.8)
+texture = ExtResource("62_sign")
+script = ExtResource("60_guild")
+emblem = ExtResource("66_sign")
+wide = 1.1
+
 [node name="TownhouseNarrow" type="Sprite2D" parent="Map/Things"]
 position = Vector2(2176, 558.08)
 script = ExtResource("5_h14qa")
@@ -834,10 +848,35 @@ position = Vector2(3968, 558.08)
 script = ExtResource("5_h14qa")
 what = "auction_hall"
 
+[node name="BannerLeft" type="Sprite2D" parent="Map/Things/AuctionHall"]
+position = Vector2(-107.5, -198.388)
+modulate = Color(0.88, 0.86, 0.83, 1)
+texture = ExtResource("63_sign")
+script = ExtResource("60_guild")
+emblem = ExtResource("64_sign")
+color = Color(0.42, 0.2, 0.13, 1)
+wide = 0.75
+
+[node name="BannerRight" type="Sprite2D" parent="Map/Things/AuctionHall"]
+position = Vector2(106.5, -198.388)
+modulate = Color(0.88, 0.86, 0.83, 1)
+texture = ExtResource("63_sign")
+script = ExtResource("60_guild")
+emblem = ExtResource("64_sign")
+color = Color(0.42, 0.2, 0.13, 1)
+wide = 0.75
+
 [node name="BeastHouse" type="Sprite2D" parent="Map/Things"]
 position = Vector2(2624, 1134.08)
 script = ExtResource("5_h14qa")
 what = "beast_house"
+
+[node name="Board" type="Sprite2D" parent="Map/Things/BeastHouse"]
+position = Vector2(-259.5, -156.658)
+texture = ExtResource("61_sign")
+script = ExtResource("60_guild")
+emblem = ExtResource("65_sign")
+wide = 1.15
 
 [node name="MainHall" type="Sprite2D" parent="Map/Things"]
 position = Vector2(4960, 686.08)

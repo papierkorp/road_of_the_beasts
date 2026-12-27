@@ -370,6 +370,9 @@ func _stand(thing: WorldThing) -> void:
 			door.position = Vector2(-0.45, WorldThing.DROP - 0.87) * _t
 			holder.add_child(door)
 		Placeholder.name_it(holder, s, kind.capitalize(), _t)
+	for n in thing.get_children():
+		if n is GuildSign:
+			_hang(n, thing, holder, front)
 	if building or kind == "tree":            # a figure behind it shows through as an outline
 		_covers.append({sprite = s, foot = holder.position.y + _t * WorldThing.DROP})
 	_stage.add_child(holder)
@@ -382,6 +385,27 @@ func _stand(thing: WorldThing) -> void:
 		_contact(at, s, (base + 0.25) * _t)
 	else:
 		_shadow(holder.position + Vector2(0, _t * 0.12), wide * SHADOW.get(kind, 0.7))
+
+
+## The sign `g` of the building `thing`, where the editor shows it, with a small shadow on the wall behind.
+func _hang(g: GuildSign, thing: WorldThing, holder: Node2D, front: float) -> void:
+	if g.texture == null:
+		return
+	var s := Sprite2D.new()
+	s.texture = g.picture()
+	s.scale = Vector2.ONE * _t * g.wide / s.texture.get_width()
+	s.position = g.position * thing.scale / WorldMap.SQUARE * _t + Vector2(0, front)
+	s.modulate = g.modulate
+	Pixels.dress(s)
+	var behind := Sprite2D.new()
+	behind.texture = s.texture
+	behind.texture_filter = s.texture_filter
+	behind.material = s.material
+	behind.scale = s.scale
+	behind.position = s.position + Vector2(0.05, 0.05) * _t
+	behind.modulate = Color(0.0, 0.0, 0.0, 0.35)
+	holder.add_child(behind)
+	holder.add_child(s)
 
 
 ## The tall grass on square `c`: clumps in front of the lower half of whoever stands there; it blocks nothing.

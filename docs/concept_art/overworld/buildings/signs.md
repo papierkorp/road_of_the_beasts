@@ -102,6 +102,8 @@ a single simple emblem, a flat stencil sign: a tall watchtower with a pointed ro
 
 ## Hanging Board · `sign_board.png`
 
+**Done:** `godot/overworld/signs/pictures/`, with a second look `sign_board_2.png`.
+
 Empty; the game lays the sign on it. An upright board under a beam, as at a Chinese shop.
 
 ```text
@@ -110,7 +112,9 @@ a single empty hanging shop sign of an old Chinese city: one upright rectangular
 
 ## Banner · `sign_banner.png`
 
-Empty and pale, so that the game can color it.
+**Done:** `godot/overworld/signs/pictures/`, with a second look `sign_banner_2.png`.
+
+Empty and pale; the game lays the sign on it.
 
 ```text
 a single empty long cloth banner of an old Chinese city: one tall narrow strip of plain pale bone cloth, about four times as tall as wide, hanging straight down from one straight level round wooden rod, the rod exactly horizontal and a little wider than the cloth with a small bronze cap on each end, a narrow plain hem down both sides, the lower end cut to one point in the middle, only a few very soft vertical folds, the upper half of the cloth smooth and empty, no drawing and no writing on it, no pole behind it, no cords, no tears, grand old Chinese craft, not Japanese, for a wuxia / xianxia game, seen exactly from the front like a flat elevation drawing, exactly symmetrical from left to right, all long edges exactly horizontal or exactly vertical, nothing tilted, nothing slanted, no side visible, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, no wall, no ground, no shadow, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, crisp hard edges, desaturated warm palette of pale bone, dark brown timber and aged bronze, no blue tint, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
