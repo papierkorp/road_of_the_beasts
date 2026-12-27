@@ -26,7 +26,6 @@
 
 - Later, for mood: a healing hall, the hall of a city lord, an ancestral hall, a cave for seclusion, a black market.
 - Stalls for the square once their pictures are in; a room of each kind behind the doors.
-- The new picture of the alchemists' hall (three versions as prompts) in place of the one on the map, with its stairs, floor and the place of the sign.
 - Regional differences (material, color, roof, or none), once a town stands in the game.
 
 **Done when:** the user has judged a street, a compound and the rooms of each kind in the demo, and the prompts are kept or changed.

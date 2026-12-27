@@ -21,8 +21,8 @@ const WIDE := {"tree": 2.5, "bush": 1.0, "rock": 1.4, "sign": 0.65, "house": 4.0
 ## a shadow.
 const BUILDINGS := {"house": {size = Vector2i(4, 3), door = [1, 2]}, "smithy": {size = Vector2i(4, 3), door = [1, 2]},
 		"guild_smithy": {size = Vector2i(6, 3), door = [2, 3]},
-		"alchemist": {size = Vector2(6.5, 3.2), door = [], base = 0.1, front = 0.72,
-			walk = [Rect2(-0.66, -0.7, 1.32, 1.0), Rect2(-3.15, -0.7, 4.55, 0.42)]},
+		"alchemist": {size = Vector2(5.9, 3.3), door = [], base = 0.28, front = 0.65,
+			walk = [Rect2(-0.7, -0.64, 1.4, 0.94)]},
 		"array_hall": {size = Vector2(6.2, 3.9), door = [], base = 1.5, front = 1.5,      # its round court lies on the ground, four pillars on it
 			walk = [Rect2(-3.4, -1.5, 1.44, 0.4), Rect2(-1.66, -1.5, 3.32, 0.4), Rect2(1.96, -1.5, 1.44, 0.4),
 				Rect2(-3.4, -1.1, 2.4, 0.7), Rect2(-0.7, -1.1, 1.4, 0.7), Rect2(1.0, -1.1, 2.4, 0.7), Rect2(-3.4, -0.42, 6.8, 0.72)]},

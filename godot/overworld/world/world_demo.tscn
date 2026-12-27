@@ -886,10 +886,10 @@ what = "alchemist"
 
 [node name="Emblem" type="Sprite2D" parent="Map/Things/AlchemistsHall"]
 modulate = Color(0.74, 0.58, 0.35, 1)
-position = Vector2(0, -316.232)
+position = Vector2(0.5, -284.491)
 texture = ExtResource("62_sign")
 script = ExtResource("60_guild")
-wide = 0.68
+wide = 0.54
 
 [node name="ArrayHall" type="Sprite2D" parent="Map/Things"]
 position = Vector2(3731.2, 1209.6)
