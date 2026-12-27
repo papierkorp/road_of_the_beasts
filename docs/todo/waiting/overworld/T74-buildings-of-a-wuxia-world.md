@@ -11,10 +11,11 @@
 - The sizes of the buildings in the table ([Sizes](../../../concept_art/overworld.md#sizes)): street houses 2, 3 or 4 × 2; a house on its own 3 × 2; training hall, alchemist's hall, smithy and trading house 6 × 3 (alchemy and smithing are guilds with a hall of their own, not a shop between houses); auction hall 8 × 4; main hall 10 × 5; city gate 9 × 3; pagoda 4 × 4, about 9 high; colossal statue 3 × 3, about 7 high.
 - The sizes, places and contents of the new ones: quest hall, scripture pavilion, teahouse, house of beasts, arena, hermit's hut, tomb, hall of the array masters.
 - The stepped plastered firewall at both ends of a street house: the pictures have none; the houses stand wall to wall with their eaves overlapping. Keep it so, or make them again with firewalls.
+- The street on the map is a show of the houses, not a city: which house belongs to which city follows with the cities.
 - The layout of the street, the square and the compound on the map; the gate of the compound shown open.
 - One family of colours for a town (bone plaster, brown timber, charcoal tiles, grey stone), landmarks set apart by roof and pillars; the four blue houses, the wall and partly the auction hall were recoloured to it, the prompts ask for it. Another place (a sect, a region) may get a family of its own.
 - Large buildings may have 85 instead of 180 pixels to a square: a generated picture holds no more at their size.
-- The drawings of the three signs; which stalls a village and a city have; the counter that hands out in a sect.
+- The signs ([signs.md](../../../concept_art/overworld/buildings/signs.md)): a frame for each kind (round guild, eight-sided sect, square city); beside the three crafts a guild of beast tamers (House of Beasts) and one of merchants (auction hall, trading house); four sects and two cities with working titles; which stalls a village and a city have; the counter that hands out in a sect.
 - What each building holds inside: the training hall a dummy, weapon rack, drum, cushions, incense, weights; trade a counter, shelves, a treasure stand, an auction stage, seats, a money chest, a rug.
 - Rugs as pictures seen from above with a border, laid under a group of things, instead of a seamless mat.
 - The names of the pictures (`townhouse`, `training_<thing>`, `alchemy_<thing>`, `smithy_<thing>`, `trade_<thing>`).

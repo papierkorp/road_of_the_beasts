@@ -845,9 +845,9 @@ script = ExtResource("5_h14qa")
 what = "main_hall"
 
 [node name="WallBack_West" type="Sprite2D" parent="Map/Things"]
-position = Vector2(4369.73, 110.08)
+position = Vector2(4370.82, 110.08)
 script = ExtResource("5_h14qa")
-what = "compound_wall_left"
+what = "compound_wall_back_left"
 
 [node name="WallBack_0" type="Sprite2D" parent="Map/Things"]
 position = Vector2(4419.46, 110.08)
@@ -940,137 +940,127 @@ script = ExtResource("5_h14qa")
 what = "compound_wall"
 
 [node name="WallBack_East" type="Sprite2D" parent="Map/Things"]
-position = Vector2(5558.18, 110.08)
+position = Vector2(5557.06, 110.08)
 script = ExtResource("5_h14qa")
-what = "compound_wall_right"
+what = "compound_wall_back_right"
 
 [node name="WallWest_0" type="Sprite2D" parent="Map/Things"]
-position = Vector2(4369.73, 112)
+position = Vector2(4369.15, 147.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallWest_1" type="Sprite2D" parent="Map/Things"]
-position = Vector2(4369.73, 147.2)
+position = Vector2(4369.15, 211.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallWest_2" type="Sprite2D" parent="Map/Things"]
-position = Vector2(4369.73, 211.2)
+position = Vector2(4369.15, 275.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallWest_3" type="Sprite2D" parent="Map/Things"]
-position = Vector2(4369.73, 275.2)
+position = Vector2(4369.15, 339.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallWest_4" type="Sprite2D" parent="Map/Things"]
-position = Vector2(4369.73, 339.2)
+position = Vector2(4369.15, 403.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallWest_5" type="Sprite2D" parent="Map/Things"]
-position = Vector2(4369.73, 403.2)
+position = Vector2(4369.15, 467.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallWest_6" type="Sprite2D" parent="Map/Things"]
-position = Vector2(4369.73, 467.2)
+position = Vector2(4369.15, 531.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallWest_7" type="Sprite2D" parent="Map/Things"]
-position = Vector2(4369.73, 531.2)
+position = Vector2(4369.15, 595.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallWest_8" type="Sprite2D" parent="Map/Things"]
-position = Vector2(4369.73, 595.2)
+position = Vector2(4369.15, 659.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallWest_9" type="Sprite2D" parent="Map/Things"]
-position = Vector2(4369.73, 659.2)
+position = Vector2(4369.15, 723.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallWest_10" type="Sprite2D" parent="Map/Things"]
-position = Vector2(4369.73, 723.2)
+position = Vector2(4369.15, 787.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallWest_11" type="Sprite2D" parent="Map/Things"]
-position = Vector2(4369.73, 787.2)
-script = ExtResource("5_h14qa")
-what = "compound_wall_top"
-
-[node name="WallWest_12" type="Sprite2D" parent="Map/Things"]
-position = Vector2(4369.73, 851.2)
+position = Vector2(4369.15, 851.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallEast_0" type="Sprite2D" parent="Map/Things"]
-position = Vector2(5558.18, 112)
+position = Vector2(5559.75, 147.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallEast_1" type="Sprite2D" parent="Map/Things"]
-position = Vector2(5558.18, 147.2)
+position = Vector2(5559.75, 211.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallEast_2" type="Sprite2D" parent="Map/Things"]
-position = Vector2(5558.18, 211.2)
+position = Vector2(5559.75, 275.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallEast_3" type="Sprite2D" parent="Map/Things"]
-position = Vector2(5558.18, 275.2)
+position = Vector2(5559.75, 339.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallEast_4" type="Sprite2D" parent="Map/Things"]
-position = Vector2(5558.18, 339.2)
+position = Vector2(5559.75, 403.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallEast_5" type="Sprite2D" parent="Map/Things"]
-position = Vector2(5558.18, 403.2)
+position = Vector2(5559.75, 467.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallEast_6" type="Sprite2D" parent="Map/Things"]
-position = Vector2(5558.18, 467.2)
+position = Vector2(5559.75, 531.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallEast_7" type="Sprite2D" parent="Map/Things"]
-position = Vector2(5558.18, 531.2)
+position = Vector2(5559.75, 595.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallEast_8" type="Sprite2D" parent="Map/Things"]
-position = Vector2(5558.18, 595.2)
+position = Vector2(5559.75, 659.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallEast_9" type="Sprite2D" parent="Map/Things"]
-position = Vector2(5558.18, 659.2)
+position = Vector2(5559.75, 723.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallEast_10" type="Sprite2D" parent="Map/Things"]
-position = Vector2(5558.18, 723.2)
+position = Vector2(5559.75, 787.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 
 [node name="WallEast_11" type="Sprite2D" parent="Map/Things"]
-position = Vector2(5558.18, 787.2)
-script = ExtResource("5_h14qa")
-what = "compound_wall_top"
-
-[node name="WallEast_12" type="Sprite2D" parent="Map/Things"]
-position = Vector2(5558.18, 851.2)
+position = Vector2(5559.75, 851.2)
 script = ExtResource("5_h14qa")
 what = "compound_wall_top"
 

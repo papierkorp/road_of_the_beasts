@@ -10,7 +10,8 @@ const ART := "res://overworld/map/pictures/%s.png"
 ## How many squares wide the picture stands for each kind; a kind not named stands 1 square wide.
 const WIDE := {"tree": 2.5, "bush": 1.0, "rock": 1.4, "sign": 0.65, "house": 4.0, "smithy": 4.0, "guild_smithy": 6.0,
 		"townhouse_narrow": 2.35, "townhouse": 3.35, "townhouse_wide": 4.5, "shop_small": 3.35, "teahouse": 4.5, "beast_house": 6.5,
-		"auction_hall": 8.6, "main_hall": 10.0, "compound_gate": 4.6, "compound_wall": 1.0, "compound_wall_left": 0.554, "compound_wall_right": 0.585, "compound_wall_top": 0.54}
+		"auction_hall": 8.6, "main_hall": 10.0, "compound_gate": 4.6, "compound_wall": 1.0, "compound_wall_left": 0.554, "compound_wall_right": 0.585,
+		"compound_wall_back_left": 0.519, "compound_wall_back_right": 0.5505, "compound_wall_top": 0.467}
 ## The buildings by their kind: the squares they stop, the middle of their front row on the foot of the picture, and the
 ## squares of the front row that are the door. `base`: so far (in squares) above the foot of the picture stand the walls or
 ## the terrace, when stairs or things stand before them; the shadow lies there. `open`: the door squares are free from front
@@ -29,7 +30,9 @@ const BUILDINGS := {"house": {size = Vector2i(4, 3), door = [1, 2]}, "smithy": {
 			walk = [Rect2(-0.72, -3.25, 1.44, 3.55)]},
 		"compound_gate": {size = Vector2i(5, 2), door = [2], open = true, front = 0.4, base = 0.3},
 		"compound_wall": {size = Vector2i(1, 1), door = []}, "compound_wall_left": {size = Vector2i(1, 1), door = []},
-		"compound_wall_right": {size = Vector2i(1, 1), door = []}, "compound_wall_top": {size = Vector2i(1, 1), door = [], flat = true}}
+		"compound_wall_right": {size = Vector2i(1, 1), door = []},
+		"compound_wall_back_left": {size = Vector2i(1, 1), door = []}, "compound_wall_back_right": {size = Vector2i(1, 1), door = []},
+		 "compound_wall_top": {size = Vector2i(1, 1), door = [], flat = true}}
 ## The block that stands in for a building without a picture: squares deep and high.
 const BLOCK := Vector2(1.9, 1.9)
 const BLOCK_COLOR := Color(0.47, 0.43, 0.39)

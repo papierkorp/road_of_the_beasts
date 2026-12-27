@@ -8,7 +8,7 @@ Prompts of the buildings of a wuxia and xianxia world, for every region until a 
 - **In a town** the buildings stand wall to wall in streets: 2 squares deep, 2, 3 or 4 squares wide, one height of the eaves; their ends straight and flush with a firewall, so that any two fit side by side. **In the country** a house stands on its own, its roof a little over its walls.
 - **What impresses:** a few landmarks much larger than the houses (a city gate, a pagoda, a colossal statue, the main hall of a clan), walled compounds of a clan or a school entered through a gate, and wide stairs and squares before the great buildings; the streets stay short.
 - **Inside:** previews of whole rooms ([previews.md](../rooms/previews.md)); the parts and things of each room: [rooms](../rooms/README.md).
-- **Stalls** of village and city: [stalls.md](stalls.md); the signs of the crafts: [signs.md](signs.md).
+- **Stalls** of village and city: [stalls.md](stalls.md); the signs of guilds, sects and cities: [signs.md](signs.md).
 - **One family of colours in a place:** bone plaster, dark brown timber, charcoal tiles, neutral grey stone for every house, wall and gate of the town; a landmark differs by the colour of its roof and pillars alone (draft, T74).
 - **Fronts only:** the townhouses, the farmhouse and the barn cannot be entered.
 - **Several pictures per prompt,** the one chosen whose door sits in the middle and whose ends are straightest.
@@ -115,7 +115,7 @@ a single two-storey teahouse in old Chinese style, wider than high, dark timber 
 
 **Done:** on the map.
 
-6 × 3 squares: eggs, and other tamers.
+6 × 3 squares: eggs, and other tamers; a proposal of the agent, perhaps the hall of a guild of beast tamers (T74).
 
 ```text
 a single large house of beast tamers in grand old Chinese style, wider than high, a sturdy hall of dark timber on a high base of rough grey stone, a heavy roof of dark tiles with ridge beams carved as horned beasts, a very wide and tall open gate in the middle for large animals, thick wooden posts with claw marks and iron rings beside it, a stone water trough at one side, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the building faces the camera straight on and is not rotated, the roof is large and the front wall is a short strip, no side walls, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm palette of bone plaster, dark brown timber, charcoal grey tiles and neutral grey stone, no blue tint, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
@@ -193,20 +193,14 @@ a single small farmhouse in old Chinese style, wider than high, bone-colored pla
 a single simple barn in old Chinese style, wider than high, walls of weathered warm brown wooden planks between thick timber posts on a low base of fieldstones, a thick roof of dull straw thatch with a straight ridge, no windows, in the middle a wide gate of two closed wooden wings with a crossbar, as high as the wall, so that a cart would pass it, the roof overhangs the walls only a little at the sides, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the building faces the camera straight on and is not rotated, the roof is large and the front wall is a short strip, no side walls, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
 ```
 
-## Compound Wall · `compound_wall.png`, `compound_wall_top.png`
+## Compound Wall · `compound_wall.png`
 
-**Done:** on the map, a middle piece of a square's length and the two ends cut from the front picture, a square's length from that of the top.
+**Done:** on the map. The front, both ends, the corners and the top seen from above (`compound_wall_top`) are all cut from the one front picture, so that the roof is the same all round.
 
 The wall of a clan or a school: a piece one square wide, about twice as high as the tamer; pieces stand side by side. Running up and down the map only its top is seen (`compound_wall_top`).
 
 ```text
 a single straight piece of the outer wall of a clan compound in grand old Chinese style, as wide as a person is tall and about twice as high, a bone-colored plastered wall on a base of grey stone, crowned by a coping of dark grey tiles, both ends cut straight so that pieces continue, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm palette of bone plaster, dark brown timber, charcoal grey tiles and neutral grey stone, no blue tint, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
-```
-
-**Top** · `compound_wall_top.png`
-
-```text
-a straight strip of the top of the outer wall of a clan compound in old Chinese style, a coping of dark grey tiles with a ridge along its middle, running from the top edge to the bottom edge, about one third as wide as high, both ends cut straight so that pieces continue, for a wuxia / xianxia game, seen from straight above, flat, no perspective, the whole thing centered with space around it, soft even daylight, on a plain flat uniform light magenta background, no ground, no shadow, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm palette of bone plaster, dark brown timber, charcoal grey tiles and neutral grey stone, no blue tint, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
 ```
 
 ## Compound Gate · `compound_gate.png`
