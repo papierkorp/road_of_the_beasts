@@ -4,6 +4,8 @@ extends RefCounted
 ## whose end it likes best; before the battle it sets its Statues (`place`). It knows nothing the player cannot see.
 
 const BUDGET := 2500
+## So many actions of a turn it looks ahead at most: with free steps a turn has no end of its own.
+const DEEPEST := 60
 
 ## Ways to the nearest enemy Statue, by the squares the Statues stand on.
 static var _ways := {}
@@ -82,7 +84,7 @@ static func _search(b: NxBattle, me: int, side: int, path: Array[Dictionary], ct
 
 static func _branch(n: NxBattle, me: int, side: int, path: Array[Dictionary], ctx: Dictionary) -> void:
 	var key := _key(n)
-	if ctx.seen.has(key) or ctx.left <= 0:
+	if ctx.seen.has(key) or ctx.left <= 0 or path.size() >= DEEPEST:
 		return
 	ctx.seen[key] = true
 	_search(n, me, side, path, ctx)

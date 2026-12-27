@@ -18,25 +18,22 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 Handover of 2026-12-27.
 
-- **Read first:** [vision.md](vision.md). Priority: the battle and the two progressions. The rebuild in a new repository ([architecture.md](architecture.md)) comes once the overworld is designed and built in `godot/` (T72, T67).
-- **The progression is an experiment, all of it working values** ([monsters.md](battle/monsters.md)): Kin is position, the Element brings the announced attack, **every one of the 129 monsters has an own skill of four kinds** with upgrades and masteries (T114, T113); stats are trained freely, two builds (T107, T109). Built after the review (T115, T116) and **neither measured nor played:** three prices, four stat branches, a fuller first stage; **one mastery for a monster,** the weak ones reworked; at home the first fitting thing opens a branch, the second takes 25 % off; one monster can be bound to the Heart. Three against three is the main battle. **The state before that was measured with the AI on 2026-12-27 (S076):** every monster wins 35 to 66 of 100 one against one; mean rounds 3.2 to 3.7 one against one, 3.9 to 4.6 three against three. Weak spots: HP and with it Brawler; Nourish. **No more measuring until the user asks for it.**
-- **The rules are working values for the most part, open to change:** the game is being planned and worked through with the user piece by piece. After a review of the whole game the user settled how its parts feed each other (rows of 2026-12-27 in [decisions.md](decisions.md), Overworld): Qi, steps, breakthroughs, pills, a lost battle, the first quest, moving, talismans. Of it only moving in the inner world is built (T117).
-- **The build:** setup, random battle, an AI battle, a show board, the overview, the overworld demo, the inner world ([godot/README.md](../godot/README.md)); one progression (`Growth`) for all; `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
-- **The models** (T63, T75, T79): 41 species are 3D models (`look/figures/monsters/*.glb`, Git LFS). **Motion is made in the model file with Blender, Godot code for it is kept small** ([raw/README.md](../raw/README.md)). None played. Ironmane, Galehound, Bladetail, Boilcrab, Cinderwasps and Mirefang are rigged by hand and seen as still frames only.
-- **The look of the screens:** lacquer and bronze everywhere (`UiTheme`); the pictures of the monsters come from `tools/portraits.gd`.
-- **The look of the world (T101):** muted pixel art, style 1 (sage, olive, slate), camera at **60°**, working values; the user likes it on the map (`world_demo.tscn`, Overworld → a look). [pixel_style.md](concept_art/pixel_style.md).
-- **Pictures (T104):** in the inner world plain blocks with names and plain grounds stand in (`overworld/placeholder.gd`); a picture put into the folder takes its place (`tools/picture_rules.gd`, `tools/picture_intake.gd`).
-- **Rooms (T105, T74):** **two smithies stand in the game** (map, east along the path); **farther east a street, a square with the auction hall and a walled compound** stand to walk, closed (T74); the guild's has a store room, an upper storey and a grinding room as a test; smithy, alchemy workshop and reception hall have a chosen mood and a file with all parts as prompts ([rooms](concept_art/overworld/rooms/README.md)). Village, city and closed grounds differ ([overworld.md](concept_art/overworld.md#places)).
-- **The inner world** (T86, T90, T91): growing is built there to try; battle and setup use the same growth. Crafts: [crafts.md](inner_world/crafts.md).
-- **Raw files** lie in `raw/` beside `godot/` ([raw/README.md](../raw/README.md)); the originals of 11 models are still on the user's Windows machine (T79).
+- **Read first:** [vision.md](vision.md). Priority: the battle and the two progressions. The rebuild in a new repository ([architecture.md](architecture.md)) comes after the overworld (T72, T67).
+- **At hand:** how Copies come (T118) and categories for all nodes (T120), both with a question to the user. Loner, Pair and Flock are built with two monsters each and measured ([S077](simulation_log.md)): the Flock is far too strong, by its second Copy at the start; new numbers are proposed, not agreed. The categories are only talked over, nothing is built.
+- **The progression** ([monsters.md](battle/monsters.md)) is an experiment of working values, not played since its rework: 129 monsters with own skills (T113, T114), one mastery each (T116), free training (T109), two builds (T107). Lately built: who takes no damage can always be moved; no own mastery takes the place of Unbroken Stone; the tamer's card in parts. **No more measuring until the user asks for it.**
+- **How the parts feed each other** (Qi, steps, breakthroughs, pills, a lost battle, the first quest) is settled as working values ([overworld.md](overworld/overworld.md)); of it only moving in the inner world is built.
+- **The build:** [godot/README.md](../godot/README.md); one progression (`Growth`) for all; measuring with `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
+- **Looks:** screens in lacquer and bronze (`UiTheme`); the world in muted pixel art at 60° (T101, [pixel_style.md](concept_art/pixel_style.md)); placeholders until a picture comes (T104); smithies, street, halls and compound stand on the map (T74, T105). Another session works on T74.
+- **Models** (T63, T75, T79): 41 species, motion made in Blender ([raw/README.md](../raw/README.md)); the originals of 11 are on the user's Windows machine.
 - **Next, in this order:**
-  1. **User:** plays the three kinds of monsters by their Copies (T118) and the new division three against three, the first 16 monsters to begin with (T114, T113), at Immortal for the masteries (T116); plays with two builds (T107); growing in the inner world (T91), T90 and T96 later.
-  2. **Agent:** after the user has played, reworks the own skills and T109 by what the user says. Prompts for the 65 new monsters once it is clear they stay (T111).
-  3. **Agent,** once T118 is played and the user says so: a small circle to try growing in earnest: monsters of the inner world fight, a won battle gives Qi, Qi a step, a step SP (T91, T96).
-  4. **User:** walks the street and the compound on the map and says what is off (T74, T73); makes further buildings and stalls ([outside.md](concept_art/overworld/buildings/outside.md), [stalls.md](concept_art/overworld/buildings/stalls.md)). **Agent:** builds them in.
-  5. **Agent,** later: the grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105): breadth before depth.
+  1. **User:** answers the first two questions below (T118, T120). **Agent:** builds the new numbers, then the categories.
+  2. **User:** plays the six monsters of T118, then the new division three against three (T114, T113), at Immortal for the masteries (T116); two builds (T107); growing in the inner world (T91).
+  3. **Agent:** sorts all 129 into Loner, Pair and Flock (T118); reworks own skills and T109 by what the user says; prompts for the 65 new monsters once they stay (T111).
+  4. **Agent,** once the user says so: a small circle to try growing in earnest: monsters of the inner world fight, a won battle gives Qi, Qi a step, a step SP (T91, T96).
+  5. **User:** walks the street and the compound and says what is off (T74, T73); makes further buildings and stalls ([outside.md](concept_art/overworld/buildings/outside.md), [stalls.md](concept_art/overworld/buildings/stalls.md)). **Agent:** builds them in.
+  6. **Agent,** later: grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105).
 - **Not looked through:** T63, T67, T72 and T84.
-- **Tests:** 153 cases, all pass, run on 2026-12-27, headless.
+- **Tests:** 154 cases, all pass, run on 2026-12-27, headless.
 
 ## Open Questions for the User
 
@@ -44,14 +41,16 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
-| 2 | Catching: the kinds of Seal and what each does | Paper, Jade, Golden, Heavenly; no stage, no second Seal | T97 |
-| 3 | Inner world: what a fitting home gives, time, yield and arrays of parts, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 4 | Crafts: what a sect's own craft offers beside the guild | a recipe or pattern the guild does not have, for a rank with the sect | T94 |
-| 5 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
-| 6 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
-| 7 | Frame: the 16 parts of the milestones; skills for the overworld | the examples in the task | T67 |
-| 8 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
+| 1 | Battle: new numbers for Loner and Flock before the user plays them | a fallen Loner back after 2 rounds; a Flock starts with 1 Copy and has 3 at one time | T118 |
+| 2 | Skills: the eight categories of the nodes, one main category for each node | as in the table of the task; Statue and Copies as one | T120 |
+| 3 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
+| 4 | Catching: the kinds of Seal and what each does | Paper, Jade, Golden, Heavenly; no stage, no second Seal | T97 |
+| 5 | Inner world: what a fitting home gives, time, yield and arrays of parts, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
+| 6 | Crafts: what a sect's own craft offers beside the guild | a recipe or pattern the guild does not have, for a rank with the sect | T94 |
+| 7 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
+| 8 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
+| 9 | Frame: the 16 parts of the milestones; skills for the overworld | the examples in the task | T67 |
+| 10 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
 
 ## Waiting for the User
 
@@ -84,6 +83,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | ID | Task | Status | Epic |
 |---|---|---|---|
 | T97 | [Catching With the Seal](todo/to-clarify/battle/T97-catching-with-the-seal.md) | to-clarify | battle |
+| T118 | [How Copies Come](todo/to-clarify/battle/T118-how-copies-come.md) | to-clarify | battle |
 | T86 | [The Inner World](todo/to-clarify/inner_world/T86-the-inner-world.md) | to-clarify | inner_world |
 | T90 | [Ground, Zone and Landmark: Who Does What](todo/to-clarify/inner_world/T90-grounds-and-feng-shui.md) | to-clarify | inner_world |
 | T92 | [Life in the Inner World](todo/to-clarify/inner_world/T92-life-in-the-inner-world.md) | to-clarify | inner_world |
@@ -93,9 +93,9 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
 | T96 | [Progression and Economy](todo/to-clarify/project/T96-progression-and-economy.md) | to-clarify | project |
+| T120 | [Categories of the Nodes](todo/to-clarify/skills/T120-categories-of-the-nodes.md) | to-clarify | skills |
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
 | T83 | [The Board of Each Region](todo/waiting/battle/T83-the-board-of-each-region.md) | waiting | battle |
-| T118 | [How Copies Come](todo/waiting/battle/T118-how-copies-come.md) | waiting | battle |
 | T87 | [Alchemy](todo/waiting/inner_world/T87-alchemy.md) | waiting | inner_world |
 | T88 | [Smithing](todo/waiting/inner_world/T88-smithing.md) | waiting | inner_world |
 | T91 | [Buildings of the Inner World](todo/waiting/inner_world/T91-buildings-of-the-inner-world.md) | waiting | inner_world |

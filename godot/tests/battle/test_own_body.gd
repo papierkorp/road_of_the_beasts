@@ -393,3 +393,14 @@ func test_a_mastery_makes_the_attack_steps_larger() -> void:
 	var plain: Array = [x.widened(x.units[2], x.units[2].skills[3]).shape]
 	var card: Dictionary = x.units[2].skills[3].merged({larger = 1}, true)
 	assert_array(plain).not_contains([x.widened(x.units[2], card).shape])
+
+
+## Free steps give a turn no end of its own: the AI has to stop looking ahead by itself.
+func test_the_ai_ends_its_plan_with_free_steps_without_end() -> void:
+	var x := _duel([&"prowl", &"relentless", &"glide"])
+	var a := x.units[2]
+	a.pos = Vector2i(0, 6)
+	a.pace = 400
+	x.units[3].pos = Vector2i(6, 0)
+	x.units[3].traits.append(&"suction")
+	assert_int(NxAi.plan(x).size()).is_less_equal(NxAi.DEEPEST)

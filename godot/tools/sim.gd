@@ -21,9 +21,12 @@ extends SceneTree
 #                     statue_strides) · `trait:<name>` · `node:<id>` (a node of its
 #                     tree, with the nodes it needs) · `skill:<id>` (a skill it carries on top) ·
 #                     `instant:1`, `announced:2` (damage of all such skills)
+#   company=a[:b]     how the Copies of every monster come (`NxContent.COMPANIES`), whatever its own kind; values of it can be
+#                     changed: `loner/rounds.2/ap.0` (start, most, rounds, hp, ap, cap). Three against three a side can be mixed:
+#                     `loner+pair+flock`, one for each monster
 #   both=what+what    the same gifts, to both sides in every battle: a way to try another base value
 #   trace             prints what happens in every battle, line by line
-#   detail            lines `TALLY <group> <key> <games> <wins> <rounds> <under 3> <over 5>` for species, Kin, Element, stat branch,
+#   detail            lines `TALLY <group> <key> <games> <wins> <rounds> <under 3> <over 5>` for species (`side1`, `side2`: of that side alone), Kin, Element, stat branch,
 #                     node taken, skill carried, and `USE <skill> <uses>`; `HIST` counts the battles by rounds
 
 var opt := {}
@@ -60,6 +63,7 @@ func _initialize() -> void:
 	var natures := _pair("nature", "")
 	var plans := _pair("plan", "any")
 	var takes := _pair("take", "")
+	var companies := _pair("company", "")
 	var ids := NxContent.species_ids()
 	for key: String in ["kin", "element"]:
 		if opt.has(key):
@@ -87,7 +91,12 @@ func _initialize() -> void:
 						if g.begins_with("node:"):
 							_take(m, g.get_slice(":", 1))
 				made[side].append(m)
+				if companies[side] != "":
+					NxContent.species(m.species).company = &"pair"
 				var u := NxBuild.monster(m)
+				if companies[side] != "":
+					var mixed: PackedStringArray = companies[side].split("+")
+					_company(u, mixed[i % mixed.size()])
 				for g: String in boths:
 					_give(u, g)
 				if side == lucky:
@@ -179,6 +188,7 @@ func _initialize() -> void:
 				for m: Dictionary in made[side]:
 					var sp := NxContent.species(m.species)
 					_count(tally, "species", String(m.species), won, b.round_no)
+					_count(tally, "side%d" % (side + 1), String(m.species), won, b.round_no)
 					_count(tally, "kin", String(sp.kin), won, b.round_no)
 					_count(tally, "element", String(sp.element), won, b.round_no)
 					_count(tally, "nature", String(m.nature), won, b.round_no)
@@ -273,6 +283,21 @@ func _take(m: Dictionary, id: String) -> void:
 			m.carried.append(StringName(n.target))
 		return
 	push_error("sim: %s has no node %s" % [m.species, id])
+
+
+## Makes the Copies of a monster built as a Pair come as another kind (`company=`).
+func _company(u: NxUnit, what: String) -> void:
+	var c: Dictionary = NxContent.COMPANIES[StringName(what.get_slice("/", 0))].duplicate()
+	for change in what.split("/").slice(1):
+		c[change.get_slice(".", 0)] = int(change.get_slice(".", 1))
+	var pair: Dictionary = NxContent.COMPANIES[&"pair"]
+	u.copies_start += c.start - pair.start
+	u.copies += c.most - pair.most
+	u.copy_rounds = maxi(1, u.copy_rounds + c.rounds - pair.rounds)
+	u.max_hp += c.hp
+	u.hp = u.max_hp
+	u.max_ap += c.ap
+	u.copy_hp_cap = c.cap
 
 
 ## Gives the monster that fights something on top (`give=`).

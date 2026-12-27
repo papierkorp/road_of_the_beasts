@@ -1244,3 +1244,74 @@ Later, at rank 6 (800 each): damage at once +3 gives 2 points, no more than +1.
 **Changed after C and measured alone** (one against one, 480 battles each against drawn monsters, ranks 1, 5, 9, 13 together): Mirefang 44 of 100 (mean 3.38 rounds, 37 of 100 under 3, 14 over 5), Leafspecter 53 (3.86; 23; 19), Steelshrike 57 (3.11; 46; 9).
 
 **Limits:** a monster one against one is good for about 8 points of 100, three against three for about 12. The AI plans one turn ahead. Indications only.
+
+## S077 · 2026-12-27 · Loner, Pair and Flock
+
+**Asked for by the user:** the three kinds of monsters by how their Copies come, one against one and three against three.
+
+**Setup:** commit 8322d26, with the option `company=` of `tools/sim.gd` added; AI on both sides, no tamers, ranks 1, 5, 9 and 13 in equal parts. Loner: 1 Copy at the start and at one time, back in the next round, 2 HP and 1 AP more. Pair: 1 and 2, back after 2 rounds. Flock: 2 and 3, back after 2 rounds, 2 HP at most. During the series the AI was held to 60 actions of a turn (with free steps its search had no end); the 10 of 792 runs that had met this were run again.
+
+**Kind against kind:** `mirror`, both sides the same drawn monsters, only the kind of the Copies differs; each kind half of the time side one.
+
+One against one, 5 × 5:
+
+| First | Second | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | First / second / draw | First wins of 100 | at ranks 1 / 5 / 9 / 13 |
+|---|---|---|---|---|---|---|---|---|
+| Loner | Pair | 1920 | 3.43 | 683 | 283 | 1051 / 856 / 13 | 55 | 62 / 56 / 53 / 48 |
+| Loner, back after 2 rounds | Pair | 1920 | 3.43 | 707 | 278 | 1039 / 872 / 9 | 54 | 63 / 55 / 54 / 45 |
+| Loner without HP and AP on top | Pair | 1920 | 3.64 | 535 | 312 | 727 / 1182 / 11 | 38 | 41 / 35 / 36 / 40 |
+| Flock | Pair | 1920 | 3.15 | 871 | 209 | 1411 / 494 / 15 | 73 | 73 / 76 / 75 / 69 |
+| Flock, 1 HP at most | Pair | 1920 | 3.23 | 828 | 252 | 1263 / 652 / 5 | 66 | 64 / 67 / 68 / 64 |
+| Flock, 2 Copies at one time | Pair | 1920 | 3.15 | 906 | 228 | 1351 / 562 / 7 | 70 | 73 / 68 / 70 / 70 |
+| Flock, 1 Copy at the start | Pair | 1920 | 3.67 | 532 | 306 | 1017 / 892 / 11 | 53 | 54 / 55 / 53 / 50 |
+| Loner | Flock | 1920 | 3.10 | 879 | 198 | 703 / 1210 / 7 | 37 | 46 / 34 / 34 / 33 |
+| Loner, back after 2 rounds | Flock | 1920 | 3.05 | 906 | 163 | 683 / 1231 / 6 | 36 | 43 / 35 / 34 / 30 |
+| Pair | Pair | 1920 | 3.73 | 525 | 373 | 957 / 951 / 12 | 50 | 50 / 51 / 47 / 51 |
+| Loner | Loner | 1920 | 3.62 | 738 | 516 | 999 / 911 / 10 | 52 | 53 / 49 / 54 / 52 |
+| Flock | Flock | 1920 | 3.21 | 871 | 243 | 966 / 945 / 9 | 50 | 52 / 51 / 50 / 49 |
+
+Three against three, 7 × 7:
+
+| First | Second | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | First / second / draw | First wins of 100 | at ranks 1 / 5 / 9 / 13 |
+|---|---|---|---|---|---|---|---|---|
+| Loner | Pair | 384 | 3.98 | 63 | 64 | 262 / 116 / 6 | 68 | 79 / 67 / 69 / 58 |
+| Loner, back after 2 rounds | Pair | 384 | 4.02 | 72 | 75 | 219 / 156 / 9 | 57 | 65 / 69 / 56 / 39 |
+| Loner without HP and AP on top | Pair | 384 | 4.57 | 35 | 104 | 105 / 267 / 12 | 27 | 23 / 30 / 29 / 27 |
+| Flock | Pair | 384 | 3.96 | 83 | 69 | 308 / 65 / 11 | 80 | 74 / 81 / 81 / 84 |
+| Flock, 1 HP at most | Pair | 384 | 4.46 | 59 | 104 | 260 / 111 / 13 | 68 | 72 / 73 / 66 / 60 |
+| Flock, 2 Copies at one time | Pair | 384 | 4.28 | 68 | 90 | 253 / 114 / 17 | 66 | 74 / 58 / 69 / 62 |
+| Flock, 1 Copy at the start | Pair | 384 | 4.45 | 45 | 91 | 192 / 181 / 11 | 50 | 51 / 48 / 55 / 46 |
+| Loner | Flock | 384 | 4.00 | 63 | 70 | 140 / 234 / 10 | 36 | 42 / 39 / 38 / 28 |
+| Loner, back after 2 rounds | Flock | 384 | 3.90 | 75 | 59 | 124 / 249 / 11 | 32 | 45 / 27 / 29 / 28 |
+| Loner, Pair and Flock together | Pair | 384 | 4.34 | 57 | 90 | 245 / 128 / 11 | 64 | 68 / 55 / 66 / 67 |
+| Pair | Pair | 384 | 4.56 | 43 | 109 | 181 / 197 / 6 | 47 | 47 / 40 / 50 / 52 |
+| Loner | Loner | 384 | 4.04 | 81 | 81 | 186 / 187 / 11 | 48 | 46 / 54 / 48 / 46 |
+| Flock | Flock | 384 | 4.34 | 73 | 101 | 186 / 184 / 14 | 48 | 51 / 47 / 50 / 46 |
+
+**Hunters of Copies:** drawn monsters as Pairs against drawn monsters of one kind. Wins of 100 of the side of Pairs, one against one by the monster, three against three by each monster of the team:
+
+| Against | Battles 1 : 1 | Mean rounds | Under 3 | Over 5 | All | Own skill hunts Copies (26 monsters) | Battles 3 : 3 | Mean rounds | Under 3 | Over 5 | All | Hunts Copies |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Pair | 4800 | 3.41 | 1645 | 558 | 50 | 52 | 384 | 4.24 | 43 | 75 | 50 | 51 |
+| Loner | 4800 | 3.22 | 1958 | 506 | 43 | 39 | 384 | 3.84 | 69 | 52 | 37 | 37 |
+| Loner, back after 2 rounds | 4800 | 3.28 | 1889 | 528 | 44 | 43 | 384 | 3.99 | 64 | 61 | 45 | 45 |
+| Flock | 4800 | 3.04 | 2354 | 420 | 30 | 32 | 384 | 3.88 | 82 | 60 | 18 | 20 |
+
+**The six monsters** one against one against drawn monsters, with their kind and as Pairs:
+
+| Monster | Kind | Battles | Mean rounds | Under 3 | Over 5 | Wins of 100 | As a Pair: wins of 100 | Mean rounds | Under 3 | Over 5 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Riverclaw | Loner | 800 | 3.37 | 278 | 108 | 55 | 49 | 3.70 | 222 | 129 |
+| Cragboar | Loner | 800 | 3.08 | 312 | 44 | 56 | 42 | 3.31 | 282 | 76 |
+| Lancefin | Pair | 800 | 3.29 | 292 | 79 | 47 | 44 | 3.23 | 311 | 80 |
+| Tombwarrior | Pair | 800 | 3.55 | 242 | 124 | 46 | 46 | 3.52 | 239 | 108 |
+| Sparkflies | Flock | 800 | 3.04 | 413 | 83 | 67 | 40 | 3.55 | 257 | 126 |
+| Razorcrow | Flock | 800 | 2.91 | 441 | 65 | 66 | 54 | 3.29 | 315 | 92 |
+
+**What the rows show:**
+
+- **The Flock is far too strong,** by its second Copy at the start: with one it is even with a Pair. A lower limit of HP or 2 Copies at one time do not hold it enough.
+- **The Loner** is near a Pair one against one and too strong three against three; back after 2 rounds it comes closer there, and falls off with the rank.
+- **Hunters of Copies gain little by a longer wait:** about 3 points against a Loner one against one, three against three no more than everybody.
+
+**Limits:** a row of 1920 battles is good for about 2 points of 100, of 800 for 3 to 4, of 384 for 5. The AI plans one turn ahead. Indications only.
