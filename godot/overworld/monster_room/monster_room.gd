@@ -11,8 +11,8 @@ const UNIT := 64.0
 const MARGIN := 0.6
 const SPACE := 0.9
 
-## The Kin the room shows (an index of `MonsterBody.Kin`); kept while the scene is left and entered again.
-static var kin := 0
+## The Kin the room shows (one of `NxContent.kin_ids`); kept while the scene is left and entered again.
+static var kin := &"kin_beast"
 
 var _glide := Glide.new()
 var _t := 96.0
@@ -29,7 +29,7 @@ var _shadow_pic: Texture2D
 var _herd: Array[Dictionary] = []
 var _selected := 0
 var _rng := RandomNumberGenerator.new()
-var _kin_buttons: Array[Button] = []
+var _kin_buttons := {}                     # Kin -> its button
 var _note: Label
 
 
@@ -83,7 +83,7 @@ func _build_ui() -> void:
 	leave.pressed.connect(_pause.open)
 	bar.add_child(leave)
 	var group := ButtonGroup.new()
-	for k in MonsterBody.Kin.size():
+	for k in NxContent.kin_ids():
 		var b := Button.new()
 		b.toggle_mode = true
 		b.button_group = group
@@ -92,7 +92,7 @@ func _build_ui() -> void:
 		b.text = "%s (%d)" % [_kin_name(k), _species_of(k).size()]
 		b.pressed.connect(_load_kin.bind(k))
 		bar.add_child(b)
-		_kin_buttons.append(b)
+		_kin_buttons[k] = b
 	_note = Label.new()
 	_note.theme = theme
 	_note.add_theme_font_size_override("font_size", 28)
@@ -106,15 +106,15 @@ func _build_ui() -> void:
 	ui.add_child(_note)
 
 
-static func _kin_name(k: int) -> String:
-	return String(MonsterBody.Kin.keys()[k]).capitalize()
+static func _kin_name(k: StringName) -> String:
+	return String(k).trim_prefix("kin_").capitalize()
 
 
 ## The species of the Kin `k` that have a model, by name.
-static func _species_of(k: int) -> Array[StringName]:
+static func _species_of(k: StringName) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for id in NxContent.species_ids():
-		if NxContent.species(id).look_kin == k and BodyFigure.has_model(id):
+		if NxContent.species(id).kin == k and BodyFigure.has_model(id):
 			out.append(id)
 	out.sort_custom(func(a: StringName, b: StringName) -> bool:
 		return NxContent.species(a).display_name < NxContent.species(b).display_name)
@@ -122,9 +122,9 @@ static func _species_of(k: int) -> Array[StringName]:
 
 
 ## Empties the room and puts the species of the Kin `k` into it, on the squares of `Room/Spots`.
-func _load_kin(k: int) -> void:
+func _load_kin(k: StringName) -> void:
 	kin = k
-	_kin_buttons[k].set_pressed_no_signal(true)
+	(_kin_buttons[k] as Button).set_pressed_no_signal(true)
 	for w in _herd:
 		w.node.queue_free()
 		w.shadow.queue_free()
