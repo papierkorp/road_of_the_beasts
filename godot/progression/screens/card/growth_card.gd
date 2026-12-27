@@ -2,6 +2,7 @@ class_name GrowthCard
 extends CanvasLayer
 ## The card of one who grows (`Growth`), the one place where nodes are learned: on the left who it is and its branches,
 ## each with its price now and what makes it cheaper; on the right the chosen branch as a tree, a column for each stage.
+## The tamer has one branch; its passives, each of its skills and the Seal stand on the left in place of branches.
 ## The inner world opens it by speaking to a monster, the setup of the battle by a button. And the list of all who grow
 ## (the Heart), as cards or as a table. `pause` goes back a page, then closes. `changed` after every change.
 
@@ -22,6 +23,8 @@ const PICTURES := "res://look/figures/monsters/%s.png"
 ## The least height of a node; every node of a branch is as high as the highest of them, and all are a quarter wide.
 const NODE_HIGH := 172.0
 const COLUMNS := 4
+const PASSIVES := &"passives"
+const SEAL := &"seal"
 const SHORT := {"own": "Own", "kin": "Kin", "element": "Element", "stats": "Stats", "special": "Special", "tamer": "All"}
 
 var _panel: PanelContainer
@@ -31,6 +34,8 @@ var _list := {}
 var _single := false
 ## The branch shown, and how far its tree is scrolled.
 var _branch := ""
+## The part of the tamer's tree shown: PASSIVES, SEAL or the id of a skill.
+var _page := PASSIVES
 var _tree_scroll: ScrollContainer
 var _nodes: Array[Control] = []
 ## The list as a table instead of cards; kept while the game runs.
@@ -223,11 +228,12 @@ func open(g: Dictionary) -> void:
 	right.add_theme_constant_override("separation", 12)
 	page.add_child(right)
 	var bar := _row(right, 12)
-	var head := UiTheme.title(Growth.branch_name(g, _branch), 32)
+	var tamer := Growth.is_tamer(g)
+	var head := UiTheme.title(_page_name(_page) if tamer else Growth.branch_name(g, _branch), 32)
 	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(head)
 	var had := Growth.learned(g, _branch)
-	var wipe := _button(bar, "Empty the branch: %d SP back" % had.sp, func() -> void:
+	var wipe := _button(bar, ("Empty all: %d SP back" if tamer else "Empty the branch: %d SP back") % had.sp, func() -> void:
 		Growth.empty(g, _branch)
 		_done(g))
 	wipe.disabled = had.count == 0 or Growth.closed(_branch, fits)
@@ -236,8 +242,8 @@ func open(g: Dictionary) -> void:
 	if not _list.is_empty():
 		_button(bar, "Back to the list", func() -> void: open_list(_list.title, _list.all))
 	_button(bar, "Close" if not _list.is_empty() else "Close (%s)" % UiTheme.key_text(&"pause"), close)
-	if Growth.is_tamer(g):
-		_tamer_skills(right, g)
+	if tamer:
+		_tamer_skill(right, g)
 	elif _branch in ["own", "kin", "element"] and (_branch != "element" or NxContent.attack(NxContent.species(g.species)) != &""):      # the skill of the branch it knows from the start
 		var sp := NxContent.species(g.species)
 		var id := {own = sp.signature, kin = NxContent.first_skill(sp), element = NxContent.attack(sp)}[_branch] as StringName
@@ -287,9 +293,12 @@ func _side(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 		col.add_child(UiTheme.label(place_of.call(g), UiTheme.SMALL, UiTheme.DIM, true))
 	_heart(col, g)
 	_builds(col, g, fits)
-	for branch in Growth.branches(g):
-		if not Growth.nodes(g, branch).is_empty():      # the Void has no Element
-			_branch_tile(col, g, branch, fits)
+	if Growth.is_tamer(g):
+		_tamer_pages(col, g, fits)
+	else:
+		for branch in Growth.branches(g):
+			if not Growth.nodes(g, branch).is_empty():      # the Void has no Element
+				_branch_tile(col, g, branch, fits)
 	var room := Control.new()
 	room.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(room)
@@ -432,7 +441,7 @@ func _branch_tile(parent: Control, g: Dictionary, branch: String, fits: Dictiona
 func _tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	var tamer := Growth.is_tamer(g)
 	var all := Growth.nodes(g, _branch).filter(func(n: Dictionary) -> bool:
-		return not n.get("training", false) and (not tamer or n.effect == "passive" or g.skills.has(StringName(n.target))))
+		return not n.get("training", false) and (not tamer or _page_of(n) == _page))
 	var plain := all.filter(func(n: Dictionary) -> bool: return not n.get("mastery", false))
 	# only the stages that have nodes here, so that these are as wide as they can be
 	var tiers := range(1, 5).filter(func(t: int) -> bool: return plain.any(func(n: Dictionary) -> bool: return int(n.get("tier", 1)) == t))
@@ -457,9 +466,7 @@ func _tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	var root_of := {}
 	for n: Dictionary in plain:
 		var key := ""
-		if tamer:
-			key = String(n.target)
-		elif root_of.has(n.needs):
+		if root_of.has(n.needs):
 			key = root_of[n.needs]
 		elif plain.any(func(o: Dictionary) -> bool: return o.needs == n.id):
 			key = n.id
@@ -468,8 +475,6 @@ func _tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	for key: String in chains:
 		if chains[key].is_empty():
 			continue
-		if tamer:
-			rows.add_child(UiTheme.title("Passives" if key == "" else NxContent.tamer_skill(StringName(key)).display_name, 24))
 		var row := _row(rows, 12)
 		for tier: int in tiers:
 			var cell := VBoxContainer.new()
@@ -542,26 +547,87 @@ func _node(parent: Control, g: Dictionary, n: Dictionary, fits: Dictionary) -> v
 		col.add_child(UiTheme.label(why, UiTheme.SMALL, UiTheme.WARN, true))
 
 
-## The skills the tamer may learn: free, as many as its stage allows.
-func _tamer_skills(parent: Control, g: Dictionary) -> void:
-	var most := Growth.picks(g.rank)
-	parent.add_child(UiTheme.label("Skills learned: %d of %d; learning costs no SP." % [g.skills.size(), most]))
-	var row := HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 8)
-	row.add_theme_constant_override("v_separation", 8)
-	parent.add_child(row)
-	for id in NxContent.tamer_skill_ids():
-		var s := NxContent.tamer_skill(id)
-		var known: bool = g.skills.has(id)
-		var b := _button(row, s.display_name, func() -> void:
-			Growth.learn_skill(g, id)
-			_done(g))
-		b.custom_minimum_size.x = 200
-		b.tooltip_text = BattleTerms.tamer_card_text(NxContent.tamer_card(id))
-		b.disabled = known or g.skills.size() >= most or s.tier > Growth.stage(g.rank)
-		if known:
-			b.add_theme_stylebox_override("disabled", UiTheme.tile(UiTheme.JADE_DEEP, UiTheme.GOOD))
-			b.add_theme_color_override("font_disabled_color", UiTheme.TEXT)
+# ---------------------------------------------------------------- the tamer
+
+## The parts of the tamer's tree: the passives, the skills in the order of the stages that open them, the Seal.
+static func pages() -> Array[StringName]:
+	var skills := NxContent.tamer_skill_ids()
+	skills.sort_custom(func(a: StringName, b: StringName) -> bool:
+		var x := NxContent.tamer_skill(a)
+		var y := NxContent.tamer_skill(b)
+		return x.tier < y.tier or x.tier == y.tier and x.display_name < y.display_name)
+	var out: Array[StringName] = [PASSIVES]
+	out.append_array(skills)
+	out.append(SEAL)
+	return out
+
+
+static func _page_of(n: Dictionary) -> StringName:
+	if n.effect != "passive":
+		return StringName(n.target)
+	return SEAL if String(n.value).begins_with("seal") else PASSIVES
+
+
+func _page_name(page: StringName) -> String:
+	match page:
+		PASSIVES: return "Passives"
+		SEAL: return "Seal"
+	return NxContent.tamer_skill(page).display_name
+
+
+## What the tamer pays now, and its passives, skills and Seal to choose from.
+func _tamer_pages(parent: Control, g: Dictionary, fits: Dictionary) -> void:
+	var on := Growth.helped(Growth.TAMER_BRANCH, fits)
+	parent.add_child(UiTheme.label("%s %s: %s" % ["✓" if on else "○", Growth.HELP[Growth.TAMER_BRANCH][0][1], Growth.price_text(on)],
+			UiTheme.SMALL, UiTheme.GOOD if on else UiTheme.DIM))
+	parent.add_child(UiTheme.label("Skills learned: %d of %d" % [g.skills.size(), Growth.picks(g.rank)]))
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 6)
+	parent.add_child(list)
+	for page in pages():
+		var chosen := page == _page
+		var skill := page != PASSIVES and page != SEAL
+		var known: bool = not skill or g.skills.has(page)
+		var col := _press_tile(list, UiTheme.tile(UiTheme.LACQUER_LIGHT.lightened(0.08) if chosen else UiTheme.LACQUER_LIGHT,
+				UiTheme.ACCENT if chosen else Color(UiTheme.BRONZE, 0.35), 7.0, 3 if chosen else 2), true, func() -> void:
+			_page = page
+			if is_instance_valid(_tree_scroll):
+				_tree_scroll.scroll_vertical = 0
+			open(g))
+		var row := _row(col, 8)
+		var name := UiTheme.label(_page_name(page), UiTheme.TEXT_SIZE, UiTheme.ACCENT if chosen else UiTheme.TEXT if known else UiTheme.DIM)
+		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name)
+		var its := NxContent.tamer_nodes().filter(func(n: Dictionary) -> bool: return _page_of(n) == page)
+		var had := its.filter(func(n: Dictionary) -> bool: return g.nodes.has(n.id)).size()
+		var tier := NxContent.tamer_skill(page).tier if skill else 1
+		var state := "%d of %d" % [had, its.size()]
+		if not known:
+			state = "from %s" % NxContent.STAGES[tier - 1] if tier > Growth.stage(g.rank) else "not learned"
+		elif skill:
+			state = "✓  " + state
+		row.add_child(UiTheme.label(state, UiTheme.SMALL, UiTheme.GOOD if known and (skill or had > 0) else UiTheme.DIM))
+
+
+## What the chosen skill does with what is learned of it, and the button that learns it: free, as many as the stage allows.
+func _tamer_skill(parent: Control, g: Dictionary) -> void:
+	if _page == PASSIVES or _page == SEAL:
+		parent.add_child(UiTheme.label("Learned once; they take no slot in a battle." if _page == PASSIVES else "Laid on the ground to catch a wild monster. Every tamer has it.", UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
+		return
+	parent.add_child(UiTheme.label(BattleTerms.tamer_card_text(NxBuild.tamer_card(g, _page)), UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
+	if g.skills.has(_page):
+		return
+	var tier := NxContent.tamer_skill(_page).tier
+	var why := ""
+	if tier > Growth.stage(g.rank):
+		why = "from %s" % NxContent.STAGES[tier - 1]
+	elif g.skills.size() >= Growth.picks(g.rank):
+		why = "no more skills at this stage"
+	var b := _button(parent, "Learn this skill (free)" if why == "" else "Learn this skill: %s" % why, func() -> void:
+		Growth.learn_skill(g, _page)
+		_done(g))
+	b.disabled = why != ""
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 
 
 # ---------------------------------------------------------------- parts
