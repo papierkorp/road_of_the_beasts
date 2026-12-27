@@ -29,10 +29,11 @@ Handover of 2026-12-27.
 - **The inner world** (T86, T90, T91): growing is built there to try; battle and setup use the same growth. Crafts: [crafts.md](inner_world/crafts.md).
 - **Raw files** lie in `raw/` beside `godot/` ([raw/README.md](../raw/README.md)); the originals of 11 models are still on the user's Windows machine (T79).
 - **Next, in this order:**
-  1. **User:** plays the new division, the first 16 monsters to begin with (T114, T113); plays with two builds (T107); growing in the inner world (T91), T90 and T96 later.
-  2. Agent: after that reworks the own skills and T109 by what the user says. Prompts for the 65 new monsters once it is clear they stay (T111).
-  3. Agent: lays the city out on the map with blocks (gate, square, street, guild halls, trading house); **User:** makes its few large pictures ([outside.md](concept_art/overworld/buildings/outside.md); T74).
-  4. Later: the grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105): breadth before depth.
+  1. Agent (a fresh one, with the prompt the user has): reviews the whole progression on its own and reports, changing nothing (T115).
+  2. **User:** plays the new division, the first 16 monsters to begin with (T114, T113); plays with two builds (T107); growing in the inner world (T91), T90 and T96 later.
+  3. Agent: after that reworks the own skills and T109 by what the user says. Prompts for the 65 new monsters once it is clear they stay (T111).
+  4. Agent: lays the city out on the map with blocks (gate, square, street, guild halls, trading house); **User:** makes its few large pictures ([outside.md](concept_art/overworld/buildings/outside.md); T74).
+  5. Later: the grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105): breadth before depth.
 - **Not looked through:** T63, T67, T72 and T84.
 - **Tests:** 129 cases, all pass, run on 2026-12-27, headless.
 
@@ -111,6 +112,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T104 | [Every picture in the pixel look](todo/open/inner_world/T104-every-picture-in-the-pixel-look.md) | open | inner_world |
 | T79 | [Motion Baked into the Model Files](todo/open/monsters/T79-motion-baked-into-the-models.md) | open | monsters |
 | T111 | [Pictures and Models of the 65 New Monsters](todo/open/monsters/T111-pictures-and-models-of-the-64-new-monsters.md) | open | monsters |
+| T115 | [Independent Review of the Progression](todo/open/monsters/T115-independent-review-of-the-progression.md) | open | monsters |
 
 Closed: T66, T68, T69, T71, T75–T78, T80–T82, T102, T103, T106, T108, T110, T112 ([todo/done/](todo/done/)).
 <!-- tasks:end -->
