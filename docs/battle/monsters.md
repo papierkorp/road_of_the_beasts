@@ -96,7 +96,7 @@ A Statue takes one mastery of the paths walked. What raises it by hits or Copies
 
 Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for the tamer.
 
-- **Skill points (SP)** are the one currency of growth, for monsters and the tamer alike. A new monster has 50; **each step inside a stage gives 15,** each stage reached 20: 290 in all. The overworld gives up to 60 more ([overworld.md §1](../overworld/overworld.md#1-what-is-set)).
+- **Skill points (SP)** are the one currency of growth, for monsters and the tamer alike. A new monster has 50; **each step inside a stage gives 15,** each stage reached 20: 290 in all. The overworld gives 50 to 150 more ([overworld.md §1](../overworld/overworld.md#1-what-is-set)).
 - **A node has one of three prices,** by what it does, a training its own (below). One fitting thing of the monster's home takes 25 % off, both 40 % ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)):
 
 | Price | What costs it | Full | One help | Both |

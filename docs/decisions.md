@@ -362,6 +362,8 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-27 | How wild monsters are met | Three against one as the norm; special monsters or areas allow only one against one, and some wild monsters walk in groups | — | the user: it was meant so | [overworld.md §1](overworld/overworld.md#1-what-is-set) |
 | 2026-12-27 | A caught monster keeps its rank | It keeps the rank it had in the wild, and the player spends its SP anew; a working value | — | — | [overworld.md §1](overworld/overworld.md#1-what-is-set) |
 | 2026-12-27 | SP from the overworld | Pills, quests and places give a monster more SP, up to a limit; a working value | — | SP are meant to be scarce, the overworld gives the rest | [overworld.md §1](overworld/overworld.md#1-what-is-set) |
+| 2026-12-27 | Resetting is free for now | Emptying a branch costs nothing; whether it shall cost something, a pill for instance, is decided when more is known; a working value | a price now | the user | [inner_world.md §5](inner_world/inner_world.md#growing-at-home) |
+| 2026-12-27 | A range for the SP of the overworld | A range is set now, the exact limit later; a working value | one fixed limit now | the user cannot say it yet | [overworld.md §1](overworld/overworld.md#1-what-is-set) |
 
 ## Way of Working
 

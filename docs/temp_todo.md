@@ -29,7 +29,7 @@ Handover of 2026-12-27.
 - **The inner world** (T86, T90, T91): growing is built there to try; battle and setup use the same growth. Crafts: [crafts.md](inner_world/crafts.md).
 - **Raw files** lie in `raw/` beside `godot/` ([raw/README.md](../raw/README.md)); the originals of 11 models are still on the user's Windows machine (T79).
 - **Next, in this order:**
-  1. **User:** decides how many masteries a monster has and what resetting costs (T116); **Agent:** builds it.
+  1. **User:** decides on the masteries and on what opens a branch at home (T116); **Agent:** builds it.
   2. **User:** plays the new division three against three, the first 16 monsters to begin with (T114, T113); plays with two builds (T107); growing in the inner world (T91), T90 and T96 later.
   3. Agent: after that reworks the own skills and T109 by what the user says. Prompts for the 65 new monsters once it is clear they stay (T111).
   4. Agent: lays the city out on the map with blocks (gate, square, street, guild halls, trading house); **User:** makes its few large pictures ([outside.md](concept_art/overworld/buildings/outside.md); T74).
@@ -44,14 +44,14 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
 | 1 | Monsters: how many masteries a monster may have | 1, a second by a rare pill; no more counting of nodes | T116 |
-| 2 | Monsters: what a reset costs | free with a fully fitting home, else a cheap pill for the whole monster | T116 |
+| 2 | Home: whether for every branch the first fitting thing opens it and only the second makes it cheaper | yes, 25 % off; what was learned in the wild stays; not for the tamer | T116 |
 | 3 | Progression and economy: what other tamers pay for nodes; the first quest; amounts of Qi and spirit stones | wild full, middle regions one help, strong tamers both; the rest no draft yet | T96 |
 | 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
 | 5 | Inner world: plain grounds (path, paving, gravel, garden grass) | as drafted | T90 |
 | 6 | Crafts: what a sect's own craft offers beside the guild | a recipe or pattern the guild does not have, for a rank with the sect | T94 |
 | 7 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
 | 8 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
-| 9 | Frame: the 16 parts of the milestones; how the 60 SP of the overworld are shared; skills for the overworld | the examples in the task | T67 |
+| 9 | Frame: the 16 parts of the milestones; skills for the overworld | the examples in the task | T67 |
 | 10 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
 
 ## Waiting for the User
@@ -87,7 +87,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T93 | [Arrays and Their Zones](todo/to-clarify/inner_world/T93-arrays.md) | to-clarify | inner_world |
 | T94 | [Crafts as Occupations](todo/to-clarify/inner_world/T94-crafts-as-occupations.md) | to-clarify | inner_world |
 | T100 | [Variants of decorations](todo/to-clarify/inner_world/T100-variants-of-decorations.md) | to-clarify | inner_world |
-| T116 | [How Many Masteries, and What Resetting Costs](todo/to-clarify/monsters/T116-masteries-and-resetting.md) | to-clarify | monsters |
+| T116 | [Masteries, and What Opens a Branch at Home](todo/to-clarify/monsters/T116-masteries-and-what-opens-a-branch.md) | to-clarify | monsters |
 | T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
 | T96 | [Progression and Economy](todo/to-clarify/project/T96-progression-and-economy.md) | to-clarify | project |
