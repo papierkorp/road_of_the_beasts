@@ -218,6 +218,7 @@ static func _species() -> String:
 		var sp := NxContent.species(id)
 		t += _head("%s  ·  %s, %s" % [sp.display_name, NxContent.tree_name(sp.kin), _element(sp)])
 		t += picture(id, 160) + "\n"
+		t += "Copies · %s\n" % NxContent.company_text(sp)
 		t += "%s ★: %s\n" % [NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature), true)]
 		t += _nodes(NxContent.own_nodes(sp), sp)
 	return t

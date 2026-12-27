@@ -25,7 +25,7 @@ The reworked progression ([monsters.md](../../../battle/monsters.md)):
 - **The older own skills of 56 monsters,** one per pair of Kin and Element, with the names of the concept art: for each its own skill (no two alike in kind, shape, cost, damage, reach and what it does besides) and its two masteries; the sign of its Element on its test body. The 13 new skills of an own mastery (3 AP most, 2 to 6 damage), and which passive each replaced.
 - **Own masteries of the first eleven:** all pairs; Galewing, Stoneward, Hivemite and Brinemaw raise their Statue.
 - **Statue traits:** one trigger, an enemy announces an attack on the Statue, for Splinter, Retaliation (1 damage), Last Call; Wrath lasts while such an attack waits; Far Call always acts.
-- **Statue paths and prices:** Firm Stone costs 60 SP, Third Copy and Quick Call 40; Third Copy comes before Vanguard; Loose Plinth and Lasting Copies are gone, the Plinth moves for its own side from its first node.
+- **Statue paths and prices:** Firm Stone costs 60 SP, Further Copy and Quick Call 40; Further Copy comes before Vanguard; Loose Plinth and Lasting Copies are gone, the Plinth moves for its own side from its first node.
 
 Chosen before, still open:
 

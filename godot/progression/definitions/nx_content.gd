@@ -59,6 +59,13 @@ const STATUE_TREE := &"statue"
 ## The effects of a node that raise what a monster gives its Statue.
 const STATUE_EFFECTS: Array[String] = ["copies", "copies_start", "copy_rounds", "statue_hits", "statue_moves", "statue_strides", "copy_hp"]
 const SPECIAL_STAGE := 3
+## How the Copies of a monster come, before any node: how many at the start and at one time, after how many rounds a
+## fallen one is back, the HP and AP a Copy has on top, and the HP it is called with at most (0: no limit).
+const COMPANIES := {
+	&"loner": {name = "Loner", start = 1, most = 1, rounds = 1, hp = 2, ap = 1, cap = 0},
+	&"pair": {name = "Pair", start = 1, most = 2, rounds = 2, hp = 0, ap = 0, cap = 0},
+	&"flock": {name = "Flock", start = 2, most = 3, rounds = 2, hp = 0, ap = 0, cap = 2},
+}
 ## The stages at which an Element opens its three skills: its attack is known, the second can be learned at once.
 const ELEMENT_TIERS: Array[int] = [1, 1, 3]
 const TALENT_NODES: Array[int] = [3, 4, 6]
@@ -160,6 +167,18 @@ static func nodes(sp: NxMonster, nature: StringName = &"", specials: Array = [])
 	out.append_array(stat_nodes(nature))
 	out.append_array(special_nodes(specials))
 	return out
+
+
+## How its Copies come, in words.
+static func company_text(sp: NxMonster) -> String:
+	var c: Dictionary = COMPANIES[sp.company]
+	var t := "%s: starts with %d %s, has %d at one time, a fallen one is back %s" % [c.name, c.start, "Copy" if c.start == 1 else "Copies", c.most,
+			"in the next round" if c.rounds == 1 else "after %d rounds" % c.rounds]
+	if c.hp > 0 or c.ap > 0:
+		t += "; %d HP and %d AP more" % [c.hp, c.ap]
+	if c.cap > 0:
+		t += "; %d HP at most" % c.cap
+	return t
 
 
 ## The skills a monster knows from the start: its own, the attack of its Element and the first of its Kin.
@@ -450,6 +469,8 @@ static func problems() -> Array[String]:
 			continue
 		if not _skills.has(sp.signature):
 			out.append("monster %s: unknown own skill %s" % [id, sp.signature])
+		if not COMPANIES.has(sp.company):
+			out.append("monster %s: its Copies come as the unknown %s" % [id, sp.company])
 		if sp.masteries.size() != 2:
 			out.append("monster %s: %d masteries of its own instead of two" % [id, sp.masteries.size()])
 		for m: Dictionary in sp.masteries:

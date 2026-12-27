@@ -645,7 +645,7 @@ func _kind(g: Dictionary) -> String:
 	if Growth.is_tamer(g):
 		return "The one who tames"
 	var sp := NxContent.species(g.species)
-	return " · ".join(sp.trees.map(func(id: StringName) -> String: return NxContent.tree_name(id)) + [_nature(g)])
+	return " · ".join(sp.trees.map(func(id: StringName) -> String: return NxContent.tree_name(id)) + [_nature(g)] + ([] if sp.company == &"pair" else [NxContent.COMPANIES[sp.company].name]))
 
 
 ## Its stat branch in one word.

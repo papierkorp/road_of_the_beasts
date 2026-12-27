@@ -18,6 +18,13 @@ What a monster is and how it grows. The battle: [battle.md](battle.md).
 - **An attack asks, a Kin answers:** a monster starts with three skills, the attack of its Element, the first of its Kin, which acts at once, and its own; the others are learned. Only own skills deal damage at once.
 - **An own skill is of one of four kinds:** a hunter of Statues (one more announced attack, of an odd shape) · a hunter of Copies (damage at once, 1 at first) · a body (more of a stat) · a trick (a rule of its own). The two monsters of a pair are of different kinds.
 - **Every monster starts alike:** 1 HP, 2 AP, no Movement, 1 Speed; more is trained ([§6](#6-growth)).
+- **How its Copies come belongs to the monster,** one of three kinds, to be tried (T118); the paths of the Statue ([§5](#5-the-statue)) and masteries add to it. Riverclaw and Cragboar are Loners, Sparkflies and Razorcrow Flocks, all others Pairs:
+
+| Kind | Copies at the start | At one time | A fallen Copy is back | Besides |
+|---|---|---|---|---|
+| **Loner** | 1 | 1 | in the next round | 2 HP and 1 AP more |
+| **Pair** | 1 | 2 | after 2 rounds | — |
+| **Flock** | 2 | 3 | after 2 rounds | a Copy has 2 HP at most |
 
 ## 2. Kins
 
@@ -85,7 +92,7 @@ The Statue and the Copies **share the skill points** of their monster. The Statu
 | Path | Foundation | Immortal: its mastery |
 |---|---|---|
 | Stone | Firm Stone (60 SP): the Statue stands 2 announced attacks | Unbroken Stone: it stands one more; 3 hits are the exception |
-| Host | Third Copy (40 SP): 3 Copies at one time | Vanguard: 2 more Copies stand at the start |
+| Host | Further Copy (40 SP): 1 more Copy at one time | Vanguard: 2 more Copies stand at the start |
 | Call | Quick Call (40 SP): the missing Copies come after 1 round | Hale Call: its Copies have 5 HP more |
 | Plinth | Sworn Plinth (20 SP): its own side can push and pull the Statue, 1 square per action | Striding Plinth: it goes as far as the skill moves and stands one more hit |
 
@@ -99,7 +106,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 | Price | What costs it | Full | 25 % off |
 |---|---|---|---|
 | Normal | every node not named below | 20 | 15 |
-| Strong | a skill slot, Brood, Third Copy, Quick Call and their like | 40 | 30 |
+| Strong | a skill slot, Brood, Further Copy, Quick Call and their like | 40 | 30 |
 | Greatest | a hit more for the Statue | 60 | 45 |
 
 - **A wild monster and one of another tamer** have every branch open and pay the full price, those of tamers of later regions 25 % less. A caught one keeps its rank and what it has learned.

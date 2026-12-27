@@ -30,6 +30,13 @@ static func unit(sp: NxMonster, taken, nature: StringName = &"", specials: Array
 	u.max_ap = NxContent.stat_start(nature, &"ap", talent)
 	u.movement = NxContent.stat_start(nature, &"movement", talent)
 	u.speed = NxContent.stat_start(nature, &"speed", talent)
+	var company: Dictionary = NxContent.COMPANIES[sp.company]
+	u.copies_start = company.start
+	u.copies = company.most
+	u.copy_rounds = company.rounds
+	u.copy_hp_cap = company.cap
+	u.max_hp += int(company.hp)
+	u.max_ap += int(company.ap)
 	var own := NxContent.skill(sp.signature)
 	if own.kind == &"passive":            # no card: what it is by itself
 		_give(u, own.gives)

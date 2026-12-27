@@ -219,6 +219,7 @@ func _column(i: int) -> Control:
 	card.add_theme_font_size_override("normal_font_size", 18)
 	card.add_theme_font_size_override("bold_font_size", 18)
 	var t := "[b]HP[/b] %d   [b]AP[/b] %d   [b]Movement[/b] %d   [b]Speed[/b] %d\n" % [NxBattle.copy_hp(u), u.max_ap, u.movement, u.speed]
+	t += "[b]Copies[/b] · %s\n" % NxContent.company_text(sp)
 	for id in u.traits:
 		t += "[b]Passive · %s[/b]: %s\n" % [BattleTerms.TRAITS[id][0], BattleTerms.TRAITS[id][1]]
 	t += "[b]Skills · its own, the attack of its Element, and %d of %d carried[/b] (it knows %d more)\n" % [carried.size(), slots, Growth.known_skills(m).size() - carried.size()]

@@ -235,6 +235,8 @@ func copies_of(st: NxUnit) -> int:
 ## The HP of a Copy of a monster: its HP, and what a mastery of its Statue adds.
 static func copy_hp(m: NxUnit) -> int:
 	var hp := maxi(1, m.max_hp) + m.copy_hp_more
+	if m.copy_hp_cap > 0:
+		hp = mini(hp, m.copy_hp_cap)
 	return mini(hp, BROOD_HP) if m.traits.has(&"brood") else hp
 
 
@@ -3279,7 +3281,7 @@ func _body_called(u: NxUnit) -> void:
 	if u.traits.has(&"oldmoss"):
 		u.gained[&"overgrown"] = clampi(round_no - 1, 0, GROWN_MOST)
 		more += u.gained[&"overgrown"]
-	if not u.traits.has(&"brood"):                  # Brood caps what a Copy is called with
+	if not u.traits.has(&"brood") and u.copy_hp_cap == 0:      # Brood and a flock cap what a Copy is called with
 		u.max_hp += more
 		u.hp += more
 	if u.traits.has(&"everhot"):
