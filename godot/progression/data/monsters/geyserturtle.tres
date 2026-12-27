@@ -12,4 +12,4 @@ look_color = Color(0.66, 0.42, 0.34, 1)
 kin = &"kin_aquatic"
 element = &"elem_fire"
 signature = &"geyser"
-masteries = Array[Dictionary]([{"name": "Boiling Spring", "effect": "hits", "value": 1}, {"name": "Steam Shell", "effect": "trait", "value": "braced"}])
+masteries = Array[Dictionary]([{"name": "Boiling Spring", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}]}, {"name": "Steam Shell", "effect": "trait", "value": "braced"}])

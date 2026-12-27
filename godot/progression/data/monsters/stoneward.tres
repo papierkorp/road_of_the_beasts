@@ -12,4 +12,4 @@ look_color = Color(0.55, 0.5, 0.45, 1)
 kin = &"kin_stone"
 element = &"elem_earth"
 signature = &"bedrock"
-masteries = Array[Dictionary]([{"name": "Mountain Heart", "effect": "copy_hp", "value": 1}, {"name": "Bastion", "effect": "trait", "value": "braced"}])
+masteries = Array[Dictionary]([{"name": "Mountain Heart", "effect": "copy_hp", "value": 5}, {"name": "Bastion", "effect": "trait", "value": "braced"}])

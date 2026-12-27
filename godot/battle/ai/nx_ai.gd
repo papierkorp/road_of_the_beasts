@@ -170,7 +170,7 @@ static func _key(b: NxBattle) -> String:
 	var key := "%d|%d|%s|%d|%s|%d|%d" % [u.index, u.ap, str(u.used), hash(b.terrain), str(b.tamer().used), b.bolts.size(), b.again]
 	key += "|%d|%d|%d" % [b.units.size(), mini(u.walked, 2), int(not u.pending.is_empty()) + 2 * int(b.aiming)]
 	for x in b.units:
-		key += "|%d,%d,%d,%d,%d,%d,%d,%d" % [x.pos.x, x.pos.y, x.hp, x.guard, x.still, x.pace, x.boost, 2 * int(x.stride) + 4 * x.held]
+		key += "|%d,%d,%d,%d,%d,%d,%d,%d" % [x.pos.x, x.pos.y, x.hp, x.guard, x.still, x.pace, x.boost, x.stride + 4 * x.held]
 		key += ",%d,%d,%d,%d,%d,%d" % [x.haste_next, x.grown, x.burning, x.free_steps, x.chase, x.gripped]
 		key += ",%d,%d" % [x.max_ap, hash(x.gained)]
 		key += ",%d,%d,%d,%d,%d,%d" % [x.stoked, x.barbed, x.ebbing, x.further, x.via, x.bloomed]

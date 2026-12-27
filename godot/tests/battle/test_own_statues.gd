@@ -200,7 +200,7 @@ func test_what_happens_as_an_attack_is_announced() -> void:
 	x = _field({twists = [&"shake", &"sap"] as Array[StringName]})
 	_foe(x).pos = Vector2i(4, 4)
 	x.use_skill(0, NORTH)
-	assert_that(_foe(x).pos).is_equal(Vector2i(5, 4))
+	assert_that(_foe(x).pos).is_equal(Vector2i(6, 4))
 	assert_int(x.units[2].hp).is_equal(4)
 
 
@@ -209,7 +209,7 @@ func test_a_twist_comes_on_top_and_pincers_hit_a_statue_twice() -> void:
 	x.use_skill(0, NORTH)
 	_act(x)
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 3))
-	assert_int(x.units[2].ap).is_equal(10)
+	assert_int(x.units[2].ap).is_equal(11)
 	for k in 2:
 		x = _field({twists = [&"pincer"] as Array[StringName]}, 2)
 		x.units[1].max_hp = 3

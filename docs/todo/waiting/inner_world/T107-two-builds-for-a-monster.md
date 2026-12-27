@@ -7,10 +7,10 @@
 
 ## To confirm (chosen without the user)
 
-- “Fits” asks for both helps of Kin and of Element; the other branches do not count.
+- “Fits” asks for both things of Kin and of Element; the other branches do not count. A monster bound to the Heart has two builds too.
 - The second build spends the same SP a second time.
 - Both builds share talent, stat branch and special branch; in the setup a new stat branch deletes the build put aside.
 - When the home no longer fits, the build put aside is kept but cannot be reached until it fits again; its own cheaper nodes are only checked once it is the one in use.
-- **The Void** has no Element and no landmark of its Kin, so it cannot have a second build at home.
+- **The Void** has no Element and no landmark of its Kin, so it can grow its Kin and Element, and have a second build, only by the Heart.
 
 **Done when:** the user has tried it.

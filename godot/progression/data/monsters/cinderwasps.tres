@@ -12,4 +12,4 @@ look_color = Color(0.8, 0.4, 0.2, 1)
 kin = &"kin_swarm"
 element = &"elem_fire"
 signature = &"cindercloud"
-masteries = Array[Dictionary]([{"name": "Second Nest", "effect": "copies", "value": 1, "price": 40}, {"name": "Hot Stingers", "effect": "trait", "value": "sting"}])
+masteries = Array[Dictionary]([{"name": "Second Nest", "effect": "copies", "value": 1, "more": [{"effect": "copy_rounds", "value": 1}]}, {"name": "Hot Stingers", "effect": "trait", "value": "sting"}])

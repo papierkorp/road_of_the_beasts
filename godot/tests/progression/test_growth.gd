@@ -37,57 +37,81 @@ func _learn_all(g: Dictionary, branch: String, fits: Dictionary, most := 99) -> 
 	return done
 
 
-func test_a_node_costs_by_what_it_does_and_with_one_help_a_step_pays_for_it() -> void:
+func test_a_node_costs_by_what_it_does_and_in_a_cheaper_branch_a_step_pays_for_it() -> void:
 	var g := _grown(15)
 	assert_int(Growth.total(g)).is_equal(290)
 	var n: Dictionary = Growth.nodes(g, "kin")[0]
-	for helps in 3:
+	for helps: int in [1, 2]:
 		Growth.empty(g, "kin")
 		Growth.learn(g, "kin", n, {kin = ["ground", "landmark"].slice(0, helps)})
-		assert_int(Growth.spent(g)).is_equal([20, 15, 12][helps])
+		assert_int(Growth.spent(g)).is_equal([0, 20, 15][helps])
 	var who := _who(&"stoneward", [], 15, &"nature_drive")
-	for want: Array in [["bedrock_up1", 20], ["upheaval_up1", 20], ["upheaval_up3", 20], ["shove_up1", 20], ["stat_hp_1", 8], ["stat_hp_2", 10], ["stat_ap_2", 45], ["stat_ap_3", 60], ["stat_movement_1", 18], ["stat_speed_10", 2], ["stat_speed_11", 3], ["stat_speed_99", 11], ["repertoire", 40], ["st_copies", 40], ["st_hits", 60]]:
+	for want: Array in [["bedrock_up1", 20], ["upheaval_up1", 20], ["upheaval_up3", 20], ["shove_up1", 20], ["stat_hp_1", 8], ["stat_hp_2", 10], ["stat_ap_2", 45], ["stat_ap_3", 60], ["stat_movement_1", 18], ["stat_speed_10", 2], ["stat_speed_11", 3], ["stat_speed_99", 11], ["repertoire", 40], ["st_copies", 40], ["st_hits", 60], ["statue_mastery_stone", 0]]:
 		assert_int(_price(who, want[0])).is_equal(want[1])
 	for x in Growth.all_nodes(who):
 		assert_bool(x.get("training", false) or Growth.price(x) == 0 or Growth.PRICES.has(Growth.price(x))).is_true()
 
 
-func test_a_mastery_is_free_from_3_nodes_of_its_branch() -> void:
-	var g := _grown(15)
-	var mastery: Dictionary = Growth.nodes(g, "kin").filter(func(n: Dictionary) -> bool: return n.get("mastery", false))[0]
-	_learn_all(g, "kin", {}, 2)
-	assert_str(Growth.why_not(g, "kin", mastery, {})).is_equal("2 of 3 nodes of the branch")
-	_learn_all(g, "kin", {}, 1)
-	var before := Growth.left(g)
-	Growth.learn(g, "kin", mastery, {})
-	assert_bool(g.nodes.has(mastery.id)).is_true()
-	assert_int(Growth.left(g)).is_equal(before)
+func test_a_monster_has_one_mastery_of_all_its_branches_from_immortal_on() -> void:
+	var masteries := func(g: Dictionary) -> Array: return _open(g).filter(NxContent.is_mastery)
+	assert_array(masteries.call(_grown(11))).is_empty()
+	var g := _grown(12)
+	assert_int(masteries.call(g).size()).is_equal(8)                    # 2 of its own, 3 of its Kin, 3 of its stat branch
+	var left := Growth.left(g)
+	Growth.learn(g, "kin", Growth.nodes(g, "kin")[-1])
+	assert_int(Growth.left(g)).is_equal(left)                           # it is free
+	assert_array(masteries.call(g)).is_empty()
+	Growth.empty(g, "kin")
+	assert_int(masteries.call(g).size()).is_equal(8)
+	g = _who(&"emberfang", ["own_mastery_1", "stat_mastery_hunt", "mastery_overrun"])      # a save with more keeps one
+	Growth.trim(g)
+	assert_int(Growth.masteries_of(g)).is_equal(1)
 
 
 func test_what_is_gone_breaks_the_bond_and_every_point_comes_back() -> void:
 	var g := _grown(15)
-	var fits := {kin = ["ground"], element = []}
+	var fits := {kin = ["ground"], element = ["zone"]}
+	_learn_all(g, "element", {}, 1)                                     # learned in the wild: bound to nothing
 	_learn_all(g, "kin", fits, 3)
-	_learn_all(g, "element", fits, 1)
 	assert_array(Growth.broken(g, fits)).is_empty()
-	assert_array(Growth.broken(g, {kin = ["ground", "landmark"]})).is_empty()
-	assert_array(Growth.broken(g, {})).is_equal(["kin"])               # bought at the full price: not bound
+	assert_array(Growth.broken(g, {kin = ["ground", "landmark"], element = []})).is_empty()
+	assert_array(Growth.broken(g, {kin = [], element = []})).is_equal(["kin"])
 	Growth.empty(g, "kin")
 	assert_int(Growth.spent(g)).is_equal(Growth.price(Growth.nodes(g, "element")[0]))
-	assert_array(Growth.broken(g, {})).is_empty()
+	assert_array(Growth.broken(g, {kin = [], element = []})).is_empty()
 
 
-func test_the_special_branch_of_a_monster_at_home_opens_by_a_pool() -> void:
+func test_the_first_help_opens_a_branch_at_home_and_the_second_makes_it_cheaper() -> void:
+	for branch in Growth.BRANCHES:
+		var g := _grown(15)
+		var keys: Array = Growth.HELP[branch].map(func(help: Array) -> String: return help[0])
+		var n: Dictionary = Growth.nodes(g, branch).filter(func(x: Dictionary) -> bool: return not x.get("mastery", false) and String(x.needs) == "")[0]
+		for shut: Array in [[], [keys[1]]]:                               # the second alone opens nothing
+			assert_str(Growth.why_not(g, branch, n, {branch: shut})).starts_with("closed")
+			assert_bool(Growth.helped(branch, {branch: shut})).is_false()
+		assert_str(Growth.why_not(g, branch, n, {})).is_empty()           # a wild one has it open
+		for has: int in [1, 2]:
+			Growth.empty(g, branch)
+			Growth.learn(g, branch, n, {branch: keys.slice(0, has)})
+			assert_int(Growth.spent(g)).is_equal(Growth.price(n, has == 2))
+			assert_array(Growth.broken(g, {branch: keys.slice(0, has)})).is_empty()
+			assert_array(Growth.broken(g, {branch: []})).is_equal([branch])
+
+
+func test_the_heart_opens_and_cheapens_every_branch_and_loosed_from_it_a_monster_forgets_everything() -> void:
 	var g := _grown(15)
-	var n: Dictionary = Growth.nodes(g, "special").filter(func(x: Dictionary) -> bool: return not x.get("mastery", false) and String(x.needs) == "")[0]
-	assert_str(Growth.why_not(g, "special", n, {special = []})).is_equal("needs a Lotus Pool of its own")
-	assert_str(Growth.why_not(g, "special", n, {})).is_empty()                # a wild one has it open
-	for fits: Dictionary in [{special = ["touch"]}, {special = ["touch", "harmony"]}]:
-		Growth.empty(g, "special")
-		Growth.learn(g, "special", n, fits)
-		assert_int(Growth.spent(g)).is_equal(Growth.price(n, fits.special.size() - 1))
-		assert_array(Growth.broken(g, fits)).is_empty()
-		assert_array(Growth.broken(g, {special = []})).is_equal(["special"])
+	var fits := Growth.all_helps()
+	for branch in Growth.BRANCHES:
+		assert_bool(not Growth.closed(branch, fits) and Growth.helped(branch, fits)).is_true()
+	assert_str(Growth.why_one_build(g, fits)).is_empty()
+	g.heart = true
+	_learn_all(g, "element", {}, 1)
+	_learn_all(g, "kin", fits, 2)
+	Growth.change_build(g)
+	_learn_all(g, "own", fits, 1)
+	Growth.loose(g)
+	assert_int(Growth.left(g)).is_equal(Growth.total(g))
+	assert_bool(g.has("heart") or g.has("other") or not g.bonds.is_empty()).is_false()
 
 
 func test_the_tamer_grows_by_the_same_points() -> void:
@@ -97,8 +121,8 @@ func test_the_tamer_grows_by_the_same_points() -> void:
 	var n: Dictionary = Growth.nodes(t, "tamer").filter(func(x: Dictionary) -> bool: return x.effect != "passive" and int(x.tier) == 1 and String(x.needs) == "")[0]
 	assert_str(Growth.why_not(t, "tamer", n, {})).is_equal("learn the skill first")
 	t.skills.append(StringName(n.target))
-	Growth.learn(t, "tamer", n, {tamer = ["stands", "harmony"]})
-	assert_int(Growth.left(t)).is_equal(33)
+	Growth.learn(t, "tamer", n, {tamer = ["stands"]})
+	assert_int(Growth.left(t)).is_equal(30)
 
 
 func test_a_lower_rank_takes_back_what_was_learned_last() -> void:
@@ -168,38 +192,35 @@ func test_the_element_raises_what_a_monster_gives_its_statue_and_a_path_node_cos
 	var earth := _who(&"stoneward")                                # Earth: hits and a third Copy
 	var plain := NxBuild.monster(earth)
 	assert_array([plain.copies, plain.copies_start, plain.copy_rounds, plain.statue_hits]).is_equal([2, 1, 2, 1])
-	var grown := NxBuild.monster(_who(&"stoneward", ["st_copies", "st_hits", "st_hits2"]))
+	var grown := NxBuild.monster(_who(&"stoneward", ["st_copies", "st_hits", "statue_mastery_stone"]))
 	assert_array([grown.copies, grown.copies_start, grown.copy_rounds, grown.statue_hits]).is_equal([3, 1, 2, 3])
-	assert_array(["st_copies", "st_hits", "st_hits2", "st_start"].map(func(id: String) -> int: return _price(earth, id))).is_equal([40, 60, 60, 60])
+	assert_array(["st_copies", "st_hits"].map(func(id: String) -> int: return _price(earth, id))).is_equal([40, 60])
 	var fire := _who(&"emberfang")                                 # Fire: more Copies, the next sooner
 	assert_bool(_open(_who(&"emberfang", [], 0)).any(func(id: String) -> bool: return id.begins_with("st_"))).is_false()
-	var quick := NxBuild.monster(_who(&"emberfang", ["st_copies", "st_start", "st_rounds"]))
-	assert_array([quick.copies, quick.copies_start, quick.copy_rounds, quick.statue_hits]).is_equal([3, 2, 1, 1])
-	assert_int(NxBattle.copy_hp(NxBuild.monster(_who(&"emberfang", ["st_rounds", "st_hale"])))).is_equal(NxBattle.copy_hp(NxBuild.monster(fire)) + 1)      # Hale Call
+	var quick := NxBuild.monster(_who(&"emberfang", ["st_copies", "statue_mastery_host", "st_rounds"]))
+	assert_array([quick.copies, quick.copies_start, quick.copy_rounds, quick.statue_hits]).is_equal([3, 3, 1, 1])
+	assert_int(NxBattle.copy_hp(NxBuild.monster(_who(&"emberfang", ["st_rounds", "statue_mastery_call"])))).is_equal(NxBattle.copy_hp(NxBuild.monster(fire)) + 5)      # Hale Call
 	var all := Growth.all_nodes(fire).map(func(n: Dictionary) -> String: return n.id)
 	assert_bool(all.has("st_hits") or all.has("st_moves")).is_false()           # two of the four paths, no more
 	var open := _open(_who(&"stoneward", ["st_copies", "st_hits"]))
-	assert_bool(open.has("st_start") and open.has("st_hits2")).is_true()        # both paths walked: a mastery of two
-	assert_bool(_open(_who(&"stoneward", ["st_copies", "st_hits", "st_hits2"])).has("st_start")).is_false()      # one for a Statue
-	assert_bool(_open(_who(&"stoneward", ["st_copies"])).has("st_hits2")).is_false()                             # it ends its path
+	assert_bool(open.has("statue_mastery_host") and open.has("statue_mastery_stone")).is_true()        # both paths walked
+	assert_bool(_open(_who(&"stoneward", ["st_copies"])).has("statue_mastery_stone")).is_false()                 # it ends its path
 	for el in NxContent.element_ids():                                          # every path starts below Immortal
-		assert_int(NxContent.tree_nodes(el).filter(func(n: Dictionary) -> bool: return n.get("group", "") == "statue_mastery").size()).is_equal(2)
+		assert_int(NxContent.tree_nodes(el).filter(func(n: Dictionary) -> bool: return n.get("mastery", false)).size()).is_equal(2)
 
 
 func test_every_branch_ends_in_a_choice_and_a_kin_and_an_element_teach_three_skills() -> void:
 	for id in NxContent.kin_ids() + NxContent.element_ids():
 		assert_int(NxContent.tree(id).skills.size()).is_equal(3)
 	for id in NxContent.natures():
-		assert_int(NxContent.stat_nodes(id).filter(func(n: Dictionary) -> bool: return n.get("group", "") == "stat_mastery").size()).is_equal(3)
-	for id in NxContent.species_ids():                             # its own mastery: one of two, after one upgrade
-		var ups: Array = NxContent.own_nodes(NxContent.species(id)).filter(func(n: Dictionary) -> bool: return not n.get("mastery", false)).map(func(n: Dictionary) -> String: return n.id)
-		assert_bool(_open(_who(id)).has("own_mastery_1")).is_false()
-		var open := _open(_who(id, [ups[0]]))
+		assert_int(NxContent.stat_nodes(id).filter(func(n: Dictionary) -> bool: return n.get("mastery", false)).size()).is_equal(3)
+	for id in NxContent.species_ids():
+		var open := _open(_who(id))
 		assert_bool(open.has("own_mastery_1") and open.has("own_mastery_2")).is_true()
-		assert_bool(_open(_who(id, [ups[0], "own_mastery_1"])).has("own_mastery_2")).is_false()
-	assert_int(NxBuild.monster(_who(&"hivemite", ["own_mastery_2"])).copies).is_equal(3)      # an own mastery may raise the Statue
-	assert_int(_price(_who(&"hivemite"), "own_mastery_2")).is_equal(40)                       # and then costs as a Statue node does
-	assert_int(_price(_who(&"brinemaw"), "own_mastery_2")).is_equal(60)
+		for n in NxContent.own_nodes(NxContent.species(id)):
+			assert_str(NxContent.node_text(n)).is_not_empty()
+	var hive := NxBuild.monster(_who(&"hivemite", ["own_mastery_2"]))      # an own mastery may raise the Statue, and do two things
+	assert_array([hive.copies, hive.copy_rounds]).is_equal([3, 1])
 
 
 func test_a_monster_fights_with_what_it_carries_and_the_tamer_with_its_upgrades() -> void:
@@ -244,19 +265,14 @@ func test_every_monster_starts_alike_and_trains_every_stat_as_often_as_its_point
 	assert_array(stats.call(NxBuild.monster(runner))).is_equal([13, 4, 8, 100])
 
 
-func test_speed_is_trained_point_by_point_and_10_of_them_count_as_a_node() -> void:
+func test_speed_is_trained_point_by_point() -> void:
 	var g := _who(&"emberfang", [], 15, &"nature_runner")
-	for helps in 3:                                                  # a help takes its part off the sum
-		assert_int(Growth.price_of(Growth.next_trainings(g, &"speed", 40), helps)).is_equal([60, 45, 36][helps])
+	assert_int(Growth.price_of(Growth.next_trainings(g, &"speed", 40))).is_equal(60)
+	assert_int(Growth.price_of(Growth.next_trainings(g, &"speed", 40), true)).is_equal(45)      # taken off the sum
 	for n in Growth.next_trainings(g, &"speed", 29):
 		Growth.learn(g, "stats", n)
 	assert_int(NxBuild.monster(g).speed).is_equal(30)
 	assert_int(Growth.spent(g)).is_equal(38)
-	assert_int(Growth.learned(g, "stats").count).is_equal(2)
-	var mastery: Dictionary = Growth.nodes(g, "stats").filter(func(n: Dictionary) -> bool: return n.get("mastery", false))[0]
-	assert_str(Growth.why_not(g, "stats", mastery)).is_equal("2 of 3 nodes of the branch")
-	Growth.learn(g, "stats", Growth.next_trainings(g, &"speed", 1)[0])
-	assert_str(Growth.why_not(g, "stats", mastery)).is_empty()
 
 
 func test_two_builds_spend_the_same_points_and_need_a_home_that_fits() -> void:
@@ -314,12 +330,11 @@ func test_a_training_without_the_one_before_it_is_given_back() -> void:
 	assert_array(g.nodes.keys()).is_equal(["stat_speed_1"])
 
 
-func test_the_stat_branch_ends_a_stage_before_the_others_and_the_slot_comes_last() -> void:
-	var tiers := func(branch: String, what: Callable) -> Array: return Growth.nodes(_who(&"emberfang"), branch).filter(what).map(func(n: Dictionary) -> int: return int(n.tier))
-	var mastery := func(n: Dictionary) -> bool: return n.get("mastery", false)
-	assert_array(tiers.call("stats", mastery)).is_equal([3, 3, 3])
-	assert_array(tiers.call("kin", mastery)).is_equal([4, 4, 4])
-	assert_array(tiers.call("kin", func(n: Dictionary) -> bool: return n.effect == "slot")).is_equal([4])
+func test_every_mastery_and_the_skill_slot_open_at_immortal() -> void:
+	for branch in Growth.BRANCHES:
+		for n in Growth.nodes(_who(&"emberfang"), branch):
+			if n.get("mastery", false) or n.effect == "slot":
+				assert_int(int(n.tier)).is_equal(4)
 
 
 func test_the_branch_of_ap_makes_nothing_else_cheap_and_the_others_two_stats() -> void:

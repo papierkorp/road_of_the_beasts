@@ -13,7 +13,9 @@ var fits_of := func(_g: Dictionary) -> Dictionary: return {}
 var place_of := func(_g: Dictionary) -> String: return ""
 ## What else the list offers for one who grows: {text, act: func(g), able: func(g) -> bool}; the card closes first.
 var visits: Array[Dictionary] = []
-## Opened by the setup of the battle, to try things out: the rank is set there, and emptying a branch costs nothing.
+## Who is bound to the Heart of the World, `func() -> Dictionary` ({}: nobody); not set where there is no Heart.
+var at_heart := Callable()
+## Opened by the setup of the battle, to try things out: the rank is set there, and trainings can be taken back.
 var trying := false
 
 const PICTURES := "res://look/figures/monsters/%s.png"
@@ -124,7 +126,7 @@ func _small_card(parent: Control, g: Dictionary) -> void:
 	words.add_child(UiTheme.label(_kind(g), UiTheme.SMALL, UiTheme.DIM))
 	words.add_child(UiTheme.label(_standing(g), UiTheme.SMALL, UiTheme.TEXT, true))
 	words.add_child(UiTheme.label("%d of %d SP left" % [Growth.left(g), Growth.total(g)], UiTheme.TEXT_SIZE,
-			UiTheme.ACCENT if Growth.left(g) >= Growth.price({effect = "push"}, 2) else UiTheme.DIM))
+			UiTheme.ACCENT if Growth.left(g) >= Growth.price({effect = "push"}, true) else UiTheme.DIM))
 	var place := UiTheme.label(place_of.call(g), UiTheme.SMALL, UiTheme.DIM, true)
 	place.custom_minimum_size.y = 60
 	place.max_lines_visible = 2
@@ -183,13 +185,13 @@ func _acts(row: HBoxContainer, g: Dictionary, wide: bool) -> void:
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
-## The price of a branch now: jade at the lowest, gold with one help.
+## The price of a branch now: jade when it is cheaper.
 func _cost(branch: String, fits: Dictionary, named: bool) -> Control:
-	var helps := Growth.helped(branch, fits)
+	var cheaper := Growth.helped(branch, fits)
 	var closed := Growth.closed(branch, fits)
-	var color: Color = [UiTheme.DIM, UiTheme.ACCENT, UiTheme.GOOD][helps]
-	var number := UiTheme.label("–" if closed else "full" if helps == 0 else Growth.price_text(helps), UiTheme.TEXT_SIZE, color)
-	number.tooltip_text = "Closed: it needs a Lotus Pool of its own beside its home." if closed else "What the home takes off the price of every node of this branch."
+	var color: Color = UiTheme.GOOD if cheaper else UiTheme.DIM
+	var number := UiTheme.label("–" if closed else Growth.price_text(true) if cheaper else "full", UiTheme.TEXT_SIZE, color)
+	number.tooltip_text = "Closed, opens with: %s" % Growth.HELP[branch][0][1] if closed else "What the home takes off the price of every node of this branch."
 	number.mouse_filter = Control.MOUSE_FILTER_STOP
 	if not named:
 		return number
@@ -225,11 +227,12 @@ func open(g: Dictionary) -> void:
 	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(head)
 	var had := Growth.learned(g, _branch)
-	var free := trying or (fits.get(_branch, []) as Array).size() == 2
-	var wipe := _button(bar, "Empty the branch: %d SP back%s" % [had.sp, "" if free else " (costs Qi, how much is open)"], func() -> void:
+	var wipe := _button(bar, "Empty the branch: %d SP back" % had.sp, func() -> void:
 		Growth.empty(g, _branch)
 		_done(g))
-	wipe.disabled = had.count == 0
+	wipe.disabled = had.count == 0 or Growth.closed(_branch, fits)
+	if Growth.closed(_branch, fits):
+		wipe.tooltip_text = "A closed branch can be neither learned nor emptied."
 	if not _list.is_empty():
 		_button(bar, "Back to the list", func() -> void: open_list(_list.title, _list.all))
 	_button(bar, "Close" if not _list.is_empty() else "Close (%s)" % UiTheme.key_text(&"pause"), close)
@@ -282,6 +285,7 @@ func _side(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	words.add_child(UiTheme.label("%d of %d SP left" % [Growth.left(g), Growth.total(g)], 26, UiTheme.ACCENT))
 	if place_of.call(g) != "":
 		col.add_child(UiTheme.label(place_of.call(g), UiTheme.SMALL, UiTheme.DIM, true))
+	_heart(col, g)
 	_builds(col, g, fits)
 	for branch in Growth.branches(g):
 		if not Growth.nodes(g, branch).is_empty():      # the Void has no Element
@@ -307,6 +311,33 @@ func _side(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 		_done(g))
 	for b: Button in aids.get_children():
 		b.add_theme_font_size_override("font_size", UiTheme.SMALL)
+
+
+## Binds a monster to the Heart, which opens and cheapens all its branches, or looses it again.
+func _heart(parent: Control, g: Dictionary) -> void:
+	if at_heart.is_null() or Growth.is_tamer(g):
+		return
+	var who: Dictionary = at_heart.call()
+	if who.is_empty():
+		_button(parent, "Bind to the Heart: every branch open, −%d %%" % Growth.HELP_OFF, func() -> void:
+			g.heart = true
+			_done(g))
+	elif not g.get("heart", false):
+		parent.add_child(UiTheme.label("The Heart holds %s" % Growth.name_of(who), UiTheme.SMALL, UiTheme.DIM, true))
+	else:
+		_button(parent, "Release from the Heart", func() -> void:
+			var ask := ConfirmationDialog.new()
+			ask.theme = _panel.theme
+			ask.title = "Release from the Heart"
+			ask.dialog_text = "%s forgets everything it has learned, in both builds. All skill points come back." % Growth.name_of(g)
+			ask.ok_button_text = "Release"
+			ask.confirmed.connect(func() -> void:
+				Growth.loose(g)
+				ask.queue_free()
+				_done(g))
+			ask.canceled.connect(ask.queue_free)
+			add_child(ask)
+			ask.popup_centered())
 
 
 ## The two builds of a monster: the one it has now, and the change to the other.
@@ -349,7 +380,7 @@ func _training(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 		col.add_child(UiTheme.title(str(now[stat]), 40))
 		var known := Growth.nodes(g, "stats").filter(func(n: Dictionary) -> bool: return n.effect == String(stat) and n.get("training", false) and g.nodes.has(n.id))
 		col.add_child(UiTheme.label("trained %d times" % known.size(), UiTheme.SMALL, UiTheme.DIM))
-		for times: int in ([1, 10] if int(s.part) > 1 else [1]):      # Speed grows in small steps: ten at once, too
+		for times: int in ([1, 10] if int(s.row) > 1 else [1]):      # Speed grows in small steps: ten at once, too
 			var next := Growth.next_trainings(g, stat, times)
 			var cost := Growth.price_of(next, Growth.helped("stats", fits))
 			var acts := _row(col, 6)
@@ -368,7 +399,7 @@ func _training(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 				less.disabled = known.is_empty()
 
 
-## A branch to choose: its name, its price now, what is learned, and what makes it cheaper.
+## A branch to choose: its name, its price now, what is learned, what opens it and what makes it cheaper.
 func _branch_tile(parent: Control, g: Dictionary, branch: String, fits: Dictionary) -> void:
 	var helps: Array = fits.get(branch, [])
 	var chosen := branch == _branch
@@ -387,7 +418,9 @@ func _branch_tile(parent: Control, g: Dictionary, branch: String, fits: Dictiona
 	if Growth.closed(branch, fits):
 		head.add_child(UiTheme.label("closed", UiTheme.TEXT_SIZE, UiTheme.WARN))
 	else:
-		head.add_child(UiTheme.label(Growth.price_text(price), UiTheme.TEXT_SIZE, [UiTheme.TEXT, UiTheme.ACCENT, UiTheme.GOOD][price]))
+		head.add_child(UiTheme.label(Growth.price_text(price), UiTheme.TEXT_SIZE, UiTheme.GOOD if price else UiTheme.TEXT))
+	if g.get("heart", false):
+		return
 	var bond: Array = g.bonds.get(branch, [])
 	for help: Array in Growth.HELP[branch]:
 		var on := helps.has(help[0])
@@ -451,7 +484,7 @@ func _tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	var masteries := all.filter(func(n: Dictionary) -> bool: return n.get("mastery", false))
 	if masteries.is_empty():
 		return
-	rows.add_child(UiTheme.title("Mastery: one of these %d" % masteries.size(), 26))
+	rows.add_child(UiTheme.title("Mastery: a monster has one, of all its branches", 26))
 	var last := _row(rows, 12)
 	for n: Dictionary in masteries:
 		var cell := VBoxContainer.new()

@@ -12,4 +12,4 @@ look_color = Color(0.42, 0.36, 0.34, 1)
 kin = &"kin_winged"
 element = &"elem_fire"
 signature = &"ashtalons"
-masteries = Array[Dictionary]([{"name": "Ember Sight", "effect": "trait", "value": "bloodscent"}, {"name": "Ash Brood", "effect": "copy_rounds", "value": 1, "price": 40}])
+masteries = Array[Dictionary]([{"name": "Ember Sight", "effect": "trait", "value": "bloodscent"}, {"name": "Ash Brood", "effect": "copy_rounds", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])

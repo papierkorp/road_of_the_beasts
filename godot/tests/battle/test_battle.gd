@@ -265,8 +265,8 @@ func test_an_own_skill_does_one_thing_besides_when_it_acts() -> void:
 	x._apply_skill(a, a.skills[2], 0)                              # Undertow: Flows toward the Copy
 	assert_int(x.ground(Vector2i(5, 3))).is_equal(NxBattle.FLOW_S)
 	var before := a.boost
-	x._apply_skill(a, a.skills[3], 0)                              # Searing Roar: 1 AP more in its next turn
-	assert_int(a.boost).is_equal(before + 1)
+	x._apply_skill(a, a.skills[3], 0)                              # Searing Roar: 2 AP more in its next turn
+	assert_int(a.boost).is_equal(before + 2)
 
 
 func test_the_passives_of_scaled_winged_flora_and_spirit() -> void:
@@ -281,12 +281,12 @@ func test_the_passives_of_scaled_winged_flora_and_spirit() -> void:
 	foe2.pos = Vector2i(6, 0)
 	foe.pending = {skill = 1, dir = 0}                             # Rend north: it marks the square of A
 	assert_int(x.step_cost()).is_equal(1)                          # a step out of it costs what any step costs
-	foe.traits.append(&"braced")                                   # its announced attack waits: 1 less
+	foe.traits.append(&"braced")                                   # its announced attack waits: no damage
 	x._damage(foe, 2, "test", &"skill")
-	assert_int(foe.hp).is_equal(2)
+	assert_int(foe.hp).is_equal(3)
 	foe.pending = {}
 	x._damage(foe, 1, "test", &"skill")
-	assert_int(foe.hp).is_equal(1)
+	assert_int(foe.hp).is_equal(2)
 	foe2.pos = Vector2i(3, 0)
 	x.units[1].pos = Vector2i(0, 0)
 	x.use_skill(0, 0)                                              # Snare takes the second and third square ahead
@@ -1247,7 +1247,7 @@ func test_scaled_and_winged() -> void:
 	x.use_skill(0, 0)
 	assert_that(x.units[2].pos).is_equal(Vector2i(2, 3))
 	assert_int(x.ground(Vector2i(2, 4))).is_equal(NxBattle.BLOCK)
-	assert_bool(x.units[2].ward).is_true()
+	assert_int(x.units[2].guard).is_equal(1)
 	x = _duel([&"gust"], [&"flyby", &"strongarm"])
 	x.units[1].pos = Vector2i(6, 0)
 	x.units[3].pos = Vector2i(3, 2)
@@ -1288,7 +1288,7 @@ func test_stone_and_flora() -> void:
 	x._push(x.units[3], Vector2i(0, -1), 2)
 	assert_array([x.units[2].pos, x.units[3].pos]).is_equal([Vector2i(3, 4), Vector2i(2, 4)])
 	_until_turn_of(x, x.units[2])
-	assert_bool(x.units[2].fast or x.can_use(0)).is_false()        # until its next turn, once a battle
+	assert_array([x.units[2].fast, x.can_use(0)]).is_equal([false, true])      # until its next turn, and then again
 	x = _duel([&"thrash"], [&"entangle"])
 	x.units[3].pos = Vector2i(2, 3)
 	x.use_skill(0, 0)
@@ -1322,7 +1322,7 @@ func test_spirit_and_swarm() -> void:
 	assert_array([x.units[2].pos, x.units[0].pos]).is_equal([Vector2i(3, 6), Vector2i(3, 4)])
 	assert_bool(x.units[2].ward).is_true()
 	x.units[2].used.clear()
-	assert_bool(x.can_use(0)).is_false()                           # once a battle
+	assert_bool(x.can_use(0)).is_true()                            # in every turn
 	x = _duel([&"jostle"], [], 2)
 	x.units[1].pos = Vector2i(6, 0)
 	x.units[3].pos = Vector2i(2, 4)
@@ -1335,7 +1335,7 @@ func test_spirit_and_swarm() -> void:
 	assert_that(x.units[2].pos).is_equal(Vector2i(1, 0))
 	x = _duel([&"split"], [&"burstout"])
 	x.use_skill(0, 0)
-	assert_that(x.units[3].pos).is_equal(Vector2i(3, 2))           # Burst Out
+	assert_that(x.units[3].pos).is_equal(Vector2i(3, 1))           # Burst Out
 	var made := x.living(0)
 	assert_int(made.size()).is_equal(2)
 	assert_bool(made.all(func(u: NxUnit) -> bool: return u.hp == 1 and u.movement == 0 and u.sprout and not x.queue.has(u.index))).is_true()
@@ -1467,21 +1467,21 @@ func test_masteries_that_lengthen_what_a_kin_does() -> void:
 	x.use_skill(0, 0)
 	x.units[3].pos = Vector2i(3, 3)
 	x.use_skill(1, 0)
-	assert_int(x.units[2].free_steps).is_equal(2)                  # Sky Dance
+	assert_int(x.units[2].free_steps).is_equal(4)                  # Sky Dance: 2 for each
 	x = _duel([&"push"], [&"monolith", &"reserve"])
 	x.end_turn()
 	assert_bool(x.units[2].brace).is_true()
-	assert_int(x.units[2].boost).is_equal(1)                       # Reserve: 1 and no more
-	x = _duel([&"push"], [&"hunt", &"firstblow"])
-	x.units[3].hp = 2                                              # First Blow: 2 damage
+	assert_int(x.units[2].boost).is_equal(4)                       # Reserve: 4 at most
+	x = _duel([&"push"], [&"hunt"])
+	x.units[3].hp = 1
 	x.use_skill(0, 0)
 	assert_bool(x.units[3].alive).is_false()
-	assert_int(x.units[2].ap).is_equal(8)
+	assert_array([x.units[2].ap, x.can_use(0)]).is_equal([9, true])         # Hunt
 	x = _duel([&"push"])
 	x.units[3].traits = [&"sting"] as Array[StringName]
 	x.units[3].hp = 1
 	x.use_skill(0, 0)
-	assert_int(x.units[2].hp).is_equal(2)                          # Last Sting
+	assert_bool(x.units[2].alive).is_false()                          # Last Sting
 	x = _duel([&"snare", &"snare"], [&"roots"])                    # Roots: from the Statue at (3, 6)
 	x.units[2].pos = Vector2i(0, 5)
 	x.units[3].pos = Vector2i(3, 4)

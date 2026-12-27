@@ -1,7 +1,7 @@
 # T113 · An Own Skill for Every Monster
 
 **Decided:** Kin is position, Element the announced attack, damage at once belongs to own skills; four kinds of own skills, the two monsters of a pair of different kinds; masteries by the new division; all own skills made and measured before the user plays ([decisions.md](../../../decisions.md), Battle).
-**Built/Measured:** all 129 own skills with upgrades and two masteries each, all in the special pool; measured with the AI ([S076](../../../simulation_log.md)): 35 to 66 wins of 100 one against one. Four upgrades changed after it, not measured. Not played.
+**Built/Measured:** all 129 own skills with upgrades and two masteries each, all in the special pool; measured with the AI ([S076](../../../simulation_log.md)): 35 to 66 wins of 100 one against one. Four upgrades and most masteries changed after it, not measured (T116). Not played.
 **Waiting for:** the user plays with them.
 **Prerequisites:** —
 **Sources:** [monsters.md](../../../battle/monsters.md), T114, S073 to S076. The overview of the game shows every skill.

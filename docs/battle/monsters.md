@@ -70,14 +70,13 @@ The Element gives **the announced attack,** always with its monster: 2 AP, 2 dam
 
 | Branch | Nodes | What stands in it |
 |---|---|---|
-| **Kin** | up to 12 | its passive (Qi Gathering) · its skills (the second at Foundation, the special one at Core) and their upgrades · 1 skill slot (Immortal) · a mastery, **one of three:** for its first skill, its special one, its passive |
-| **Element** | up to 12 | the upgrades of its attack · 2 skills (Qi Gathering, Core) and their upgrades · its Statue: a trait, two paths, a mastery, **one of two** ([§5](#5-the-statue)) |
-| **The monster itself** | up to 3 | the upgrades of its own skill · a mastery, **one of two** ([§8](#8-the-monsters)) |
-| **Stat branch** | the trainings | the four stats ([§6](#6-growth)) · a mastery, **one of three,** at Core; one of four branches, drawn |
+| **Kin** | up to 12 | its passive (Qi Gathering) · its skills (the second at Foundation, the special one at Core) and their upgrades · 1 skill slot (Immortal) · three masteries: for its first skill, its special one, its passive |
+| **Element** | up to 12 | the upgrades of its attack · 2 skills (Qi Gathering, Core) and their upgrades · its Statue: a trait, two paths, each with a mastery ([§5](#5-the-statue)) |
+| **The monster itself** | up to 3 | the upgrades of its own skill · two masteries ([§8](#8-the-monsters)) |
+| **Stat branch** | the trainings | the four stats ([§6](#6-growth)) · three masteries; one of four branches, drawn |
 | **Special branch** | 3 to 6 | own skills of other monsters ([§7](#7-talent-and-the-special-pool)); opens at Core; no mastery |
 
-- **Every branch but the special one ends in a choice:** the monster takes one of its masteries at Immortal (stat branch: at Core), free but where it says a price.
-- **A mastery opens with 3 nodes learned in its branch,** an own one with 1 upgrade of its own skill; that of a Statue needs only the node before it.
+- **A monster has one mastery,** chosen from all its branches at Immortal; it is free and changes how the monster is played. That of a Statue path needs the node before it, no other needs any. A rare pill allows a second (not built, T87).
 
 ## 5. The Statue
 
@@ -85,27 +84,25 @@ The Statue and the Copies **share the skill points** of their monster. The Statu
 
 | Path | Foundation | Immortal: its mastery |
 |---|---|---|
-| Stone | Firm Stone (60 SP): the Statue stands 2 announced attacks | Unbroken Stone (60 SP): it stands one more; 3 hits are the exception |
-| Host | Third Copy (40 SP): 3 Copies at one time | Vanguard (60 SP): 2 Copies stand at the start |
-| Call | Quick Call (40 SP): the missing Copies come after 1 round | Hale Call: its Copies have 1 HP more |
-| Plinth | Sworn Plinth (20 SP): its own side can push and pull the Statue, 1 square per action | Striding Plinth: it goes as far as the skill moves |
-
-A Statue takes one mastery of the paths walked. What raises it by hits or Copies costs 40 or 60 SP, masteries of single monsters too.
+| Stone | Firm Stone (60 SP): the Statue stands 2 announced attacks | Unbroken Stone: it stands one more; 3 hits are the exception |
+| Host | Third Copy (40 SP): 3 Copies at one time | Vanguard: 2 more Copies stand at the start |
+| Call | Quick Call (40 SP): the missing Copies come after 1 round | Hale Call: its Copies have 5 HP more |
+| Plinth | Sworn Plinth (20 SP): its own side can push and pull the Statue, 1 square per action | Striding Plinth: it goes as far as the skill moves and stands one more hit |
 
 ## 6. Growth
 
 Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for the tamer.
 
 - **Skill points (SP)** are the one currency of growth, for monsters and the tamer alike. A new monster has 50; **each step inside a stage gives 15,** each stage reached 20: 290 in all. The overworld gives 50 to 150 more ([overworld.md §1](../overworld/overworld.md#1-what-is-set)).
-- **A node has one of three prices,** by what it does, a training its own (below). One fitting thing of the monster's home takes 25 % off, both 40 % ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)):
+- **A node has one of three prices,** by what it does, a training its own (below). At home a branch must be opened, and a second fitting thing takes 25 % off ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)):
 
-| Price | What costs it | Full | One help | Both |
-|---|---|---|---|---|
-| Normal | every node not named below | 20 | 15 | 12 |
-| Strong | a skill slot, Brood, Third Copy, Quick Call and their like | 40 | 30 | 24 |
-| Greatest | a hit more, a Copy more at the start | 60 | 45 | 36 |
+| Price | What costs it | Full | 25 % off |
+|---|---|---|---|
+| Normal | every node not named below | 20 | 15 |
+| Strong | a skill slot, Brood, Third Copy, Quick Call and their like | 40 | 30 |
+| Greatest | a hit more for the Statue | 60 | 45 |
 
-- **A wild monster and one of another tamer** pay the full price. A caught one keeps its rank; its SP are free to be spent anew.
+- **A wild monster and one of another tamer** have every branch open and pay the full price. A caught one keeps its rank and what it has learned.
 - **Skills carried:** 2 at Qi Gathering and Foundation, 3 at Core and Immortal; one more by the slot of its Kin. **Its own skill and the attack of its Element are always with it and take no place;** the first skill of its Kin takes one. Which skills it carries is chosen before the battle.
 
 **Training the stats:** every monster can train all four from the start, as often as its SP allow, by 1 each; the more it has of a stat, the dearer the next training. Its **stat branch,** one of four, drawn when it spawns, makes its **strengths** cheap: Drive AP alone · Warden HP and Movement · Brawler HP and Speed · Runner Movement and Speed.
@@ -117,9 +114,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 | Movement | 0 | 8 | 12, then 4 more | 18, then 6 more |
 | Speed | 1 | 100 | 1, and 1 more after every 20 | 2, and 1 more after every 10 |
 
-**10 trainings of Speed count as one node** for the mastery.
-
-**Two builds:** a monster whose home fits its Kin and its Element in all four things ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)) keeps two builds and changes between them; the same SP are spent a second time in the other.
+**Two builds:** a monster whose home fits its Kin and its Element in all four things ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)), or that is bound to the Heart, keeps two builds and changes between them; the same SP are spent a second time in the other.
 
 ## 7. Talent and the Special Pool
 
@@ -136,4 +131,4 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 
 ## 8. The Monsters
 
-The overview shows each. **An own mastery** is a skill (without upgrades), a passive, a change to its own skill or something for its Statue (one more hit or Copy, Copies sooner or with 1 HP more).
+The overview shows each. **An own mastery** is a skill (without upgrades), a passive, a change to its own skill or something for its Statue (one more hit and safety beside it, more Copies, Copies sooner or with 5 HP more).

@@ -12,4 +12,4 @@ look_color = Color(0.54, 0.5, 0.46, 1)
 kin = &"kin_beast"
 element = &"elem_earth"
 signature = &"rockburst"
-masteries = Array[Dictionary]([{"name": "Stone Hide", "effect": "trait", "value": "heavy"}, {"name": "Quarry Wall", "effect": "statue_hits", "value": 1, "price": 60}])
+masteries = Array[Dictionary]([{"name": "Stone Hide", "effect": "trait", "value": "heavy"}, {"name": "Quarry Wall", "effect": "statue_hits", "value": 1, "more": [{"effect": "trait", "value": "clamshut"}]}])

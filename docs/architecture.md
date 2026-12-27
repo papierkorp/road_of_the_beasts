@@ -57,7 +57,7 @@ The definitions, loaded once from `data/` by a registry and checked there.
 | `SkillDef` | id, name, `kind`, cost, damage, push (below 0 a pull), shape, reach, hits to a Statue, `also`, what terrain it lays, up to three `UpgradeDef` |
 | `UpgradeDef` | name, `effect`, value |
 | `BranchDef` | a Kin, an Element, a stat branch, the Statue paths or the special pool: its kind and its nodes |
-| `NodeDef` | id, name, tier, `needs`, `effect`, target, value, price in skill points, mastery group, the branches it shuts out |
+| `NodeDef` | id, name, tier, `needs`, `effect`, target, value, price in skill points, whether it is a mastery, the branches it shuts out |
 | `TamerSkillDef` | id, name, kind, the stage that opens it, its values; its upgrades are `NodeDef` of the tamer branch |
 | `Content` | the registry: `species(id)`, `skill(id)`, `branch(id)`, `tamer_skill(id)`, lists of ids, `problems()` |
 
@@ -75,9 +75,9 @@ The single monster and the tamer as the save keeps them, and the builder that tu
 
 | Class | What it holds |
 |---|---|
-| `MonsterRecord` | species id; what it drew at spawn (talent, stat branch, special nodes); its rank; the nodes taken, the mastery chosen per branch; the skills it carries |
+| `MonsterRecord` | species id; what it drew at spawn (talent, stat branch, special nodes); its rank; the nodes taken, its mastery; what each branch is bound to; whether it is bound to the Heart; the skills it carries |
 | `TamerRecord` | its rank; the skills learned and carried; the upgrades and passives taken |
-| `Growth` | stages and steps, skill points, the price of a node by its helps, masteries, the bond, slots, the tiers a stage opens ([monsters.md §6](battle/monsters.md#6-growth), [tamer.md §2](battle/tamer.md#2-stages)) |
+| `Growth` | stages and steps, skill points, the price of a node, what opens a branch and makes it cheaper, masteries, the bond, slots, the tiers a stage opens ([monsters.md §6](battle/monsters.md#6-growth), [tamer.md §2](battle/tamer.md#2-stages)) |
 | `Spawner` | draws a new `MonsterRecord` for a species with a given rng: talent, stat branch, special branch, and for a wild one its first nodes |
 | `Builder` | `fighter(record) -> Fighter` and `tamer(record) -> TamerLoadout`; checks the record against growth (skill points, slots, tiers) |
 

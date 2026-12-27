@@ -12,4 +12,4 @@ look_color = Color(0.62, 0.52, 0.38, 1)
 kin = &"kin_stone"
 element = &"elem_earth"
 signature = &"gateslam"
-masteries = Array[Dictionary]([{"name": "Shut Out", "effect": "trait", "value": "gatepin"}, {"name": "Second Gate", "effect": "statue_hits", "value": 1, "price": 60}])
+masteries = Array[Dictionary]([{"name": "Shut Out", "effect": "trait", "value": "gatepin", "more": [{"effect": "also", "value": "twice"}]}, {"name": "Second Gate", "effect": "statue_hits", "value": 1, "more": [{"effect": "trait", "value": "clamshut"}]}])

@@ -12,4 +12,4 @@ look_color = Color(0.6, 0.75, 0.7, 1)
 kin = &"kin_aquatic"
 element = &"elem_wind"
 signature = &"weightless"
-masteries = Array[Dictionary]([{"name": "Glider", "effect": "trait", "value": "aloft"}, {"name": "Long Glide", "effect": "trait", "value": "stride"}])
+masteries = Array[Dictionary]([{"name": "Glider", "effect": "trait", "value": "aloft"}, {"name": "Long Glide", "effect": "trait", "value": "raptor"}])

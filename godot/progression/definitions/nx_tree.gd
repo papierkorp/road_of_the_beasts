@@ -26,7 +26,7 @@ extends Resource
 ## Kin: the skill known from the start, that of Foundation, that of Core (its special one). Element: its announced attack,
 ## known from the start and always carried, the skill of Qi Gathering, that of Core. Special pool: the own skills it holds.
 @export var skills: Array[StringName] = []
-## Kin, stat branch: traits of which a monster takes one, at Immortal or, of a stat branch, at Core.
+## Kin, stat branch: traits, open at Immortal; a monster has one mastery of all its branches.
 @export var masteries: Array[StringName] = []
 ## {id, name, needs, effect, target, value, tier}: `tier` is the stage that opens the node.
 @export var nodes: Array[Dictionary] = []

@@ -20,9 +20,9 @@ After playing:
 ## To confirm (chosen without the user)
 
 - **The prices** of all trainings and where each stat ends (HP 13, AP 5 and 4, Movement 8, Speed 100).
-- **10 trainings of Speed count as one node** for the mastery; a help takes its part off the sum of the Speed trainings.
+- **The 25 % at home** come off the sum of the Speed trainings, not off each.
 - **50 SP at the start** in place of 30 and two given first steps.
-- **Talent:** Gifted has 1 more of its first strength for nothing (of Speed 10), Blessed of both. **Drive has one strength,** so Blessed gives it no more of a stat than Gifted.
+- **Talent:** Gifted has 1 more of its first strength for nothing (of Speed 10), Blessed of both.
 - **The masteries of the four branches:** Drive has Relentless, Eager and Reserve; Raptor, which would have gone with its branch, went to Runner.
 - What changes Speed in the battle stays at 10, ten trainings.
 - **Random monsters** spend about 60 of 100 purchases on trainings (Speed in rows of up to 10), 75 of 100 of these on their strengths.

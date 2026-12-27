@@ -12,4 +12,4 @@ look_color = Color(0.6, 0.75, 0.7, 1)
 kin = &"kin_beast"
 element = &"elem_wind"
 signature = &"galewake"
-masteries = Array[Dictionary]([{"name": "Second Wind", "effect": "also", "value": "twice"}, {"name": "Pack Call", "effect": "copy_rounds", "value": 1, "price": 40}])
+masteries = Array[Dictionary]([{"name": "Second Wind", "effect": "also", "value": "twice"}, {"name": "Pack Call", "effect": "copy_rounds", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])

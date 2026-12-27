@@ -12,4 +12,4 @@ look_color = Color(0.24, 0.26, 0.4, 1)
 kin = &"kin_winged"
 element = &"elem_shadow"
 signature = &"moonring"
-masteries = Array[Dictionary]([{"name": "Waning Moon", "effect": "twist", "value": "reverse"}, {"name": "Moon Flock", "effect": "copies", "value": 1, "price": 40}])
+masteries = Array[Dictionary]([{"name": "Waning Moon", "effect": "twist", "value": "reverse"}, {"name": "Moon Flock", "effect": "copies", "value": 1, "more": [{"effect": "copy_rounds", "value": 1}]}])

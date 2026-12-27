@@ -12,4 +12,4 @@ look_color = Color(0.24, 0.48, 0.66, 1)
 kin = &"kin_scaled"
 element = &"elem_water"
 signature = &"riverrun"
-masteries = Array[Dictionary]([{"name": "Undertide", "effect": "twist", "value": "advance"}, {"name": "Deep Coils", "effect": "copy_hp", "value": 1}])
+masteries = Array[Dictionary]([{"name": "Undertide", "effect": "twist", "value": "advance", "more": [{"effect": "twist", "value": "ward"}]}, {"name": "Deep Coils", "effect": "copy_hp", "value": 5}])

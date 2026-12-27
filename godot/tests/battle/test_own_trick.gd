@@ -86,10 +86,10 @@ func test_the_leap_before_the_attack_is_marked_and_a_body_in_the_way_stops_it() 
 		x.end_turn()
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 3))
 	assert_int(x.units[3].hp).is_equal(1)
-	assert_int(x.units[2].free_steps).is_equal(1)
+	assert_int(x.units[2].free_steps).is_equal(3)
 	x = _duel([&"blaze"], [&"tigerpounce", &"tigerpounce2", &"tigerpounceover"])
 	x.use_skill(0, 0)
-	assert_bool(Vector2i(3, 1) in x.pending_area(x.units[2])).is_true()      # over who stands ahead
+	assert_bool(Vector2i(3, 0) in x.pending_area(x.units[2])).is_true()      # over who stands ahead
 
 
 func test_what_follows_once_the_attack_has_acted() -> void:
@@ -136,8 +136,9 @@ func test_a_flame_acts_as_its_copy_falls_and_a_thread_catches_one() -> void:
 	x = _duel([&"blaze"], [&"thread", &"threadhold"])
 	x.end_turn()
 	x.units[3].skills[0].damage = 3
+	x.units[3].hp = 6
 	x.use_skill(0, 2)
-	assert_array([x.units[2].alive, x.units[2].hp, x.units[2].pos, x.units[3].held]).is_equal([true, 1, Vector2i(3, 5), 1])
+	assert_array([x.units[2].alive, x.units[2].hp, x.units[2].pos, x.units[3].held, x.units[3].hp]).is_equal([true, 1, Vector2i(3, 5), 1, 3])
 	x.units[2].pos = Vector2i(3, 4)
 	x.units[3].used.clear()
 	x.use_skill(0, 2)
@@ -162,7 +163,7 @@ func test_what_an_enemy_brings_upon_itself() -> void:
 	assert_int(x.active().index).is_equal(3)
 	x.step(0)
 	assert_bool(x.units[3].alive).is_false()
-	assert_int(x.units[2].boost).is_equal(1)
+	assert_int(x.units[2].boost).is_equal(2)
 	x = _duel([&"shift"], [&"bewitch", &"witchturn"])
 	x.units[3].pos = Vector2i(3, 2)
 	x.units[3].pending = {skill = 1, dir = 2}
@@ -209,7 +210,7 @@ func test_the_cards_that_move_others() -> void:
 	x = _duel([&"toll"], [&"tollpin"])                             # a row is moved once; against its Statue it stands
 	x.units[4].pos = Vector2i(3, 1)
 	x.use_skill(0, 0)
-	assert_array([x.units[3].pos, x.units[4].pos, x.units[4].held, x.units[3].held]).is_equal([Vector2i(3, 2), Vector2i(3, 1), 1, 0])
+	assert_array([x.units[3].pos, x.units[4].pos, x.units[4].held, x.units[3].held]).is_equal([Vector2i(3, 2), Vector2i(3, 1), 1, 1])
 	x = _duel([&"slippast"], [&"slipstep"])
 	x.use_skill(0, 0)
 	assert_array([x.units[2].pos, x.units[3].pos, x.units[2].free_steps]).is_equal([Vector2i(3, 2), Vector2i(3, 4), 1])
@@ -233,7 +234,7 @@ func test_the_cards_that_move_its_own_side() -> void:
 	x.units[2].skills[0].reach = 2
 	x.units[3].pos = Vector2i(5, 4)
 	x.use_skill(0, 1)
-	assert_array([x.units[2].pos, x.units[3].pos, x.units[3].haste_next]).is_equal([Vector2i(5, 4), Vector2i(6, 4), 10])
+	assert_array([x.units[2].pos, x.units[3].pos, x.units[3].haste_next]).is_equal([Vector2i(5, 4), Vector2i(6, 4), 20])
 	x = _duel([&"galewake"])
 	x.units[3].pos = Vector2i(6, 3)
 	x.use_skill(0, 1)

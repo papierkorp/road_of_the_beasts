@@ -5,39 +5,36 @@ extends RefCounted
 ## random. What fights is made from it by `NxBuild`.
 ##
 ## One who grows is a Dictionary: {species, talent, nature: its stat branch, specials: ids of its nodes of the
-## pool, rank: its steps from 0, nodes: id → SP paid, in the order learned, bonds: branch → the helps that made a node
-## of it cheaper, carried: skills it takes into a battle, other: its second build {nodes, bonds, carried}, build: 0 or 1, which
+## pool, rank: its steps from 0, nodes: id → SP paid, in the order learned, bonds: branch → the helps by which a node
+## of it was learned, carried: skills it takes into a battle, other: its second build {nodes, bonds, carried}, build: 0 or 1, which
 ## of the two it has now}; the tamer has {tamer = true, skills: learned} in place of the
-## first five. `fits` is what helps it now: branch → the keys of `HELP` that are met; {} where there is no home.
+## first five; `heart`: it is bound to the Heart of the World. `fits` is what helps it now: branch → the keys of `HELP` that
+## are met; {} where nobody asks for a home (the battle setup, wild ones): every branch is open, at the full price.
 
 ## SP of a new monster, and of every step between two stages; the tamer starts with none.
 const SP_START := 50
 const SP_STEP := 15
 ## SP of a monster for every stage it has reached after the first.
 const SP_STAGE := 20
-## The three prices a node may have, in SP without help: normal, strong, greatest. With one help they are one, two and
-## three steps. A node with a `price` says it itself, the others have it by what they do (`full_price`).
+## The three prices a node may have, in SP without help: normal, strong, greatest. A node with a `price` says it itself, the others have it by what they do (`full_price`).
 const PRICES: Array[int] = [20, 40, 60]
-## What no, one and both helps of a branch take off a price, in percent of the full one.
-const HELP_OFF: Array[int] = [0, 25, 40]
-## The nodes that have to be learned in a branch before its mastery opens; in that of its own skill one upgrade.
-const MASTERY_NODES := 3
-const MASTERY_NODES_OWN := 1
+## What a branch made cheaper takes off a price, in percent of the full one.
+const HELP_OFF := 25
+## The masteries a monster may have, of all its branches together.
+const MASTERIES := 1
 ## The squares for each monster from which a home is larger than needed.
 const ROOMY := 12
 const BRANCHES: Array[String] = ["own", "kin", "element", "stats", "special"]
 const TAMER_BRANCH := "tamer"
-## The branch that has to be opened by the first of its helps; only the second makes it cheaper. Wild ones and those of
-## the setup, who have no home to ask (`fits` says nothing of it), have it open.
-const CLOSED_BRANCH := "special"
-## The two helps of a branch: [key, in words].
+## The helps of a branch: [key, in words]. The first opens the branch of a monster, the second makes it cheaper. That of the
+## tamer is always open, and its one help makes it cheaper.
 const HELP := {
-	"own": [["home", "has a home"], ["room", "a home of 12 squares for each monster"]],
+	"own": [["home", "a home"], ["room", "a home of 12 squares for each monster"]],
 	"kin": [["ground", "a home on the ground of its Kin"], ["landmark", "the landmark of its Kin"]],
 	"element": [["zone", "a home in the zone of its Element"], ["grade", "a zone of grade 2 or more"]],
 	"stats": [["touch", "a Training Ground touches its home"], ["harmony", "with good feng shui"]],
 	"special": [["touch", "a Lotus Pool of its own touches its home"], ["harmony", "with good feng shui"]],
-	"tamer": [["stands", "a Meditation Pavilion stands"], ["harmony", "with good feng shui"]],
+	"tamer": [["stands", "a Meditation Pavilion stands"]],
 }
 
 
@@ -156,36 +153,58 @@ static func left(g: Dictionary) -> int:
 	return total(g) - spent(g)
 
 
-## What `n` costs with `helps` of the two helps of its branch.
-static func price(n: Dictionary, helps := 0) -> int:
-	var part := 100 - HELP_OFF[clampi(helps, 0, 2)]
+## What `n` costs, in a branch made cheaper or not.
+static func price(n: Dictionary, cheaper := false) -> int:
+	var part := 100 - (HELP_OFF if cheaper else 0)
 	if n.has("before"):                       # cheap trainings: rounded over the sum, not each for itself
 		return ceili((n.before + full_price(n)) * part / 100.0) - ceili(n.before * part / 100.0)
 	return full_price(n) * part / 100
 
 
-## What `n` costs without help: what it says, a mastery else nothing, any other node one of `PRICES` by what it does.
+## What `n` costs without help: a mastery nothing, a node what it says, any other node one of `PRICES` by what it does.
 ## Strong: a skill slot. All else is normal.
 static func full_price(n: Dictionary) -> int:
-	if n.has("price") or n.get("mastery", false):
-		return int(n.get("price", 0))
+	if n.get("mastery", false):
+		return 0
+	if n.has("price"):
+		return n.price
 	return PRICES[1] if n.effect == "slot" else PRICES[0]
 
 
-## The price of a branch in words, by how many helps make it cheaper.
-static func price_text(helps: int) -> String:
-	return "full price" if helps <= 0 else "−%d %%" % HELP_OFF[mini(helps, 2)]
+## The price of a branch in words.
+static func price_text(cheaper: bool) -> String:
+	return "−%d %%" % HELP_OFF if cheaper else "full price"
 
 
-## Whether nothing can be learned in `branch` for want of what opens it.
+## Whether nothing can be learned in `branch`, nor emptied, for want of what opens it.
 static func closed(branch: String, fits: Dictionary) -> bool:
-	return branch == CLOSED_BRANCH and fits.has(branch) and not fits[branch].has(HELP[branch][0][0])
+	return branch != TAMER_BRANCH and fits.has(branch) and not fits[branch].has(HELP[branch][0][0])
 
 
-## How many of the helps of `branch` make its nodes cheaper now.
-static func helped(branch: String, fits: Dictionary) -> int:
-	var met := (fits.get(branch, []) as Array).size()
-	return maxi(met - 1, 0) if branch == CLOSED_BRANCH else met
+## Whether the nodes of `branch` are cheaper now.
+static func helped(branch: String, fits: Dictionary) -> bool:
+	return not closed(branch, fits) and (fits.get(branch, []) as Array).has(HELP[branch][-1][0])
+
+
+## What the Heart gives the monster bound to it: every help of every branch.
+static func all_helps() -> Dictionary:
+	var out := {}
+	for branch in BRANCHES:
+		out[branch] = HELP[branch].map(func(help: Array) -> String: return help[0])
+	return out
+
+
+## Looses a monster from the Heart: it forgets everything, in both its builds, and every SP comes back.
+static func loose(g: Dictionary) -> void:
+	g.erase("heart")
+	g.erase("other")
+	g.nodes.clear()
+	g.bonds.clear()
+	g.carried.clear()
+
+
+static func masteries_of(g: Dictionary) -> int:
+	return g.nodes.keys().filter(NxContent.is_mastery).size()
 
 
 ## Why `n` of `branch` cannot be learned now, or "". `all`: the nodes of the branch, if they are at hand.
@@ -194,7 +213,7 @@ static func why_not(g: Dictionary, branch: String, n: Dictionary, fits := {}, al
 	if g.nodes.has(n.id):
 		return "learned"
 	if closed(branch, fits):
-		return "needs a Lotus Pool of its own"
+		return "closed, opens with: %s" % HELP[branch][0][1]
 	if tier > stage(g.rank):
 		return "from %s" % NxContent.STAGES[tier - 1]
 	if is_tamer(g) and n.effect != "passive" and not g.skills.has(StringName(n.target)):
@@ -205,26 +224,20 @@ static func why_not(g: Dictionary, branch: String, n: Dictionary, fits := {}, al
 		if n.get("training", false):
 			return "needs the training before it"
 		return "needs %s" % all.filter(func(o: Dictionary) -> bool: return o.id == n.needs)[0].name
-	if n.has("group") and all.any(func(o: Dictionary) -> bool: return o.get("group", "") == n.group and g.nodes.has(o.id)):
-		return "one mastery only"
-	if n.get("mastery", false) and n.get("group", "") != "statue_mastery":      # that of a Statue needs its path alone
-		var plain := all.filter(func(o: Dictionary) -> bool: return not o.get("mastery", false))
-		var need := MASTERY_NODES_OWN if branch == "own" else MASTERY_NODES
-		var have := _count(g, plain)
-		if have < need:
-			return "%d of %d nodes of the branch" % [have, need]
+	if n.get("mastery", false) and masteries_of(g) >= MASTERIES:
+		return "it has its mastery"
 	if price(n, helped(branch, fits)) > left(g):
 		return "too few SP"
 	return ""
 
 
-## Learns `n` at the price of this moment; the branch is bound to what helped.
+## Learns `n` at the price of this moment; the branch is bound to what opened it and made it cheaper.
 static func learn(g: Dictionary, branch: String, n: Dictionary, fits := {}) -> void:
 	if why_not(g, branch, n, fits) != "":
 		return
 	var helps: Array = fits.get(branch, [])
 	g.nodes[n.id] = price(n, helped(branch, fits))
-	if g.nodes[n.id] > 0 and not helps.is_empty():
+	if not helps.is_empty():
 		var bond: Array = g.bonds.get_or_add(branch, [])
 		for key: String in helps:
 			if not bond.has(key):
@@ -275,6 +288,9 @@ static func trim(g: Dictionary) -> void:
 	for n in all_nodes(g):                    # a training whose one before is missing
 		if n.get("training", false) and (String(n.needs) != "" and not g.nodes.has(n.needs) or int(g.nodes.get(n.id, 0)) > price(n)):
 			g.nodes.erase(n.id)               # or one that was paid when a training gave more
+	for id: String in g.nodes.keys():         # more masteries than one may have
+		if NxContent.is_mastery(id) and masteries_of(g) > MASTERIES:
+			g.nodes.erase(id)
 	var ids: Array = g.nodes.keys()
 	var over := spent(g) - total(g)
 	var high := ids.filter(func(id: String) -> bool: return tiers[id] > stage(g.rank)).size()
@@ -308,21 +324,12 @@ static func empty(g: Dictionary, branch: String) -> void:
 
 ## {count, sp} of the nodes learned in a branch.
 static func learned(g: Dictionary, branch: String) -> Dictionary:
-	var out := {count = _count(g, nodes(g, branch)), sp = 0}
+	var out := {count = 0, sp = 0}
 	for n in nodes(g, branch):
 		if g.nodes.has(n.id):
+			out.count += 1
 			out.sp += int(g.nodes[n.id])
 	return out
-
-
-## How many of `list` are learned; of trainings that are small, so many as `part` says count as one.
-static func _count(g: Dictionary, list: Array) -> int:
-	var parts := {}
-	for n: Dictionary in list:
-		if g.nodes.has(n.id):
-			var part := int(n.get("part", 1))
-			parts[part] = parts.get(part, 0) + 1
-	return parts.keys().reduce(func(sum: int, part: int) -> int: return sum + parts[part] / part, 0)
 
 
 ## The next `times` trainings of `stat`, fewer where it ends.
@@ -331,8 +338,8 @@ static func next_trainings(g: Dictionary, stat: StringName, times: int) -> Array
 
 
 ## What `trainings` cost together.
-static func price_of(trainings: Array, helps := 0) -> int:
-	return trainings.reduce(func(sum: int, n: Dictionary) -> int: return sum + price(n, helps), 0)
+static func price_of(trainings: Array, cheaper := false) -> int:
+	return trainings.reduce(func(sum: int, n: Dictionary) -> int: return sum + price(n, cheaper), 0)
 
 
 # ---------------------------------------------------------------- two builds
@@ -365,14 +372,13 @@ static func change_build(g: Dictionary) -> void:
 	trim(g)
 
 
-## The branches whose bond is broken: something that made a node cheaper, or opened the branch, helps no more.
+## The branches whose bond is broken: what opened the branch as a node was learned, or made it
+## cheaper, helps no more. What was learned in the wild is bound to nothing.
 static func broken(g: Dictionary, fits: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	for branch: String in g.bonds:
 		if g.bonds[branch].any(func(key: String) -> bool: return not (fits.get(branch, []) as Array).has(key)):
 			out.append(branch)
-	if not is_tamer(g) and not out.has(CLOSED_BRANCH) and closed(CLOSED_BRANCH, fits) and learned(g, CLOSED_BRANCH).count > 0:
-		out.append(CLOSED_BRANCH)
 	return out
 
 
@@ -429,7 +435,7 @@ static func random_monster(species: StringName, rank: int, rng: RandomNumberGene
 ## training of its stats. `choose`, `func(open: Array) ->
 ## Array`, may narrow what it draws from ([branch, node] each).
 static func spend(g: Dictionary, rng: RandomNumberGenerator, choose := Callable()) -> void:
-	while true:                                   # a mastery that costs nothing is taken when the SP are spent, too
+	while true:                                   # the mastery costs nothing and is taken when the SP are spent, too
 		var from := open(g)
 		if choose.is_valid():
 			from = choose.call(from)
@@ -447,7 +453,7 @@ static func spend(g: Dictionary, rng: RandomNumberGenerator, choose := Callable(
 				from = from.filter(func(x: Array) -> bool: return not x[1].get("training", false))
 		var pick: Array = from[rng.randi_range(0, from.size() - 1)]
 		learn(g, pick[0], pick[1])
-		if int(pick[1].get("part", 1)) > 1:       # small trainings come in a row
+		if int(pick[1].get("row", 1)) > 1:        # small trainings come in a row
 			for n: Dictionary in next_trainings(g, StringName(pick[1].effect), rng.randi_range(0, TRAINS_ROW - 1)):
 				learn(g, pick[0], n)
 

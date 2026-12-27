@@ -25,8 +25,8 @@ var speed := 1
 var pace := 0
 ## AP it gets on top at the start of its next turn (Gather); below 0: stolen from it.
 var boost := 0
-## Long Stride: the step it has paid for carries one more square.
-var stride := false
+## Long Stride, Aloft: so many more squares the step it has paid for carries.
+var stride := 0
 var pos := Vector2i.ZERO
 var alive := true
 ## Held: 1 from the moment a skill holds it, 2 during its next turn, in which it cannot step, 3 from then until

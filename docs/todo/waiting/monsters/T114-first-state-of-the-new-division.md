@@ -1,7 +1,7 @@
 # T114 · First State of the New Division, to Play
 
 **Decided:** the division of Kin, Element and own skill; 16 own skills first, 4 of each kind; built as drafted ([decisions.md](../../../decisions.md), Battle).
-**Built/Measured:** rules, data, growth, AI, texts, overview, rule files ([battle.md](../../../battle/battle.md), [monsters.md](../../../battle/monsters.md)); the other own skills since then (T113). Measured ([S076](../../../simulation_log.md)), not played.
+**Built/Measured:** rules, data, growth, AI, texts, overview, rule files ([battle.md](../../../battle/battle.md), [monsters.md](../../../battle/monsters.md)); the other own skills since then (T113). Measured ([S076](../../../simulation_log.md)) before the masteries were reworked (T116), not played.
 **Waiting for:** the user plays with the new division.
 **Prerequisites:** —
 **Replaces:** T108.

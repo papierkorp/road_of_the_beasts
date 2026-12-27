@@ -14,19 +14,18 @@ The tamer's own world, beside the overworld.
 - **A home is the whole connected patch** the player chooses, 8 squares at least. A home lying both on its Kin's ground and in its Element's zone gives both gains.
 - **One monster for each full 8 squares:** 8 to 15 squares hold one, 16 to 23 two, and so on.
 - **A home's squares are taken:** once a home is filled, its squares count for no other home, so the same squares serve the Kin or the Element, not both as two homes.
-- **Any monster may live in any home;** what it gains differs by whether the ground fits its Kin, the zone its Element, or both. What it takes off the price of nodes: [§5](#growing-at-home); whether it gives more: not defined (T90).
+- **Any monster may live in any home;** what it gains differs by whether the ground fits its Kin, the zone its Element, or both. What it opens and makes cheaper: [§5](#growing-at-home); whether it gives more: not defined (T90).
 - **Breeding:** two monsters share one home, by a certain array or landmark; not worked out (T92).
 
 ## 2. Building It Out
 
 - **The tamer builds it out alone:** grounds, things and buildings, which come from the overworld as blueprints, built with materials, or bought.
-- **Only the Heart of the World stands from the start,** and it is enough: the tamer and every monster can grow with it alone. No other building is ever needed to get on, save the Lotus Pool for the special branch; each one helps, and the player builds which and where they like, so that no two inner worlds look alike.
+- **Only the Heart of the World stands from the start:** the tamer and one monster at a time can grow with it alone; the others need a home and what opens their branches (§5). The player builds which and where they like, so that no two inner worlds look alike.
 - **A blueprint is a single thing** with wishes of its own (§3), drawn when it is found: two of one kind of building differ. It names its materials; with all in the inventory it can be built, and that uses it up. A further building needs a further blueprint. Taken down, a building gives its blueprint back with the same wishes. The Heart has none. Plain ones are bought in towns, rare ones found or won; learning a craft gives one of its workshop.
 - **Upgrades of the inner world** come with the tamer's stage rises, as choices in its tree: one picked shuts out the other ([tamer.md §2](../battle/tamer.md#2-stages)); which they are: §6.
 - **A building is upgraded twice with materials,** which makes it stronger. A rare blueprint is a variant with an ability of its own (as a cauldron that brews two pills at once): the building is changed where it stands and keeps its upgrades.
 - **Systems open with the tamer's stages,** so that the start is easy to learn; alchemy and smithing are there from the start, as materials are (§6).
-- **Decoration** may be placed beside what has a function.
-- **Fences** are decoration and stand on the line between two squares, so they take none; they stop the tamer’s feet.
+- **Decoration** may be placed beside what has a function. **Fences** are decoration and stand on the line between two squares, so they take none; they stop the tamer’s feet.
 - **Three layers, each its own job:** the zone (in the air) says the Element, the ground says who lives there, the buildings and things work (§5).
 
 ### The Land
@@ -76,7 +75,7 @@ The tamer's own world, beside the overworld.
 - **Harmony** is the likes met less the dislikes met. **Good feng shui:** both likes met, the dislike not.
 - **A neighbour touches an edge,** not only a corner; each counts once. Skies and monsters have no wishes and are no neighbours.
 - **Harmony never changes a number of the battle itself:** it changes how well a building works (the price of nodes, its yield, the quality of what it makes).
-- **Nothing is hidden:** while a building is placed, every wish it meets shows an arrow.
+- While a building is placed, every wish it meets shows an arrow.
 - What good feng shui gives a workshop, the Spirit Field and the Wind Gate: not defined (T91).
 
 ## 4. Crafts
@@ -89,9 +88,9 @@ Which buildings there are is a working value; how they are built and whether the
 
 | Building | Wishes for (zone) | What it does |
 |---|---|---|
-| Heart of the World | Earth | stands from the start; the land grows from it; the pasture of the monsters without a home; tamer and monsters grow here |
+| Heart of the World | Earth | stands from the start; the land grows from it; the pasture of the monsters without a home; opens every branch of the one monster bound to it |
 | Meditation Pavilion | Shadow | makes the nodes of the tamer cheaper |
-| Training Ground | by blueprint | makes the stat branch cheaper for the homes it touches |
+| Training Ground | by blueprint | opens the stat branch for the homes it touches |
 | Lotus Pool | by blueprint | opens the special branch of one monster whose home it touches |
 | Alchemy Cauldron | Fire | pills made at home (T87) |
 | Forging Furnace | Metal | worn pieces made at home (T88) |
@@ -103,22 +102,23 @@ Which buildings there are is a working value; how they are built and whether the
 
 ### Growing at Home
 
-- **Speaking to a monster** anywhere in the inner world opens its card with its five branches; its skill points ([monsters.md §6](../battle/monsters.md#6-growth)) are spent there. **The Heart** lists the tamer and every monster, those on the pasture too, and leads from there to the skill tree, to the place where a monster lives, or straight to its side.
-- **Points can be spent anew:** a whole branch is emptied and every skill point paid in it comes back. What was drawn (talent, stat branch, special branch) stays.
-- **A home makes nodes cheaper,** by branch and for its own monsters alone: one fitting thing takes 25 % off the full price, both 40 % ([monsters.md §6](../battle/monsters.md#6-growth); in the special branch only the second does); spending a branch anew costs nothing.
+- **Speaking to a monster** opens its card with its five branches, where its skill points ([monsters.md §6](../battle/monsters.md#6-growth)) are spent. **The Heart** lists the tamer and every monster, those on the pasture too, and leads to the skill tree, to where a monster lives, or to its side.
+- **Points can be spent anew:** an open branch is emptied as a whole, for nothing, and every skill point paid in it comes back. What was drawn (talent, stat branch, special branch) stays.
+- **A home opens branches,** each by itself and for its own monsters alone: the first fitting thing opens the branch, the second takes 25 % off its prices ([monsters.md §6](../battle/monsters.md#6-growth)). In a closed branch nothing is learned and nothing emptied; what was learned in the wild stays and works.
 
-| Branch | First | Second |
+| Branch | Opens it | Makes it cheaper |
 |---|---|---|
 | Kin | on the ground of its Kin | the landmark of its Kin |
 | Element | in the zone of its Element | the zone is of grade 2 or more |
 | Stats | a Training Ground touches the home | its harmony is good |
-| Special | a Lotus Pool of its own touches the home: this only opens the branch | its harmony is good |
+| Special | a Lotus Pool of its own touches the home | its harmony is good |
 | Its own skill | it has a home | the home has 12 squares for each of its monsters |
-| The tamer: all | a Meditation Pavilion stands | its harmony is good |
+| The tamer: all | always open | a Meditation Pavilion stands |
 
-- **Two builds:** with both things of Kin and both of Element a monster changes at its card between two builds ([monsters.md §6](../battle/monsters.md#6-growth)).
-- **One Lotus Pool serves one monster:** the first of its homes that learns a node of the special branch by it, until that branch is empty. A wild monster has the branch open without a pool.
-- **The bond:** a monster that bought a node cheaper is bound to what made it so, one that learned by a Lotus Pool to a pool. When that is gone, or the monster moves out, the branch is emptied and all its SP come back, to be spent at the price of that moment. The same holds for the tamer. The game asks before, and the change can be undone; materials come back as always.
+- **The Heart binds one monster:** every branch of it is open and 25 % cheaper, without any home. Released, it forgets everything it has learned, in both builds, what it learned in the wild too; all its SP come back.
+- **Two builds:** bound to the Heart or with both things of Kin and both of Element a monster changes at its card between two builds ([monsters.md §6](../battle/monsters.md#6-growth)).
+- **One Lotus Pool serves one monster:** the first of its homes that learns a node of the special branch by it, until that branch is empty.
+- **The bond:** a monster that learns a node at home is bound to what opened the branch and what made it cheaper. When that is gone, or the monster moves out, the whole branch is emptied and its SP come back. The tamer is bound to a Pavilion that made a node cheaper. The game asks before, and the change can be undone; materials come back as always.
 - **A building may stand several times,** at a price that does not rise.
 - **A landmark for each Kin,** 2 × 2: an ancient spirit tree (Flora), a cliff aerie (Winged), a rock arch (Stone), a spring basin (Aquatic), a hive mound (Swarm), a den under roots (Beast), a stone gate shrine (Spirit), sunning stones (Scaled).
 

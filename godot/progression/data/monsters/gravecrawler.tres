@@ -12,4 +12,4 @@ look_color = Color(0.4, 0.35, 0.5, 1)
 kin = &"kin_swarm"
 element = &"elem_shadow"
 signature = &"carrion"
-masteries = Array[Dictionary]([{"name": "Carrion Feast", "effect": "trait", "value": "carrionfeast"}, {"name": "Teeming Grave", "effect": "copies", "value": 1, "price": 40}])
+masteries = Array[Dictionary]([{"name": "Carrion Feast", "effect": "trait", "value": "carrionfeast"}, {"name": "Teeming Grave", "effect": "copies", "value": 1, "more": [{"effect": "copy_rounds", "value": 1}]}])

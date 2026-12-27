@@ -328,6 +328,9 @@ func _ready() -> void:
 	_card = GrowthCard.new()
 	_card.fits_of = _fits_for
 	_card.place_of = _place_of
+	_card.at_heart = func() -> Dictionary:
+		var bound := _growing().filter(func(g: Dictionary) -> bool: return g.get("heart", false))
+		return {} if bound.is_empty() else bound[0]
 	var lives := func(g: Dictionary) -> bool: return not _figure_of(g).is_empty()
 	_card.visits.assign([{text = "Show", act = _show_who, able = lives}, {text = "Go there", act = _go_to, able = lives}])
 	_card.changed.connect(_save)
@@ -1316,13 +1319,15 @@ func _roomy(h: Dictionary, p: Vector2) -> bool:
 
 # ---------------------------------------------------------------- growing
 
-## What makes the nodes of `g` cheaper now: branch → the keys of `Growth.HELP` that are met.
+## What opens the branches of `g` and makes them cheaper now: branch → the keys of `Growth.HELP` that are met.
 func _fits_for(g: Dictionary) -> Dictionary:
 	if Growth.is_tamer(g):
-		return {Growth.TAMER_BRANCH: _helped_by("pavilion", {}, "stands")}
+		return {Growth.TAMER_BRANCH: ["stands"] if _standing("pavilion") != {} else []}
+	if g.get("heart", false):
+		return Growth.all_helps()
 	var i := _home_of(g)
 	if i < 0:
-		return {special = []}
+		return {own = [], kin = [], element = [], stats = [], special = []}
 	var h := _homes[i]
 	var pool := _pool_of(g, h)
 	var sp := NxContent.species(g.species)
@@ -1363,13 +1368,13 @@ func _pool_of(g: Dictionary, h: Dictionary) -> Dictionary:
 	return best
 
 
-## Every monster with a node of its special branch holds its pool; one without lets it go.
+## Every monster that has learned a node of its special branch by a pool holds it; one without lets it go.
 func _claim_pools() -> void:
 	for g: Dictionary in _growing():
 		if Growth.is_tamer(g):
 			continue
 		var i := _home_of(g)
-		var pool := _pool_of(g, _homes[i]) if i >= 0 and Growth.learned(g, Growth.CLOSED_BRANCH).count > 0 else {}
+		var pool := _pool_of(g, _homes[i]) if i >= 0 and not g.get("heart", false) and g.bonds.has("special") else {}
 		if pool == {}:
 			g.erase("pool")
 		else:
@@ -1434,6 +1439,8 @@ func _go_to(g: Dictionary) -> void:
 func _place_of(g: Dictionary) -> String:
 	if Growth.is_tamer(g):
 		return "The tamer of this world"
+	if g.get("heart", false):
+		return "Bound to the Heart of the World"
 	var i := _home_of(g)
 	if i < 0:
 		return "On the pasture, without a home"
