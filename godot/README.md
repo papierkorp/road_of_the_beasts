@@ -24,6 +24,7 @@ overworld/      the overworld, a look; world_measure.gd the measures all its sce
   map/          WorldMap, WorldThing, world_tiles.tres, ground.gdshader; pictures/ of the grounds and what stands
   player/       the tamer: Walker (how it walks, the same in every scene) and its model and paper figure
   monsters/     Roamer: how a wild monster roams
+  signs/        pictures/ of the signs of guilds, sects and cities: one white shape each, colored by the game; used nowhere yet
   interior/     rooms: Room and RoomThing, the smithies, fire.gdshader, room_tiles.tres; pictures/
   monster_room/ the monster rooms
   inner_world/  the tamer's inner world (InnerWorld); smithing/ alchemy/ arrays/ the prototypes of the crafts
