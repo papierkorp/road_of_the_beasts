@@ -7,9 +7,11 @@
 
 ## For the user to decide
 
+1. **Which talisman gives which Seal:** draft: the quality of the talisman: Mortal the plain Seal, Earth a wide one, Heaven a wide one that also lasts a turn longer; Second Seal goes, one more talisman is enough for a second try. The quality now sets how many a lot gives ([tamer.md §5](../../../battle/tamer.md#5-catching)); that would go.
+
 After trying it:
 
-- Is one square for one turn enough at the start; are the upgrades worth their points?
+- Is one square for one turn enough at the start?
 
 ## To confirm (chosen without the user)
 
@@ -20,6 +22,7 @@ After trying it:
 
 ## To do
 
+- The three upgrades leave the tamer's tree once point 1 is decided.
 - The Seal talisman in an inventory (its pattern, “Soul Seal”, is in the array prototype), and the caught monster joining the collection, once items and a collection are built.
 
 ## Ideas for later

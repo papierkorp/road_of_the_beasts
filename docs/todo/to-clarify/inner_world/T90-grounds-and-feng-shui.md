@@ -7,7 +7,7 @@
 
 Each a draft.
 
-1. **What a fitting home gives (draft, to talk over with time, T92):** the ground is the economy, the zone is growth. A monster on the ground of its Kin tends it and makes the home yield; a monster in the zone of its Element grows there (a step costs less Qi, or it gathers Qi there over time); both at once, both; neither, it only lives there.
+1. **What a fitting home gives (draft, to talk over with time, T92):** the ground is the economy, the zone is growth. A monster on the ground of its Kin tends it and makes the home yield; a monster in the zone of its Element grows there (it gathers Qi there over time; steps themselves are taken anywhere); both at once, both; neither, it only lives there.
 2. **The plain grounds:** not one but a few, each plain for the Kin and different for feng shui: path (the tamer walks faster), paving (buildings stand on it), gravel, garden grass. Wishes name path, paving and gravel, so plain grounds give feng shui more to work with, not less.
 3. **A better ground:** each Kin ground in grades (rich soil, spirit soil …), the higher holding more monsters or making them stronger.
 4. **The sky over a ground is only a look:** a ground under a zone takes that zone's tint (water under a Fire sky steams, under a Shadow sky turns black). One overlay per zone over any ground, so 8 grounds and 8 overlays, not 64 pictures; no rule.

@@ -3,7 +3,7 @@
 How the tamer reaches into the battle of [battle.md](battle.md), and how the tamer grows.
 
 - **This file owns** the tamer skills, their upgrades, the passives and the stages of the tamer.
-- **Status:** the rules are decided and are the specification of the rebuild; the numbers are working values until played (T70). Where steps and stages come from in the overworld is not defined. Catching ([§5](#5-catching)) is a working value.
+- **Status:** built but for the talismans ([§5](#5-catching)); all of it working values that can change until played (T70, T97). A step comes by Qi ([overworld.md §1](../overworld/overworld.md#1-what-is-set)); what a stage asks of the tamer is not defined.
 
 ## 1. Using Tamer Skills
 
@@ -70,6 +70,6 @@ Against wild monsters the tamer lays a **Seal** on the ground.
 - **The wild monster is caught** when one of its Copies falls on the Seal, or when its Statue falls while one of its Copies stands on the Seal. It then leaves the battle, Statue and Copies.
 - **A Statue on the Seal does not count by itself:** a Copy has to be there.
 - **The Seal** covers 1 square. It is laid in the turn of an own Copy, before anything that ends the turn, on any square but a Block, and lies until that Copy’s turn comes again, its announced attack then included: every other Copy has one turn to answer. Once a battle. Every tamer has it: it takes no carried slot and no use.
-- **Its upgrades,** bought with the same points as the passives: Wide Seal (tier 2: 5 squares, one and the 4 around it) · Lasting Seal (tier 2: one turn of that Copy longer) · Second Seal (tier 3: twice a battle).
+- **Better talismans make a better Seal;** no skill points are spent on it. What they give: Wide Seal (5 squares, one and the 4 around it) · Lasting Seal (one turn of that Copy longer) · Second Seal (twice a battle). Which talisman gives which: not defined.
 - **Each laying uses up a Seal talisman** of the monster’s stage, caught or not (not built).
 - **A talisman is made in the array workshop:** its pattern is solved once with the flags; the best quality reached sets how many one lot of materials gives (Heaven 3, Earth 2, Mortal 1), made again without the puzzle. It can also be bought in towns.

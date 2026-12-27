@@ -10,7 +10,7 @@
 1. **Three wishes a blueprint:** a zone it likes, a ground or a decoration beside it that it likes, one that it does not. Garden grass and other buildings are never named.
 2. **Good feng shui** is both likes met and the dislike not.
 3. **Workshops, Pavilion, Spirit Field and Wind Gate always like their own zone;** only the Training Ground and the Lotus Pool draw it too.
-4. **Taken down, a building gives its blueprint back** with the same wishes, so that moving it costs nothing.
+4. **Taken down, a building gives its blueprint back** with the same wishes. Moving it: T117.
 5. **The tamer's upgrades and passives are one branch,** so the bond empties them all at once.
 6. **Growing by speaking to a monster;** the Heart lists all and holds the tamer's card.
 7. **The Heart can be moved,** never taken away.
@@ -21,9 +21,7 @@
 12. **Catching** does not lead into the inner world yet, so what a caught monster brings along is only a rule.
 13. **The tamer:** the Pavilion alone takes 25 % off; its good feng shui gives nothing.
 14. **A monster without home and Heart** can learn nothing in any branch.
-15. **When a bond breaks,** the nodes that branch had from the wild go too: the branch is emptied as a whole.
-16. **Bound to the Heart** a monster may still live in a home; released, it forgets what it learned there too.
-17. **How early the Training Ground can be had:** without it no home opens the stat branch, so its blueprint must come in the first stage.
+15. **Bound to the Heart** a monster may still live in a home; released, it forgets what it learned there too.
 
 ## Later
 

@@ -8,14 +8,19 @@
 
 To be talked over in this order; each recommendation is a draft.
 
-1. **The first quest:** what it is and gives (the Meditation Pavilion is no longer needed to rise).
-2. **The amounts of Qi and spirit stones:** what a battle gives, what a step costs, prices in towns. No draft yet.
-3. **What other tamers pay for their nodes:** the build lets every opponent pay the full price. Draft: wild monsters the full price, tamers of later regions 25 % off, as they have an inner world too.
+1. **The first quest:** what it is; what it gives is set ([overworld.md §1](../../../overworld/overworld.md#1-what-is-set)).
+2. **Qi for the tamer:** whether it gets some from a battle too. Draft: yes, the same as each monster that fought, as it has fought too.
+3. **Qi for those that fought:** the whole team or only who had a Copy on the board, and whether each gets all or they share. Draft: the whole team, each all of it.
+4. **The amounts of Qi and spirit stones:** what a battle gives, what a step costs, prices in towns. No draft yet.
+5. **The Training Ground in the first stage:** what it costs; it is missing in [overworld.md §2](../../../overworld/overworld.md#2-the-materials-of-the-first-stage). Draft: 6 wood, 4 stone.
+
+## To do
+
+- Tamers of later regions pay 25 % less for their nodes, once there are regions; the build lets every opponent pay the full price.
 
 ## To confirm (chosen without the user)
 
 - The Meditation Pavilion costs 4 wood and 4 stone; a ground is paid in clay.
-- A monster without a home takes its steps on the pasture of the Heart.
 - Smithing takes the three qualities in place of its four: no crack Heaven, one or two Earth, more Mortal.
 
 **Done when:** the points are decided as working values and written into the rule files.

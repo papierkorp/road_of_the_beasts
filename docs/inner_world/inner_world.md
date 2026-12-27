@@ -4,7 +4,7 @@ The tamer's own world, beside the overworld.
 
 - **This file owns** the rules of the inner world: who lives there, how it is built out and grows, its grounds, zones and buildings, and feng shui.
 - **The frame** stands in [vision.md §5](../vision.md#5-the-inner-world) and holds over this file.
-- **Status:** every rule here is a working value, set by the user to be tried in the game: whether it is too much, deep enough, fun or overwhelming is not known. What is open stands in the tasks of the epic `inner_world` ([temp_todo.md](../temp_todo.md)).
+- **Status:** every rule here is a working value that can change until it is tried in the game. What is open stands in the tasks of the epic `inner_world` ([temp_todo.md](../temp_todo.md)).
 
 ## 1. Who Lives There
 
@@ -47,7 +47,7 @@ The tamer's own world, beside the overworld.
 | Fire | embers, warm light | the Alchemy Cauldron |
 | Water | mist, cool light | single blueprints (§3) |
 | Wood | drifting pollen, green light | the Spirit Field |
-| Earth | dust in low sun | the Heart |
+| Earth | dust in low sun | the Hall of the Legacy |
 | Metal | glints, clear cold light | the Forging Furnace, the Array Workshop |
 | Wind | leaves on the wind, moving clouds | the Wind Gate |
 | Thunder | flickers in low clouds | array plates charged here are stronger |
@@ -84,11 +84,11 @@ Their rules, the pills and the materials: [crafts.md](crafts.md).
 
 ## 5. Buildings
 
-Which buildings there are is a working value; how they are built and whether they have levels is not defined (T91).
+How they are built and whether they have levels: not defined (T91).
 
 | Building | Wishes for (zone) | What it does |
 |---|---|---|
-| Heart of the World | Earth | stands from the start; the land grows from it; the pasture of the monsters without a home; opens every branch of the one monster bound to it |
+| Heart of the World | — | stands from the start; the land grows from it; the pasture of the monsters without a home; opens every branch of the one monster bound to it |
 | Meditation Pavilion | Shadow | makes the nodes of the tamer cheaper |
 | Training Ground | by blueprint | opens the stat branch for the homes it touches |
 | Lotus Pool | by blueprint | opens the special branch of one monster whose home it touches |
@@ -118,7 +118,7 @@ Which buildings there are is a working value; how they are built and whether the
 - **The Heart binds one monster:** every branch of it is open and 25 % cheaper, without any home. Released, it forgets everything it has learned, in both builds, what it learned in the wild too; all its SP come back.
 - **Two builds:** bound to the Heart or with both things of Kin and both of Element a monster changes at its card between two builds ([monsters.md §6](../battle/monsters.md#6-growth)).
 - **One Lotus Pool serves one monster:** the first of its homes that learns a node of the special branch by it, until that branch is empty.
-- **The bond:** a monster that learns a node at home is bound to what opened the branch and what made it cheaper. When that is gone, or the monster moves out, the whole branch is emptied and its SP come back. The tamer is bound to a Pavilion that made a node cheaper. The game asks before, and the change can be undone; materials come back as always.
+- **The bond:** a monster that learns a node at home is bound to what opened the branch and what made it cheaper. When that is gone, or the monster moves out, the whole branch is emptied and its SP come back. The tamer is bound to a Pavilion that made a node cheaper. The game asks before, and the change can be undone; materials come back. **Moving is one step:** a monster to another home, a building to another place, a home made larger; only what no longer fits after it breaks a bond.
 - **A building may stand several times,** at a price that does not rise.
 - **A landmark for each Kin,** 2 × 2: an ancient spirit tree (Flora), a cliff aerie (Winged), a rock arch (Stone), a spring basin (Aquatic), a hive mound (Swarm), a den under roots (Beast), a stone gate shrine (Spirit), sunning stones (Scaled).
 

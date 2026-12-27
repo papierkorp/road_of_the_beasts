@@ -3,7 +3,7 @@
 **Announce and push:** turn-based, deterministic, nothing hidden.
 
 - **This file owns** the rules of the battle: Statues and Copies, round and turn, board, skills. The monsters: [monsters.md](monsters.md). The tamer: [tamer.md](tamer.md).
-- **Status:** built ([godot/README.md](../../godot/README.md)) and the specification of the rebuild; the numbers, the skills and that a Flow carries before the attack are working values until played (T70, T114).
+- **Status:** built ([godot/README.md](../../godot/README.md)); all of it working values that can change until played (T70, T114).
 
 ## 1. The Idea
 
@@ -104,7 +104,7 @@ A skill faces one of the four directions and takes the squares of its shape ([mo
 - **An announced attack** deals its damage to every Copy in its squares and **one hit to every Statue** in them. Many do one thing besides.
 - **A light mark** is a part of an announced attack that deals 1 damage to a Copy and no hit to a Statue.
 - **A skill hits everyone in its squares, the own side too.**
-- **Nothing else hurts:** no push, no ground; passives may deal 1 damage.
+- **Nothing else hurts,** no push and no ground, but by a few passives and masteries.
 - **Stealing:** AP are missing in the next turn of who was struck, 1 a turn at most; Movement is taken only from who has some left.
 - **From elsewhere:** a few skills go out from the own Statue or another own Copy; an announced one follows that body and lapses when it or its own Copy falls.
 - **Once a battle** counts for all Copies of a monster together.
@@ -122,7 +122,7 @@ A skill faces one of the four directions and takes the squares of its shape ([mo
 - A struck Copy moves away from the user, the way the skill faces; a skill that takes the squares around its user pushes outward, and who stands on a diagonal there is struck and not moved. A pull moves toward the user.
 - **A push moves the whole row:** what stands in the way is pushed on, and what stands behind it too, square by square. The edge of the board, a Block, a Statue and a Copy so held end a row: then nothing of it moves on.
 - **A pull moves no row:** what stands between the pulled Copy and the user blocks.
-- **Only two things hold a Copy against a push or a pull,** both for a turn: Stand of the Kin Stone and, by an upgrade, the Guard of the tamer ([tamer.md](tamer.md)).
+- **What holds a Copy against a push or a pull:** for a turn Stand of the Kin Stone and the upgraded Guard of the tamer ([tamer.md](tamer.md)); a few passives and masteries.
 - **Order inside a skill:** damage first, the fallen leave, then the others move, the one furthest along first.
 
 ## 6. What Makes a Monster Its Own

@@ -2,7 +2,7 @@
 
 What a monster is and how it grows. The battle: [battle.md](battle.md).
 
-- **Status:** the specification of the rebuild; stat branches, Kins, Elements, own skills and all numbers are working values until played (T109, T114).
+- **Status:** built; all of it working values that can change until played (T109, T114).
 
 ## 1. A Monster
 
@@ -102,7 +102,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 | Strong | a skill slot, Brood, Third Copy, Quick Call and their like | 40 | 30 |
 | Greatest | a hit more for the Statue | 60 | 45 |
 
-- **A wild monster and one of another tamer** have every branch open and pay the full price. A caught one keeps its rank and what it has learned.
+- **A wild monster and one of another tamer** have every branch open and pay the full price, those of tamers of later regions 25 % less. A caught one keeps its rank and what it has learned.
 - **Skills carried:** 2 at Qi Gathering and Foundation, 3 at Core and Immortal; one more by the slot of its Kin. **Its own skill and the attack of its Element are always with it and take no place;** the first skill of its Kin takes one. Which skills it carries is chosen before the battle.
 
 **Training the stats:** every monster can train all four from the start, as often as its SP allow, by 1 each; the more it has of a stat, the dearer the next training. Its **stat branch,** one of four, drawn when it spawns, makes its **strengths** cheap: Drive AP alone · Warden HP and Movement · Brawler HP and Speed · Runner Movement and Speed.
