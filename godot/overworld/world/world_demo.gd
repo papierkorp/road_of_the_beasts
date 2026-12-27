@@ -34,8 +34,8 @@ const SHADOW := {"tree": 0.6, "sign": 0.5}
 ## that one walks close round it and behind it. A thing not named stops 0.6 × 0.35.
 const BASE := {"tree": Vector2(0.5, 0.3), "bush": Vector2(0.65, 0.35),
 		"rock": Vector2(0.8, 0.45), "sign": Vector2(0.3, 0.2)}
-## A building (`WorldThing.BUILDINGS`) lies on a soft box instead, so wide a share of its width and 0.8 squares deep,
-const BOX_SHADOW := 0.9
+## A building (`WorldThing.BUILDINGS`) darkens the ground along the lower edge of its picture instead, so deep (squares),
+const CONTACT := 0.16
 ## and casts its outline, so much lower than itself and leaning so far (radians) to the right.
 const CAST_HEIGHT := 0.55
 const CAST_LEAN := 0.75
@@ -107,6 +107,7 @@ var _rises: Array[Rect2i] = []
 var _blocked := {}                        # square -> true: nothing walks there
 var _taken := {}                          # square -> true: a thing stands there; no monster is put on it
 var _solids: Array[Rect2] = []            # the bases of the standing things, in squares
+var _floors: Array[Dictionary] = []       # buildings one walks on: {area, walk}: feet in `area` only where `walk` is
 var _doors := {}                          # square -> the scene behind it: the door of a house's front row, entered from below
 var _player: Node2D
 var _walker: Walker                       # the tamer's feet and how they walk
@@ -268,11 +269,14 @@ func _build() -> void:
 		var foot := thing.foot()
 		if WorldThing.BUILDINGS.has(kind):
 			var h: Dictionary = WorldThing.BUILDINGS[kind]
+			if h.has("walk"):
+				_lay_floor(foot + Vector2(0, WorldThing.DROP), h)
+				_stand(thing)
+				continue
 			var corner := Vector2i(roundi(foot.x - h.size.x / 2.0), roundi(foot.y - 0.72) - (h.size.y - 1))
 			for dy in h.size.y:
 				for dx in h.size.x:
-					var before: bool = dy >= h.size.y - int(h.get("steps", 0))
-					if (before and dx not in h.door) or (h.get("open", false) and dx in h.door):
+					if h.get("open", false) and dx in h.door:
 						continue
 					_blocked[corner + Vector2i(dx, dy)] = true
 			for dx: int in h.door:
@@ -318,6 +322,19 @@ func _build() -> void:
 			_say.call_deferred("The wild monster is beaten." if NxSession.won else "Back from the battle.")
 
 
+## A building one walks on (`walk`), the foot of its picture at `foot`: its ground stops the feet but for its stairs and
+## floor, and no monster is put on it.
+func _lay_floor(foot: Vector2, h: Dictionary) -> void:
+	var area := Rect2(foot - Vector2(h.size.x / 2.0, h.size.y), h.size)
+	var floors: Array[Rect2] = []
+	for r: Rect2 in h.walk:
+		floors.append(Rect2(r.position + foot, r.size))
+	_floors.append({area = area, walk = floors})
+	for y in range(floori(area.position.y), ceili(area.end.y)):
+		for x in range(floori(area.position.x), ceili(area.end.x)):
+			_taken[Vector2i(x, y)] = true
+
+
 func _place_player(c: Vector2i) -> void:
 	_walker.pos = Walker.feet_of(c)
 	_player.position = Glide.on_pixels(_walker.pos * _t, get_viewport())
@@ -359,9 +376,10 @@ func _stand(thing: WorldThing) -> void:
 	if building:
 		if WorldThing.BUILDINGS[kind].get("flat", false):
 			return
-		var wall: float = front - _t * WorldThing.BUILDINGS[kind].get("steps", 0)          # the foot of its walls or terrace
-		_cast(holder.position + Vector2(0, wall + _t * WorldThing.DROP), s)
-		_box_shadow(holder.position + Vector2(0, wall + _t * 0.02), Vector2(wide * BOX_SHADOW, 0.8))
+		var base: float = WorldThing.BUILDINGS[kind].get("base", 0.0)
+		var at := holder.position + Vector2(0, front + _t * WorldThing.DROP)                 # the foot of the picture
+		_cast(at, s, base * _t)
+		_contact(at, s, (base + 0.25) * _t)
 	else:
 		_shadow(holder.position + Vector2(0, _t * 0.12), wide * SHADOW.get(kind, 0.7))
 
@@ -595,6 +613,10 @@ func _fits(p: Vector2) -> bool:
 			return false
 		if _level(c) != _level(here) and not (absi(c.x - here.x) + absi(c.y - here.y) == 1 and _passes(here, c)):
 			return false
+	for f in _floors:
+		for corner: Vector2 in [foot.position, foot.position + Vector2(foot.size.x, 0), foot.end, foot.position + Vector2(0, foot.size.y)]:
+			if f.area.has_point(p + corner) and not f.walk.any(func(r: Rect2) -> bool: return r.has_point(p + corner)):
+				return false
 	var feet := Walker.box(p)
 	var now := Walker.box(_walker.pos)
 	for b in _solids:
@@ -723,37 +745,49 @@ func _shadow(at: Vector2, wide: float) -> Sprite2D:
 	return s
 
 
-## A soft box of shadow `size` squares, its middle at `at`: the ground darkens where straight walls stand on it.
-func _box_shadow(at: Vector2, size: Vector2) -> Sprite2D:
-	var px := Vector2i(size * 48.0)
-	var soft := 0.3 * 48.0                     # squares over which its edge fades, in pixels
-	var img := Image.create_empty(px.x, px.y, false, Image.FORMAT_RGBA8)
-	for y in px.y:
-		for x in px.x:
-			var d := Vector2(absf(x + 0.5 - px.x / 2.0), absf(y + 0.5 - px.y / 2.0)) - (Vector2(px) / 2.0 - Vector2.ONE * soft)
-			var out := Vector2(maxf(d.x, 0.0), maxf(d.y, 0.0)).length() + minf(maxf(d.x, d.y), 0.0)
-			var a := 1.0 - smoothstep(-soft, soft, out)
-			img.set_pixel(x, y, Color(0.04, 0.06, 0.03, 0.6 * a))
-	var s := Sprite2D.new()
-	s.texture = ImageTexture.create_from_image(img)
-	s.position = at
-	s.scale = Vector2.ONE * _t / 48.0
-	_shadows.add_child(s)
-	return s
+## The ground darkens along the lower edge of the picture of `s`, whose foot is at `foot`: under every wall, step and
+## thing that stands on it, as far as it ends within `high` above the foot (what ends higher is a roof).
+func _contact(foot: Vector2, s: Sprite2D, high: float) -> void:
+	var img := s.texture.get_image()
+	var px := s.scale.x
+	var w := img.get_width()
+	var h := img.get_height()
+	var deep := maxi(2, roundi(CONTACT * _t / px))
+	var up := mini(h, roundi(high / px))
+	var out := Image.create_empty(w + deep, up + deep, false, Image.FORMAT_RGBA8)
+	for x in w:
+		for y in range(h - 1, h - 1 - up, -1):
+			if img.get_pixel(x, y).a < 0.5:
+				continue
+			for k in range(-1, deep):
+				var at := Vector2i(x + maxi(k, 0) / 2, y - (h - up) + 1 + k)           # a little to the right: the light comes from the left
+				if at.y >= 0 and at.y < out.get_height():
+					var a := 0.62 * (1.0 - float(maxi(k, 0)) / deep)
+					out.set_pixelv(at, Color(0.04, 0.05, 0.03, maxf(a, out.get_pixelv(at).a)))
+			break
+	var c := Sprite2D.new()
+	c.texture = ImageTexture.create_from_image(out)
+	c.centered = false
+	c.scale = s.scale
+	c.position = foot - Vector2(w * px / 2.0, up * px)
+	_shadows.add_child(c)
 
 
-## The shadow the picture of `s` casts with its foot at `foot`: its outline laid back and to the right, as by a sun
-## low on the upper left; the picture itself hides the part behind it.
-func _cast(foot: Vector2, s: Sprite2D) -> void:
+## The shadow the picture of `s` casts, its foot at `foot`: its outline laid back and to the right from the foot of its
+## walls, `base` above, as by a sun low on the upper left; the picture itself hides the part behind it.
+func _cast(foot: Vector2, s: Sprite2D, base: float) -> void:
 	var lean := Node2D.new()
-	lean.position = foot
+	lean.position = foot - Vector2(0, base)
 	lean.scale = Vector2(1.0, CAST_HEIGHT)
 	lean.skew = CAST_LEAN
 	var c := Sprite2D.new()
 	c.texture = s.texture
 	c.texture_filter = s.texture_filter
 	c.scale = s.scale
-	c.offset = Vector2(0, -s.texture.get_height() / 2.0)
+	var high := s.texture.get_height() - roundf(base / s.scale.y)
+	c.region_enabled = true
+	c.region_rect = Rect2(0, 0, s.texture.get_width(), high)
+	c.offset = Vector2(0, -high / 2.0)
 	c.modulate = Color(0.0, 0.0, 0.0, 0.32)
 	c.material = s.material
 	lean.add_child(c)

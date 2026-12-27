@@ -10,20 +10,26 @@ const ART := "res://overworld/map/pictures/%s.png"
 ## How many squares wide the picture stands for each kind; a kind not named stands 1 square wide.
 const WIDE := {"tree": 2.5, "bush": 1.0, "rock": 1.4, "sign": 0.65, "house": 4.0, "smithy": 4.0, "guild_smithy": 6.0,
 		"townhouse_narrow": 2.35, "townhouse": 3.35, "townhouse_wide": 4.5, "shop_small": 3.35, "teahouse": 4.5, "beast_house": 6.5,
-		"auction_hall": 8.6, "main_hall": 10.0, "compound_gate": 4.6, "compound_wall": 1.0, "compound_wall_top": 0.54}
+		"auction_hall": 8.6, "main_hall": 10.0, "compound_gate": 4.6, "compound_wall": 1.0, "compound_wall_left": 0.554, "compound_wall_right": 0.585, "compound_wall_top": 0.54}
 ## The buildings by their kind: the squares they stop, the middle of their front row on the foot of the picture, and the
-## squares of the front row that are the door. `steps`: so many front rows stop only at the door squares (a stairway
-## before a terrace). `open`: the door squares are free from front to back (a gate one walks through). `front`: so deep, in
-## squares, are the stairs at its foot on which a figure stands before it. `flat`: seen from above only, without a shadow.
+## squares of the front row that are the door. `base`: so far (in squares) above the foot of the picture stand the walls or
+## the terrace, when stairs or things stand before them; the shadow lies there. `open`: the door squares are free from front
+## to back (a gate one walks through). `front`: so deep one walks on the building's own stairs and floor, a figure there
+## stands before it. `walk`: where (rectangles in squares, from the middle of the foot of the picture), up the stairs to the
+## door; such a building stops `size` squares from its foot backward, all but these. `flat`: seen from above only, without
+## a shadow.
 const BUILDINGS := {"house": {size = Vector2i(4, 3), door = [1, 2]}, "smithy": {size = Vector2i(4, 3), door = [1, 2]},
 		"guild_smithy": {size = Vector2i(6, 3), door = [2, 3]},
 		"townhouse_narrow": {size = Vector2i(2, 2), door = [0, 1]}, "townhouse": {size = Vector2i(3, 2), door = [1]},
 		"townhouse_wide": {size = Vector2i(4, 2), door = [1, 2]}, "shop_small": {size = Vector2i(3, 2), door = [2]},
-		"teahouse": {size = Vector2i(4, 2), door = [1, 2]}, "beast_house": {size = Vector2i(6, 3), door = [2, 3]},
-		"auction_hall": {size = Vector2i(8, 4), door = [3, 4]},
-		"main_hall": {size = Vector2i(11, 9), door = [4, 5, 6], steps = 2},
-		"compound_gate": {size = Vector2i(5, 2), door = [2], open = true, front = 0.4},
-		"compound_wall": {size = Vector2i(1, 1), door = []}, "compound_wall_top": {size = Vector2i(1, 1), door = [], flat = true}}
+		"teahouse": {size = Vector2i(4, 2), door = [1, 2], base = 0.15}, "beast_house": {size = Vector2i(6, 3), door = [2, 3]},
+		"auction_hall": {size = Vector2(8.1, 4.0), door = [], base = 0.52, front = 1.5,
+			walk = [Rect2(-2.8, -1.2, 5.6, 1.5), Rect2(-3.9, -1.2, 7.8, 0.45), Rect2(-0.85, -1.5, 1.7, 1.0)]},
+		"main_hall": {size = Vector2(10.0, 5.85), door = [], base = 1.2, front = 3.25,
+			walk = [Rect2(-0.72, -3.25, 1.44, 3.55)]},
+		"compound_gate": {size = Vector2i(5, 2), door = [2], open = true, front = 0.4, base = 0.3},
+		"compound_wall": {size = Vector2i(1, 1), door = []}, "compound_wall_left": {size = Vector2i(1, 1), door = []},
+		"compound_wall_right": {size = Vector2i(1, 1), door = []}, "compound_wall_top": {size = Vector2i(1, 1), door = [], flat = true}}
 ## The block that stands in for a building without a picture: squares deep and high.
 const BLOCK := Vector2(1.9, 1.9)
 const BLOCK_COLOR := Color(0.47, 0.43, 0.39)

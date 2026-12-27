@@ -12,6 +12,7 @@
 - The sizes, places and contents of the new ones: quest hall, scripture pavilion, teahouse, house of beasts, arena, hermit's hut, tomb, hall of the array masters.
 - The stepped plastered firewall at both ends of a street house: the pictures have none; the houses stand wall to wall with their eaves overlapping. Keep it so, or make them again with firewalls.
 - The layout of the street, the square and the compound on the map; the gate of the compound shown open.
+- One family of colours for a town (bone plaster, brown timber, charcoal tiles, grey stone), landmarks set apart by roof and pillars; the four blue houses, the wall and partly the auction hall were recoloured to it, the prompts ask for it. Another place (a sect, a region) may get a family of its own.
 - Large buildings may have 85 instead of 180 pixels to a square: a generated picture holds no more at their size.
 - The drawings of the three signs; which stalls a village and a city have; the counter that hands out in a sect.
 - What each building holds inside: the training hall a dummy, weapon rack, drum, cushions, incense, weights; trade a counter, shelves, a treasure stand, an auction stage, seats, a money chest, a rug.

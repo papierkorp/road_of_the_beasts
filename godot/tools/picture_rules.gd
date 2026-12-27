@@ -121,7 +121,7 @@ static func _look_at_thing(img: Image, wide: float, out: Dictionary) -> void:
 		out.why.append("no place in the game by this name")
 	elif size.x / wide < (DENSITY_LEAST_LARGE if wide >= LARGE else DENSITY_LEAST):
 		out.why.append("only %.0f pixels a square" % (size.x / wide))
-	if m.light.x < LIGHT_AGAINST:
+	if m.light.x < LIGHT_AGAINST and not out.file.begins_with("compound_wall"):   # a piece cut from a wall
 		out.why.append("lit from the right")
 	if m.light.y < LIGHT_AGAINST and not WorldThing.BUILDINGS.has(WorldThing.kind_of(out.file)):   # dark tiles over pale plaster and stone say nothing of the light
 		out.why.append("lit from below")
