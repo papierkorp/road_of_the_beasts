@@ -1,7 +1,7 @@
 # T74 · Buildings of a Wuxia World
 
 **Decided:** a xianxia and wuxia world, not Japan; town houses wall to wall, country houses on their own; landmarks, walled compounds, wide stairs and squares; workshops, trade and reception halls first, living rooms a minimum; village, city and closed grounds trade and build differently ([concept_art/overworld.md](../../../concept_art/overworld.md#places); [decisions.md](../../../decisions.md), Overworld).
-**Built/Measured:** prompts only, untried: 11 previews of the other rooms, the parts of smithy, alchemy workshop and reception hall, single things of training and trade ([rooms](../../../concept_art/overworld/rooms/README.md)); the buildings ([outside.md](../../../concept_art/overworld/buildings/outside.md)), the stalls ([stalls.md](../../../concept_art/overworld/buildings/stalls.md)), the signs of the crafts ([signs.md](../../../concept_art/overworld/buildings/signs.md)). In the demo (map, east of the guild smithy): a street of eight houses, the house of beasts, a square with the auction hall, a walled compound with gate and main hall; all closed, no rooms.
+**Built/Measured:** prompts only, untried: 11 previews of the other rooms, the parts of smithy, alchemy workshop and reception hall, single things of training and trade ([rooms](../../../concept_art/overworld/rooms/README.md)); the buildings ([outside.md](../../../concept_art/overworld/buildings/outside.md)), the stalls ([stalls.md](../../../concept_art/overworld/buildings/stalls.md)), the signs of the crafts ([signs.md](../../../concept_art/overworld/buildings/signs.md)). In the demo (map, east of the guild smithy): a street of eight houses, the house of beasts, the halls of the alchemists and the array masters, a square with the auction hall, a walled compound with gate and main hall; all closed, no rooms. The guild smithy has its picture and its rooms.
 **Waiting for:** the user to walk the street and the compound and judge them (T73); pictures of the other buildings; regional differences seen in the game before they are decided.
 **Prerequisites:** none.
 **Sources:** [concept_art/overworld.md](../../../concept_art/overworld.md#sizes).
@@ -12,10 +12,11 @@
 - The sizes, places and contents of the new ones: quest hall, scripture pavilion, teahouse, house of beasts, arena, hermit's hut, tomb, hall of the array masters.
 - The stepped plastered firewall at both ends of a street house: the pictures have none; the houses stand wall to wall with their eaves overlapping. Keep it so, or make them again with firewalls.
 - The street on the map is a show of the houses, not a city: which house belongs to which city follows with the cities.
+- The places of the halls of alchemists and array masters (south of the street, beside the house of beasts), four trees there taken away; the roof of the array masters less blue than in the picture sent, the guild smithy a little lighter.
 - The layout of the street, the square and the compound on the map; the gate of the compound shown open.
 - One family of colours for a town (bone plaster, brown timber, charcoal tiles, grey stone), landmarks set apart by roof and pillars; the four blue houses, the wall and partly the auction hall were recoloured to it, the prompts ask for it. Another place (a sect, a region) may get a family of its own.
 - Large buildings may have 85 instead of 180 pixels to a square: a generated picture holds no more at their size.
-- The signs ([signs.md](../../../concept_art/overworld/buildings/signs.md)): an eight-sided frame for a sect and a square one for a city, none for a guild (decided); where they hang (two banners at the auction hall, a board at the house of beasts and at the block of the guild smithy), bronze on the boards, dark red-brown on the pale banners; the names of the guilds of beast tamers (House of Beasts) and merchants (auction hall, trading house); four sects and two cities with working titles; which stalls a village and a city have; the counter that hands out in a sect.
+- The signs ([signs.md](../../../concept_art/overworld/buildings/signs.md)): an eight-sided frame for a sect and a square one for a city, none for a guild (decided); where they hang (two banners at the auction hall, a board at the house of beasts; laid on the board of the picture at the halls of smiths, alchemists and array masters), bronze on the boards, dark red-brown on the pale banners; the names of the guilds of beast tamers (House of Beasts) and merchants (auction hall, trading house); four sects and two cities with working titles; which stalls a village and a city have; the counter that hands out in a sect.
 - What each building holds inside: the training hall a dummy, weapon rack, drum, cushions, incense, weights; trade a counter, shelves, a treasure stand, an auction stage, seats, a money chest, a rug.
 - Rugs as pictures seen from above with a border, laid under a group of things, instead of a seamless mat.
 - The names of the pictures (`townhouse`, `training_<thing>`, `alchemy_<thing>`, `smithy_<thing>`, `trade_<thing>`).
@@ -25,7 +26,6 @@
 
 - Later, for mood: a healing hall, the hall of a city lord, an ancestral hall, a cave for seclusion, a black market.
 - Stalls for the square once their pictures are in; a room of each kind behind the doors.
-- Once the pictures of the three guild halls are in: lay their signs on the empty board in the picture (`GuildSign` without a board of its own), take the hung board off the guild smithy.
 - Regional differences (material, color, roof, or none), once a town stands in the game.
 
 **Done when:** the user has judged a street, a compound and the rooms of each kind in the demo, and the prompts are kept or changed.

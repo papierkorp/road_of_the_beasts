@@ -638,7 +638,8 @@ func _fits(p: Vector2) -> bool:
 		if _level(c) != _level(here) and not (absi(c.x - here.x) + absi(c.y - here.y) == 1 and _passes(here, c)):
 			return false
 	for f in _floors:
-		for corner: Vector2 in [foot.position, foot.position + Vector2(foot.size.x, 0), foot.end, foot.position + Vector2(0, foot.size.y)]:
+		for corner: Vector2 in [foot.position, foot.position + Vector2(foot.size.x, 0), foot.end, foot.position + Vector2(0, foot.size.y),
+				foot.position + Vector2(foot.size.x / 2.0, 0), foot.end - Vector2(foot.size.x / 2.0, 0)]:   # a pillar is narrower than the feet
 			if f.area.has_point(p + corner) and not f.walk.any(func(r: Rect2) -> bool: return r.has_point(p + corner)):
 				return false
 	var feet := Walker.box(p)

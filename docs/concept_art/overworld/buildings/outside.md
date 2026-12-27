@@ -2,7 +2,7 @@
 
 Prompts of the buildings of a wuxia and xianxia world, for every region until a region has its own; each is a complete code block to copy. The ground rules and the sizes: [overworld.md](../../overworld.md). Which buildings a map has and which can be entered are not defined (T67).
 
-**Status: draft, untried** in the look of [pixel_style.md](../../pixel_style.md) (T74). The smithy of the village is in the game, that of the guild stands on the map as a block; what is marked Done stands on the map, closed, without a room; the others are not made yet. The file names are a draft (T63).
+**Status: draft, untried** in the look of [pixel_style.md](../../pixel_style.md) (T74). The smithies of the village and of the guild are in the game; what is marked Done stands on the map, closed, without a room unless it says so; the others are not made yet. The file names are a draft (T63).
 
 - **A world of its own:** grand old Chinese architecture of a fantasy world, not Japanese: pale plastered walls and stepped firewalls, dark timber and muted red lacquer, grey and dull glazed tiles, pale stone terraces, bronze and brass. No writing on signs and banners; the game sets its own.
 - **In a town** the buildings stand wall to wall in streets: 2 squares deep, 2, 3 or 4 squares wide, one height of the eaves; their ends straight and flush with a firewall, so that any two fit side by side. **In the country** a house stands on its own, its roof a little over its walls.
@@ -56,6 +56,8 @@ a single small shop in a townhouse in old Chinese style, about as wide as high, 
 
 ## Alchemist's Hall · `alchemist.png`
 
+**Done:** on the map, closed, without a room.
+
 The hall of a guild of alchemists, 6 × 3 squares, free-standing or in a compound; its workshop inside ([rooms](../rooms/README.md)).
 
 ```text
@@ -72,6 +74,8 @@ a single small village smithy in old Chinese style, wider than high, low walls o
 
 ## Smithy of the Guild · `guild_smithy.png`
 
+**Done:** on the map; its door leads into its rooms.
+
 The forge hall of a guild of smiths, 6 × 3 squares, free-standing or in a compound; its forge seen through the open bay ([rooms](../rooms/README.md)).
 
 ```text
@@ -79,6 +83,8 @@ a single great forge hall of a guild of smiths in grand old Chinese style, wider
 ```
 
 ## Hall of the Array Masters · `array_hall.png`
+
+**Done:** on the map, closed, without a room; the blue of its roof muted.
 
 The hall of a guild of array masters, 6 × 3 squares, free-standing or in a compound; its workshop inside ([previews.md](../rooms/previews.md)).
 

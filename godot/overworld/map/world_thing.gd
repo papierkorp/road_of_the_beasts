@@ -8,7 +8,7 @@ extends Sprite2D
 
 const ART := "res://overworld/map/pictures/%s.png"
 ## How many squares wide the picture stands for each kind; a kind not named stands 1 square wide.
-const WIDE := {"tree": 2.5, "bush": 1.0, "rock": 1.4, "sign": 0.65, "house": 4.0, "smithy": 4.0, "guild_smithy": 6.0,
+const WIDE := {"tree": 2.5, "bush": 1.0, "rock": 1.4, "sign": 0.65, "house": 4.0, "smithy": 4.0, "guild_smithy": 6.6, "alchemist": 6.6, "array_hall": 6.8,
 		"townhouse_narrow": 2.35, "townhouse": 3.35, "townhouse_wide": 4.5, "shop_small": 3.35, "teahouse": 4.5, "beast_house": 6.5,
 		"auction_hall": 8.6, "main_hall": 10.0, "compound_gate": 4.6, "compound_wall": 1.0, "compound_wall_left": 0.554, "compound_wall_right": 0.585,
 		"compound_wall_back_left": 0.519, "compound_wall_back_right": 0.5505, "compound_wall_top": 0.467}
@@ -21,6 +21,11 @@ const WIDE := {"tree": 2.5, "bush": 1.0, "rock": 1.4, "sign": 0.65, "house": 4.0
 ## a shadow.
 const BUILDINGS := {"house": {size = Vector2i(4, 3), door = [1, 2]}, "smithy": {size = Vector2i(4, 3), door = [1, 2]},
 		"guild_smithy": {size = Vector2i(6, 3), door = [2, 3]},
+		"alchemist": {size = Vector2(6.5, 3.2), door = [], base = 0.1, front = 0.72,
+			walk = [Rect2(-0.66, -0.7, 1.32, 1.0), Rect2(-3.15, -0.7, 4.55, 0.42)]},
+		"array_hall": {size = Vector2(6.2, 3.9), door = [], base = 1.5, front = 1.5,      # its round court lies on the ground, four pillars on it
+			walk = [Rect2(-3.4, -1.5, 1.44, 0.4), Rect2(-1.66, -1.5, 3.32, 0.4), Rect2(1.96, -1.5, 1.44, 0.4),
+				Rect2(-3.4, -1.1, 2.4, 0.7), Rect2(-0.7, -1.1, 1.4, 0.7), Rect2(1.0, -1.1, 2.4, 0.7), Rect2(-3.4, -0.42, 6.8, 0.72)]},
 		"townhouse_narrow": {size = Vector2i(2, 2), door = [0, 1]}, "townhouse": {size = Vector2i(3, 2), door = [1]},
 		"townhouse_wide": {size = Vector2i(4, 2), door = [1, 2]}, "shop_small": {size = Vector2i(3, 2), door = [2]},
 		"teahouse": {size = Vector2i(4, 2), door = [1, 2], base = 0.15}, "beast_house": {size = Vector2i(6, 3), door = [2, 3]},
