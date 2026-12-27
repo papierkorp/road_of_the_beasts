@@ -19,7 +19,7 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 Handover of 2026-12-27.
 
 - **Read first:** [vision.md](vision.md). Priority: the battle and the two progressions. The rebuild in a new repository ([architecture.md](architecture.md)) comes once the overworld is designed and built in `godot/` (T72, T67).
-- **The progression is an experiment, all of it working values** ([monsters.md](battle/monsters.md)). **Divided anew and built on 2026-12-26 (T114):** Kin is position without damage, the Element brings the announced attack every monster has from the start, a Flow carries before the attack acts, the special branch holds weaker own skills alone; **16 monsters** have a new own skill of four kinds, the other 112 keep an older announced attack until those are played (T113). Stats are trained freely, six stat branches, two builds (T107, T109). **Neither measured nor played;** S073 to S075 measured the state before it. **No measuring until the user asks for it.**
+- **The progression is an experiment, all of it working values** ([monsters.md](battle/monsters.md)): Kin is position, the Element brings the announced attack, **every one of the 129 monsters has an own skill of four kinds** with upgrades and masteries (T114, T113); stats are trained freely, six stat branches, two builds (T107, T109). **Measured with the AI on 2026-12-27 (S076), not played:** every monster wins 35 to 66 of 100 one against one; mean rounds 3.2 to 3.7 one against one, 3.9 to 4.6 three against three. Weak spots: HP and with it Brawler; Nourish. **No more measuring until the user asks for it.**
 - **The build:** setup, random battle, an AI battle, a show board, the overview, the overworld demo, the inner world ([godot/README.md](../godot/README.md)); one progression (`Growth`) for all; `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
 - **The models** (T63, T75, T79): 41 species are 3D models (`look/figures/monsters/*.glb`, Git LFS). **Motion is made in the model file with Blender, Godot code for it is kept small** ([raw/README.md](../raw/README.md)). None played. The newest three (Ironmane, Galehound, Bladetail) are rigged by hand with `raw/blender/quadruped.py`; their gait, attack and death are seen in Blender frames only. Boilcrab and Cinderwasps are rigged and animated by hand too (limbs cut along the surface, `raw/blender/surface.py`), seen as still frames in the game's renderer, not in a battle. The same holds for the Mirefang, whose torn tail was mended in Blender (`raw/blender/mirefang.py`).
 - **The look of the screens:** lacquer and bronze everywhere (`UiTheme`); the pictures of the monsters come from `tools/portraits.gd`.
@@ -29,12 +29,12 @@ Handover of 2026-12-27.
 - **The inner world** (T86, T90, T91): growing is built there to try; battle and setup use the same growth. Crafts: [crafts.md](inner_world/crafts.md).
 - **Raw files** lie in `raw/` beside `godot/` ([raw/README.md](../raw/README.md)); the originals of 11 models are still on the user's Windows machine (T79).
 - **Next, in this order:**
-  1. **User:** plays the 16 monsters of the new division (T114); plays with two builds (T107); growing in the inner world (T91), T90 and T96 later.
-  2. Agent: after that the other 112 own skills (T113), T109 looked at again. Prompts for the 65 new monsters once it is clear they stay (T111).
+  1. **User:** plays the new division, the first 16 monsters to begin with (T114, T113); plays with two builds (T107); growing in the inner world (T91), T90 and T96 later.
+  2. Agent: after that reworks the own skills and T109 by what the user says. Prompts for the 65 new monsters once it is clear they stay (T111).
   3. Agent: lays the city out on the map with blocks (gate, square, street, guild halls, trading house); **User:** makes its few large pictures ([outside.md](concept_art/overworld/buildings/outside.md); T74).
   4. Later: the grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105): breadth before depth.
 - **Not looked through:** T63, T67, T72 and T84.
-- **Tests:** 89 cases, 7 failures (5 in `test_battle.gd`, 2 in `test_growth.gd`: void gaze, water leaves flows and ebb, skill upgrades that are no number, node costs; not looked into), run on 2026-12-26, headless.
+- **Tests:** 129 cases, all pass, run on 2026-12-27, headless.
 
 ## Open Questions for the User
 
@@ -65,7 +65,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | A wild battle from the map (World → walk into a wild monster) | Whether the example team against one wild monster plays well, the way back to the map, a beaten monster gone | T85 |
 | Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race; whether the faster monster simply wins; whether one loses without having acted; the small numbers (HP 1 to 6); the traits that answer an announcement; Statue nodes against nodes for the Copies; the mastery choices; whether Copies come back too fast; the tamer from round 2; the edge from round 6; whether Statues and Copies can be told apart at a glance | T70 |
 | The four grounds of the board ([board.md](concept_art/board.md#ground)) | Whether each stays quiet under monsters, Flow and marks | T83 |
-| The 16 monsters of the new division (Battle → choose monster, “Grow”): Lancefin, Cragboar, Tombwarrior, Hookvine, Razorcrow, Thornback, Ashbloom, Sparkflies, Stoneward, Stormhorn, Magmascale, Mistray, Windwraith, Driftwisp, Leechtide, Raincrane | Whether each Kin has a plan one feels and can answer an attack; whether the attacks of the Elements are told apart, light marks and Flow arrows readable; whether damage at once makes pushing pointless; whether battles last 2 to 4 rounds | T114, T113 |
+| The new division, all 129 monsters; good to begin with (Battle → choose monster, “Grow”): Lancefin, Cragboar, Tombwarrior, Hookvine, Razorcrow, Thornback, Ashbloom, Sparkflies, Stoneward, Stormhorn, Magmascale, Mistray, Windwraith, Driftwisp, Leechtide, Raincrane | Whether each Kin has a plan one feels and can answer an attack; whether the attacks of the Elements are told apart, light marks and Flow arrows readable; whether damage at once makes pushing pointless; whether battles last 2 to 4 rounds; which own skills are fun, which are dull or not understood | T114, T113 |
 | The training of the stats | Whether everyone ends at the same Speed; whether 1 HP is a risk one likes; whether hastening and announcing in one turn is too cheap; Build 1 and 2 | T107, T109 |
 | The new repository | After the overworld is designed and built in `godot/` (T67): the user creates it and names its path; the agent then builds the rebuild in it | T72 |
 | A look through the screens, PC and phone | The bodies at board size (“Show Board”), the overview; the look of lacquer and bronze in the battle and the menus: large enough, the board still easy to read | T63 |
@@ -96,7 +96,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T98 | [Things that sit in the world](todo/waiting/inner_world/T98-things-sit-in-the-world.md) | waiting | inner_world |
 | T107 | [Two Builds for a Monster with a Fitting Home](todo/waiting/inner_world/T107-two-builds-for-a-monster.md) | waiting | inner_world |
 | T109 | [Stats from the Stat Branch](todo/waiting/monsters/T109-stats-from-the-stat-branch.md) | waiting | monsters |
-| T113 | [The Other 112 Own Skills](todo/waiting/monsters/T113-kin-element-and-own-skill-divided.md) | waiting | monsters |
+| T113 | [An Own Skill for Every Monster](todo/waiting/monsters/T113-an-own-skill-for-every-monster.md) | waiting | monsters |
 | T114 | [First State of the New Division, to Play](todo/waiting/monsters/T114-first-state-of-the-new-division.md) | waiting | monsters |
 | T73 | [Ground Rules of the Overworld Look](todo/waiting/overworld/T73-ground-rules-of-the-overworld-look.md) | waiting | overworld |
 | T74 | [Buildings of a Wuxia World](todo/waiting/overworld/T74-buildings-of-a-wuxia-world.md) | waiting | overworld |

@@ -140,7 +140,7 @@ func test_skills_that_take_their_squares_from_the_board() -> void:
 	x.terrain[0] = NxBattle.FLOW_E
 	x.terrain[4 * 7 + 3] = NxBattle.FLOW_E                         # its own Copy stands on one and is spared
 	x.use_skill(0, 0)
-	assert_array(_lost(x)).is_equal([0, 1])
+	assert_array(_lost(x)).is_equal([0, 2])
 	assert_that(x.units[4].pos).is_equal(Vector2i(1, 0))
 	assert_int(x.units[2].hp).is_equal(5)
 	x = _duel([&"gnatcloud"], &"cloud2", 3)                        # around every own Copy, and the Statue

@@ -1,18 +1,17 @@
 # T109 · Stats from the Stat Branch
 
 **Decided:** several monsters of one species shall be worth catching for their stats and talents; everyone starts with 1 HP, 2 AP, 0 Movement, 1 Speed; branches with two cheap strengths each, as a working value; Speed starts at 1; free training of all four stats, each training dearer than the one before ([decisions.md](../../../decisions.md), Battle).
-**Built/Measured:** the training ([monsters.md §6](../../../battle/monsters.md#6-growth)), measured with the AI ([S073](../../../simulation_log.md)): for the same SP Speed is worth as much as HP and Movement, AP a little more. Not played.
+**Built/Measured:** the training ([monsters.md §6](../../../battle/monsters.md#6-growth)), measured with the AI ([S073, S076](../../../simulation_log.md)): AP and Movement are worth most, HP least; HP is cheaper since. Not played.
 **Waiting for:** the user plays with the stat branches (the points “After playing”).
 **Prerequisites:** T114, played.
 **Sources:** [monsters.md §6](../../../battle/monsters.md#6-growth), S072, S073.
 
 ## For the user to decide
 
-After playing (the numbers below were measured before the new division, T114):
+After playing:
 
-- **The length:** the aim is 2 to 4 rounds. Now over 5 rounds, of 100: one against one 23, 11, 8, 5 and three against three 62, 38, 32, 21 at ranks 1, 5, 8, 13 (S073, S074). If it stays too long: cheaper HP, or an edge that falls earlier.
-- **Skirmisher** wins 45 to 47 of 100 up to rank 8 and 38 at rank 13: with SP spent at random it has 1.4 HP and Speed 6 there. Whether a player who buys some HP or Speed gets by.
-- **AP** beats HP and Speed 58 or 59 to 42 or 41 for about the same SP; whether it has to be dearer.
+- **The length:** the aim is 2 to 4 rounds. Over 5 rounds, of 100: one against one 17, 16, 10, 8 and three against three 25, 30, 17, 10 at ranks 1, 5, 9, 13 (S076). If it stays too long: an edge that falls earlier.
+- **Brawler** (HP and Speed) wins 42 of 100 one against one, **Skirmisher** (AP and Movement) 55 (S076): whether HP needs more use, or AP and Movement have to be dearer.
 - **Does everyone end at the same Speed?** Random monsters at the last step have a mean of 18 and 57 different values among 600, the highest 66.
 - Whether the rising prices make one weigh, or whether one stat is always bought first; whether a stat that is no strength is worth its price.
 - Whether 1 HP at the start is the wanted risk.

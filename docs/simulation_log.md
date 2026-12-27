@@ -1180,3 +1180,67 @@ Later, at rank 6 (800 each): damage at once +3 gives 2 points, no more than +1.
 - **Side one and side two** are closer together now one against one.
 
 **Limits:** as in S074. The two states differ in nearly everything (monsters, skills, stats, prices), so no single cause is shown. Indications only.
+
+## S076 · 2026-12-27 · All 129 own skills
+
+**Asked for by the user:** runs with the one aim of completing the progression and finding an own skill for every monster; one against one and three against three above all.
+
+**Setup:** AI on both sides, monsters drawn and grown at random; one against one on 5 × 5, three against three on 7 × 7; no tamers. The states, one after the other:
+
+- **A:** commit a7d6c46, the new division with 16 own skills, the other 112 with an older announced attack.
+- **B:** all 129 own skills as first drafted; upgrades of Kin and Element skills that are no number; the AI sets its later Statues as far from the enemy as possible, on the edge too (commit 7a4f121).
+- **C:** the attacks of the Elements begin a step larger (Shadow not), HP cheaper, 25 or so skills changed; the AI keeps to the edge only when a side has one Statue (commit 2dc85af).
+
+| Battle | State | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / side two / draw |
+|---|---|---|---|---|---|---|
+| one against one, rank 1 | A | 1600 | 2.82 | 959 | 94 | not kept |
+| one against one, rank 5 | A | 1600 | 2.95 | 870 | 99 | not kept |
+| one against one, rank 9 | A | 1600 | 2.84 | 908 | 80 | not kept |
+| one against one, rank 13 | A | 1600 | 2.73 | 941 | 48 | not kept |
+| one against one, rank 1 | B | 1920 | 4.04 | 362 | 491 | 992 / 924 / 4 |
+| one against one, rank 5 | B | 1920 | 4.15 | 345 | 530 | 981 / 922 / 17 |
+| one against one, rank 9 | B | 1920 | 3.69 | 510 | 313 | 948 / 955 / 17 |
+| one against one, rank 13 | B | 1920 | 3.41 | 658 | 227 | 992 / 909 / 19 |
+| one against one, rank 1 | C | 2880 | 3.60 | 877 | 476 | 1505 / 1371 / 4 |
+| one against one, rank 5 | C | 2880 | 3.67 | 782 | 467 | 1446 / 1418 / 16 |
+| one against one, rank 9 | C | 2880 | 3.38 | 992 | 299 | 1470 / 1384 / 26 |
+| one against one, rank 13 | C | 2880 | 3.18 | 1147 | 222 | 1464 / 1400 / 16 |
+| three against three, rank 1 | A | 320 | 4.80 | 29 | 108 | not kept |
+| three against three, rank 5 | A | 320 | 4.35 | 34 | 63 | not kept |
+| three against three, rank 9 | A | 320 | 4.12 | 47 | 55 | not kept |
+| three against three, rank 1 | B | 96 | 5.64 | 0 | 72 | 32 / 45 / 19 |
+| three against three, rank 5 | B | 96 | 5.59 | 0 | 65 | 34 / 48 / 14 |
+| three against three, rank 9 | B | 96 | 5.15 | 1 | 48 | 29 / 49 / 18 |
+| three against three, rank 13 | B | 96 | 4.82 | 7 | 38 | 33 / 52 / 11 |
+| three against three, rank 1 | C | 384 | 4.52 | 35 | 95 | 179 / 194 / 11 |
+| three against three, rank 5 | C | 384 | 4.62 | 32 | 114 | 188 / 184 / 12 |
+| three against three, rank 9 | C | 384 | 4.10 | 53 | 65 | 178 / 201 / 5 |
+| three against three, rank 13 | C | 384 | 3.89 | 47 | 38 | 184 / 194 / 6 |
+
+**Wins of 100 in state C,** all four ranks together:
+
+| | One against one | Three against three |
+|---|---|---|
+| Monsters, lowest to highest | 35 (Stormhorn) to 66 (Steelshrike), about 180 battles each | 33 (Lavagolem, Stormhorn) to 68 (Duskmoths), about 75 each |
+| Kins | Aquatic 47 to Spirit 55 | Flora 44 to Spirit 56 |
+| Elements | Water 46 to Metal 54 | Thunder 44 to Shadow 53 |
+| Stat branches | Brawler 42 · Warden 48 · Bulwark 50 · Runner 51 · Schemer 52 · Skirmisher 55 | Brawler, Runner, Warden, Schemer 48 · Bulwark 50 · Skirmisher 51 |
+| Kinds of own skills | hunters of Statues 45 · of Copies 50 · tricks 51 · bodies 53 (the first sixteen apart: 49) | 47 · 50 · 50 · 50 (45) |
+
+**What a stat is worth,** between B and C: one side of two equal ones gets it for nothing; 480 battles each, one against one; mean rounds 3.2 to 3.9.
+
+| Gift | Wins of 100 at rank 1 | rank 5 | rank 13 | Under 3 rounds (ranks 1, 5, 13) | Over 5 rounds |
+|---|---|---|---|---|---|
+| 2 HP | 57 | 50 | 51 | 104, 93, 165 | 90, 93, 54 |
+| 1 AP | 74 | 69 | 57 | 172, 157, 193 | 61, 73, 41 |
+| 2 Movement | 70 | 69 | 54 | 202, 184, 195 | 57, 69, 46 |
+| 20 Speed | 59 | 57 | 62 | 103, 93, 161 | 101, 115, 58 |
+
+- **Fewer attacks on Statues make battles longer:** in B 84 monsters lost their second announced attack; the larger first step of the Element attacks took most of that back.
+- **In state B most battles of three were decided by the fall of the edge** in round 6, as all Statues of the AI stood on it.
+- **HP is worth least** for its price; made cheaper, it still leaves Brawler behind one against one.
+- **Rarely used by the AI** one against one: Nourish (0.04 uses a battle), Undertow (0.17), Leaf Omen (0.19), Eruption (0.23).
+
+**Changed after C and measured alone** (one against one, 480 battles each against drawn monsters, ranks 1, 5, 9, 13 together): Mirefang 44 of 100 (mean 3.38 rounds, 37 of 100 under 3, 14 over 5), Leafspecter 53 (3.86; 23; 19), Steelshrike 57 (3.11; 46; 9).
+
+**Limits:** a monster one against one is good for about 8 points of 100, three against three for about 12. The AI plans one turn ahead. Indications only.
