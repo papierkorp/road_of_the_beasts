@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://chh4tm47sitjr"
-path="res://.godot/imported/bladetail_The_Bladetail,_a_wingless_drake_of_a_da…_#5_basecolor.jpg-e2dc348779cb7672e3cd4915e6538065.ctex"
+path.s3tc="res://.godot/imported/bladetail_The_Bladetail,_a_wingless_drake_of_a_da…_#5_basecolor.jpg-e2dc348779cb7672e3cd4915e6538065.s3tc.ctex"
+path.etc2="res://.godot/imported/bladetail_The_Bladetail,_a_wingless_drake_of_a_da…_#5_basecolor.jpg-e2dc348779cb7672e3cd4915e6538065.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f42cdb3ec5eb9a77c18368452061f91f"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://look/figures/monsters/bladetail_The_Bladetail,_a_wingless_drake_of_a_da…_#5_basecolor.jpg"
-dest_files=["res://.godot/imported/bladetail_The_Bladetail,_a_wingless_drake_of_a_da…_#5_basecolor.jpg-e2dc348779cb7672e3cd4915e6538065.ctex"]
+dest_files=["res://.godot/imported/bladetail_The_Bladetail,_a_wingless_drake_of_a_da…_#5_basecolor.jpg-e2dc348779cb7672e3cd4915e6538065.s3tc.ctex", "res://.godot/imported/bladetail_The_Bladetail,_a_wingless_drake_of_a_da…_#5_basecolor.jpg-e2dc348779cb7672e3cd4915e6538065.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

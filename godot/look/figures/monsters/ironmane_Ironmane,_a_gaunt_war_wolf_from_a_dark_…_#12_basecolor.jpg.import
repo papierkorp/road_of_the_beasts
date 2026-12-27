@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://i0eh4ix2vfgr"
-path="res://.godot/imported/ironmane_Ironmane,_a_gaunt_war_wolf_from_a_dark_…_#12_basecolor.jpg-cc699e11644598a6cb7b2763a68e1dcb.ctex"
+path.s3tc="res://.godot/imported/ironmane_Ironmane,_a_gaunt_war_wolf_from_a_dark_…_#12_basecolor.jpg-cc699e11644598a6cb7b2763a68e1dcb.s3tc.ctex"
+path.etc2="res://.godot/imported/ironmane_Ironmane,_a_gaunt_war_wolf_from_a_dark_…_#12_basecolor.jpg-cc699e11644598a6cb7b2763a68e1dcb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9e5a4d8d24fee626e2ff81aaff7a3949"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://look/figures/monsters/ironmane_Ironmane,_a_gaunt_war_wolf_from_a_dark_…_#12_basecolor.jpg"
-dest_files=["res://.godot/imported/ironmane_Ironmane,_a_gaunt_war_wolf_from_a_dark_…_#12_basecolor.jpg-cc699e11644598a6cb7b2763a68e1dcb.ctex"]
+dest_files=["res://.godot/imported/ironmane_Ironmane,_a_gaunt_war_wolf_from_a_dark_…_#12_basecolor.jpg-cc699e11644598a6cb7b2763a68e1dcb.s3tc.ctex", "res://.godot/imported/ironmane_Ironmane,_a_gaunt_war_wolf_from_a_dark_…_#12_basecolor.jpg-cc699e11644598a6cb7b2763a68e1dcb.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
