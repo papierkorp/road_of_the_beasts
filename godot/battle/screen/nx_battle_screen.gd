@@ -1097,7 +1097,9 @@ When it falls its Copies stay and no more come" % ["the next announced attack" i
 			t += "The next skill that strikes it deals nothing\n"
 		if u.brace:
 			t += "Takes 1 less damage until its next turn\n"
-		if u.fast:
+		if b.unrooted(u):
+			t += "Takes no damage now, so it can be moved all the same\n"
+		elif u.fast:
 			t += "Stands fast: nothing moves it until its next turn\n"
 		if u.via >= 0:
 			t += "Its next skill goes out from %s (Runner)\n" % b.units[u.via].name

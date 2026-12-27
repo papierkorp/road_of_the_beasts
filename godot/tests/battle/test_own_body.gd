@@ -259,6 +259,39 @@ func test_nothing_moves_who_stands_by_a_block_or_has_not_stepped() -> void:
 	assert_that(x.units[2].pos).is_equal(Vector2i(4, 4))
 
 
+func test_who_takes_no_damage_can_always_be_moved() -> void:
+	var block := {Vector2i(2, 4): NxBattle.BLOCK}
+	for id: StringName in [&"braced", &"steadfast", &"evasive"]:
+		var x := _duel([&"bouldered", id], [], block)
+		if id == &"braced":                                        # only while its own attack waits
+			x._push(x.units[2], Vector2i(1, 0), 1)
+			assert_that(x.units[2].pos).is_equal(Vector2i(3, 4))
+			x.use_skill(3, 0)
+		assert_bool(x.unrooted(x.units[2])).is_true()
+		x._push(x.units[2], Vector2i(1, 0), 1)
+		assert_that(x.units[2].pos).override_failure_message(id).is_equal(Vector2i(4, 4))
+	var g := _duel([&"heavy"])
+	for guard in [1, 2]:                                           # the last upgrade of the tamer's Guard is the exception
+		g.units[2].pos = Vector2i(3, 4)
+		g.units[2].guard = guard
+		g._push(g.units[2], Vector2i(1, 0), 1)
+		assert_that(g.units[2].pos).is_equal(Vector2i(4, 4) if guard == 1 else Vector2i(3, 4))
+	var w := _duel([&"heavy"])                                     # cover against one blow does not count
+	w.units[2].ward = true
+	w._push(w.units[2], Vector2i(1, 0), 1)
+	assert_that(w.units[2].pos).is_equal(Vector2i(3, 4))
+
+
+## A monster whose own things hold it where it stands gets no mastery that would undo them.
+func test_no_monster_undoes_its_own_hold() -> void:
+	for id in NxContent.species_ids():
+		var sp := NxContent.species(id)
+		if not str(NxContent.skill(sp.signature).gives.get("trait", "")) in ["bouldered", "anchored"]:
+			continue
+		for m: Dictionary in sp.masteries:
+			assert_bool(str(m.value) in ["steadfast", "evasive", "braced", "clamshut"]).override_failure_message(id).is_false()
+
+
 func test_a_step_pushes_on_what_is_in_the_way() -> void:
 	var x := _duel([&"trample"])
 	x.step(0)

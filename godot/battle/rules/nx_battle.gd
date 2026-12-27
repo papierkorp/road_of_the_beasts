@@ -814,9 +814,29 @@ func _statue_of(u: NxUnit) -> NxUnit:
 	return units[u.copy_of] if u.copy_of >= 0 and units[u.copy_of].alive else null
 
 
-## Nothing moves it now: a guarded Copy by the upgrade of Guard, one that stands fast, a Statue.
+## Nothing moves it now: a Statue, a guarded Copy by the upgrade of Guard, one that stands fast. Who takes no damage can
+## always be moved, but for that Guard.
 func _stands(t: NxUnit) -> bool:
-	return t.guard == 2 or t.fast or t.statue or t.traits.has(&"heavy") or (t.traits.has(&"bouldered") and _by_block(t))
+	return t.statue or t.guard == 2 or (_rooted(t) and not takes_none(t))
+
+
+## It has something by which nothing would move it.
+func _rooted(t: NxUnit) -> bool:
+	return t.fast or t.traits.has(&"heavy") or (t.traits.has(&"bouldered") and _by_block(t))
+
+
+## Whether skills, all or those of one kind, deal this Copy no damage at the moment. Cover against a single blow is none.
+func takes_none(t: NxUnit) -> bool:
+	return t.guard > 0 or _veiled(t) or t.traits.has(&"steadfast") or t.traits.has(&"evasive") or _unhurt(t)
+
+
+## Whether it can be moved only because it takes no damage.
+func unrooted(t: NxUnit) -> bool:
+	return not t.statue and _rooted(t) and not _stands(t)
+
+
+func _veiled(t: NxUnit) -> bool:
+	return (round_no == 1 and t.traits.has(&"veil")) or (round_no == t.born and t.traits.has(&"veilcall"))
 
 
 ## The squares of which a skill of `u` that faces `dir` takes one, as its side chooses; empty: it has no such choice. The
@@ -2634,7 +2654,7 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 	if not sure:
 		if kind != &"skill" or amount <= 0 or (t.statue and not _announced):
 			return
-		if not t.statue and ((round_no == 1 and t.traits.has(&"veil")) or (round_no == t.born and t.traits.has(&"veilcall"))):
+		if not t.statue and _veiled(t):
 			_log("damage", t, "%s: no damage (%s, Veil)" % [t.name, cause], 0, t.pos, t.pos)
 			return
 		if t.guard > 0:

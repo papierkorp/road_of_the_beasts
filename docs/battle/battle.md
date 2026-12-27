@@ -122,7 +122,9 @@ A skill faces one of the four directions and takes the squares of its shape ([mo
 - A struck Copy moves away from the user, the way the skill faces; a skill that takes the squares around its user pushes outward, and who stands on a diagonal there is struck and not moved. A pull moves toward the user.
 - **A push moves the whole row:** what stands in the way is pushed on, and what stands behind it too, square by square. The edge of the board, a Block, a Statue and a Copy so held end a row: then nothing of it moves on.
 - **A pull moves no row:** what stands between the pulled Copy and the user blocks.
-- **What holds a Copy against a push or a pull:** for a turn Stand of the Kin Stone and the upgraded Guard of the tamer ([tamer.md](tamer.md)); a few passives and masteries.
+- **What holds a Copy against a push, a pull and a Flow:** for a turn Stand of the Kin Stone and the upgraded Guard of the tamer ([tamer.md](tamer.md)); a few passives and masteries.
+- **Who takes no damage can always be moved:** while a Copy takes none, from all skills or from those of one kind, what holds it does not work. The upgraded Guard of the tamer is the exception; cover against a single blow is not meant.
+- **Nothing guards against a change of places** nor against its waiting attack being turned.
 - **Order inside a skill:** damage first, the fallen leave, then the others move, the one furthest along first.
 
 ## 6. What Makes a Monster Its Own
