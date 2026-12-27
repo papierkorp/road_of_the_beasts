@@ -105,7 +105,7 @@ Which buildings there are is a working value; how they are built and whether the
 
 - **Speaking to a monster** anywhere in the inner world opens its card with its five branches; its skill points ([monsters.md §6](../battle/monsters.md#6-growth)) are spent there. **The Heart** lists the tamer and every monster, those on the pasture too, and leads from there to the skill tree, to the place where a monster lives, or straight to its side.
 - **Points can be spent anew:** a whole branch is emptied and every skill point paid in it comes back. What was drawn (talent, stat branch, special branch) stays.
-- **A home makes nodes cheaper,** by branch and for its own monsters alone: each of two fitting things takes a fifth off the full price ([monsters.md §6](../battle/monsters.md#6-growth); in the special branch only the second does); with both, spending the branch anew is free, else it costs Qi (how much: not defined).
+- **A home makes nodes cheaper,** by branch and for its own monsters alone: one fitting thing takes 25 % off the full price, both 40 % ([monsters.md §6](../battle/monsters.md#6-growth); in the special branch only the second does); what spending a branch anew costs is not defined (T91).
 
 | Branch | First | Second |
 |---|---|---|

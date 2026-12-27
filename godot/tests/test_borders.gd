@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## Which folder may know which (docs/architecture.md §1): the battle and the overworld know nothing of each other, the
-## battle nothing of how a fighter grew, and what draws and dresses (`look`) none of them. Comments do not count.
+## battle nothing of how a fighter grew, and what draws and dresses (`look`) none of them. Comments do not count, and
+## a class named inside a text (“Wild Growth”) is no use of it.
 
 ## Folder → the folders it must not use, by class or by path.
 const CLOSED := {
@@ -31,6 +32,7 @@ func test_no_folder_reaches_over_its_border() -> void:
 			if hit != null:
 				names[folder].append(hit.get_string(1))
 	var note := RegEx.create_from_string("(?m)#.*$")
+	var words := RegEx.create_from_string("\"[^\"\\n]*\"")
 	var wrong: Array[String] = []
 	for folder: String in CLOSED:
 		for file in _files("res://" + folder, ".gd") + _files("res://" + folder, ".tscn"):
@@ -41,7 +43,7 @@ func test_no_folder_reaches_over_its_border() -> void:
 				if text.contains("res://%s/" % other):
 					wrong.append("%s names a file of %s" % [file, other])
 				if not names[other].is_empty():
-					var used := RegEx.create_from_string("\\b(%s)\\b" % "|".join(names[other])).search(text)
+					var used := RegEx.create_from_string("\\b(%s)\\b" % "|".join(names[other])).search(words.sub(text, "", true))
 					if used != null:
 						wrong.append("%s uses %s of %s" % [file, used.get_string(1), other])
 	assert_array(wrong).is_empty()

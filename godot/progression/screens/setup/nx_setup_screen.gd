@@ -175,7 +175,7 @@ func _column(i: int) -> Control:
 	gift.select(clampi(m.talent, 1, 3) - 1)
 	gift.custom_minimum_size.y = 44
 	gift.clip_text = true
-	gift.tooltip_text = "Drawn once when a monster spawns: how many nodes it draws from the special pool, a first step in one or both strengths, and how many SP it gets on top when that branch opens. Set here to try each; the special branch is drawn anew."
+	gift.tooltip_text = "Drawn once when a monster spawns: how many nodes it draws from the special pool, a first step in one or every strength, and how many SP it gets on top when that branch opens. Set here to try each; the special branch is drawn anew."
 	gift.item_selected.connect(func(k: int):
 		m.talent = k + 1
 		_draw_special(m))

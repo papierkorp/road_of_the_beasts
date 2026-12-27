@@ -1,8 +1,8 @@
 # T70 · The Statue Battle
 
-**Decided:** the battle of Statues and Copies is the battle ([battle.md](../../../battle/battle.md)); Copies have HP; a Statue is never moved; a skill hits the own side too; no healing; the tamer came along in the cut; twelve shapes in four families, up to three upgrades; the Statue stands in the Element branch and shares the skill points with the Copies; a higher stage shall win clearly; 2 to 4 rounds are right; one against one is the main battle; a monster knows the attack of its Element, the first skill of its Kin and its own from the start; Speed says who acts first, Movement is the store of steps; one hit for a Statue at first, 3 as an exception; the Statue has upgrade paths; an own mastery is one of two; the edge falls from round 6; the agent reworks the progression of the monsters with a free hand, as a draft; the Bolt hits no Statue; the Plinth stays; no Copy is held back; a mastery costs no rise ([decisions.md](../../../decisions.md), Battle).
+**Decided:** the battle of Statues and Copies is the battle ([battle.md](../../../battle/battle.md)); Copies have HP; a Statue is never moved; a skill hits the own side too; no healing; the tamer came along in the cut; twelve shapes in four families, up to three upgrades; the Statue stands in the Element branch and shares the skill points with the Copies; a higher stage shall win clearly; 2 to 4 rounds are right; three against three is the main battle; a monster knows the attack of its Element, the first skill of its Kin and its own from the start; Speed says who acts first, Movement is the store of steps; one hit for a Statue at first, 3 as an exception; the Statue has upgrade paths; an own mastery is one of two; the edge falls from round 6; the agent reworks the progression of the monsters with a free hand, as a draft; the Bolt hits no Statue; the Plinth stays; no Copy is held back; a mastery costs no rise ([decisions.md](../../../decisions.md), Battle).
 **Built/Measured:** one battle in build, tests, data and rule files ([godot/README.md](../../../../godot/README.md#the-battle-in-the-code)), with tamers; the reworked progression; checked by rule tests. Measured with the AI only ([S062 to S070](../../../simulation_log.md)).
-**Waiting for:** the user plays one against one at several stages.
+**Waiting for:** the user plays three against three at several stages.
 **Replaces:** T66, T68.
 **Sources:** [battle.md](../../../battle/battle.md), [monsters.md](../../../battle/monsters.md), [tamer.md](../../../battle/tamer.md).
 
@@ -10,7 +10,7 @@
 
 After playing:
 
-- Whether one against one on 5 × 5 holds as the main battle.
+- Whether three against three on 7 × 7 holds as the main battle: over 5 rounds, of 100, 25, 30, 17, 10 at ranks 1, 5, 9, 13 (S076, before the new prices and branches).
 - Do Copies come back too fast or too slowly? What makes three against one stand?
 - The tamer: which skills, upgrades and passives stay, and are 180 SP right for them?
 - A void to push into: wanted or not.

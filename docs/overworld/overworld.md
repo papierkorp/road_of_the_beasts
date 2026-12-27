@@ -10,6 +10,7 @@ The game around the battle.
 
 - The player walks through an overworld in 2D, as in Pokémon; something happens only when the player acts on it.
 - **Working values, to be tried in the game:** a game clock runs while the game is played, with day and night; the calendar counts years and days from year 1, day 1 and is a chronicle first (events may hang on it). The world is fixed: nothing develops on its own, events start when the player acts. A price is the same everywhere; a town sells only what grows in its region.
+- **Working values, to be tried in the game:** a wild monster stands alone against the player's three. Exceptions: special monsters and areas that allow only one against one, and wild monsters that walk in groups. A caught monster keeps the rank it had in the wild ([monsters.md §6](../battle/monsters.md#6-growth)). Pills, quests and places give a monster at most 60 SP on top of those of its steps and stages.
 - Every species is caught in the wild: wild monsters are seen on the map and walked into. The collection has no limit.
 - A strong opponent at the end of each region, a monster or another tamer, opens the way onward.
 - The tamer has a progression of its own beside that of the monsters, with tamer skills for the battle.
@@ -48,6 +49,6 @@ Working values, to be tried in the game. The first stage takes about 3 hours, 18
 - The map: its form, its regions and what opens the way from one to the next.
 - How a monster is caught.
 - How much Qi a battle gives and a step costs, how many spirit stones a tamer gives.
-- The milestones, the breakthroughs of the tamer, and whether more points come from the overworld.
+- The milestones, the breakthroughs of the tamer, and how the 60 SP of the overworld are shared among pills, quests and places.
 - The ranks of the sects and guilds.
 - Items.

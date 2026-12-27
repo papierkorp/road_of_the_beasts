@@ -222,3 +222,28 @@ func test_who_fells_a_copy_with_beetle_gnaw_is_joined_by_another() -> void:
 		x.use_skill(0, 0)
 		assert_int(x.living(0).size()).is_equal(2)
 		assert_bool(x.queue.has(x.units[-1].index)).is_equal(now)
+
+
+func test_four_strikes_at_once_do_something_besides_by_an_upgrade() -> void:
+	var x := _duel([&"torrentclaw"])                               # a Flow under who it strikes: carried, it takes 1 more next time
+	x.units[2].skills[0].twists.append(&"undertow")
+	x.use_skill(0, 0)
+	assert_bool(x.ground(x.units[3].pos) >= NxBattle.FLOW_N).is_true()
+	x = _duel([&"nightclaws"])                                     # the waiting attack faces away
+	x.units[2].skills[0].twists.append(&"reverse")
+	x.units[3].pending = {skill = 1, dir = 2}
+	x.use_skill(0, 0)
+	assert_int(int(x.units[3].pending.dir)).is_equal(0)
+	x = _duel([&"sparkdance"])                                     # on to another within 2 squares
+	x.units[2].skills[0].twists.append(&"chain")
+	x.units[4].pos = Vector2i(3, 1)
+	x.use_skill(0, 0)
+	assert_array(_lost(x)).is_equal([1, 1])
+	x = _duel([&"thornstrike"])                                    # who is held is struck harder, then pushed
+	x.units[2].skills[0].push = 1
+	x.units[3].held = 1
+	x.use_skill(0, 0)
+	assert_array(_lost(x)).is_equal([2, 0])
+	assert_that(x.units[3].pos).is_equal(Vector2i(3, 2))
+	for id: StringName in [&"torrentclaw", &"nightclaws", &"sparkdance", &"thornstrike"]:
+		assert_bool(NxContent.skill(id).upgrades.any(func(up: Dictionary) -> bool: return up.effect in ["twist", "push"])).is_true()

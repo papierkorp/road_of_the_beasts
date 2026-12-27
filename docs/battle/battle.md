@@ -61,7 +61,7 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 
 ## 4. The Board
 
-**One monster against one is the usual battle** and fights on 5 × 5 squares; more monsters a side fight on 7 × 7. The board has **no sides.** A square has **one terrain** and at most **one occupant**: a Statue or a Copy. Announced attacks are not part of the square: they belong to their Copy.
+**Three monsters a side are the main battle,** on 7 × 7 squares; only one against one takes 5 × 5. The board has **no sides.** A square has **one terrain** and at most **one occupant**: a Statue or a Copy. Announced attacks are not part of the square: they belong to their Copy.
 
 | Terrain | What it does |
 |---|---|

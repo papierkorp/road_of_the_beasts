@@ -59,6 +59,10 @@ const STATUE_TREE := &"statue"
 ## The effects of a node that raise what a monster gives its Statue.
 const STATUE_EFFECTS: Array[String] = ["copies", "copies_start", "copy_rounds", "statue_hits", "statue_moves", "statue_strides", "copy_hp"]
 const SPECIAL_STAGE := 3
+## The stages at which an Element opens its three skills: its attack is known, the second can be learned at once.
+const ELEMENT_TIERS: Array[int] = [1, 1, 3]
+## The stage at which the mastery of the stat branch opens, before those of the other branches.
+const STAT_MASTERY_STAGE := 3
 const TALENT_NODES: Array[int] = [3, 4, 6]
 const TALENT_SP: Array[int] = [0, 15, 30]
 const TALENT_NAMES: Array[String] = ["Common", "Gifted", "Blessed"]
@@ -218,8 +222,8 @@ static func own_nodes(sp: NxMonster) -> Array[Dictionary]:
 
 
 ## The nodes of a branch. A Kin: its passive, its skills (Qi Gathering, Foundation, Core) with their upgrades, a
-## skill slot and its masteries, of which one is taken. An Element: its skills (Qi Gathering: its announced attack;
-## Foundation; Core) with their upgrades, and its Statue: a trait and two paths, each ending in a mastery, of which one is
+## skill slot and its masteries, of which one is taken. An Element: its skills (its announced attack, known; one at
+## Qi Gathering; one at Core) with their upgrades, and its Statue: a trait and two paths, each ending in a mastery, of which one is
 ## taken. The special pool: the skills it holds, weaker (`gift`: what is no card). `known`: skills the monster has from the start.
 static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 	_ensure()
@@ -235,12 +239,12 @@ static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 		for k in t.skills.size():
 			out.append_array(skill_nodes(t.skills[k], 1 + k, known.has(t.skills[k])))
 		out.append_array(_statue_nodes(t))
-		out.append({id = "repertoire", name = "Repertoire", needs = "", effect = "slot", target = "", value = 1, tier = 2})
+		out.append({id = "repertoire", name = "Repertoire", needs = "", effect = "slot", target = "", value = 1, tier = 4})
 		for m in t.masteries:
 			out.append({id = "mastery_%s" % m, name = BattleTerms.TRAITS[m][0], needs = "", effect = "trait", target = String(m), value = 0, tier = 4, group = "kin_mastery", mastery = true})
 	elif String(id).begins_with("elem_"):
 		for k in t.skills.size():
-			out.append_array(skill_nodes(t.skills[k], 1 + k, known.has(t.skills[k])))
+			out.append_array(skill_nodes(t.skills[k], ELEMENT_TIERS[k], known.has(t.skills[k])))
 		out.append_array(_statue_nodes(t))
 	elif String(id).begins_with("nature_"):
 		out = stat_nodes(id)
@@ -309,13 +313,13 @@ static func stat_nodes(id: StringName, talent := 1) -> Array[Dictionary]:
 		for k: int in s.most[0 if t.strengths.has(stat) else 1] - stat_start(id, stat, talent):
 			var n := {id = "stat_%s_%d" % [stat, k + 1], name = "%s %d" % [s.name, k + 1], needs = before, effect = String(stat), target = "", value = 1,
 				tier = 1, price = cost[0] + cost[1] * (k / cost[2]), training = true, part = s.part}
-			if s.part > 1:                        # a help takes its fifth off the sum: off 1 or 2 SP it cannot be taken
+			if s.part > 1:                        # a help takes its part off the sum: off 1 or 2 SP it cannot be taken
 				n.before = sum
 			sum += n.price
 			out.append(n)
 			before = n.id
 	for m in t.masteries:
-		out.append({id = "stat_mastery_%s" % m, name = BattleTerms.TRAITS[m][0], needs = "", effect = "trait", target = String(m), value = 0, tier = 4, group = "stat_mastery", mastery = true})
+		out.append({id = "stat_mastery_%s" % m, name = BattleTerms.TRAITS[m][0], needs = "", effect = "trait", target = String(m), value = 0, tier = STAT_MASTERY_STAGE, group = "stat_mastery", mastery = true})
 	_stat_nodes[key] = out
 	return out
 
@@ -420,8 +424,8 @@ static func problems() -> Array[String]:
 					out.append("Element %s: the Statue path %s is unknown or ends in no mastery" % [id, n])
 	for id in natures():
 		var t := tree(id)
-		if t.strengths.size() != 2 or not t.strengths.all(func(s: StringName) -> bool: return STATS.has(s)):
-			out.append("stat branch %s: not two known strengths" % id)
+		if not t.strengths.size() in [1, 2] or not t.strengths.all(func(s: StringName) -> bool: return STATS.has(s)):
+			out.append("stat branch %s: not one or two known strengths" % id)
 		if not t.masteries.all(func(m: StringName) -> bool: return BattleTerms.TRAITS.has(m)):
 			out.append("stat branch %s: one of its masteries is not known" % id)
 	var owners := {}
@@ -544,7 +548,7 @@ static func _node_text(n: Dictionary) -> String:
 				&"jump": return "%s: pushes %d all around where it lands" % [target, n.value]
 				&"burrow", &"walk": return "%s: pushes %d all around where it arrives" % [target, n.value]
 				&"wake": return "%s: then pushes who stands ahead %d" % [target, n.value]
-			return "%s: moves %d further" % [target, n.value]
+			return ("%s: pushes %d" if sk.push == 0 else "%s: moves %d further") % [target, n.value]
 		"cost": return "%s: costs %d AP less" % [target, n.value]
 		"hits": return "%s: %d more hit to a Statue" % [target, n.value]
 		"also", "twist": return "%s: %s" % [target, BattleTerms.also_text(StringName(n.value), sk.reach)]

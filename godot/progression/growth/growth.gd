@@ -15,11 +15,11 @@ const SP_START := 50
 const SP_STEP := 15
 ## SP of a monster for every stage it has reached after the first.
 const SP_STAGE := 20
-## The five prices a node may have, in SP without help: small, normal, strong, and two for what raises a Statue. A node
-## with a `price` says it itself, the others have it by what they do (`full_price`).
-const PRICES: Array[int] = [15, 20, 30, 40, 60]
-## What each of the two helps of a branch takes off a price, in percent of the full one.
-const HELP_OFF := 20
+## The three prices a node may have, in SP without help: normal, strong, greatest. With one help they are one, two and
+## three steps. A node with a `price` says it itself, the others have it by what they do (`full_price`).
+const PRICES: Array[int] = [20, 40, 60]
+## What no, one and both helps of a branch take off a price, in percent of the full one.
+const HELP_OFF: Array[int] = [0, 25, 40]
 ## The nodes that have to be learned in a branch before its mastery opens; in that of its own skill one upgrade.
 const MASTERY_NODES := 3
 const MASTERY_NODES_OWN := 1
@@ -158,29 +158,23 @@ static func left(g: Dictionary) -> int:
 
 ## What `n` costs with `helps` of the two helps of its branch.
 static func price(n: Dictionary, helps := 0) -> int:
-	var part := 100 - HELP_OFF * clampi(helps, 0, 2)
+	var part := 100 - HELP_OFF[clampi(helps, 0, 2)]
 	if n.has("before"):                       # cheap trainings: rounded over the sum, not each for itself
 		return ceili((n.before + full_price(n)) * part / 100.0) - ceili(n.before * part / 100.0)
 	return full_price(n) * part / 100
 
 
 ## What `n` costs without help: what it says, a mastery else nothing, any other node one of `PRICES` by what it does.
-## Small: damage of announced skills, pushes and reach. Strong: AP, a skill slot.
+## Strong: a skill slot. All else is normal.
 static func full_price(n: Dictionary) -> int:
 	if n.has("price") or n.get("mastery", false):
 		return int(n.get("price", 0))
-	match n.effect:
-		"push", "reach": return PRICES[0]
-		"damage":
-			var sk := NxContent.skill(StringName(n.target))      # null: a tamer skill
-			return PRICES[0] if sk != null and sk.kind in [&"surge", &"leap"] else PRICES[1]
-		"ap", "slot": return PRICES[2]
-	return PRICES[1]
+	return PRICES[1] if n.effect == "slot" else PRICES[0]
 
 
 ## The price of a branch in words, by how many helps make it cheaper.
 static func price_text(helps: int) -> String:
-	return "full price" if helps <= 0 else "−%d %%" % (HELP_OFF * mini(helps, 2))
+	return "full price" if helps <= 0 else "−%d %%" % HELP_OFF[mini(helps, 2)]
 
 
 ## Whether nothing can be learned in `branch` for want of what opens it.

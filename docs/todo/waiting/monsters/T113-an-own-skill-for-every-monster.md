@@ -1,7 +1,7 @@
 # T113 · An Own Skill for Every Monster
 
 **Decided:** Kin is position, Element the announced attack, damage at once belongs to own skills; four kinds of own skills, the two monsters of a pair of different kinds; masteries by the new division; all own skills made and measured before the user plays ([decisions.md](../../../decisions.md), Battle).
-**Built/Measured:** all 129 own skills with upgrades and two masteries each, all in the special pool; measured with the AI ([S076](../../../simulation_log.md)): 35 to 66 wins of 100 one against one. Not played.
+**Built/Measured:** all 129 own skills with upgrades and two masteries each, all in the special pool; measured with the AI ([S076](../../../simulation_log.md)): 35 to 66 wins of 100 one against one. Four upgrades changed after it, not measured. Not played.
 **Waiting for:** the user plays with them.
 **Prerequisites:** —
 **Sources:** [monsters.md](../../../battle/monsters.md), T114, S073 to S076. The overview of the game shows every skill.
@@ -20,6 +20,7 @@ After playing:
 ## To confirm (chosen without the user)
 
 - **The 112 own skills:** what each does, names, upgrades, masteries, weaker forms in the special pool.
+- **Four upgrades with an effect of their own:** Riverclaw's leaves a Flow, Gloomstalker's turns the waiting attack around, Sparkflies' jumps on for 1 damage, Thornback's pushes 1.
 - **Attacks of the Elements** begin with the second step of their shape; Shadow with the first and 1 damage. Their second upgrade is a change of its own: Fire strikes on around who falls, Metal gives 2 AP for a Statue hit, Water and Wind move their Copy, Thunder jumps on, Wood holds, Earth lays a second Block, Shadow steals 1 AP.
 - **Upgrades of Kin and Element skills that are no number,** such as Shared Quicken or Lasting Barbs.
 - **Shadow** turns a waiting attack a quarter turn to the right, no longer as its own is aimed.

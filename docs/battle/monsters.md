@@ -30,7 +30,7 @@ The Kin says **who stands where:** a passive, two skills of position and one no 
 | Stone | stands, moves the others | Shove pushes 2 · Overthrow throws behind itself · Stand, once a battle: nothing moves it | Rooted Weight: 1 AP more after a turn with 1 step at most |
 | Flora | pulls close and holds | Thrash pulls · Snare holds · Runner: its next skill goes out from its Statue or another own Copy | Roots: a Kin skill that would reach nobody goes out from its Statue |
 | Spirit | changes places | Shift swaps · Mistway lays a Flow · Passage, once a battle: swaps with its Statue | Bodiless: no damage from its own side, steps through others |
-| Swarm | strong side by side | Jostle pushes 1, and 1 for each own Copy beside it · Regroup joins an own Copy or Statue · Split makes two Copies of 1 HP | Brood (30 SP): 1 more Copy at one time, called where one fell, with 2 HP at most |
+| Swarm | strong side by side | Jostle pushes 1, and 1 for each own Copy beside it · Regroup joins an own Copy or Statue · Split makes two Copies of 1 HP | Brood (40 SP): 1 more Copy at one time, called where one fell, with 2 HP at most |
 | Beast | stays on its prey | Maul pushes and follows · Pounce leaps, pushes all around · Drive pushes on and on | Pursuit: a free step after who it pushed |
 | Aquatic | draws in, lets nobody go | Claw Grip pulls · Current lays a Flow toward itself · Drag takes someone along | Suction: an enemy beside it pays 1 more for a step |
 
@@ -70,13 +70,13 @@ The Element gives **the announced attack,** always with its monster: 2 AP, 2 dam
 
 | Branch | Nodes | What stands in it |
 |---|---|---|
-| **Kin** | up to 12 | its passive (Qi Gathering) · its skills (the second at Foundation, the special one at Core) and their upgrades · 1 skill slot (Foundation) · a mastery, **one of three:** for its first skill, its special one, its passive |
-| **Element** | up to 12 | the upgrades of its attack · 2 skills (Foundation, Core) and their upgrades · its Statue: a trait, two paths, a mastery, **one of two** ([§5](#5-the-statue)) |
+| **Kin** | up to 12 | its passive (Qi Gathering) · its skills (the second at Foundation, the special one at Core) and their upgrades · 1 skill slot (Immortal) · a mastery, **one of three:** for its first skill, its special one, its passive |
+| **Element** | up to 12 | the upgrades of its attack · 2 skills (Qi Gathering, Core) and their upgrades · its Statue: a trait, two paths, a mastery, **one of two** ([§5](#5-the-statue)) |
 | **The monster itself** | up to 3 | the upgrades of its own skill · a mastery, **one of two** ([§8](#8-the-monsters)) |
-| **Stat branch** | the trainings | the four stats ([§6](#6-growth)) · a mastery, **one of three;** one of six branches, drawn |
+| **Stat branch** | the trainings | the four stats ([§6](#6-growth)) · a mastery, **one of three,** at Core; one of four branches, drawn |
 | **Special branch** | 3 to 6 | own skills of other monsters ([§7](#7-talent-and-the-special-pool)); opens at Core; no mastery |
 
-- **Every branch but the special one ends in a choice:** the monster takes one of its masteries at Immortal, free but where it says a price.
+- **Every branch but the special one ends in a choice:** the monster takes one of its masteries at Immortal (stat branch: at Core), free but where it says a price.
 - **A mastery opens with 3 nodes learned in its branch,** an own one with 1 upgrade of its own skill; that of a Statue needs only the node before it.
 
 ## 5. The Statue
@@ -96,21 +96,19 @@ A Statue takes one mastery of the paths walked. What raises it by hits or Copies
 
 Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for the tamer.
 
-- **Skill points (SP)** are the one currency of growth, for monsters and the tamer alike. A new monster has 50; **each step inside a stage gives 15,** each stage reached 20: 290 in all. More SP from the overworld: not defined (T67).
-- **A node has one of five prices,** by what it does, a training its own (below). Each of two things of the monster's home takes a fifth off ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)):
+- **Skill points (SP)** are the one currency of growth, for monsters and the tamer alike. A new monster has 50; **each step inside a stage gives 15,** each stage reached 20: 290 in all. The overworld gives up to 60 more ([overworld.md §1](../overworld/overworld.md#1-what-is-set)).
+- **A node has one of three prices,** by what it does, a training its own (below). One fitting thing of the monster's home takes 25 % off, both 40 % ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)):
 
 | Price | What costs it | Full | One help | Both |
 |---|---|---|---|---|
-| Small | more damage of announced skills, a longer push or reach | 15 | 12 | 9 |
-| Normal | a skill, a shape, a cheaper skill, more damage of one skill at once, a passive | 20 | 16 | 12 |
-| Strong | a skill slot, Brood | 30 | 24 | 18 |
-| Great | Third Copy, Quick Call and their like | 40 | 32 | 24 |
-| Greatest | a hit more, a Copy more at the start | 60 | 48 | 36 |
+| Normal | every node not named below | 20 | 15 | 12 |
+| Strong | a skill slot, Brood, Third Copy, Quick Call and their like | 40 | 30 | 24 |
+| Greatest | a hit more, a Copy more at the start | 60 | 45 | 36 |
 
-- **A wild monster and one of another tamer** pay the full price.
+- **A wild monster and one of another tamer** pay the full price. A caught one keeps its rank; its SP are free to be spent anew.
 - **Skills carried:** 2 at Qi Gathering and Foundation, 3 at Core and Immortal; one more by the slot of its Kin. **Its own skill and the attack of its Element are always with it and take no place;** the first skill of its Kin takes one. Which skills it carries is chosen before the battle.
 
-**Training the stats:** every monster can train all four from the start, as often as its SP allow, by 1 each; the more it has of a stat, the dearer the next training. Its **stat branch,** one of six, drawn when it spawns, makes two of them cheap, its **strengths:** Bulwark HP and AP · Warden HP and Movement · Brawler HP and Speed · Skirmisher AP and Movement · Schemer AP and Speed · Runner Movement and Speed.
+**Training the stats:** every monster can train all four from the start, as often as its SP allow, by 1 each; the more it has of a stat, the dearer the next training. Its **stat branch,** one of four, drawn when it spawns, makes its **strengths** cheap: Drive AP alone · Warden HP and Movement · Brawler HP and Speed · Runner Movement and Speed.
 
 | Stat | Start | Ends at, talent included | A strength, SP | Another stat, SP |
 |---|---|---|---|---|
@@ -125,7 +123,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 
 ## 7. Talent and the Special Pool
 
-**Talent** is drawn when a monster spawns and seen when it is caught. Gifted has 1 more of its first strength for nothing (of Speed 10), Blessed of both.
+**Talent** is drawn when a monster spawns and seen when it is caught. Gifted has 1 more of its first strength for nothing (of Speed 10), Blessed of both; Drive has only one.
 
 | Talent | Nodes drawn from the pool | SP on top, once, when the special branch opens | Of 100 monsters |
 |---|---|---|---|

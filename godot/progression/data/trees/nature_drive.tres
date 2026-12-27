@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-id = &"nature_schemer"
-display_name = "Stat branch: Schemer"
-strengths = Array[StringName]([&"speed", &"ap"])
+id = &"nature_drive"
+display_name = "Stat branch: Drive"
+strengths = Array[StringName]([&"ap"])
 masteries = Array[StringName]([&"relentless", &"eager", &"reserve"])

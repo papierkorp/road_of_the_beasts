@@ -2,7 +2,7 @@ class_name NxTree
 extends Resource
 ## A branch several monsters share (docs/battle/monsters.md). A Kin branch (`kin_*`) names a passive, its skills and
 ## its masteries; an Element branch (`elem_*`) its skills and what it gives the Statue; their nodes are made from
-## these by `NxContent.tree_nodes`. A stat branch (`nature_*`) names its two strengths and its
+## these by `NxContent.tree_nodes`. A stat branch (`nature_*`) names its one or two strengths and its
 ## masteries, and `NxContent.stat_nodes` makes its nodes. The special pool, the tamer's tree and the list of
 ## Statue nodes (`statue`) list their nodes.
 
@@ -24,9 +24,9 @@ extends Resource
 ## Element: the two paths of the Statue its monsters can walk (`path` of the nodes in `data/trees/statue.tres`).
 @export var statue_paths: Array[StringName] = []
 ## Kin: the skill known from the start, that of Foundation, that of Core (its special one). Element: its announced attack,
-## known from the start and always carried, the skill of Foundation, that of Core. Special pool: the own skills it holds.
+## known from the start and always carried, the skill of Qi Gathering, that of Core. Special pool: the own skills it holds.
 @export var skills: Array[StringName] = []
-## Kin, stat branch: traits of which a monster takes one at Immortal.
+## Kin, stat branch: traits of which a monster takes one, at Immortal or, of a stat branch, at Core.
 @export var masteries: Array[StringName] = []
 ## {id, name, needs, effect, target, value, tier}: `tier` is the stage that opens the node.
 @export var nodes: Array[Dictionary] = []

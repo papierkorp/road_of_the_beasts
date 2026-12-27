@@ -13,4 +13,4 @@ push = 0
 shape = &"front"
 reach = 0
 also = &"swept"
-upgrades = Array[Dictionary]([{"name": "Fierce Torrent Claw", "effect": "damage", "value": 1}, {"name": "Quick Torrent Claw", "effect": "cost", "value": 1}, {"name": "Long Torrent Claw", "effect": "shape", "value": "line2"}])
+upgrades = Array[Dictionary]([{"name": "Fierce Torrent Claw", "effect": "damage", "value": 1}, {"name": "Quick Torrent Claw", "effect": "cost", "value": 1}, {"name": "Flooding Torrent Claw", "effect": "twist", "value": "undertow"}])

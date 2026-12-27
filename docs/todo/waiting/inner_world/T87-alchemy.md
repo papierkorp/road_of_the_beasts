@@ -17,6 +17,7 @@ Starting points from the old system, each a draft:
 
 ## Ideas for later
 
+- **Pills for growth** (the user is thinking about it): one that empties a monster to spend its SP anew (T91), one that allows a further mastery (T116).
 - **Pill poison:** each pill leaves poison that builds up and is cleared by meditating; too much and pills stop working. Genre-typical, one system more; to be discussed once pills are in.
 
 **Done when:** the points are decided and written into a rule file.

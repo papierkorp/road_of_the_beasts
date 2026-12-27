@@ -13,4 +13,4 @@ push = 0
 shape = &"front"
 reach = 0
 also = &"unseen"
-upgrades = Array[Dictionary]([{"name": "Fierce Night Claws", "effect": "damage", "value": 1}, {"name": "Quick Night Claws", "effect": "cost", "value": 1}, {"name": "Long Night Claws", "effect": "shape", "value": "line2"}])
+upgrades = Array[Dictionary]([{"name": "Fierce Night Claws", "effect": "damage", "value": 1}, {"name": "Quick Night Claws", "effect": "cost", "value": 1}, {"name": "Misleading Night Claws", "effect": "twist", "value": "reverse"}])
