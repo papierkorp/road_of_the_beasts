@@ -241,7 +241,7 @@ func _spend(m: Dictionary, rank: int, rng: RandomNumberGenerator, plan: String, 
 	m.carried = []
 	for id in take.split("+", false):
 		_take(m, id)
-	Growth.spend(m, rng, Growth.SKILLS_FIRST, func(open: Array) -> Array:      # [branch, node] each
+	Growth.spend(m, rng, func(open: Array) -> Array:      # [branch, node] each
 		open = open.filter(func(x: Array) -> bool:
 			return not bans.any(func(ban: String) -> bool: return x[1].id == ban or (ban.ends_with("*") and String(x[1].id).begins_with(ban.trim_suffix("*")))))
 		var statue := open.filter(func(x: Array) -> bool: return _of_statue(x[1]))

@@ -384,9 +384,7 @@ static func broken(g: Dictionary, fits: Dictionary) -> Array[String]:
 
 # ---------------------------------------------------------------- drawn at random
 
-## So many of the first nodes of a monster that was not built by a player learn skills, as far as one is open.
-const SKILLS_FIRST := 3
-## Of 100 things it learns after them, how many are trainings of its stats, and of 100 trainings, how many go to its
+## Of 100 things a monster that was not built by a player learns, how many are trainings of its stats, and of 100 trainings, how many go to its
 ## strengths.
 const TRAINS := 60
 const TRAINS_STRENGTHS := 75
@@ -426,9 +424,9 @@ static func random_specials(sp: NxMonster, rng: RandomNumberGenerator, talent :=
 
 
 ## A monster as a wild one is: drawn, its SP spent at random at the full price, carrying skills at random beside its own.
-static func random_monster(species: StringName, rank: int, rng: RandomNumberGenerator, skills_first := 0) -> Dictionary:
+static func random_monster(species: StringName, rank: int, rng: RandomNumberGenerator) -> Dictionary:
 	var g := fresh(species, rng, rank)
-	spend(g, rng, skills_first)
+	spend(g, rng)
 	carry(g, rng)
 	return g
 
@@ -436,19 +434,15 @@ static func random_monster(species: StringName, rank: int, rng: RandomNumberGene
 ## Spends the SP of `g` at random, each time on a node that is open at that moment, more than every second time on a
 ## training of its stats. `choose`, `func(open: Array) ->
 ## Array`, may narrow what it draws from ([branch, node] each).
-static func spend(g: Dictionary, rng: RandomNumberGenerator, skills_first := 0, choose := Callable()) -> void:
+static func spend(g: Dictionary, rng: RandomNumberGenerator, choose := Callable()) -> void:
 	while true:                                   # a mastery that costs nothing is taken when the SP are spent, too
 		var from := open(g)
-		if g.nodes.size() < skills_first:
-			var learning := from.filter(func(x: Array) -> bool: return x[1].effect == "learn")
-			if not learning.is_empty():
-				from = learning
 		if choose.is_valid():
 			from = choose.call(from)
 		if from.is_empty():
 			return
 		var trainings := from.filter(func(x: Array) -> bool: return x[1].get("training", false))
-		if not trainings.is_empty() and trainings.size() < from.size() and g.nodes.size() >= skills_first:
+		if not trainings.is_empty() and trainings.size() < from.size():
 			if rng.randi_range(1, 100) <= TRAINS:
 				from = trainings
 				var strengths: Array = NxContent.tree(g.nature).strengths
@@ -492,7 +486,7 @@ static func random_tamer(rank: int, rng: RandomNumberGenerator, player := false)
 		g.skills.append(ids[k])
 		ids.remove_at(k)
 	g.carried = g.skills.slice(0, slots(g))
-	spend(g, rng, 0, func(from: Array) -> Array:      # upgrades of what it carries alone
+	spend(g, rng, func(from: Array) -> Array:      # upgrades of what it carries alone
 		g.carried = g.skills.slice(0, slots(g))
 		return from.filter(func(x: Array) -> bool:
 			var n: Dictionary = x[1]

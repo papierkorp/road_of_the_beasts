@@ -80,7 +80,7 @@ static func start(tree: SceneTree, auto := false) -> void:
 	for g in team.slice(0, team_size):
 		s.teams[0].append(NxBuild.monster(g))
 	for i in foe_size:
-		s.teams[1].append(NxBuild.monster(Growth.random_monster(_any_species(rng), monster_rank, rng, Growth.SKILLS_FIRST)))
+		s.teams[1].append(NxBuild.monster(Growth.random_monster(_any_species(rng), monster_rank, rng)))
 	s.tamers.assign([NxBuild.tamer(tamer), NxBuild.tamer(Growth.random_tamer(tamer.rank, rng))])
 	s.human.assign([not auto, hotseat and not auto])
 	if not auto:
@@ -124,7 +124,7 @@ static func start_wild(tree: SceneTree, species: StringName, from: String) -> vo
 	s.wild = true
 	for g in example_party():
 		s.teams[0].append(NxBuild.monster(g))
-	s.teams[1].append(NxBuild.monster(Growth.random_monster(species, monster_rank, rng, Growth.SKILLS_FIRST)))
+	s.teams[1].append(NxBuild.monster(Growth.random_monster(species, monster_rank, rng)))
 	s.tamers[0] = NxBuild.tamer(tamer)
 	var back := func(t: SceneTree, r: Dictionary) -> void:
 		won = r.winner == 0

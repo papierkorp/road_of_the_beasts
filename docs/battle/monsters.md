@@ -107,7 +107,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 | Great | Third Copy, Quick Call and their like | 40 | 32 | 24 |
 | Greatest | a hit more, a Copy more at the start | 60 | 48 | 36 |
 
-- **A wild monster and one of another tamer** pay the full price; their first 3 nodes teach skills, as far as one is open.
+- **A wild monster and one of another tamer** pay the full price.
 - **Skills carried:** 2 at Qi Gathering and Foundation, 3 at Core and Immortal; one more by the slot of its Kin. **Its own skill and the attack of its Element are always with it and take no place;** the first skill of its Kin takes one. Which skills it carries is chosen before the battle.
 
 **Training the stats:** every monster can train all four from the start, as often as its SP allow, by 1 each; the more it has of a stat, the dearer the next training. Its **stat branch,** one of six, drawn when it spawns, makes two of them cheap, its **strengths:** Bulwark HP and AP · Warden HP and Movement · Brawler HP and Speed · Skirmisher AP and Movement · Schemer AP and Speed · Runner Movement and Speed.
