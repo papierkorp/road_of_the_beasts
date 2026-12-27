@@ -12,4 +12,4 @@ look_color = Color(0.46, 0.56, 0.32, 1)
 kin = &"kin_spirit"
 element = &"elem_wood"
 signature = &"leafomen"
-masteries = Array[Dictionary]([{"name": "Evergreen", "effect": "twist", "value": "sap", "more": [{"effect": "twist", "value": "ward"}]}, {"name": "Autumn Host", "effect": "copies", "value": 1, "more": [{"effect": "copy_rounds", "value": 1}]}])
+masteries = Array[Dictionary]([{"name": "Evergreen", "effect": "twist", "value": "sap", "more": [{"effect": "twist", "value": "ward"}]}, {"name": "Autumn Host", "effect": "copies", "value": 1, "more": [{"effect": "larger", "value": 1}]}])

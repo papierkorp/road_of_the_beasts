@@ -12,4 +12,4 @@ look_color = Color(0.6, 0.5, 0.2, 1)
 kin = &"kin_swarm"
 element = &"elem_metal"
 signature = &"mitebite"
-masteries = Array[Dictionary]([{"name": "Pincer", "effect": "twist", "value": "pincer", "more": [{"effect": "larger", "value": 1}]}, {"name": "Teeming Hive", "effect": "copies", "value": 1, "more": [{"effect": "copy_rounds", "value": 1}]}])
+masteries = Array[Dictionary]([{"name": "Pincer", "effect": "twist", "value": "pincer", "more": [{"effect": "larger", "value": 1}]}, {"name": "Teeming Hive", "effect": "copies", "value": 1, "more": [{"effect": "twist", "value": "splash"}]}])

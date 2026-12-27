@@ -230,7 +230,19 @@ func test_every_branch_ends_in_a_choice_and_a_kin_and_an_element_teach_three_ski
 		for n in NxContent.own_nodes(NxContent.species(id)):
 			assert_str(NxContent.node_text(n)).is_not_empty()
 	var hive := NxBuild.monster(_who(&"hivemite", ["own_mastery_2"]))      # an own mastery may raise the Statue, and do two things
-	assert_array([hive.copies, hive.copy_rounds]).is_equal([3, 1])
+	assert_array([hive.copies, hive.copy_rounds]).is_equal([3, 2])
+	assert_bool(hive.skills.any(func(c: Dictionary) -> bool: return c.id == &"mitebite" and c.twists.has(&"splash"))).is_true()
+
+
+## An own mastery with a hit for the Statue would leave Unbroken Stone, the mastery of the path of Stone, without a use.
+func test_no_own_mastery_takes_the_place_of_unbroken_stone() -> void:
+	for id in NxContent.species_ids():
+		var sp := NxContent.species(id)
+		if not NxContent.nodes(sp).any(func(n: Dictionary) -> bool: return n.id == "statue_mastery_stone"):
+			continue
+		for m: Dictionary in sp.masteries:
+			for part: Dictionary in [m] + m.get("more", []):
+				assert_str(part.effect).override_failure_message("%s: %s" % [id, m.name]).is_not_equal("statue_hits")
 
 
 func test_a_monster_fights_with_what_it_carries_and_the_tamer_with_its_upgrades() -> void:

@@ -12,4 +12,4 @@ look_color = Color(0.4, 0.46, 0.38, 1)
 kin = &"kin_flora"
 element = &"elem_earth"
 signature = &"coneburst"
-masteries = Array[Dictionary]([{"name": "Needle Coat", "effect": "trait", "value": "heavy"}, {"name": "Mountain Root", "effect": "statue_hits", "value": 1, "more": [{"effect": "trait", "value": "clamshut"}]}])
+masteries = Array[Dictionary]([{"name": "Needle Coat", "effect": "trait", "value": "heavy"}, {"name": "Mountain Root", "effect": "trait", "value": "clamshut", "more": [{"effect": "damage", "value": 1}]}])

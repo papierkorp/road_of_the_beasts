@@ -23,7 +23,7 @@ The game around the battle.
 
 ## 2. The Materials of the First Stage
 
-Working values, to be tried in the game. The first stage takes about 3 hours, 18 days of about 10 minutes, and needs about 194 materials from outside, about 3 gathering places a day; the 20 Kin materials for arrays and landmarks come from the homes. What materials are: [crafts.md](../inner_world/crafts.md).
+Working values, to be tried in the game. The first stage needs about 194 materials from outside; the 20 Kin materials for arrays and landmarks come from the homes. What materials are: [crafts.md](../inner_world/crafts.md).
 
 | What is made | How many | Materials for each |
 |---|---|---|
@@ -46,6 +46,7 @@ Working values, to be tried in the game. The first stage takes about 3 hours, 18
 ## 3. Not Defined
 
 - What the first quest is.
+- How long the first stage takes.
 - The map: its form, its regions and what opens the way from one to the next.
 - How much Qi a battle gives, whether each gets all of it or they share, how much a step costs, how many spirit stones a tamer gives.
 - The milestones, the breakthroughs of the tamer, and how the SP of the overworld are shared among pills, quests and places.

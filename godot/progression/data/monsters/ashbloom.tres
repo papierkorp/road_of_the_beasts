@@ -12,4 +12,4 @@ look_color = Color(0.8, 0.4, 0.2, 1)
 kin = &"kin_flora"
 element = &"elem_fire"
 signature = &"ashburst"
-masteries = Array[Dictionary]([{"name": "Ember Seeds", "effect": "copies", "value": 1, "more": [{"effect": "copy_rounds", "value": 1}]}, {"name": "Rekindle", "effect": "copy_rounds", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])
+masteries = Array[Dictionary]([{"name": "Ember Seeds", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "mourning"}]}, {"name": "Rekindle", "effect": "copy_rounds", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])

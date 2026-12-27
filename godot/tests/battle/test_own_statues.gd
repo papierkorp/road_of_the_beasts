@@ -230,3 +230,42 @@ func test_the_words_of_the_cards_and_the_special_shapes() -> void:
 	var u := NxBuild.unit(NxContent.species(&"emberspit"), ["firespit_up1", "own_mastery_1"])
 	assert_array(u.skills[0].twists).is_equal([&"splash"])
 	assert_that(u.skills[0].also).is_equal(&"lobany")
+
+
+## The own skill of `id` as its mastery `k` leaves it.
+func _mastered(id: StringName, k: int) -> Dictionary:
+	var sp := NxContent.species(id)
+	return NxBuild.unit(sp, ["own_mastery_%d" % k]).skills.filter(func(c: Dictionary) -> bool: return c.id == sp.signature)[0]
+
+
+func test_what_a_mastery_adds_to_an_own_skill_beside_a_copy_or_safety() -> void:
+	# at once: AP or Speed gone from who it struck
+	for m: Array in [[&"barkbeetles", 1, "robbed"], [&"cinderwasps", 1, "slow"], [&"tombgate", 2, "slow"]]:
+		var x := _field(_mastered(m[0], m[1]))
+		_foe(x).pos = Vector2i(3, 5) if m[0] == &"tombgate" else Vector2i(3, 3)
+		x.use_skill(0, NORTH)
+		if m[2] == "slow":
+			assert_int(_foe(x).haste_next).override_failure_message(m[0]).is_equal(-10)
+		else:
+			x.end_turn()
+			assert_int(_foe(x).ap).override_failure_message(m[0]).is_equal(8)
+	# as it is announced: who stands in it is held
+	for m: Array in [[&"inkshade", 2], [&"galelocusts", 2]]:
+		var x := _field(_mastered(m[0], m[1]))
+		_foe(x).pos = Vector2i(3, 3)
+		x.use_skill(0, NORTH)
+		assert_int(_foe(x).held).override_failure_message(m[0]).is_greater(0)
+	# once it has acted
+	var h := _field(_mastered(&"nightheron", 2))
+	h.use_skill(0, NORTH)
+	_act(h)
+	assert_int(h.units[2].haste_next).is_equal(10)
+	var t := _field(_mastered(&"duneants", 2))
+	t.units[2].pos = Vector2i(3, 1)
+	t.units[1].hp = 2
+	t.use_skill(0, NORTH)
+	_act(t)
+	assert_int(t.units[2].ap).is_equal(11)
+	var y := _field({})
+	assert_int(y.area(y.units[2], _mastered(&"leafspecter", 2), NORTH).size()).is_greater(y.area(y.units[2], NxContent.card(&"leafomen"), NORTH).size())
+	assert_int(y.light_area(y.units[2], _mastered(&"hivemite", 2), NORTH).size()).is_greater(y.light_area(y.units[2], NxContent.card(&"mitebite"), NORTH).size())

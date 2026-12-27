@@ -12,4 +12,4 @@ look_color = Color(0.32, 0.22, 0.48, 1)
 kin = &"kin_void"
 element = &""
 signature = &"voidgaze"
-masteries = Array[Dictionary]([{"name": "Unblinking", "effect": "trait", "value": "evasive"}, {"name": "Event Horizon", "effect": "statue_hits", "value": 1, "more": [{"effect": "trait", "value": "clamshut"}]}])
+masteries = Array[Dictionary]([{"name": "Unblinking", "effect": "trait", "value": "evasive"}, {"name": "Event Horizon", "effect": "trait", "value": "clamshut", "more": [{"effect": "twist", "value": "pilfer"}]}])

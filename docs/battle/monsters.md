@@ -131,4 +131,4 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 
 ## 8. The Monsters
 
-The overview shows each. **An own mastery** is a skill (without upgrades), a passive, a change to its own skill or something for its Statue (one more hit and safety beside it, more Copies, Copies sooner or with 5 HP more).
+The overview shows each. **An own mastery** is a skill (without upgrades), a passive, a change to its own skill or something for its Statue (one more hit, safety beside it, more Copies, Copies sooner or with 5 HP more). Where its Element has the path of Stone, no own mastery gives a hit.
