@@ -25,6 +25,7 @@
 
 - Later, for mood: a healing hall, the hall of a city lord, an ancestral hall, a cave for seclusion, a black market.
 - Stalls for the square once their pictures are in; a room of each kind behind the doors.
+- Once the pictures of the three guild halls are in: lay their signs on the empty board in the picture (`GuildSign` without a board of its own), take the hung board off the guild smithy.
 - Regional differences (material, color, roof, or none), once a town stands in the game.
 
 **Done when:** the user has judged a street, a compound and the rooms of each kind in the demo, and the prompts are kept or changed.
