@@ -221,13 +221,13 @@ func _column(i: int) -> Control:
 	var t := "[b]HP[/b] %d   [b]AP[/b] %d   [b]Movement[/b] %d   [b]Speed[/b] %d\n" % [NxBattle.copy_hp(u), u.max_ap, u.movement, u.speed]
 	t += "[b]Copies[/b] · %s\n" % NxContent.company_text(sp)
 	for id in u.traits:
-		t += "[b]Passive · %s[/b]: %s\n" % [BattleTerms.TRAITS[id][0], BattleTerms.TRAITS[id][1]]
+		t += "%s[b]Passive · %s[/b]: %s\n" % [_signs(NxCategory.of({effect = "trait", target = String(id)})), BattleTerms.TRAITS[id][0], BattleTerms.TRAITS[id][1]]
 	t += "[b]Skills · its own, the attack of its Element, and %d of %d carried[/b] (it knows %d more)\n" % [carried.size(), slots, Growth.known_skills(m).size() - carried.size()]
 	if NxContent.skill(sp.signature).kind == &"passive":
-		t += "[b]%s[/b] ★ its own: %s\n" % [NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature))]
+		t += "%s[b]%s[/b] ★ its own: %s\n" % [_signs(NxContent.skill(sp.signature).category), NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature))]
 	for c in u.skills:
 		var own: bool = c.has("own") or c.has("elem")
-		var line := "[b]%s[/b]%s: %s" % [c.name, " ★ its own, always with it" if c.has("own") else (" ◆ the attack of its Element, always with it" if own else ""), BattleTerms.card_text(c)]
+		var line := "%s[b]%s[/b]%s: %s" % [_signs(c.category), c.name, " ★ its own, always with it" if c.has("own") else (" ◆ the attack of its Element, always with it" if own else ""), BattleTerms.card_text(c)]
 		t += ("● %s\n" % line) if own or carried.has(c.id) else "[color=#%s]○ %s[/color]\n" % [UiTheme.DIM.to_html(false), line]
 	card.text = t.strip_edges()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -250,6 +250,14 @@ func _column(i: int) -> Control:
 				m.carried.append(id)
 			_rebuild())
 	return panel
+
+
+## The signs of what a skill or passive is for, with the words of the first, for a text.
+static func _signs(all: Array) -> String:
+	var t := ""
+	for c: StringName in all:
+		t += "[img=18x18]%s[/img] " % (UiTheme.ICONS % BattleTerms.category_icon(c))
+	return t + ("" if all.is_empty() else "[color=#%s]%s[/color]  " % [UiTheme.ACCENT.to_html(false), BattleTerms.category_text(all[0])])
 
 
 ## Draws the special branch of a monster anew by its talent.
@@ -315,8 +323,12 @@ func _tamer_column() -> Control:
 		var card := NxBuild.tamer_card(g, id)
 		var row := HBoxContainer.new()
 		list.add_child(row)
+		for c: StringName in card.category:
+			row.add_child(UiTheme.icon_rect(BattleTerms.category_icon(c), 22, UiTheme.ACCENT))
 		var head := Label.new()
 		head.text = card.name
+		head.tooltip_text = ", ".join(card.category.map(BattleTerms.category_text))
+		head.mouse_filter = Control.MOUSE_FILTER_PASS
 		head.add_theme_font_size_override("font_size", 22)
 		head.add_theme_color_override("font_color", UiTheme.ACCENT)
 		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL

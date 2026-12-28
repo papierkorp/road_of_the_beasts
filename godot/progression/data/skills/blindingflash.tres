@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"blindingflash"
 display_name = "Blinding Flash"
 kind = &"passive"
+category = Array[StringName]([&"hindering/hold"])
 cost = 0
 damage = 0
 push = 0

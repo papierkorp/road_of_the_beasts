@@ -17,8 +17,8 @@ What a monster is and how it grows. The battle: [battle.md](battle.md).
 - **129 monsters:** two for each pair of Kin and Element, and Voidgazer of the Void, which has no Element.
 - **An attack asks, a Kin answers:** a monster starts with three skills, the attack of its Element, the first of its Kin, which acts at once, and its own; the others are learned. Only own skills deal damage at once.
 - **An own skill is of one of four kinds:** a hunter of Statues (one more announced attack, of an odd shape) · a hunter of Copies (damage at once, 1 at first) · a body (more of a stat) · a trick (a rule of its own). The two monsters of a pair are of different kinds.
-- **Every monster starts alike:** 1 HP, 2 AP, no Movement, 1 Speed; more is trained ([§6](#6-growth)).
-- **How its Copies come belongs to the monster,** one of three kinds, to be tried (T118); the paths of the Statue ([§5](#5-the-statue)) and masteries add to it. Riverclaw and Cragboar are Loners, Sparkflies and Razorcrow Flocks, all others Pairs:
+- **Every monster starts with the same stats** and trains them ([§6](#6-growth)).
+- **How its Copies come belongs to the monster,** one of three kinds, to be tried (T118); nodes add to it ([§5](#5-the-statue)). Riverclaw and Cragboar are Loners, Sparkflies and Razorcrow Flocks, all others Pairs:
 
 | Kind | Copies at the start | At one time | A fallen Copy is back | Besides |
 |---|---|---|---|---|
@@ -28,7 +28,7 @@ What a monster is and how it grows. The battle: [battle.md](battle.md).
 
 ## 2. Kins
 
-The Kin says **who stands where:** a passive, two skills of position and one no other Kin has, by five ways: push · pull · Flow · hold · shift (stands elsewhere at once). They deal no damage.
+The Kin says **who stands where:** a passive and three skills of position, one of them no other Kin has. They deal no damage.
 
 | Kin | Its plan | Its skills: first · second · special | Passive |
 |---|---|---|---|
@@ -87,7 +87,7 @@ The Element gives **the announced attack,** always with its monster: 2 AP, 2 dam
 
 ## 5. The Statue
 
-The Statue and the Copies **share the skill points** of their monster. The Statue stands in the Element branch and raises what the monster gives it ([battle.md §2](battle.md#2-statue-and-copies)): a trait at Foundation and two of four paths.
+The Statue and the Copies **share the skill points** of their monster. The Element branch holds the nodes of the Statue: a trait at Foundation and two of four paths.
 
 | Path | Foundation | Immortal: its mastery |
 |---|---|---|
@@ -133,9 +133,24 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 | Gifted | 4 | 15 | 30 |
 | Blessed | 6 | 30 | 10 |
 
-- **The special branch opens at Core,** at home only by a [Lotus Pool](../inner_world/inner_world.md#growing-at-home). Its nodes are drawn at spawn and seen from then on.
+- **The special branch opens at Core,** at home only by a [Lotus Pool](../inner_world/inner_world.md#growing-at-home).
 - **The pool holds own skills of other monsters alone,** in a weaker form: without upgrades and mastery, a body with a smaller leap in its stat.
 
 ## 8. The Monsters
 
 The overview shows each. **An own mastery** is a skill (without upgrades), a passive, a change to its own skill or something for its Statue (one more hit, safety beside it, more Copies, Copies sooner or with 5 HP more). Where its Element has the path of Stone, no own mastery gives a hit.
+
+## 9. Categories
+
+**Every skill and node, the tamer's too, has a category and a part of it,** by what it adds: “a push costs 1 AP less” is Tempo. A second one only where it does two things. More of what a skill does (further, wider) is the skill's own category.
+
+| Category | Parts |
+|---|---|
+| Attack | announced · at once · more damage · larger shape |
+| Tempo | more AP · cheaper · more uses · Speed |
+| Protection | no damage · less damage · not moved · more HP |
+| Movement | steps · runs · leaps |
+| Moving others | push · pull (taking along too) · change of places |
+| Statue and Copies | more Copies · Copies sooner · a safer Statue |
+| Hindering | hold · steal AP · slow · waiting attacks |
+| Terrain | Block · Flow |

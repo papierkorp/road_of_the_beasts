@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"ebb"
 display_name = "Ebb"
 kind = &"ebb"
+category = Array[StringName]([&"movement/steps"])
 cost = 1
 damage = 1
 push = 0

@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"overgrowth"
 display_name = "Overgrowth"
 kind = &"passive"
+category = Array[StringName]([&"protection/hp"])
 cost = 0
 damage = 0
 push = 0

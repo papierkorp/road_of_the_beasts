@@ -507,52 +507,28 @@ const TAMER_PASSIVES := {
 	&"seal_twice": ["Second Seal", "Against a wild monster: the Seal may be laid twice a battle."],
 }
 
-## What a skill is, for reading and for filtering: when it acts (AT ONCE, ANNOUNCED), what it does (DAMAGE, PUSH,
-## PULL, MOVE, TERRAIN, SELF, TURN, HOLD; several may hold) and where (NEAR: the squares next to it, FAR,
-## AROUND, SELF). Made from the fields of the card; nothing is written down for it.
-static func skill_tags(c: Dictionary) -> Dictionary:
-	var what: Array[String] = []
-	if int(c.damage) > 0 and not c.kind in SELF_KINDS and not c.kind in TRICK_KINDS:
-		what.append("DAMAGE")
-	if int(c.push) > 0:
-		what.append("PUSH")
-	elif int(c.push) < 0:
-		what.append("PULL")
-	match c.kind:
-		&"dash", &"leap", &"swap", &"jump": what.append("MOVE")
-		&"terrain", &"tide": what.append("TERRAIN")
-		&"turn", &"delay", &"usurp": what.append("TURN")
-		&"hold": what.append("HOLD")
-	if c.kind in SELF_KINDS or c.kind == &"passive":
-		what.append("SELF")
-	var where := "FAR"
-	if c.kind in SELF_KINDS or c.kind in [&"passive", &"castle"]:
-		where = "SELF"
-	elif c.kind in [&"dash", &"leap", &"jump", &"tide", &"join", &"runner"]:
-		where = "FAR"
-	elif c.kind in BOARD_KINDS or c.get("also", &"") in [&"gate", &"gate2", &"ray"]:
-		where = "FAR"
-	elif c.shape in [&"front", &"arc"]:
-		where = "NEAR"
-	elif c.shape in OUTWARD:
-		where = "AROUND"
-	match c.get("also", &""):
-		&"hold", &"mire", &"vise", &"clutch": what.append("HOLD")
-		&"block", &"flow", &"flowon", &"undertow", &"wallin", &"wallall": what.append("TERRAIN")
-		&"drift", &"advance", &"home", &"homeward", &"switch", &"sail", &"stoop": what.append("MOVE")
-		&"reel": what.append("PULL")
-		&"gather", &"sap": what.append("SELF")
-		&"cover", &"cover2", &"flowunder": what.append("TERRAIN")
-		&"divert": what.append("TURN")
-	match c.kind:
-		&"throw", &"drive", &"grip", &"join", &"shed", &"castle", &"split", &"runner": what.append("MOVE")
-		&"breakoff", &"snuff": what.append("TURN")
-		&"slip", &"flight", &"whirl", &"swallow": what.append("MOVE")
-		&"burrow", &"wake": what.append_array(["MOVE", "TERRAIN"])
-		&"walk": what.append("MOVE")
-		&"gate", &"pool": what.append("TERRAIN")
-		&"gnaw": what.append_array(["SELF", "TERRAIN"])
-	return {when = "ANNOUNCED" if c.kind in [&"surge", &"leap"] else "AT ONCE", what = what, where = where}
+## What a skill or a node is for, by what it adds: group → its name and its parts. A category is “group/part”; its sign is
+## `look/ui/icons/category_<group>.svg`. Which one a node has: `NxCategory`.
+const CATEGORIES := {
+	&"attack": {name = "Attack", parts = {&"announced": "announced", &"at_once": "at once", &"damage": "more damage", &"larger": "larger shape"}},
+	&"tempo": {name = "Tempo", parts = {&"ap": "more AP", &"cheaper": "cheaper", &"uses": "more uses", &"speed": "Speed"}},
+	&"protection": {name = "Protection", parts = {&"immune": "no damage", &"less": "less damage", &"unmoved": "not moved", &"hp": "more HP"}},
+	&"movement": {name = "Movement", parts = {&"steps": "steps", &"runs": "runs", &"leaps": "leaps"}},
+	&"others": {name = "Moving others", parts = {&"push": "push", &"pull": "pull", &"places": "change of places"}},
+	&"statue": {name = "Statue and Copies", parts = {&"copies": "more Copies", &"sooner": "Copies sooner", &"guard": "a safer Statue"}},
+	&"hindering": {name = "Hindering", parts = {&"hold": "hold", &"steal": "steal AP", &"slow": "slow", &"attacks": "waiting attacks"}},
+	&"terrain": {name = "Terrain", parts = {&"block": "Block", &"flow": "Flow"}},
+}
+
+## A category in words: “Attack · at once”.
+static func category_text(category: StringName) -> String:
+	var its: Dictionary = CATEGORIES[StringName(String(category).get_slice("/", 0))]
+	return "%s · %s" % [its.name, its.parts[StringName(String(category).get_slice("/", 1))]]
+
+
+## The name of the sign of a category among the icons (`UiTheme.icon`).
+static func category_icon(category: StringName) -> String:
+	return "category_%s" % String(category).get_slice("/", 0)
 
 
 ## One line that says everything a skill does.

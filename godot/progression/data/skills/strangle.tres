@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"strangle"
 display_name = "Strangle"
 kind = &"strike"
+category = Array[StringName]([&"attack/at_once", &"hindering/hold"])
 cost = 2
 damage = 1
 push = 0

@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"leechtide"
 display_name = "Leech Tide"
 kind = &"surge"
+category = Array[StringName]([&"attack/announced", &"others/pull"])
 cost = 1
 damage = 2
 push = -1

@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"wall"
 display_name = "Wall"
 kind = &"terrain"
+category = Array[StringName]([&"terrain/block"])
 cost = 1
 damage = 0
 push = 0

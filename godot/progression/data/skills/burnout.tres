@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"burnout"
 display_name = "Burn Out"
 kind = &"burnout"
+category = Array[StringName]([&"tempo/ap"])
 cost = 0
 damage = 2
 push = 0

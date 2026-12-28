@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"tailwind"
 display_name = "Tailwind"
 kind = &"tailwind"
+category = Array[StringName]([&"movement/steps"])
 cost = 1
 damage = 2
 push = 0

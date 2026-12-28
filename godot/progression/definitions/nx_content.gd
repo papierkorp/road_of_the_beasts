@@ -220,6 +220,8 @@ static func skill_nodes(id: StringName, tier: int, known: bool) -> Array[Diction
 		var given: bool = up.effect == "trait"
 		var needs := shape if up.effect == "shape" and shape != "" else ("" if known else learn)
 		out.append({id = "%s_up%d" % [id, k + 1], name = up.name, needs = needs, effect = up.effect, target = String(up.value) if given else String(id), value = 0 if given else up.value, tier = mini(4, tier + k)})
+		if up.has("category"):
+			out[-1].category = up.category
 		if up.effect == "shape":
 			shape = out[-1].id
 	return out
@@ -509,7 +511,7 @@ static func problems() -> Array[String]:
 static func card(id: StringName) -> Dictionary:
 	var s := skill(id)
 	return {id = s.id, name = s.display_name, kind = s.kind, cost = s.cost, damage = s.damage, push = s.push,
-		shape = s.shape, reach = s.reach, lays = s.lays, hits = s.hits, also = s.also, uses = s.uses, gives = s.gives, twists = [] as Array[StringName]}
+		category = s.category, shape = s.shape, reach = s.reach, lays = s.lays, hits = s.hits, also = s.also, uses = s.uses, gives = s.gives, twists = [] as Array[StringName]}
 
 
 ## What kind of thing a node of a monster's tree is, as its button says first.
@@ -517,7 +519,7 @@ static func node_kind(n: Dictionary) -> String:
 	if n.get("mastery", false):
 		return "MASTERY"
 	if n.get("statue", false) or n.effect in STATUE_EFFECTS:
-		return "STATUE"
+		return "STATUE NODE"
 	match n.effect:
 		"learn": return "NEW SKILL"
 		"trait", "gift": return "PASSIVE"
@@ -641,7 +643,7 @@ static func tamer_branch(id: StringName) -> Array[Dictionary]:
 static func tamer_card(id: StringName) -> Dictionary:
 	var s := tamer_skill(id)
 	return {id = s.id, name = s.display_name, kind = s.kind, cost = 0, damage = s.damage, push = s.push,
-		shape = s.shape, reach = s.reach, lays = s.lays, uses = 1, flags = []}
+		category = s.category, shape = s.shape, reach = s.reach, lays = s.lays, uses = 1, flags = []}
 
 
 static func tamer_node_text(n: Dictionary) -> String:

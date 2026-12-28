@@ -224,6 +224,42 @@ func test_how_the_copies_come_belongs_to_the_monster() -> void:
 		assert_int(x.units[0].next_copy).is_equal(m[2])
 
 
+func test_every_node_has_a_category() -> void:
+	var wrong: Array[String] = []
+	var count := {}
+	for row in NxCategory.everything():
+		var its := NxCategory.of(row[0])
+		if its.is_empty() or its.size() > 2:
+			wrong.append("%s (%s): %s" % [row[0].name, row[1], its])
+		for c in its:
+			var part := StringName(String(c).get_slice("/", 1))
+			if not BattleTerms.CATEGORIES.has(NxCategory.group(c)) or not BattleTerms.CATEGORIES[NxCategory.group(c)].parts.has(part):
+				wrong.append("%s: no category %s" % [row[0].name, c])
+		if not its.is_empty():
+			count[its[0]] = count.get(its[0], 0) + 1
+	for group: StringName in BattleTerms.CATEGORIES:
+		for part: StringName in BattleTerms.CATEGORIES[group].parts:
+			if count.get(StringName("%s/%s" % [group, part]), 0) < 5:
+				wrong.append("%s/%s holds fewer than 5 nodes" % [group, part])
+	for id in NxContent.species_ids():               # what a monster can take is all sorted
+		var sp := NxContent.species(id)
+		for n in NxContent.nodes(sp, NxContent.natures()[0], NxContent.special_pool(sp).map(func(o: Dictionary) -> String: return o.id)):
+			if NxCategory.of(n).is_empty():
+				wrong.append("%s: %s" % [id, n.id])
+	assert_array(wrong).is_empty()
+
+
+func test_the_category_says_what_a_node_adds() -> void:
+	var of := func(sp: StringName, id: String) -> Array:
+		return NxCategory.of(NxContent.nodes(NxContent.species(sp)).filter(func(n: Dictionary) -> bool: return n.id == id)[0])
+	assert_array(of.call(&"cragboar", "tuskcharge_up1")).is_equal([&"attack/damage"])
+	assert_array(of.call(&"cragboar", "tuskcharge_up2")).is_equal([&"others/push"])
+	assert_array(NxCategory.of(NxContent.skill_nodes(&"pounce", 1, true)[1])).is_equal([&"tempo/cheaper"])      # not Movement
+	assert_array(NxCategory.of(NxContent.skill_nodes(&"stoneskin", 1, true)[0])).is_equal([&"tempo/ap"])         # its own word
+	assert_array(of.call(&"sparkflies", "own_mastery_1")).is_equal([&"tempo/ap"])
+	assert_array(NxContent.card(&"tuskcharge").category).is_equal([&"attack/announced", &"movement/runs"])
+
+
 func test_a_second_larger_shape_needs_the_first() -> void:
 	assert_bool(_open(_who(&"drownlily")).has("lilymoat_up2")).is_false()
 	assert_bool(_open(_who(&"drownlily", ["lilymoat_up1"])).has("lilymoat_up2")).is_true()

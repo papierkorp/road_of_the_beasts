@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"kitestring"
 display_name = "Kite String"
 kind = &"cord"
+category = Array[StringName]([&"attack/at_once"])
 cost = 1
 damage = 1
 push = 0

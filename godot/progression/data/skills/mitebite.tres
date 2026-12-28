@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"mitebite"
 display_name = "Mite Bite"
 kind = &"surge"
+category = Array[StringName]([&"attack/announced"])
 cost = 1
 damage = 1
 push = 0

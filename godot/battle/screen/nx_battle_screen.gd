@@ -305,28 +305,24 @@ func _bench_tap(c: Vector2i) -> void:
 		_after()
 
 
-## What a skill button shows: a small tag of its kind (announced in red, else what it does), its name and its AP.
+## What a skill button shows: the sign of its category (on red when it is announced), its name and its AP.
 func _skill_face(card: Dictionary, cost: int, faded: bool, picked := false, left := -1) -> Control:
-	var tags := BattleTerms.skill_tags(card)
-	var announced: bool = tags.when == "ANNOUNCED"
-	var what: String = "ANN" if announced else {"DAMAGE": "DMG", "TERRAIN": "LAND"}.get(tags.what[-1] if not tags.what.is_empty() else "SELF", tags.what[-1] if not tags.what.is_empty() else "SELF")
+	var announced: bool = card.kind in [&"surge", &"leap"]
 	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 8)
 	row.modulate.a = 0.45 if faded else 1.0
-	var tag := Label.new()
-	tag.text = what
-	tag.custom_minimum_size = Vector2(52, 0)
-	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var tag := PanelContainer.new()
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tag.add_theme_font_size_override("font_size", 16)
-	tag.add_theme_color_override("font_color", UiTheme.PAPER_LIGHT)
+	if not card.get("category", []).is_empty():
+		tag.add_child(UiTheme.icon_rect(BattleTerms.category_icon(card.category[0]), 24, UiTheme.PAPER_LIGHT))
 	var plate := StyleBoxFlat.new()
 	plate.bg_color = UiTheme.CINNABAR if announced else UiTheme.INK_SOFT
 	plate.set_corner_radius_all(4)
 	plate.set_content_margin_all(3)
-	tag.add_theme_stylebox_override("normal", plate)
+	tag.add_theme_stylebox_override("panel", plate)
 	row.add_child(tag)
 	var name := Label.new()
 	name.text = "%s · %d AP" % [card.name, cost] + ("" if left < 0 else " ×%d" % left)

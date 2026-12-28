@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"lastember"
 display_name = "Last Ember"
 kind = &"passive"
+category = Array[StringName]([&"movement/steps"])
 cost = 0
 damage = 0
 push = 0

@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"bankedheat"
 display_name = "Banked Heat"
 kind = &"passive"
+category = Array[StringName]([&"attack/larger"])
 cost = 0
 damage = 0
 push = 0

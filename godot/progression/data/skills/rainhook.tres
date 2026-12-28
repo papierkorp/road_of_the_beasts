@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"rainhook"
 display_name = "Rain Hook"
 kind = &"strike"
+category = Array[StringName]([&"others/pull", &"terrain/flow"])
 cost = 1
 damage = 0
 push = -1

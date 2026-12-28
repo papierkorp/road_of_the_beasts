@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"slippast"
 display_name = "Slip Past"
 kind = &"slip"
+category = Array[StringName]([&"movement/runs", &"others/push"])
 cost = 1
 damage = 0
 push = 1

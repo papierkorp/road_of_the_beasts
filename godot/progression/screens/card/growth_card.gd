@@ -248,6 +248,7 @@ func open(g: Dictionary) -> void:
 		var sp := NxContent.species(g.species)
 		var id := {own = sp.signature, kin = NxContent.first_skill(sp), element = NxContent.attack(sp)}[_branch] as StringName
 		right.add_child(UiTheme.label("%s, known from the start: %s" % [NxContent.skill(id).display_name, BattleTerms.card_text(NxContent.card(id))], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
+		_categories(right, NxContent.skill(id).category)
 	elif _branch == "stats":
 		right.add_child(UiTheme.label("Every stat can be trained from the start, as often as the SP allow; the more it has of a stat, the dearer the next training. This branch trains %s cheaply." % " and ".join(NxContent.tree(g.nature).strengths.map(func(s: StringName) -> String: return NxContent.STATS[s].word)), UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
 		_training(right, g, fits)
@@ -541,10 +542,25 @@ func _node(parent: Control, g: Dictionary, n: Dictionary, fits: Dictionary) -> v
 	var tag := UiTheme.label(paid, UiTheme.TEXT_SIZE, UiTheme.GOOD if has else UiTheme.ACCENT if why == "" else UiTheme.DIM)
 	tag.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	head.add_child(tag)
+	_categories(col, NxCategory.of(n))
 	col.add_child(UiTheme.label(NxContent.tamer_node_text(n) if tamer else NxContent.node_text(n), UiTheme.SMALL,
 			UiTheme.TEXT if has or why == "" else UiTheme.DIM, true))
 	if why != "" and not has:
 		col.add_child(UiTheme.label(why, UiTheme.SMALL, UiTheme.WARN, true))
+
+
+## What a node or a skill is for: the sign and the words of each of its categories.
+func _categories(parent: Control, all: Array[StringName]) -> void:
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 14)
+	flow.add_theme_constant_override("v_separation", 0)
+	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(flow)
+	for c in all:
+		var one := _row(flow, 6)
+		one.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		one.add_child(UiTheme.icon_rect(BattleTerms.category_icon(c), 18, UiTheme.ACCENT))
+		one.add_child(UiTheme.label(BattleTerms.category_text(c), UiTheme.SMALL, UiTheme.ACCENT))
 
 
 # ---------------------------------------------------------------- the tamer
@@ -615,6 +631,7 @@ func _tamer_skill(parent: Control, g: Dictionary) -> void:
 		parent.add_child(UiTheme.label("Learned once; they take no slot in a battle." if _page == PASSIVES else "Laid on the ground to catch a wild monster. Every tamer has it.", UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
 		return
 	parent.add_child(UiTheme.label(BattleTerms.tamer_card_text(NxBuild.tamer_card(g, _page)), UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
+	_categories(parent, NxContent.tamer_skill(_page).category)
 	if g.skills.has(_page):
 		return
 	var tier := NxContent.tamer_skill(_page).tier

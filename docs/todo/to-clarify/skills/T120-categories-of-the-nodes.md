@@ -1,34 +1,36 @@
 # T120 · Categories of the Nodes
 
-**Decided:** nothing yet. Wish of the user: every skill and node gets a category and a subcategory, broad ones, at least 5 nodes each; then it is looked at which nodes fit nowhere; the category is written on the nodes in the game.
-**Built/Measured:** only `BattleTerms.skill_tags`, a rough form for cards (when, what, where), shown in the battle and the overview. Counted by a script from texts and effects (about 950 nodes of monsters, masteries and passives among them; trainings and the tamer left out), good to a few nodes.
+**Decided:** eight categories with their parts, one main category by what a node adds, at most a second ([monsters.md §9](../../../battle/monsters.md#9-categories), [decisions.md](../../../decisions.md)).
+**Built/Measured:** all 1005 nodes are sorted, tamer included (`NxCategory`; a skill in its file); a test fails on a node without one and on a part with fewer than 5. Sign and word stand on the nodes of the card, in the setup and in the overview, the sign on the skill buttons of the battle. The table to look through: Overview → Categories; the filter knows categories and parts. Main categories: Attack 301, Tempo 208, Protection 123, Movement 113, Moving others 93, Hindering 75, Statue and Copies 60, Terrain 32.
 **Prerequisites:** none.
 **Sources:** idea of the user.
 
 ## For the user to decide
 
-1. **The eight categories.** Draft:
+1. **Nodes that fit nowhere well.** Draft: they stay where they are; none of the groups has the 5 nodes of a part of its own.
 
-| Category | Subcategories | Nodes, about |
-|---|---|---|
-| Attack | announced · at once · more damage · larger shape | 265 |
-| Tempo | more AP · cheaper · more uses · Speed | 165 |
-| Protection | no damage · less damage · not moved · more HP | 100 |
-| Movement | steps · runs · leaps | 100 |
-| Moving others | push · pull · change of places · taking along | 95 |
-| Statue and Copies | more Copies · Copies sooner · hits of the Statue | 85 |
-| Hindering | hold · steal AP · slow · turn, delay or break off an attack | 70 |
-| Terrain | Block · Flow | 40 |
+| Nodes | Stand for now in |
+|---|---|
+| Repertoire, Extra Slot (one more skill carried) | Tempo · more uses |
+| Wide, Lasting and Second Seal (catching) | Hindering · hold |
+| Kelp Swallow, Swallow (a Copy off the board) | Hindering · hold |
+| Runner, Many Runners, Roots (a skill goes out from elsewhere) | Attack · larger shape, Tempo · more uses |
+| Temper, Planted Swords (the attack cannot be turned, stays on its squares) | Attack · announced |
+| Sworn and Striding Plinth, Walking Roots (the Statue moves) | Statue and Copies · a safer Statue |
 
-   The script left 42 nodes over; read one by one they fit too (Shed: Movement; Passage: change of places). Most likely to be split: Statue and Copies.
-2. **One main category for a node,** by what it adds: “a push costs 1 AP less” is Tempo; a second one at most for a node that does two things. Draft: yes. A subcategory with fewer than 5 nodes is joined to another, its nodes stay.
+2. **Gaps to close or to keep.** Draft: keep them until the monsters are played; a gap sets a Kin or an Element apart.
+   - Statue and Copies: of the Kins only Swarm and the Void have nodes of it.
+   - Protection: none in Aquatic, Beast, Flora, Winged, Water, Wind; 11 monsters have no such node at all outside stats and special branch, the Loner Riverclaw among them.
+   - Tempo: none in Shadow, Water, Wind.
+   - Terrain: only Aquatic, Spirit, Earth, Water; 70 monsters have none, 42 no Hindering.
+   - Crowds: 69 of 129 own skills are attacks; Thunder has 5 own skills of Tempo, Beast 5 of Movement.
+   - All of one category: the own nodes of Ashtiger (Movement) and Stoneward (Protection).
 
-## To do
+## To confirm (chosen without the user)
 
-Once decided:
+- The category of every single node.
+- “Taking along” is part of pull (too few nodes); “hits of the Statue” is called “a safer Statue” and takes in guarding and moving it; “turn, delay or break off” is called “waiting attacks”.
+- The eight signs.
+- The filter by when, what and where of a skill is gone; the categories take its place.
 
-- Give every node its category in the data, tamer skills too; a test that none is without one; a table of all nodes for the user.
-- Show gaps and crowds by Kin, Element and monster; use them to sort the monsters into Loner, Pair and Flock (T118).
-- Write sign and word on the nodes in the game (card, setup, overview), with a filter; `skill_tags` goes into it.
-
-**Done when:** every node has a category and shows it in the game.
+**Done when:** the user has looked through the table.

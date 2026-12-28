@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"bouldershell"
 display_name = "Boulder Shell"
 kind = &"passive"
+category = Array[StringName]([&"protection/unmoved"])
 cost = 0
 damage = 0
 push = 0

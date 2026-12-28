@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"hightide"
 display_name = "High Tide"
 kind = &"tide"
+category = Array[StringName]([&"terrain/flow"])
 cost = 1
 damage = 0
 push = 0

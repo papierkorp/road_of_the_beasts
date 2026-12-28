@@ -4,7 +4,7 @@ extends Control
 ## passives and terrain, and the tamer.
 
 ## What the filter can be set to with one tap, beside typing.
-const KINDS: Array[String] = ["NEW SKILL", "SKILL CHANGE", "PASSIVE", "MASTERY", "STAT", "STATUE", "SKILL SLOT"]
+const KINDS: Array[String] = ["NEW SKILL", "SKILL CHANGE", "PASSIVE", "MASTERY", "STAT", "STATUE NODE", "SKILL SLOT"]
 
 var _texts: Array[RichTextLabel] = []
 var _field: LineEdit
@@ -53,7 +53,8 @@ func _ready() -> void:
 			["Elements", NxContent.element_ids().map(func(k: StringName) -> String: return NxContent.tree_name(k))],
 			["Monsters", NxContent.species_ids().map(func(k: StringName) -> String: return NxContent.species(k).display_name)],
 			["Stages", NxContent.STAGES], ["Kinds of node", KINDS],
-			["Skill: when", ["AT ONCE", "ANNOUNCED"]], ["Skill: what", ["DAMAGE", "PUSH", "PULL", "MOVE", "TERRAIN", "SELF", "TURN", "HOLD"]], ["Skill: where", ["NEAR", "FAR", "AROUND"]]]:
+			["Categories", BattleTerms.CATEGORIES.values().map(func(g: Dictionary) -> String: return String(g.name).to_upper())],
+			["Parts of the categories", _parts()]]:
 		menu.add_separator(group[0])
 		words.append("")
 		for w: String in group[1]:
@@ -119,6 +120,7 @@ static func pages(filter := "") -> Array:
 		["Special pool", func() -> String: return _pool()],
 		["Growth", func() -> String: return _growth()],
 		["Skills", func() -> String: return _skills()],
+		["Categories", func() -> String: return _categories()],
 		["Shapes", func() -> String: return _shapes()],
 		["Passives and board", func() -> String: return _rules()],
 		["Tamer", func() -> String: return _tamer()],
@@ -184,10 +186,10 @@ static func _nodes(nodes: Array, sp: NxMonster = null) -> String:
 	sorted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("tier", 1)) < int(b.get("tier", 1)))
 	for n: Dictionary in sorted:
 		var star := " ★" if sp != null and n.effect == "learn" and StringName(n.target) == sp.signature else ""
-		rows.append([_stage(int(n.get("tier", 1))), NxContent.node_kind(n), "[b]%s[/b]%s" % [n.name, star], NxContent.node_text(n) + (" · free" if Growth.price(n) == 0 else " · %d SP, with help down to %d" % [Growth.price(n), Growth.price(n, 2)]), names.get(n.needs, "")])
-	if rows.all(func(row: Array) -> bool: return row[4] == ""):      # nothing hangs on anything: no such column
-		return _table(["From", "Kind", "Node", "What it does"], rows.map(func(row: Array) -> Array: return row.slice(0, 4)))
-	return _table(["From", "Kind", "Node", "What it does", "Needs"], rows)
+		rows.append([_stage(int(n.get("tier", 1))), NxContent.node_kind(n), "[b]%s[/b]%s" % [n.name, star], _signs(NxCategory.of(n)), NxContent.node_text(n) + (" · free" if Growth.price(n) == 0 else " · %d SP, with help down to %d" % [Growth.price(n), Growth.price(n, 2)]), names.get(n.needs, "")])
+	if rows.all(func(row: Array) -> bool: return row[5] == ""):      # nothing hangs on anything: no such column
+		return _table(["From", "Kind", "Node", "Category", "What it does"], rows.map(func(row: Array) -> Array: return row.slice(0, 5)))
+	return _table(["From", "Kind", "Node", "Category", "What it does", "Needs"], rows)
 
 
 static func _species() -> String:
@@ -282,8 +284,8 @@ static func _pool() -> String:
 	nodes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("tier", 1)) < int(b.get("tier", 1)))
 	for n in nodes:
 		var whose := NxContent.species_ids().filter(func(id: StringName) -> bool: return NxContent.species(id).signature == StringName(n.target))
-		rows.append([_stage(int(n.get("tier", 1))), NxContent.node_kind(n), "[b]%s[/b]" % n.name, NxContent.node_text(n), ", ".join(whose.map(func(id: StringName) -> String: return NxContent.species(id).display_name))])
-	return t + _table(["From", "Kind", "Node", "What it does", "Own skill of"], rows)
+		rows.append([_stage(int(n.get("tier", 1))), NxContent.node_kind(n), "[b]%s[/b]" % n.name, _signs(NxCategory.of(n)), NxContent.node_text(n), ", ".join(whose.map(func(id: StringName) -> String: return NxContent.species(id).display_name))])
+	return t + _table(["From", "Kind", "Node", "Category", "What it does", "Own skill of"], rows)
 
 
 static func _growth() -> String:
@@ -330,14 +332,67 @@ static func _skills() -> String:
 	var rows: Array = []
 	for id in NxContent.skill_ids():
 		var c := NxContent.card(id)
-		var tags := BattleTerms.skill_tags(c)
 		var ups: Array[String] = []
 		for n in NxContent.skill_nodes(id, 1, true):
 			ups.append("[b]%s[/b]: %s" % [n.name, NxContent.node_text(n).trim_prefix(c.name + ": ")])
 		while ups.size() < 3:
 			ups.append("·")
-		rows.append(["[b]%s[/b]" % c.name, tags.when, " · ".join(tags.what), tags.where, BattleTerms.card_text(c, true), ups[0], ups[1], ups[2], ", ".join(where.get(id, ["—"]))])
-	return "Every skill has up to three upgrades, the same for every monster that can learn it: the first opens with the skill, the next a stage later, the last two stages later. When, what and where are read from the card; the filter knows them.\n\n" + _table(["Skill", "When", "What", "Where", "Card", "Upgrade 1", "Upgrade 2", "Upgrade 3", "Who has it"], rows)
+		rows.append(["[b]%s[/b]" % c.name, _signs(c.category), BattleTerms.card_text(c, true), ups[0], ups[1], ups[2], ", ".join(where.get(id, ["—"]))])
+	return "Every skill has up to three upgrades, the same for every monster that can learn it: the first opens with the skill, the next a stage later, the last two stages later.\n\n" + _table(["Skill", "Category", "Card", "Upgrade 1", "Upgrade 2", "Upgrade 3", "Who has it"], rows)
+
+
+## The categories of a node with their signs, the group in capitals so that the filter finds it and not the word.
+static func _signs(all: Array) -> String:
+	return ", ".join(all.map(func(c: StringName) -> String:
+		return "[img=20x20]%s[/img] %s" % [UiTheme.ICONS % BattleTerms.category_icon(c), _category(c)]))
+
+
+static func _category(c: StringName) -> String:
+	var words := BattleTerms.category_text(c)
+	return words.get_slice(" · ", 0).to_upper() + " · " + words.get_slice(" · ", 1)
+
+
+## Every category as the filter takes it.
+static func _parts() -> Array:
+	var out := []
+	for group: StringName in BattleTerms.CATEGORIES:
+		for part: StringName in BattleTerms.CATEGORIES[group].parts:
+			out.append(_category(StringName("%s/%s" % [group, part])))
+	return out
+
+
+## Every node there is by its category, and how the Kins, the Elements and the own skills spread over them.
+static func _categories() -> String:
+	var t := "Every skill and every node has a category: what it adds. “A push costs 1 AP less” adds AP and is Tempo. A second one stands beside it where a node does two things.\n"
+	var groups := BattleTerms.CATEGORIES.keys()
+	var heads: Array = ["Main category"] + groups.map(func(g: StringName) -> String: return BattleTerms.CATEGORIES[g].name)
+	var rows: Array = []
+	for id in NxContent.kin_ids() + NxContent.element_ids():
+		rows.append(["[b]%s[/b]" % NxContent.tree_name(id)] + _spread(NxContent.tree_nodes(id).map(NxCategory.of)))
+	t += _head("Nodes of the Kins and the Elements") + _table(heads, rows)
+	rows = []
+	for id in NxContent.kin_ids() + NxContent.element_ids():
+		var its := NxContent.species_ids().filter(func(s: StringName) -> bool: return NxContent.species(s).trees.has(id))
+		rows.append(["[b]%s[/b]" % NxContent.tree_name(id)] + _spread(its.map(func(s: StringName) -> Array: return NxContent.skill(NxContent.species(s).signature).category)))
+	t += _head("Own skills of their monsters") + _table(heads, rows)
+	var by := {}
+	for row in NxCategory.everything():
+		by.get_or_add(NxCategory.of(row[0])[0], []).append(row)
+	for group: StringName in groups:
+		for part: StringName in BattleTerms.CATEGORIES[group].parts:
+			var c := StringName("%s/%s" % [group, part])
+			var its: Array = by.get(c, [])
+			its.sort_custom(func(a: Array, b: Array) -> bool: return [a[0].effect, a[0].name] < [b[0].effect, b[0].name])
+			t += _head("%s  ·  %d nodes" % [_category(c), its.size()]) + _table(["Node", "Who has it", "What it does", "Also"], its.map(func(row: Array) -> Array:
+				return ["[b]%s[/b]" % row[0].name, row[1], NxCategory.text(row), _signs(NxCategory.of(row[0]).slice(1))]))
+	return t
+
+
+## How many of `all` (the categories of a node each) have each group as their main one.
+static func _spread(all: Array) -> Array:
+	return BattleTerms.CATEGORIES.keys().map(func(g: StringName) -> String:
+		var many := all.filter(func(its: Array) -> bool: return NxCategory.group(its[0]) == g).size()
+		return str(many) if many > 0 else "·")
 
 
 ## Every shape on its ladder, with the skills that have it and those that reach it by an upgrade.
@@ -371,8 +426,8 @@ static func _shapes() -> String:
 static func _rules() -> String:
 	var rows: Array = []
 	for id: StringName in BattleTerms.TRAITS:
-		rows.append(["[b]%s[/b]" % BattleTerms.TRAITS[id][0], BattleTerms.TRAITS[id][1]])
-	var t := _head("Passives") + _table(["Passive", "What it does"], rows)
+		rows.append(["[b]%s[/b]" % BattleTerms.TRAITS[id][0], _signs(NxCategory.of({effect = "trait", target = String(id)})), BattleTerms.TRAITS[id][1]])
+	var t := _head("Passives") + _table(["Passive", "Category", "What it does"], rows)
 	rows = []
 	for r: Array in BattleHelp.TERRAIN:
 		rows.append(["[b]%s[/b]" % r[0], r[1]])
@@ -396,19 +451,19 @@ static func _tamer() -> String:
 	var t := "A tamer skill is used in the turn of an own Copy and costs no AP.\n"
 	var rows: Array = []
 	for n in NxContent.tamer_branch(&""):
-		rows.append([_stage(int(n.tier)), "[b]%s[/b]" % n.name, NxContent.tamer_node_text(n)])
-	t += _head("Passives of the tamer") + _table(["From", "Passive", "What it does"], rows)
+		rows.append([_stage(int(n.tier)), "[b]%s[/b]" % n.name, _signs(NxCategory.of(n)), NxContent.tamer_node_text(n)])
+	t += _head("Passives of the tamer") + _table(["From", "Passive", "Category", "What it does"], rows)
 	var ids := NxContent.tamer_skill_ids()
 	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return NxContent.tamer_skill(a).tier < NxContent.tamer_skill(b).tier)
 	for id in ids:
 		var card := NxContent.tamer_card(id)
 		t += _head("%s  ·  %s" % [card.name, "from " + _stage(NxContent.tamer_skill(id).tier)])
-		t += BattleTerms.tamer_card_text(card) + "\n"
+		t += "%s: %s\n" % [_signs(card.category), BattleTerms.tamer_card_text(card)]
 		rows = []
 		var names := {}
 		for n in NxContent.tamer_branch(id):
 			names[n.id] = n.name
 		for n in NxContent.tamer_branch(id):
-			rows.append([_stage(int(n.tier)), "[b]%s[/b]" % n.name, NxContent.tamer_node_text(n), names.get(n.needs, "")])
-		t += _table(["From", "Upgrade", "What it does", "Needs"], rows)
+			rows.append([_stage(int(n.tier)), "[b]%s[/b]" % n.name, _signs(NxCategory.of(n)), NxContent.tamer_node_text(n), names.get(n.needs, "")])
+		t += _table(["From", "Upgrade", "Category", "What it does", "Needs"], rows)
 	return t

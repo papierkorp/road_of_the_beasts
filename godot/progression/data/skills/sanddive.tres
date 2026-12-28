@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"sanddive"
 display_name = "Sand Dive"
 kind = &"burrow"
+category = Array[StringName]([&"movement/leaps"])
 cost = 1
 damage = 0
 push = 0

@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"bearstrength"
 display_name = "Bear Strength"
 kind = &"passive"
+category = Array[StringName]([&"tempo/ap", &"protection/hp"])
 cost = 0
 damage = 0
 push = 0

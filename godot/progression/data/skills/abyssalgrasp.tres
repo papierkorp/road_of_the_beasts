@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"abyssalgrasp"
 display_name = "Abyssal Grasp"
 kind = &"passive"
+category = Array[StringName]([&"others/pull"])
 cost = 0
 damage = 0
 push = 0

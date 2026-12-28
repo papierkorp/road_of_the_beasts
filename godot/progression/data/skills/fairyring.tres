@@ -7,6 +7,7 @@ script = ExtResource("1")
 id = &"fairyring"
 display_name = "Fairy Ring"
 kind = &"passive"
+category = Array[StringName]([&"attack/larger"])
 cost = 0
 damage = 0
 push = 0
