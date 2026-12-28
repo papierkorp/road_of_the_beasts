@@ -142,7 +142,7 @@ The overview shows each. **An own mastery** is a skill (without upgrades), a pas
 
 ## 9. Categories
 
-**Every skill and node, the tamer's too, has a category and a part of it,** by what it adds: “a push costs 1 AP less” is Tempo. A second one only where it does two things. More of what a skill does (further, wider) is the skill's own category.
+**Every skill and node has a category and a part of it,** the tamer's counted apart and those of the Seal without one, by what it adds: “a push costs 1 AP less” is Tempo. A second one only where it does two things. More of what a skill does (further, wider) is the skill's own category.
 
 | Category | Parts |
 |---|---|

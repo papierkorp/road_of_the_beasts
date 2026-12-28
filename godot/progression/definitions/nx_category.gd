@@ -102,9 +102,10 @@ const ALSO := {
 	&"gate2": "attack/larger", &"slower": "attack/damage", &"distant": "attack/damage", &"distant2": "attack/damage",
 	&"lasting": "", &"shared": "", &"later": "", &"anywhere": "",
 }
+## The upgrades of the Seal have none: kinds of Seal take their place (T97).
 const TAMER_PASSIVES := {
 	&"first": "tempo/speed", &"head": "tempo/ap", &"slot": "tempo/uses", &"bond": "tempo/uses", &"opening": "tempo/uses",
-	&"quick": "tempo/uses", &"seal_wide": "hindering/hold", &"seal_long": "hindering/hold", &"seal_twice": "hindering/hold",
+	&"quick": "tempo/uses",
 }
 ## `all` is more of what the skill itself is.
 const TAMER_FLAGS := {&"fresh": "tempo/uses", &"again": "tempo/uses", &"all": "", &"firm": "protection/unmoved", &"any": "others/places", &"hush": "hindering/attacks"}
@@ -169,7 +170,8 @@ static func _list(words: String) -> Array[StringName]:
 	return out
 
 
-## Every node there is, once: [the node, who has it, whether the tamer has it]. The trainings of a stat are one.
+## Every node there is, once: [the node, who has it, whether the tamer has it], those of the tamer last. The trainings of a
+## stat are one; the upgrades of the Seal are left out.
 static func everything() -> Array[Array]:
 	var out: Array[Array] = []
 	var whose := {}                           # a skill → who has it
@@ -199,7 +201,8 @@ static func everything() -> Array[Array]:
 	for id in NxContent.tamer_skill_ids():
 		out.append([{id = "learn_%s" % id, name = NxContent.tamer_skill(id).display_name, needs = "", effect = "learn", target = String(id), value = 0}, "Tamer", true])
 	for n in NxContent.tamer_nodes():
-		out.append([n, "Tamer", true])
+		if not String(n.id).begins_with("seal"):
+			out.append([n, "Tamer", true])
 	return out
 
 

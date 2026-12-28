@@ -19,7 +19,7 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 Handover of 2026-12-28.
 
 - **Read first:** [vision.md](vision.md). Priority: the battle and the two progressions. The rebuild in a new repository ([architecture.md](architecture.md)) comes after the overworld (T72, T67).
-- **At hand:** how Copies come (T118) and categories for all nodes (T120), both with a question to the user. Loner, Pair and Flock are built with two monsters each, with the new numbers (a fallen Loner back after 2 rounds, a Flock starts with 1 Copy; by [S077](simulation_log.md) both near a Pair), not played. All 1005 nodes have a category, shown in the card, the setup, the battle and the overview (page Categories, filter).
+- **At hand:** how Copies come (T118) and categories for all nodes (T120), both with a question to the user. Loner, Pair and Flock are built with two monsters each, with the new numbers (a fallen Loner back after 2 rounds, a Flock starts with 1 Copy; by [S077](simulation_log.md) both near a Pair), not played. All nodes have a category, the tamer by itself, shown in the card, the setup, the battle and the overview (page Categories, filter).
 - **The progression** ([monsters.md](battle/monsters.md)) is an experiment of working values, not played since its rework: 129 monsters with own skills (T113, T114), one mastery each (T116), free training (T109), two builds (T107). Lately built: who takes no damage can always be moved; no own mastery takes the place of Unbroken Stone; the tamer's card in parts. **No more measuring until the user asks for it.**
 - **How the parts feed each other** (Qi, steps, breakthroughs, pills, a lost battle, the first quest) is settled as working values ([overworld.md](overworld/overworld.md)); of it only moving in the inner world is built.
 - **The build:** [godot/README.md](../godot/README.md); one progression (`Growth`) for all; measuring with `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
@@ -41,7 +41,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Battle: whether the kind of the Copies is fixed for each monster or comes by nodes; whether three kinds are enough; whether one against one gets numbers of its own | the kind fixed, nodes only add to it; three until played; the same numbers for both | T118 |
+| 1 | Battle: how Loner, Pair and Flock come into the game: not at all, for a few monsters, by a branch drawn at spawn, or for all | Pair the norm, about 16 monsters Loner or Flock, no new branch | T118 |
 | 2 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
 | 3 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
 | 4 | Catching: the kinds of Seal and what each does | Paper, Jade, Golden, Heavenly; no stage, no second Seal | T97 |

@@ -7,17 +7,22 @@
 
 ## For the user to decide
 
-Asked by the user, each with a draft:
+1. **How the kinds come into the game.** Draft: the second row.
 
-1. **Kind or node?** Draft: both, as built. The kind is fixed for each monster and seen from the first battle; nodes only change it. Such nodes exist: Further Copy, Vanguard, Quick Call and Hale Call by the Element; Brood and Split by the Kin Swarm; own skills and masteries of single monsters. A node that makes a Pair a Loner or a Flock is not drafted. Not in the stat branch: everyone would buy it.
-2. **Are three kinds enough?** Draft: yes until the six are played; a fourth only if a group of monsters fits none.
-3. **One against one other than three against three?** Today the rules are the same. Draft: leave it; a second set of numbers is an exception, and both kinds are near a Pair in both sizes.
+| Way | For | Against |
+|---|---|---|
+| Not at all, all are Pairs | nothing to learn | the Copies feel the same with every monster |
+| **Pair is the norm, about 16 monsters are Loner or Flock** where the body asks for it, beside their own skill; one of their two own masteries deepens the kind | seen from the first battle, no new branch, few to balance | a sort of its own for few monsters |
+| A sixth branch, one of the three kinds drawn at spawn, with nodes of its own | a reason to catch a monster twice; more depth | the same monster fights in three ways, so one cannot read an enemy by its look; SP spread over one more branch; overlaps with Host, Call, Brood and the own masteries; 129 × 3 to balance. A Statue branch drawn at spawn was dropped before ([decisions.md](../../../decisions.md)) |
+| All 129 sorted into the three | every monster has its own | many would be sorted without a reason |
+
+2. **One against one other than three against three?** Today the rules are the same. Draft: leave it; both kinds are near a Pair in both sizes.
 
 After playing:
 
 - Whether each kind feels its own, the Flock also with 1 Copy at the start.
 - Whether 2 HP and 1 AP are the right gain of a Loner; it falls off with the rank.
-- How the other 123 are sorted, by their categories (T120).
+- Which others become Loner or Flock, if any (T120).
 
 ## To confirm (chosen without the user)
 
@@ -25,4 +30,4 @@ After playing:
 - Further Copy makes a Loner have 2.
 - **Without use:** Hale Call for a Flock (Razorcrow and Sparkflies have it: the 2 HP hold).
 
-**Done when:** the user has played the kinds and all monsters are sorted.
+**Done when:** the user has played the kinds and it is settled which monsters have which.

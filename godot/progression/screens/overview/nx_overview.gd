@@ -383,7 +383,7 @@ static func _parts() -> Array:
 
 ## Every node there is by its category, and how the Kins, the Elements and the own skills spread over them.
 static func _categories() -> String:
-	var t := "Every skill and every node has a category: what it adds. “A push costs 1 AP less” adds AP and is Tempo. A second one stands beside it where a node does two things.\n"
+	var t := "Every skill and every node has a category: what it adds. “A push costs 1 AP less” adds AP and is Tempo. A second one stands beside it where a node does two things. The nodes of the monsters come first, those of the tamer stand by themselves at the end.\n"
 	var groups := BattleTerms.CATEGORIES.keys()
 	var heads: Array = ["Main category"] + groups.map(func(g: StringName) -> String: return BattleTerms.CATEGORIES[g].name)
 	var rows: Array = []
@@ -396,7 +396,11 @@ static func _categories() -> String:
 		rows.append(["[b]%s[/b]" % NxContent.tree_name(id)] + _spread(its.map(func(s: StringName) -> Array: return NxContent.skill(NxContent.species(s).signature).category)))
 	t += _head("Own skills of their monsters") + _table(heads, rows)
 	var by := {}
+	var tamer: Array = []
 	for row in NxCategory.everything():
+		if row[2]:
+			tamer.append(row)
+			continue
 		by.get_or_add(NxCategory.of(row[0])[0], []).append(row)
 	for group: StringName in groups:
 		for part: StringName in BattleTerms.CATEGORIES[group].parts:
@@ -405,6 +409,11 @@ static func _categories() -> String:
 			its.sort_custom(func(a: Array, b: Array) -> bool: return [a[0].effect, a[0].name] < [b[0].effect, b[0].name])
 			t += _head("%s  ·  %d nodes" % [_category(c), its.size()]) + _table(["Node", "Who has it", "What it does", "Also"], its.map(func(row: Array) -> Array:
 				return ["[b]%s[/b]" % row[0].name, row[1], NxCategory.text(row), _signs(NxCategory.of(row[0]).slice(1))]))
+	var all := BattleTerms.CATEGORIES.keys()
+	tamer.sort_custom(func(a: Array, b: Array) -> bool:
+		return [all.find(NxCategory.group(NxCategory.of(a[0])[0])), a[0].name] < [all.find(NxCategory.group(NxCategory.of(b[0])[0])), b[0].name])
+	t += _head("Tamer  ·  %d nodes" % tamer.size()) + _table(["Node", "Category", "What it does"], tamer.map(func(row: Array) -> Array:
+		return ["[b]%s[/b]" % row[0].name, _signs(NxCategory.of(row[0])), NxCategory.text(row)]))
 	return t
 
 

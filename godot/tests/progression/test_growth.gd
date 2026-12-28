@@ -235,7 +235,7 @@ func test_every_node_has_a_category() -> void:
 			var part := StringName(String(c).get_slice("/", 1))
 			if not BattleTerms.CATEGORIES.has(NxCategory.group(c)) or not BattleTerms.CATEGORIES[NxCategory.group(c)].parts.has(part):
 				wrong.append("%s: no category %s" % [row[0].name, c])
-		if not its.is_empty():
+		if not its.is_empty() and not row[2]:        # a part has to stand by the nodes of the monsters alone
 			count[its[0]] = count.get(its[0], 0) + 1
 	for group: StringName in BattleTerms.CATEGORIES:
 		for part: StringName in BattleTerms.CATEGORIES[group].parts:

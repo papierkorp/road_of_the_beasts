@@ -1,7 +1,7 @@
 # T120 · Categories of the Nodes
 
-**Decided:** eight categories with their parts, one main category by what a node adds, at most a second ([monsters.md §9](../../../battle/monsters.md#9-categories), [decisions.md](../../../decisions.md)).
-**Built/Measured:** all 1005 nodes are sorted, tamer included (`NxCategory`; a skill in its file); a test fails on a node without one and on a part with fewer than 5. Sign and word stand on the nodes of the card, in the setup and in the overview, the sign on the skill buttons of the battle. The user has looked through the table (Overview → Categories) and finds it right; the filter knows categories and parts. Main categories: Attack 301, Tempo 208, Protection 123, Movement 113, Moving others 93, Hindering 75, Statue and Copies 60, Terrain 32.
+**Decided:** eight categories with their parts, one main category by what a node adds, at most a second; the tamer sorted by itself, the upgrades of the Seal without a category, since they go (T97) ([monsters.md §9](../../../battle/monsters.md#9-categories), [decisions.md](../../../decisions.md)).
+**Built/Measured:** 958 nodes of the monsters and 44 of the tamer are sorted (`NxCategory`; a skill in its file); a test fails on a node without one and on a part with fewer than 5. Sign and word stand on the nodes of the card, in the setup and in the overview, the sign on the skill buttons of the battle. The user has looked through the table (Overview → Categories) and finds it right; the filter knows categories and parts. Main categories of the monsters: Attack 290, Tempo 189, Protection 120, Movement 113, Moving others 88, Hindering 68, Statue and Copies 60, Terrain 30; the tamer has 19 of Tempo, 11 of Attack.
 **Prerequisites:** none.
 **Sources:** idea of the user.
 
@@ -12,7 +12,6 @@
 | Nodes | Stand for now in |
 |---|---|
 | Repertoire, Extra Slot (one more skill carried) | Tempo · more uses |
-| Wide, Lasting and Second Seal (catching) | Hindering · hold |
 | Kelp Swallow, Swallow (a Copy off the board) | Hindering · hold |
 | Runner, Many Runners, Roots (a skill goes out from elsewhere) | Attack · larger shape, Tempo · more uses |
 | Temper, Planted Swords (the attack cannot be turned, stays on its squares) | Attack · announced |
