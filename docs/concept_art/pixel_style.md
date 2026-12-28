@@ -24,7 +24,7 @@ Each prompt is complete: copy the block, nothing to fill in, no reference pictur
 | 5 | Buildings of the inner world | [inner_world/buildings.md](inner_world/buildings.md), 1 to 14 |
 | 6 | Decorations | [inner_world/deco.md](inner_world/deco.md), 1 to 13 |
 | 7 | The things of a living room, for a hermit's hut at most | [meadow/interior.md](overworld/meadow/interior.md), 1 to 14 |
-| 8 | Buildings outside, signs of guilds, sects and cities, stalls; then the single things of trade and training | [buildings/outside.md](overworld/buildings/outside.md), [signs.md](overworld/buildings/signs.md), [stalls.md](overworld/buildings/stalls.md); [trade.md](overworld/rooms/trade.md), [training.md](overworld/rooms/training.md) |
+| 8 | Buildings outside, signs of guilds, sects and cities, stalls; then the single things of trade and training | [buildings/outside.md](overworld/meadow/buildings/outside.md), [signs.md](overworld/meadow/buildings/signs.md), [stalls.md](overworld/meadow/buildings/stalls.md); [trade.md](overworld/rooms/trade.md), [training.md](overworld/rooms/training.md) |
 | 9 | The other regions | [mountain](overworld/mountain/outside.md), [desert](overworld/desert/outside.md), [snow](overworld/snow/outside.md) |
 
 What stands behind these numbers in a file is marked: in the look already, or not in the game yet.

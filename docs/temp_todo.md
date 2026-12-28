@@ -23,14 +23,14 @@ Handover of 2026-12-28.
 - **The progression** ([monsters.md](battle/monsters.md)) is an experiment of working values, not played since its rework: 129 monsters with own skills (T113, T114), one mastery each (T116), free training (T109), two builds (T107). Lately built: who takes no damage can always be moved; no own mastery takes the place of Unbroken Stone; the tamer's card in parts. **No more measuring until the user asks for it.**
 - **How the parts feed each other** (Qi, steps, breakthroughs, pills, a lost battle, the first quest) is settled as working values ([overworld.md](overworld/overworld.md)); of it only moving in the inner world is built.
 - **The build:** [godot/README.md](../godot/README.md); one progression (`Growth`) for all; measuring with `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
-- **Looks:** screens in lacquer and bronze (`UiTheme`); the world in muted pixel art at 60° (T101, [pixel_style.md](concept_art/pixel_style.md)); placeholders until a picture comes (T104); smithies, street, halls and compound stand on the map (T74, T105). Another session works on T74.
+- **Looks:** screens in lacquer and bronze (`UiTheme`); the world in muted pixel art at 60° (T101, [pixel_style.md](concept_art/pixel_style.md)); placeholders until a picture comes (T104); a first great city stands on the map: paved streets, market, halls, compound, city wall with gate and towers, the statue on a terrace (T74, T105); quest hall, scripture pavilion and arena still lack a picture.
 - **Models** (T63, T75, T79): 41 species, motion made in Blender ([raw/README.md](../raw/README.md)); the originals of 11 are on the user's Windows machine.
 - **Next, in this order:**
   1. **User:** answers the first three questions below (T118, T120).
   2. **User:** plays the nodes for the Copies (T118), then the new division three against three (T114, T113), at Immortal for the masteries (T116); two builds (T107); growing in the inner world (T91).
   3. **Agent:** builds the second node of a Pair as decided (T118); reworks own skills and T109 by what the user says; prompts for the 65 new monsters once they stay (T111).
   4. **Agent,** once the user says so: a small circle to try growing in earnest: monsters of the inner world fight, a won battle gives Qi, Qi a step, a step SP (T91, T96).
-  5. **User:** walks the street and the compound and says what is off (T74, T73); makes further buildings and stalls ([outside.md](concept_art/overworld/buildings/outside.md), [stalls.md](concept_art/overworld/buildings/stalls.md)). **Agent:** builds them in.
+  5. **User:** walks the great city and says what is off, now with towers, piers and the terrace of the statue (T74, T73); then makes the pictures of quest hall, scripture pavilion and arena ([outside.md](concept_art/overworld/meadow/buildings/outside.md)). **Agent:** builds them in, after that the village.
   6. **Agent,** later: grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105).
 - **Not looked through:** T63, T67, T72 and T84.
 - **Tests:** 159 cases, all pass, run on 2026-12-28, headless.
@@ -57,7 +57,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | Event | What to watch | Tasks |
 |---|---|---|
 | The two smithies (on the map, east along the path: Smithy, Guild Smithy) | Whether walls, furnace, fire and the two floors hold the chosen mood; the size of the room and of the furnaces; the tamer in it; whether things now sit in the room (one light, shadows); in the guild's: doors, stairs, the fade between rooms and storeys | T105 |
-| The street, the square and the compound (Overworld → a look, along the path to the far east) | Whether the houses sit well wall to wall, their size against the tamer, the way through the gate, whether the main hall impresses | T74, T73 |
+| The great city (Overworld → a look, along the path to the east; from the street south to the market square and the city gate) | Whether it feels like a great city; the paving and its kerb; the city wall with its bastions; the size of statue, pagoda, wall and booths; walking through the city gate; whether the way in from the west should close, so that one enters by the gate; whether the houses sit well wall to wall, their size against the tamer, the way through the gate, whether the main hall impresses | T74, T73 |
 | The previews of the other rooms | Whether each feels of a wuxia world; whether the pictures stay straight | T74 |
 | The first new pictures in the inner world | Whether the look holds there too, whether a landmark of 2 × 2 fits a home | T101, T98, T104 |
 | The inner world, second build (Overworld → map, key I or pause menu) | What else is to change (the user has more, not yet named); laying land, painting grounds, arrays, homes with a monster | T86 |

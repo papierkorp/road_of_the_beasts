@@ -14,6 +14,8 @@ uniform sampler2D map_tex : filter_linear;
 // The rises, each a rectangle of squares (x, y, width, height), a rise on a rise after it; at most eight.
 uniform vec4 rises[8];
 uniform int rise_count = 0;
+// 1 for a rise built of stone: its face stands on the map as a thing.
+uniform int terraces[8];
 // r: stairs on the face under a rise; one texel per square, read exactly.
 uniform sampler2D stairs_tex : filter_nearest;
 // The picture of a face, seamless both ways, read at about the scale of the grounds.
@@ -21,6 +23,11 @@ uniform sampler2D ledge_tex : source_color, filter_linear_mipmap, repeat_enable;
 // The map in squares, and the squares one picture of a ground covers each way.
 uniform vec2 squares = vec2(1.0);
 uniform float span = 2.0;
+// The paving of a city: r is its kind (1 street, 2 plaza, of 255; 0 none); one texel per square, read exactly.
+uniform sampler2D paving_tex : filter_nearest;
+uniform sampler2D street_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D plaza_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform float plaza_span = 3.2;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -41,6 +48,16 @@ float fbm(vec2 p) {
 float sd_box(vec2 p, vec2 lo, vec2 hi) {
 	vec2 d = abs(p - (lo + hi) * 0.5) - (hi - lo) * 0.5;
 	return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+}
+
+// The width of a kerb in squares, and the course of the street's picture it is cut from (its upper and lower edge, in
+// squares from the top of the picture, joints included).
+const float KERB = 0.24;
+const vec2 COURSE = vec2(0.605, 1.035);
+
+// The paving of square `c`; beyond the map that of its edge.
+int paving(ivec2 c) {
+	return int(round(texelFetch(paving_tex, clamp(c, ivec2(0), ivec2(squares) - 1), 0).r * 255.0));
 }
 
 void fragment() {
@@ -68,6 +85,46 @@ void fragment() {
 	foam *= 0.5 + 0.5 * sin(TIME * 1.4 + fbm(at * 4.0) * 7.0);
 	col = mix(col, vec3(0.92, 0.97, 0.98), foam * 0.65);
 
+	// The paving: straight along the squares, with a kerb of cut stone toward open ground and between two kinds, there on the
+	// plaza's side. The kerb is a course of the street's own picture, so that it has its pixels, its light and its wear.
+	vec3 street = texture(street_tex, tuv).rgb;
+	vec3 plaza = texture(plaza_tex, at / plaza_span).rgb;
+	int kind = paving(ivec2(floor(at)));
+	if (kind > 0) {
+		vec2 f = fract(at);
+		float across = 1.0;                        // how far to the nearest edge
+		bool upright = false;                      // that edge runs up and down
+		bool far_side = false;                     // it lies right or below
+		for (int dy = -1; dy <= 1; dy++) {
+			for (int dx = -1; dx <= 1; dx++) {
+				if (dx == 0 && dy == 0) {
+					continue;
+				}
+				int beside = paving(ivec2(floor(at)) + ivec2(dx, dy));
+				if (beside >= kind) {
+					continue;
+				}
+				float gx = dx < 0 ? f.x : (dx > 0 ? 1.0 - f.x : 0.0);
+				float gy = dy < 0 ? f.y : (dy > 0 ? 1.0 - f.y : 0.0);
+				if (max(gx, gy) < across) {
+					across = max(gx, gy);
+					upright = gx > gy;
+					far_side = upright ? dx > 0 : dy > 0;
+				}
+			}
+		}
+		col = kind == 1 ? street : plaza;
+		vec2 step_x = dFdx(tuv);
+		vec2 step_y = dFdy(tuv);
+		if (across < KERB) {
+			// Down the strip from its upper (left) edge: the upper half of a course, then its lower half.
+			float down = far_side ? KERB - across : across;
+			float row = down < KERB * 0.5 ? COURSE.x + down : COURSE.y - (KERB - down);
+			vec2 on = vec2((upright ? at.y : at.x) + 0.4, row) / span;
+			col = textureGrad(street_tex, on, step_x, step_y).rgb * 1.1;
+		}
+	}
+
 	// Rises, in the order of the list, so that a rise on a rise is drawn after it. A rise reads by steps of light, from
 	// the top down: its top a little lighter than the ground; a lit rim of grass round its edge, hanging over the face
 	// in tufts; a dark line under that rim; the face, calmer than the ground, from mid light to dark; the darkest line
@@ -77,6 +134,38 @@ void fragment() {
 	// of squares, and the face changes its height and its light along its length.
 	for (int i = 0; i < rise_count; i++) {
 		vec4 R = rises[i];
+		if (terraces[i] == 1) {
+			// A terrace: straight, a course of cut stone along the sides and the back of its top, its shadow to its right and
+			// at its foot. The face below is a thing that covers the row under it.
+			vec2 lo = R.xy;
+			vec2 hi = R.xy + R.zw;
+			float low = hi.y + 1.06;                   // the foot of its face
+			if (at.x > lo.x && at.x < hi.x && at.y > lo.y && at.y < hi.y) {
+				float side = min(at.x - lo.x, hi.x - at.x);
+				float back = at.y - lo.y;
+				if (min(side, back) < KERB) {
+					bool up = side < back;
+					bool right = up && hi.x - at.x < at.x - lo.x;
+					float down = up ? (right ? KERB - side : side) : back;
+					float row = down < KERB * 0.5 ? COURSE.x + down : COURSE.y - (KERB - down);
+					col = textureGrad(street_tex, vec2((up ? at.y : at.x) + 0.4, row) / span, dFdx(tuv), dFdy(tuv)).rgb * 1.25;
+				} else {
+					col *= 1.05;
+				}
+			} else {
+				float cast = sd_box(at, vec2(lo.x + 0.2, lo.y + 0.1), vec2(hi.x + 0.45, low - 0.15));
+				col *= mix(1.0, 0.62, 1.0 - smoothstep(-0.03, 0.05, cast));
+				float under = at.y - low;
+				if (at.x > lo.x && at.x < hi.x && under > 0.0) {
+					col *= 1.0 - 0.5 * (1.0 - smoothstep(0.0, 0.16, under));
+				}
+				float by_edge = min(abs(at.x - lo.x), abs(at.x - hi.x));
+				if (at.y > lo.y && at.y < low) {
+					col *= 1.0 - 0.6 * (1.0 - smoothstep(0.015, 0.04, by_edge));
+				}
+			}
+			continue;
+		}
 		float seed = float(i) * 13.7;
 		float x0 = R.x + (fbm(vec2(seed + 1.0, at.y * 1.4)) - 0.5) * 0.4;
 		float x1 = R.x + R.z + (fbm(vec2(seed + 5.0, at.y * 1.4)) - 0.5) * 0.4;

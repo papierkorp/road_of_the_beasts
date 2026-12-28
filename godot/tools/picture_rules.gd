@@ -20,7 +20,7 @@ const NOT_LOOKED_AT := ["editor_tiles"]
 const PROMPT_FILES := ["overworld/meadow/outside.md", "overworld/meadow/interior.md", "inner_world/grounds.md",
 		"overworld/rooms/previews.md", "overworld/rooms/smithy.md", "overworld/rooms/alchemy.md", "overworld/rooms/reception.md",
 		"overworld/rooms/trade.md", "overworld/rooms/training.md",
-		"overworld/buildings/outside.md", "overworld/buildings/stalls.md", "overworld/buildings/signs.md",
+		"overworld/meadow/buildings/outside.md", "overworld/meadow/buildings/stalls.md", "overworld/meadow/buildings/signs.md",
 		"overworld/mountain/outside.md", "overworld/mountain/interior.md", "overworld/desert/outside.md", "overworld/desert/interior.md",
 		"overworld/snow/outside.md", "overworld/snow/interior.md",
 		"inner_world/landmarks.md", "inner_world/arrays.md", "inner_world/buildings.md", "inner_world/deco.md"]
@@ -45,7 +45,7 @@ const MARGIN_MOST := 0.06
 ## The fewest pixels a square is made of: a picture below it is soft. Above, the game brings every picture to pixels of
 ## one size (`Pixels`).
 const DENSITY_LEAST := 180.0
-## The same for a large building (`LARGE` squares wide or more), which no generated picture holds at that size: as many as
+## The same for a large building (`LARGE` squares wide or high, or more; the pieces of a city wall, cut from its gate), which no generated picture holds at that size: as many as
 ## the game shows of a square at 1920 × 1080 (`Pixels.BLOCK`).
 const DENSITY_LEAST_LARGE := 85.0
 const LARGE := 5.0
@@ -78,7 +78,7 @@ static func pictures() -> Array[Dictionary]:
 		for f in names:
 			if not f.ends_with(".png") or NOT_LOOKED_AT.has(f.get_basename()):
 				continue
-			var img := (load(folder + f) as Texture2D).get_image()
+			var img := (ResourceLoader.load(folder + f, "", ResourceLoader.CACHE_MODE_IGNORE) as Texture2D).get_image()   # as on the disk: the map brings those in use to its own size
 			out.append(look_at(img, folder + f))
 	return out
 
@@ -101,9 +101,9 @@ static func look_at(img: Image, path: String) -> Dictionary:
 
 
 ## The wall of a room (`<room>_wall`, `_wall_2`): a flat piece edge to edge, held to the ranges of the colours alone. The
-## wall of a compound stands on the map: a thing.
+## wall of a compound, a city or a terrace stands on the map: a thing.
 static func is_wall(name: String) -> bool:
-	return name.contains("_wall") and not name.begins_with("compound_")
+	return name.contains("_wall") and not name.begins_with("compound_") and not name.begins_with("city_") and not name.begins_with("terrace_")
 
 
 static func is_ground(name: String) -> bool:
@@ -122,7 +122,7 @@ static func _look_at_thing(img: Image, wide: float, out: Dictionary) -> void:
 		out.why.append("margin %.0f%%" % (margin * 100.0))
 	if wide <= 0.0:
 		out.why.append("no place in the game by this name")
-	elif size.x / wide < (DENSITY_LEAST_LARGE if wide >= LARGE else DENSITY_LEAST):
+	elif size.x / wide < (DENSITY_LEAST_LARGE if maxf(wide, wide * size.y / size.x) >= LARGE or out.file.begins_with("city_") else DENSITY_LEAST):
 		out.why.append("only %.0f pixels a square" % (size.x / wide))
 	if m.light.x < LIGHT_AGAINST and not out.file.begins_with("compound_wall"):   # a piece cut from a wall
 		out.why.append("lit from the right")

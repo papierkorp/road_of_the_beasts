@@ -8,7 +8,7 @@
 
 ## To do
 
-- Rewrite in Bright, with the references as style references: the rest of the meadow (sign, water and shore, village), its room ([meadow/interior.md](../../../concept_art/overworld/meadow/interior.md)), the buildings ([buildings/](../../../concept_art/overworld/buildings/outside.md)) and the other regions (mountains, desert, snow, outside and inside).
+- Rewrite in Bright, with the references as style references: the rest of the meadow (sign, water and shore, village), its room ([meadow/interior.md](../../../concept_art/overworld/meadow/interior.md)), the buildings ([buildings/](../../../concept_art/overworld/meadow/buildings/outside.md)) and the other regions (mountains, desert, snow, outside and inside).
 - The houses and the sign on the map and the room of the demo are earlier pictures: replace them once the new ones are made.
 
 **Done when:** every prompt of the overworld is written in Bright.

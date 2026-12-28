@@ -1,6 +1,6 @@
 # The Overworld: Rooms
 
-Previews of whole rooms not chosen yet, to settle what each kind holds and how it feels; each is a complete code block to copy, nothing to fill in. Chosen already: the smithy, the alchemy workshop and the reception hall ([README.md](README.md)). The buildings: [outside.md](../buildings/outside.md).
+Previews of whole rooms not chosen yet, to settle what each kind holds and how it feels; each is a complete code block to copy, nothing to fill in. Chosen already: the smithy, the alchemy workshop and the reception hall ([README.md](README.md)). The buildings: [outside.md](../meadow/buildings/outside.md).
 
 **Status: draft, untried** (T74). The way a room is shown is a working value ([overworld.md](../../overworld.md#rooms)). A preview is not a picture for the game: once a room is liked, its wall, floor and things are made one by one.
 

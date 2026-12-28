@@ -373,7 +373,7 @@ func _stand(thing: WorldThing) -> void:
 	for n in thing.get_children():
 		if n is GuildSign:
 			_hang(n, thing, holder, front)
-	if building or kind == "tree":            # a figure behind it shows through as an outline
+	if (building and not WorldThing.BUILDINGS[kind].get("low", false)) or kind == "tree":            # a figure behind it shows through as an outline
 		_covers.append({sprite = s, foot = holder.position.y + _t * WorldThing.DROP})
 	_stage.add_child(holder)
 	if building:

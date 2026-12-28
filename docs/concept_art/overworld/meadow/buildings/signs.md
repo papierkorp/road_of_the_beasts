@@ -2,7 +2,7 @@
 
 Who a building belongs to is read from its sign: outside at the building, inside on the wall, on banners and, where it is large enough, on robes. Each is a complete code block to copy; of several versions of one sign one is chosen.
 
-**Status: draft,** those marked Done chosen. In the game a sign is one white shape of about 80 pixels, so that the game can color it and lay it on a board, a banner, a wall or a robe. The guilds of the three crafts are set ([crafts.md](../../../inner_world/crafts.md)); the signs of all five guilds are chosen; the names of the guilds of tamers and merchants are working titles, the sects and the cities proposals (T74).
+**Status: draft,** those marked Done chosen. In the game a sign is one white shape of about 80 pixels, so that the game can color it and lay it on a board, a banner, a wall or a robe. The guilds of the three crafts are set ([crafts.md](../../../../inner_world/crafts.md)); the signs of all five guilds are chosen; the names of the guilds of tamers and merchants are working titles, the sects and the cities proposals (T74).
 
 **A guild has no ring and no frame,** the figure stands alone. Whether a sect (eight-sided) and a city (square, a seal) have one: a draft. **The color says where:** a guild has the same color everywhere, a sect and a city have their own.
 

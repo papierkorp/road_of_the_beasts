@@ -24,8 +24,8 @@ What every region of the overworld shares: its look, the base tile and how the g
 10. **The look:** one look ([The Look of the Overworld](#the-look-of-the-overworld)); a figure is set apart from the world by its shadow (darker than that of a thing, a little smaller, with a darker core) and a dark line one pixel wide.
 11. **Inside as outside:** a room keeps the view, the measure, the light and the number of rows on screen.
 12. **A thing with a direction has three views:** front, back and side, each seen straight on in the one view; the other side is the side mirrored. A round or symmetric thing has one view; a thing that only stands against a wall has the views of the walls it may stand at.
-13. **A xianxia and wuxia world, not Japan,** outside and inside: grand old Chinese architecture of a fantasy world ([buildings](overworld/buildings/outside.md)). In a town the buildings stand wall to wall in streets; what impresses are a few landmarks much larger than the houses, walled compounds of clans and schools, and wide stairs and squares before the great buildings, while the streets stay short.
-14. **One standard for every picture of a thing:** the one view of rule 2, the light of rule 8, a tight crop whose lower edge is the foot of the thing, at least 180 pixels to a square (a building 5 squares wide or more: 85, as many as the game shows), brightness and colour in the range of the things of the map. The game shows all of them in pixels of one size and adds a dark line of the same weight on screen to every placed building, landmark and decoration. `godot/tools/picture_check.gd` measures the pictures and the prompts of the map, the house and the inner world against it; a new prompt holds the same sentences as the others, a new picture passes the check before it is placed. A thing without a picture in this look and view shows a plain block of its size, never an earlier picture.
+13. **A xianxia and wuxia world, not Japan,** outside and inside: grand old Chinese architecture of a fantasy world ([buildings](overworld/meadow/buildings/outside.md)). In a town the buildings stand wall to wall in streets; what impresses are a few landmarks much larger than the houses, walled compounds of clans and schools, and wide stairs and squares before the great buildings, while the streets stay short.
+14. **One standard for every picture of a thing:** the one view of rule 2, the light of rule 8, a tight crop whose lower edge is the foot of the thing, at least 180 pixels to a square (a building 5 squares wide or high, or more: 85, as many as the game shows), brightness and colour in the range of the things of the map. The game shows all of them in pixels of one size and adds a dark line of the same weight on screen to every placed building, landmark and decoration. `godot/tools/picture_check.gd` measures the pictures and the prompts of the map, the house and the inner world against it; a new prompt holds the same sentences as the others, a new picture passes the check before it is placed. A thing without a picture in this look and view shows a plain block of its size, never an earlier picture.
 
 **Views as files:** the front is `<name>.png`, the back `<name>_back.png`, the side `<name>_side.png`, its front pointing to the left of the picture (`<name>_2_side.png` for a second look). Each view has its own complete prompt at the thing, differing from the front only in its view sentence. Which things need which views stands at their prompts.
 
@@ -89,7 +89,7 @@ What every region of the overworld shares: its look, the base tile and how the g
 | Desert | fine sand | [outside](overworld/desert/outside.md), [inside a house](overworld/desert/interior.md) | no |
 | Snow | snow | [outside](overworld/snow/outside.md), [inside a house](overworld/snow/interior.md) | no |
 
-**Buildings** of every region until a region has its own: [overworld/buildings/](overworld/buildings/outside.md): the street houses, the workshops, the buildings of trade, training halls, compounds and landmarks outside. Their rooms: [overworld/rooms/](overworld/rooms/README.md); the stalls: [stalls](overworld/buildings/stalls.md); the signs of the crafts: [signs](overworld/buildings/signs.md). The dwelling is furnished by region.
+**Buildings** of the meadow, the pattern for the other regions ([By Region](#by-region)): [overworld/meadow/buildings/](overworld/meadow/buildings/outside.md): the street houses, the workshops, the buildings of trade, training halls, compounds and landmarks outside. Their rooms: [overworld/rooms/](overworld/rooms/README.md); the stalls: [stalls](overworld/meadow/buildings/stalls.md); the signs of the crafts: [signs](overworld/meadow/buildings/signs.md). The dwelling is furnished by region.
 
 The pictures of the meadow keep the names they have; those of another region begin with its name (`desert_ground.png`, `desert_tree_2.png`).
 
@@ -109,13 +109,27 @@ The pictures of the meadow keep the names they have; those of another region beg
 
 ## Places
 
-**Status: working value.** Whether regions differ in their buildings is not defined.
+**Status: working value.**
 
-| Place | Trade | Buildings |
+| Place | Trade | Buildings | Ground |
+|---|---|---|---|
+| Village | cloths on the ground, handcarts, plain tables; a few traders | farmhouses, a teahouse, a barn, at most a small branch of a craft (the small smithy); no wall, no great halls | packed earth |
+| City | rows of fixed booths with roofs and lanterns, shops of the crafts | trading house, auction house, halls of the crafts, quest hall, arena, city gate and wall, pagoda, colossal statue; everything there is, and the grandest | streets and squares paved, green between the houses, no bare earth |
+| Closed grounds of a sect, a clan or a school | none; a counter hands out what members have earned | behind a wall with one gate: main hall and reception hall, training hall, scripture pavilion, own workshops | paved like a square |
+
+### By Region
+
+**Status: working value.** Kind, size and place of the door of a building are the same in every region; walls, roof and colours change.
+
+| Region | Walls | Roof |
 |---|---|---|
-| Village | cloths on the ground, handcarts, plain tables; a few traders | farmhouses, a teahouse, at most a small branch of a craft |
-| City | rows of fixed booths with roofs and lanterns, shops of the crafts | trading house, auction house, halls of the crafts, quest hall, city gate |
-| Closed grounds of a sect, a clan or a school | none; a counter hands out what members have earned | behind a wall with one gate: main hall and reception hall, training hall, scripture pavilion, own workshops |
+| Meadow | pale plaster, brown timber | charcoal tiles |
+| Mountains | grey stone, weathered timber | slate, weighed down with stones |
+| Desert | ochre rammed earth | flat, edged with timber beams |
+| Snow | dark timber, some plaster | tiles under thick snow |
+
+- **Made anew for a region:** street houses, shop, wall, gate and one landmark of its own.
+- **The same everywhere:** the halls of the guilds, so that they are known at once; in the snow with snow on the roof.
 
 ## Tamer · `tamer.glb`
 

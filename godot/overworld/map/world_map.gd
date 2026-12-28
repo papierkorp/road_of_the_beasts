@@ -4,9 +4,10 @@ extends Node2D
 ## The map of the overworld as it is laid out in the editor; the game reads it (`world_demo.gd`) and builds the
 ## world from it at its own size. Its children:
 ## - `Ground`, a TileMapLayer of `world_tiles.tres`: grass (also where nothing is painted), tall grass, path, water,
-##   stairs; the map runs from square (0, 0) to the last painted square.
+##   stairs, and the paving of a city: street, plaza; the map runs from square (0, 0) to the last painted square.
 ## - `Rises`: a ReferenceRect each, a rectangle of squares one step higher; a rise on a rise comes after it, at most
-##   eight. Stairs (`Ground`) lie on the square below a rise's lower edge.
+##   eight. Stairs (`Ground`) lie on the square below a rise's lower edge. A rise whose name begins with `Terrace` is
+##   built of stone: straight edges with a kerb; its face is a row of things (`terrace_wall`), its stairs are `stairs_wide`.
 ## - `Things`: what stands, a `WorldThing` each, its picture and its foot.
 ## - `Wild`: a Marker2D each, the square of a wild monster; `Start` and `Friend`, the
 ##   squares of the tamer and its monster.
@@ -18,8 +19,12 @@ const ART := "res://overworld/map/pictures/%s.png"
 const GROUND_SHADER := "res://overworld/map/ground.gdshader"
 ## Squares one picture of a ground lies over, each way.
 const GROUND_SPAN := 5.0
+## The same for the plaza, whose picture holds larger slabs.
+const PLAZA_SPAN := 3.2
 ## The grounds by the column of their tile in `Ground`.
-const GROUNDS: Array[String] = [".", ":", ",", "~", "="]
+const GROUNDS: Array[String] = [".", ":", ",", "~", "=", "s", "p"]
+## The paving, laid with a straight edge and a kerb; the shader knows each by its place here, from 1.
+const PAVING: Array[String] = ["s", "p"]
 
 var _preview: ColorRect
 var _seen := PackedByteArray()
@@ -51,6 +56,7 @@ func _refresh() -> void:
 		seen.append_array(ground.tile_map_data)
 	for r in rises():
 		seen.append_array(var_to_bytes(r))
+	seen.append_array(var_to_bytes(terraces()))
 	if seen == _seen and _preview.material != null:
 		return
 	_seen = seen
@@ -75,7 +81,7 @@ func inside(c: Vector2i) -> bool:
 	return Rect2i(Vector2i.ZERO, size()).has_point(c)
 
 
-## The ground of square `c`: `.` grass, `:` tall grass, `,` path, `~` water, `=` stairs.
+## The ground of square `c`: `.` grass, `:` tall grass, `,` path, `~` water, `=` stairs, `s` street, `p` plaza.
 func ground_at(c: Vector2i) -> String:
 	var g := _layer("Ground")
 	if g == null or g.get_cell_source_id(c) < 0:
@@ -93,6 +99,17 @@ func rises() -> Array[Rect2i]:
 		if n is Control:
 			var c := n as Control
 			out.append(Rect2i((c.position / SQUARE).round(), (c.size / SQUARE).round()))
+	return out
+
+
+## Which of the rises are terraces, 1 each, in the same order.
+func terraces() -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var holder := get_node_or_null("Rises")
+	if holder != null:
+		for n in holder.get_children():
+			if n is Control:
+				out.append(1 if String(n.name).begins_with("Terrace") else 0)
 	return out
 
 
@@ -126,23 +143,38 @@ static func picture(name: String) -> Texture2D:
 	return load(ART % name) if ResourceLoader.exists(ART % name) else null
 
 
+## Whether a path lies beside square `c`: it then runs on under the paving, so that no grass grows between the two.
+func _meets_path(c: Vector2i) -> bool:
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			if ground_at(c + Vector2i(dx, dy)) == ",":
+				return true
+	return false
+
+
 ## The grounds of the whole map for `GROUND_SHADER`: the picture of each ground, and maps of one pixel per square,
 ## from which the shader lays them and makes every transition. The material does not depend on the size it is drawn at.
 func ground_material() -> ShaderMaterial:
 	var n := size()
 	var map := Image.create_empty(n.x, n.y, false, Image.FORMAT_RGBA8)
 	var stairs := Image.create_empty(n.x, n.y, false, Image.FORMAT_RGBA8)
+	var paving := Image.create_empty(n.x, n.y, false, Image.FORMAT_RGBA8)
 	for y in n.y:
 		for x in n.x:
 			var k := ground_at(Vector2i(x, y))
-			map.set_pixel(x, y, Color(1.0 if k in [",", "="] else 0.0, 1.0 if k == "~" else 0.0, 0.0))
+			if k == "=" and ground_at(Vector2i(x, y - 1)) in PAVING:      # the stairs of a terrace lie on its paving
+				k = ground_at(Vector2i(x, y - 1))
+			paving.set_pixel(x, y, Color8(PAVING.find(k) + 1, 0, 0))
+			map.set_pixel(x, y, Color(1.0 if k in [",", "="] or (k in PAVING and _meets_path(Vector2i(x, y))) else 0.0, 1.0 if k == "~" else 0.0, 0.0))
 			stairs.set_pixel(x, y, Color(1.0 if k == "=" else 0.0, 0.0, 0.0))
 	var mat := ShaderMaterial.new()
 	mat.shader = load(GROUND_SHADER)
-	for part in ["grass", "path", "water"]:
+	for part in ["grass", "path", "water", "street", "plaza"]:
 		mat.set_shader_parameter(part + "_tex", picture("ground_" + part))
 	mat.set_shader_parameter("ledge_tex", picture("ledge"))
 	mat.set_shader_parameter("map_tex", ImageTexture.create_from_image(map))
+	mat.set_shader_parameter("paving_tex", ImageTexture.create_from_image(paving))
+	mat.set_shader_parameter("plaza_span", PLAZA_SPAN)
 	mat.set_shader_parameter("stairs_tex", ImageTexture.create_from_image(stairs))
 	var list := rises()
 	var packed := PackedVector4Array()                       # the shader takes at most eight
@@ -150,6 +182,9 @@ func ground_material() -> ShaderMaterial:
 		packed.append(Vector4(r.position.x, r.position.y, r.size.x, r.size.y))
 	packed.resize(8)
 	mat.set_shader_parameter("rises", packed)
+	var stone := terraces()
+	stone.resize(8)
+	mat.set_shader_parameter("terraces", stone)
 	mat.set_shader_parameter("rise_count", mini(list.size(), 8))
 	mat.set_shader_parameter("squares", Vector2(n))
 	mat.set_shader_parameter("span", GROUND_SPAN)
