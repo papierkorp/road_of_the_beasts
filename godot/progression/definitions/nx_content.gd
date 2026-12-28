@@ -59,12 +59,18 @@ const STATUE_TREE := &"statue"
 ## The effects of a node that raise what a monster gives its Statue.
 const STATUE_EFFECTS: Array[String] = ["copies", "copies_start", "copy_rounds", "statue_hits", "statue_moves", "statue_strides", "copy_hp"]
 const SPECIAL_STAGE := 3
-## How the Copies of a monster come, before any node: how many at the start and at one time, after how many rounds a
-## fallen one is back, the HP and AP a Copy has on top, and the HP it is called with at most (0: no limit).
+## The two nodes for its Copies a monster has in its own branch, by its body (`NxMonster.company`). Before them every
+## monster starts alike: 1 Copy at the start and at one time, a fallen one is back after 2 rounds (`NxUnit`).
 const COMPANIES := {
-	&"loner": {name = "Loner", start = 1, most = 1, rounds = 2, hp = 2, ap = 1, cap = 0},
-	&"pair": {name = "Pair", start = 1, most = 2, rounds = 2, hp = 0, ap = 0, cap = 0},
-	&"flock": {name = "Flock", start = 1, most = 3, rounds = 2, hp = 0, ap = 0, cap = 2},
+	&"loner": [
+		{id = "own_copies_1", name = "Lone Strength", needs = "", effect = "trait", target = "alone", value = 0, tier = 1, price = 40},
+		{id = "own_copies_2", name = "Great Body", needs = "", effect = "hp", target = "", value = 3, tier = 3}],
+	&"pair": [
+		{id = "own_copies_1", name = "Second Copy", needs = "", effect = "copies", target = "", value = 1, tier = 1},
+		{id = "own_copies_2", name = "Side by Side", needs = "own_copies_1", effect = "trait", target = "paired", value = 0, tier = 3, price = 40}],
+	&"flock": [
+		{id = "own_copies_1", name = "Second Copy", needs = "", effect = "copies", target = "", value = 1, tier = 1},
+		{id = "own_copies_2", name = "Third Copy", needs = "own_copies_1", effect = "copies", target = "", value = 1, tier = 3, price = 40}],
 }
 ## The stages at which an Element opens its three skills: its attack is known, the second can be learned at once.
 const ELEMENT_TIERS: Array[int] = [1, 1, 3]
@@ -169,18 +175,6 @@ static func nodes(sp: NxMonster, nature: StringName = &"", specials: Array = [])
 	return out
 
 
-## How its Copies come, in words.
-static func company_text(sp: NxMonster) -> String:
-	var c: Dictionary = COMPANIES[sp.company]
-	var t := "%s: starts with %d %s, has %d at one time, a fallen one is back %s" % [c.name, c.start, "Copy" if c.start == 1 else "Copies", c.most,
-			"in the next round" if c.rounds == 1 else "after %d rounds" % c.rounds]
-	if c.hp > 0 or c.ap > 0:
-		t += "; %d HP and %d AP more" % [c.hp, c.ap]
-	if c.cap > 0:
-		t += "; called with %d HP at most, and %d more by a mastery" % [c.cap, c.cap]
-	return t
-
-
 ## The skills a monster knows from the start: its own, the attack of its Element and the first of its Kin.
 static func known(sp: NxMonster) -> Array[StringName]:
 	return fixed(sp) + ([first_skill(sp)] as Array[StringName])
@@ -227,10 +221,12 @@ static func skill_nodes(id: StringName, tier: int, known: bool) -> Array[Diction
 	return out
 
 
-## The small branch of a monster itself: the three upgrades of its own skill and, at Immortal, its two masteries: a
+## The small branch of a monster itself: the three upgrades of its own skill, the two nodes for its Copies and, at Immortal, its two masteries: a
 ## passive, a change to its own skill or something for its Statue.
 static func own_nodes(sp: NxMonster) -> Array[Dictionary]:
 	var out := skill_nodes(sp.signature, 1, true)
+	for n: Dictionary in COMPANIES[sp.company]:
+		out.append(n.duplicate())
 	for k in sp.masteries.size():
 		var m: Dictionary = sp.masteries[k]
 		var n := {id = "own_mastery_%d" % (k + 1), name = m.name, needs = "", tier = 4, mastery = true}
@@ -302,9 +298,9 @@ static func special_nodes(specials: Array) -> Array[Dictionary]:
 	return tree_nodes(SPECIAL_POOL).filter(func(n: Dictionary) -> bool: return specials.has(n.id))
 
 
-## What of the pool a monster can draw: everything but its own skill, and for a flock what gives HP alone.
+## What of the pool a monster can draw: everything but its own skill.
 static func special_pool(sp: NxMonster) -> Array[Dictionary]:
-	return tree_nodes(SPECIAL_POOL).filter(func(n: Dictionary) -> bool: return StringName(n.target) != sp.signature and not (COMPANIES[sp.company].cap > 0 and n.effect == "gift" and gift(StringName(n.target)).keys() == ["hp"]))
+	return tree_nodes(SPECIAL_POOL).filter(func(n: Dictionary) -> bool: return StringName(n.target) != sp.signature)
 
 
 ## What a skill that is no card gives another monster from the special branch.

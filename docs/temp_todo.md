@@ -19,7 +19,7 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 Handover of 2026-12-28.
 
 - **Read first:** [vision.md](vision.md). Priority: the battle and the two progressions. The rebuild in a new repository ([architecture.md](architecture.md)) comes after the overworld (T72, T67).
-- **At hand:** battle and progression are to stand in a first form (the user); the kinds of Seal wait (T97). Pair is the norm for the Copies, 13 single giants are Loners, the Kin Swarm and three more Flocks (T118), built, not played nor measured in this form. All nodes have a category, the tamer by itself (T120).
+- **At hand:** battle and progression are to stand in a first form (the user); the kinds of Seal wait (T97). Every monster starts alike with 1 Copy; two nodes of its own branch make it a Loner, a Pair or a Flock (T118), built; the measuring of S078 was stopped by the user, late three against three is open; not played. All nodes have a category, the tamer by itself (T120).
 - **The progression** ([monsters.md](battle/monsters.md)) is an experiment of working values, not played since its rework: 129 monsters with own skills (T113, T114), one mastery each (T116), free training (T109), two builds (T107). Lately built: who takes no damage can always be moved; no own mastery takes the place of Unbroken Stone; the tamer's card in parts. **No more measuring until the user asks for it.**
 - **How the parts feed each other** (Qi, steps, breakthroughs, pills, a lost battle, the first quest) is settled as working values ([overworld.md](overworld/overworld.md)); of it only moving in the inner world is built.
 - **The build:** [godot/README.md](../godot/README.md); one progression (`Growth`) for all; measuring with `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
@@ -27,13 +27,13 @@ Handover of 2026-12-28.
 - **Models** (T63, T75, T79): 41 species, motion made in Blender ([raw/README.md](../raw/README.md)); the originals of 11 are on the user's Windows machine.
 - **Next, in this order:**
   1. **User:** answers the first two questions below (T118, T120).
-  2. **User:** plays Loners and Flocks (T118), then the new division three against three (T114, T113), at Immortal for the masteries (T116); two builds (T107); growing in the inner world (T91).
+  2. **User:** plays the nodes for the Copies (T118), then the new division three against three (T114, T113), at Immortal for the masteries (T116); two builds (T107); growing in the inner world (T91).
   3. **Agent:** reworks the kinds of the Copies (T118), own skills and T109 by what the user says; prompts for the 65 new monsters once they stay (T111).
   4. **Agent,** once the user says so: a small circle to try growing in earnest: monsters of the inner world fight, a won battle gives Qi, Qi a step, a step SP (T91, T96).
   5. **User:** walks the street and the compound and says what is off (T74, T73); makes further buildings and stalls ([outside.md](concept_art/overworld/buildings/outside.md), [stalls.md](concept_art/overworld/buildings/stalls.md)). **Agent:** builds them in.
   6. **Agent,** later: grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105).
 - **Not looked through:** T63, T67, T72 and T84.
-- **Tests:** 157 cases, all pass, run on 2026-12-28, headless.
+- **Tests:** 160 cases, all pass, run on 2026-12-28, headless.
 
 ## Open Questions for the User
 
@@ -41,7 +41,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Battle: whether 15 Pairs keep their own mastery for one more Copy, now that many Copies are what a Flock is | keep them until played | T118 |
+| 1 | Battle: whether 15 Pairs keep their own mastery for one more Copy, now that a third Copy is what a Flock has as a node | keep them until played | T118 |
 | 2 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
 | 3 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
 | 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
@@ -67,7 +67,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race; whether the faster monster simply wins; whether one loses without having acted; the small numbers (HP 1 to 6); the traits that answer an announcement; Statue nodes against nodes for the Copies;  whether Copies come back too fast; the tamer from round 2; the edge from round 6; whether Statues and Copies can be told apart at a glance | T70 |
 | The four grounds of the board ([board.md](concept_art/board.md#ground)) | Whether each stays quiet under monsters, Flow and marks | T83 |
 | The new division, all 129 monsters; good to begin with (Battle → choose monster, “Grow”): Lancefin, Cragboar, Tombwarrior, Hookvine, Razorcrow, Thornback, Ashbloom, Sparkflies, Stoneward, Stormhorn, Magmascale, Mistray, Windwraith, Driftwisp, Leechtide, Raincrane | Whether each Kin has a plan one feels and can answer an attack; whether the attacks of the Elements are told apart, light marks and Flow arrows readable; whether damage at once makes pushing pointless; whether battles last 2 to 4 rounds; which own skills are fun, which are dull or not understood | T114, T113 |
-| Three kinds of monsters by their Copies: Loner (Riverclaw, Lavagolem, Quarrybear, Abysskraken …), Pair (Lancefin, Tombwarrior …), Flock (every Swarm, Razorcrow, Duskbat, Gloomcap) | Whether each feels its own; whether felling a Loner is worth it; whether a Flock with 1 Copy at the start still feels like one, or fills the board later | T118 |
+| The nodes for the Copies in a monster's own branch: Loner (Riverclaw, Lavagolem, Quarrybear, Abysskraken …), Pair (Lancefin, Tombwarrior …), Flock (every Swarm, Razorcrow, Duskbat, Gloomcap) | Whether each feels its own once the first node is learned; whether Second Copy is bought without thinking; whether one tries to set a Pair side by side; whether 3 Copies fill the board | T118 |
 | Monsters at Immortal, each with one mastery (rank by “Monsters: …” in the setup) | Whether the mastery changes how one plays the monster; which are too strong | T116 |
 | The training of the stats | Whether everyone ends at the same Speed; whether 1 HP is a risk one likes; whether hastening and announcing in one turn is too cheap; Build 1 and 2 | T107, T109 |
 | The new repository | After the overworld is designed and built in `godot/` (T67): the user creates it and names its path; the agent then builds the rebuild in it | T72 |

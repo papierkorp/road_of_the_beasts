@@ -13,4 +13,4 @@ kin = &"kin_scaled"
 element = &"elem_fire"
 signature = &"cinderbreath"
 company = &"loner"
-masteries = Array[Dictionary]([{"name": "Full Lungs", "effect": "uses", "value": 2, "more": [{"effect": "copy_hp", "value": 3}]}, {"name": "Dragon Fire", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}]}])
+masteries = Array[Dictionary]([{"name": "Full Lungs", "effect": "uses", "value": 2}, {"name": "Dragon Fire", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}]}])

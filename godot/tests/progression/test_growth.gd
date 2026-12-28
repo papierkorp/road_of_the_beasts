@@ -193,43 +193,57 @@ func test_what_a_monster_is_by_itself_and_what_another_gets_of_it() -> void:
 	assert_bool(other.skills[-1].id == &"hush" and not other.skills[-1].has("own")).is_true()
 
 
-func test_how_the_copies_come_belongs_to_the_monster() -> void:
-	var pair := NxBuild.monster(_who(&"lancefin"))
-	var loner := NxBuild.monster(_who(&"cragboar"))
-	var flock := NxBuild.monster(_who(&"razorcrow"))
-	assert_array([pair.copies_start, pair.copies, pair.copy_rounds]).is_equal([1, 2, 2])
-	assert_array([loner.copies_start, loner.copies, loner.copy_rounds]).is_equal([1, 1, 2])
-	assert_array([flock.copies_start, flock.copies, flock.copy_rounds]).is_equal([1, 3, 2])
-	var start := NxUnit.new()
-	assert_array([loner.max_ap - pair.max_ap, start.copies]).is_equal([1, 2])
-	assert_int(NxBuild.monster(_who(&"cragboar", ["st_copies"])).copies).is_equal(2)      # a node adds to it
-	flock.max_hp = 9
-	flock.copy_hp_more = 5
-	assert_int(NxBattle.copy_hp(flock)).is_equal(4)                # 2 of its own, 2 by the mastery
+func test_every_monster_starts_alike_and_its_own_branch_holds_the_nodes_for_its_copies() -> void:
+	var its := func(id: StringName, nodes: Array) -> Array:
+		var u := NxBuild.monster(_who(id, nodes))
+		return [u.copies_start, u.copies, u.copy_rounds, u.max_hp, u.max_ap]
+	for id: StringName in [&"cragboar", &"lancefin", &"razorcrow"]:
+		assert_array(its.call(id, [])).is_equal([1, 1, 2, 1, 2])
+	assert_array(its.call(&"lancefin", ["own_copies_1", "own_copies_2"]).slice(0, 2)).is_equal([1, 2])
+	assert_array(its.call(&"razorcrow", ["own_copies_1", "own_copies_2"]).slice(0, 2)).is_equal([1, 3])
+	assert_array(its.call(&"cragboar", ["own_copies_1", "own_copies_2"])).is_equal([1, 1, 2, 4, 2])
+	assert_array(its.call(&"cragboar", ["st_copies"]).slice(0, 2)).is_equal([1, 2])      # Further Copy adds to it
+	var rng := RandomNumberGenerator.new()
 	for id in NxContent.species_ids():
-		var sp := NxContent.species(id)
-		if sp.kin == &"kin_swarm":
-			assert_str(sp.company).is_equal("flock")
-		if sp.company == &"pair":
-			continue
-		var hp := Growth.nodes(_who(id), "stats").filter(func(n: Dictionary) -> bool: return n.effect == "hp").size()
-		assert_bool(hp == 1 if sp.company == &"flock" else hp > 1).is_true()      # no training that gives nothing
-	for m: Array in [[loner, 1, 3], [flock, 1, 3]]:                 # both are back after a round without it
-		NxBattle.SIZE = 7
-		var x := NxBattle.new()
-		x.terrain.resize(49)
-		x.edge_falls = false
-		x._raise_statue(0, 0, m[0], Vector2i(3, 5))
-		x._raise_statue(1, 0, pair, Vector2i(3, 1))
-		NxBattle._mould(m[0], 0)
-		NxBattle._mould(pair, 1)
-		for k in m[1]:
-			x._call_copy(x.units[0])
-		x._call_copy(x.units[1])
-		x.start()
-		x._damage(x.units[2], 99, "test", &"skill")
-		assert_int(x.copies_of(x.units[0])).is_equal(m[1] - 1)
-		assert_int(x.units[0].next_copy).is_equal(m[2])
+		assert_bool(NxContent.species(id).kin != &"kin_swarm" or NxContent.species(id).company == &"flock").is_true()
+		assert_bool(Growth.random_monster(id, 0, rng).nodes.has("own_copies_1")).is_true()      # a wild one shows what it is
+
+
+func test_lone_strength_counts_while_no_other_copy_of_its_statue_stands() -> void:
+	var m := NxBuild.monster(_who(&"cragboar", ["own_copies_1", "st_copies"]))
+	NxBattle.SIZE = 7
+	var x := NxBattle.new()
+	x.terrain.resize(49)
+	x.edge_falls = false
+	x._raise_statue(0, 0, m, Vector2i(3, 5))
+	x._raise_statue(0, 1, m, Vector2i(5, 5))
+	NxBattle._mould(m, 0)
+	x._call_copy(x.units[0])
+	x._call_copy(x.units[1])
+	assert_int(x.place_ap(x.units[2])).is_equal(1)                 # the Copy of another Statue does not count
+	x._call_copy(x.units[0])
+	assert_int(x.place_ap(x.units[2])).is_equal(0)
+	x.units[-1].alive = false
+	assert_int(x.place_ap(x.units[2])).is_equal(1)
+
+
+func test_side_by_side_counts_beside_another_copy_of_its_statue() -> void:
+	var m := NxBuild.monster(_who(&"lancefin", ["own_copies_1", "own_copies_2"]))
+	NxBattle.SIZE = 7
+	var x := NxBattle.new()
+	x.terrain.resize(49)
+	x.edge_falls = false
+	x._raise_statue(0, 0, m, Vector2i(0, 0))
+	x._raise_statue(0, 1, m, Vector2i(6, 6))
+	NxBattle._mould(m, 0)
+	for st in [0, 0, 1]:
+		x._call_copy(x.units[st])
+	x.units[2].pos = Vector2i(3, 3)
+	x.units[3].pos = Vector2i(3, 5)
+	x.units[4].pos = Vector2i(3, 2)                                # of another Statue: does not count
+	assert_int(x.place_ap(x.units[2])).is_equal(0)
+	x.units[3].pos = Vector2i(3, 4)
+	assert_int(x.place_ap(x.units[2])).is_equal(1)
 
 
 func test_every_node_has_a_category() -> void:
@@ -276,13 +290,13 @@ func test_a_second_larger_shape_needs_the_first() -> void:
 func test_the_element_raises_what_a_monster_gives_its_statue_and_a_path_node_costs_more() -> void:
 	var earth := _who(&"stoneward")                                # Earth: hits and a third Copy
 	var plain := NxBuild.monster(earth)
-	assert_array([plain.copies, plain.copies_start, plain.copy_rounds, plain.statue_hits]).is_equal([2, 1, 2, 1])
+	assert_array([plain.copies, plain.copies_start, plain.copy_rounds, plain.statue_hits]).is_equal([1, 1, 2, 1])
 	var grown := NxBuild.monster(_who(&"stoneward", ["st_copies", "st_hits", "statue_mastery_stone"]))
-	assert_array([grown.copies, grown.copies_start, grown.copy_rounds, grown.statue_hits]).is_equal([3, 1, 2, 3])
+	assert_array([grown.copies, grown.copies_start, grown.copy_rounds, grown.statue_hits]).is_equal([2, 1, 2, 3])
 	assert_array(["st_copies", "st_hits"].map(func(id: String) -> int: return _price(earth, id))).is_equal([40, 60])
 	var fire := _who(&"emberfang")                                 # Fire: more Copies, the next sooner
 	assert_bool(_open(_who(&"emberfang", [], 0)).any(func(id: String) -> bool: return id.begins_with("st_"))).is_false()
-	var quick := NxBuild.monster(_who(&"emberfang", ["st_copies", "statue_mastery_host", "st_rounds"]))
+	var quick := NxBuild.monster(_who(&"emberfang", ["own_copies_1", "st_copies", "statue_mastery_host", "st_rounds"]))
 	assert_array([quick.copies, quick.copies_start, quick.copy_rounds, quick.statue_hits]).is_equal([3, 3, 1, 1])
 	assert_int(NxBattle.copy_hp(NxBuild.monster(_who(&"emberfang", ["st_rounds", "statue_mastery_call"])))).is_equal(NxBattle.copy_hp(NxBuild.monster(fire)) + 5)      # Hale Call
 	var all := Growth.all_nodes(fire).map(func(n: Dictionary) -> String: return n.id)
@@ -305,7 +319,7 @@ func test_every_branch_ends_in_a_choice_and_a_kin_and_an_element_teach_three_ski
 		for n in NxContent.own_nodes(NxContent.species(id)):
 			assert_str(NxContent.node_text(n)).is_not_empty()
 	var hive := NxBuild.monster(_who(&"hivemite", ["own_mastery_2"]))      # an own mastery may raise the Statue, and do two things
-	assert_array([hive.copies, hive.copy_rounds]).is_equal([4, 2])
+	assert_array([hive.copies, hive.copy_rounds]).is_equal([2, 2])
 	assert_bool(hive.skills.any(func(c: Dictionary) -> bool: return c.id == &"mitebite" and c.twists.has(&"splash"))).is_true()
 
 
@@ -398,7 +412,7 @@ func test_the_special_branch_holds_own_skills_of_others_without_upgrades() -> vo
 		var pool := NxContent.special_pool(sp)
 		assert_bool(pool.any(func(n: Dictionary) -> bool: return StringName(n.target) == sp.signature)).is_false()
 		assert_bool(pool.all(func(n: Dictionary) -> bool: return n.effect in ["learn", "gift"] and int(n.tier) == NxContent.SPECIAL_STAGE)).is_true()
-	assert_bool(NxBuild.monster(_who(&"cinderwasps", ["kin_passive"])).copies == 3).is_true()      # Brood
+	assert_bool(NxBuild.monster(_who(&"cinderwasps", ["kin_passive"])).traits.has(&"brood")).is_true()
 	var beast := NxBuild.monster(_who(&"emberfang", ["learn_stoke", "learn_drive"]), true)
 	assert_array(beast.skills.map(func(c: Dictionary) -> bool: return c.kin)).is_equal([false, false, true, true, false])
 	assert_array(beast.skills.map(func(c: Dictionary) -> bool: return c.first or c.special)).is_equal([false, false, true, true, false])

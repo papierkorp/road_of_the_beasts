@@ -130,7 +130,7 @@ var next_copy := 0
 var fresh := false
 ## What a monster gives its Statue: the Copies it may have at one time, how many stand at the start, after how
 ## many rounds a missing one comes, the announced attacks the Statue stands.
-var copies := 2
+var copies := 1
 var copies_start := 1
 var copy_rounds := 2
 var statue_hits := 1
@@ -140,8 +140,6 @@ var statue_moves := false
 var statue_strides := false
 ## By a Statue mastery: its Copies have so many HP more.
 var copy_hp_more := 0
-## The HP its Copies are called with at most; 0: no limit.
-var copy_hp_cap := 0
 
 
 func clone() -> NxUnit:
@@ -189,7 +187,6 @@ func clone() -> NxUnit:
 	u.statue_moves = statue_moves
 	u.statue_strides = statue_strides
 	u.copy_hp_more = copy_hp_more
-	u.copy_hp_cap = copy_hp_cap
 	u.haste = haste
 	u.haste_next = haste_next
 	u.grown = grown

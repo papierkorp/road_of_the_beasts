@@ -12,7 +12,7 @@ extends SceneTree
 #   plan=a[:b]        how a side spends its SP: `any` (at random), `statue` (Statue nodes first), `copies` (no
 #                     Statue node), `stats` (the stat branch first), `nostats` (no node of the stat branch)
 #   take=id+id[:…]    nodes a side takes before all others, whatever their tier; they are paid at the full price
-#   ban=id+id         nodes nobody takes; an id that ends in `*` bans every node that begins so (`st_*`)
+#   ban=id+id[:…]     nodes a side does not take; an id that ends in `*` bans every node that begins so (`st_*`)
 #   With `mirror`, a side two with another plan or other nodes to take keeps the monster of side one (species,
 #   talent, stat branch, special branch) and spends its SP anew.
 #   give=what+what    what one side gets on top, for nothing; the side changes with every battle, and the row says
@@ -21,9 +21,9 @@ extends SceneTree
 #                     statue_strides) · `trait:<name>` · `node:<id>` (a node of its
 #                     tree, with the nodes it needs) · `skill:<id>` (a skill it carries on top) ·
 #                     `instant:1`, `announced:2` (damage of all such skills)
-#   company=a[:b]     how the Copies of every monster come (`NxContent.COMPANIES`), whatever its own kind; values of it can be
-#                     changed: `loner/rounds.2/ap.0` (start, most, rounds, hp, ap, cap). Three against three a side can be mixed:
-#                     `loner+pair+flock`, one for each monster
+#   company=a[:b]     which nodes for its Copies every monster has (`NxContent.COMPANIES`), whatever its own kind. Three
+#                     against three a side can be mixed: `loner+pair+flock`, one for each monster
+#                     They are learned first, as by a wild monster, unless `ban` holds them (`ban=own_copies*:` for side one alone)
 #   both=what+what    the same gifts, to both sides in every battle: a way to try another base value
 #   trace             prints what happens in every battle, line by line
 #   detail            lines `TALLY <group> <key> <games> <wins> <rounds> <under 3> <over 5>` for species (`side1`, `side2`: of that side alone), Kin, Element, stat branch,
@@ -64,6 +64,7 @@ func _initialize() -> void:
 	var plans := _pair("plan", "any")
 	var takes := _pair("take", "")
 	var companies := _pair("company", "")
+	var bans := _pair("ban", "")
 	var ids := NxContent.species_ids()
 	for key: String in ["kin", "element"]:
 		if opt.has(key):
@@ -81,22 +82,19 @@ func _initialize() -> void:
 				var m: Dictionary
 				if mirror and side == 1 and i < made[0].size():
 					m = made[0][i].duplicate(true)
-					if plans[0] != plans[1] or takes[0] != takes[1]:
-						_spend(m, ranks[side], rng, plans[side], takes[side])
+					_company(m.species, companies[side], i)
+					if plans[0] != plans[1] or takes[0] != takes[1] or companies[0] != companies[1] or bans[0] != bans[1]:
+						_spend(m, ranks[side], rng, plans[side], takes[side], bans[side])
 				else:
 					var id: StringName = StringName(species[side]) if species[side] != "" else ids[rng.randi_range(0, ids.size() - 1)]
-					m = _monster(id, ranks[side], rng, natures[side], plans[side], takes[side])
+					_company(id, companies[side], i)
+					m = _monster(id, ranks[side], rng, natures[side], plans[side], takes[side], bans[side])
 				if side == lucky:
 					for g: String in gives:
 						if g.begins_with("node:"):
 							_take(m, g.get_slice(":", 1))
 				made[side].append(m)
-				if companies[side] != "":
-					NxContent.species(m.species).company = &"pair"
 				var u := NxBuild.monster(m)
-				if companies[side] != "":
-					var mixed: PackedStringArray = companies[side].split("+")
-					_company(u, mixed[i % mixed.size()])
 				for g: String in boths:
 					_give(u, g)
 				if side == lucky:
@@ -232,28 +230,30 @@ func _count(tally: Dictionary, group: String, key: String, won: int, rounds: int
 
 ## A monster as `Growth.random_monster` draws it, with what the options fix: its talent, its stat branch,
 ## the nodes it takes first and how it spends the other SP.
-func _monster(id: StringName, rank: int, rng: RandomNumberGenerator, nature: String, plan: String, take: String) -> Dictionary:
+func _monster(id: StringName, rank: int, rng: RandomNumberGenerator, nature: String, plan: String, take: String, ban: String) -> Dictionary:
 	var m := Growth.fresh(id, rng, rank)
 	if opt.has("talent"):
 		m.talent = int(opt["talent"])
 		m.specials = Growth.random_specials(NxContent.species(id), rng, m.talent)
 	if nature != "":
 		m.nature = StringName(nature)
-	_spend(m, rank, rng, plan, take)
+	_spend(m, rank, rng, plan, take, ban)
 	return m
 
 
 ## Spends the SP of a monster anew and lets it carry skills at random.
-func _spend(m: Dictionary, rank: int, rng: RandomNumberGenerator, plan: String, take: String) -> void:
-	var bans: Array = Array(String(opt.get("ban", "")).split("+", false))
+func _spend(m: Dictionary, rank: int, rng: RandomNumberGenerator, plan: String, take: String, ban: String) -> void:
+	var bans: Array = Array(ban.split("+", false))
 	m.rank = rank
 	m.nodes = {}
 	m.carried = []
 	for id in take.split("+", false):
 		_take(m, id)
+	if not bans.any(func(b: String) -> bool: return "own_copies_1".match(b)) and plan != "copies":
+		Growth.learn_copies(m, bans)
 	Growth.spend(m, rng, func(open: Array) -> Array:      # [branch, node] each
 		open = open.filter(func(x: Array) -> bool:
-			return not bans.any(func(ban: String) -> bool: return x[1].id == ban or (ban.ends_with("*") and String(x[1].id).begins_with(ban.trim_suffix("*")))))
+			return not bans.any(func(b: String) -> bool: return String(x[1].id).match(b)))
 		var statue := open.filter(func(x: Array) -> bool: return _of_statue(x[1]))
 		var stats := open.filter(func(x: Array) -> bool: return x[0] == "stats")
 		match plan:
@@ -263,6 +263,13 @@ func _spend(m: Dictionary, rank: int, rng: RandomNumberGenerator, plan: String, 
 			"nostats": return open.filter(func(x: Array) -> bool: return x[0] != "stats")
 		return open)
 	Growth.carry(m, rng)
+
+
+## Gives a species the nodes for its Copies that `company=` names, for the monster built next.
+func _company(id: StringName, what: String, k: int) -> void:
+	if what != "":
+		var mixed := what.split("+")
+		NxContent.species(id).company = StringName(mixed[k % mixed.size()])
 
 
 func _of_statue(n: Dictionary) -> bool:
@@ -283,21 +290,6 @@ func _take(m: Dictionary, id: String) -> void:
 			m.carried.append(StringName(n.target))
 		return
 	push_error("sim: %s has no node %s" % [m.species, id])
-
-
-## Makes the Copies of a monster built as a Pair come as another kind (`company=`).
-func _company(u: NxUnit, what: String) -> void:
-	var c: Dictionary = NxContent.COMPANIES[StringName(what.get_slice("/", 0))].duplicate()
-	for change in what.split("/").slice(1):
-		c[change.get_slice(".", 0)] = int(change.get_slice(".", 1))
-	var pair: Dictionary = NxContent.COMPANIES[&"pair"]
-	u.copies_start += c.start - pair.start
-	u.copies += c.most - pair.most
-	u.copy_rounds = maxi(1, u.copy_rounds + c.rounds - pair.rounds)
-	u.max_hp += c.hp
-	u.hp = u.max_hp
-	u.max_ap += c.ap
-	u.copy_hp_cap = c.cap
 
 
 ## Gives the monster that fights something on top (`give=`).

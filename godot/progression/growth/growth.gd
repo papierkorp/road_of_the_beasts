@@ -126,12 +126,7 @@ static func nodes(g: Dictionary, branch: String) -> Array[Dictionary]:
 		"kin": return NxContent.tree_nodes(sp.kin, NxContent.known(sp))
 		"element": return NxContent.tree_nodes(sp.element, NxContent.known(sp))
 		"stats":
-			var all := NxContent.stat_nodes(g.nature, int(g.get("talent", 1)))
-			var cap: int = NxContent.COMPANIES[sp.company].cap
-			if cap == 0:
-				return all
-			var room := cap - NxContent.stat_start(g.nature, &"hp", int(g.get("talent", 1)))      # a flock trains no HP it is not called with
-			return all.filter(func(n: Dictionary) -> bool: return n.effect != "hp" or int(String(n.id).get_slice("_", 2)) <= room)
+			return NxContent.stat_nodes(g.nature, int(g.get("talent", 1)))
 	return NxContent.special_nodes(g.specials)
 
 
@@ -429,12 +424,20 @@ static func random_specials(sp: NxMonster, rng: RandomNumberGenerator, talent :=
 	return out
 
 
-## A monster as a wild one is: drawn, its SP spent at random at the full price, carrying skills at random beside its own.
+## A monster as a wild one is: drawn, its SP spent at the full price, on its Copies first and then at random, carrying skills at random beside its own.
 static func random_monster(species: StringName, rank: int, rng: RandomNumberGenerator) -> Dictionary:
 	var g := fresh(species, rng, rank)
+	learn_copies(g)
 	spend(g, rng)
 	carry(g, rng)
 	return g
+
+
+## Learns the nodes for its Copies first, as far as its stage and its SP allow: what is drawn shows from the start what it is.
+static func learn_copies(g: Dictionary, but: Array = []) -> void:
+	for n in nodes(g, "own"):
+		if String(n.id).begins_with("own_copies") and not but.has(n.id):
+			learn(g, "own", n)
 
 
 ## Spends the SP of `g` at random, each time on a node that is open at that moment, more than every second time on a

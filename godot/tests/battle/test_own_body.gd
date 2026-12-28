@@ -15,6 +15,7 @@ func _monster(name: String, traits: Array) -> NxUnit:
 	u.max_ap = 3
 	u.movement = 3 if name == "A" else 1
 	u.speed = u.movement
+	u.copies = 2
 	for c: Dictionary in [HIT, PUSH, RUN, JAB]:
 		u.skills.append(c.duplicate())
 	u.traits.assign(traits)

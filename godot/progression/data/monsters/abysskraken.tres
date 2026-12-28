@@ -13,4 +13,4 @@ kin = &"kin_aquatic"
 element = &"elem_shadow"
 signature = &"abyssalgrasp"
 company = &"loner"
-masteries = Array[Dictionary]([{"name": "Crushing Arms", "effect": "trait", "value": "grasphold", "more": [{"effect": "copy_hp", "value": 3}]}, {"name": "Ink Cloud", "effect": "trait", "value": "evasive"}])
+masteries = Array[Dictionary]([{"name": "Crushing Arms", "effect": "trait", "value": "grasphold"}, {"name": "Ink Cloud", "effect": "trait", "value": "evasive"}])

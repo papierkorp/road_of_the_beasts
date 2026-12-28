@@ -13,4 +13,4 @@ kin = &"kin_winged"
 element = &"elem_thunder"
 signature = &"stormfront"
 company = &"loner"
-masteries = Array[Dictionary]([{"name": "Storm Wings", "effect": "trait", "value": "juggernaut"}, {"name": "Eye of the Storm", "effect": "trait", "value": "stormeye", "more": [{"effect": "copy_hp", "value": 3}]}])
+masteries = Array[Dictionary]([{"name": "Storm Wings", "effect": "trait", "value": "juggernaut"}, {"name": "Eye of the Storm", "effect": "trait", "value": "stormeye"}])

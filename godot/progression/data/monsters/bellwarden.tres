@@ -13,4 +13,4 @@ kin = &"kin_stone"
 element = &"elem_wind"
 signature = &"toll"
 company = &"loner"
-masteries = Array[Dictionary]([{"name": "Stunning Toll", "effect": "trait", "value": "tollpin", "more": [{"effect": "copy_hp", "value": 3}]}, {"name": "Deep Toll", "effect": "push", "value": 2, "more": [{"effect": "uses", "value": 1}]}])
+masteries = Array[Dictionary]([{"name": "Stunning Toll", "effect": "trait", "value": "tollpin"}, {"name": "Deep Toll", "effect": "push", "value": 2, "more": [{"effect": "uses", "value": 1}]}])

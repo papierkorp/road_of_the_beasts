@@ -13,4 +13,4 @@ kin = &"kin_void"
 element = &""
 signature = &"voidgaze"
 company = &"loner"
-masteries = Array[Dictionary]([{"name": "Unblinking", "effect": "trait", "value": "evasive"}, {"name": "Event Horizon", "effect": "twist", "value": "pilfer", "more": [{"effect": "copy_hp", "value": 3}]}])
+masteries = Array[Dictionary]([{"name": "Unblinking", "effect": "trait", "value": "evasive"}, {"name": "Event Horizon", "effect": "trait", "value": "clamshut", "more": [{"effect": "twist", "value": "pilfer"}]}])

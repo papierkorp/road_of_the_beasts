@@ -25,7 +25,7 @@ const TRAITS := {
 	&"stride": "movement/steps", &"sure": "protection/unmoved", &"eager": "tempo/ap", &"fixedpoint": "hindering/attacks",
 	&"monolith": "protection/less", &"sting": "attack/damage", &"hunt": "tempo/uses", &"firstblow": "tempo/uses",
 	&"reserve": "tempo/ap", &"restless": "tempo/uses", &"overgrowth": "attack/larger", &"flutter": "movement/steps",
-	&"flutter2": "movement/steps", &"petalveil": "protection/immune", &"chorus": "tempo/speed", &"choir": "tempo/ap",
+	&"flutter2": "movement/steps", &"petalveil": "protection/immune", &"chorus": "tempo/speed", &"choir": "tempo/ap", &"alone": "tempo/ap", &"paired": "tempo/ap",
 	&"supple": "tempo/ap movement/steps", &"flowfed": "tempo/ap protection/unmoved", &"bouldered": "protection/unmoved",
 	&"boulderskin": "protection/less", &"pearl": "tempo/ap", &"pearl2": "tempo/ap", &"clamshut": "protection/immune",
 	&"firststep": "movement/steps", &"firststep2": "movement/steps", &"riptide": "movement/steps", &"riptide2": "movement/steps",
@@ -194,6 +194,10 @@ static func everything() -> Array[Array]:
 		for n in NxContent.stat_nodes(id):
 			if n.get("mastery", false) or id == NxContent.natures()[0] and String(n.id).ends_with("_1"):
 				out.append([n, NxContent.tree_name(id) if n.get("mastery", false) else "every stat branch", false])
+	for kind: StringName in NxContent.COMPANIES:
+		var who := NxContent.species_ids().filter(func(id: StringName) -> bool: return NxContent.species(id).company == kind)
+		for n: Dictionary in NxContent.COMPANIES[kind]:
+			out.append([n, "%d monsters" % who.size(), false])
 	for id in NxContent.species_ids():
 		for n in NxContent.own_nodes(NxContent.species(id)):
 			if n.get("mastery", false):

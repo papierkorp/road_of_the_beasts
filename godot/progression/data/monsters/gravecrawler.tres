@@ -13,4 +13,4 @@ kin = &"kin_swarm"
 element = &"elem_shadow"
 signature = &"carrion"
 company = &"flock"
-masteries = Array[Dictionary]([{"name": "Carrion Feast", "effect": "trait", "value": "carrionfeast"}, {"name": "Teeming Grave", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "ashes"}]}])
+masteries = Array[Dictionary]([{"name": "Carrion Feast", "effect": "trait", "value": "carrionfeast"}, {"name": "Teeming Grave", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "mournall"}]}])

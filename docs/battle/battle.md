@@ -25,7 +25,7 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 - **When it falls, its Copies stay and no more come.**
 - **What a monster gives its Statue** is raised by its Element, which also gives the Statue a trait that changes one of these rules ([monsters.md §5](monsters.md#5-the-statue)).
 
-**At first a Statue stands 1 announced attack.** How many Copies it has at the start and at one time, and after how many rounds the missing ones come, is set by the monster ([monsters.md §1](monsters.md#1-a-monster)).
+**At first a Statue stands 1 announced attack.** It starts with 1 Copy, has 1 at one time and calls a missing one after 2 rounds; nodes of the monster raise that ([monsters.md §1](monsters.md#1-a-monster)).
 
 **A Copy** is the monster as it fights: its skills, its passives and four stats.
 

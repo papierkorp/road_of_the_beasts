@@ -18,13 +18,15 @@ What a monster is and how it grows. The battle: [battle.md](battle.md).
 - **An attack asks, a Kin answers:** a monster starts with three skills, the attack of its Element, the first of its Kin, which acts at once, and its own; the others are learned. Only own skills deal damage at once.
 - **An own skill is of one of four kinds:** a hunter of Statues (one more announced attack, of an odd shape) · a hunter of Copies (damage at once, 1 at first) · a body (more of a stat) · a trick (a rule of its own). The two monsters of a pair are of different kinds.
 - **Every monster starts with the same stats** and trains them ([§6](#6-growth)).
-- **How its Copies come belongs to the monster,** one of three kinds, by its body; nodes add to it ([§5](#5-the-statue)). A Pair is the norm. Flocks: the whole Kin Swarm, Razorcrow, Duskbat, Gloomcap. Loners, single giants: Abysskraken, Bellwarden, Cinderdrake, Cragboar, Lavagolem, Mossback, Quarrybear, Riverclaw, Rootcrag, Stormjiao, Thunderroc, Tidewyrm, Voidgazer.
+- **How many Copies it has comes from nodes:** every Statue starts with 1 Copy, has 1 at one time and calls a fallen one again after 2 rounds. Two nodes in the monster's own branch change that, by its body; Statue nodes add to it ([§5](#5-the-statue)). Loner, Pair and Flock are words for sorting, no rule; a Pair is the norm. Flocks: the whole Kin Swarm, Razorcrow, Duskbat, Gloomcap. Loners, single giants: Abysskraken, Bellwarden, Cinderdrake, Cragboar, Lavagolem, Mossback, Quarrybear, Riverclaw, Rootcrag, Stormjiao, Thunderroc, Tidewyrm, Voidgazer.
 
-| Kind | Copies at the start | At one time | A fallen Copy is back | Besides |
-|---|---|---|---|---|
-| **Loner** | 1 | 1 | after 2 rounds | 2 HP and 1 AP more |
-| **Pair** | 1 | 2 | after 2 rounds | — |
-| **Flock** | 1 | 3 | after 2 rounds | a Copy is called with 2 HP at most, and 2 more by a mastery |
+| | From Qi Gathering | From Core | With both |
+|---|---|---|---|
+| **Loner** | Lone Strength (40 SP): 1 AP more in a turn in which its Statue has no other Copy | Great Body (20 SP): 3 HP | 1 Copy |
+| **Pair** | Second Copy (20 SP): 1 more at one time | Side by Side (40 SP): 1 AP more in a turn that begins beside another Copy of its Statue | 2 Copies at one time |
+| **Flock** | Second Copy (20 SP) | Third Copy (40 SP) | 3 Copies at one time |
+
+A wild monster learns them first.
 
 ## 2. Kins
 
@@ -79,7 +81,7 @@ The Element gives **the announced attack,** always with its monster: 2 AP, 2 dam
 |---|---|---|
 | **Kin** | up to 12 | its passive (Qi Gathering) · its skills (the second at Foundation, the special one at Core) and their upgrades · 1 skill slot (Immortal) · three masteries: for its first skill, its special one, its passive |
 | **Element** | up to 12 | the upgrades of its attack · 2 skills (Qi Gathering, Core) and their upgrades · its Statue: a trait, two paths, each with a mastery ([§5](#5-the-statue)) |
-| **The monster itself** | up to 3 | the upgrades of its own skill · two masteries ([§8](#8-the-monsters)) |
+| **The monster itself** | up to 5 | the upgrades of its own skill · two nodes for its Copies ([§1](#1-a-monster)) · two masteries ([§8](#8-the-monsters)) |
 | **Stat branch** | the trainings | the four stats ([§6](#6-growth)) · three masteries; one of four branches, drawn |
 | **Special branch** | 3 to 6 | own skills of other monsters ([§7](#7-talent-and-the-special-pool)); opens at Core; no mastery |
 
@@ -106,7 +108,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 | Price | What costs it | Full | 25 % off |
 |---|---|---|---|
 | Normal | every node not named below | 20 | 15 |
-| Strong | a skill slot, Further Copy, Quick Call and their like | 40 | 30 |
+| Strong | a skill slot, Further Copy, Quick Call, Lone Strength, Side by Side, Third Copy | 40 | 30 |
 | Greatest | a hit more for the Statue | 60 | 45 |
 
 - **A wild monster and one of another tamer** have every branch open and pay the full price, those of tamers of later regions 25 % less. A caught one keeps its rank and what it has learned.

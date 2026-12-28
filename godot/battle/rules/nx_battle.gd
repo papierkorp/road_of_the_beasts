@@ -232,8 +232,6 @@ func copies_of(st: NxUnit) -> int:
 
 ## The HP of a Copy of a monster: its HP, and what a mastery of its Statue adds.
 static func copy_hp(m: NxUnit) -> int:
-	if m.copy_hp_cap > 0:                     # a flock: the limit holds for each of the two
-		return mini(maxi(1, m.max_hp), m.copy_hp_cap) + mini(m.copy_hp_more, m.copy_hp_cap)
 	return maxi(1, m.max_hp) + m.copy_hp_more
 
 
@@ -3282,9 +3280,8 @@ func _body_called(u: NxUnit) -> void:
 	if u.traits.has(&"oldmoss"):
 		u.gained[&"overgrown"] = clampi(round_no - 1, 0, GROWN_MOST)
 		more += u.gained[&"overgrown"]
-	if u.copy_hp_cap == 0:                    # a flock limits what a Copy is called with
-		u.max_hp += more
-		u.hp += more
+	u.max_hp += more
+	u.hp += more
 	if u.traits.has(&"everhot"):
 		u.stoked += 2
 	if u.traits.has(&"eager"):
@@ -3331,6 +3328,8 @@ func place_ap(u: NxUnit) -> int:
 	for id in u.traits:
 		match id:
 			&"pearl": more += int(_at_statue(u))
+			&"alone": more += int(not units.any(func(o: NxUnit) -> bool: return o != u and o.alive and o.copy_of == u.copy_of))
+			&"paired": more += int(_own_beside(u).any(func(o: NxUnit) -> bool: return o.copy_of == u.copy_of and not o.statue))
 			&"choir": more += 2 * int(not _own_beside(u).is_empty())
 			&"bloodup": more += 2 * int(_foe_within(u, 1))
 			&"ambush": more += 2 * int(not _foe_within(u, 2))

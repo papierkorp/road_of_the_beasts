@@ -13,4 +13,4 @@ kin = &"kin_stone"
 element = &"elem_fire"
 signature = &"eruption"
 company = &"loner"
-masteries = Array[Dictionary]([{"name": "Basalt Field", "effect": "twist", "value": "block", "more": [{"effect": "copy_hp", "value": 3}]}, {"name": "Molten Heart", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}]}])
+masteries = Array[Dictionary]([{"name": "Basalt Field", "effect": "twist", "value": "block"}, {"name": "Molten Heart", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}]}])

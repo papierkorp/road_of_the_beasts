@@ -1315,3 +1315,47 @@ Three against three, 7 × 7:
 - **Hunters of Copies gain little by a longer wait:** about 3 points against a Loner one against one, three against three no more than everybody.
 
 **Limits:** a row of 1920 battles is good for about 2 points of 100, of 800 for 3 to 4, of 384 for 5. The AI plans one turn ahead. Indications only.
+
+## S078 · 2026-12-28 · The Nodes for the Copies
+
+**Asked for by the user:** build the nodes, measure them, tune until fair. **Stopped by the user** before the end; half of the CPU.
+
+**Setup:** the working tree after d1c6819; `mirror`, both sides the same drawn monsters, only the nodes for their Copies differ (`company=`), learned first, the other SP spent at random; no tamers; 5 × 5 one against one, 7 × 7 three against three; AI on both sides. Every monster starts with 1 Copy, 1 at one time, back after 2 rounds, no HP or AP on top.
+
+**A, the draft:** Loner: Lone Strength 40 SP, Great Body 20. Pair: Second Copy 40, starts with 2 Copies 40. Flock: Second Copy 40, Third Copy 40.
+
+| Teams | First | Second | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | First / second / draw | First wins of 100 | by rank |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 : 1 | Flock | Loner | 640 | 3.45 | 227 | 92 | 260 / 378 / 2 | 41 | 1: 31 · 5: 40 · 9: 42 · 13: 49 |
+| 1 : 1 | Flock | Pair | 640 | 3.49 | 222 | 104 | 286 / 349 / 5 | 45 | 1: 54 · 5: 53 · 9: 41 · 13: 31 |
+| 1 : 1 | Loner | Pair | 780 | 3.33 | 306 | 120 | 415 / 360 / 5 | 53 | 1: 68 · 5: 52 · 9: 46 · 13: 37 |
+| 1 : 1 | Pair | the same without these nodes | 640 | 3.30 | 256 | 82 | 374 / 266 / 0 | 58 | 1: 44 · 5: 53 · 9: 67 · 13: 70 |
+| 3 : 3 | Flock | Loner | 160 | 4.16 | 29 | 34 | 77 / 80 / 3 | 48 | 1: 48 · 5: 42 · 9: 42 · 13: 60 |
+| 3 : 3 | Flock | Pair | 160 | 4.43 | 30 | 37 | 60 / 95 / 5 | 38 | 1: 45 · 5: 50 · 9: 35 · 13: 20 |
+| 3 : 3 | Loner | Pair | 160 | 4.13 | 23 | 32 | 80 / 77 / 3 | 50 | 1: 58 · 5: 62 · 9: 45 · 13: 35 |
+
+**C, Second Copy for 20 SP,** ranks 1 and 5:
+
+| Teams | First | Second | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | First / second / draw | First wins of 100 | by rank |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 : 1 | Loner | Pair | 400 | 3.76 | 105 | 75 | 206 / 193 / 1 | 52 | 1: 53 · 5: 50 |
+| 3 : 3 | Loner | Pair | 96 | 4.75 | 10 | 28 | 47 / 43 / 6 | 49 | 1: 56 · 5: 42 |
+
+**B, Side by Side (1 AP beside another Copy of its Statue) in place of the second Copy at the start,** Second Copy still at 40 SP, ranks 9 and 13; stopped early:
+
+| Teams | First | Second | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | First / second / draw | First wins of 100 | by rank |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 : 1 | Flock | Loner | 150 | 3.18 | 64 | 14 | 66 / 83 / 1 | 44 | 9: 36 · 13: 60 |
+| 1 : 1 | Flock | Pair | 200 | 3.40 | 72 | 20 | 98 / 101 / 1 | 49 | 9: 48 · 13: 50 |
+| 1 : 1 | Loner | Pair | 200 | 3.23 | 83 | 18 | 114 / 85 / 1 | 57 | 9: 60 · 13: 54 |
+| 3 : 3 | Flock | Loner | 36 | 3.94 | 7 | 5 | 18 / 17 / 1 | 50 | 9: 38 · 13: 75 |
+| 3 : 3 | Flock | Pair | 48 | 4.04 | 7 | 9 | 33 / 15 / 0 | 69 | 9: 67 · 13: 71 |
+| 3 : 3 | Loner | Pair | 48 | 3.81 | 11 | 8 | 34 / 13 / 1 | 71 | 9: 88 · 13: 54 |
+
+**What the rows show:**
+
+- **A Pair that starts with 2 Copies is far too strong** late.
+- **With Second Copy at 20 SP** Loner and Pair are level at low ranks.
+- **With Side by Side** the kinds are near each other one against one; three against three the Pair falls behind, on 48 battles a row.
+
+**Limits:** what is built joins B and C, which were not measured together. A row of 640 battles is good for about 4 points of 100, of 200 for 7, of 48 for 14. The AI plans one turn ahead. Indications only.

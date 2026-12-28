@@ -1,29 +1,30 @@
 # T118 · How Copies Come
 
-**Decided:** how its Copies come belongs to the monster: Pair is the norm, Loner or Flock where the body asks for it, without a set number ([monsters.md §1](../../../battle/monsters.md#1-a-monster)); no branch of its own; no hits of the Statue in the stat branch ([decisions.md](../../../decisions.md)).
-**Built/Measured:** 13 Loners, 19 Flocks, 97 Pairs (`NxContent.COMPANIES`, `NxMonster.company`); rule tests. Not played, and not measured in this form: [S077](../../../simulation_log.md) had two monsters of each kind and the older Brood; there both were near a Pair.
+**Decided:** every monster starts alike, with 1 Copy; two nodes in its own branch, by its body, make it a Loner, a Pair or a Flock ([monsters.md §1](../../../battle/monsters.md#1-a-monster), [decisions.md](../../../decisions.md)); no branch of its own; no hits of the Statue in the stat branch.
+**Built/Measured:** `NxContent.COMPANIES`, `NxMonster.company` (13 Loners, 19 Flocks, 97 Pairs); rule tests. [S078](../../../simulation_log.md), stopped early: near each other at low ranks; at Core and Immortal the Pair is the weakest three against three, on few battles. Not played.
 **Waiting for:** the user plays them.
 **Prerequisites:** none.
 
 ## For the user to decide
 
-1. **Masteries for Copies on Pairs.** 15 Pairs have an own mastery that gives 1 more Copy at one time, some 2 more at the start (Ashbloom, Brinemaw, Emberlotus, Galethistle, Grovefox, Hollowmask, Inkshade, Kitespirit, Leafspecter, Nightheron, Raincrane, Rootpillar, Seedspinner, Wavesailor, Windcairn). Draft: keep them until played; then those that feel dull get something of their own, since many Copies are now what a Flock is.
+1. **Masteries for Copies on Pairs.** 15 Pairs have an own mastery that gives 1 more Copy at one time, some 2 more at the start (Ashbloom, Brinemaw, Emberlotus, Galethistle, Grovefox, Hollowmask, Inkshade, Kitespirit, Leafspecter, Nightheron, Raincrane, Rootpillar, Seedspinner, Wavesailor, Windcairn). Draft: keep them until played; then those that feel dull get something of their own.
 
 After playing:
 
-- Whether each kind feels its own, the Flock also with 1 Copy at the start.
-- Whether 2 HP and 1 AP are the right gain of a Loner; it falls off with the rank (three against three 39 wins of 100 at the highest).
-- One against one with numbers of its own: only if playing asks for it.
+- Whether each feels its own once its first node is learned, and whether Second Copy is a choice at all.
+- Whether 3 Copies of a Flock, 4 with Further Copy, fill the board three against three.
 
 ## To confirm (chosen without the user)
 
-- **Which monsters:** as in monsters.md §1. Seedspinner stays a Pair: its own skill already brings Copies sooner.
-- **A mastery for the kind.** Loners: 3 HP more beside what an own mastery gave (Riverclaw, Cragboar, Quarrybear, Lavagolem, Abysskraken, Cinderdrake, Thunderroc, Bellwarden, Voidgazer); Mossback, Rootcrag, Tidewyrm, Stormjiao had one that fits. Flocks: 1 more Copy at the start for Breezemidges, Needlewasps, Sparkflies, Razorcrow; the others had one that fits.
-- **Given up for it:** the second use of Razor Feathers (now Twin Talons of Ashowl, in place of Copies sooner), 2 damage of Overrunning Tusks, safety beside the Statue of Voidgazer, Long Memory of Gravecrawler (HP a Flock cannot use; now Ashes).
-- **Brood** costs 20 SP, not 40, and only calls a Copy where one fell: the further Copy and the limit of HP are in the Flock.
-- **Chorus** (Boltcrickets) is the Speed for each other Copy, no longer a second Copy at the start, which made the Flock too strong in S077.
-- **HP of a Flock:** 2 at most by training, 2 more by Hale Call; trainings beyond it and special nodes of HP alone are not offered.
-- **Ashes** goes to the next Copy called when none is left, else it would do nothing for a Loner of Fire.
-- A Loner with Further Copy has 2.
+- **Second Copy costs 20 SP,** not 40 as in the draft the user agreed to: at 40 the Loner led at the lowest rank.
+- **Side by Side** is 1 AP beside another Copy of its Statue, not a second Copy at the start as in that draft.
+- **Lone Strength** counts the Copies of its own Statue alone, not those of its side.
+- **A wild monster learns these nodes first,** so that it shows what it is.
+- **Own masteries:** nine Loners have theirs back without the 3 HP, Gravecrawler its Long Memory. The Flocks keep 1 more Copy at the start (Breezemidges, Needlewasps, Sparkflies, Razorcrow), Ashowl its Twin Talons.
+- **Which monsters** are which: as in monsters.md §1.
 
-**Done when:** the user has played the kinds and confirmed or changed which monsters have which.
+## To do
+
+- Three against three at Core and Immortal: the Pair behind the Loner (71 wins of 100 against it, 48 battles) and the Flock (69, 48 battles). To measure on only when the user asks for it. Drafts: Side by Side counts for a Copy within 2 squares, or costs 20 SP.
+
+**Done when:** the user has played the nodes and confirmed or changed them.
