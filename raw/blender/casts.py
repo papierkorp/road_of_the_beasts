@@ -24,10 +24,11 @@ FACING = {"bloomwing": (None, None), "emberspit": (None, None), "bladesoul": (No
 # the end of the wind-up of each attack, a share of the clip
 WIND = {"emberfang": 0.2, "cragboar": 0.2, "kilnguard": 0.3, "driftwisp": 0.22, "windwraith": 0.12, "duskbat": 0.2,
         "mistray": 0.28, "dunecrawler": 0.36, "dustvulture": 0.36, "razorcrow": 0.36, "hookvine": 0.28,
-        "bladebamboo": 0.28, "rootcrag": 0.28, "ironmane": 0.2, "galehound": 0.2, "bladetail": 0.3, "mossidol": 0.28, "stoneward": 0.28, "tombwarrior": 0.28, "gloomcap": 0.28, "seedspinner": 0.28}
+        "bladebamboo": 0.28, "rootcrag": 0.28, "ironmane": 0.2, "galehound": 0.2, "grovefox": 0.2, "wellshade": 0.22, "wicklight": 0.22, "thunderdrum": 0.22, "bellwarden": 0.28, "bronzeguard": 0.2, "stormwillow": 0.25, "bladetail": 0.3, "mossidol": 0.28, "stoneward": 0.28, "tombwarrior": 0.28, "gloomcap": 0.28, "seedspinner": 0.28,
+        "gloomstalker": 0.2, "stormhorn": 0.2}
 TREMBLE = 0.006                       # units of the model, up and down
 TREMBLE_BEATS = 4                     # a second
-SWELL = {"reedtoad": 1.08}            # the root grows by so much at the height of its Cast
+SWELL = {"reedtoad": 1.08, "wicklight": 1.06}            # the root grows by so much at the height of its Cast
 
 
 def rest(*keys):
@@ -380,6 +381,52 @@ def galehound(c):
             "head": {"lean": peak(-34)}, "tail_01": {"lean": peak(-10)}, "tail_02": {"lean": peak(-8)}}, {"up": peak(0.02)}
 
 
+def grovefox(c):
+    """Bloom: the head rises, the neck stretches, the three tails lift and spread."""
+    b = {"spine": {"lean": peak(-5)}, "chest": {"lean": peak(-12)}, "neck": {"lean": peak(-24)},
+         "head": {"lean": peak(-30)}}
+    for n, side in (("tail", 0), ("tailb", -16), ("tailc", 16)):
+        b[n + "_01"] = {"lean": peak(-12), "side": peak(side)}
+        b[n + "_02"] = {"lean": peak(-8), "side": peak(side / 2)}
+    return b, {"up": peak(0.02)}
+
+
+def wellshade(c):
+    """Rise: the arms come up before her, the head goes back, the hair and the skirt lift."""
+    return {"hips": {"lean": peak(-6)}, "head": {"lean": peak(-14)},
+            "upperarm.L": {"lean": peak(-70)}, "upperarm.R": {"lean": peak(-70)},
+            "forearm.L": {"lean": peak(-25)}, "forearm.R": {"lean": peak(-25)},
+            "hair_01": {"lean": peak(-18)}, "hair_02": {"lean": peak(-24)}, "hair_03": {"lean": peak(-30)},
+            "skirt_02": {"lean": peak(-8)}, "skirt_03": {"lean": peak(-12)}}, {"up": peak(0.05)}
+
+
+def wicklight(c):
+    """Flare: the flame swells (the lantern grows), the arms open forward, the tassel lifts."""
+    return {"hips": {"lean": peak(-8)},
+            "upperarm.L": {"lean": peak(-45)}, "upperarm.R": {"lean": peak(-45)},
+            "forearm.L": {"lean": peak(-15)}, "forearm.R": {"lean": peak(-15)},
+            "tassel_01": {"lean": peak(-16)}, "tassel_02": {"lean": peak(-22)},
+            "tassel_03": {"lean": peak(-28)}}, {"up": peak(0.04)}
+
+
+def thunderdrum(c):
+    """Roll: both arms come up before the chest with the mallets, the chest swells, the head goes back."""
+    return {"spine": {"lean": peak(-6)}, "chest": {"lean": peak(-8)}, "head": {"lean": peak(-14)},
+            "upperarm.L": {"lean": peak(-55)}, "upperarm.R": {"lean": peak(-55)},
+            "forearm.L": {"lean": peak(-30)}, "forearm.R": {"lean": peak(-30)}}, {"up": peak(0.02)}
+
+
+def stormwillow(c):
+    """Shiver: the trunk rises and the head goes back, the branches sway wide and the light in the hollow flares."""
+    b = {"spine": {"lean": peak(-5)}, "chest": {"lean": peak(-6)}, "head": {"lean": peak(-12)}}
+    for k in range(1, 10):
+        s = 1 if k % 2 else -1
+        b["branch_%d_a" % k] = {"side": peak(20 * s)}
+        b["branch_%d_b" % k] = {"side": peak(-25 * s)}
+        b["branch_%d_c" % k] = {"side": peak(30 * s)}
+    return b, {"up": peak(0.04)}
+
+
 def bladetail(c):
     """Raise the blade: the head lifts, the tail rises and stands the blade upright behind it."""
     b = {"neck_01": {"lean": peak(-5)}, "neck_02": {"lean": peak(-5)}, "head": {"lean": peak(-14)}}
@@ -392,7 +439,24 @@ STYLES = {f.__name__: f for f in (emberfang, riverclaw, mossback, cragboar, thor
                                   rootcrag, mossidol, stoneward, tombwarrior, gloomcap, seedspinner,
                                   nightcoil, mirefang, duskbat, bloomwing, emberspit, raincrane, mistray, bladesoul, windwraith,
                                   driftwisp, kilnguard, drownlily, ashbloom, gravecrawler, silkbrood, leechtide,
-                                  abysskraken, dunecrawler, dustvulture, hookvine, bladebamboo, ironmane, galehound, bladetail)}
+                                  abysskraken, dunecrawler, dustvulture, hookvine, bladebamboo, ironmane, galehound, grovefox, wellshade, wicklight, thunderdrum, stormwillow, bladetail)}
+def gloomstalker(c):
+    """Snarl: it sinks low, the head comes up and back, the tail curl rises."""
+    return {"spine": {"lean": peak(6)}, "chest": {"lean": peak(-6)}, "neck": {"lean": peak(-20)},
+            "head": {"lean": peak(-26)}, "tail_01": {"lean": peak(-12)}, "tail_02": {"lean": peak(-10)},
+            "tail_03": {"lean": peak(-10)}}, {"up": peak(-0.02)}
+
+
+def stormhorn(c):
+    """Bellow: the head rises, the chest swells, the forelegs plant and the mane swings."""
+    return {"spine": {"lean": peak(-4)}, "chest": {"lean": peak(-10)}, "neck": {"lean": peak(-22)},
+            "head": {"lean": peak(-30)}, "tail_01": {"lean": peak(8)}}, {"up": peak(0.02)}
+
+
+STYLES["bellwarden"] = stoneward
+STYLES["bronzeguard"] = ironmane
+STYLES["gloomstalker"] = gloomstalker
+STYLES["stormhorn"] = stormhorn
 STYLES["razorcrow"] = dustvulture  # the same bones (razorcrow.py)
 
 

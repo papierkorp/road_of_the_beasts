@@ -23,14 +23,14 @@ Handover of 2026-12-28.
 - **The progression** ([monsters.md](battle/monsters.md)) is an experiment of working values, not played since its rework: 129 monsters with own skills (T113, T114), one mastery each (T116), free training (T109), two builds (T107). Lately built: who takes no damage can always be moved; no own mastery takes the place of Unbroken Stone; the tamer's card in parts. **No more measuring until the user asks for it.**
 - **How the parts feed each other** (Qi, steps, breakthroughs, pills, a lost battle, the first quest) is settled as working values ([overworld.md](overworld/overworld.md)); of it only moving in the inner world is built.
 - **The build:** [godot/README.md](../godot/README.md); one progression (`Growth`) for all; measuring with `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
-- **Looks:** screens in lacquer and bronze (`UiTheme`); the world in muted pixel art at 60° (T101, [pixel_style.md](concept_art/pixel_style.md)); placeholders until a picture comes (T104); a first great city stands on the map: paved streets, market, halls, compound, city wall with gate and towers, the statue on a terrace (T74, T105); quest hall, scripture pavilion and arena still lack a picture.
+- **Looks:** screens in lacquer and bronze (`UiTheme`); the world in muted pixel art at 60° (T101, [pixel_style.md](concept_art/pixel_style.md)); placeholders until a picture comes (T104); a first great city stands on the map: paved streets, market, halls, compound, city wall with gate and towers, the statue on a terrace (T74, T105); pictures of quest hall, scripture pavilion and arena are in but not placed; bench, barrels, crates and well stand on the market square, lantern not placed (T74, T121).
 - **Models** (T63, T75, T79): 41 species, motion made in Blender ([raw/README.md](../raw/README.md)); the originals of 11 are on the user's Windows machine.
 - **Next, in this order:**
   1. **User:** answers the first three questions below (T118, T120).
   2. **User:** plays the nodes for the Copies (T118), then the new division three against three (T114, T113), at Immortal for the masteries (T116); two builds (T107); growing in the inner world (T91).
   3. **Agent:** builds the second node of a Pair as decided (T118); reworks own skills and T109 by what the user says; prompts for the 65 new monsters once they stay (T111).
   4. **Agent,** once the user says so: a small circle to try growing in earnest: monsters of the inner world fight, a won battle gives Qi, Qi a step, a step SP (T91, T96).
-  5. **User:** walks the great city and says what is off, now with towers, piers and the terrace of the statue (T74, T73); then makes the pictures of quest hall, scripture pavilion and arena ([outside.md](concept_art/overworld/meadow/buildings/outside.md)). **Agent:** builds them in, after that the village.
+  5. **User:** walks the great city and says what is off, now with towers, piers and the terrace of the statue (T74, T73); then says where quest hall, scripture pavilion and arena stand (or leaves it to the agent) and whether the turned lantern and well are made again. **Agent:** places them, builds the shimmer of the arena (T121), after that the village.
   6. **Agent,** later: grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105).
 - **Not looked through:** T63, T67, T72 and T84.
 - **Tests:** 159 cases, all pass, run on 2026-12-28, headless.
@@ -118,6 +118,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T104 | [Every picture in the pixel look](todo/open/inner_world/T104-every-picture-in-the-pixel-look.md) | open | inner_world |
 | T79 | [Motion Baked into the Model Files](todo/open/monsters/T79-motion-baked-into-the-models.md) | open | monsters |
 | T111 | [Pictures and Models of the 65 New Monsters](todo/open/monsters/T111-pictures-and-models-of-the-64-new-monsters.md) | open | monsters |
+| T121 | [The Shimmer Round the Arena](todo/open/overworld/T121-shimmer-round-the-arena.md) | open | overworld |
 
 Closed: T66, T68, T69, T71, T75–T78, T80–T82, T102, T103, T106, T108, T110, T112, T115, T117, T119 ([todo/done/](todo/done/)).
 <!-- tasks:end -->

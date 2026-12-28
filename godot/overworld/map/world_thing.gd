@@ -8,7 +8,7 @@ extends Sprite2D
 
 const ART := "res://overworld/map/pictures/%s.png"
 ## How many squares wide the picture stands for each kind; a kind not named stands 1 square wide.
-const WIDE := {"tree": 2.5, "bush": 1.0, "rock": 1.4, "sign": 0.65, "house": 4.0, "smithy": 4.0, "guild_smithy": 6.6, "alchemist": 6.6, "array_hall": 6.8,
+const WIDE := {"lantern": 0.7, "bench": 1.6, "well": 1.5, "barrels": 1.3, "quest_hall": 6.8, "scripture_pavilion": 4.6, "arena": 8.6, "tree": 2.5, "bush": 1.0, "rock": 1.4, "sign": 0.65, "house": 4.0, "smithy": 4.0, "guild_smithy": 6.6, "alchemist": 6.6, "array_hall": 6.8,
 		"townhouse_narrow": 2.35, "townhouse": 3.35, "townhouse_wide": 4.5, "shop_small": 3.35, "teahouse": 4.5, "beast_house": 6.5,
 		"auction_hall": 8.6, "main_hall": 10.0, "compound_gate": 4.6, "compound_wall": 1.0, "compound_wall_left": 0.554, "compound_wall_right": 0.585,
 		"compound_wall_back_left": 0.519, "compound_wall_back_right": 0.5505, "compound_wall_top": 0.467,
@@ -53,6 +53,12 @@ const BUILDINGS := {"house": {size = Vector2i(4, 3), door = [1, 2]}, "smithy": {
 		"stairs_wide": {size = Vector2(3.0, 2.0), door = [], flat = true, front = 2.03, walk = [Rect2(-1.2, -2.1, 2.4, 2.4)]},
 		"balustrade": {size = Vector2(2.9, 0.25), door = [], low = true, walk = []},
 		"balustrade_short": {size = Vector2(1.5, 0.25), door = [], low = true, walk = []},
+		"quest_hall": {size = Vector2(6.1, 3.1), door = [], base = 0.2, front = 0.7, walk = [Rect2(-0.72, -0.7, 1.44, 1.0)]},
+		"scripture_pavilion": {size = Vector2(4.0, 3.0), door = [], base = 0.3, front = 0.7, walk = [Rect2(-0.72, -0.7, 1.44, 1.0)]},
+		"arena": {size = Vector2(8.0, 6.0), door = [], base = 1.4, front = 6.4,      # one walks up its stairs onto the platform and the ring
+			walk = [Rect2(-0.9, -1.45, 1.8, 1.75), Rect2(-3.9, -6.4, 7.8, 5.0)]},
+		"lantern": {size = Vector2(0.5, 0.5), door = []}, "bench": {size = Vector2(1.6, 0.6), door = []},
+		"well": {size = Vector2(1.2, 1.0), door = []}, "barrels": {size = Vector2(1.2, 0.8), door = []},
 		"pagoda": {size = Vector2(4.0, 3.4), door = [], base = 0.15, front = 0.75,
 			walk = [Rect2(-0.47, -0.75, 0.94, 1.05), Rect2(-0.75, -0.74, 1.5, 0.32)]},
 		"statue_colossal": {size = Vector2(3.0, 2.4), door = [], walk = []}}

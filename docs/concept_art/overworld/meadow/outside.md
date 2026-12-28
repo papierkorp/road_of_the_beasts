@@ -153,7 +153,7 @@ a single flat longish stepping stone of light grey slate with a slight bend and 
 
 ## 19. Stone Lantern · `lantern.png`
 
-**Later:** not in the game yet.
+In the game.
 
 ```text
 a single stone garden lantern of old Chinese style, about as tall as a person, a square foot, a slim pillar, a light box with small square openings glowing in soft amber, a curved stone roof, mid-grey stone with a little pale moss, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, the glow stays on the thing itself and does not color the background, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, sage green and bone palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
@@ -193,7 +193,7 @@ a single straight piece of a hip-high bamboo fence, upright canes in muted straw
 
 ## 24. Well · `well.png`
 
-**Later:** not in the game yet.
+In the game.
 
 ```text
 a single village well of old Chinese style, a knee-high round wall of fitted grey stones, a small roof of slate tiles on two wooden posts above it, a wooden bucket on a rope, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, sage green and bone palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
@@ -201,7 +201,7 @@ a single village well of old Chinese style, a knee-high round wall of fitted gre
 
 ## 25. Bench · `bench.png`
 
-**Later:** not in the game yet.
+In the game.
 
 ```text
 a single simple wooden bench for two people, knee-high, a long thick seat on four sturdy legs, no back rest, worn grey-brown wood, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
@@ -217,7 +217,7 @@ a single simple wooden bench for two people, knee-high, its long seat running st
 
 ## 27. Barrels · `barrels.png`
 
-**Later:** not in the game yet.
+In the game.
 
 ```text
 two wooden barrels standing close together, waist-high to a person, one a little taller, grey-brown staves, dull iron hoops, a wooden lid on each, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
@@ -225,7 +225,7 @@ two wooden barrels standing close together, waist-high to a person, one a little
 
 ## 28. Crates · `barrels_2.png`
 
-**Later:** not in the game yet.
+In the game.
 
 ```text
 a stack of three wooden crates of pale worn boards with rope handles, waist-high to a person, two below and one on top, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm brown, bone and slate palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter

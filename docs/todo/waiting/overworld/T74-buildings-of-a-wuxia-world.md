@@ -22,6 +22,7 @@
 - The two grounds of a city (street, square), the size of their slabs, the kerb.
 - The layout of the southern quarter; the course of the city wall, the compound inside it; the opening in the west beside the gate.
 - Terraces: a height of one step with a stone face and wide stairs only for places of honour (the statue on the market stands on the first one; the square of the auction hall, the pagoda and later the arena could follow); streets and houses stay on one level.
+- The sizes (quest hall 6.8, scripture pavilion 4.6, arena 8.6 squares wide; arena walkable up its stairs onto platform and ring) and the sizes of the props (lantern 0.7, bench 1.6, well 1.5, barrels and crates 1.3); the places of well, two benches, two barrels and two crates on the market square.
 - A tall thing may have 85 pixels to a square like a wide one (pagoda, statue).
 - The names of the pictures (`townhouse`, `training_<thing>`, `alchemy_<thing>`, `smithy_<thing>`, `trade_<thing>`).
 - The houses of mountains, desert and snow as houses on their own, 3 × 2.
@@ -30,7 +31,7 @@
 
 - Later, for mood: a healing hall, the hall of a city lord, an ancestral hall, a cave for seclusion, a black market.
 - Stalls for the square once their pictures are in; a room of each kind behind the doors.
-- The great city, next: quest hall, scripture pavilion and arena; a place for them inside the wall.
+- The great city, next: place quest hall and scripture pavilion in the compound of a sect and the arena on a square (pictures and sizes are in, not placed); the shimmer of the arena is T121. The turned pictures of the stone lantern and the well: make them again or keep them; lanterns on streets and square only then.
 - Then a village: farmhouses, barn, the small smithy, teahouse, plain stalls.
 - Prompts of the buildings of mountains, desert and snow ([By Region](../../../concept_art/overworld.md#by-region)), once the user likes the city.
 

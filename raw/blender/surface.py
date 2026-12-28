@@ -238,6 +238,8 @@ def plain(mesh):
                 tree.links.remove(link)
             node.inputs[name].default_value = value
         for name, word in (("Base Color", "basecolor"), ("Normal", "normal")):
+            if not node.inputs[name].links:        # a file with a colour picture only
+                continue
             at = node.inputs[name].links[0].from_node
             while at.type != "TEX_IMAGE":
                 at = next(i for i in at.inputs if i.links and i.type == "RGBA").links[0].from_node

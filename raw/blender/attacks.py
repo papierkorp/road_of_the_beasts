@@ -358,6 +358,84 @@ def galehound(arm):
     }, lunge(0.3, 0.07, rest((0.18, -0.04), (0.3, 0.05), (0.4, 0.0)))
 
 
+def grovefox(arm):
+    """Pounce and snap: it drops on its forelegs, the neck shoots forward, the jaws snap, the three tails whip up."""
+    reach = rest((0.2, 14), (0.3, -40), (0.45, -10))
+    push = rest((0.2, -18), (0.34, 32), (0.5, 10))
+    bones = {
+        "spine": {"lean": rest((0.2, 10), (0.3, -8), (0.4, 6))},
+        "chest": {"lean": rest((0.2, 8), (0.34, -8))},
+        "neck": {"lean": rest((0.2, -14), (0.34, 22), (0.5, 6))},
+        "head": {"lean": rest((0.2, -22), (0.34, 26), (0.5, 8))},
+        "front_upper.L": {"lean": reach}, "front_upper.R": {"lean": reach},
+        "hind_upper.L": {"lean": push}, "hind_upper.R": {"lean": push},
+    }
+    for n in ("tail", "tailb", "tailc"):
+        bones[n + "_01"] = {"lean": rest((0.3, 16)), "side": rest((0.3, {"tail": 0, "tailb": -14, "tailc": 14}[n]))}
+        bones[n + "_02"] = {"lean": rest((0.3, 12))}
+    return bones, lunge(0.3, 0.07, rest((0.18, -0.04), (0.3, 0.05), (0.4, 0.0)))
+
+
+def wellshade(arm):
+    """Wail: she draws back, then lunges with both clawed hands reaching forward and the hair and the skirt streaming."""
+    reach = rest((0.22, 15), (0.36, -85), (0.58, -70))
+    return {
+        "hips": {"lean": rest((0.22, -12), (0.36, 18), (0.6, 10))},
+        "spine": {"lean": rest((0.22, -8), (0.36, 8))},
+        "head": {"lean": rest((0.22, 10), (0.36, -14), (0.6, -6))},
+        "upperarm.L": {"lean": reach}, "upperarm.R": {"lean": reach},
+        "forearm.L": {"lean": rest((0.22, 0), (0.36, -30), (0.58, -20))},
+        "forearm.R": {"lean": rest((0.22, 0), (0.36, -30), (0.58, -20))},
+        "hand.L": {"lean": rest((0.36, -25))}, "hand.R": {"lean": rest((0.36, -25))},
+        "hair_01": {"lean": rest((0.22, -20), (0.36, 40), (0.6, 15))},
+        "hair_02": {"lean": rest((0.22, -25), (0.4, 55), (0.65, 15))},
+        "hair_03": {"lean": rest((0.22, -30), (0.44, 65), (0.7, 15))},
+        "skirt_01": {"lean": rest((0.22, -4), (0.36, 6))}, "skirt_02": {"lean": rest((0.22, -5), (0.4, 8))},
+        "skirt_03": {"lean": rest((0.22, -6), (0.44, 10))},
+    }, lunge(0.22, 0.05)
+
+
+def wicklight(arm):
+    """Slam: the lantern leans back with the arms raised, then pitches forward and brings both ragged arms down."""
+    swing = rest((0.22, 40), (0.36, -80), (0.58, -55))
+    return {
+        "hips": {"lean": rest((0.22, -16), (0.36, 22), (0.6, 8))},
+        "upperarm.L": {"lean": swing}, "upperarm.R": {"lean": swing},
+        "forearm.L": {"lean": rest((0.22, 20), (0.36, -30), (0.58, -15))},
+        "forearm.R": {"lean": rest((0.22, 20), (0.36, -30), (0.58, -15))},
+        "claw.L": {"lean": rest((0.36, -30))}, "claw.R": {"lean": rest((0.36, -30))},
+        "tassel_01": {"lean": rest((0.22, -20), (0.4, 40), (0.65, 12))},
+        "tassel_02": {"lean": rest((0.22, -25), (0.44, 50), (0.7, 12))},
+        "tassel_03": {"lean": rest((0.22, -30), (0.48, 60), (0.75, 12))},
+    }, lunge(0.2, 0.05)
+
+
+def thunderdrum(arm):
+    """Drum blows: the right arm lifts its mallet and brings it down on the drum, then the left, the body leans into each."""
+    def blow(first, land):
+        return rest((first, -100), (land, -25), (land + 0.14, -35))
+    return {
+        "spine": {"lean": rest((0.22, -8), (0.36, 12), (0.52, -4), (0.6, 12))},
+        "chest": {"lean": rest((0.22, -6), (0.36, 8), (0.6, 8))},
+        "head": {"lean": rest((0.22, -8), (0.36, 10), (0.6, 8))},
+        "upperarm.R": {"lean": blow(0.2, 0.36)}, "upperarm.L": {"lean": blow(0.38, 0.54)},
+        "forearm.R": {"lean": rest((0.2, -30), (0.36, 0))}, "forearm.L": {"lean": rest((0.38, -30), (0.54, 0))},
+        "thigh.L": {"lean": rest((0.28, 5), (0.36, -6))}, "thigh.R": {"lean": rest((0.28, 5), (0.36, -6))},
+    }, lunge(0.06, 0.03)
+
+
+def stormwillow(arm):
+    """Whirl: the trunk draws back, then every branch is flung round the crown, the clumps swinging out wide."""
+    bones = {"hips": {"lean": rest((0.25, -8), (0.36, 10), (0.6, 4))}, "spine": {"lean": rest((0.25, -10), (0.36, 12))},
+             "head": {"lean": rest((0.25, -10), (0.36, 10))}}
+    for k in range(1, 10):
+        s = 1 if k % 2 else -1
+        bones["branch_%d_a" % k] = {"side": rest((0.25, -30 * s), (0.36, 60 * s), (0.6, 20 * s))}
+        bones["branch_%d_b" % k] = {"side": rest((0.25, -30 * s), (0.4, 80 * s), (0.65, 15 * s))}
+        bones["branch_%d_c" % k] = {"side": rest((0.25, -30 * s), (0.44, 95 * s), (0.7, 10 * s))}
+    return bones, lunge(0.1, 0.04)
+
+
 def bladetail(arm):
     """Blade lash: the body turns away and the tail winds back, then the body turns in and the tail whips its blade across."""
     chain = ("tail_01", "tail_02", "tail_03", "tail_04", "tail_05", "tail_06")
@@ -377,7 +455,43 @@ def bladetail(arm):
 STYLES = {f.__name__: f for f in (emberfang, riverclaw, mossback, cragboar, thornback, tidestele, magmascale, reedtoad,
                                   rootcrag, mossidol, stoneward, tombwarrior, gloomcap, seedspinner,
                                   nightcoil, mirefang, raincrane, kilnguard, drownlily, ashbloom, gravecrawler, silkbrood,
-                                  leechtide, abysskraken, hookvine, bladebamboo, ironmane, galehound, bladetail)}
+                                  leechtide, abysskraken, hookvine, bladebamboo, ironmane, galehound, grovefox, wellshade, wicklight, thunderdrum, stormwillow, bladetail)}
+STYLES["bellwarden"] = stoneward
+STYLES["bronzeguard"] = galehound
+
+
+def gloomstalker(arm):
+    """Shadow pounce: it flattens low, springs forward, the forepaws strike down and the head bites, the tail curl whips up."""
+    reach = rest((0.2, 8), (0.32, -32), (0.45, -10))
+    push = rest((0.2, -10), (0.36, 20), (0.5, 6))
+    return {
+        "spine": {"lean": rest((0.2, 10), (0.3, -10), (0.4, 8))},
+        "chest": {"lean": rest((0.2, 8), (0.34, -6))},
+        "neck": {"lean": rest((0.25, -10), (0.36, 18), (0.5, 4))},
+        "head": {"lean": rest((0.25, -14), (0.36, 24), (0.5, 6))},
+        "front_upper.L": {"lean": reach}, "front_upper.R": {"lean": reach},
+        "hind_upper.L": {"lean": push}, "hind_upper.R": {"lean": push},
+        "tail_01": {"lean": rest((0.3, 20))}, "tail_02": {"lean": rest((0.3, 14))}, "tail_03": {"lean": rest((0.3, 10))},
+    }, lunge(0.3, 0.07, rest((0.18, -0.05), (0.3, 0.05), (0.4, 0.0)))
+
+
+def stormhorn(arm):
+    """Charge: it paws back, the head drops under the horns, the whole body lunges forward and the head tosses up."""
+    reach = rest((0.2, 8), (0.34, -20), (0.5, -6))
+    push = rest((0.2, -8), (0.36, 16), (0.5, 5))
+    return {
+        "spine": {"lean": rest((0.2, 8), (0.3, -8), (0.45, 6))},
+        "chest": {"lean": rest((0.2, 8), (0.34, -6))},
+        "neck": {"lean": rest((0.2, -16), (0.34, 20), (0.5, -6))},
+        "head": {"lean": rest((0.2, -22), (0.34, 32), (0.46, -14), (0.6, 4))},
+        "front_upper.L": {"lean": reach}, "front_upper.R": {"lean": reach},
+        "hind_upper.L": {"lean": push}, "hind_upper.R": {"lean": push},
+        "tail_01": {"lean": rest((0.3, 16))}, "tail_02": {"lean": rest((0.3, 12))},
+    }, lunge(0.28, 0.08, rest((0.18, -0.05), (0.3, 0.04), (0.4, 0.0)))
+
+
+STYLES["gloomstalker"] = gloomstalker
+STYLES["stormhorn"] = stormhorn
 
 
 def make(arm, model):

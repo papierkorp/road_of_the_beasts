@@ -1816,6 +1816,41 @@ position = Vector2(5760, 1351.04)
 script = ExtResource("5_h14qa")
 what = "city_wall"
 
+[node name="Well" type="Sprite2D" parent="Map/Things"]
+position = Vector2(3830, 2176)
+script = ExtResource("5_h14qa")
+what = "well"
+
+[node name="Bench_0" type="Sprite2D" parent="Map/Things"]
+position = Vector2(2752, 2150.4)
+script = ExtResource("5_h14qa")
+what = "bench"
+
+[node name="Bench_1" type="Sprite2D" parent="Map/Things"]
+position = Vector2(3264, 2150.4)
+script = ExtResource("5_h14qa")
+what = "bench"
+
+[node name="Barrels_0" type="Sprite2D" parent="Map/Things"]
+position = Vector2(3712, 2099.2)
+script = ExtResource("5_h14qa")
+what = "barrels"
+
+[node name="Barrels_1" type="Sprite2D" parent="Map/Things"]
+position = Vector2(2528, 2233.6)
+script = ExtResource("5_h14qa")
+what = "barrels"
+
+[node name="Crates_0" type="Sprite2D" parent="Map/Things"]
+position = Vector2(3712, 2355.2)
+script = ExtResource("5_h14qa")
+what = "barrels_2"
+
+[node name="Crates_1" type="Sprite2D" parent="Map/Things"]
+position = Vector2(3488, 2233.6)
+script = ExtResource("5_h14qa")
+what = "barrels_2"
+
 [node name="CityTowerSouthWest" type="Sprite2D" parent="Map/Things"]
 position = Vector2(1984, 2745.6)
 script = ExtResource("5_h14qa")
