@@ -33,8 +33,6 @@ const BESIDE: Array[int] = [0, 3, 2, 1]
 const FIRST_MOVE := 10
 ## One step of Speed: what a skill that hastens or slows changes for the next round, at most two of them at once.
 const HASTE_MOST := 20
-## The most HP a Copy with Brood is called with.
-const BROOD_HP := 2
 ## A swallowed Copy comes back after so many rounds at the latest.
 const SWALLOW_ROUNDS := 3
 ## The most HP the attack of Wood gives a Copy.
@@ -234,10 +232,9 @@ func copies_of(st: NxUnit) -> int:
 
 ## The HP of a Copy of a monster: its HP, and what a mastery of its Statue adds.
 static func copy_hp(m: NxUnit) -> int:
-	var hp := maxi(1, m.max_hp) + m.copy_hp_more
-	if m.copy_hp_cap > 0:
-		hp = mini(hp, m.copy_hp_cap)
-	return mini(hp, BROOD_HP) if m.traits.has(&"brood") else hp
+	if m.copy_hp_cap > 0:                     # a flock: the limit holds for each of the two
+		return mini(maxi(1, m.max_hp), m.copy_hp_cap) + mini(m.copy_hp_more, m.copy_hp_cap)
+	return maxi(1, m.max_hp) + m.copy_hp_more
 
 
 ## A Statue calls a Copy of its monster onto the first free square beside it, north, west, south, east. False
@@ -294,6 +291,9 @@ func _call_copy(st: NxUnit, now := false, at := NOWHERE) -> bool:
 	u.grown = st.grown                        # Overgrowth
 	u.born = maxi(1, round_no)
 	_body_called(u)
+	if st.ashes:
+		st.ashes = false
+		u.boost += 1
 	units.append(u)
 	_log("summon", u, "%s calls %s" % [st.name, u.name], 0, best, best)
 	if now:
@@ -2730,6 +2730,7 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 	if st.next_copy == 0:                     # its Statue calls the next one
 		st.next_copy = round_no + st.copy_rounds
 	if st.mould.traits.has(&"ashes"):
+		st.ashes = not units.any(func(o: NxUnit) -> bool: return o.alive and o.copy_of == st.index)
 		for o in units:
 			if o.alive and o.copy_of == st.index:
 				o.boost += 1
@@ -3281,7 +3282,7 @@ func _body_called(u: NxUnit) -> void:
 	if u.traits.has(&"oldmoss"):
 		u.gained[&"overgrown"] = clampi(round_no - 1, 0, GROWN_MOST)
 		more += u.gained[&"overgrown"]
-	if not u.traits.has(&"brood") and u.copy_hp_cap == 0:      # Brood and a flock cap what a Copy is called with
+	if u.copy_hp_cap == 0:                    # a flock limits what a Copy is called with
 		u.max_hp += more
 		u.hp += more
 	if u.traits.has(&"everhot"):

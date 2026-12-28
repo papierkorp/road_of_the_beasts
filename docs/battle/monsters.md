@@ -18,13 +18,13 @@ What a monster is and how it grows. The battle: [battle.md](battle.md).
 - **An attack asks, a Kin answers:** a monster starts with three skills, the attack of its Element, the first of its Kin, which acts at once, and its own; the others are learned. Only own skills deal damage at once.
 - **An own skill is of one of four kinds:** a hunter of Statues (one more announced attack, of an odd shape) · a hunter of Copies (damage at once, 1 at first) · a body (more of a stat) · a trick (a rule of its own). The two monsters of a pair are of different kinds.
 - **Every monster starts with the same stats** and trains them ([§6](#6-growth)).
-- **How its Copies come belongs to the monster,** one of three kinds, to be tried (T118); nodes add to it ([§5](#5-the-statue)). Riverclaw and Cragboar are Loners, Sparkflies and Razorcrow Flocks, all others Pairs:
+- **How its Copies come belongs to the monster,** one of three kinds, by its body; nodes add to it ([§5](#5-the-statue)). A Pair is the norm. Flocks: the whole Kin Swarm, Razorcrow, Duskbat, Gloomcap. Loners, single giants: Abysskraken, Bellwarden, Cinderdrake, Cragboar, Lavagolem, Mossback, Quarrybear, Riverclaw, Rootcrag, Stormjiao, Thunderroc, Tidewyrm, Voidgazer.
 
 | Kind | Copies at the start | At one time | A fallen Copy is back | Besides |
 |---|---|---|---|---|
 | **Loner** | 1 | 1 | after 2 rounds | 2 HP and 1 AP more |
 | **Pair** | 1 | 2 | after 2 rounds | — |
-| **Flock** | 1 | 3 | after 2 rounds | a Copy has 2 HP at most |
+| **Flock** | 1 | 3 | after 2 rounds | a Copy is called with 2 HP at most, and 2 more by a mastery |
 
 ## 2. Kins
 
@@ -37,7 +37,7 @@ The Kin says **who stands where:** a passive and three skills of position, one o
 | Stone | stands, moves the others | Shove pushes 2 · Overthrow throws behind itself · Stand, once a battle: nothing moves it | Rooted Weight: 1 AP more after a turn with 1 step at most |
 | Flora | pulls close and holds | Thrash pulls · Snare holds · Runner: its next skill goes out from its Statue or another own Copy | Roots: a Kin skill that would reach nobody goes out from its Statue |
 | Spirit | changes places | Shift swaps · Mistway lays a Flow · Passage, once a battle: swaps with its Statue | Bodiless: no damage from its own side, steps through others |
-| Swarm | strong side by side | Jostle pushes 1, and 1 for each own Copy beside it · Regroup joins an own Copy or Statue · Split makes two Copies of 1 HP | Brood (40 SP): 1 more Copy at one time, called where one fell, with 2 HP at most |
+| Swarm | strong side by side | Jostle pushes 1, and 1 for each own Copy beside it · Regroup joins an own Copy or Statue · Split makes two Copies of 1 HP | Brood: a new Copy comes where one fell |
 | Beast | stays on its prey | Maul pushes and follows · Pounce leaps, pushes all around · Drive pushes on and on | Pursuit: a free step after who it pushed |
 | Aquatic | draws in, lets nobody go | Claw Grip pulls · Current lays a Flow toward itself · Drag takes someone along | Suction: an enemy beside it pays 1 more for a step |
 
@@ -106,7 +106,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 | Price | What costs it | Full | 25 % off |
 |---|---|---|---|
 | Normal | every node not named below | 20 | 15 |
-| Strong | a skill slot, Brood, Further Copy, Quick Call and their like | 40 | 30 |
+| Strong | a skill slot, Further Copy, Quick Call and their like | 40 | 30 |
 | Greatest | a hit more for the Statue | 60 | 45 |
 
 - **A wild monster and one of another tamer** have every branch open and pay the full price, those of tamers of later regions 25 % less. A caught one keeps its rank and what it has learned.

@@ -125,7 +125,13 @@ static func nodes(g: Dictionary, branch: String) -> Array[Dictionary]:
 		"own": return NxContent.own_nodes(sp)
 		"kin": return NxContent.tree_nodes(sp.kin, NxContent.known(sp))
 		"element": return NxContent.tree_nodes(sp.element, NxContent.known(sp))
-		"stats": return NxContent.stat_nodes(g.nature, int(g.get("talent", 1)))
+		"stats":
+			var all := NxContent.stat_nodes(g.nature, int(g.get("talent", 1)))
+			var cap: int = NxContent.COMPANIES[sp.company].cap
+			if cap == 0:
+				return all
+			var room := cap - NxContent.stat_start(g.nature, &"hp", int(g.get("talent", 1)))      # a flock trains no HP it is not called with
+			return all.filter(func(n: Dictionary) -> bool: return n.effect != "hp" or int(String(n.id).get_slice("_", 2)) <= room)
 	return NxContent.special_nodes(g.specials)
 
 

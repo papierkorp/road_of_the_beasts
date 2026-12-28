@@ -9,7 +9,7 @@ extends RefCounted
 const TRAITS := {
 	&"heavy": "protection/unmoved", &"braced": "protection/immune", &"aloft": "movement/steps protection/unmoved",
 	&"runup": "movement/runs", &"flyby": "movement/steps", &"planted": "tempo/ap", &"roots": "attack/larger",
-	&"brood": "statue/copies", &"pursuit": "movement/steps", &"suction": "hindering/hold",
+	&"brood": "statue/sooner", &"pursuit": "movement/steps", &"suction": "hindering/hold",
 	&"strongarm": "tempo/cheaper others/push", &"shedward": "protection/immune", &"fullrun": "movement/runs attack/damage",
 	&"highflight": "tempo/uses movement/leaps", &"skydance": "movement/steps", &"pin": "attack/damage hindering/hold",
 	&"shieldwall": "protection/unmoved tempo/uses", &"entangle": "attack/damage hindering/hold", &"manyrunners": "tempo/uses",

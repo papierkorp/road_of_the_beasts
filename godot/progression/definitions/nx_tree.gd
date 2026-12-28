@@ -15,8 +15,6 @@ extends Resource
 ## Kin: its members have no Element, its skills are in nobody else's special pool, and it gives the Statue what an Element
 ## gives it otherwise (the Void).
 @export var apart := false
-## Kin: what the passive costs, if not the price of a passive (0).
-@export var passive_price := 0
 ## Stat branch: the two stats that are cheap and go far (`NxContent.STATS`).
 @export var strengths: Array[StringName] = []
 ## Element: what its Statue does, taken as a node at Foundation (a trait of `BattleTerms.TRAITS`); empty: nothing.

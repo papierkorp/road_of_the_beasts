@@ -112,6 +112,8 @@ var gained := {}
 ## A Statue: the squares its Copies fell on and which wait for the next ones (Brood), the Copies it has lost, and the
 ## skills its Copies may use no more in this battle.
 var graves: Array[Vector2i] = []
+## A Statue with Ashes whose last Copy has fallen: the next it calls has 1 AP more.
+var ashes := false
 var lost := 0
 var spent: Array[StringName] = []
 ## A Statue: the goal of its monster. It has no turn, is not moved (but by a mastery of its monster), calls the Copies of its monster and falls to
@@ -220,6 +222,7 @@ func clone() -> NxUnit:
 	u.inside = inside
 	u.out_at = out_at
 	u.graves = graves.duplicate()
+	u.ashes = ashes
 	u.lost = lost
 	u.spent = spent.duplicate()
 	u.gained = gained.duplicate()

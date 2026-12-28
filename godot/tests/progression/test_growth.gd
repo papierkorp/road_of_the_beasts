@@ -205,7 +205,15 @@ func test_how_the_copies_come_belongs_to_the_monster() -> void:
 	assert_int(NxBuild.monster(_who(&"cragboar", ["st_copies"])).copies).is_equal(2)      # a node adds to it
 	flock.max_hp = 9
 	flock.copy_hp_more = 5
-	assert_int(NxBattle.copy_hp(flock)).is_equal(2)
+	assert_int(NxBattle.copy_hp(flock)).is_equal(4)                # 2 of its own, 2 by the mastery
+	for id in NxContent.species_ids():
+		var sp := NxContent.species(id)
+		if sp.kin == &"kin_swarm":
+			assert_str(sp.company).is_equal("flock")
+		if sp.company == &"pair":
+			continue
+		var hp := Growth.nodes(_who(id), "stats").filter(func(n: Dictionary) -> bool: return n.effect == "hp").size()
+		assert_bool(hp == 1 if sp.company == &"flock" else hp > 1).is_true()      # no training that gives nothing
 	for m: Array in [[loner, 1, 3], [flock, 1, 3]]:                 # both are back after a round without it
 		NxBattle.SIZE = 7
 		var x := NxBattle.new()
@@ -256,7 +264,7 @@ func test_the_category_says_what_a_node_adds() -> void:
 	assert_array(of.call(&"cragboar", "tuskcharge_up2")).is_equal([&"others/push"])
 	assert_array(NxCategory.of(NxContent.skill_nodes(&"pounce", 1, true)[1])).is_equal([&"tempo/cheaper"])      # not Movement
 	assert_array(NxCategory.of(NxContent.skill_nodes(&"stoneskin", 1, true)[0])).is_equal([&"tempo/ap"])         # its own word
-	assert_array(of.call(&"sparkflies", "own_mastery_1")).is_equal([&"tempo/ap"])
+	assert_array(of.call(&"sparkflies", "own_mastery_1")).is_equal([&"statue/copies", &"tempo/ap"])
 	assert_array(NxContent.card(&"tuskcharge").category).is_equal([&"attack/announced", &"movement/runs"])
 
 
@@ -297,7 +305,7 @@ func test_every_branch_ends_in_a_choice_and_a_kin_and_an_element_teach_three_ski
 		for n in NxContent.own_nodes(NxContent.species(id)):
 			assert_str(NxContent.node_text(n)).is_not_empty()
 	var hive := NxBuild.monster(_who(&"hivemite", ["own_mastery_2"]))      # an own mastery may raise the Statue, and do two things
-	assert_array([hive.copies, hive.copy_rounds]).is_equal([3, 2])
+	assert_array([hive.copies, hive.copy_rounds]).is_equal([4, 2])
 	assert_bool(hive.skills.any(func(c: Dictionary) -> bool: return c.id == &"mitebite" and c.twists.has(&"splash"))).is_true()
 
 

@@ -10,4 +10,3 @@ special = "Strong side by side: it pushes harder the more own Copies stand besid
 passive = &"brood"
 skills = Array[StringName]([&"jostle", &"regroup", &"split"])
 masteries = Array[StringName]([&"pack2", &"split3", &"burstout"])
-passive_price = 40

@@ -12,4 +12,5 @@ look_color = Color(0.64, 0.52, 0.38, 1)
 kin = &"kin_swarm"
 element = &"elem_earth"
 signature = &"gnaw"
+company = &"flock"
 masteries = Array[Dictionary]([{"name": "Mound Builders", "effect": "trait", "value": "mound"}, {"name": "Second Mound", "effect": "trait", "value": "clamshut", "more": [{"effect": "damage", "value": 1}]}])

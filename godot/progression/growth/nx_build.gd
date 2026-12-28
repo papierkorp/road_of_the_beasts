@@ -87,8 +87,6 @@ static func _apply_node(u: NxUnit, n: Dictionary) -> void:
 		"trait":
 			if not u.traits.has(StringName(n.target)):
 				u.traits.append(StringName(n.target))
-				if n.target == "brood":
-					u.copies += 1
 		"damage", "push", "cost", "reach", "shape", "hits", "also", "twist", "uses", "larger":
 			for c in u.skills:
 				if String(c.id) != String(n.get("target", "")):

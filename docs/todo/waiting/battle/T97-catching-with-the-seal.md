@@ -2,7 +2,7 @@
 
 **Decided:** working value ([tamer.md §5](../../../battle/tamer.md#5-catching)): a wild monster is caught by its Copy falling on the Seal, or its Statue falling while its Copy stands on it.
 **Built/Measured:** the Seal with its three upgrades in the battle (main menu: Battle, “Wild Monster”; or walking into a wild monster); rule tests.
-**Waiting for:** the user tries catching.
+**Waiting for:** the battle and the progression to stand in a first form (the user); then the user tries catching.
 **Prerequisites:** none.
 
 ## For the user to decide

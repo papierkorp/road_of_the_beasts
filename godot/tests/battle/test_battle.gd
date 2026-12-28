@@ -1346,16 +1346,26 @@ func test_spirit_and_swarm() -> void:
 	assert_bool(x.can_use(0)).is_false()                           # it does not split again
 
 
-func test_a_swarm_comes_back_where_it_fell_and_is_called_with_2_hp_at_most() -> void:
+func test_a_swarm_comes_back_where_it_fell() -> void:
 	var m := _monster("A", 3, [&"ram"], 1, 1)
 	m.traits = [&"brood"]
 	var x := _battle(m, _monster("B", 1, [&"ram"]))
-	assert_int(x.units[2].max_hp).is_equal(2)
-	x._damage(x.units[2], 2, "test", &"skill")
+	x._damage(x.units[2], 9, "test", &"skill")
 	x.units[2].pos = Vector2i(-9, -9)
 	while x.copies_of(x.units[0]) == 0:
 		x.end_turn()
 	assert_that(x.units.filter(func(u: NxUnit) -> bool: return u.alive and u.copy_of == 0)[0].pos).is_equal(Vector2i(3, 5))
+
+
+func test_ashes_reach_the_next_copy_when_none_is_left() -> void:
+	var m := _monster("A", 3, [&"ram"], 1, 1)
+	m.traits = [&"ashes"]
+	var x := _battle(m, _monster("B", 1, [&"ram"]))
+	x._damage(x.units[2], 9, "test", &"skill")
+	while x.copies_of(x.units[0]) == 0:
+		x.end_turn()
+	var next: NxUnit = x.units.filter(func(u: NxUnit) -> bool: return u.alive and u.copy_of == 0)[0]
+	assert_array([next.ap + next.boost - next.max_ap * int(next == x.active()), x.units[0].ashes]).is_equal([1, false])
 
 
 func test_beast_and_aquatic() -> void:

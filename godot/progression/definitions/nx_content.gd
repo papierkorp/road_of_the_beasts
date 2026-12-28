@@ -177,7 +177,7 @@ static func company_text(sp: NxMonster) -> String:
 	if c.hp > 0 or c.ap > 0:
 		t += "; %d HP and %d AP more" % [c.hp, c.ap]
 	if c.cap > 0:
-		t += "; %d HP at most" % c.cap
+		t += "; called with %d HP at most, and %d more by a mastery" % [c.cap, c.cap]
 	return t
 
 
@@ -265,8 +265,6 @@ static func tree_nodes(id: StringName, known: Array = []) -> Array[Dictionary]:
 	if String(id).begins_with("kin_"):
 		if t.passive != &"":
 			out.append({id = "kin_passive", name = BattleTerms.TRAITS[t.passive][0], needs = "", effect = "trait", target = String(t.passive), value = 0, tier = 1})
-			if t.passive_price > 0:
-				out[-1].price = t.passive_price
 		for k in t.skills.size():
 			out.append_array(skill_nodes(t.skills[k], 1 + k, known.has(t.skills[k])))
 		out.append_array(_statue_nodes(t))
@@ -304,9 +302,9 @@ static func special_nodes(specials: Array) -> Array[Dictionary]:
 	return tree_nodes(SPECIAL_POOL).filter(func(n: Dictionary) -> bool: return specials.has(n.id))
 
 
-## What of the pool a monster can draw: everything but its own skill.
+## What of the pool a monster can draw: everything but its own skill, and for a flock what gives HP alone.
 static func special_pool(sp: NxMonster) -> Array[Dictionary]:
-	return tree_nodes(SPECIAL_POOL).filter(func(n: Dictionary) -> bool: return StringName(n.target) != sp.signature)
+	return tree_nodes(SPECIAL_POOL).filter(func(n: Dictionary) -> bool: return StringName(n.target) != sp.signature and not (COMPANIES[sp.company].cap > 0 and n.effect == "gift" and gift(StringName(n.target)).keys() == ["hp"]))
 
 
 ## What a skill that is no card gives another monster from the special branch.

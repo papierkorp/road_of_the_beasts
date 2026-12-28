@@ -13,4 +13,4 @@ kin = &"kin_beast"
 element = &"elem_water"
 signature = &"torrentclaw"
 company = &"loner"
-masteries = Array[Dictionary]([{"name": "Fishing Paw", "effect": "trait", "value": "restless"}, {"name": "Riverborn", "effect": "trait", "value": "flowfed"}])
+masteries = Array[Dictionary]([{"name": "Fishing Paw", "effect": "trait", "value": "restless"}, {"name": "Riverborn", "effect": "trait", "value": "flowfed", "more": [{"effect": "copy_hp", "value": 3}]}])
