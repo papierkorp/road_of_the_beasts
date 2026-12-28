@@ -63,7 +63,7 @@ const SPECIAL_STAGE := 3
 ## monster starts alike: 1 Copy at the start and at one time, a fallen one is back after 2 rounds (`NxUnit`).
 const COMPANIES := {
 	&"loner": [
-		{id = "own_copies_1", name = "Lone Strength", needs = "", effect = "trait", target = "alone", value = 0, tier = 1, price = 40},
+		{id = "own_copies_1", name = "Lone Strength", needs = "", effect = "ap", target = "", value = 1, tier = 1, price = 40},
 		{id = "own_copies_2", name = "Great Body", needs = "", effect = "hp", target = "", value = 3, tier = 3}],
 	&"pair": [
 		{id = "own_copies_1", name = "Second Copy", needs = "", effect = "copies", target = "", value = 1, tier = 1},

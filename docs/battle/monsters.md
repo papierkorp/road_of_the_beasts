@@ -22,7 +22,7 @@ What a monster is and how it grows. The battle: [battle.md](battle.md).
 
 | | From Qi Gathering | From Core | With both |
 |---|---|---|---|
-| **Loner** | Lone Strength (40 SP): 1 AP more in a turn in which its Statue has no other Copy | Great Body (20 SP): 3 HP | 1 Copy |
+| **Loner** | Lone Strength (40 SP): 1 AP | Great Body (20 SP): 3 HP | 1 Copy |
 | **Pair** | Second Copy (20 SP): 1 more at one time | Side by Side (40 SP): 1 AP more in a turn that begins beside another Copy of its Statue | 2 Copies at one time |
 | **Flock** | Second Copy (20 SP) | Third Copy (40 SP) | 3 Copies at one time |
 

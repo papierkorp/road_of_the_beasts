@@ -3328,7 +3328,6 @@ func place_ap(u: NxUnit) -> int:
 	for id in u.traits:
 		match id:
 			&"pearl": more += int(_at_statue(u))
-			&"alone": more += int(not units.any(func(o: NxUnit) -> bool: return o != u and o.alive and o.copy_of == u.copy_of))
 			&"paired": more += int(_own_beside(u).any(func(o: NxUnit) -> bool: return o.copy_of == u.copy_of and not o.statue))
 			&"choir": more += 2 * int(not _own_beside(u).is_empty())
 			&"bloodup": more += 2 * int(_foe_within(u, 1))

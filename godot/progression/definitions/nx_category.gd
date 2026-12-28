@@ -25,7 +25,7 @@ const TRAITS := {
 	&"stride": "movement/steps", &"sure": "protection/unmoved", &"eager": "tempo/ap", &"fixedpoint": "hindering/attacks",
 	&"monolith": "protection/less", &"sting": "attack/damage", &"hunt": "tempo/uses", &"firstblow": "tempo/uses",
 	&"reserve": "tempo/ap", &"restless": "tempo/uses", &"overgrowth": "attack/larger", &"flutter": "movement/steps",
-	&"flutter2": "movement/steps", &"petalveil": "protection/immune", &"chorus": "tempo/speed", &"choir": "tempo/ap", &"alone": "tempo/ap", &"paired": "tempo/ap",
+	&"flutter2": "movement/steps", &"petalveil": "protection/immune", &"chorus": "tempo/speed", &"choir": "tempo/ap", &"paired": "tempo/ap",
 	&"supple": "tempo/ap movement/steps", &"flowfed": "tempo/ap protection/unmoved", &"bouldered": "protection/unmoved",
 	&"boulderskin": "protection/less", &"pearl": "tempo/ap", &"pearl2": "tempo/ap", &"clamshut": "protection/immune",
 	&"firststep": "movement/steps", &"firststep2": "movement/steps", &"riptide": "movement/steps", &"riptide2": "movement/steps",

@@ -201,30 +201,12 @@ func test_every_monster_starts_alike_and_its_own_branch_holds_the_nodes_for_its_
 		assert_array(its.call(id, [])).is_equal([1, 1, 2, 1, 2])
 	assert_array(its.call(&"lancefin", ["own_copies_1", "own_copies_2"]).slice(0, 2)).is_equal([1, 2])
 	assert_array(its.call(&"razorcrow", ["own_copies_1", "own_copies_2"]).slice(0, 2)).is_equal([1, 3])
-	assert_array(its.call(&"cragboar", ["own_copies_1", "own_copies_2"])).is_equal([1, 1, 2, 4, 2])
+	assert_array(its.call(&"cragboar", ["own_copies_1", "own_copies_2"])).is_equal([1, 1, 2, 4, 3])
 	assert_array(its.call(&"cragboar", ["st_copies"]).slice(0, 2)).is_equal([1, 2])      # Further Copy adds to it
 	var rng := RandomNumberGenerator.new()
 	for id in NxContent.species_ids():
 		assert_bool(NxContent.species(id).kin != &"kin_swarm" or NxContent.species(id).company == &"flock").is_true()
 		assert_bool(Growth.random_monster(id, 0, rng).nodes.has("own_copies_1")).is_true()      # a wild one shows what it is
-
-
-func test_lone_strength_counts_while_no_other_copy_of_its_statue_stands() -> void:
-	var m := NxBuild.monster(_who(&"cragboar", ["own_copies_1", "st_copies"]))
-	NxBattle.SIZE = 7
-	var x := NxBattle.new()
-	x.terrain.resize(49)
-	x.edge_falls = false
-	x._raise_statue(0, 0, m, Vector2i(3, 5))
-	x._raise_statue(0, 1, m, Vector2i(5, 5))
-	NxBattle._mould(m, 0)
-	x._call_copy(x.units[0])
-	x._call_copy(x.units[1])
-	assert_int(x.place_ap(x.units[2])).is_equal(1)                 # the Copy of another Statue does not count
-	x._call_copy(x.units[0])
-	assert_int(x.place_ap(x.units[2])).is_equal(0)
-	x.units[-1].alive = false
-	assert_int(x.place_ap(x.units[2])).is_equal(1)
 
 
 func test_side_by_side_counts_beside_another_copy_of_its_statue() -> void:

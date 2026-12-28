@@ -18,7 +18,7 @@ After playing:
 
 - **Second Copy costs 20 SP,** not 40 as in the draft the user agreed to: at 40 the Loner led at the lowest rank.
 - **Side by Side** is 1 AP beside another Copy of its Statue, not a second Copy at the start as in that draft.
-- **Lone Strength** counts the Copies of its own Statue alone, not those of its side.
+- **A Loner with Further Copy** (7 of 13 can learn it) has the AP of Lone Strength on both Copies.
 - **A wild monster learns these nodes first,** so that it shows what it is.
 - **Own masteries:** nine Loners have theirs back without the 3 HP, Gravecrawler its Long Memory. The Flocks keep 1 more Copy at the start (Breezemidges, Needlewasps, Sparkflies, Razorcrow), Ashowl its Twin Talons.
 - **Which monsters** are which: as in monsters.md §1.
