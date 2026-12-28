@@ -198,15 +198,15 @@ func test_how_the_copies_come_belongs_to_the_monster() -> void:
 	var loner := NxBuild.monster(_who(&"cragboar"))
 	var flock := NxBuild.monster(_who(&"razorcrow"))
 	assert_array([pair.copies_start, pair.copies, pair.copy_rounds]).is_equal([1, 2, 2])
-	assert_array([loner.copies_start, loner.copies, loner.copy_rounds]).is_equal([1, 1, 1])
-	assert_array([flock.copies_start, flock.copies, flock.copy_rounds]).is_equal([2, 3, 2])
+	assert_array([loner.copies_start, loner.copies, loner.copy_rounds]).is_equal([1, 1, 2])
+	assert_array([flock.copies_start, flock.copies, flock.copy_rounds]).is_equal([1, 3, 2])
 	var start := NxUnit.new()
 	assert_array([loner.max_ap - pair.max_ap, start.copies]).is_equal([1, 2])
 	assert_int(NxBuild.monster(_who(&"cragboar", ["st_copies"])).copies).is_equal(2)      # a node adds to it
 	flock.max_hp = 9
 	flock.copy_hp_more = 5
 	assert_int(NxBattle.copy_hp(flock)).is_equal(2)
-	for m: Array in [[loner, 1, 2], [flock, 2, 3]]:                 # a Loner is back at once, a Flock after a round without it
+	for m: Array in [[loner, 1, 3], [flock, 1, 3]]:                 # both are back after a round without it
 		NxBattle.SIZE = 7
 		var x := NxBattle.new()
 		x.terrain.resize(49)

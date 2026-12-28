@@ -62,9 +62,9 @@ const SPECIAL_STAGE := 3
 ## How the Copies of a monster come, before any node: how many at the start and at one time, after how many rounds a
 ## fallen one is back, the HP and AP a Copy has on top, and the HP it is called with at most (0: no limit).
 const COMPANIES := {
-	&"loner": {name = "Loner", start = 1, most = 1, rounds = 1, hp = 2, ap = 1, cap = 0},
+	&"loner": {name = "Loner", start = 1, most = 1, rounds = 2, hp = 2, ap = 1, cap = 0},
 	&"pair": {name = "Pair", start = 1, most = 2, rounds = 2, hp = 0, ap = 0, cap = 0},
-	&"flock": {name = "Flock", start = 2, most = 3, rounds = 2, hp = 0, ap = 0, cap = 2},
+	&"flock": {name = "Flock", start = 1, most = 3, rounds = 2, hp = 0, ap = 0, cap = 2},
 }
 ## The stages at which an Element opens its three skills: its attack is known, the second can be learned at once.
 const ELEMENT_TIERS: Array[int] = [1, 1, 3]

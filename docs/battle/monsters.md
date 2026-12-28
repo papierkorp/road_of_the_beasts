@@ -22,9 +22,9 @@ What a monster is and how it grows. The battle: [battle.md](battle.md).
 
 | Kind | Copies at the start | At one time | A fallen Copy is back | Besides |
 |---|---|---|---|---|
-| **Loner** | 1 | 1 | in the next round | 2 HP and 1 AP more |
+| **Loner** | 1 | 1 | after 2 rounds | 2 HP and 1 AP more |
 | **Pair** | 1 | 2 | after 2 rounds | — |
-| **Flock** | 2 | 3 | after 2 rounds | a Copy has 2 HP at most |
+| **Flock** | 1 | 3 | after 2 rounds | a Copy has 2 HP at most |
 
 ## 2. Kins
 
