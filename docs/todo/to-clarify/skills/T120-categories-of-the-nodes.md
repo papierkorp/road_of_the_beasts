@@ -1,7 +1,7 @@
 # T120 · Categories of the Nodes
 
 **Decided:** eight categories with their parts, one main category by what a node adds, at most a second ([monsters.md §9](../../../battle/monsters.md#9-categories), [decisions.md](../../../decisions.md)).
-**Built/Measured:** all 1005 nodes are sorted, tamer included (`NxCategory`; a skill in its file); a test fails on a node without one and on a part with fewer than 5. Sign and word stand on the nodes of the card, in the setup and in the overview, the sign on the skill buttons of the battle. The table to look through: Overview → Categories; the filter knows categories and parts. Main categories: Attack 301, Tempo 208, Protection 123, Movement 113, Moving others 93, Hindering 75, Statue and Copies 60, Terrain 32.
+**Built/Measured:** all 1005 nodes are sorted, tamer included (`NxCategory`; a skill in its file); a test fails on a node without one and on a part with fewer than 5. Sign and word stand on the nodes of the card, in the setup and in the overview, the sign on the skill buttons of the battle. The user has looked through the table (Overview → Categories) and finds it right; the filter knows categories and parts. Main categories: Attack 301, Tempo 208, Protection 123, Movement 113, Moving others 93, Hindering 75, Statue and Copies 60, Terrain 32.
 **Prerequisites:** none.
 **Sources:** idea of the user.
 
@@ -28,9 +28,8 @@
 
 ## To confirm (chosen without the user)
 
-- The category of every single node.
 - “Taking along” is part of pull (too few nodes); “hits of the Statue” is called “a safer Statue” and takes in guarding and moving it; “turn, delay or break off” is called “waiting attacks”.
 - The eight signs.
 - The filter by when, what and where of a skill is gone; the categories take its place.
 
-**Done when:** the user has looked through the table.
+**Done when:** the two points above are decided.

@@ -224,10 +224,10 @@ func _column(i: int) -> Control:
 		t += "%s[b]Passive · %s[/b]: %s\n" % [_signs(NxCategory.of({effect = "trait", target = String(id)})), BattleTerms.TRAITS[id][0], BattleTerms.TRAITS[id][1]]
 	t += "[b]Skills · its own, the attack of its Element, and %d of %d carried[/b] (it knows %d more)\n" % [carried.size(), slots, Growth.known_skills(m).size() - carried.size()]
 	if NxContent.skill(sp.signature).kind == &"passive":
-		t += "%s[b]%s[/b] ★ its own: %s\n" % [_signs(NxContent.skill(sp.signature).category), NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature))]
+		t += "%s[b]%s[/b] ◉ its own: %s\n" % [_signs(NxContent.skill(sp.signature).category), NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature))]
 	for c in u.skills:
 		var own: bool = c.has("own") or c.has("elem")
-		var line := "%s[b]%s[/b]%s: %s" % [_signs(c.category), c.name, " ★ its own, always with it" if c.has("own") else (" ◆ the attack of its Element, always with it" if own else ""), BattleTerms.card_text(c)]
+		var line := "%s[b]%s[/b]%s: %s" % [_signs(c.category), c.name, " ◉ its own, always with it" if c.has("own") else (" ◆ the attack of its Element, always with it" if own else ""), BattleTerms.card_text(c)]
 		t += ("● %s\n" % line) if own or carried.has(c.id) else "[color=#%s]○ %s[/color]\n" % [UiTheme.DIM.to_html(false), line]
 	card.text = t.strip_edges()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL

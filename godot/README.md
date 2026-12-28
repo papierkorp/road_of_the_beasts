@@ -87,6 +87,8 @@ The nodes of a Kin, an Element and a monster are not written down: `NxContent.tr
 
 **Exported fields of a packed array type** (`PackedStringArray`, `PackedInt32Array`, …) never take an array literal as default (`= []`, `= ["x"]`): the export of Godot 4.7 then drops the value stored in the `.tres` or `.tscn`, and the exported game runs with the default, while the editor and the tests still read the right value. Declare such a field as a typed array (`Array[String] = []`), without a default, or with a constructor (`= PackedStringArray()`). `tests/content/test_export_fields.gd` fails on the lossy spelling.
 
+**Signs in texts:** only what the font has (`look/ui/fonts/SourceSans3.ttf`: ◆ ◉ ● ○ ▲ ✓ → and the like). A sign it lacks, as a star, is looked up in the fonts of the system each time, about 35 ms, and a long page then takes seconds.
+
 **Keys:** every key and mouse button is an action of the Input Map (`project.godot`); code asks for actions, and key names in texts come from `UiTheme.key_text(action)`.
 
 **Large files:** pictures, models and sounds (`png`, `jpg`, `glb`, `ogg`, `wav`, `mp3`) lie in Git LFS wherever they are (`.gitattributes`; the pictures of `addons/` stay plain). A fresh clone needs `git lfs install` once; without it the files are small text pointers and Godot cannot import them. Fonts and SVG signs stay in plain Git.

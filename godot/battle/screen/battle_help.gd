@@ -70,7 +70,7 @@ static func rules() -> Array:
 		["The announced attack", [
 			"Its squares are marked with its damage until it acts",
 			"What it does besides is marked too: light marks as a broken frame, arrows where it will leave Flows",
-			"Every Element has its own, known from the start and always with its monster ◆ · its own skill ★ may be one more",
+			"Every Element has its own, known from the start and always with its monster ◆ · its own skill ◉ may be one more",
 			"A Flow under its Copy carries it first: the marks show where the attack will act",
 			"Belongs to its Copy, not to the squares: moves with it, keeps its direction",
 			"Push its Copy and the attack moves",

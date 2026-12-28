@@ -1135,7 +1135,7 @@ When it falls its Copies stay and no more come" % ["the next announced attack" i
 	if not u.skills.is_empty():
 		t += "\n"
 	for card in u.skills:
-		t += name % card.name + "%s · %s\n" % [" ★" if card.get("own", false) else (" ◆" if card.get("elem", false) else ""), BattleTerms.card_text(card, true)]
+		t += name % card.name + "%s · %s\n" % [" ◉" if card.get("own", false) else (" ◆" if card.get("elem", false) else ""), BattleTerms.card_text(card, true)]
 	return t
 
 

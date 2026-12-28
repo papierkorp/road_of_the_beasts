@@ -26,7 +26,7 @@ Handover of 2026-12-28.
 - **Looks:** screens in lacquer and bronze (`UiTheme`); the world in muted pixel art at 60° (T101, [pixel_style.md](concept_art/pixel_style.md)); placeholders until a picture comes (T104); smithies, street, halls and compound stand on the map (T74, T105). Another session works on T74.
 - **Models** (T63, T75, T79): 41 species, motion made in Blender ([raw/README.md](../raw/README.md)); the originals of 11 are on the user's Windows machine.
 - **Next, in this order:**
-  1. **User:** answers the first two questions below (T118, T120) and looks through Overview → Categories.
+  1. **User:** answers the first two questions below (T118, T120).
   2. **User:** plays the six monsters of T118, then the new division three against three (T114, T113), at Immortal for the masteries (T116); two builds (T107); growing in the inner world (T91).
   3. **Agent:** sorts all 129 into Loner, Pair and Flock (T118); reworks own skills and T109 by what the user says; prompts for the 65 new monsters once they stay (T111).
   4. **Agent,** once the user says so: a small circle to try growing in earnest: monsters of the inner world fight, a won battle gives Qi, Qi a step, a step SP (T91, T96).

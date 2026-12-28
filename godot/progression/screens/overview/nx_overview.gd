@@ -6,7 +6,11 @@ extends Control
 ## What the filter can be set to with one tap, beside typing.
 const KINDS: Array[String] = ["NEW SKILL", "SKILL CHANGE", "PASSIVE", "MASTERY", "STAT", "STATUE NODE", "SKILL SLOT"]
 
+## A page is written only when it is opened: all of them at once take seconds. `_written`: the filter each was written with.
 var _texts: Array[RichTextLabel] = []
+var _written: Array = []
+var _tabs: TabContainer
+var _filter := ""
 var _field: LineEdit
 ## The text a row or the title of its section must hold to be shown; empty: everything.
 static var _needle := ""
@@ -76,7 +80,8 @@ func _ready() -> void:
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tabs.add_theme_stylebox_override("panel", StyleBoxEmpty.new())      # the pages lie on the paper
 	col.add_child(tabs)
-	for page: Array in pages():
+	_tabs = tabs
+	for page: Array in _pages():
 		var scroll := ScrollContainer.new()
 		scroll.name = page[0]
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -88,9 +93,11 @@ func _ready() -> void:
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text.add_theme_font_size_override("normal_font_size", 20)
 		text.add_theme_font_size_override("bold_font_size", 20)
-		text.text = page[1]
 		scroll.add_child(text)
 		_texts.append(text)
+		_written.append(null)
+	tabs.tab_changed.connect(func(_i: int) -> void: _write.call_deferred())
+	_write.call_deferred()                    # once the page knows its width
 
 
 func _set_filter(word: String) -> void:
@@ -99,19 +106,38 @@ func _set_filter(word: String) -> void:
 
 
 func _apply(word: String) -> void:
-	var made := pages(word)
-	for i in _texts.size():
-		_texts[i].text = made[i][1]
+	_filter = word
+	_write()
+
+
+## Writes the open page, if it does not stand there with this filter already.
+func _write() -> void:
+	var i := _tabs.current_tab
+	if _written[i] != _filter:
+		_written[i] = _filter
+		_texts[i].text = _made(_pages()[i], _filter)
 
 
 ## Every page as [title, text in BBCode]; the tests read them too. With a `filter`, only the rows that hold it and
 ## the sections whose title holds it.
 static func pages(filter := "") -> Array:
+	return _pages().map(func(page: Array) -> Array: return [page[0], _made(page, filter)])
+
+
+static func _made(page: Array, filter: String) -> String:
 	_needle = filter.strip_edges()
 	_exact = _needle != "" and _needle == _needle.to_upper() and _needle != _needle.to_lower()
 	if not _exact:
 		_needle = _needle.to_lower()
-	var made: Array = [
+	_title = ""
+	var text := _finish((page[1] as Callable).call())
+	_needle = ""
+	return text
+
+
+## The title of every page and what writes it.
+static func _pages() -> Array:
+	return [
 		["Battle rules", func() -> String: return rules()],
 		["Monsters", func() -> String: return _species()],
 		["Kins", func() -> String: return _kins()],
@@ -125,12 +151,6 @@ static func pages(filter := "") -> Array:
 		["Passives and board", func() -> String: return _rules()],
 		["Tamer", func() -> String: return _tamer()],
 	]
-	var out := []
-	for page: Array in made:
-		_title = ""
-		out.append([page[0], _finish((page[1] as Callable).call())])
-	_needle = ""
-	return out
 
 
 ## Drops the sections a filter left without a row.
@@ -185,7 +205,7 @@ static func _nodes(nodes: Array, sp: NxMonster = null) -> String:
 	var sorted := nodes.duplicate()
 	sorted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("tier", 1)) < int(b.get("tier", 1)))
 	for n: Dictionary in sorted:
-		var star := " ★" if sp != null and n.effect == "learn" and StringName(n.target) == sp.signature else ""
+		var star := " ◉" if sp != null and n.effect == "learn" and StringName(n.target) == sp.signature else ""
 		rows.append([_stage(int(n.get("tier", 1))), NxContent.node_kind(n), "[b]%s[/b]%s" % [n.name, star], _signs(NxCategory.of(n)), NxContent.node_text(n) + (" · free" if Growth.price(n) == 0 else " · %d SP, with help down to %d" % [Growth.price(n), Growth.price(n, 2)]), names.get(n.needs, "")])
 	if rows.all(func(row: Array) -> bool: return row[5] == ""):      # nothing hangs on anything: no such column
 		return _table(["From", "Kind", "Node", "Category", "What it does"], rows.map(func(row: Array) -> Array: return row.slice(0, 5)))
@@ -193,7 +213,7 @@ static func _nodes(nodes: Array, sp: NxMonster = null) -> String:
 
 
 static func _species() -> String:
-	var t := "A monster is a member of one Kin (its body) and one Element (its power). It has five branches: its own skill, its Kin, its Element, a stat branch and a special branch, the last two drawn when it spawns. It starts with three things: the first skill of its Kin, which moves others; the announced attack of its Element ◆; and its own skill ★, which hunts Statues or Copies, makes it more than others in a stat, or is a trick. The attack and its own skill are always with it and take no place. At Immortal it takes one mastery, of any of its branches; two of them are its own.\n"
+	var t := "A monster is a member of one Kin (its body) and one Element (its power). It has five branches: its own skill, its Kin, its Element, a stat branch and a special branch, the last two drawn when it spawns. It starts with three things: the first skill of its Kin, which moves others; the announced attack of its Element ◆; and its own skill ◉, which hunts Statues or Copies, makes it more than others in a stat, or is a trick. The attack and its own skill are always with it and take no place. At Immortal it takes one mastery, of any of its branches; two of them are its own.\n"
 	# the grid: Kins down, Elements across
 	var grid: Array = []
 	var heads: Array = [""]
@@ -215,13 +235,13 @@ static func _species() -> String:
 		var sp := NxContent.species(id)
 		rows.append([picture(id, 64), "[b]%s[/b]" % sp.display_name, NxContent.tree_name(sp.kin), _element(sp),
 			NxContent.skill(sp.signature).display_name, " or ".join(sp.masteries.map(func(m: Dictionary) -> String: return "%s (%s)" % [m.get("name", "·"), {"learn": "skill", "trait": "passive"}.get(m.get("effect", ""), "its Statue" if m.get("effect", "") in NxContent.STATUE_EFFECTS else "its own skill changed")]))])
-	t += _head("The monsters") + _table(["", "Monster", "Kin", "Element", "Own skill ★", "Own masteries"], rows)
+	t += _head("The monsters") + _table(["", "Monster", "Kin", "Element", "Own skill ◉", "Own masteries"], rows)
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		t += _head("%s  ·  %s, %s" % [sp.display_name, NxContent.tree_name(sp.kin), _element(sp)])
 		t += picture(id, 160) + "\n"
 		t += "Copies · %s\n" % NxContent.company_text(sp)
-		t += "%s ★: %s\n" % [NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature), true)]
+		t += "%s ◉: %s\n" % [NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature), true)]
 		t += _nodes(NxContent.own_nodes(sp), sp)
 	return t
 
@@ -321,7 +341,7 @@ static func _skills() -> String:
 	var where := {}
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		where[sp.signature] = ["%s ★" % sp.display_name]
+		where[sp.signature] = ["%s ◉" % sp.display_name]
 	for id in NxContent.kin_ids() + NxContent.element_ids():
 		var tree: NxTree = NxContent._trees[id]
 		for k in tree.skills.size():
