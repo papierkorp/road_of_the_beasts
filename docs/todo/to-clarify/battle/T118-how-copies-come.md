@@ -7,7 +7,8 @@
 
 ## For the user to decide
 
-1. **Masteries for Copies on Pairs.** 15 Pairs have an own mastery that gives 1 more Copy at one time, some 2 more at the start (Ashbloom, Brinemaw, Emberlotus, Galethistle, Grovefox, Hollowmask, Inkshade, Kitespirit, Leafspecter, Nightheron, Raincrane, Rootpillar, Seedspinner, Wavesailor, Windcairn). Draft: keep them until played; then those that feel dull get something of their own.
+1. **The second node of a Pair,** as the Pair falls behind at Core and Immortal three against three. Draft: “the second Copy comes in round 2”, in place of Side by Side; a fallen one still takes 2 rounds. It parts when a further Copy comes from when a fallen one is back, which are one number today (`next_copy`, `copy_rounds`). Drawback: with Quick Call the second Copy comes in round 2 anyway, so the node is worth nothing to those Pairs. Else: Side by Side counts within 2 squares, or costs 20 SP.
+2. **Masteries for Copies on Pairs.** 15 Pairs have an own mastery that gives 1 more Copy at one time, some 2 more at the start (Ashbloom, Brinemaw, Emberlotus, Galethistle, Grovefox, Hollowmask, Inkshade, Kitespirit, Leafspecter, Nightheron, Raincrane, Rootpillar, Seedspinner, Wavesailor, Windcairn). Draft: keep them until played; then those that feel dull get something of their own.
 
 After playing:
 
@@ -25,6 +26,7 @@ After playing:
 
 ## To do
 
-- Three against three at Core and Immortal: the Pair behind the Loner (71 wins of 100 against it, 48 battles) and the Flock (69, 48 battles). To measure on only when the user asks for it. Drafts: Side by Side counts for a Copy within 2 squares, or costs 20 SP.
+- Build the second node of a Pair once it is decided, with a rule test.
+- Measure Loner, Pair and Flock three against three at ranks 9 and 13, only when the user asks for it: the Pair was behind the Loner (71 wins of 100 against it) and the Flock (69), 48 battles each, still with Second Copy at 40 SP. About 1 hour with 2 processes; the battles of rank 13 take longest.
 
 **Done when:** the user has played the nodes and confirmed or changed them.
