@@ -14,4 +14,3 @@ push = -1
 shape = &"ring2"
 reach = 0
 lays = &"block"
-upgrades = Array[Dictionary]([{"name": "Fierce Collapse", "effect": "damage", "value": 1}, {"name": "Deep Collapse", "effect": "push", "value": 1}, {"name": "Wide Collapse", "effect": "shape", "value": "burst"}])

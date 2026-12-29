@@ -9,4 +9,4 @@ display_name = "Aquatic"
 special = "Draws others in and lets nobody go: it pulls, lays Flows toward itself, and takes who it holds along."
 passive = &"suction"
 skills = Array[StringName]([&"clawgrip", &"current", &"drag"])
-masteries = Array[StringName]([&"strongarm", &"deadweight", &"widesuction"])
+upgrades = Array[Dictionary]([{"name": "Strong Pull", "effect": "push", "value": 1}, {"name": "Wet Trail", "effect": "twist", "value": "undertow"}])

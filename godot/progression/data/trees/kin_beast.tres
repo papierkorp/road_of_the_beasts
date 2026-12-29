@@ -9,4 +9,4 @@ display_name = "Beast"
 special = "Stays on its prey: it pushes and follows, jumps into a crowd, and drives one before it across the board."
 passive = &"pursuit"
 skills = Array[StringName]([&"maul", &"pounce", &"drive"])
-masteries = Array[StringName]([&"strongarm", &"overrun", &"longchase"])
+upgrades = Array[Dictionary]([{"name": "Heavy Paws", "effect": "push", "value": 1}, {"name": "Long Reach", "effect": "wider", "value": 1}])

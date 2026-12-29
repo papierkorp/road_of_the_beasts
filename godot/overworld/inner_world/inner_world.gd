@@ -15,7 +15,9 @@ extends Control
 ## walk keys or `camera_drag` move the view. Both zoom with `camera_zoom_in` and `camera_zoom_out`. Nobody else
 ## comes here.
 
-const SAVE := "user://inner_world.cfg"
+const SAVE := "user://inner_world_slots.cfg"
+## The world kept before monsters grew by slots: read while there is no newer one, and never written.
+const SAVE_BEFORE := "user://inner_world.cfg"
 ## The versions of what is kept that can be read; the last one is written.
 const SAVE_VERSIONS: Array[int] = [2, 3]
 const PERSON_MODEL := "res://overworld/player/tamer.glb"
@@ -96,7 +98,7 @@ const SEND_AWAY := 1000
 const FROM_PASTURE := 2000
 const FROM_HOME := 3000
 const LARGER := 4000
-## The grades of an array, and the one from which its zone helps twice.
+## The grades of an array, and the one from which its zone allows a second build.
 const GRADES := 4
 const HIGH_GRADE := 2
 ## The blueprints offered of a kind of building, and the most kept of it.
@@ -118,7 +120,8 @@ const LANDMARKS: Array[Dictionary] = [
 	{id = "kin_scaled", name = "Sunning Stones", color = Color(0.8, 0.6, 0.4)},
 ]
 ## The buildings, any number of each but the Heart; one without a picture in `PICTURES` is a `Placeholder`. `zone`: the
-## one every blueprint of it likes (else each likes one of its own). Only those of `Growth.HELP` do something.
+## one every blueprint of it likes (else each likes one of its own). A Lotus Pool gives
+## foreign entries, the Pavilion the tamer a rise; any of them with good feng shui helps the monsters it touches.
 const BUILDINGS: Array[Dictionary] = [
 	{id = "heart", name = "Heart of the World", size = Vector2i(3, 3), color = Color(0.85, 0.75, 0.45)},
 	{id = "pavilion", name = "Meditation Pavilion", size = Vector2i(2, 2), zone = "shadow", color = Color(0.45, 0.35, 0.65)},
@@ -1261,7 +1264,7 @@ func _open_species(i: int) -> void:
 	var full: bool = room > 1 and h.monsters.size() >= room
 	for k in _pasture.size():
 		var g := _pasture[k]
-		_species_menu.add_item("%s  (%s, %d SP left)" % [Growth.name_of(g), Growth.rank_name(g.rank), Growth.left(g)], FROM_PASTURE + k)
+		_species_menu.add_item("%s  (%s, %d slots free)" % [Growth.name_of(g), Growth.rank_name(g.rank), maxi(0, Growth.left(g))], FROM_PASTURE + k)
 		_species_menu.set_item_disabled(_species_menu.item_count - 1, full)
 	var others := _elsewhere(i)
 	if not others.is_empty():
@@ -1383,26 +1386,26 @@ func _roomy(h: Dictionary, p: Vector2) -> bool:
 
 # ---------------------------------------------------------------- growing
 
-## What opens the branches of `g` and makes them cheaper now: branch → the keys of `Growth.HELP` that are met.
+## What opens the branches of `g` now: branch → the keys of `Growth.HELP` and `Growth.TWO_BUILDS` that are met; `special`: the
+## Element of the zone its Lotus Pool stands in; `harmony`: the slot of very good feng shui, for enough buildings with good
+## feng shui that touch its home. The tamer has a rise by a Pavilion that stands, and another if it has good feng shui.
 func _fits_for(g: Dictionary) -> Dictionary:
 	if Growth.is_tamer(g):
-		return {Growth.TAMER_BRANCH: ["stands"] if _standing("pavilion") != {} else []}
+		return {harmony = _helped_by("pavilion", {}).size()}
 	if g.get("heart", false):
 		return Growth.all_helps()
 	var i := _home_of(g)
 	if i < 0:
-		return {own = [], kin = [], element = [], stats = [], special = []}
+		return {own = [], kin = [], element = [], stats = [], special = [], harmony = 0}
 	var h := _homes[i]
 	var pool := _pool_of(g, h)
 	var sp := NxContent.species(g.species)
-	var out := {own = ["home"], kin = [], element = [], stats = _helped_by("training_ground", h, "touch"),
-			special = []}
+	var out := {own = ["home"], kin = [], element = [], stats = ["home"],
+			special = [], harmony = int(_good_beside(h).size() >= Growth.HARMONY_NEEDS)}
 	if pool != {}:
-		out.special.append("touch")
-		if _harmonic(pool):
-			out.special.append("harmony")
-	if h.squares.size() >= Growth.ROOMY * h.monsters.size():
-		out.own.append("room")
+		var water := _zone_at(pool.at)
+		if water != "" and _zone_def(water).element != &"":
+			out.special.append(_zone_def(water).element)
 	if _home_kin(h) == sp.kin:
 		out.kin.append("ground")
 	var l := _landmark_of(i)
@@ -1432,7 +1435,7 @@ func _pool_of(g: Dictionary, h: Dictionary) -> Dictionary:
 	return best
 
 
-## Every monster that has learned a node of its special branch by a pool holds it; one without lets it go.
+## Every monster that has learned a foreign entry by a pool holds it; one without lets it go.
 func _claim_pools() -> void:
 	for g: Dictionary in _growing():
 		if Growth.is_tamer(g):
@@ -1449,16 +1452,22 @@ func _harmonic(b: Dictionary) -> bool:
 	return InnerFengShui.is_good(self, b.wishes, Rect2i(b.at, _building_def(b.id).size))
 
 
-## The helps of the buildings `id` that touch home `h` (any that stands with {}): `first`, and "harmony" if one of them
+## The buildings with good feng shui that touch home `h`.
+func _good_beside(h: Dictionary) -> Array:
+	return _buildings.filter(func(b: Dictionary) -> bool:
+		return _touches(Rect2i(b.at, _building_def(b.id).size), h) and _harmonic(b))
+
+
+## The helps of the buildings `id` that touch home `h` (any that stands with {}): "touch", and "harmony" if one of them
 ## has good feng shui.
-func _helped_by(id: String, h: Dictionary, first: String) -> Array:
+func _helped_by(id: String, h: Dictionary) -> Array:
 	var out := []
 	for b in _buildings:
 		var r := Rect2i(b.at, _building_def(b.id).size)
 		if b.id != id or (not h.is_empty() and not _touches(r, h)):
 			continue
-		if not out.has(first):
-			out.append(first)
+		if not out.has("touch"):
+			out.append("touch")
 		if not out.has("harmony") and _harmonic(b):
 			out.append("harmony")
 	return out
@@ -1560,13 +1569,17 @@ func _speak_at(c: Vector2i) -> void:
 		_card.open_list("A home", _homes[i].monsters.map(func(m: Dictionary) -> Dictionary: return m.own))
 
 
-## The bonds broken as the world is now: [who, branch] each.
+## The bonds broken as the world is now: [who, branch] each. While none is, everyone gets what its home gives beside
+## opening branches (`Growth.at_home`).
 func _broken() -> Array:
 	_claim_pools()
 	var out := []
 	for g: Dictionary in _growing():
 		for branch in Growth.broken(g, _fits_for(g)):
 			out.append([g, branch])
+	if out.is_empty():
+		for g: Dictionary in _growing():
+			Growth.at_home(g, _fits_for(g))
 	return out
 
 
@@ -1574,10 +1587,9 @@ func _broken() -> Array:
 ## with either: what it shows is no more.
 func _ask(broken: Array) -> void:
 	_painting = false
-	var text := "This takes away what opened a branch or made nodes cheaper. Emptied, with all skill points back:\n"
+	var text := "This takes away what opened a pool. Emptied, its slots are free again:\n"
 	for x: Array in broken:
-		var had := Growth.learned(x[0], x[1])
-		text += "\n%s, %s: %d nodes, %d SP" % [Growth.name_of(x[0]), Growth.branch_name(x[0], x[1]), had.count, had.sp]
+		text += "\n%s, %s: %d learned" % [Growth.name_of(x[0]), Growth.branch_name(x[0], x[1]), Growth.learned(x[0], x[1])]
 	var ask := ConfirmationDialog.new()
 	ask.theme = theme
 	ask.title = "A bond breaks"
@@ -1587,6 +1599,7 @@ func _ask(broken: Array) -> void:
 	ask.confirmed.connect(func() -> void:
 		for x: Array in broken:
 			Growth.empty(x[0], x[1])
+		_broken()
 		_card.close()
 		_keep()
 		ask.queue_free())
@@ -2081,9 +2094,9 @@ func _info_at(c: Vector2i) -> String:
 	for m: Dictionary in h.monsters:
 		var sp := NxContent.species(m.own.species)
 		var fits := _fits_for(m.own)
-		text += "\n%s (%s, %s): Kin %s, Element %s\nprices: %s" % [sp.display_name, _kin_name(sp.kin), _kin_name(sp.element),
-				"✓" if sp.kin == kin else "✗", "✓" if sp.element == element else "✗",
-				", ".join(Growth.BRANCHES.map(func(x: String) -> String: return "%s %s" % [x, "closed" if Growth.closed(x, fits) else Growth.price_text(Growth.helped(x, fits))]))]
+		text += "\n%s (%s, %s): Kin %s, Element %s\n%d slots by good feng shui; pools: %s" % [sp.display_name, _kin_name(sp.kin), _kin_name(sp.element),
+				"✓" if sp.kin == kin else "✗", "✓" if sp.element == element else "✗", fits.harmony,
+				", ".join(Growth.BRANCHES.map(func(x: String) -> String: return "%s %s" % [x, "closed" if Growth.closed(x, fits) else "open"]))]
 	return text
 
 
@@ -2254,14 +2267,22 @@ func _building_def(id: String) -> Dictionary:
 ## Lays what was kept in the file over the land of the scene.
 func _load() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SAVE) != OK or not SAVE_VERSIONS.has(cfg.get_value("land", "version", 0)):
+	if cfg.load(SAVE if FileAccess.file_exists(SAVE) else SAVE_BEFORE) != OK or not SAVE_VERSIONS.has(cfg.get_value("land", "version", 0)):
 		return
 	var s := {}
 	for key in cfg.get_section_keys("land"):
 		s[key] = cfg.get_value("land", key)
+	if not FileAccess.file_exists(SAVE):          # a monster had twice as many steps
+		var all: Array = s.get("pasture", []) + [s.get("tamer", {})]
+		for who: Variant in s.get("monsters", []):
+			all.append_array(who if who is Array else [who])
+		for g: Variant in all:
+			if g is Dictionary and g.has("rank"):
+				g.rank = int(g.rank) / 2
 	_lay_state(s)
 	for x: Array in _broken():
 		Growth.empty(x[0], x[1])
+	_broken()
 
 
 ## Lays the world `s` (`_state`) in place of the one that is there: the land and its grounds, the arrays, the homes, the

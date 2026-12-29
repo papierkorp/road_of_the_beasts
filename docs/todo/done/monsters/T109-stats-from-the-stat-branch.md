@@ -30,4 +30,6 @@ After playing:
 - The masteries of each branch: three passives. In the special pool bodies still give stats (Bedrock, Gallop, Molten Core, Weightless).
 - An old save whose monster has a branch that is gone gets another one.
 
+**Closed:** replaced by T122.
+
 **Done when:** the user has played with it and judged the training.

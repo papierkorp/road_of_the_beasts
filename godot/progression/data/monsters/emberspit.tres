@@ -12,4 +12,7 @@ look_color = Color(0.8, 0.4, 0.25, 1)
 kin = &"kin_winged"
 element = &"elem_fire"
 signature = &"firespit"
+hp = 4
+speed = 63
 masteries = Array[Dictionary]([{"name": "Close Spit", "effect": "also", "value": "lobany", "more": [{"effect": "larger", "value": 1}]}, {"name": "Ember Wings", "effect": "twist", "value": "afterstep", "more": [{"effect": "trait", "value": "stride"}]}])
+ways = Array[Dictionary]([{"name": "Swooper", "text": "Comes, pushes into the fire of others and is gone.", "stats": ["movement", "hp", "movement", "hp"], "slots": ["learn_swoop", "kin_passive", "kin_up2@gust", "elem_up3@blaze"], "carried": ["swoop", "gust"]}, {"name": "Artillery", "text": "Spits on squares three steps away, over everyone.", "stats": ["power", "hp", "power", "hp"], "slots": ["own_up2", "elem_up1@firespit", "elem_statue", "elem_up2@blaze"], "carried": ["gust"]}])

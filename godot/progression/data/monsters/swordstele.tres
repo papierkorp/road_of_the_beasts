@@ -12,4 +12,6 @@ look_color = Color(0.62, 0.64, 0.66, 1)
 kin = &"kin_stone"
 element = &"elem_metal"
 signature = &"cornerblades"
+hp = 4
+speed = 25
 masteries = Array[Dictionary]([{"name": "Planted Swords", "effect": "twist", "value": "omen"}, {"name": "Edge of Stone", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}]}])

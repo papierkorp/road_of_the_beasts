@@ -12,4 +12,6 @@ look_color = Color(0.5, 0.5, 0.75, 1)
 kin = &"kin_aquatic"
 element = &"elem_thunder"
 signature = &"discharge"
+hp = 4
+speed = 52
 masteries = Array[Dictionary]([{"name": "Charged", "effect": "trait", "value": "firstblow"}, {"name": "Jolt Start", "effect": "trait", "value": "eager"}])

@@ -12,5 +12,6 @@ look_color = Color(0.42, 0.32, 0.22, 1)
 kin = &"kin_swarm"
 element = &"elem_wood"
 signature = &"beetlegnaw"
-company = &"flock"
+hp = 3
+speed = 70
 masteries = Array[Dictionary]([{"name": "Hollow Trunk", "effect": "copies", "value": 1, "more": [{"effect": "twist", "value": "pilfer"}]}, {"name": "Hatching Brood", "effect": "also", "value": "breednow"}])

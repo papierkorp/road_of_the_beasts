@@ -12,4 +12,6 @@ look_color = Color(0.55, 0.58, 0.64, 1)
 kin = &"kin_scaled"
 element = &"elem_metal"
 signature = &"ironscales"
+hp = 4
+speed = 35
 masteries = Array[Dictionary]([{"name": "Onrush", "effect": "trait", "value": "onrush"}, {"name": "Iron Hide", "effect": "trait", "value": "heavy"}])

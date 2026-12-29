@@ -12,17 +12,19 @@ var look := {}
 var name := ""
 ## What stands under its name on the card, as the battle was told it (how far it has grown); no rule reads it.
 var rank := ""
-## A Copy: its HP. A Statue: the hits of announced attacks it still stands.
+## A Copy: its HP. A Statue: its Power, which an announced attack and every fallen Copy of it take.
 var hp := 1
 var max_hp := 1
 var ap := 0
 var max_ap := 1
-## Steps it need not pay with AP, for the whole battle.
+## Steps it need not pay with AP, in every turn.
 var movement := 1
 ## The higher acts earlier in the round, 1 to 100.
 var speed := 1
-## What is left of its Movement to step with: it starts at `movement`, a step takes 1 and nothing gives it back.
+## What is left of its Movement in this turn: full again as its next turn begins; and what that turn has on top (below 0:
+## stolen from it).
 var pace := 0
+var pace_next := 0
 ## AP it gets on top at the start of its next turn (Gather); below 0: stolen from it.
 var boost := 0
 ## Long Stride, Aloft: so many more squares the step it has paid for carries.
@@ -116,8 +118,8 @@ var graves: Array[Vector2i] = []
 var ashes := false
 var lost := 0
 var spent: Array[StringName] = []
-## A Statue: the goal of its monster. It has no turn, is not moved (but by a mastery of its monster), calls the Copies of its monster and falls to
-## announced attacks alone.
+## A Statue: the goal of its monster. It has no turn, is not moved (but by the Plinth), calls the Copies of its monster and
+## falls when its Power is gone.
 var statue := false
 ## A Copy: the index of the Statue that called it; -1 for a Statue and for a mould.
 var copy_of := -1
@@ -128,18 +130,13 @@ var called := 0
 var next_copy := 0
 ## A Copy with Fresh Call that has not had a turn yet: 1 AP more in it.
 var fresh := false
-## What a monster gives its Statue: the Copies it may have at one time, how many stand at the start, after how
-## many rounds a missing one comes, the announced attacks the Statue stands.
+## What a monster gives its Statue: the Copies it has at one time, all of them from the start, after how many rounds a
+## missing one comes, and its Power.
 var copies := 1
-var copies_start := 1
 var copy_rounds := 2
-var statue_hits := 1
-## The path of the Plinth: its own side can push and pull its Statue, 1 square per action; `statue_strides`: as far
-## as the skill moves.
+var power := 3
+## The Plinth: its own side can push and pull its Statue, 1 square per action.
 var statue_moves := false
-var statue_strides := false
-## By a Statue mastery: its Copies have so many HP more.
-var copy_hp_more := 0
 
 
 func clone() -> NxUnit:
@@ -158,6 +155,7 @@ func clone() -> NxUnit:
 	u.movement = movement
 	u.speed = speed
 	u.pace = pace
+	u.pace_next = pace_next
 	u.boost = boost
 	u.stride = stride
 	u.pos = pos
@@ -181,12 +179,9 @@ func clone() -> NxUnit:
 	u.next_copy = next_copy
 	u.fresh = fresh
 	u.copies = copies
-	u.copies_start = copies_start
 	u.copy_rounds = copy_rounds
-	u.statue_hits = statue_hits
+	u.power = power
 	u.statue_moves = statue_moves
-	u.statue_strides = statue_strides
-	u.copy_hp_more = copy_hp_more
 	u.haste = haste
 	u.haste_next = haste_next
 	u.grown = grown

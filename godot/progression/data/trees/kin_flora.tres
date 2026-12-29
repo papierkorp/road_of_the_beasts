@@ -9,4 +9,4 @@ display_name = "Flora"
 special = "Pulls the enemies ahead close and holds them; its skills can go out from its Statue or another own Copy."
 passive = &"roots"
 skills = Array[StringName]([&"thrash", &"snare", &"runner"])
-masteries = Array[StringName]([&"entangle", &"manyrunners", &"deeproots"])
+upgrades = Array[Dictionary]([{"name": "Wide Roots", "effect": "wider", "value": 1}, {"name": "Clinging Roots", "effect": "twist", "value": "hold"}])

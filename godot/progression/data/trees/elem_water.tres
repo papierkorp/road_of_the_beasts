@@ -9,4 +9,4 @@ display_name = "Water"
 special = "Ahead, and it leaves Flows the way it goes. Turns every Flow of the board, or takes a step after it has announced."
 skills = Array[StringName]([&"wave", &"hightide", &"ebb"])
 statue_trait = &"wrath"
-statue_paths = Array[StringName]([&"stone", &"plinth"])
+upgrades = Array[Dictionary]([{"name": "Riding the Wave", "effect": "twist", "value": "advance"}, {"name": "Lasting Undertow", "effect": "twist", "value": "undertow"}, {"name": "Fierce Water", "effect": "damage", "value": 1}])

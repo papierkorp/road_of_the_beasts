@@ -9,4 +9,4 @@ display_name = "Stone"
 special = "Stands and moves the others: it shoves far, throws who is ahead behind itself, and once a battle nothing moves it."
 passive = &"planted"
 skills = Array[StringName]([&"shove", &"throw", &"stand"])
-masteries = Array[StringName]([&"pin", &"shieldwall", &"monolith"])
+upgrades = Array[Dictionary]([{"name": "Heavy Stone", "effect": "push", "value": 1}, {"name": "Walling Stone", "effect": "twist", "value": "wallin"}])

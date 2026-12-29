@@ -1,7 +1,7 @@
 # T116 · Masteries, and What Opens a Branch at Home
 
 **Decided:** a monster has one mastery of all its branches, free, a second by a rare pill; every weak mastery is reworked until it changes how the monster is played; the home opens every branch, its second thing takes 25 % off; one monster at a time is bound to the Heart ([decisions.md](../../../decisions.md)).
-**Built/Measured:** all of it but the pill (T87) ([monsters.md §4](../../../battle/monsters.md#4-the-rule-of-the-branches), [inner_world.md §5](../../../inner_world/inner_world.md#growing-at-home)); checked by rule tests. The masteries are neither measured nor played.
+**Built/Measured:** all of it but the pill (T87) ([monsters.md §4](../../../battle/monsters.md#4-pools-and-shapes), [inner_world.md §5](../../../inner_world/inner_world.md#growing-at-home)); checked by rule tests. The masteries are neither measured nor played.
 **Waiting for:** the user plays monsters at Immortal.
 **Prerequisites:** —
 **Sources:** T115; the overview of the game shows every mastery.

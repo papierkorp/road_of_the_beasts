@@ -27,7 +27,7 @@ Alchemy, smithing and arrays: what each makes, how, and from what.
 | Pills | What they do | Limit | From stage |
 |---|---|---|---|
 | Growth: Gather Qi | gives Qi | none | 1 |
-| Growth: skill points | gives a monster SP, a part of those of the overworld ([overworld.md §1](../overworld/overworld.md#1-what-is-set)) | not defined | not defined |
+| Growth: a slot | whether one gives the sixth slot of a monster: not defined (T122) | not defined | not defined |
 | Growth: Breakthrough | eases a breakthrough | one a breakthrough | 1 |
 | Battle: HP | +1 HP for a monster’s Copies, for good | once a stage | 1 |
 | Battle: Movement | +1 Movement, for good | once a stage | 2 |
@@ -35,7 +35,7 @@ Alchemy, smithing and arrays: what each makes, how, and from what.
 | World: World-Widening | a further piece of land | rare | 1 |
 | World: Swiftness, Calm Mind | faster walking; more from enlightenment | for a time | 1 |
 
-- **The battle pills** come on top of the SP of the overworld.
+- **The battle pills** come on top of the points; whether they stay beside points and slots, and whether they go beyond the limits of AP and Movement ([monsters.md §6](../battle/monsters.md#6-growth)): not defined (T122).
 
 | Material | Kinds | Used by |
 |---|---|---|

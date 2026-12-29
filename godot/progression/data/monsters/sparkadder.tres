@@ -12,4 +12,6 @@ look_color = Color(0.8, 0.72, 0.3, 1)
 kin = &"kin_scaled"
 element = &"elem_thunder"
 signature = &"staticscales"
+hp = 4
+speed = 45
 masteries = Array[Dictionary]([{"name": "Live Field", "effect": "trait", "value": "staticwide"}, {"name": "Live Wire", "effect": "trait", "value": "eager"}])

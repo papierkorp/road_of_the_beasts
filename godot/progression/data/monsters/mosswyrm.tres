@@ -12,4 +12,6 @@ look_color = Color(0.36, 0.5, 0.28, 1)
 kin = &"kin_scaled"
 element = &"elem_wood"
 signature = &"uncoiling"
+hp = 4
+speed = 46
 masteries = Array[Dictionary]([{"name": "Root Coils", "effect": "trait", "value": "braced"}, {"name": "Spring Coil", "effect": "trait", "value": "uncoilap"}])

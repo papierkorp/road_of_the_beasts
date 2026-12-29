@@ -12,4 +12,6 @@ look_color = Color(0.6, 0.7, 0.85, 1)
 kin = &"kin_spirit"
 element = &"elem_shadow"
 signature = &"hush"
+hp = 4
+speed = 56
 masteries = Array[Dictionary]([{"name": "Endless Hush", "effect": "uses", "value": 2}, {"name": "Restless Spirit", "effect": "trait", "value": "reserve"}])

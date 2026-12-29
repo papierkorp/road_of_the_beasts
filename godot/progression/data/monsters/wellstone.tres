@@ -12,4 +12,6 @@ look_color = Color(0.36, 0.52, 0.6, 1)
 kin = &"kin_stone"
 element = &"elem_water"
 signature = &"deepwell"
+hp = 4
+speed = 28
 masteries = Array[Dictionary]([{"name": "Healing Water", "effect": "trait", "value": "wellhp"}, {"name": "Shared Well", "effect": "trait", "value": "sharedwell"}])

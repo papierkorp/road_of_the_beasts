@@ -12,4 +12,6 @@ look_color = Color(0.58, 0.66, 0.52, 1)
 kin = &"kin_flora"
 element = &"elem_metal"
 signature = &"grassblades"
+hp = 4
+speed = 27
 masteries = Array[Dictionary]([{"name": "Wild Growth", "effect": "trait", "value": "overgrowth"}, {"name": "Blood Meadow", "effect": "trait", "value": "bloodscent"}])

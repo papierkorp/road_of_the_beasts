@@ -122,7 +122,7 @@ const OUTWARD: Array[StringName] = [&"ring", &"ring2", &"burst", &"circle", &"cl
 const ALSO := {
 	&"glow": "a light mark on the squares its next larger shape would take: 1 damage to a Copy, no hit to a Statue",
 	&"riposte": "while it waits, an enemy Copy that runs or is moved into its squares takes 1 damage, once a turn",
-	&"sap": "as it is announced its Copy gets 1 HP and keeps it, 3 at most",
+	&"sap": "as it is announced its Copy gets 1 HP and keeps it, 2 at most",
 	&"gap": "begins at the second or the third square ahead, as you choose",
 	&"fork": "a light mark on a second square you choose, 2 squares from its shape at most: 1 damage to a Copy, no hit to a Statue",
 	&"cover": "as it is announced it lays a Block on a side of its Copy you choose",
@@ -150,8 +150,8 @@ const ALSO := {
 	&"flow": "leaves a Flow toward its Copy on the squares it took",
 	&"gather": "its Copy has 2 AP more in the turn it acts",
 	&"flowon": "leaves a Flow the way it faces on the squares it took",
-	&"waiting": "2 more damage to who has an attack waiting",
-	&"embers": "1 more damage for each own Copy that has fallen in this battle, 2 at most",
+	&"waiting": "1 more damage to who has an attack waiting",
+	&"embers": "1 more damage once an own Copy has fallen in this battle",
 	&"held": "1 more damage to who is held",
 	&"through": "strikes everyone in its way and stops on the last free square",
 	&"onward": "runs on over who falls",
@@ -165,12 +165,12 @@ const ALSO := {
 	&"swallow": "swallows the first enemy Copy struck that has 2 HP or less: it comes back when its Copy falls, after 3 rounds at the latest",
 	&"twice": "may be used twice in a turn, the second time for 0 AP",
 	&"pilfer": "steals 1 AP of the next turn of who it strikes, 1 a turn at most",
-	&"grudge": "if its Copy is felled while it waits, who felled it takes 2 damage",
+	&"grudge": "if its Copy is felled while it waits, who felled it takes 1 damage",
 	&"flarefall": "who falls by it hurts the enemies on the 4 squares around for 1",
 	&"either": "goes out from its Statue if it would hold no enemy from its own square",
 	&"shatter": "1 more damage for each Block it breaks, 2 at most",
 	&"corner": "1 more damage to who stands beside a Block, a Statue or the edge",
-	&"windup": "its Copy has 1 Movement more as it is announced",
+	&"windup": "its Copy has 1 Movement more in its next turn",
 	&"momentum": "1 more damage if its Copy stepped 2 squares or more in the turn it was announced",
 	&"chain": "jumps on to the nearest other enemy Copy within 2 squares of who it struck, for 1 damage",
 	&"kindle": "as it is announced, an own Copy beside its Copy falls for it: then it is one step wider",
@@ -182,7 +182,7 @@ const ALSO := {
 	&"both": "acts ahead of its Copy and behind it",
 	&"pure": "no passive and no skill lessens its damage",
 	&"switch": "then its Copy changes places with the nearest own Copy",
-	&"leech": "steals 1 Movement from every Copy it strikes that has any left",
+	&"leech": "steals 1 Movement of the next turn from every Copy it strikes",
 	&"early": "costs 1 AP less while its Copy acts first in the round, never less than 1",
 	&"outpace": "1 more damage to who is slower than its Copy",
 	&"drift": "its Copy is carried 1 square the way it faces just before it acts",
@@ -225,9 +225,8 @@ const ALSO := {
 	&"homeward": "then its Copy returns to the first free square beside its Statue, and the next skill that strikes it deals nothing",
 	&"ray": "everyone on the line ahead, up to the edge of the board",
 	&"spreads": "each time it is used it is one step wider for the rest of the battle",
-	&"pour": "spends the AP its Copy has left too: 1 more damage for each",
 	&"rubble": "enemies on the 4 squares around the one it falls on take 1 damage too",
-	&"runs": "1 more damage for each square it ran before it struck",
+	&"runs": "1 more damage if it ran before it struck",
 	&"unseen": "1 more damage to who has an attack waiting that does not hold its Copy",
 	&"halve": "half the HP its target has left in place of 1 damage, rounded up",
 	&"vise": "half the HP its target has left in place of 1 damage, rounded up, and its target cannot step in its next turn",
@@ -241,7 +240,7 @@ const ALSO := {
 	&"swept": "1 more damage to who was pushed, pulled or carried since its last turn began",
 	&"wallall": "leaves a Block on every free side of who it strikes",
 	&"chainall": "jumps on to every other enemy Copy within 2 squares of who it struck, for 1 damage",
-	&"closed": "1 more damage for each other side of the target closed by the edge, a Block, a Statue or a Copy, 2 at most",
+	&"closed": "1 more damage if another side of the target is closed by the edge, a Block, a Statue or a Copy",
 	&"gate": "goes out from its Statue",
 	&"gate2": "goes out from its Statue and from its Copy",
 	&"slower": "passes by who is faster than its Copy",
@@ -259,7 +258,8 @@ static func also_texts(c: Dictionary) -> Array[String]:
 	var out: Array[String] = []
 	for word: StringName in [c.get("also", &"")] + c.get("twists", []):
 		if ALSO.has(word):
-			out.append(also_text(word, int(c.reach)))
+			var text := also_text(word, int(c.reach))
+			out.append(text.replace("1 more damage", "1 damage") if int(c.damage) == 0 else text)      # without that it deals none
 	return out
 
 
@@ -277,12 +277,12 @@ const TRAITS := {
 	&"suction": ["Suction", "an enemy Copy on the 4 squares around it pays 1 more for a step"],
 	&"strongarm": ["Strong Arm", "the first skill of its Kin costs nothing and pushes or pulls 1 square further"],
 	&"shedward": ["Hard Skin", "after Shed its Copy takes no damage until its next turn"],
-	&"fullrun": ["Full Run", "Run-up makes its rushes 3 squares longer in place of 1, and they deal 2 more damage"],
+	&"fullrun": ["Full Run", "Run-up makes its rushes 3 squares longer in place of 1, and its announced ones deal 2 more damage"],
 	&"highflight": ["High Flight", "Vault costs nothing and may be used twice in a turn"],
 	&"skydance": ["Sky Dance", "Fly-by gives two free steps after every skill at once on an enemy Copy, not one after the first of a turn alone"],
-	&"pin": ["Pinned", "who Shove pushes against something that stops it takes 2 damage and cannot step in its next turn"],
+	&"pin": ["Pinned", "who Shove pushes against something that stops it takes 1 damage and cannot step in its next turn"],
 	&"shieldwall": ["Shield Wall", "Stand may be used in every turn, and works for the own Copies on the 4 squares around it too"],
-	&"entangle": ["Entangle", "an enemy Copy that Thrash pulls takes 2 damage and cannot step in its next turn"],
+	&"entangle": ["Entangle", "an enemy Copy that Thrash pulls takes 1 damage and cannot step in its next turn"],
 	&"manyrunners": ["Many Runners", "Runner costs nothing and works for every skill until the end of the turn"],
 	&"deeproots": ["Deep Roots", "the skills of its Kin cost 1 AP less, never less than 1, and Roots works for every one of them in a turn"],
 	&"flicker": ["Flicker", "Shift costs nothing and may be used twice in a turn"],
@@ -290,15 +290,15 @@ const TRAITS := {
 	&"ghoststep": ["Ghost Step", "a step through who stands in the way costs nothing; an enemy Copy it steps through cannot step in its next turn, and it steals 1 AP of that turn"],
 	&"pack2": ["Thick Swarm", "Jostle costs nothing, each own Copy beside it counts twice for it, and it pushes 5 at most"],
 	&"split3": ["Threefold", "Split makes three Copies"],
-	&"burstout": ["Burst Out", "when a Copy of it is given up, enemy Copies on the 4 squares around take 2 damage and everything there is pushed 2 outward"],
+	&"burstout": ["Burst Out", "when a Copy of it is given up, enemy Copies on the 4 squares around take 1 damage and everything there is pushed 2 outward"],
 	&"overrun": ["Overrun", "when Drive ends, enemy Copies on the 4 squares around its Copy take 1 damage and everything there is pushed 2 outward"],
 	&"longchase": ["Long Chase", "Pursuit gives three free steps, whichever way"],
 	&"deadweight": ["Dead Weight", "who comes along by Drag takes 1 damage on every step and cannot step in its next turn"],
 	&"widesuction": ["Wide Suction", "Suction works on the 8 squares around it and costs 2 more in place of 1"],
 	&"veil": ["Veil", "its Copies take no damage in round 1; they can be moved"],
 	&"veilcall": ["Late Veil", "a Copy of it takes no damage in the round it is called in"],
-	&"ashes": ["Ashes", "its Statue: when an own Copy falls, the others have 1 AP more in their next turn; if none is left, the next it calls has it"],
-	&"retaliation": ["Retaliation", "its Statue: when an enemy announces an attack on it, its Copies have 1 AP more in their next turn"],
+	&"ashes": ["Ashes", "its Statue: when its Copy falls, every other own Copy has 1 AP more in its next turn; without another the next it calls has it"],
+	&"retaliation": ["Retaliation", "its Statue: when an enemy announces an attack on it, its Copies have 1 AP more in their next turn, however many attacks it is"],
 	&"bodyguard": ["Bodyguard", "its Statue: an own Copy beside it falls in place of a hit"],
 	&"splinter": ["Splinter", "its Statue: when an enemy announces an attack on it, everything on the 4 squares around it is pushed 1 outward"],
 	&"farcall": ["Far Call", "its Statue: a Copy comes on the free square within 2 steps that lies nearest to an enemy Statue"],
@@ -307,13 +307,13 @@ const TRAITS := {
 	&"wrath": ["Wrath", "its Statue: while an enemy's announced attack holds it, its Copies deal 2 more damage"],
 	&"bodiless": ["Bodiless", "takes no damage from the skills of the Copies of its own side, and a step carries it through who stands in the way onto the square behind"],
 	&"bloodscent": ["Blood Scent", "its skills deal double damage to a Copy that has already lost HP"],
-	&"grip": ["Barbed Grip", "an enemy Copy that a skill at once of it pulls takes 1 damage for each square, 3 at most"],
-	&"juggernaut": ["Juggernaut", "its skills push and pull 1 square further; an enemy Copy that one at once moves takes 1 damage for each square, 3 at most"],
+	&"grip": ["Barbed Grip", "an enemy Copy that a skill at once of it pulls takes 1 damage"],
+	&"juggernaut": ["Juggernaut", "its skills push and pull 1 square further; an enemy Copy that one at once moves takes 1 damage"],
 	&"stubborn": ["Stubborn", "after it was pushed, pulled or carried, it has 1 AP more in its next turn"],
 	&"raptor": ["Raptor", "every 2 squares it moves by itself in its turn, by steps or in a run, give it 1 AP, 3 at most"],
 	&"evasive": ["Evasive", "skills that act at once deal it no damage"],
 	&"steadfast": ["Steadfast", "announced attacks deal it no damage"],
-	&"fierce": ["Fierce", "its skills at once deal 1 more damage; those that only push or pull deal 1"],
+	&"fierce": ["Fierce", "its skills at once that only push or pull deal 1 damage"],
 	&"relentless": ["Relentless", "may use each of its skills twice in a turn"],
 	&"stride": ["Long Stride", "a step it pays for carries up to two squares further, if it wants"],
 	&"sure": ["Surefooted", "a Flow does not carry it"],
@@ -342,7 +342,7 @@ const TRAITS := {
 	&"firststep2": ["Second Breeze", "its second step in a turn is free too"],
 	&"riptide": ["Riptide", "the first skill in a turn with which it moves an enemy Copy gives it 2 Movement"],
 	&"riptide2": ["Endless Riptide", "Riptide works with every skill of a turn, not the first alone"],
-	&"feast": ["Feast", "has 2 HP and 1 AP more for good for each enemy Copy it fells, three times at most"],
+	&"feast": ["Feast", "has 1 HP and 1 AP more for good for each enemy Copy it fells, three times at most"],
 	&"plate": ["Bronze Plate", "the first skill that strikes it in a round deals nothing"],
 	&"plateshare": ["Shared Plate", "Bronze Plate covers the own Copies beside it at the start of the round too"],
 	&"ringing": ["Ringing Bronze", "an enemy whose blow its plate has taken has 2 AP less in its next turn"],
@@ -357,7 +357,7 @@ const TRAITS := {
 	&"earlydusk": ["Early Dusk", "Night Bloom begins in round 2 and gives 2 AP"],
 	&"mourning": ["Mourning", "has 1 HP more each time another Copy falls, of whichever side, 3 at most"],
 	&"wake": ["Wake", "Mourning gives 1 AP in its next turn too"],
-	&"mournall": ["Long Memory", "a new Copy has 2 HP more for each Copy that has fallen in this battle, 6 at most"],
+	&"mournall": ["Long Memory", "a new Copy has 1 HP more for each Copy that has fallen in this battle, 3 at most"],
 	&"carrion": ["Carrion", "has 1 AP more in every turn once an own Copy has fallen in this battle"],
 	&"carrion2": ["Rich Carrion", "Carrion gives 2 AP once two Copies have fallen"],
 	&"carrionfeast": ["Carrion Feast", "enemy Copies that have fallen count for Carrion too, and it gives 1 AP more once enough have"],
@@ -366,14 +366,14 @@ const TRAITS := {
 	&"bloodup": ["Blood Up", "has 2 AP more in a turn that begins beside an enemy Copy"],
 	&"pride": ["Pride", "Iron Mane takes 2 off a blow, and works for the own Copies beside it too"],
 	&"ironskin": ["Iron Scales", "no blow takes more than 1 HP from it"],
-	&"onrush": ["Onrush", "has 2 Movement more for each HP it loses, and 1 AP more in its next turn for each blow"],
+	&"onrush": ["Onrush", "has 2 Movement and 1 AP more in its next turn for each blow"],
 	&"bankedheat": ["Banked Heat", "after a turn in which it announces nothing the next attack of its Element is a step larger, 2 steps at most"],
 	&"kilnwall": ["Kiln Wall", "after a turn in which it announces nothing it takes 1 less damage until its next turn"],
 	&"everhot": ["Furnace Heart", "the first attack of its Element of each of its Copies is two steps larger"],
 	&"strongback": ["Bear Strength", "has 1 AP more in a turn it begins with 3 HP or more"],
 	&"bearstand": ["Broad Back", "is not moved more than 1 square while it has 3 HP or more"],
 	&"greatbear": ["Great Bear", "has another 2 AP in a turn it begins with 6 HP or more"],
-	&"longsleep": ["Long Sleep", "has 3 HP more after a turn in which it neither steps nor uses a skill, three times at most"],
+	&"longsleep": ["Long Sleep", "has 1 HP more after a turn in which it neither steps nor uses a skill, three times at most"],
 	&"overgrown": ["Overgrowth", "has 1 HP more in each round after the one it came in, 3 at most"],
 	&"idlemoss": ["Patient Moss", "has 1 HP more after a turn in which it has stepped 1 square at most, 3 at most"],
 	&"oldidol": ["Old Idol", "has 2 AP more in every turn once Overgrowth has given it 3 HP"],
@@ -406,11 +406,11 @@ const TRAITS := {
 	&"stormeye": ["Eye of the Storm", "when Storm Front gives it AP, it takes no damage until its next turn"],
 	&"deepwell": ["Deep Well", "AP it has left at the end of its turn are there in its next one, 2 at most"],
 	&"wellspring": ["Wellspring", "has 1 AP more in the first turn of each of its Copies"],
-	&"wellhp": ["Healing Water", "has 2 HP more each time Deep Well keeps AP, 6 at most"],
+	&"wellhp": ["Healing Water", "has 1 HP more each time Deep Well keeps AP, 3 at most"],
 	&"sharedwell": ["Shared Well", "the other own Copies have the AP that Deep Well keeps in their next turn too"],
-	&"glide": ["Kite Glide", "each AP it has left at the end of its turn becomes 2 Movement"],
-	&"tailfeathers": ["Tailfeathers", "has 10 Speed more in a round it begins with 3 Movement or more"],
-	&"paperkite": ["Paper Kite", "a blow takes 1 Movement from it in place of each HP, while it has them"],
+	&"glide": ["Kite Glide", "each AP it has left at the end of its turn becomes 1 Movement in its next turn"],
+	&"tailfeathers": ["Tailfeathers", "has 10 Speed more in a round after a turn in which it left Movement unused"],
+	&"paperkite": ["Paper Kite", "Movement it left unused in its turn stands in for HP: a blow takes 1 of it in place of each"],
 	# own skills that are tricks, their upgrades and masteries
 	&"grasp": ["Abyssal Grasp", "as it announces an attack, every enemy Copy on 2 squares in all 4 directions is pulled 1 toward it"],
 	&"grasp3": ["Long Arms", "Abyssal Grasp reaches 3 squares in all 4 directions and pulls 2"],
@@ -462,7 +462,7 @@ const TRAITS := {
 	&"thread": ["Silk Thread", "once a battle, a Copy that would fall to an enemy’s skill is back beside its Statue with 1 HP"],
 	&"threadap": ["Taut Thread", "who Silk Thread saves has 1 AP more in its next turn"],
 	&"thread2": ["Second Thread", "Silk Thread saves twice a battle"],
-	&"threadhold": ["Web Anchor", "whose skill Silk Thread saves from takes 3 damage and cannot step in its next turn"],
+	&"threadhold": ["Web Anchor", "whose skill Silk Thread saves from takes 1 damage and cannot step in its next turn"],
 	&"static": ["Static Scales", "an enemy Copy whose skill at once strikes it loses the AP it has left"],
 	&"staticslow": ["Numbing Scales", "who Static Scales strikes back at has 10 Speed less in the next round"],
 	&"staticdeep": ["Deep Shock", "who Static Scales strikes back at has 1 AP less in its next turn too"],
@@ -552,7 +552,7 @@ static func _card_text(c: Dictionary, brief: bool) -> String:
 		&"surge":
 			parts.append("announced" if brief else "announced: acts at the start of its next turn, ends the turn")
 			if int(c.get("hits", 1)) > 1:
-				parts.append("%d hits to a Statue" % c.hits)
+				parts.append("takes %d Power from a Statue" % (NxBattle.HIT_POWER + int(c.hits) - 1))
 		&"dash":
 			if c.get("also", &"") == &"through":
 				parts.append("rushes up to %d squares straight through everyone in its way, onto the last free square" % c.reach)
@@ -775,7 +775,7 @@ static func _card_text(c: Dictionary, brief: bool) -> String:
 
 ## What a stat or something for its Statue is called on the card of a body.
 const GIVES := {"hp": "%d HP more", "ap": "%d AP more", "movement": "%d Movement more", "speed": "%d Speed more", "copies": "%d more Copy at one time",
-	"copies_start": "%d more Copy stands at the start", "copy_rounds": "a missing Copy comes %d round sooner", "statue_hits": "its Statue stands %d more announced attack", "copy_hp": "its Copies have %d HP more"}
+	"copy_rounds": "a missing Copy comes %d round sooner", "power": "its Statue has %d Power more"}
 
 
 ## What an own skill that is always there gives: stats, passives and what its Statue has by it.

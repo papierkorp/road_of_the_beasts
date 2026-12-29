@@ -12,4 +12,6 @@ look_color = Color(0.4, 0.35, 0.5, 1)
 kin = &"kin_stone"
 element = &"elem_shadow"
 signature = &"tombcleave"
+hp = 4
+speed = 33
 masteries = Array[Dictionary]([{"name": "Grave Weight", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}]}, {"name": "Tomb Guard", "effect": "also", "value": "ward", "more": [{"effect": "damage", "value": 1}]}])

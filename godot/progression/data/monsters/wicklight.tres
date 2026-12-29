@@ -12,4 +12,6 @@ look_color = Color(0.8, 0.4, 0.2, 1)
 kin = &"kin_spirit"
 element = &"elem_fire"
 signature = &"snuffout"
+hp = 4
+speed = 55
 masteries = Array[Dictionary]([{"name": "Relight", "effect": "trait", "value": "relight"}, {"name": "Smoke", "effect": "trait", "value": "burstout"}])

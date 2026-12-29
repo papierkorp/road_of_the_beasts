@@ -9,4 +9,4 @@ display_name = "Spirit"
 special = "Changes places: with others, along the Flows it lays, and once a battle with its own Statue."
 passive = &"bodiless"
 skills = Array[StringName]([&"shift", &"mistway", &"passage"])
-masteries = Array[StringName]([&"flicker", &"phase", &"ghoststep"])
+upgrades = Array[Dictionary]([{"name": "Wide Haunt", "effect": "wider", "value": 1}, {"name": "Turning Gaze", "effect": "twist", "value": "reverse"}])

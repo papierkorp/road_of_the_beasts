@@ -29,4 +29,6 @@ After playing:
 
 - Nothing until it is played. Not measured: Sturdy Copies, a Statue of 4 hits, tamers.
 
+**Closed:** replaced by T122.
+
 **Done when:** the user has played the nodes and confirmed or changed them.

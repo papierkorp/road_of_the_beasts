@@ -13,4 +13,3 @@ damage = 1
 push = 0
 shape = &"front"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Long Ebb", "effect": "damage", "value": 1}, {"name": "Lasting Ebb", "effect": "also", "value": "lasting"}])

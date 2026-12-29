@@ -18,12 +18,12 @@ extends Resource
 @export var shape: StringName = &"front"
 ## Squares a rush covers.
 @export var reach := 0
-## An announced attack: the hits it deals to a Statue.
+## An announced attack: 1, and 1 more for each Power it takes from a Statue beyond `NxBattle.HIT_POWER`.
 @export var hits := 1
 ## So many times a battle for all Copies of a monster together; 0: as often as it wants.
 @export var uses := 0
 ## An own skill that is no card (`passive`): what the monster has by it: {"hp", "ap", "movement", "speed": so much more,
-## "trait": a passive of `BattleTerms.TRAITS`; "copies_start", "copy_rounds" and the like: what it gives its Statue}.
+## "trait": a passive of `BattleTerms.TRAITS`; "copy_rounds" and the like: what it gives its Statue}.
 @export var gives := {}
 ## What another monster gets of it from the special branch, where that is less than `gives`; empty: the same.
 @export var lesser := {}
@@ -31,8 +31,9 @@ extends Resource
 @export var also: StringName = &""
 ## Tamer skills (docs/battle/tamer.md) have kinds of their own: terrain, nudge, rally, now, break, bolt, guard, trade,
 ## still; `damage` is then also what a Rally gives.
-## The upgrades of a skill, three at most, the same for every monster that can learn it: {name, effect, value}, in the
-## order stronger, wider, twist; `category` only where it gives something else than its effect says. The first opens with the skill, the next a stage later, the last two stages later.
+## The upgrades of an own skill, of the first skill of a Kin or of the attack of an Element, three at most: {name, effect,
+## value}; `category` only where it gives something else than its effect says. The last two are an either-or: a monster
+## has one of them (`NxContent.skill_nodes`). Other skills have none.
 @export var upgrades: Array[Dictionary] = []
 ## A tamer skill: the stage of the tamer from which it can be learned.
 @export var tier := 1

@@ -9,4 +9,4 @@ display_name = "Winged"
 special = "Comes, pushes and is gone: from two squares away, in a rush that ends where it began, and over the heads of others."
 passive = &"flyby"
 skills = Array[StringName]([&"gust", &"swoop", &"vault"])
-masteries = Array[StringName]([&"strongarm", &"highflight", &"skydance"])
+upgrades = Array[Dictionary]([{"name": "Long Wings", "effect": "wider", "value": 1}, {"name": "Tailwind Feathers", "effect": "twist", "value": "hasten"}])

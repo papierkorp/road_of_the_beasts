@@ -9,4 +9,4 @@ display_name = "Earth"
 special = "Around, behind a Block it lays as it announces. Lays Blocks, or takes a whole blow."
 skills = Array[StringName]([&"upheaval", &"wall", &"stoneskin"])
 statue_trait = &"splinter"
-statue_paths = Array[StringName]([&"stone", &"host"])
+upgrades = Array[Dictionary]([{"name": "Walling Earth", "effect": "twist", "value": "wallin"}, {"name": "Vast Earth", "effect": "wider", "value": 1}, {"name": "Fierce Earth", "effect": "damage", "value": 1}])

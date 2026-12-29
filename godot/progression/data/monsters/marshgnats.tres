@@ -12,5 +12,6 @@ look_color = Color(0.4, 0.5, 0.46, 1)
 kin = &"kin_swarm"
 element = &"elem_water"
 signature = &"gnatcloud"
-company = &"flock"
+hp = 3
+speed = 79
 masteries = Array[Dictionary]([{"name": "Rising Swamp", "effect": "also", "value": "cloud2"}, {"name": "Wet Season", "effect": "copy_rounds", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])

@@ -12,4 +12,6 @@ look_color = Color(0.3, 0.5, 0.55, 1)
 kin = &"kin_aquatic"
 element = &"elem_water"
 signature = &"riptide"
-masteries = Array[Dictionary]([{"name": "Feast", "effect": "trait", "value": "feast"}, {"name": "Spawning Pool", "effect": "copies_start", "value": 2, "more": [{"effect": "copies", "value": 1}]}])
+hp = 4
+speed = 40
+masteries = Array[Dictionary]([{"name": "Feast", "effect": "trait", "value": "feast"}, {"name": "Spawning Pool", "effect": "copies", "value": 1}])

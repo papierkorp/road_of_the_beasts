@@ -12,4 +12,6 @@ look_color = Color(0.26, 0.22, 0.34, 1)
 kin = &"kin_aquatic"
 element = &"elem_shadow"
 signature = &"inkarms"
+hp = 4
+speed = 49
 masteries = Array[Dictionary]([{"name": "Black Water", "effect": "twist", "value": "gather"}, {"name": "Many Arms", "effect": "copies", "value": 1, "more": [{"effect": "twist", "value": "clutch"}]}])

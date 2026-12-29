@@ -88,6 +88,7 @@ func _new_battle() -> void:
 		_lay_showcase()
 	b.tamers.assign(_setup.tamers)
 	b.wild = _setup.wild
+	b.fallen_lose = _setup.fallen_lose
 	_show_board()
 	_set_next()
 
@@ -1068,12 +1069,12 @@ func _card_text(u: NxUnit) -> String:
 		var left := "none is due"
 		if u.next_copy > 0:
 			left = "the next at the start of round %d" % maxi(u.next_copy, b.round_no + 1)
-		return t + "Falls to %s · nothing else hurts it · %s
-Copies: %d of %d · %s (the missing ones come after %d rounds)
-When it falls its Copies stay and no more come" % ["the next announced attack" if u.hp == 1 else "%d announced attacks" % u.hp, _plinth_text(u.mould),
+		return t + "[b]Power[/b] %d/%d · an announced attack takes %d, a fallen Copy of it %d · %s
+Copies: %d of %d · %s (a missing one comes after %d rounds)
+When its Power is gone it falls, and its Copies vanish" % [u.hp, u.max_hp, NxBattle.HIT_POWER, NxBattle.FALL_POWER, _plinth_text(u.mould),
 			b.copies_of(u), u.copies, left, u.copy_rounds] + _statue_traits(u)
 	if not b.units.has(u):                    # a monster before its Statue stands
-		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Movement[/b] %d · [b]Speed[/b] %d\nIts Statue: stands %s · %d of %d Copies at the start · the missing ones come after %d rounds\n" % [NxBattle.copy_hp(u), u.max_ap, u.movement, u.speed, "1 announced attack" if u.statue_hits <= 1 else "%d announced attacks" % u.statue_hits, mini(u.copies_start, u.copies), u.copies, u.copy_rounds]
+		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Movement[/b] %d · [b]Speed[/b] %d\nIts Statue: [b]Power[/b] %d · %d %s · a missing one comes after %d rounds\n" % [u.max_hp, u.max_ap, u.movement, u.speed, u.power, u.copies, "Copy" if u.copies == 1 else "Copies", u.copy_rounds]
 	else:
 		if _setup.showcase:
 			t += "A Copy · [b]HP[/b] %d/%d · [b]AP[/b] endless (%d) · [b]Movement[/b] endless (%d) · [b]Speed[/b] %d\n" % [u.hp, u.max_hp, u.max_ap, u.movement, u.speed]
@@ -1143,4 +1144,4 @@ When it falls its Copies stay and no more come" % ["the next announced attack" i
 static func _plinth_text(m: NxUnit) -> String:
 	if not m.statue_moves:
 		return "is never moved"
-	return "its own side can push and pull it %s" % ("as far as the skill moves" if m.statue_strides else "1 square per action")
+	return "its own side can push and pull it 1 square per action"

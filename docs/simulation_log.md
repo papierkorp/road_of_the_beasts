@@ -1412,3 +1412,40 @@ Three against three, 7 × 7:
 - **Quick Call tips nothing** in A; a Loner that learned it had no use of it.
 
 **Limits:** a row of 400 battles is good for about 5 points of 100, of 200 for 7, of 128 for 9, of 64 for 12, of 32 for 17. Not measured: Sturdy Copies, which a Loner has since in place of Quick Call; tamers. The AI plans one turn ahead. Indications only.
+
+## S080 · 2026-12-29 · Points and slots: length, two ways, seat
+
+**Asked for by the user,** 30 minutes at most on 75 % of the CPU: three of four cores, 26 minutes, one battle run cut off at the end and not counted.
+
+**Setup:** `tools/sim.gd` in the branch `statue-power` on top of commit 52f068a, committed together with this entry; the AI on both sides; all monsters full-grown (rank 7), one Copy for each Statue, 3 Blocks and 3 Flows on 7 × 7. **Ways** are the two written down for each of the 12 monsters: the first moves and hunts Copies, the second strikes Statues. In the rows with ways set against each other the sides change from run to run.
+
+| Row | Teams | Board | Tamers | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Side one / two / draw | First Statue falls (mean round) | Copies felled per battle |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Base: the 12, one of their ways at random | 3 : 3 | 7 × 7 | yes | 28 | 5.21 | 0 | 11 | 8 / 20 / 0 | 2.9 | 4.1 |
+| As base, every Statue with 1 Power less (2 at the start) | 3 : 3 | 7 × 7 | yes | 26 | 3.77 | 2 | 0 | 15 / 11 / 0 | 2.0 | 4.1 |
+| The same monsters, first way against second | 3 : 3 | 7 × 7 | yes | 26 | 4.88 | 0 | 7 | 11 / 14 / 1 | — | 4.1 |
+| Any of the 129, slots at random | 3 : 3 | 7 × 7 | yes | 14 | 5.86 | 1 | 9 | 5 / 9 / 0 | — | 5.1 |
+| One monster, first way against second | 1 : 1 | 5 × 5 | no | 168 | 5.14 | 0 | 95 | 41 / 126 / 1 | 5.1 | 1.3 |
+
+Before the series a probe of 6 battles as the base row: 5.0 rounds, 1 under 3, 3 over 5.
+
+**The two ways against each other:**
+
+| Row | First way wins | Second way wins | Draw |
+|---|---|---|---|
+| 3 : 3, the same monsters | 13 | 12 | 1 |
+| 1 : 1, all 12 | 96 | 71 | 1 |
+
+One against one by monster, first : second, 12 or 16 battles each: Emberfang 12 : 4 · Riverclaw 7 : 9 · Cragboar 15 : 1 · Galehound 8 : 8 · Emberspit 8 : 7 · Raincrane 6 : 10 · Dustvulture 12 : 0 · Drownlily 4 : 8 · Seedspinner 5 : 7 · Rootcrag 5 : 7 · Kilnguard 9 : 3 · Bellwarden 5 : 7.
+
+**Ways in mixed teams** (monsters on the winning side of those that went this way): with 3 Power the first 45 of 91, the second 39 of 77; with 2 Power the first 36 of 88, the second 42 of 68.
+
+**What the rows show:**
+
+- **Battles are longer than the aim of 2 to 4 rounds** with 3 Power; with 2 they lie within it and none went over 5.
+- **With 2 Power the way of the Statues gains:** one announced attack then fells a Statue that has no point in Power. With 3 both ways were level.
+- **Three against three neither way is ahead** when the same monsters meet. One against one it depends on the monster; Cragboar and Dustvulture have a clearly better way.
+- **One against one with the same monster, side two wins 126 of 168.** On the same Speed side one acts first: acting first was a drawback there. Three against three this does not show clearly (39 to 54 in all four rows together).
+- **Who lost two Statues first lost the battle** in 86 of 94 battles three against three.
+
+**Limits:** the rows three against three are 14 to 28 battles, good for about 18 to 26 points of 100: only the length of the battles is clear from them, not who is stronger. The monsters of one side win and lose together, so their counts say less than their number. Only rank 7. The counter of tamer skills (18 a battle) also counts the uses Bond gives and is not used here. The AI plans one turn ahead. Indications only.

@@ -14,4 +14,3 @@ push = 0
 shape = &"front"
 reach = 0
 lays = &"flow"
-upgrades = Array[Dictionary]([{"name": "Long Mist Way", "effect": "shape", "value": "line2"}, {"name": "Longer Mist Way", "effect": "shape", "value": "line3"}])

@@ -6,30 +6,37 @@ extends RefCounted
 
 ## The monster `g` as it fights; with `all`, with every skill it knows instead of those it carries.
 static func monster(g: Dictionary, all := false) -> NxUnit:
-	var carried: Variant = null if all else loadout(g)
-	var u := unit(NxContent.species(g.species), g.nodes, g.nature, g.specials, carried, g.talent)
+	var u := unit(NxContent.species(g.species), Growth.active(g), g.specials, StringName(g.get("lotus", "")), Growth.stage(g.rank))
+	if not all:
+		var carried := loadout(g)
+		u.skills = u.skills.filter(func(c: Dictionary) -> bool: return c.has("own") or c.has("elem") or carried.has(c.id))
 	u.rank = Growth.rank_name(g.rank)
 	return u
 
 
-## The skills a monster carries beside its own and the attack of its Element: what it chose, as far as it still knows them and has room; with
-## nothing chosen, the first it knows.
+## The skills a monster carries beside the fixed ones: what it chose, as far as it still knows them and has room; with
+## nothing chosen, first those a slot has gone into.
 static func loadout(g: Dictionary) -> Array:
 	var known := Growth.known_skills(g)
 	var out: Array = g.get("carried", []).filter(func(id: StringName) -> bool: return known.has(id))
-	return (known if out.is_empty() else out).slice(0, Growth.slots(g))
+	if out.is_empty():
+		out = Growth.used_skills(g)
+		out.append_array(known.filter(func(id: StringName) -> bool: return not out.has(id)))
+	return out.slice(0, Growth.slots(g))
 
 
-## The monster of a species with the nodes `taken` (their ids, as an Array or as the keys of a Dictionary).
-static func unit(sp: NxMonster, taken, nature: StringName = &"", specials: Array = [], carried: Variant = null, talent := 1) -> NxUnit:
+## A monster of a species with the nodes `taken` (id → the skill an upgrade goes on).
+static func unit(sp: NxMonster, taken: Dictionary, specials: Array = [], lotus: StringName = &"", stage := 1) -> NxUnit:
 	var u := NxUnit.new()
 	u.species = sp.id
 	u.look = NxContent.look(sp.id)
 	u.name = sp.display_name
-	u.max_hp = NxContent.stat_start(nature, &"hp", talent)
-	u.max_ap = NxContent.stat_start(nature, &"ap", talent)
-	u.movement = NxContent.stat_start(nature, &"movement", talent)
-	u.speed = NxContent.stat_start(nature, &"speed", talent)
+	u.copies = 1
+	u.max_hp = sp.hp
+	u.power = NxContent.STATS[&"power"].start
+	u.max_ap = NxContent.AP_START + int(stage >= NxContent.AP_STAGE)
+	u.movement = NxContent.STATS[&"movement"].start
+	u.speed = sp.speed
 	var own := NxContent.skill(sp.signature)
 	if own.kind == &"passive":            # no card: what it is by itself
 		_give(u, own.gives)
@@ -40,25 +47,24 @@ static func unit(sp: NxMonster, taken, nature: StringName = &"", specials: Array
 		u.skills.append(NxContent.card(NxContent.attack(sp)))
 		u.skills[-1]["elem"] = true
 	u.skills.append(NxContent.card(NxContent.first_skill(sp)))
-	var nodes := NxContent.nodes(sp, nature, specials)
-	for n in nodes:                       # new skills first, so that a node may change a learned skill
-		if taken.has(n.id) and n.effect == "learn":
+	var nodes := NxContent.nodes(sp, specials) + NxContent.lotus_nodes(sp, lotus)
+	for n in nodes:                       # new skills first, so that an upgrade may go on them
+		if taken.has(n.id) and n.effect == "learn" and not u.skills.any(func(c: Dictionary) -> bool: return c.id == StringName(n.target)):
 			u.skills.append(NxContent.card(StringName(n.target)))
 	for n in nodes:
 		if not taken.has(n.id):
 			continue
-		_apply_node(u, n)
+		_apply_node(u, n.merged({target = String(taken[n.id])}, true) if n.has("pool") else n)
 		for more: Dictionary in n.get("more", []):      # a node may do a second thing: {effect, target, value}
 			_apply_node(u, more)
 	var taught := NxContent.tree(sp.kin).skills
-	for c in u.skills:                     # what the passives and masteries of its Kin work on
+	for c in u.skills:                     # what the passives of its Kin work on
 		c.kin = taught.has(c.id)
 		c.first = c.id == taught[0]
 		c.special = taught.size() > 2 and c.id == taught[2]
+	u.max_ap = mini(u.max_ap, NxContent.AP_MOST)
+	u.movement = mini(u.movement, NxContent.STATS[&"movement"].most)
 	u.hp = u.max_hp
-	u.pace = u.movement
-	if carried != null:                   # it knows more than it carries
-		u.skills = u.skills.filter(func(c: Dictionary) -> bool: return c.has("own") or c.has("elem") or (carried as Array).has(c.id))
 	return u
 
 
@@ -71,16 +77,13 @@ static func _apply_node(u: NxUnit, n: Dictionary) -> void:
 		"movement": u.movement += int(n.value)
 		"speed": u.speed += int(n.value)
 		"copies": u.copies += int(n.value)
-		"copies_start": u.copies_start += int(n.value)
 		"copy_rounds": u.copy_rounds = maxi(1, u.copy_rounds - int(n.value))
-		"statue_hits": u.statue_hits += int(n.value)
+		"power": u.power += int(n.value)
 		"statue_moves": u.statue_moves = true
-		"statue_strides": u.statue_strides = true
-		"copy_hp": u.copy_hp_more += int(n.value)
 		"trait":
 			if not u.traits.has(StringName(n.target)):
 				u.traits.append(StringName(n.target))
-		"damage", "push", "cost", "reach", "shape", "hits", "also", "twist", "uses", "larger":
+		"damage", "push", "cost", "reach", "shape", "hits", "also", "twist", "uses", "larger", "wider":
 			for c in u.skills:
 				if String(c.id) != String(n.get("target", "")):
 					continue
@@ -92,6 +95,11 @@ static func _apply_node(u: NxUnit, n: Dictionary) -> void:
 					"hits": c.hits = int(c.get("hits", 1)) + int(n.value)
 					"uses": c.uses += int(n.value)
 					"larger": c.larger = int(c.get("larger", 0)) + int(n.value)
+					"wider":              # of a pool: a step larger, or further where the skill has a reach
+						if c.kind in NxContent.REACH_KINDS:
+							c.reach += int(n.value)
+						else:
+							c.shape = NxContent.SHAPE_NEXT.get(c.shape, BattleTerms.SPECIAL_NEXT.get(c.shape, c.shape))
 					"also": c.also = StringName(n.value)
 					"twist": c.twists.append(StringName(n.value))
 					"shape":

@@ -12,4 +12,7 @@ look_color = Color(0.3, 0.5, 0.6, 1)
 kin = &"kin_flora"
 element = &"elem_water"
 signature = &"lilymoat"
+hp = 4
+speed = 39
 masteries = Array[Dictionary]([{"name": "Drowning Pond", "effect": "trait", "value": "drown"}, {"name": "Floating Leaves", "effect": "trait", "value": "flowfed"}])
+ways = Array[Dictionary]([{"name": "Marsh", "text": "Who comes near is pulled in and held.", "stats": ["hp", "power", "hp", "power"], "slots": ["learn_snare", "kin_passive", "kin_up1@thrash", "own_up1"], "carried": ["snare", "thrash"]}, {"name": "Flood", "text": "Turns the Flows round its Statue against everyone.", "stats": ["movement", "hp", "movement", "hp"], "slots": ["learn_hightide", "elem_up1@wave", "elem_up2@wave", "elem_statue"], "carried": ["hightide", "thrash"]}])

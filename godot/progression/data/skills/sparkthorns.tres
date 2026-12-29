@@ -14,4 +14,4 @@ push = 0
 shape = &"line2"
 reach = 0
 also = &"chain"
-upgrades = Array[Dictionary]([{"name": "Fierce Spark Thorns", "effect": "damage", "value": 1}, {"name": "Long Spark Thorns", "effect": "shape", "value": "line3"}, {"name": "Forked Spark Thorns", "effect": "also", "value": "chainall"}])
+upgrades = Array[Dictionary]([{"name": "Long Spark Thorns", "effect": "shape", "value": "line3"}, {"name": "Forked Spark Thorns", "effect": "also", "value": "chainall"}])

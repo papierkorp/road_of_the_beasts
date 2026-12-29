@@ -6,6 +6,9 @@ extends RefCounted
 const BUDGET := 2500
 ## So many actions of a turn it looks ahead at most: with free steps a turn has no end of its own.
 const DEEPEST := 60
+## What a Statue that stands is worth, and each Power left in it (drafts).
+const STATUE := 40.0
+const POWER := 9.0
 
 ## Ways to the nearest enemy Statue, by the squares the Statues stand on.
 static var _ways := {}
@@ -172,7 +175,7 @@ static func _key(b: NxBattle) -> String:
 	var key := "%d|%d|%s|%d|%s|%d|%d" % [u.index, u.ap, str(u.used), hash(b.terrain), str(b.tamer().used), b.bolts.size(), b.again]
 	key += "|%d|%d|%d" % [b.units.size(), mini(u.walked, 2), int(not u.pending.is_empty()) + 2 * int(b.aiming)]
 	for x in b.units:
-		key += "|%d,%d,%d,%d,%d,%d,%d,%d" % [x.pos.x, x.pos.y, x.hp, x.guard, x.still, x.pace, x.boost, x.stride + 4 * x.held]
+		key += "|%d,%d,%d,%d,%d,%d,%d,%d" % [x.pos.x, x.pos.y, x.hp, x.guard, x.still, x.pace + 16 * x.pace_next, x.boost, x.stride + 4 * x.held]
 		key += ",%d,%d,%d,%d,%d,%d" % [x.haste_next, x.grown, x.burning, x.free_steps, x.chase, x.gripped]
 		key += ",%d,%d" % [x.max_ap, hash(x.gained)]
 		key += ",%d,%d,%d,%d,%d,%d" % [x.stoked, x.barbed, x.ebbing, x.further, x.via, x.bloomed]
@@ -201,11 +204,11 @@ static func score(b: NxBattle, side: int) -> float:
 		var mine := u.side == side
 		var sign := 1.0 if mine else -1.0
 		if u.statue:
-			total += (60.0 + 15.0 * (u.hp - 1)) * sign
+			total += (STATUE + POWER * u.hp) * sign
 			if edge_near and b.on_edge(u.pos):
 				total -= 50.0 * sign
 			continue
-		total += (7.0 + 1.0 * u.hp + 0.3 * u.pace + 1.2 * u.boost) * sign
+		total += (6.0 + 1.0 * u.hp + 0.5 * u.pace_next + 1.2 * u.boost) * sign
 		total += (0.08 * u.haste_next + 1.5 * u.grown + (2.0 if u.ward else 0.0) + (1.0 if u.brace else 0.0) - (5.0 if u.burning > 0 else 0.0)) * sign
 		total += (1.5 * u.bloomed + 1.2 * u.stoked + 0.8 * u.barbed + 0.6 * u.ebbing + 0.8 * u.further + (0.8 if u.tempered else 0.0) + (0.8 if u.fast else 0.0) - (3.0 if u.sprout else 0.0) + 0.4 * u.lasting.size() + (0.4 if u.bright else 0.0)) * sign
 		if not u.traits.is_empty():                 # what its body will give it here, and what it gave for good
@@ -237,16 +240,18 @@ static func score(b: NxBattle, side: int) -> float:
 
 
 ## What it is worth that `t` stands in an announced attack of `dmg` damage, seen from `side`. A Copy may still
-## leave: it counts little. An own Statue in an attack weighs more than an enemy's: the attack that stands already
-## acts before one announced now, and the last Statue is the battle.
+## leave: it counts little, more where its fall takes the last Power of its Statue. An own Statue in an attack weighs more
+## than an enemy's: the attack that stands already acts before one announced now, and the last Statue is the battle.
 static func _held(b: NxBattle, t: NxUnit, dmg: int, side: int) -> float:
 	if not t.statue:
-		return 3.0 if dmg >= t.hp else 3.0 * dmg / t.hp
+		if dmg < t.hp:
+			return 2.0 * dmg / t.hp
+		return 4.0 if t.copy_of < 0 or t.sprout or b.units[t.copy_of].hp > NxBattle.FALL_POWER else 12.0
 	if t.guard > 0:
 		return 0.0
-	if t.hp > 1:
-		return 12.0
-	var last := b.statues_of(t.side).size() == 1
+	if t.hp > NxBattle.HIT_POWER:
+		return POWER * NxBattle.HIT_POWER * 0.8
+	var last := b.statues_of(t.side).size() == 1 or (b.fallen_lose > 0 and b.statue_falls.filter(func(f: Vector2i) -> bool: return f.x == t.side).size() >= b.fallen_lose - 1)
 	return (150.0 if last else 45.0) if t.side == side else (60.0 if last else 30.0)
 
 

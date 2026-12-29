@@ -12,4 +12,6 @@ look_color = Color(0.6, 0.5, 0.35, 1)
 kin = &"kin_scaled"
 element = &"elem_earth"
 signature = &"sanddive"
+hp = 4
+speed = 40
 masteries = Array[Dictionary]([{"name": "Quicksand", "effect": "trait", "value": "quicksand"}, {"name": "Dune Sea", "effect": "also", "value": "twice"}])

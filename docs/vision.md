@@ -56,7 +56,7 @@ flowchart LR
 
 ## 6. Balance
 
-The numbers are working values; they hold for the kinds of monsters (Loner, Pair, Flock) and for other choices that stand beside each other.
+The numbers are working values; they hold for the two ways to win (hunting Statues, hunting Copies) and for other choices that stand beside each other.
 
 - **A frame, no even split:** on average each wins 40 to 60 of 100 battles; a single pairing or stage may go as far as 35 : 65.
 - **Not every way is equally good at all times:** one may be stronger early, another late or against certain opponents. What makes them different is not smoothed out within the frame.

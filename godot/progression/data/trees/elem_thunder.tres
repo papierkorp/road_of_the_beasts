@@ -9,4 +9,4 @@ display_name = "Thunder"
 special = "Far, with a light mark on a second square of its choice. Slows an enemy, or hastens itself."
 skills = Array[StringName]([&"thunderstrike", &"jolt", &"quicken"])
 statue_trait = &"freshcall"
-statue_paths = Array[StringName]([&"call", &"plinth"])
+upgrades = Array[Dictionary]([{"name": "Leaping Spark", "effect": "twist", "value": "chain"}, {"name": "Vast Thunder", "effect": "wider", "value": 1}, {"name": "Fierce Thunder", "effect": "damage", "value": 1}])

@@ -12,4 +12,7 @@ look_color = Color(0.6, 0.75, 0.7, 1)
 kin = &"kin_beast"
 element = &"elem_wind"
 signature = &"galewake"
+hp = 4
+speed = 55
 masteries = Array[Dictionary]([{"name": "Second Wind", "effect": "also", "value": "twice"}, {"name": "Pack Call", "effect": "copy_rounds", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])
+ways = Array[Dictionary]([{"name": "Runner", "text": "Is everywhere: runs, leaps in and pushes.", "stats": ["movement", "hp", "movement", "hp"], "slots": ["learn_pounce", "kin_passive", "kin_up1@pounce", "own_up1"], "carried": ["pounce", "maul"]}, {"name": "Gale", "text": "Strikes from afar and steps aside.", "stats": ["power", "movement", "hp", "power"], "slots": ["elem_up2@windblade", "elem_up1@windblade", "learn_longwind", "elem_statue"], "carried": ["longwind", "maul"]}])

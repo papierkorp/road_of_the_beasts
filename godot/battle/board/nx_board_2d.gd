@@ -38,6 +38,8 @@ const LOOKS: Array[StringName] = [&"meadow", &"snow", &"desert", &"mountain"]
 const LOOK_DEFAULT := &"meadow"
 const BLOCK_SIZE := 0.84         # the width of the picture of a Block against a square
 const FLOW_SIZE := 0.8        # the picture of a Flow against a square
+## The size of the figure of a Statue against that of a Copy: it is small and grey, so that a Copy stands out.
+const STATUE_SIZE := 0.72
 const STONE := Color(0.62, 0.58, 0.52)      # the disc under what stands and belongs to no side
 const WATER := Color(0.45, 0.7, 0.9)
 const MUTE := Color(0.5, 0.45, 0.38)
@@ -236,7 +238,7 @@ func _make_monster(u: NxUnit) -> Node2D:
 		var look := u.look.duplicate()
 		look["color"] = STONE.lightened(0.15) if u.statue else Color(look.get("color", Color(0.6, 0.6, 0.6))).lerp(MUTE, 0.28)
 		var body := MonsterBody.of_look(look)          # a Statue: its monster in stone, on the plinth of its side
-		var size := 1.1 if u.statue else 1.0
+		var size := STATUE_SIZE if u.statue else 1.0
 		body.view_yaw = deg_to_rad(BodyFigure.CAM_YAW)
 		body.face(facing, true)
 		body.fell.connect(func() -> void: root.visible = false)
@@ -251,6 +253,11 @@ func _make_monster(u: NxUnit) -> Node2D:
 		s.name = "Sprite"
 		s.texture = view.get_texture()
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		if u.statue:
+			var stone := ShaderMaterial.new()
+			stone.shader = preload("res://look/figures/stone.gdshader")
+			s.material = stone
+			body.still()
 		root.add_child(s)
 		_place_sprite(root, size)
 	var plate := Node2D.new()
@@ -324,13 +331,13 @@ func _draw_plate(n: Node2D, u: NxUnit) -> void:
 	var w := _t * 0.8
 	var top := -_t * (0.7 - 0.17)          # the feet stand 0.2 below the middle of the square
 	var y := _t * 0.13
-	if u.statue:                              # no HP: the hits it stands, as diamonds
+	if u.statue:                              # no HP: its Power, a diamond each
 		var text := u.mould.name.to_upper()
 		var fs := int(_t * 0.15)
 		var tw := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		n.draw_string_outline(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 8, Color(UiTheme.PAPER_LIGHT, 0.95))
 		n.draw_string(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.SIDE[u.side].darkened(0.35))
-		var pip := _t * 0.11
+		var pip := _t * minf(0.11, 0.6 / u.hp)      # many of them still stand on its square
 		for k in u.hp:
 			var at := Vector2((k - (u.hp - 1) / 2.0) * pip * 1.5, y + pip * 0.9)
 			var rim := PackedVector2Array([at + Vector2(0, -pip), at + Vector2(pip * 0.7, 0), at + Vector2(0, pip), at + Vector2(-pip * 0.7, 0)])

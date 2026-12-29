@@ -12,4 +12,6 @@ look_color = Color(0.6, 0.6, 0.65, 1)
 kin = &"kin_scaled"
 element = &"elem_metal"
 signature = &"tailwhirl"
+hp = 4
+speed = 46
 masteries = Array[Dictionary]([{"name": "Full Swing", "effect": "trait", "value": "halfturn"}, {"name": "Dizzying Tail", "effect": "trait", "value": "dizzy", "more": [{"effect": "also", "value": "twice"}]}])

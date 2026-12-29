@@ -12,4 +12,6 @@ look_color = Color(0.32, 0.32, 0.38, 1)
 kin = &"kin_stone"
 element = &"elem_shadow"
 signature = &"tombecho"
+hp = 4
+speed = 35
 masteries = Array[Dictionary]([{"name": "Open Tomb", "effect": "also", "value": "gate2"}, {"name": "Second Tomb", "effect": "trait", "value": "clamshut", "more": [{"effect": "twist", "value": "slow"}]}])

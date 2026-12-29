@@ -15,4 +15,4 @@ shape = &"front"
 reach = 0
 gives = {"speed": 30}
 lesser = {"speed": 10}
-upgrades = Array[Dictionary]([{"name": "Quick Gallop", "effect": "speed", "value": 10}, {"name": "Quicker Gallop", "effect": "speed", "value": 10}, {"name": "Storm Gallop", "effect": "speed", "value": 10}])
+upgrades = Array[Dictionary]([{"name": "Quick Gallop", "effect": "speed", "value": 10}, {"name": "Long Gallop", "effect": "movement", "value": 1}])

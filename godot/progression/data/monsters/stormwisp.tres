@@ -12,4 +12,6 @@ look_color = Color(0.5, 0.5, 0.75, 1)
 kin = &"kin_spirit"
 element = &"elem_thunder"
 signature = &"balllightning"
+hp = 4
+speed = 49
 masteries = Array[Dictionary]([{"name": "Bright Core", "effect": "trait", "value": "ballward"}, {"name": "Flicker Back", "effect": "copy_rounds", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])

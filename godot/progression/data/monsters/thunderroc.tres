@@ -12,5 +12,6 @@ look_color = Color(0.5, 0.5, 0.75, 1)
 kin = &"kin_winged"
 element = &"elem_thunder"
 signature = &"stormfront"
-company = &"loner"
+hp = 5
+speed = 36
 masteries = Array[Dictionary]([{"name": "Storm Wings", "effect": "trait", "value": "juggernaut"}, {"name": "Eye of the Storm", "effect": "trait", "value": "stormeye"}])

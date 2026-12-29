@@ -12,4 +12,6 @@ look_color = Color(0.3, 0.52, 0.62, 1)
 kin = &"kin_flora"
 element = &"elem_water"
 signature = &"reedmaze"
+hp = 4
+speed = 38
 masteries = Array[Dictionary]([{"name": "Choking Reeds", "effect": "twist", "value": "hold"}, {"name": "Spring Flood", "effect": "copy_rounds", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])

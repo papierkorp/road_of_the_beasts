@@ -9,4 +9,4 @@ display_name = "Scaled"
 special = "Runs straight into others: it pushes with its rushes, coils around who stands beside it, and slips away leaving its skin as a Block."
 passive = &"runup"
 skills = Array[StringName]([&"ram", &"coil", &"shed"])
-masteries = Array[StringName]([&"strongarm", &"shedward", &"fullrun"])
+upgrades = Array[Dictionary]([{"name": "Long Body", "effect": "wider", "value": 1}, {"name": "Numbing Scales", "effect": "twist", "value": "slow"}])

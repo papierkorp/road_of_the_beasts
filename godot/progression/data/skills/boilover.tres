@@ -13,5 +13,5 @@ damage = 1
 push = 0
 shape = &"front"
 reach = 0
-also = &"pour"
-upgrades = Array[Dictionary]([{"name": "Long Boil Over", "effect": "shape", "value": "line2"}, {"name": "Fierce Boil Over", "effect": "damage", "value": 1}, {"name": "Quick Boil Over", "effect": "cost", "value": 1}])
+also = &"undertow"
+upgrades = Array[Dictionary]([{"name": "Long Boil Over", "effect": "shape", "value": "line2"}, {"name": "Quick Boil Over", "effect": "cost", "value": 1}])

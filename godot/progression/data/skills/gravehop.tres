@@ -13,4 +13,4 @@ damage = 1
 push = 0
 shape = &"front"
 reach = 2
-upgrades = Array[Dictionary]([{"name": "Fierce Grave Hop", "effect": "damage", "value": 1}, {"name": "Strong Grave Hop", "effect": "push", "value": 1}, {"name": "Long Grave Hop", "effect": "reach", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Strong Grave Hop", "effect": "push", "value": 1}, {"name": "Long Grave Hop", "effect": "reach", "value": 1}])
