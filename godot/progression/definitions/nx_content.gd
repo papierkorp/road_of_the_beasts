@@ -59,19 +59,20 @@ const STATUE_TREE := &"statue"
 ## The effects of a node that raise what a monster gives its Statue.
 const STATUE_EFFECTS: Array[String] = ["copies", "copies_start", "copy_rounds", "statue_hits", "statue_moves", "statue_strides", "copy_hp"]
 const SPECIAL_STAGE := 3
-## The two nodes for its Copies a monster has in its own branch, by its body (`NxMonster.company`). Before them every
+## The one or two nodes for its Copies a monster has in its own branch, by its body (`NxMonster.company`). Before them every
 ## monster starts alike: 1 Copy at the start and at one time, a fallen one is back after 2 rounds (`NxUnit`).
 const COMPANIES := {
 	&"loner": [
-		{id = "own_copies_1", name = "Lone Strength", needs = "", effect = "ap", target = "", value = 1, tier = 1, price = 40},
-		{id = "own_copies_2", name = "Great Body", needs = "", effect = "hp", target = "", value = 3, tier = 3}],
+		{id = "own_copies_1", name = "Swift Return", needs = "", effect = "copy_rounds", target = "", value = 1, tier = 1},
+		{id = "own_copies_2", name = "Hard Statue", needs = "", effect = "statue_hits", target = "", value = 1, tier = 3, price = 40}],
 	&"pair": [
-		{id = "own_copies_1", name = "Second Copy", needs = "", effect = "copies", target = "", value = 1, tier = 1},
-		{id = "own_copies_2", name = "Side by Side", needs = "own_copies_1", effect = "trait", target = "paired", value = 0, tier = 3, price = 40}],
+		{id = "own_copies_1", name = "Second Copy", needs = "", effect = "copies", target = "", value = 1, tier = 1, more = [{effect = "copy_hp", target = "", value = -2}]}],
 	&"flock": [
-		{id = "own_copies_1", name = "Second Copy", needs = "", effect = "copies", target = "", value = 1, tier = 1},
-		{id = "own_copies_2", name = "Third Copy", needs = "own_copies_1", effect = "copies", target = "", value = 1, tier = 3, price = 40}],
+		{id = "own_copies_1", name = "Second Copy", needs = "", effect = "copies", target = "", value = 1, tier = 1, more = [{effect = "copy_hp", target = "", value = -2}]},
+		{id = "own_copies_2", name = "Third Copy", needs = "own_copies_1", effect = "copies", target = "", value = 1, tier = 3, price = 40, more = [{effect = "copy_hp", target = "", value = -2}]}],
 }
+## What a Loner has in place of Quick Call, which would give it nothing after Swift Return: the other keys of the node stay.
+const LONER_CALL := {name = "Sturdy Copies", effect = "copy_hp", value = 3, price = 20}
 ## The stages at which an Element opens its three skills: its attack is known, the second can be learned at once.
 const ELEMENT_TIERS: Array[int] = [1, 1, 3]
 const TALENT_NODES: Array[int] = [3, 4, 6]
@@ -168,10 +169,27 @@ static func nodes(sp: NxMonster, nature: StringName = &"", specials: Array = [])
 	_ensure()
 	var out: Array[Dictionary] = []
 	out.append_array(own_nodes(sp))
-	out.append_array(tree_nodes(sp.kin, known(sp)))
-	out.append_array(tree_nodes(sp.element, known(sp)))
+	out.append_array(kin_nodes(sp))
+	out.append_array(element_nodes(sp))
 	out.append_array(stat_nodes(nature))
 	out.append_array(special_nodes(specials))
+	return out
+
+
+## The branches of its Kin and its Element as this monster has them.
+static func kin_nodes(sp: NxMonster) -> Array[Dictionary]:
+	return _for_its_copies(sp, tree_nodes(sp.kin, known(sp)))
+
+
+static func element_nodes(sp: NxMonster) -> Array[Dictionary]:
+	return _for_its_copies(sp, tree_nodes(sp.element, known(sp)))
+
+
+static func _for_its_copies(sp: NxMonster, out: Array[Dictionary]) -> Array[Dictionary]:
+	if sp.company == &"loner":
+		for k in out.size():
+			if out[k].effect == "copy_rounds":
+				out[k] = out[k].merged(LONER_CALL, true)
 	return out
 
 
@@ -221,7 +239,7 @@ static func skill_nodes(id: StringName, tier: int, known: bool) -> Array[Diction
 	return out
 
 
-## The small branch of a monster itself: the three upgrades of its own skill, the two nodes for its Copies and, at Immortal, its two masteries: a
+## The small branch of a monster itself: the three upgrades of its own skill, the nodes for its Copies and, at Immortal, its two masteries: a
 ## passive, a change to its own skill or something for its Statue.
 static func own_nodes(sp: NxMonster) -> Array[Dictionary]:
 	var out := skill_nodes(sp.signature, 1, true)
@@ -546,7 +564,7 @@ static func _node_text(n: Dictionary) -> String:
 		"statue_hits": return "its Statue stands %d more announced attack" % n.value
 		"statue_moves": return "its own side can push and pull its Statue, 1 square per action"
 		"statue_strides": return "its Statue goes as far as the skill pushes or pulls"
-		"copy_hp": return "its Copies have %d HP more" % n.value
+		"copy_hp": return "its Copies have %d HP more" % n.value if n.value > 0 else "its Copies have %d HP less, at least 1" % -n.value
 		"learn": return BattleTerms.card_text(card(StringName(n.target)))
 		"gift": return BattleTerms.gives_text({gives = gift(StringName(n.target))})
 		"uses": return "%s: %d more use a battle" % [target, n.value]

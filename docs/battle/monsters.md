@@ -18,13 +18,15 @@ What a monster is and how it grows. The battle: [battle.md](battle.md).
 - **An attack asks, a Kin answers:** a monster starts with three skills, the attack of its Element, the first of its Kin, which acts at once, and its own; the others are learned. Only own skills deal damage at once.
 - **An own skill is of one of four kinds:** a hunter of Statues (one more announced attack, of an odd shape) · a hunter of Copies (damage at once, 1 at first) · a body (more of a stat) · a trick (a rule of its own). The two monsters of a pair are of different kinds.
 - **Every monster starts with the same stats** and trains them ([§6](#6-growth)).
-- **How many Copies it has comes from nodes:** every Statue starts with 1 Copy, has 1 at one time and calls a fallen one again after 2 rounds. Two nodes in the monster's own branch change that, by its body; Statue nodes add to it ([§5](#5-the-statue)). Loner, Pair and Flock are words for sorting, no rule; a Pair is the norm. Flocks: the whole Kin Swarm, Razorcrow, Duskbat, Gloomcap. Loners, single giants: Abysskraken, Bellwarden, Cinderdrake, Cragboar, Lavagolem, Mossback, Quarrybear, Riverclaw, Rootcrag, Stormjiao, Thunderroc, Tidewyrm, Voidgazer.
+- **How many Copies it has comes from nodes:** every Statue starts with 1 Copy, has 1 at one time and calls a fallen one again after 2 rounds. One or two nodes in the monster's own branch change that, by its body; Statue nodes add to it ([§5](#5-the-statue)). Loner, Pair and Flock are words for sorting, no rule; a Pair is the norm. Flocks: the whole Kin Swarm, Razorcrow, Duskbat, Gloomcap. Loners, single giants: Abysskraken, Bellwarden, Cinderdrake, Cragboar, Lavagolem, Mossback, Quarrybear, Riverclaw, Rootcrag, Stormjiao, Thunderroc, Tidewyrm, Voidgazer.
 
-| | From Qi Gathering | From Core | With both |
+| | From Qi Gathering | From Core | With all |
 |---|---|---|---|
-| **Loner** | Lone Strength (40 SP): 1 AP | Great Body (20 SP): 3 HP | 1 Copy |
-| **Pair** | Second Copy (20 SP): 1 more at one time | Side by Side (40 SP): 1 AP more in a turn that begins beside another Copy of its Statue | 2 Copies at one time |
-| **Flock** | Second Copy (20 SP) | Third Copy (40 SP) | 3 Copies at one time |
+| **Loner** | Swift Return (20 SP): a fallen Copy is back 1 round sooner | Hard Statue (40 SP): the Statue stands 1 more announced attack | 1 Copy, back in the next round; 2 hits |
+| **Pair** | Second Copy (20 SP): 1 more at one time, its Copies have 2 HP less | — | 2 Copies at one time, 2 HP less |
+| **Flock** | Second Copy (20 SP), as a Pair | Third Copy (40 SP): 1 more, 2 HP less again | 3 Copies at one time, 4 HP less |
+
+The HP a node takes counts for every Copy of the monster; a Copy never has less than 1.
 
 A wild monster learns them first.
 
@@ -81,7 +83,7 @@ The Element gives **the announced attack,** always with its monster: 2 AP, 2 dam
 |---|---|---|
 | **Kin** | up to 12 | its passive (Qi Gathering) · its skills (the second at Foundation, the special one at Core) and their upgrades · 1 skill slot (Immortal) · three masteries: for its first skill, its special one, its passive |
 | **Element** | up to 12 | the upgrades of its attack · 2 skills (Qi Gathering, Core) and their upgrades · its Statue: a trait, two paths, each with a mastery ([§5](#5-the-statue)) |
-| **The monster itself** | up to 5 | the upgrades of its own skill · two nodes for its Copies ([§1](#1-a-monster)) · two masteries ([§8](#8-the-monsters)) |
+| **The monster itself** | up to 5 | the upgrades of its own skill · one or two nodes for its Copies ([§1](#1-a-monster)) · two masteries ([§8](#8-the-monsters)) |
 | **Stat branch** | the trainings | the four stats ([§6](#6-growth)) · three masteries; one of four branches, drawn |
 | **Special branch** | 3 to 6 | own skills of other monsters ([§7](#7-talent-and-the-special-pool)); opens at Core; no mastery |
 
@@ -93,10 +95,12 @@ The Statue and the Copies **share the skill points** of their monster. The Eleme
 
 | Path | Foundation | Immortal: its mastery |
 |---|---|---|
-| Stone | Firm Stone (60 SP): the Statue stands 2 announced attacks | Unbroken Stone: it stands one more; 3 hits are the exception |
+| Stone | Firm Stone (60 SP): the Statue stands 2 announced attacks | Unbroken Stone: it stands one more |
 | Host | Further Copy (40 SP): 1 more Copy at one time | Vanguard: 2 more Copies stand at the start |
-| Call | Quick Call (40 SP): the missing Copies come after 1 round | Hale Call: its Copies have 5 HP more |
+| Call | Quick Call (40 SP): the missing Copies come after 1 round; a Loner has Sturdy Copies (20 SP) in its place: its Copies have 3 HP more | Hale Call: its Copies have 5 HP more |
 | Plinth | Sworn Plinth (20 SP): its own side can push and pull the Statue, 1 square per action | Striding Plinth: it goes as far as the skill moves and stands one more hit |
+
+Hits add up without a limit: a Loner with Hard Statue, Firm Stone and Unbroken Stone has a Statue of 4.
 
 ## 6. Growth
 
@@ -108,8 +112,8 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 4 steps each, as for
 | Price | What costs it | Full | 25 % off |
 |---|---|---|---|
 | Normal | every node not named below | 20 | 15 |
-| Strong | a skill slot, Further Copy, Quick Call, Lone Strength, Side by Side, Third Copy | 40 | 30 |
-| Greatest | a hit more for the Statue | 60 | 45 |
+| Strong | a skill slot, Further Copy, Quick Call, Third Copy, Hard Statue | 40 | 30 |
+| Greatest | Firm Stone | 60 | 45 |
 
 - **A wild monster and one of another tamer** have every branch open and pay the full price, those of tamers of later regions 25 % less. A caught one keeps its rank and what it has learned.
 - **Skills carried:** 2 at Qi Gathering and Foundation, 3 at Core and Immortal; one more by the slot of its Kin. **Its own skill and the attack of its Element are always with it and take no place;** the first skill of its Kin takes one. Which skills it carries is chosen before the battle.

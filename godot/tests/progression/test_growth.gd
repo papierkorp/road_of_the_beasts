@@ -199,9 +199,10 @@ func test_every_monster_starts_alike_and_its_own_branch_holds_the_nodes_for_its_
 		return [u.copies_start, u.copies, u.copy_rounds, u.max_hp, u.max_ap]
 	for id: StringName in [&"cragboar", &"lancefin", &"razorcrow"]:
 		assert_array(its.call(id, [])).is_equal([1, 1, 2, 1, 2])
-	assert_array(its.call(&"lancefin", ["own_copies_1", "own_copies_2"]).slice(0, 2)).is_equal([1, 2])
-	assert_array(its.call(&"razorcrow", ["own_copies_1", "own_copies_2"]).slice(0, 2)).is_equal([1, 3])
-	assert_array(its.call(&"cragboar", ["own_copies_1", "own_copies_2"])).is_equal([1, 1, 2, 4, 3])
+	assert_array(its.call(&"lancefin", ["own_copies_1"]).slice(0, 3)).is_equal([1, 2, 2])
+	assert_array(its.call(&"razorcrow", ["own_copies_1", "own_copies_2"]).slice(0, 3)).is_equal([1, 3, 2])
+	assert_array(its.call(&"cragboar", ["own_copies_1", "own_copies_2"])).is_equal([1, 1, 1, 1, 2])
+	assert_int(NxBuild.monster(_who(&"cragboar", ["own_copies_2", "st_hits", "statue_mastery_stone"])).statue_hits).is_equal(4)      # no limit
 	assert_array(its.call(&"cragboar", ["st_copies"]).slice(0, 2)).is_equal([1, 2])      # Further Copy adds to it
 	var rng := RandomNumberGenerator.new()
 	for id in NxContent.species_ids():
@@ -209,23 +210,30 @@ func test_every_monster_starts_alike_and_its_own_branch_holds_the_nodes_for_its_
 		assert_bool(Growth.random_monster(id, 0, rng).nodes.has("own_copies_1")).is_true()      # a wild one shows what it is
 
 
-func test_side_by_side_counts_beside_another_copy_of_its_statue() -> void:
-	var m := NxBuild.monster(_who(&"lancefin", ["own_copies_1", "own_copies_2"]))
-	NxBattle.SIZE = 7
-	var x := NxBattle.new()
-	x.terrain.resize(49)
-	x.edge_falls = false
-	x._raise_statue(0, 0, m, Vector2i(0, 0))
-	x._raise_statue(0, 1, m, Vector2i(6, 6))
-	NxBattle._mould(m, 0)
-	for st in [0, 0, 1]:
-		x._call_copy(x.units[st])
-	x.units[2].pos = Vector2i(3, 3)
-	x.units[3].pos = Vector2i(3, 5)
-	x.units[4].pos = Vector2i(3, 2)                                # of another Statue: does not count
-	assert_int(x.place_ap(x.units[2])).is_equal(0)
-	x.units[3].pos = Vector2i(3, 4)
-	assert_int(x.place_ap(x.units[2])).is_equal(1)
+func test_a_further_copy_costs_all_copies_hp_but_never_the_last() -> void:
+	var hp := func(id: StringName, nodes: Array, trained: int) -> int:
+		var u := NxBuild.monster(_who(id, nodes))
+		u.max_hp = trained
+		return NxBattle.copy_hp(u)
+	assert_array([1, 2, 3, 6].map(func(n: int) -> int: return hp.call(&"lancefin", ["own_copies_1"], n))).is_equal([1, 1, 1, 4])
+	assert_array([1, 5, 6].map(func(n: int) -> int: return hp.call(&"razorcrow", ["own_copies_1", "own_copies_2"], n))).is_equal([1, 1, 2])
+	var second: Dictionary = NxContent.COMPANIES[&"pair"][0]
+	assert_str(NxContent.node_text(second)).contains("2 HP less, at least 1")
+	assert_array(NxCategory.of(second)).is_equal([&"statue/copies"])      # the price is no category
+
+
+func test_a_loner_has_hp_for_its_copies_in_place_of_quick_call() -> void:
+	var with: Array[StringName] = []
+	for id in NxContent.species_ids():
+		var sp := NxContent.species(id)
+		for n in NxContent.nodes(sp).filter(func(o: Dictionary) -> bool: return o.id == "st_rounds"):
+			assert_str(n.effect).is_equal("copy_hp" if sp.company == &"loner" else "copy_rounds")
+			if sp.company == &"loner":
+				with.append(id)
+	assert_array(with).is_equal([&"abysskraken", &"cinderdrake", &"lavagolem", &"stormjiao", &"thunderroc", &"voidgazer"])
+	assert_int(_price(_who(&"lavagolem"), "st_rounds")).is_equal(20)
+	var plain := NxBuild.monster(_who(&"lavagolem"))
+	assert_int(NxBattle.copy_hp(NxBuild.monster(_who(&"lavagolem", ["st_rounds", "statue_mastery_call"])))).is_equal(NxBattle.copy_hp(plain) + 8)
 
 
 func test_every_node_has_a_category() -> void:

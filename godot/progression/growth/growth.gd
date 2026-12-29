@@ -123,8 +123,8 @@ static func nodes(g: Dictionary, branch: String) -> Array[Dictionary]:
 	var sp := NxContent.species(g.species)
 	match branch:
 		"own": return NxContent.own_nodes(sp)
-		"kin": return NxContent.tree_nodes(sp.kin, NxContent.known(sp))
-		"element": return NxContent.tree_nodes(sp.element, NxContent.known(sp))
+		"kin": return NxContent.kin_nodes(sp)
+		"element": return NxContent.element_nodes(sp)
 		"stats":
 			return NxContent.stat_nodes(g.nature, int(g.get("talent", 1)))
 	return NxContent.special_nodes(g.specials)

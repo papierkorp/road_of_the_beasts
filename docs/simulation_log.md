@@ -1359,3 +1359,56 @@ Three against three, 7 × 7:
 - **With Side by Side** the kinds are near each other one against one; three against three the Pair falls behind, on 48 battles a row.
 
 **Limits:** what is built joins B and C, which were not measured together. A row of 640 battles is good for about 4 points of 100, of 200 for 7, of 48 for 14. The AI plans one turn ahead. Indications only.
+
+## S079 · 2026-12-29 · Copies for HP, a Better Statue for the Loner
+
+**Asked for by the user:** go on measuring to find the best nodes for the Copies, first with the levers of Statue and Copies, then with less HP as the price of a Copy. Up to 75 % of the CPU.
+
+**Setup:** copies of the working tree after 60db895 with other nodes; else as [S078](#s078--2026-12-28--the-nodes-for-the-copies): `mirror`, `company=`, no tamers, 5 × 5 one against one, 7 × 7 three against three, AI on both sides, seeds from 11000. Quick Call and Hale Call are banned on both sides (`ban=st_rounds:st_rounds`) but where the row says so. A Copy has at least 1 HP. Against a Pair a Flock is measured at ranks 9 and 13 alone: before Core they are the same.
+
+**A, built after it.** Loner: a Copy back 1 round sooner (20 SP), 1 hit more for the Statue (40). Pair: Second Copy for 2 HP less (20), no second node. Flock: the same, and Third Copy for 2 HP less again (40).
+
+| Teams | First | Second | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | First / second / draw | First wins of 100 | by rank |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 : 1 | Flock | Pair | 200 | 3.54 | 72 | 34 | 92 / 107 / 1 | 46 | 9: 44 · 13: 48 |
+| 1 : 1 | Loner | Flock | 200 | 3.90 | 43 | 40 | 108 / 90 / 2 | 54 | 9: 56 · 13: 54 |
+| 1 : 1 | Loner | Pair | 400 | 3.76 | 94 | 71 | 185 / 210 / 5 | 47 | 1: 49 · 5: 36 · 9: 50 · 13: 54 |
+| 3 : 3 | Flock | Pair | 64 | 4.50 | 7 | 14 | 28 / 34 / 2 | 45 | 9: 48 · 13: 42 |
+| 3 : 3 | Loner | Flock | 64 | 5.17 | 3 | 24 | 29 / 30 / 5 | 49 | 9: 45 · 13: 53 |
+| 3 : 3 | Loner | Flock, with Quick Call | 32 | 4.50 | 6 | 10 | 16 / 16 / 0 | 50 | 9: 50 · 13: 50 |
+| 3 : 3 | Loner | Pair, with Quick Call | 64 | 4.66 | 7 | 19 | 31 / 31 / 2 | 50 | 9: 44 · 13: 56 |
+| 3 : 3 | Loner | Pair | 128 | 4.99 | 12 | 47 | 53 / 65 / 10 | 45 | 1: 44 · 5: 44 · 9: 48 · 13: 45 |
+
+**B:** as A, but Second Copy costs no HP, and the Third Copy of the Flock (40 SP, 2 HP less) also lets it start with 2.
+
+| Teams | First | Second | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | First / second / draw | First wins of 100 | by rank |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 : 1 | Flock | Pair | 200 | 3.04 | 97 | 16 | 123 / 77 / 0 | 62 | 9: 56 · 13: 67 |
+| 1 : 1 | Loner | Pair | 400 | 3.77 | 91 | 71 | 170 / 225 / 5 | 43 | 1: 45 · 5: 30 · 9: 44 · 13: 52 |
+| 3 : 3 | Flock | Pair | 64 | 4.14 | 13 | 11 | 49 / 13 / 2 | 78 | 9: 75 · 13: 81 |
+| 3 : 3 | Loner | Pair | 128 | 4.91 | 11 | 39 | 50 / 73 / 5 | 41 | 1: 39 · 5: 47 · 9: 33 · 13: 45 |
+
+**A with 3 HP more in the first node of the Loner, which then costs 40 SP;** ended early:
+
+| Teams | First | Second | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | First / second / draw | First wins of 100 | by rank |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 : 1 | Loner | Pair | 300 | 3.85 | 65 | 67 | 143 / 157 / 0 | 48 | 1: 39 · 5: 49 · 9: 55 · 13: 48 |
+| 3 : 3 | Loner | Pair | 96 | 4.81 | 7 | 30 | 41 / 52 / 3 | 44 | 1: 46 · 5: 46 · 9: 48 · 13: 38 |
+
+**B with the same Loner;** ended early:
+
+| Teams | First | Second | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | First / second / draw | First wins of 100 | by rank |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 : 1 | Loner | Pair | 300 | 3.83 | 63 | 61 | 142 / 158 / 0 | 47 | 1: 39 · 5: 51 · 9: 51 · 13: 49 |
+| 3 : 3 | Loner | Pair | 96 | 4.96 | 7 | 34 | 32 / 59 / 5 | 36 | 1: 42 · 5: 29 · 9: 44 · 13: 29 |
+
+**Before these,** ended early, few battles: levers without any HP (Loner as in A, Pair with a Second Copy without a price) left the Loner behind three against three, 0 wins of 16 at rank 9.
+
+**What the rows show:**
+
+- **In A all pairings lie between 45 and 54 of 100.** The lowest single value is the Loner against the Pair one against one at rank 5, 36 on 100 battles.
+- **In B the Flock is far too strong** three against three.
+- **3 HP on top do not help the Loner** measurably at 40 SP.
+- **Quick Call tips nothing** in A; a Loner that learned it had no use of it.
+
+**Limits:** a row of 400 battles is good for about 5 points of 100, of 200 for 7, of 128 for 9, of 64 for 12, of 32 for 17. Not measured: Sturdy Copies, which a Loner has since in place of Quick Call; tamers. The AI plans one turn ahead. Indications only.

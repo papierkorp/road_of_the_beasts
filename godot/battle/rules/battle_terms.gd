@@ -330,7 +330,6 @@ const TRAITS := {
 	&"flutter2": ["Long Flutter", "Flutter gives 2 free steps"],
 	&"petalveil": ["Petal Veil", "after it has announced an attack, nothing moves it until its next turn and the next skill that strikes it deals nothing"],
 	&"chorus": ["Loud Chorus", "has 5 Speed more for each other own Copy on the board, as a round begins"],
-	&"paired": ["Side by Side", "has 1 AP more in a turn that begins beside another Copy of its Statue"],
 	&"choir": ["Close Choir", "has 2 AP more in a turn that begins beside another own Copy"],
 	&"supple": ["Supple", "after it was pushed, pulled or carried, it has 2 AP and 2 Movement more in its next turn"],
 	&"flowfed": ["Flow Fed", "a Flow does not carry it, and it has 2 AP more in a turn it begins on one"],

@@ -25,7 +25,7 @@ const TRAITS := {
 	&"stride": "movement/steps", &"sure": "protection/unmoved", &"eager": "tempo/ap", &"fixedpoint": "hindering/attacks",
 	&"monolith": "protection/less", &"sting": "attack/damage", &"hunt": "tempo/uses", &"firstblow": "tempo/uses",
 	&"reserve": "tempo/ap", &"restless": "tempo/uses", &"overgrowth": "attack/larger", &"flutter": "movement/steps",
-	&"flutter2": "movement/steps", &"petalveil": "protection/immune", &"chorus": "tempo/speed", &"choir": "tempo/ap", &"paired": "tempo/ap",
+	&"flutter2": "movement/steps", &"petalveil": "protection/immune", &"chorus": "tempo/speed", &"choir": "tempo/ap",
 	&"supple": "tempo/ap movement/steps", &"flowfed": "tempo/ap protection/unmoved", &"bouldered": "protection/unmoved",
 	&"boulderskin": "protection/less", &"pearl": "tempo/ap", &"pearl2": "tempo/ap", &"clamshut": "protection/immune",
 	&"firststep": "movement/steps", &"firststep2": "movement/steps", &"riptide": "movement/steps", &"riptide2": "movement/steps",
@@ -123,7 +123,7 @@ const NO_DAMAGE: Array[StringName] = BattleTerms.SELF_KINDS + ([&"gnaw", &"swall
 ## The categories of a node of a monster's or the tamer's tree, one or two; empty only when something is not sorted.
 static func of(n: Dictionary) -> Array[StringName]:
 	var out: Array[StringName] = []
-	for part: Dictionary in [n] + n.get("more", []):
+	for part: Dictionary in [n] + n.get("more", []).filter(func(m: Dictionary) -> bool: return not (m.get("value") is int and m.value < 0)):      # what it costs is no category
 		for c in _part(part):
 			if out.is_empty() or out.size() < 2 and group(c) != group(out[0]):
 				out.append(c)
@@ -198,6 +198,11 @@ static func everything() -> Array[Array]:
 		var who := NxContent.species_ids().filter(func(id: StringName) -> bool: return NxContent.species(id).company == kind)
 		for n: Dictionary in NxContent.COMPANIES[kind]:
 			out.append([n, "%d monsters" % who.size(), false])
+	for id in NxContent.species_ids():
+		var its := NxContent.nodes(NxContent.species(id)).filter(func(n: Dictionary) -> bool: return n.name == NxContent.LONER_CALL.name)
+		if not its.is_empty():
+			out.append([its[0], "Loners, in place of Quick Call", false])
+			break
 	for id in NxContent.species_ids():
 		for n in NxContent.own_nodes(NxContent.species(id)):
 			if n.get("mastery", false):

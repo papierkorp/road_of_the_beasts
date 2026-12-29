@@ -390,6 +390,8 @@ func _training(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 		col.add_child(UiTheme.title(str(now[stat]), 40))
 		var known := Growth.nodes(g, "stats").filter(func(n: Dictionary) -> bool: return n.effect == String(stat) and n.get("training", false) and g.nodes.has(n.id))
 		col.add_child(UiTheme.label("trained %d times" % known.size(), UiTheme.SMALL, UiTheme.DIM))
+		if stat == &"hp" and NxBattle.copy_hp(u) != u.max_hp:
+			col.add_child(UiTheme.label("its Copies have %d" % NxBattle.copy_hp(u), UiTheme.SMALL, UiTheme.DIM))
 		for times: int in ([1, 10] if int(s.row) > 1 else [1]):      # Speed grows in small steps: ten at once, too
 			var next := Growth.next_trainings(g, stat, times)
 			var cost := Growth.price_of(next, Growth.helped("stats", fits))

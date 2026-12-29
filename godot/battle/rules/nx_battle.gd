@@ -230,9 +230,9 @@ func copies_of(st: NxUnit) -> int:
 	return n
 
 
-## The HP of a Copy of a monster: its HP, and what a mastery of its Statue adds.
+## The HP of a Copy of a monster: its HP, and what nodes for its Copies add or take; never under 1.
 static func copy_hp(m: NxUnit) -> int:
-	return maxi(1, m.max_hp) + m.copy_hp_more
+	return maxi(1, m.max_hp + m.copy_hp_more)
 
 
 ## A Statue calls a Copy of its monster onto the first free square beside it, north, west, south, east. False
@@ -3328,7 +3328,6 @@ func place_ap(u: NxUnit) -> int:
 	for id in u.traits:
 		match id:
 			&"pearl": more += int(_at_statue(u))
-			&"paired": more += int(_own_beside(u).any(func(o: NxUnit) -> bool: return o.copy_of == u.copy_of and not o.statue))
 			&"choir": more += 2 * int(not _own_beside(u).is_empty())
 			&"bloodup": more += 2 * int(_foe_within(u, 1))
 			&"ambush": more += 2 * int(not _foe_within(u, 2))

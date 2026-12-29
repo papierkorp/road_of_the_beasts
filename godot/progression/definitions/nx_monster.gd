@@ -15,7 +15,7 @@ extends Resource
 @export var element: StringName
 ## The skill no other monster has in full: it knows it from the start and always carries it.
 @export var signature: StringName
-## Which two nodes for its Copies it has in its own branch, one of `NxContent.COMPANIES`: `pair`, as nearly every monster · `loner` · `flock`.
+## Which nodes for its Copies it has in its own branch, one of `NxContent.COMPANIES`: `pair`, as nearly every monster · `loner` · `flock`.
 ## A word for sorting, no rule: every monster starts alike.
 @export var company: StringName = &"pair"
 ## The masteries it alone can take at Immortal, two: {name, effect, value} each. `trait`: a passive (value: one of
