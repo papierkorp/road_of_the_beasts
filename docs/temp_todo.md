@@ -23,17 +23,17 @@ Handover of 2026-12-29.
 - **The progression** ([monsters.md](battle/monsters.md)) is an experiment of working values, not played since its rework: 129 monsters with own skills (T113, T114), one mastery each (T116), free training (T109), two builds (T107). Lately built: who takes no damage can always be moved; no own mastery takes the place of Unbroken Stone; the tamer's card in parts. **No more measuring until the user asks for it.**
 - **How the parts feed each other** (Qi, steps, breakthroughs, pills, a lost battle, the first quest) is settled as working values ([overworld.md](overworld/overworld.md)); of it only moving in the inner world is built.
 - **The build:** [godot/README.md](../godot/README.md); one progression (`Growth`) for all; measuring with `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
-- **Looks:** screens in lacquer and bronze (`UiTheme`); the world in muted pixel art at 60° (T101, [pixel_style.md](concept_art/pixel_style.md)); placeholders until a picture comes (T104); a first great city stands on the map: paved streets, market, halls, compound, city wall with gate and towers, the statue on a terrace (T74, T105); pictures of quest hall, scripture pavilion and arena are in but not placed; bench, barrels, crates and well stand on the market square, lantern not placed (T74, T121).
+- **Looks:** screens in lacquer and bronze (`UiTheme`); the world in muted pixel art at 60° (T101, [pixel_style.md](concept_art/pixel_style.md)); placeholders until a picture comes (T104); a city on a grid with a canal is a map of its own, reached from the village by the path to the east; after the user's first walk its wall is lower, the grounds meet softly, lanterns and green stand in it (T74, T121).
 - **Models** (T63, T75, T79): 41 species, motion made in Blender ([raw/README.md](../raw/README.md)); the originals of 11 are on the user's Windows machine.
 - **Next, in this order:**
   1. **User:** answers the first two questions below (T118, T120).
   2. **User:** plays the nodes for the Copies (T118), then the new division three against three (T114, T113), at Immortal for the masteries (T116); two builds (T107); growing in the inner world (T91).
   3. **Agent:** reworks own skills and T109 by what the user says; prompts for the 65 new monsters once they stay (T111).
   4. **Agent,** once the user says so: a small circle to try growing in earnest: monsters of the inner world fight, a won battle gives Qi, Qi a step, a step SP (T91, T96).
-  5. **User:** walks the great city and says what is off, now with towers, piers and the terrace of the statue (T74, T73); then says where quest hall, scripture pavilion and arena stand (or leaves it to the agent) and whether the turned lantern and well are made again. **Agent:** places them, builds the shimmer of the arena (T121), after that the village.
+  5. **User:** walks the reworked city and says what is off (T74, T73); sends the pictures of the straight lantern and the laundry; says whether the turned well is made again. **Agent:** builds the shimmer of the arena (T121), after that the village.
   6. **Agent,** later: grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105).
 - **Not looked through:** T63, T67, T72 and T84.
-- **Tests:** 164 cases, all pass, run on 2026-12-29, headless.
+- **Tests:** 166 cases, all pass, run on 2026-12-29, headless.
 
 ## Open Questions for the User
 
@@ -45,24 +45,21 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | 2 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
 | 3 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
 | 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 5 | Crafts: what a sect's own craft offers beside the guild | a recipe or pattern the guild does not have, for a rank with the sect | T94 |
-| 6 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
-| 7 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
-| 8 | Frame: the 16 parts of the milestones; skills for the overworld | the examples in the task | T67 |
-| 9 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
+| 5 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
+| 6 | Frame: the 16 parts of the milestones; skills for the overworld | the examples in the task | T67 |
+| 7 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
 
 ## Waiting for the User
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| The two smithies (on the map, east along the path: Smithy, Guild Smithy) | Whether walls, furnace, fire and the two floors hold the chosen mood; the size of the room and of the furnaces; the tamer in it; whether things now sit in the room (one light, shadows); in the guild's: doors, stairs, the fade between rooms and storeys | T105 |
-| The great city (Overworld → a look, along the path to the east; from the street south to the market square and the city gate) | Whether it feels like a great city; the paving and its kerb; the city wall with its bastions; the size of statue, pagoda, wall and booths; walking through the city gate; whether the way in from the west should close, so that one enters by the gate; whether the houses sit well wall to wall, their size against the tamer, the way through the gate, whether the main hall impresses | T74, T73 |
+| The city (Overworld → a look, the path to the east) | Whether it feels like a great city; whether one finds the way by the grid, the canal and the arches; its size, whether streets are too wide or too empty; walking over the bridges, through gate and arches, onto the arena; the size of the halls against the houses; whether the houses repeat too much; whether it runs smoothly | T74, T73 |
 | The previews of the other rooms | Whether each feels of a wuxia world; whether the pictures stay straight | T74 |
 | The first new pictures in the inner world | Whether the look holds there too, whether a landmark of 2 × 2 fits a home | T101, T98, T104 |
 | The inner world, second build (Overworld → map, key I or pause menu) | What else is to change (the user has more, not yet named); laying land, painting grounds, arrays, homes with a monster | T86 |
 | Growing in the inner world (key E beside a monster or the Heart; Buildings in the build view) | Whether everything is large enough; whether opening the branches by buildings makes one want to build or holds one up; whether 25 % off by the second thing is worth it; binding a monster to the Heart; whether the three prices are easy to picture; whether the wishes are fun or a chore; whether three are too many; moving buildings and monsters, making a home larger; whether a Lotus Pool for each monster is worth its land; whether the bond annoys | T91 |
 | Catching with the Seal (Battle → Wild Monster) | The Seal button in the right panel: whether 1 square for one turn catches at all, whether a catch asks for more than a win, the wild side keeping off it | T97 |
-| Keys in the settings (Settings → Keys) | Changing a key, cancelling with the pause key, “Reset” | T89 |
+| Keys in the settings (Settings → Keys) | Binding a key twice: whether the warning is seen and understood | T89 |
 | A wild battle from the map (World → walk into a wild monster) | Whether the example team against one wild monster plays well, the way back to the map, a beaten monster gone | T85 |
 | Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race; whether the faster monster simply wins; whether one loses without having acted; the small numbers (HP 1 to 6); the traits that answer an announcement; Statue nodes against nodes for the Copies;  whether Copies come back too fast; the tamer from round 2; the edge from round 6; whether Statues and Copies can be told apart at a glance | T70 |
 | The four grounds of the board ([board.md](concept_art/board.md#ground)) | Whether each stays quiet under monsters, Flow and marks | T83 |
@@ -82,11 +79,9 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | ID | Task | Status | Epic |
 |---|---|---|---|
 | T118 | [How Copies Come](todo/to-clarify/battle/T118-how-copies-come.md) | to-clarify | battle |
-| T86 | [The Inner World](todo/to-clarify/inner_world/T86-the-inner-world.md) | to-clarify | inner_world |
 | T90 | [Ground, Zone and Landmark: Who Does What](todo/to-clarify/inner_world/T90-grounds-and-feng-shui.md) | to-clarify | inner_world |
 | T92 | [Life in the Inner World](todo/to-clarify/inner_world/T92-life-in-the-inner-world.md) | to-clarify | inner_world |
 | T93 | [Arrays and Their Zones](todo/to-clarify/inner_world/T93-arrays.md) | to-clarify | inner_world |
-| T94 | [Crafts as Occupations](todo/to-clarify/inner_world/T94-crafts-as-occupations.md) | to-clarify | inner_world |
 | T100 | [Variants of decorations](todo/to-clarify/inner_world/T100-variants-of-decorations.md) | to-clarify | inner_world |
 | T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
@@ -95,9 +90,11 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
 | T83 | [The Board of Each Region](todo/waiting/battle/T83-the-board-of-each-region.md) | waiting | battle |
 | T97 | [Catching With the Seal](todo/waiting/battle/T97-catching-with-the-seal.md) | waiting | battle |
+| T86 | [The Inner World](todo/waiting/inner_world/T86-the-inner-world.md) | waiting | inner_world |
 | T87 | [Alchemy](todo/waiting/inner_world/T87-alchemy.md) | waiting | inner_world |
 | T88 | [Smithing](todo/waiting/inner_world/T88-smithing.md) | waiting | inner_world |
 | T91 | [Buildings of the Inner World](todo/waiting/inner_world/T91-buildings-of-the-inner-world.md) | waiting | inner_world |
+| T94 | [Crafts as Occupations](todo/waiting/inner_world/T94-crafts-as-occupations.md) | waiting | inner_world |
 | T98 | [Things that sit in the world](todo/waiting/inner_world/T98-things-sit-in-the-world.md) | waiting | inner_world |
 | T107 | [Two Builds for a Monster with a Fitting Home](todo/waiting/inner_world/T107-two-builds-for-a-monster.md) | waiting | inner_world |
 | T109 | [Stats from the Stat Branch](todo/waiting/monsters/T109-stats-from-the-stat-branch.md) | waiting | monsters |

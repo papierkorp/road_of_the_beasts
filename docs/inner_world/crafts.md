@@ -20,7 +20,7 @@ Alchemy, smithing and arrays: what each makes, how, and from what.
 - **Worn pieces and arrays belong to a stage,** stronger at a higher one; nothing wears out. Pills are what is used up.
 - **Everything a craft makes can also be bought;** making it oneself, once learned, is cheaper.
 - **One guild for each craft** (alchemy, smithing, arrays), recognised by all and present in every city and every region. **Sects and clans** are something else: some practise a craft too, but only in their own territory.
-- **A craft rises by quests;** a new rank is won by a challenge. The rank in a craft and the standing with its guild or sect are one and the same ladder. What the guilds do beyond that, and what a sect's craft offers: not defined (T94).
+- **A craft rises by quests;** a new rank is won by a challenge. The rank in a craft and the standing with its guild or sect are one and the same ladder. A sect's own craft offers a recipe or pattern the guild does not have, for a rank with the sect (working value). What the guilds do beyond quests and ranks: not defined (T94).
 
 ## 2. Pills and Materials
 

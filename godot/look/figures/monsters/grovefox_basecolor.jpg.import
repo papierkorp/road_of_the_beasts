@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bu88ry7gg1cjr"
-path="res://.godot/imported/grovefox_basecolor.jpg-64a55c97ac9561a080c065cba660a6f9.ctex"
+path.s3tc="res://.godot/imported/grovefox_basecolor.jpg-64a55c97ac9561a080c065cba660a6f9.s3tc.ctex"
+path.etc2="res://.godot/imported/grovefox_basecolor.jpg-64a55c97ac9561a080c065cba660a6f9.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b557d1aefc3063b5c38ad907b8a4362d"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://look/figures/monsters/grovefox_basecolor.jpg"
-dest_files=["res://.godot/imported/grovefox_basecolor.jpg-64a55c97ac9561a080c065cba660a6f9.ctex"]
+dest_files=["res://.godot/imported/grovefox_basecolor.jpg-64a55c97ac9561a080c065cba660a6f9.s3tc.ctex", "res://.godot/imported/grovefox_basecolor.jpg-64a55c97ac9561a080c065cba660a6f9.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

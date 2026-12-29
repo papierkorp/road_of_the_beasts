@@ -14,7 +14,13 @@ const LOOK_Y := 0.6
 ## How far toward the front of its ground a figure in the overworld is sorted: 0 its feet, 1 the front.
 const SORT_AHEAD := 0.5
 
+## In the overworld a figure is rendered only while its picture is this near the window (pixels) or in it.
+const SEEN_MARGIN := 64.0
+
 var body: MonsterBody
+## Whether its picture lies in the window or close to it; always so outside the overworld.
+var seen := true
+var _view: SubViewport
 var _sprite: Sprite2D
 var _pitch := CAM_PITCH
 ## Pixels of the picture it is rendered into, each way (in the overworld those of its look, `Pixels.BLOCK` large), and the
@@ -57,6 +63,7 @@ static func of_body(p_body: MonsterBody, square: float, pitch := CAM_PITCH, yaw 
 		f._px = ceili(square * VIEW_UNITS / Pixels.BLOCK)
 		f._units = f._px * Pixels.BLOCK / square
 	var view := make_view(pitch, yaw, f._px, f._units)
+	f._view = view
 	view.add_child(f.body)
 	f.add_child(view)
 	f._sprite = Sprite2D.new()
@@ -92,6 +99,16 @@ func _process(_delta: float) -> void:
 	var ahead := SORT_AHEAD * front * _unit * sin(deg_to_rad(_pitch))
 	_sprite.position = Vector2(0, ahead)
 	_sprite.offset = Vector2(0, (_lift - ahead) / _sprite.scale.y)
+	_look_if_seen()
+
+
+## Renders the body only while it can be seen: its view else costs as much far away as before one's eyes.
+func _look_if_seen() -> void:
+	var on_screen := _sprite.get_global_transform_with_canvas() * _sprite.get_rect()
+	var now := is_visible_in_tree() and get_viewport_rect().grow(SEEN_MARGIN).intersects(on_screen)
+	if now != seen:
+		seen = now
+		_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if seen else SubViewport.UPDATE_DISABLED
 
 
 ## The corners of the box round every mesh of `b` at rest, on the ground: (x, z) in the body's own units.

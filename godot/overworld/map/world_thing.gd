@@ -12,14 +12,14 @@ const WIDE := {"lantern": 0.7, "bench": 1.6, "well": 1.5, "barrels": 1.3, "quest
 		"townhouse_narrow": 2.35, "townhouse": 3.35, "townhouse_wide": 4.5, "shop_small": 3.35, "teahouse": 4.5, "beast_house": 6.5,
 		"auction_hall": 8.6, "main_hall": 10.0, "compound_gate": 4.6, "compound_wall": 1.0, "compound_wall_left": 0.554, "compound_wall_right": 0.585,
 		"compound_wall_back_left": 0.519, "compound_wall_back_right": 0.5505, "compound_wall_top": 0.467,
-		"stall_city": 2.2, "trading_house": 6.73, "training_hall": 6.65, "city_gate": 9.66, "city_wall": 6.038, "city_wall_top": 1.415, "city_tower": 4.0, "city_pier": 1.31, "terrace_wall": 3.0, "terrace_wall_left": 3.05, "terrace_wall_right": 3.05, "stairs_wide": 3.0, "balustrade": 2.93, "balustrade_short": 1.58, "pagoda": 4.65, "statue_colossal": 3.0}
+		"stall_city": 2.2, "trading_house": 6.73, "training_hall": 6.65, "city_gate": 6.31, "city_wall": 6.038, "city_wall_top": 1.415, "city_tower": 4.0, "city_pier": 1.31, "terrace_wall": 3.0, "terrace_wall_left": 3.05, "terrace_wall_right": 3.05, "stairs_wide": 3.0, "balustrade": 2.93, "balustrade_short": 1.58, "pagoda": 4.65, "street_arch": 6.2, "bridge": 3.1, "cart": 1.9, "market_umbrella": 2.2, "hedge": 2.0, "flower_bed": 2.0, "deco_bonsai": 0.75, "statue_colossal": 3.0}
 ## The buildings by their kind: the squares they stop, the middle of their front row on the foot of the picture, and the
 ## squares of the front row that are the door. `base`: so far (in squares) above the foot of the picture stand the walls or
-## the terrace, when stairs or things stand before them; the shadow lies there. `open`: the door squares are free from front
-## to back (a gate one walks through). `front`: so deep one walks on the building's own stairs and floor, a figure there
+## the terrace, when stairs or things stand before them; the shadow lies there. `front`: so deep one walks on the building's own stairs and floor, a figure there
 ## stands before it. `walk`: where (rectangles in squares, from the middle of the foot of the picture), up the stairs to the
 ## door; such a building stops `size` squares from its foot backward, all but these. `flat`: seen from above only or part of
-## the ground, without a shadow. `low`: whoever stands behind it is seen over it, so that it needs no outline.
+## the ground, without a shadow. `round`: a soft round shadow so wide in place of the cast one, for a slender thing whose
+## foot is turned. `low`: whoever stands behind it is seen over it, so that it needs no outline.
 const BUILDINGS := {"house": {size = Vector2i(4, 3), door = [1, 2]}, "smithy": {size = Vector2i(4, 3), door = [1, 2]},
 		"guild_smithy": {size = Vector2i(6, 3), door = [2, 3]},
 		"alchemist": {size = Vector2(5.9, 3.3), door = [], base = 0.28, front = 0.65,
@@ -34,18 +34,17 @@ const BUILDINGS := {"house": {size = Vector2i(4, 3), door = [1, 2]}, "smithy": {
 			walk = [Rect2(-2.8, -1.2, 5.6, 1.5), Rect2(-3.9, -1.2, 7.8, 0.45), Rect2(-0.85, -1.5, 1.7, 1.0)]},
 		"main_hall": {size = Vector2(10.0, 5.85), door = [], base = 1.2, front = 3.25,
 			walk = [Rect2(-0.72, -3.25, 1.44, 3.55)]},
-		"compound_gate": {size = Vector2i(5, 2), door = [2], open = true, front = 0.4, base = 0.3},
+		"compound_gate": {size = Vector2(4.6, 1.2), door = [], front = 0.4, base = 0.3, walk = [Rect2(-0.55, -1.5, 1.1, 1.8)]},      # one walks through it
 		"compound_wall": {size = Vector2i(1, 1), door = []}, "compound_wall_left": {size = Vector2i(1, 1), door = []},
 		"compound_wall_right": {size = Vector2i(1, 1), door = []},
 		"compound_wall_back_left": {size = Vector2i(1, 1), door = []}, "compound_wall_back_right": {size = Vector2i(1, 1), door = []},
 		 "compound_wall_top": {size = Vector2i(1, 1), door = [], flat = true},
-		"stall_city": {size = Vector2i(2, 1), door = []},
+		"stall_city": {size = Vector2(2.0, 0.9), door = [], walk = []},
 		"trading_house": {size = Vector2(6.1, 3.1), door = [], base = 0.14, front = 0.62, walk = [Rect2(-0.7, -0.62, 1.4, 0.92)]},
 		"training_hall": {size = Vector2(6.0, 3.3), door = [], base = 0.33, front = 0.95, walk = [Rect2(-0.72, -0.95, 1.44, 1.25)]},
-		"city_gate": {size = Vector2(9.66, 2.79), door = [], base = 0.41, front = 0.7,      # through its arch; its wall and its wings stand back
-			walk = [Rect2(-0.72, -3.0, 1.44, 3.3), Rect2(-4.9, -0.79, 1.75, 1.1), Rect2(3.15, -0.79, 1.75, 1.1),
-				Rect2(-3.2, -0.41, 1.48, 0.7), Rect2(1.72, -0.41, 1.48, 0.7)]},
-		"city_wall": {size = Vector2i(6, 2), door = []}, "city_wall_top": {size = Vector2i(2, 6), door = [], flat = true},
+		"city_gate": {size = Vector2(6.3, 2.79), door = [], base = 0.41, front = 0.7,      # through its arch; its wall stands back behind the doors
+			walk = [Rect2(-0.72, -3.0, 1.44, 3.3), Rect2(-3.2, -0.41, 1.48, 0.7), Rect2(1.72, -0.41, 1.48, 0.7)]},
+		"city_wall": {size = Vector2(6.04, 1.7), door = [], walk = []}, "city_wall_top": {size = Vector2(1.4, 6.04), door = [], flat = true, walk = []},
 		"city_tower": {size = Vector2(3.7, 3.7), door = [], walk = []}, "city_pier": {size = Vector2(1.2, 2.0), door = [], walk = []},
 		"terrace_wall": {size = Vector2.ZERO, door = [], flat = true, front = 1.2, walk = []},      # the face under a terrace; the rise itself stops the feet
 		"terrace_wall_left": {size = Vector2.ZERO, door = [], flat = true, front = 1.2, walk = []},
@@ -57,10 +56,18 @@ const BUILDINGS := {"house": {size = Vector2i(4, 3), door = [1, 2]}, "smithy": {
 		"scripture_pavilion": {size = Vector2(4.0, 3.0), door = [], base = 0.3, front = 0.7, walk = [Rect2(-0.72, -0.7, 1.44, 1.0)]},
 		"arena": {size = Vector2(8.0, 6.0), door = [], base = 1.4, front = 6.4,      # one walks up its stairs onto the platform and the ring
 			walk = [Rect2(-0.9, -1.45, 1.8, 1.75), Rect2(-3.9, -6.4, 7.8, 5.0)]},
-		"lantern": {size = Vector2(0.5, 0.5), door = []}, "bench": {size = Vector2(1.6, 0.6), door = []},
-		"well": {size = Vector2(1.2, 1.0), door = []}, "barrels": {size = Vector2(1.2, 0.8), door = []},
+		"lantern": {size = Vector2(0.45, 0.35), door = [], round = 0.8, walk = []}, "bench": {size = Vector2(1.5, 0.5), door = [], walk = []},
+		"well": {size = Vector2(1.2, 0.8), door = [], walk = []}, "barrels": {size = Vector2(1.2, 0.6), door = [], walk = []},
+		"street_arch": {size = Vector2(5.2, 0.5), door = [],      # one walks through its three openings
+			walk = [Rect2(-2.09, -0.5, 0.75, 0.8), Rect2(-0.86, -0.5, 1.72, 0.8), Rect2(1.34, -0.5, 0.75, 0.8)]},
+		"bridge": {size = Vector2(3.1, 6.7), door = [], flat = true, front = 6.7, walk = [Rect2(-1.24, -7.0, 2.48, 7.3)]},      # the squares under it are street, not water
+		"cart": {size = Vector2(1.5, 0.55), door = [], walk = []}, "market_umbrella": {size = Vector2(1.6, 0.6), door = [], walk = []},
+		"hedge": {size = Vector2(1.98, 0.5), door = [], low = true, walk = []}, "flower_bed": {size = Vector2(1.95, 1.15), door = [], walk = []},
+		"deco_bonsai": {size = Vector2(0.55, 0.35), door = [], walk = []},
 		"pagoda": {size = Vector2(4.0, 3.4), door = [], base = 0.15, front = 0.75,
-			walk = [Rect2(-0.47, -0.75, 0.94, 1.05), Rect2(-0.75, -0.74, 1.5, 0.32)]},
+			walk = [Rect2(-0.47, -0.75, 0.94, 1.05), Rect2(-0.75, -0.74, 1.5, 0.32),      # its eight-sided base leaves the front corners free
+				Rect2(-2.1, -0.65, 0.45, 0.95), Rect2(-1.65, -0.43, 0.35, 0.73), Rect2(-1.3, -0.25, 0.4, 0.55),
+				Rect2(1.65, -0.65, 0.45, 0.95), Rect2(1.3, -0.43, 0.35, 0.73), Rect2(0.9, -0.25, 0.4, 0.55)]},
 		"statue_colossal": {size = Vector2(3.0, 2.4), door = [], walk = []}}
 ## The block that stands in for a building without a picture: squares deep and high.
 const BLOCK := Vector2(1.9, 1.9)

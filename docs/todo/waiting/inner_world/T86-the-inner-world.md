@@ -8,9 +8,7 @@
 
 ## For the user to decide
 
-Each a draft. Working values: the land by pieces, systems opening with the tamer's stages, alchemy and smithing from the start ([inner_world.md §2](../../../inner_world/inner_world.md#2-building-it-out)).
-
-1. **The name in the game:** “Inner World”, or Grotto Heaven (dongtian), Sea of Consciousness, Mustard-Seed World.
+Nothing today; what else is to change comes from the user.
 
 ## To confirm (chosen without the user)
 

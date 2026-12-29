@@ -14,6 +14,8 @@ var volume := 0.8          # 0..1, master bus
 ## The keys and mouse buttons of every action the player changed, by action: each ["key", physical keycode] or
 ## ["mouse", button index]. The other actions keep those of the Input Map (`project.godot`).
 var keys := {}
+## What `actions` returns, read once: the project settings do not change while the game runs.
+var _actions: Array[StringName] = []
 
 
 func _ready() -> void:
@@ -57,13 +59,19 @@ func set_volume(v: float) -> void:
 
 
 ## Every action of the game the player may bind, in the order of the Input Map (those of the engine, `ui_…`, left out).
-static func actions() -> Array[StringName]:
-	var out: Array[StringName] = []
+func actions() -> Array[StringName]:
+	if not _actions.is_empty():
+		return _actions
 	for p in ProjectSettings.get_property_list():
 		var name: String = p.name
 		if name.begins_with("input/") and not name.begins_with("input/ui_"):
-			out.append(StringName(name.trim_prefix("input/")))
-	return out
+			_actions.append(StringName(name.trim_prefix("input/")))
+	return _actions
+
+
+## The keys and mouse buttons of `action` in the Input Map of the project, whatever the player changed.
+func default_events(action: StringName) -> Array:
+	return (ProjectSettings.get_setting("input/" + action, {}) as Dictionary).get("events", [])
 
 
 ## Binds `events` (keys and mouse buttons) to `action` and keeps them.
@@ -85,7 +93,7 @@ func reset_keys(action: StringName = &"") -> void:
 	for a: StringName in (actions() if action == &"" else [action]):
 		keys.erase(a)
 		InputMap.action_erase_events(a)
-		for e: InputEvent in (ProjectSettings.get_setting("input/" + a, {}) as Dictionary).get("events", []):
+		for e: InputEvent in default_events(a):
 			InputMap.action_add_event(a, e)
 	_save()
 	changed.emit()

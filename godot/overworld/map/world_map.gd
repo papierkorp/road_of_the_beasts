@@ -4,11 +4,12 @@ extends Node2D
 ## The map of the overworld as it is laid out in the editor; the game reads it (`world_demo.gd`) and builds the
 ## world from it at its own size. Its children:
 ## - `Ground`, a TileMapLayer of `world_tiles.tres`: grass (also where nothing is painted), tall grass, path, water,
-##   stairs, and the paving of a city: street, plaza; the map runs from square (0, 0) to the last painted square.
+##   stairs, and the paving of a city: street, plaza, cobbles of a lane; the map runs from square (0, 0) to the last painted square.
 ## - `Rises`: a ReferenceRect each, a rectangle of squares one step higher; a rise on a rise comes after it, at most
 ##   eight. Stairs (`Ground`) lie on the square below a rise's lower edge. A rise whose name begins with `Terrace` is
 ##   built of stone: straight edges with a kerb; its face is a row of things (`terrace_wall`), its stairs are `stairs_wide`.
 ## - `Things`: what stands, a `WorldThing` each, its picture and its foot.
+## - `Exits`: a `WorldExit` each, the ways to other maps.
 ## - `Wild`: a Marker2D each, the square of a wild monster; `Start` and `Friend`, the
 ##   squares of the tamer and its monster.
 ## In the editor the grounds are drawn as in the game, under the tiles (`_preview`).
@@ -19,12 +20,15 @@ const ART := "res://overworld/map/pictures/%s.png"
 const GROUND_SHADER := "res://overworld/map/ground.gdshader"
 ## Squares one picture of a ground lies over, each way.
 const GROUND_SPAN := 5.0
-## The same for the plaza, whose picture holds larger slabs.
-const PLAZA_SPAN := 3.2
+## The same for the paving, so that its courses begin on the lines of the squares: a slab of the plaza is a square high, a
+## course of the street half a one.
+const PLAZA_SPAN := 4.0
+const STREET_SPAN := 6.0
+const COBBLES_SPAN := 4.0
 ## The grounds by the column of their tile in `Ground`.
-const GROUNDS: Array[String] = [".", ":", ",", "~", "=", "s", "p"]
-## The paving, laid with a straight edge and a kerb; the shader knows each by its place here, from 1.
-const PAVING: Array[String] = ["s", "p"]
+const GROUNDS: Array[String] = [".", ":", ",", "~", "=", "s", "p", "c"]
+## The paving, from the lowest to the highest, laid with a straight edge; the shader knows each by its place here, from 1.
+const PAVING: Array[String] = ["c", "s", "p"]
 
 var _preview: ColorRect
 var _seen := PackedByteArray()
@@ -81,7 +85,7 @@ func inside(c: Vector2i) -> bool:
 	return Rect2i(Vector2i.ZERO, size()).has_point(c)
 
 
-## The ground of square `c`: `.` grass, `:` tall grass, `,` path, `~` water, `=` stairs, `s` street, `p` plaza.
+## The ground of square `c`: `.` grass, `:` tall grass, `,` path, `~` water, `=` stairs, `s` street, `p` plaza, `c` cobbles.
 func ground_at(c: Vector2i) -> String:
 	var g := _layer("Ground")
 	if g == null or g.get_cell_source_id(c) < 0:
@@ -119,6 +123,17 @@ func things() -> Array[WorldThing]:
 	if holder != null:
 		for n in holder.get_children():
 			if n is WorldThing and (n as WorldThing).kind() != "":
+				out.append(n)
+	return out
+
+
+## The ways out to other maps.
+func exits() -> Array[WorldExit]:
+	var out: Array[WorldExit] = []
+	var holder := get_node_or_null("Exits")
+	if holder != null:
+		for n in holder.get_children():
+			if n is WorldExit:
 				out.append(n)
 	return out
 
@@ -169,12 +184,14 @@ func ground_material() -> ShaderMaterial:
 			stairs.set_pixel(x, y, Color(1.0 if k == "=" else 0.0, 0.0, 0.0))
 	var mat := ShaderMaterial.new()
 	mat.shader = load(GROUND_SHADER)
-	for part in ["grass", "path", "water", "street", "plaza"]:
+	for part in ["grass", "path", "water", "street", "plaza", "cobbles"]:
 		mat.set_shader_parameter(part + "_tex", picture("ground_" + part))
 	mat.set_shader_parameter("ledge_tex", picture("ledge"))
 	mat.set_shader_parameter("map_tex", ImageTexture.create_from_image(map))
 	mat.set_shader_parameter("paving_tex", ImageTexture.create_from_image(paving))
 	mat.set_shader_parameter("plaza_span", PLAZA_SPAN)
+	mat.set_shader_parameter("street_span", STREET_SPAN)
+	mat.set_shader_parameter("cobbles_span", COBBLES_SPAN)
 	mat.set_shader_parameter("stairs_tex", ImageTexture.create_from_image(stairs))
 	var list := rises()
 	var packed := PackedVector4Array()                       # the shader takes at most eight

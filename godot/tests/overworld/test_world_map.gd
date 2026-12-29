@@ -1,42 +1,67 @@
 extends GdUnitTestSuite
-## The map of the overworld (`world_demo.tscn`) as it is laid out: what stands has its picture, and the tamer reaches the
-## places of the city on foot.
+## The maps of the overworld as they are laid out, the village (`world_demo.tscn`) and the city (`city.tscn`): what stands
+## has its picture, the tamer reaches the places on foot, and the way out of one map comes out in the other.
 
 const STEP := 0.25
+const VILLAGE := "res://overworld/world/world_demo.tscn"
+const CITY := "res://overworld/world/city.tscn"
+
+
+func test_the_village_can_be_walked() -> void:
+	# the door of the smithy and the way to the city; not the water, not through the trees
+	_check(VILLAGE, Vector2(8.5, 9.5), [Vector2(21, 8.25), Vector2(25.5, 9.5)], [Vector2(11, 6.5), Vector2(21, 6.5)])
 
 
 func test_the_city_can_be_walked() -> void:
-	var world: Control = auto_free(load("res://overworld/world/world_demo.tscn").instantiate())
+	_check(CITY, Vector2(2.5, 82.5), [
+			Vector2(44, 78), Vector2(44, 61), Vector2(44, 57.25), Vector2(41.75, 55),       # the gate, the market, the stairs and the top of the terrace
+			Vector2(44, 43), Vector2(20, 43), Vector2(68, 43), Vector2(44, 35.5),           # the three bridges, the street behind them
+			Vector2(44, 21.5), Vector2(34, 18.5), Vector2(54.25, 18.5), Vector2(44, 19.5),  # the yard of the sect, the steps of its halls
+			Vector2(16, 19), Vector2(72, 22), Vector2(76.5, 34.25),                         # the ring of the arena, the pagoda, the door of the guild smithy
+			Vector2(41.5, 21.5), Vector2(46.5, 21.5), Vector2(70.25, 22.5),                 # beside the gate of the yard, the front corner of the pagoda
+			Vector2(35, 72.5), Vector2(53, 72.25), Vector2(10, 56), Vector2(76, 74.5)],     # trading house, training hall, two streets of houses
+			[Vector2(30, 43), Vector2(30, 78), Vector2(44, 56), Vector2(42, 58.5), Vector2(10, 54), Vector2(33, 57)])
+
+
+func test_the_ways_out_lead_to_a_free_square() -> void:
+	for path: String in [VILLAGE, CITY]:
+		var world: Control = _world(path)
+		var ways: Array[WorldExit] = world._map.exits()
+		assert_array(ways).is_not_empty()
+		for way in ways:
+			var there: Control = _world(way.leads_to)
+			assert_bool(there._free(way.arrive)).override_failure_message("%s arrives on a taken square" % way.name).is_true()
+			for back: WorldExit in there._map.exits():
+				assert_bool(back.area().has_point(Walker.feet_of(way.arrive))).is_false()
+
+
+func _world(path: String) -> Control:
+	var world: Control = auto_free(load(path).instantiate())
 	add_child(world)
-	var map: WorldMap = world._map
-	for thing in map.things():
+	return world
+
+
+func _check(path: String, from: Vector2, open: Array[Vector2], closed: Array[Vector2]) -> void:
+	var world := _world(path)
+	for thing: WorldThing in world._map.things():
 		assert_object(thing.texture).override_failure_message("%s has no picture" % thing.name).is_not_null()
-	var from := Vector2(46.5, 10.5)
-	# the way in from the meadow, the market, the steps of trading house, training hall and pagoda, the doors of both
-	# smithies, the yard behind the compound's gate, the arch of the city gate, the road outside, the stairs
-	# and the top of the statue's terrace
-	for goal: Vector2 in [Vector2(28, 10), Vector2(47, 36.5), Vector2(41, 27.4), Vector2(52.5, 27.2), Vector2(64, 36.75),
-			Vector2(35, 28.25), Vector2(60, 28.25), Vector2(77.5, 12.5), Vector2(47, 42.0), Vector2(47, 46.0),
-			Vector2(47, 35.0), Vector2(47, 33.4), Vector2(44.75, 31.0)]:
-		assert_bool(_reaches(world, from, goal)).override_failure_message("no way to %s" % goal).is_true()
-	# nobody walks through the wall, the statue, the face of its terrace or a booth
-	for closed: Vector2 in [Vector2(40, 42.0), Vector2(31, 25.0), Vector2(47, 32.0), Vector2(45, 34.5), Vector2(38, 32.5), Vector2(53, 32.5)]:
-		assert_bool(_reaches(world, from, closed)).override_failure_message("%s is open" % closed).is_false()
+	var seen := _reached(world, from)
+	for goal in open:
+		assert_bool(seen.has(Vector2i((goal / STEP).round()))).override_failure_message("no way to %s" % goal).is_true()
+	for goal in closed:
+		assert_bool(seen.has(Vector2i((goal / STEP).round()))).override_failure_message("%s is open" % goal).is_false()
 
 
-## Whether the tamer's feet get from `from` to `goal` in steps of `STEP`.
-func _reaches(world: Control, from: Vector2, goal: Vector2) -> bool:
+## Where the tamer's feet get from `from` in steps of `STEP`.
+func _reached(world: Control, from: Vector2) -> Dictionary:
 	var seen := {Vector2i((from / STEP).round()): true}
 	var open: Array[Vector2i] = [Vector2i((from / STEP).round())]
-	var end := Vector2i((goal / STEP).round())
 	while not open.is_empty():
 		var at: Vector2i = open.pop_back()
-		if at == end:
-			return true
 		world._walker.pos = Vector2(at) * STEP
 		for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 			var next := at + way
 			if not seen.has(next) and world._fits(Vector2(next) * STEP):
 				seen[next] = true
 				open.append(next)
-	return false
+	return seen

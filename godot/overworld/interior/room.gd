@@ -11,7 +11,8 @@ extends Control
 ## A `RoomThing` with `leads_to` is a door (`RoomDoor`), a gap in a side wall (`RoomGap`) or stairs: each room and each storey is a scene of its own, and the
 ## view fades from one into the next.
 
-const WORLD_SCENE := "res://overworld/world/world_demo.tscn"
+## The map one came in from, and goes back to.
+static var world := "res://overworld/world/world_demo.tscn"
 const PERSON_MODEL := "res://overworld/player/tamer.glb"
 ## Squares of the floor one picture of it lies over, each way.
 const FLOOR_SPAN := 5.0
@@ -215,7 +216,7 @@ func _go(scene: String, at: String) -> void:
 
 
 func _leave() -> void:
-	get_tree().change_scene_to_file(WORLD_SCENE)
+	get_tree().change_scene_to_file(world)
 
 
 # ---------------------------------------------------------------- the room

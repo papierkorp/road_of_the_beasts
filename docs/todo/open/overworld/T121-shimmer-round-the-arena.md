@@ -1,7 +1,7 @@
 # T121 · The Shimmer Round the Arena
 
 **Decided:** the arena stands on eight pillars with jade crystals round its ring; a shimmer like a shield is laid between them by the game, not painted in the picture ([decisions.md](../../../decisions.md)).
-**Prerequisites:** T74 (the arena stands on the map).
+**Prerequisites:** none; the arena stands on the map, east of the compound.
 **Sources:** [outside.md](../../../concept_art/overworld/meadow/buildings/outside.md#arena--arenapng).
 
 ## To confirm (chosen without the user)

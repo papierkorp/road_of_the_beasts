@@ -8,7 +8,7 @@ Prompts of the buildings of a wuxia and xianxia world, in the materials of the m
 - **In a town** the buildings stand wall to wall in streets: 2 squares deep, 2, 3 or 4 squares wide, one height of the eaves; their ends straight and flush with a firewall, so that any two fit side by side. **In the country** a house stands on its own, its roof a little over its walls.
 - **What impresses:** a few landmarks much larger than the houses (a city gate, a pagoda, a colossal statue, the main hall of a clan), walled compounds of a clan or a school entered through a gate, and wide stairs and squares before the great buildings; the streets stay short.
 - **Inside:** previews of whole rooms ([previews.md](../../rooms/previews.md)); the parts and things of each room: [rooms](../../rooms/README.md).
-- **Stalls** of village and city: [stalls.md](stalls.md); the signs of guilds, sects and cities: [signs.md](signs.md).
+- **Stalls** of village and city: [stalls.md](stalls.md); more street houses, an arch, a bridge and small things of the street: [city_parts.md](city_parts.md); the signs of guilds, sects and cities: [signs.md](signs.md).
 - **One family of colours in a place:** bone plaster, dark brown timber, charcoal tiles, neutral grey stone for every house, wall and gate of the town; a landmark differs by the colour of its roof and pillars alone (draft, T74).
 - **A place for the sign:** the halls of the three crafts have an empty board over the door as part of the building, on which the game lays the sign of the guild; every other building gets a board or a banner hung on it ([signs.md](signs.md)).
 - **Fronts only:** the townhouses, the farmhouse and the barn cannot be entered.
@@ -237,7 +237,7 @@ a single main hall of a great clan or sect in grand old Chinese style, much wide
 
 ## City Gate · `city_gate.png`
 
-**Done:** on the map; one walks through its arch.
+**Done:** on the map, 6.3 squares wide; the wings of its wall are cut off, so that the pieces of the wall meet its body; one walks through its arch.
 
 9 × 3 squares, in the wall of a city; the way leads through its passage.
 
@@ -249,12 +249,12 @@ a single great gate of a walled city in grand old Chinese style, much wider than
 
 **Done:** on the map. Cut from the picture of the gate, so that stone, height and battlements are the same; the wall has no prompt of its own (generated alone, it comes out turned).
 
-- `city_wall`: a piece from the front, 6 squares wide, about 4 high on the screen; pieces stand side by side, a pier on each joint.
-- `city_wall_top`: a piece running up and down the map, seen from above, 6 squares long.
+- `city_wall`: a piece from the front, 6 squares wide, 2.75 high on the screen (the brick below shortened), so that its top is in view when one stands before it; pieces stand side by side, a pier or a tower on each joint.
+- `city_wall_top`: a piece running up and down the map, seen from above, 6 squares long; it begins at the foot of the tower above it.
 
 ## Wall Tower · `city_tower.png`
 
-**Done:** on the map, its colours brought to the brick of the wall.
+**Done:** on the map, its colours brought to the brick of the wall, its block shortened with the wall. `city_tower_2` is the tower from which a wall runs down the map: the walk of that wall is laid over its front and begins at the sill of its door.
 
 At every corner and every end of a city wall, 4 squares wide with its eaves, so that its block stands a little higher than the wall; its roof closes it on all sides, so that a wall may meet it from anywhere.
 
@@ -264,9 +264,9 @@ a single square watchtower of a city wall in grand old Chinese style, about one 
 
 ## Wall Pier · `city_pier.png`
 
-**Done:** on the map, its colours brought to the brick of the wall.
+**Done:** on the map, its colours brought to the brick of the wall, shortened with it.
 
-Between two pieces of a city wall and between wall and gate, 1.3 squares wide, a little higher than the wall; it covers the joint.
+Between two pieces of a city wall, 1.3 squares wide, a little higher than the wall; it covers the joint.
 
 ```text
 a single tall narrow brick pier of a city wall in grand old Chinese style, about four times as high as wide, a massive upright pillar of small worn grey-brown bricks in straight horizontal rows, the same width from its foot to its top, a narrow pale stone band near its top, a plain wide coping slab of pale stone closing its top and seen from above, a slightly wider stone base course at its foot, no battlements, no roof, no lantern, no window, no wall attached to it, to the left and right it ends in straight upright lines, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, only its front face and its top visible, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated warm palette of bone plaster, dark brown timber, charcoal grey tiles and neutral grey stone, no blue tint, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
@@ -294,7 +294,7 @@ a single colossal stone statue of a robed immortal standing with a sword held up
 
 ## Street · `ground_street.png`
 
-**Done:** on the map.
+**Done:** on the map, over 6 squares: a course is half a square high and begins on the lines of the squares, so that no edge cuts one. Where a street passes a lane of cobbles, its slabs run out into them in different lengths.
 
 The ground of the streets of a city; a village keeps the packed earth of the path.
 
@@ -304,7 +304,7 @@ a seamless tileable ground texture of the paving of an old Chinese city street, 
 
 ## Square · `ground_plaza.png`
 
-**Done:** on the map, a little darker than sent; the picture lies over 3.2 instead of 5 squares, as its slabs came out larger. Toward the street and open ground the game lays a kerb, a course cut from the picture of the street.
+**Done:** on the map, a little darker than sent; the picture lies over 4 squares, so that a slab is a square high and begins on its line. Toward the street and open ground the game lays a kerb, a course cut from the picture of the street; it shades the street below it, and grass grows over it in tufts.
 
 The ground of a square and of the yard of a compound: slabs as large as a square of the map, so that it is told from the street.
 

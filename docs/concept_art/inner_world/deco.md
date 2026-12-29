@@ -46,6 +46,8 @@ a single small gnarled plum tree, twice as tall as a person, a twisted grey-brow
 
 ## 7. Potted Pine · `deco_bonsai.png`
 
+**Done:** in the inner world and in the city.
+
 ```text
 a single miniature twisted pine in a shallow slate blue glazed pot on a low stone block, waist-high to a person, closed pads of sage green needles, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated sage green, olive and slate palette, mid-value like an overcast day, light foliage clearly lighter than the outlines, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
 ```

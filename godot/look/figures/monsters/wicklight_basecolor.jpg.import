@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ce31n2fxb75da"
-path="res://.godot/imported/wicklight_basecolor.jpg-293498725386709f92bf83595dbdb695.ctex"
+path.s3tc="res://.godot/imported/wicklight_basecolor.jpg-293498725386709f92bf83595dbdb695.s3tc.ctex"
+path.etc2="res://.godot/imported/wicklight_basecolor.jpg-293498725386709f92bf83595dbdb695.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "acae2835ef04ff5bb66f8cc29b62084b"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://look/figures/monsters/wicklight_basecolor.jpg"
-dest_files=["res://.godot/imported/wicklight_basecolor.jpg-293498725386709f92bf83595dbdb695.ctex"]
+dest_files=["res://.godot/imported/wicklight_basecolor.jpg-293498725386709f92bf83595dbdb695.s3tc.ctex", "res://.godot/imported/wicklight_basecolor.jpg-293498725386709f92bf83595dbdb695.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

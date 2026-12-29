@@ -6,7 +6,7 @@ extends Control
 ## where it was, and a beaten monster is gone from the map until the game is started again. The map is laid out in the editor, in the child `Map` of the scene (`WorldMap`: grounds,
 ## rises, what stands, the markers); this script reads it and builds the world at the size of the window.
 
-## The square the tamer stands on when it comes out of a house: in front of the door it went in by.
+## The square the tamer stands on when it comes out of a house, in front of the door it went in by, or from another map.
 static var _outside := Vector2i(-1, -1)
 const INNER_SCENE := "res://overworld/inner_world/inner_world.tscn"
 ## Where the tamer's feet stood when it left the map for a battle or the inner world (in squares, x below 0: it did
@@ -48,6 +48,8 @@ const GHOST_LINE := Color(0.97, 0.95, 0.85, 0.95)
 const GHOST_WIDTH := 3.0
 ## How many pictures in front of a figure its outline is cut to; more are left out.
 const GHOST_COVERS := 4
+## So many squares round a figure the pictures count as near it (`_near_covers`); more than it moves within a square.
+const GHOST_REACH := 2.0
 ## Draws the figure as an outline only where a picture in front of it is not clear: each covering picture is read
 ## at each point through the inverse of its transform (`to_x`, `to_y`, `to_o`) and the rectangle of its picture
 ## (`rect_at`, `rect_size`), and the outline takes the most covered of them.
@@ -97,17 +99,20 @@ var _ground: Node2D
 var _shadows: Node2D                       # every shadow, under all that stands
 var _stage: Node2D
 var _ghosts: Node2D                        # the outlines of figures behind a house or a tree, over everything
-var _covers: Array[Dictionary] = []        # each {sprite, foot}: a picture a figure behind it shows through
+var _covers: Array[Dictionary] = []        # each {sprite, foot, rect}: a picture a figure behind it shows through, and where on the map it lies
+var _near := {}                            # figure -> {at, covers}: those of `_covers` near the square it stands on
 var _ghost_of := {}                        # figure -> its outline
 var _followers := {}                       # figure -> its shadow, which goes where it goes
 var _shadow_pic: Texture2D
+var _contacts := {}                        # the pictures of `_contact`, by what they are made from: a city has many alike
 var _ghost_shader: Shader
 var _map: WorldMap
 var _rises: Array[Rect2i] = []
 var _blocked := {}                        # square -> true: nothing walks there
 var _taken := {}                          # square -> true: a thing stands there; no monster is put on it
-var _solids: Array[Rect2] = []            # the bases of the standing things, in squares
-var _floors: Array[Dictionary] = []       # buildings one walks on: {area, walk}: feet in `area` only where `walk` is
+# By the squares they lie on, so that a step asks only what is near:
+var _solids := {}                         # the bases of the standing things, each a `Rect2` in squares
+var _floors := {}                         # buildings one walks on: {area, walk}: feet in `area` only where `walk` is
 var _doors := {}                          # square -> the scene behind it: the door of a house's front row, entered from below
 var _player: Node2D
 var _walker: Walker                       # the tamer's feet and how they walk
@@ -276,8 +281,6 @@ func _build() -> void:
 			var corner := Vector2i(roundi(foot.x - h.size.x / 2.0), roundi(foot.y - 0.72) - (h.size.y - 1))
 			for dy in h.size.y:
 				for dx in h.size.x:
-					if h.get("open", false) and dx in h.door:
-						continue
 					_blocked[corner + Vector2i(dx, dy)] = true
 			for dx: int in h.door:
 				if thing.leads_to != "":
@@ -329,10 +332,18 @@ func _lay_floor(foot: Vector2, h: Dictionary) -> void:
 	var floors: Array[Rect2] = []
 	for r: Rect2 in h.walk:
 		floors.append(Rect2(r.position + foot, r.size))
-	_floors.append({area = area, walk = floors})
+	var floor_of := {area = area, walk = floors}
+	for c in _squares_of(area):
+		_floors.get_or_add(c, []).append(floor_of)
+		_taken[c] = true
+
+
+func _squares_of(area: Rect2) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
 	for y in range(floori(area.position.y), ceili(area.end.y)):
 		for x in range(floori(area.position.x), ceili(area.end.x)):
-			_taken[Vector2i(x, y)] = true
+			out.append(Vector2i(x, y))
+	return out
 
 
 func _place_player(c: Vector2i) -> void:
@@ -352,7 +363,9 @@ func _stand(thing: WorldThing) -> void:
 	if not building:
 		_taken[c] = true
 		var b: Vector2 = BASE.get(kind, Vector2(0.6, 0.35))
-		_solids.append(Rect2(holder.position / _t + Vector2(0.06 - b.x / 2.0, 0.18 - b.y), b))
+		var base := Rect2(holder.position / _t + Vector2(0.06 - b.x / 2.0, 0.18 - b.y), b)
+		for on in _squares_of(base):
+			_solids.get_or_add(on, []).append(base)
 	var wide := thing.squares_wide()
 	var s := Sprite2D.new()
 	s.texture = thing.texture if thing.texture != null else Placeholder.thing(Vector2(wide, WorldThing.BLOCK.x), WorldThing.BLOCK.y, WorldThing.BLOCK_COLOR)
@@ -374,13 +387,16 @@ func _stand(thing: WorldThing) -> void:
 		if n is GuildSign:
 			_hang(n, thing, holder, front)
 	if (building and not WorldThing.BUILDINGS[kind].get("low", false)) or kind == "tree":            # a figure behind it shows through as an outline
-		_covers.append({sprite = s, foot = holder.position.y + _t * WorldThing.DROP})
+		_covers.append({sprite = s, foot = holder.position.y + _t * WorldThing.DROP, rect = holder.transform * s.transform * s.get_rect()})
 	_stage.add_child(holder)
 	if building:
 		if WorldThing.BUILDINGS[kind].get("flat", false):
 			return
 		var base: float = WorldThing.BUILDINGS[kind].get("base", 0.0)
 		var at := holder.position + Vector2(0, front + _t * WorldThing.DROP)                 # the foot of the picture
+		if WorldThing.BUILDINGS[kind].has("round"):
+			_shadow(at - Vector2(0, 0.13 * _t), WorldThing.BUILDINGS[kind].round)
+			return
 		_cast(at, s, base * _t)
 		_contact(at, s, (base + 0.25) * _t)
 	else:
@@ -529,6 +545,28 @@ func _free(c: Vector2i) -> bool:
 	return not _blocked.has(c) and not _taken.has(c) and _wild_at(c) < 0
 
 
+## The pictures in front of figure `f`, whose own picture is `pic`, that overlap it; at most `GHOST_COVERS`.
+func _covers_of(f: Node2D, pic: Sprite2D) -> Array[Sprite2D]:
+	var box := f.transform * pic.transform * pic.get_rect()
+	var out: Array[Sprite2D] = []
+	for c in _near_covers(f, box):
+		if f.position.y + pic.position.y < c.foot and c.rect.intersects(box):   # the picture sorts at its own point
+			out.append(c.sprite)
+			if out.size() == GHOST_COVERS:
+				break
+	return out
+
+
+## Those of `_covers` near figure `f`, whose picture lies at `box`; looked for anew only when it comes to another square,
+## since the map has hundreds.
+func _near_covers(f: Node2D, box: Rect2) -> Array[Dictionary]:
+	var at := Vector2i((f.position / _t).floor())
+	if not _near.has(f) or _near[f].at != at:
+		var reach := box.grow(GHOST_REACH * _t)
+		_near[f] = {at = at, covers = _covers.filter(func(c: Dictionary) -> bool: return reach.intersects(c.rect))}
+	return _near[f].covers
+
+
 ## Every figure with a model that stands behind a house or a tree shows through it as a faint outline.
 func _show_ghosts() -> void:
 	var figures: Array[Node2D] = [_player, _friend]
@@ -538,13 +576,11 @@ func _show_ghosts() -> void:
 		if not f is BodyFigure:
 			continue
 		var pic: Sprite2D = (f as BodyFigure)._sprite
-		var box := pic.get_global_transform() * pic.get_rect()
-		var covers: Array[Sprite2D] = []
-		for c in _covers:
-			if f.position.y + pic.position.y < c.foot and covers.size() < GHOST_COVERS:   # the picture sorts at its own point
-				var r: Rect2 = c.sprite.get_global_transform() * c.sprite.get_rect()
-				if r.intersects(box):
-					covers.append(c.sprite)
+		if not (f as BodyFigure).seen:
+			if _ghost_of.has(f):
+				_ghost_of[f].visible = false
+			continue
+		var covers := _covers_of(f, pic)
 		if not _ghost_of.has(f):
 			var g := Sprite2D.new()
 			var mat := ShaderMaterial.new()
@@ -600,6 +636,7 @@ func _walk(dir: Vector2, delta: float) -> void:
 	var door := Vector2i((pos + Vector2(0, Walker.FOOT.position.y + step.y)).floor())
 	if step.y < 0.0 and _doors.has(door):
 		_outside = _walker.square()
+		Room.world = scene_file_path
 		get_tree().change_scene_to_file(_doors[door])
 		return
 	for w in _wild:
@@ -621,6 +658,11 @@ func _walk(dir: Vector2, delta: float) -> void:
 	_player.position = Glide.on_pixels(_walker.pos * _t, get_viewport())
 	if _trail.is_empty() or _trail[-1].distance_to(_walker.pos) > 0.04:
 		_trail.append(_walker.pos)
+	for e in _map.exits():
+		if e.leads_to != "" and e.area().has_point(_walker.pos):
+			_outside = e.arrive
+			get_tree().change_scene_to_file(e.leads_to)
+			return
 
 
 ## Whether the tamer's feet have room at `p`: every square under them free and on its level, or a step of the
@@ -637,16 +679,17 @@ func _fits(p: Vector2) -> bool:
 			return false
 		if _level(c) != _level(here) and not (absi(c.x - here.x) + absi(c.y - here.y) == 1 and _passes(here, c)):
 			return false
-	for f in _floors:
-		for corner: Vector2 in [foot.position, foot.position + Vector2(foot.size.x, 0), foot.end, foot.position + Vector2(0, foot.size.y),
-				foot.position + Vector2(foot.size.x / 2.0, 0), foot.end - Vector2(foot.size.x / 2.0, 0)]:   # a pillar is narrower than the feet
+	for corner: Vector2 in [foot.position, foot.position + Vector2(foot.size.x, 0), foot.end, foot.position + Vector2(0, foot.size.y),
+			foot.position + Vector2(foot.size.x / 2.0, 0), foot.end - Vector2(foot.size.x / 2.0, 0)]:   # a pillar is narrower than the feet
+		for f: Dictionary in _floors.get(Vector2i((p + corner).floor()), []):
 			if f.area.has_point(p + corner) and not f.walk.any(func(r: Rect2) -> bool: return r.has_point(p + corner)):
 				return false
 	var feet := Walker.box(p)
 	var now := Walker.box(_walker.pos)
-	for b in _solids:
-		if b.intersects(feet) and not b.intersects(now):
-			return false
+	for on in _squares_of(feet):
+		for b: Rect2 in _solids.get(on, []):
+			if b.intersects(feet) and not b.intersects(now):
+				return false
 	return true
 
 
@@ -773,12 +816,16 @@ func _shadow(at: Vector2, wide: float) -> Sprite2D:
 ## The ground darkens along the lower edge of the picture of `s`, whose foot is at `foot`: under every wall, step and
 ## thing that stands on it, as far as it ends within `high` above the foot (what ends higher is a roof).
 func _contact(foot: Vector2, s: Sprite2D, high: float) -> void:
-	var img := s.texture.get_image()
 	var px := s.scale.x
-	var w := img.get_width()
-	var h := img.get_height()
+	var w := s.texture.get_width()
+	var h := s.texture.get_height()
 	var deep := maxi(2, roundi(CONTACT * _t / px))
 	var up := mini(h, roundi(high / px))
+	var made := [s.texture, deep, up]
+	if _contacts.has(made):
+		_lay_contact(foot, s, _contacts[made], up)
+		return
+	var img := s.texture.get_image()
 	var out := Image.create_empty(w + deep, up + deep, false, Image.FORMAT_RGBA8)
 	for x in w:
 		for y in range(h - 1, h - 1 - up, -1):
@@ -790,8 +837,15 @@ func _contact(foot: Vector2, s: Sprite2D, high: float) -> void:
 					var a := 0.62 * (1.0 - float(maxi(k, 0)) / deep)
 					out.set_pixelv(at, Color(0.04, 0.05, 0.03, maxf(a, out.get_pixelv(at).a)))
 			break
+	_contacts[made] = ImageTexture.create_from_image(out)
+	_lay_contact(foot, s, _contacts[made], up)
+
+
+func _lay_contact(foot: Vector2, s: Sprite2D, dark: Texture2D, up: int) -> void:
+	var px := s.scale.x
+	var w := s.texture.get_width()
 	var c := Sprite2D.new()
-	c.texture = ImageTexture.create_from_image(out)
+	c.texture = dark
 	c.centered = false
 	c.scale = s.scale
 	c.position = foot - Vector2(w * px / 2.0, up * px)
