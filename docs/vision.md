@@ -53,3 +53,12 @@ flowchart LR
 - **The tamer's own world,** which it enters from the overworld; only the tamer and its own monsters come in, and every monster caught roams there.
 - **The tamer builds it out alone** with what it finds and buys in the overworld, and its monsters grow there; so the overworld feeds the inner world, and the inner world gives the overworld its purpose.
 - **Its rules are working values** to be tried in the game: [inner_world.md](inner_world/inner_world.md).
+
+## 6. Balance
+
+The numbers are working values; they hold for the kinds of monsters (Loner, Pair, Flock) and for other choices that stand beside each other.
+
+- **A frame, no even split:** on average each wins 40 to 60 of 100 battles; a single pairing or stage may go as far as 35 : 65.
+- **Not every way is equally good at all times:** one may be stronger early, another late or against certain opponents. What makes them different is not smoothed out within the frame.
+- **A problem is** what is nearly always the best choice, or never worth it.
+- **Measured numbers are indications:** the fewer the battles, the wider the chance. With 64 battles about 12 points up or down are still chance.
