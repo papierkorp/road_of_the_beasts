@@ -14,5 +14,5 @@ element = &"elem_wind"
 signature = &"quickseeds"
 hp = 4
 speed = 41
-masteries = Array[Dictionary]([{"name": "Fresh Shoots", "effect": "trait", "value": "eager"}, {"name": "Seedlings", "effect": "copies", "value": 1}])
-ways = Array[Dictionary]([{"name": "Briar", "text": "Pulls and holds, then the blade.", "stats": ["hp", "power", "hp", "power"], "slots": ["learn_snare", "kin_up2@thrash", "kin_passive", "elem_up2@windblade"], "carried": ["snare", "thrash"]}, {"name": "Drifting Seeds", "text": "Its next Copy comes far ahead; it does not mind falling.", "stats": ["movement", "hp", "power", "hp"], "slots": ["elem_statue", "own_up1", "elem_up3@windblade", "learn_tailwind"], "carried": ["tailwind", "thrash"]}])
+masteries = Array[Dictionary]([{"name": "Last Stand", "effect": "trait", "value": "laststand"}, {"name": "Seedlings", "effect": "copies", "value": 1}])
+ways = Array[Dictionary]([{"name": "Briar", "text": "Pulls and holds, then the blade.", "stats": ["hp", "power", "hp", "power"], "slots": ["learn_snare", "kin_up2@thrash", "kin_passive", "elem_up2@windblade"], "carried": ["snare", "thrash"]}, {"name": "Drifting Seeds", "text": "Returns far ahead and can outlive its Statue at Immortal.", "stats": ["movement", "hp", "power", "hp"], "slots": ["elem_statue", "own_up1", "elem_up3@windblade", "own_mastery"], "carried": ["thrash"]}])

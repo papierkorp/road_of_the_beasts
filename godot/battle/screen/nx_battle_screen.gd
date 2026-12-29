@@ -144,7 +144,9 @@ func _set_next() -> void:
 	var what: String = "the Statue of %s" % p.mould.name
 	_view.steps = {}
 	_view.aim = {dirs = [b.place_squares()], cells = [], hits = {}, moves = {}, falls = []}
-	_hint.text = "%sSet %s: tap one of the marked squares." % ["Side %d: " % (p.side + 1) if _human[1] else "", what]
+	_hint.text = "%sSet %s: tap a marked square." % ["Side %d: " % (p.side + 1) if _human[1] else "", what]
+	if b.fallen_lose == 2 and _setup.teams[0].size() == 3 and _setup.teams[1].size() == 3:
+		_hint.text += " Fell two Statues to win."
 	_end.disabled = true
 	_confirm.visible = false
 	_cancel.visible = false
@@ -318,7 +320,9 @@ func _skill_face(card: Dictionary, cost: int, faded: bool, picked := false, left
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if not card.get("category", []).is_empty():
-		tag.add_child(UiTheme.icon_rect(BattleTerms.category_icon(card.category[0]), 24, UiTheme.PAPER_LIGHT))
+		var push := int(card.get("push", 0))
+		var category: StringName = card.category[0] if push == 0 else (&"others/pull" if push < 0 else &"others/push")
+		tag.add_child(UiTheme.icon_rect(BattleTerms.category_icon(category), 24, UiTheme.PAPER_LIGHT))
 	var plate := StyleBoxFlat.new()
 	plate.bg_color = UiTheme.CINNABAR if announced else UiTheme.INK_SOFT
 	plate.set_corner_radius_all(4)
@@ -817,7 +821,7 @@ func _ai_turn(wait := 0.0) -> void:
 			_refresh()
 			continue
 		var serial := b.serial
-		for a in NxAi.plan(b):
+		for a in NxAi.plan(b, GameSettings.difficulty):
 			NxAi.act(b, a)
 			wait = _after()
 			await get_tree().create_timer(maxf(PACE * 0.6, wait + 0.15)).timeout
@@ -902,6 +906,8 @@ func _refresh() -> void:
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		l.mouse_filter = Control.MOUSE_FILTER_STOP          # the pointer on a line shows that monster
 		l.mouse_entered.connect(_look_at.bind(q.pos if q.alive else Vector2i(-1, -1), q.index))
+		l.mouse_entered.connect(_view.focus_attack.bind(q.pos if q.alive else NxBattle.NOWHERE))
+		l.mouse_exited.connect(_view.focus_attack.bind(NxBattle.NOWHERE))
 		var col: Color = UiTheme.SIDE_TEXT[q.side]
 		l.add_theme_color_override("font_color", Color(col, 0.35) if not q.alive or k < b.turn else col)
 		_queue.add_child(l)
@@ -1071,8 +1077,8 @@ func _card_text(u: NxUnit) -> String:
 			left = "the next at the start of round %d" % maxi(u.next_copy, b.round_no + 1)
 		return t + "[b]Power[/b] %d/%d · an announced attack takes %d, a fallen Copy of it %d · %s
 Copies: %d of %d · %s (a missing one comes after %d rounds)
-When its Power is gone it falls, and its Copies vanish" % [u.hp, u.max_hp, NxBattle.HIT_POWER, NxBattle.FALL_POWER, _plinth_text(u.mould),
-			b.copies_of(u), u.copies, left, u.copy_rounds] + _statue_traits(u)
+At zero Power it falls. %s" % [u.hp, u.max_hp, NxBattle.HIT_POWER, NxBattle.FALL_POWER, _plinth_text(u.mould),
+			b.copies_of(u), u.copies, left, u.copy_rounds, "Last Stand keeps its Copy in play." if u.mould.traits.has(&"laststand") else "Its Copies vanish."] + _statue_traits(u)
 	if not b.units.has(u):                    # a monster before its Statue stands
 		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Movement[/b] %d · [b]Speed[/b] %d\nIts Statue: [b]Power[/b] %d · %d %s · a missing one comes after %d rounds\n" % [u.max_hp, u.max_ap, u.movement, u.speed, u.power, u.copies, "Copy" if u.copies == 1 else "Copies", u.copy_rounds]
 	else:

@@ -726,6 +726,8 @@ func step(dir: int) -> bool:
 		if _cut_leaving(u, to):                   # Impale has felled it
 			_after_action()
 			return true
+		if u.traits.has(&"flowstep"):
+			_carried[u.index] = true
 		_enter(u, to, "move")
 	if passed != null and u.traits.has(&"ghoststep") and not passed.statue and passed.side != u.side:
 		_hold_one(passed)
@@ -2025,9 +2027,12 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 	if card.kind == &"surge" and u.alive and u.traits.has(&"tigerpounce") and _from == _leap_square(u, u.pos, dir) and _from != u.pos and not card.has("at") and int(card.get("via", -1)) < 0:
 		_carried[u.index] = true                # the leap before its attack
 		_enter(u, _from, "teleport")
-	if card.kind == &"surge" or card.kind == &"leap":      # an announced attack breaks every Block in its squares, before anyone moves
+	if card.kind == &"surge" or card.kind == &"leap":      # clear terrain before resolving movement and new terrain
 		for c in area(u, card, dir):
-			if ground(c) == BLOCK:
+			if ground(c) >= FLOW_N and ground(c) <= FLOW_W:
+				put_ground(c, PLAIN)
+				_log("terrain", null, "%s clears a Flow" % card.name, 0, c, c)
+			elif ground(c) == BLOCK:
 				_lift_block(c)
 				_broken += 1
 				_log("terrain", null, "%s breaks a Block" % card.name, 0, c, c)
@@ -2752,8 +2757,10 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 				_log("ap", o, "%s: 1 AP more in its next turn (Ashes)" % o.name)
 
 
-## The Copies of a fallen Statue go with it, the swallowed ones too; nothing answers that.
+## Only Last Stand keeps Copies in play when their Statue falls.
 func _vanish_copies(st: NxUnit) -> void:
+	if st.mould != null and st.mould.traits.has(&"laststand"):
+		return
 	for u in units.duplicate():
 		if u.copy_of != st.index or (not u.alive and u.inside < 0):
 			continue

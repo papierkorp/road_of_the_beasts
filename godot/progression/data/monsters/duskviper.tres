@@ -15,3 +15,4 @@ signature = &"dusklunge"
 hp = 4
 speed = 44
 masteries = Array[Dictionary]([{"name": "Twin Fangs", "effect": "trait", "value": "restless"}, {"name": "Night Skin", "effect": "trait", "value": "evasive"}])
+ways = Array[Dictionary]([{"name": "Fangs", "text": "Runs through a Copy and slips away.", "stats": ["movement", "hp", "movement", "hp"], "slots": ["own_up2", "learn_shed", "own_up1", "kin_passive"], "carried": ["shed", "ram"]}, {"name": "Nightfall", "text": "Uses Ram to get close, then turns nearby attacks with Wail.", "stats": ["power", "movement", "power", "hp"], "slots": ["own_up2", "elem_up2@wail", "elem_statue", "elem_up3@wail"], "carried": ["ram"]}])

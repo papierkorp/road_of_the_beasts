@@ -265,6 +265,8 @@ static func also_texts(c: Dictionary) -> Array[String]:
 
 ## Passives of a monster: name → [shown name, what it does]. The first of a Kin, its masteries, and some of the pool.
 const TRAITS := {
+	&"flowstep": ["Flow Step", "a normal step ignores Flows, but they still carry it at the start of its turn or when pushed"],
+	&"laststand": ["Last Stand", "its Copy stays and keeps its announced attack when its Statue falls, but cannot return"],
 	&"heavy": ["Heavy", "nothing moves it: no push, no pull, no Flow"],
 	&"braced": ["Braced", "while its own announced attack waits, nothing deals it damage"],
 	&"aloft": ["Aloft", "cannot be held, a Flow does not carry it, a step it pays for carries one square further, if it wants, and its steps go over who stands in the way"],
@@ -528,6 +530,8 @@ static func category_text(category: StringName) -> String:
 
 ## The name of the sign of a category among the icons (`UiTheme.icon`).
 static func category_icon(category: StringName) -> String:
+	if category in [&"others/push", &"others/pull"]:
+		return "category_" + String(category).get_slice("/", 1)
 	return "category_%s" % String(category).get_slice("/", 0)
 
 

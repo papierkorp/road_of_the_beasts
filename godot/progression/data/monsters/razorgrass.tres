@@ -15,3 +15,4 @@ signature = &"grassblades"
 hp = 4
 speed = 27
 masteries = Array[Dictionary]([{"name": "Wild Growth", "effect": "trait", "value": "overgrowth"}, {"name": "Blood Meadow", "effect": "trait", "value": "bloodscent"}])
+ways = Array[Dictionary]([{"name": "Reaper", "text": "Holds prey inside its ring of blades.", "stats": ["movement", "hp", "movement", "hp"], "slots": ["own_up2", "learn_snare", "own_up1", "kin_passive"], "carried": ["snare", "thrash"]}, {"name": "Barrage", "text": "Pulls enemies into Needle Rain with Thrash.", "stats": ["power", "movement", "power", "hp"], "slots": ["own_up2", "elem_up2@needles", "elem_statue", "elem_up3@needles"], "carried": ["thrash"]}])

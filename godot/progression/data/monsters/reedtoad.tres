@@ -15,3 +15,4 @@ signature = &"tonguesnap"
 hp = 4
 speed = 37
 masteries = Array[Dictionary]([{"name": "Swallow", "effect": "also", "value": "swallow"}, {"name": "Spawn", "effect": "copy_rounds", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])
+ways = Array[Dictionary]([{"name": "Snap", "text": "Pulls prey close and drags it along.", "stats": ["movement", "hp", "movement", "hp"], "slots": ["own_up2", "learn_drag", "own_up1", "kin_passive"], "carried": ["drag", "clawgrip"]}, {"name": "Canopy", "text": "Pulls prey into line with Claw Grip and strikes with Lash.", "stats": ["power", "movement", "power", "hp"], "slots": ["own_up2", "elem_up2@lash", "elem_statue", "elem_up3@lash"], "carried": ["clawgrip"]}])

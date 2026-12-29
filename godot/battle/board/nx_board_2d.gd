@@ -68,6 +68,7 @@ var _pieces: Array[Node2D] = []
 var _headings := {}                # unit index -> the board direction it was last turned to
 var _blocks := {}
 var _hover := Vector2i(-1, -1)
+var _sources := {}             # positions of the Copies whose attacks are in focus
 var _notes := {}               # square -> [text, colour]
 var _font: Font
 var _title: Font
@@ -146,6 +147,11 @@ func _stand(p: Vector2i) -> Vector2:
 func cell_at_screen(pos: Vector2) -> Vector2i:
 	var p := Vector2i(((pos - _origin) / _t).floor())
 	return p if battle.inside(p) else Vector2i(-1, -1)
+
+
+func focus_attack(cell: Vector2i) -> void:
+	_hover = cell
+	queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -581,6 +587,21 @@ func _arrow(r: Rect2, d: Vector2, color: Color) -> void:
 	draw_polyline(head, UiTheme.INK, 1.5, true)
 
 
+## A Copy with its own attack takes priority over attacks passing through its square.
+static func attack_sources(b: NxBattle, cell: Vector2i) -> Dictionary:
+	var sources := {}
+	if not b.inside(cell):
+		return sources
+	var hovered := b.unit_at(cell)
+	if hovered != null and not hovered.pending.is_empty():
+		sources[cell] = true
+		return sources
+	for u in b.units:
+		if u.alive and not u.pending.is_empty() and (cell in b.pending_area(u) or cell in b.pending_light(u)):
+			sources[u.pos] = true
+	return sources
+
+
 func _draw() -> void:
 	if battle == null:
 		return
@@ -589,22 +610,31 @@ func _draw() -> void:
 	var arrows := {}                         # the way a Flow will lie that an attack leaves
 	var lights := [{}, {}]                   # light marks: Copies alone, 1 damage
 	var threats := [{}, {}]
+	var dimmed := [{}, {}]
+	_sources = attack_sources(battle, _hover)
 	for u in battle.units:
 		if not u.alive:
 			continue
 		if not u.pending.is_empty():
+			if not _sources.is_empty() and not _sources.has(u.pos):
+				for c in battle.pending_area(u) + battle.pending_light(u):
+					dimmed[u.side][c] = true
+				continue
 			var card := battle.pending_card(u)
 			var text := ("%d" % battle.skill_damage(u, card)) if int(card.damage) > 0 else ""
 			if int(card.push) != 0:
 				text += "»" if int(card.push) > 0 else "«"
 			for c in battle.pending_area(u):
 				threats[u.side][c] = (threats[u.side][c] + "+" + text) if threats[u.side].has(c) else text
-				if card.also in [&"flowon", &"flow"] and battle.ground(c) == NxBattle.PLAIN:
+				if card.also in [&"flowon", &"flow"]:
 					arrows[c] = [Vector2(NxBattle.DIRS[int(u.pending.dir) if card.also == &"flowon" else (int(u.pending.dir) + 2) % 4]), UiTheme.SIDE[u.side]]
 			for c in battle.pending_light(u):
 				lights[u.side][c] = maxi(lights[u.side].get(c, 0), battle.light_damage(battle.pending_card(u)))
 	for bolt in battle.bolts:
 		for c: Vector2i in bolt.cells:
+			if not _sources.is_empty():
+				dimmed[bolt.side][c] = true
+				continue
 			var text := "%d⚡" % int(bolt.damage)
 			threats[bolt.side][c] = (threats[bolt.side][c] + "+" + text) if threats[bolt.side].has(c) else text
 	var aimed := {}
@@ -629,6 +659,10 @@ func _draw() -> void:
 			var note_color: Color = UiTheme.INK
 			for side in 2:
 				var col: Color = UiTheme.SIDE[side]
+				if dimmed[side].has(p):
+					_hatch(r.grow(-0.06 * _t), Color(col, 0.14))
+				if not _sources.is_empty() and (threats[side].has(p) or lights[side].has(p)):
+					draw_rect(r.grow(-3), Color(GOLD, 0.85), false, 3.0)
 				if threats[side].has(p):
 					_hatch(r.grow(-(0.02 + 0.07 * side) * _t), Color(col, 0.62 * pulse))
 					if threats[side][p] != "":
@@ -751,6 +785,9 @@ func _draw_flow(p: Vector2i) -> void:
 
 ## What a square says, above the figures.
 func _draw_top() -> void:
+	for p: Vector2i in _sources:
+		_top.draw_rect(_rect(p).grow(-3), UiTheme.INK, false, 6.0)
+		_top.draw_rect(_rect(p).grow(-3), GOLD, false, 3.0)
 	for p: Vector2i in _notes:
 		var text: String = _notes[p][0]
 		var fs := int(_t * 0.21)

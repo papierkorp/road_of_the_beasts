@@ -304,7 +304,7 @@ func test_the_monsters_to_try_first_have_two_ways_to_play_that_share_nothing_but
 	var kins := {}
 	var elements := {}
 	var ids := NxContent.tried_ids()
-	assert_int(ids.size()).is_equal(12)
+	assert_int(ids.size()).is_equal(15)
 	for id in ids:
 		var sp := NxContent.species(id)
 		kins[sp.kin] = true
@@ -320,7 +320,7 @@ func test_the_monsters_to_try_first_have_two_ways_to_play_that_share_nothing_but
 			Growth.follow(g, k)                                        # as far as its rank goes
 			assert_int(Growth.left(g)).is_equal(0)
 		assert_int(both[0].filter(func(n: String) -> bool: return both[1].has(n)).size()).override_failure_message(id).is_less_equal(1)
-	assert_array([kins.size(), elements.size()]).is_equal([4, 4])
+	assert_array([kins.size(), elements.size()]).is_equal([6, 7])
 
 
 func test_a_monster_fights_with_four_skills_and_the_tamer_with_its_upgrades() -> void:
@@ -361,3 +361,13 @@ func test_a_save_from_before_the_slots_loses_what_is_no_more() -> void:
 	Growth.trim(g)
 	assert_that(g.nodes).is_equal({"stat_hp_1": "", "learn_pounce": ""})
 	assert_array(g.carried).is_equal([&"pounce"])
+
+
+func test_random_battle_presets_get_immediate_damage_in_the_first_slot() -> void:
+	for id: StringName in [&"duskviper", &"reedtoad", &"razorgrass"]:
+		for k in 2:
+			var g := _who(id, [], 1)
+			assert_array(Growth.follow(g, k)).is_empty()
+			var card := NxBuild.monster(g).skills[0]
+			assert_array([card.damage, card.cost]).is_equal([1, 1])
+			assert_bool(card.kind in [&"surge", &"leap"]).is_false()

@@ -1630,3 +1630,58 @@ func test_two_fallen_statues_end_a_battle_of_three_only_where_that_is_switched_o
 		assert_bool(x.over).is_equal(lose == 2)
 		assert_array(x.statue_falls).is_equal([Vector2i(1, x.round_no), Vector2i(1, x.round_no)])
 		assert_int(x.clone().fallen_lose).is_equal(lose)
+
+
+func test_announced_attack_clears_a_flow_and_water_lays_a_fresh_one() -> void:
+	var x := _duel([&"rend"])
+	var c := Vector2i(3, 3)
+	x.put_ground(c, NxBattle.FLOW_E)
+	_resolve(x)
+	assert_int(x.ground(c)).is_equal(NxBattle.PLAIN)
+	x = _duel([&"wave"])
+	x.put_ground(c, NxBattle.FLOW_E)
+	_resolve(x)
+	assert_int(x.ground(c)).is_equal(NxBattle.FLOW_N)
+
+
+func test_flow_step_only_protects_a_voluntary_step() -> void:
+	var x := _duel([&"rend"], [&"flowstep"])
+	var a := x.units[2]
+	x.put_ground(Vector2i(4, 4), NxBattle.FLOW_E)
+	assert_bool(x.step(1)).is_true()
+	assert_that(a.pos).is_equal(Vector2i(4, 4))
+	x.end_turn()
+	_until_turn_of(x, a)
+	assert_that(a.pos).is_equal(Vector2i(5, 4))
+
+
+func test_last_stand_keeps_the_copy_and_its_attack() -> void:
+	var x := _duel([&"rend"], [&"laststand"])
+	var a := x.units[2]
+	x.use_skill(0, 0)
+	Shapes.blow(x, x.units[0], x.units[0].hp)
+	assert_bool(x.units[0].alive).is_false()
+	assert_bool(a.alive).is_true()
+	assert_bool(a.pending.is_empty()).is_false()
+
+
+func test_ai_levels_limit_combinations() -> void:
+	var x := _duel([&"maul", &"rend"])
+	_tamer(x, 0, &"bolt")
+	var easy := NxAi.plan(x, 0)
+	assert_int(easy.size()).is_less_equal(2)
+	assert_bool(easy.any(func(a: Dictionary) -> bool: return a.type == "tamer")).is_false()
+	assert_int(easy.filter(func(a: Dictionary) -> bool: return a.type == "skill").size()).is_less_equal(1)
+	assert_int(NxAi.plan(x, 1).size()).is_less_equal(4)
+	assert_array(NxAi.plan(x, 2)).is_equal(NxAi.plan(x))
+
+
+func test_hover_links_an_attack_to_its_copy_in_both_directions() -> void:
+	var x := _duel([&"rend"])
+	var a := x.units[2]
+	x.use_skill(0, 0)
+	assert_array(NxBoard2D.attack_sources(x, a.pos).keys()).is_equal([a.pos])
+	assert_array(NxBoard2D.attack_sources(x, Vector2i(3, 3)).keys()).is_equal([a.pos])
+	assert_bool(NxBoard2D.attack_sources(x, Vector2i(1, 1)).is_empty()).is_true()
+	assert_bool(NxBoard2D.attack_sources(x, NxBattle.NOWHERE).is_empty()).is_true()
+	assert_str(BattleTerms.category_icon(&"others/push")).is_not_equal(BattleTerms.category_icon(&"others/pull"))

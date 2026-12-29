@@ -7,17 +7,14 @@
 
 ## 1. The Idea
 
-- **Every monster has a Statue with Power, and a side has lost when its last Statue has fallen.** A Statue stands still and calls Copies of its monster; the Copies fight.
+- **Each monster has a Statue with Power.** In three against three, lose two Statues and the battle ends (§4).
 - **Two ways to fell a Statue:** strike it with announced attacks, or fell its Copies; both take its Power, and they add up.
 - **A push acts at once; what fells a Statue is announced.** An announced attack acts at the start of its Copy's next turn: the others can answer it, by leaving, by pushing the attacker, by pushing someone into its squares.
-- **Skills alone hurt.** A Copy loses HP to every skill; a Statue loses Power to an announced attack and to the fall of its own Copies. Only the falling edge takes everything ([§4](#4-the-board)).
-- **One Copy for each Statue:** three against three is three Copies a side, not a crowd.
-- **Few stats, small numbers:** everything can be counted in the head.
 - **Two moments, no others:** when you do it · at the start of a Copy's turn.
 
 ## 2. Statue and Copies
 
-A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gives its side a Statue, and the Statue has one Copy; a second comes only by a few own masteries and by Split.
+A Statue has one Copy. Split and a few masteries allow a second.
 
 **The Statue:**
 
@@ -31,7 +28,7 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 
 - Nothing else takes its Power; the falling edge fells it at once.
 - **It calls its Copy** at the start, and again 2 rounds after it has fallen.
-- **When it falls, its Copies vanish with it,** and what they had announced lapses.
+- **When it falls, its Copies vanish** and their attacks lapse. With Last Stand they stay, including their attacks, until felled or the battle ends. A fallen Statue never calls replacements.
 - **It has 3 Power,** more by points of its monster ([monsters.md §6](monsters.md#6-growth)); its Element offers it a trait ([monsters.md §5](monsters.md#5-the-statue)).
 
 **A Copy** is the monster as it fights: its skills, its passives and four stats.
@@ -44,16 +41,16 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 | Speed | 1 to 100, set by the species: the higher acts earlier ([§3](#3-round-and-turn)) |
 
 - **A Copy comes at the start of a round, beside its Statue:** on the first free square of north, west, south, east. While none of the four is free, no Copy comes; it stays due and is tried at the start of every round.
-- **A Copy that falls is replaced:** the set number of rounds later its Statue calls every Copy it misses by then, all at the same start of a round.
+- When a replacement is due the Statue calls all its missing Copies together.
 
-**Setting the Statues:** before round 1 the sides set their Statues by hand, one at a time, on any free Plain square, the edge too. The Statue of the monster with the lowest Speed is set first, that of the highest last: who sets later has seen more. On a tie side two sets first, then the later slot. After the last Statue every Statue calls its Copies.
+**Placement:** before round 1, set Statues one at a time on free Plain squares, including the edge. Lowest Speed first, ties side two first, then later slot first. After placement each Statue calls its Copies.
 
 ## 3. Round and Turn
 
 - **A round:** every living Copy has one turn, in the order of Speed, the highest first. **On a tie side one goes first,** in every round; inside a side, the Copy of the earlier monster, then the earlier Copy.
 - **Speed changed by a skill** counts in the next round alone, 20 up or down at most. **Hastened, an announced attack may act before the other side has another turn;** AP pay for it.
 - **An extra turn** (by a trait) comes at the end of the round, after every Copy has had its own. **Nothing is announced in an extra turn:** its attack would act before anyone could answer it.
-- **The start of a round, in this order:** the edge may fall ([§4](#4-the-board)) · due Copies come.
+- **Round start:** the edge may fall, then due Copies come.
 - **The start of a turn, in this order:** a Flow under it carries it · its announced attack acts, from where it now stands · a Bolt of its tamer strikes ([tamer.md](tamer.md)) · it gets its AP and its Movement.
 - **In a turn,** in any order and as often as the AP allow:
   - **Step:** onto a free neighbouring square, paid with **1 Movement while the Copy has any left, then with 1 AP.**
@@ -69,13 +66,13 @@ A monster ([monsters.md](monsters.md)) does not stand on the board itself: it gi
 |---|---|
 | Plain | nothing |
 | Block | blocks steps and pushes; skills pass over it. **A push or a pull moves it,** always 1 square, if the square behind it is free. What lies under it stays, and a Flow carries it 1 square on. An announced attack breaks every Block in its squares, before anyone is moved |
-| Flow | has a direction. A Copy that enters is carried 1 square that way, at once; **a Flow carries a Copy once per action.** It carries the Copy alone: no row moves, and a square that is not free keeps the Copy where it is. A Copy still standing on it at the start of its own turn is carried again, before its announced attack acts. A Flow carries no Statue |
+| Flow | has a direction. A Copy that enters is carried 1 square that way, at once; **a Flow carries a Copy once per action.** It carries the Copy alone: no row moves, and a square that is not free keeps the Copy where it is. A Copy still standing on it at the start of its own turn is carried again, before its announced attack acts. Flow Step prevents this only on voluntary steps. A Flow carries no Statue. Announced attacks clear exposed Flows in their main squares before applying their effects |
 
 - **What lies on a board** (working values): 3 Blocks and 3 Flows on 7 × 7, 2 and 2 on 5 × 5, each on a square drawn for it alone, anywhere.
 
 **The edge falls:** at the start of round 6 and of every third round after it the outermost ring of the board falls, with all that stands on it, Statues too, whatever guards it: 7 × 7 becomes 5 × 5, then 3 × 3, then one square; 5 × 5 becomes 3 × 3, then one square. The ring is marked in the round before. The new edge blocks like the old one. When the last Statues of both sides fall together, it is a draw.
 
-**A switch, off at first (a test):** in three against three a side has lost when two of its Statues have fallen.
+**Victory:** a side loses with its last Statue, or its second in three against three (on by default, switch in setup).
 
 ## 5. Skills
 
@@ -133,15 +130,12 @@ A skill faces one of the four directions and takes the squares of its shape ([mo
 
 ## 6. What Makes a Monster Its Own
 
-Kin, Element, its own skill and its branches: [monsters.md](monsters.md).
-
-- **Its Copies have** its stats, the passives it took, its own skill, the attack of its Element and the skills it carries beside them.
-- **A passive** changes one rule and is shown on the card.
+See [monsters.md](monsters.md) for Kin, Element, skills and passives.
 
 ## 7. The Tamer
 
 A tamer skill is used in the turn of an own Copy and costs no AP: [tamer.md](tamer.md).
 
-## 8. Content
+## 8. Opponents
 
-Skills, nodes and numbers: `godot/progression/data`, shown in the overview.
+Settings → Battle AI changes planning from the next turn. Easy combines up to two actions, one monster skill at most, without the tamer. Normal combines up to four actions with one tamer skill at most. Hard searches the full turn. All use the same stats and rules.

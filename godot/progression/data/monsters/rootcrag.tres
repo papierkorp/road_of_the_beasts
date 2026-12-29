@@ -14,5 +14,5 @@ element = &"elem_earth"
 signature = &"cragtrunk"
 hp = 5
 speed = 6
-masteries = Array[Dictionary]([{"name": "Broad Trunk", "effect": "hp", "value": 2}, {"name": "Crag Bark", "effect": "trait", "value": "monolith"}])
-ways = Array[Dictionary]([{"name": "Walking Crag", "text": "A mountain that walks and pushes all before it.", "stats": ["movement", "hp", "movement", "hp"], "slots": ["own_up2", "kin_up1@thrash", "learn_snare", "elem_up1@upheaval"], "carried": ["snare", "thrash"]}, {"name": "Fortress", "text": "Hard to fell, hard to move, strikes all around.", "stats": ["hp", "power", "hp", "power"], "slots": ["elem_up2@upheaval", "own_up1", "elem_statue", "learn_stoneskin"], "carried": ["stoneskin", "thrash"]}])
+masteries = Array[Dictionary]([{"name": "Last Stand", "effect": "trait", "value": "laststand"}, {"name": "Crag Bark", "effect": "trait", "value": "monolith"}])
+ways = Array[Dictionary]([{"name": "Walking Crag", "text": "A mountain that walks and pushes all before it.", "stats": ["movement", "hp", "movement", "hp"], "slots": ["own_up2", "kin_up1@thrash", "learn_snare", "elem_up1@upheaval"], "carried": ["snare", "thrash"]}, {"name": "Fortress", "text": "Strikes all around and can outlive its Statue at Immortal.", "stats": ["hp", "power", "hp", "power"], "slots": ["elem_up2@upheaval", "own_up1", "elem_statue", "own_mastery"], "carried": ["thrash"]}])

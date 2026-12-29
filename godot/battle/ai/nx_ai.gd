@@ -17,9 +17,9 @@ static var _ways := {}
 ## The actions of the active Copy's turn: {type = "step", dir} · {type = "skill", i, dir} · {type = "tamer", i,
 ## cell, cell2}, a skill with `at`, the square chosen besides; `act` plays one. Whoever plays them
 ## ends the turn afterwards if it is still that Copy's.
-static func plan(b: NxBattle) -> Array[Dictionary]:
+static func plan(b: NxBattle, difficulty := 2) -> Array[Dictionary]:
 	_ways.clear()
-	var ctx := {left = BUDGET, seen = {}, best = -INF, plan = [] as Array[Dictionary]}
+	var ctx := {depth = [2, 4, DEEPEST][difficulty], difficulty = difficulty, left = [120, 600, BUDGET][difficulty], seen = {}, best = -INF, plan = [] as Array[Dictionary]}
 	_search(b, b.serial, b.active().side, [] as Array[Dictionary], ctx)
 	return ctx.plan
 
@@ -29,11 +29,13 @@ static func _search(b: NxBattle, me: int, side: int, path: Array[Dictionary], ct
 	var e := b.clone()
 	e.end_turn()
 	_consider(e, side, path, ctx)
-	if ctx.left <= 0:
+	if ctx.left <= 0 or path.size() >= ctx.depth:
 		return
 	var u := b.active()
 	# the tamer: what moves or changes an announced attack, and a Bolt; it raises no Blocks
 	for i in b.tamer().skills.size():
+		if ctx.difficulty == 0 or (ctx.difficulty == 1 and path.any(func(a: Dictionary) -> bool: return a.type == "tamer")):
+			break
 		if not b.can_tamer(i) or b.tamer().skills[i].kind == &"terrain":
 			continue
 		var targets := b.tamer_targets(i)
@@ -55,6 +57,8 @@ static func _search(b: NxBattle, me: int, side: int, path: Array[Dictionary], ct
 				else:
 					_branch(n, me, side, next, ctx)
 	for i in u.skills.size():
+		if ctx.difficulty == 0 and path.any(func(a: Dictionary) -> bool: return a.type == "skill"):
+			break
 		if not b.can_use(i):
 			continue
 		var card: Dictionary = u.skills[i]

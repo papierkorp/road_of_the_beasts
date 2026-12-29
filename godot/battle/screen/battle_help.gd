@@ -6,7 +6,7 @@ extends RefCounted
 const TERRAIN := [
 	["Plain", "nothing"],
 	["Block", "blocks steps and pushes; skills pass over it; a push or a pull moves it 1 square; a Flow carries it; an announced attack breaks it"],
-	["Flow", "carries a Copy that enters 1 square its way, once per action, and again at the start of its turn, before its announced attack acts · the Copy alone: no row moves, and a square not free keeps it"],
+	["Flow", "carries a Copy that enters 1 square its way, once per action, and again at the start of its turn, before its announced attack acts · the Copy alone: no row moves, and a square not free keeps it · announced attacks clear Flows"],
 ]
 
 
@@ -14,13 +14,13 @@ const TERRAIN := [
 static func rules() -> Array:
 	return [
 		["The aim", [
-			"Every monster has a [b]Statue[/b] with [b]Power[/b] · lost: the last Statue of a side has fallen (a switch before the battle: the second one)",
+			"Every monster has a [b]Statue[/b] with [b]Power[/b] · lost: two Statues down in Random Battle · setup can require all three",
 			"Two ways to take its Power: strike the Statue, or fell its Copy again and again",
 			"A Statue has no turn · it calls a [b]Copy[/b] of its monster, and the Copy fights",
 			"Nothing is rolled · nothing is hidden · the board shows what will happen",
 		]],
 		["Statue and Copies", [
-			"[b]Power[/b] · an announced attack on the Statue takes %d, and 1 more for each hit after its first · an own Copy that falls takes %d · at 0 the Statue falls, and its Copies vanish" % [NxBattle.HIT_POWER, NxBattle.FALL_POWER],
+			"[b]Power[/b] · an announced attack on the Statue takes %d, and 1 more for each hit after its first · an own Copy that falls takes %d · at 0 the Statue falls and its Copies vanish unless they have Last Stand" % [NxBattle.HIT_POWER, NxBattle.FALL_POWER],
 			"A Statue is never moved; only a Copy of a Spirit can change places with its own (Passage)",
 			"[b]The Element[/b] of a monster has something for its Statue",
 			"A Copy has [b]HP[/b], [b]AP[/b], [b]Movement[/b] and [b]Speed[/b], the skills its monster carries and its passives",
@@ -70,7 +70,7 @@ static func rules() -> Array:
 		]],
 		["The announced attack", [
 			"Its squares are marked with its damage until it acts",
-			"What it does besides is marked too: light marks as a broken frame, arrows where it will leave Flows",
+			"Hover over a Copy or marked square to highlight the attack and its source. Other marks: light marks as a broken frame, arrows where it will leave Flows",
 			"Every Element has its own, known from the start and always with its monster ◆ · its own skill ◉ may be one more",
 			"A Flow under its Copy carries it first: the marks show where the attack will act",
 			"Belongs to its Copy, not to the squares: moves with it, keeps its direction",

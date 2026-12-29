@@ -108,7 +108,7 @@ Four stages (Qi Gathering, Foundation, Core, Immortal) with 2 steps each. The fi
 - **A skill in a battle, four at most:** its own skill and the attack of its Element are always with it; beside them it carries two, chosen before the battle, from the first of its Kin, which it knows from the start, and those it has in its slots.
 - **A wild monster and one of another tamer** have every pool open. A caught one keeps its rank and what it has learned.
 
-**One monster, several ways:** the same species can hunt Copies with Movement and pushes or stand back and strike Statues. Twelve species have two such ways written down, to be chosen in the battle setup: Emberfang, Riverclaw, Cragboar, Galehound, Emberspit, Raincrane, Dustvulture, Drownlily, Seedspinner, Rootcrag, Kilnguard, Bellwarden.
+**One monster, several ways:** the same species can hunt Copies with Movement and pushes or stand back and strike Statues. Fifteen species have two presets in setup. Random Battle draws from twelve, including Duskviper, Reedtoad and Razorgrass. Both presets of these three spend their first slot to bring a 1-damage immediate attack down to 1 AP.
 
 **Two builds:** a monster whose home fits its Kin and its Element in all four things ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)), or that is bound to the Heart, keeps two builds and changes between them.
 
