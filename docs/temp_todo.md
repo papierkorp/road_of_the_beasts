@@ -24,7 +24,7 @@ Handover of 2026-12-29.
 - **How the parts feed each other** (Qi, steps, breakthroughs, pills, a lost battle, the first quest) is settled as working values ([overworld.md](overworld/overworld.md)); of it only moving in the inner world is built.
 - **The build:** [godot/README.md](../godot/README.md); one progression (`Growth`) for all; measuring with `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
 - **Looks:** screens in lacquer and bronze (`UiTheme`); the world in muted pixel art at 60° (T101, [pixel_style.md](concept_art/pixel_style.md)); placeholders until a picture comes (T104); a city on a grid with a canal is a map of its own, reached from the village by the path to the east; after the user's first walk its wall is lower, the grounds meet softly, lanterns and green stand in it (T74, T121).
-- **Models** (T63, T75, T79): 41 species, motion made in Blender ([raw/README.md](../raw/README.md)); the originals of 11 are on the user's Windows machine.
+- **Models** (T63, T75, T79): motion made in Blender ([raw/README.md](../raw/README.md)); lately rigged, mended where needed and built in, judged from rendered frames and not played: Stormjiao, Brinemaw, Galewing, Cloudserpent, Thunderroc, Thundereel; their portraits are still drawn from code (`tools/portraits.gd -- models`); the originals of 11 older ones are on the user's Windows machine.
 - **Next, in this order:**
   1. **User:** answers the first two questions below (T118, T120).
   2. **User:** plays the nodes for the Copies (T118), then the new division three against three (T114, T113), at Immortal for the masteries (T116); two builds (T107); growing in the inner world (T91).
@@ -33,7 +33,7 @@ Handover of 2026-12-29.
   5. **User:** walks the reworked city and says what is off (T74, T73); sends the pictures of the straight lantern and the laundry; says whether the turned well is made again. **Agent:** builds the shimmer of the arena (T121), after that the village.
   6. **Agent,** later: grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105).
 - **Not looked through:** T63, T67, T72 and T84.
-- **Tests:** 166 cases, all pass, run on 2026-12-29, headless.
+- **Tests:** 166 cases, all pass, run on 2026-12-29 after the models, headless.
 
 ## Open Questions for the User
 

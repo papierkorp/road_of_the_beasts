@@ -25,7 +25,7 @@ FACING = {"bloomwing": (None, None), "emberspit": (None, None), "bladesoul": (No
 WIND = {"emberfang": 0.2, "cragboar": 0.2, "kilnguard": 0.3, "driftwisp": 0.22, "windwraith": 0.12, "duskbat": 0.2,
         "mistray": 0.28, "dunecrawler": 0.36, "dustvulture": 0.36, "razorcrow": 0.36, "hookvine": 0.28,
         "bladebamboo": 0.28, "rootcrag": 0.28, "ironmane": 0.2, "galehound": 0.2, "grovefox": 0.2, "wellshade": 0.22, "wicklight": 0.22, "thunderdrum": 0.22, "bellwarden": 0.28, "bronzeguard": 0.2, "stormwillow": 0.25, "bladetail": 0.3, "mossidol": 0.28, "stoneward": 0.28, "tombwarrior": 0.28, "gloomcap": 0.28, "seedspinner": 0.28,
-        "gloomstalker": 0.2, "stormhorn": 0.2}
+        "gloomstalker": 0.2, "stormhorn": 0.2, "galewing": 0.25, "cloudserpent": 0.25, "thunderroc": 0.25, "stormjiao": 0.2, "brinemaw": 0.25, "thundereel": 0.25}
 TREMBLE = 0.006                       # units of the model, up and down
 TREMBLE_BEATS = 4                     # a second
 SWELL = {"reedtoad": 1.08, "wicklight": 1.06}            # the root grows by so much at the height of its Cast
@@ -512,6 +512,66 @@ def charge(arm, model, frames=24):
             for path in ("location", "rotation_quaternion", "scale"):
                 pb.keyframe_insert(path, frame=f, group=pb.name)
     return act
+
+
+def galewing(c):
+    """Flare: the wings spread wide and high, the head goes back, the tail rises."""
+    b = {"chest": {"lean": peak(-12)}, "head": {"lean": peak(-18)},
+         "tail_0": {"lean": peak(10)}, "tail_1": {"lean": peak(10)}}
+    for n, v in (("wing_upper", 40), ("wing_fore", 28), ("wing_hand", 18)):
+        for s in (".L", ".R"):
+            b[n + s] = c.lift(n + s, peak(v))
+    return b, {"up": peak(0.02)}
+
+
+STYLES["galewing"] = galewing
+
+
+def thunderroc(c):
+    """Flare: the wings open wider, the head goes back and the crest rises, the tail fans."""
+    b = {"chest": {"lean": peak(-10)}, "head": {"lean": peak(-16)},
+         "tail_0": {"lean": peak(8)}, "tail_1": {"lean": peak(8)}}
+    for n, v in (("wing_upper", 14), ("wing_fore", 10), ("wing_hand", 7)):
+        for s in (".L", ".R"):
+            b[n + s] = c.lift(n + s, peak(v))
+    return b, {"up": peak(0.015)}
+
+
+STYLES["thunderroc"] = thunderroc
+
+
+def cloudserpent(c):
+    """Rise: the neck lifts the head high and sways, the tail tip curls."""
+    b = {"Head": {"lean": peak(-14), "side": rest((0.35, 8), (0.5, -8), (0.65, 6), (0.8, 0))}}
+    for i, v in enumerate((-8, -8, -6, -5, -3, -3)):
+        b["Neck_%d" % i] = {"lean": peak(v)}
+    for i in range(4):
+        b["Tail_%d" % i] = {"side": rest((0.35, 6 + 2 * i), (0.6, -6 - 2 * i))}
+    return b, {"up": peak(0.01)}
+
+
+STYLES["cloudserpent"] = cloudserpent
+STYLES["thundereel"] = cloudserpent    # the same bones (thundereel.py)
+
+
+def stormjiao(c):
+    """Roar: the head rises and goes back, the chest swells, the forelegs plant, the tail lifts."""
+    return {"spine": {"lean": peak(-4)}, "chest": {"lean": peak(-10)}, "neck": {"lean": peak(-22)},
+            "head": {"lean": peak(-30)}, "tail_01": {"lean": peak(-10)}, "tail_02": {"lean": peak(-8)},
+            "tail_03": {"lean": peak(-8)}}, {"up": peak(0.02)}
+
+
+def brinemaw(c):
+    """Gape: the body rises on its legs, the head lifts and the tail sways."""
+    b = {"spine": {"lean": peak(-3)}, "chest": {"lean": peak(-8)}, "neck": {"lean": peak(-14)},
+         "head": {"lean": peak(-24)}}
+    for n, a in (("tail_01", 5), ("tail_02", 8), ("tail_03", 11)):
+        b[n] = {"side": rest((0.35, a), (0.6, -a))}
+    return b, {"up": peak(0.015)}
+
+
+STYLES["stormjiao"] = stormjiao
+STYLES["brinemaw"] = brinemaw
 
 
 def make(arm, model):

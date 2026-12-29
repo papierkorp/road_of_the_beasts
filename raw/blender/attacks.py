@@ -494,6 +494,100 @@ STYLES["gloomstalker"] = gloomstalker
 STYLES["stormhorn"] = stormhorn
 
 
+def galewing(arm):
+    """Buffet and strike: it draws back with the wings raised, beats them down and forward, the head and the talons strike."""
+    ahead = motion.forward(arm)
+    bones = {
+        "chest": {"lean": rest((0.25, -18), (0.36, 18), (0.55, 6))},
+        "neck": {"lean": rest((0.25, -12), (0.36, 14), (0.5, 4))},
+        "head": {"lean": rest((0.25, -16), (0.36, 24), (0.5, 6))},
+        "thigh.L": {"lean": rest((0.25, 10), (0.36, -22), (0.5, -8))}, "thigh.R": {"lean": rest((0.25, 10), (0.36, -22), (0.5, -8))},
+        "shin.L": {"lean": rest((0.25, -8), (0.36, 20), (0.5, 8))}, "shin.R": {"lean": rest((0.25, -8), (0.36, 20), (0.5, 8))},
+        "tail_0": {"lean": rest((0.3, 14))}, "tail_1": {"lean": rest((0.3, 12))}, "tail_2": {"lean": rest((0.3, 10))},
+    }
+    for n, up_deg, down_deg in (("wing_upper", 55, -18), ("wing_fore", 35, -10), ("wing_hand", 25, -6)):
+        for side in (".L", ".R"):
+            k = motion.flap_sign(arm, n + side, ahead)
+            bones[n + side] = {"roll": [(t, v * k) for t, v in rest((0.25, up_deg), (0.36, down_deg), (0.55, 0.3 * down_deg))]}
+    return bones, lunge(0.18, 0.05, rest((0.25, 0.05), (0.36, -0.01), (0.5, 0.0)))
+
+
+STYLES["galewing"] = galewing
+
+
+def thunderroc(arm):
+    """Thunderclap and strike: the wings that stand open rise wider, the chest draws back, then the wings beat down and in
+    with a clap while the head and the talons strike."""
+    ahead = motion.forward(arm)
+    bones = {
+        "chest": {"lean": rest((0.25, -16), (0.36, 16), (0.55, 5))},
+        "neck": {"lean": rest((0.25, -12), (0.36, 14), (0.5, 4))},
+        "head": {"lean": rest((0.25, -16), (0.36, 24), (0.5, 6))},
+        "thigh.L": {"lean": rest((0.25, 8), (0.36, -20), (0.5, -7))}, "thigh.R": {"lean": rest((0.25, 8), (0.36, -20), (0.5, -7))},
+        "shin.L": {"lean": rest((0.25, -8), (0.36, 18), (0.5, 7))}, "shin.R": {"lean": rest((0.25, -8), (0.36, 18), (0.5, 7))},
+        "tail_0": {"lean": rest((0.3, 12))}, "tail_1": {"lean": rest((0.3, 10))}, "tail_2": {"lean": rest((0.3, 8))},
+    }
+    for n, up_deg, down_deg in (("wing_upper", 16, -15), ("wing_fore", 12, -11), ("wing_hand", 8, -7)):
+        for side in (".L", ".R"):
+            k = motion.flap_sign(arm, n + side, ahead)
+            bones[n + side] = {"roll": [(t, v * k) for t, v in rest((0.25, up_deg), (0.36, down_deg), (0.55, 0.3 * down_deg))]}
+    return bones, lunge(0.16, 0.05, rest((0.25, 0.04), (0.36, -0.01), (0.5, 0.0)))
+
+
+STYLES["thunderroc"] = thunderroc
+
+
+def cloudserpent(arm):
+    """Strike from the coil: the neck rears back into an S, the head snaps forward and down and recoils."""
+    neck = ["Head"] + ["Neck_%d" % i for i in range(6)]
+    back = [-22, -12, -10, -6, 6, 8, 6]
+    strike = [22, 12, 10, 6, -4, -6, -6]
+    bones = {n: {"lean": rest((0.25, a), (0.36, b), (0.55, 0.4 * b))} for n, a, b in zip(neck, back, strike)}
+    for i in range(4):
+        bones["Tail_%d" % i] = {"side": rest((0.25, 3 + i), (0.36, -4 - i), (0.6, 2))}
+    return bones, lunge(0.14, 0.04)
+
+
+STYLES["cloudserpent"] = cloudserpent
+STYLES["thundereel"] = cloudserpent    # the same bones (thundereel.py)
+
+
+def stormjiao(arm):
+    """Thunder lunge: it rears back with the mane up, the head strikes down and forward, the forelegs reach, the tail whips up."""
+    reach = rest((0.2, 8), (0.34, -30), (0.5, -8))
+    push = rest((0.2, -10), (0.36, 22), (0.5, 6))
+    return {
+        "spine": {"lean": rest((0.2, -10), (0.3, 8), (0.45, 4))},
+        "chest": {"lean": rest((0.2, -12), (0.34, 10), (0.5, 3))},
+        "neck": {"lean": rest((0.2, -18), (0.34, 22), (0.5, 6))},
+        "head": {"lean": rest((0.2, -20), (0.34, 28), (0.5, 8))},
+        "front_upper.L": {"lean": reach}, "front_upper.R": {"lean": reach},
+        "hind_upper.L": {"lean": push}, "hind_upper.R": {"lean": push},
+        "tail_01": {"lean": rest((0.3, -16))}, "tail_02": {"lean": rest((0.3, -14))}, "tail_03": {"lean": rest((0.3, -12))},
+    }, lunge(0.28, 0.07, rest((0.18, -0.03), (0.3, 0.05), (0.4, 0.0)))
+
+
+def brinemaw(arm):
+    """Maw snap: it sinks low on its legs, lunges with the wide head, the jaws snap, the thick tail sweeps round."""
+    reach = rest((0.2, 10), (0.34, -25), (0.5, -6))
+    push = rest((0.2, -8), (0.36, 18), (0.5, 5))
+    bones = {
+        "spine": {"lean": rest((0.2, 6), (0.3, -6), (0.45, 4))},
+        "chest": {"lean": rest((0.2, 8), (0.34, -6))},
+        "neck": {"lean": rest((0.25, -10), (0.36, 14), (0.5, 4))},
+        "head": {"lean": rest((0.25, -18), (0.36, 24), (0.5, 6))},
+        "front_upper.L": {"lean": reach}, "front_upper.R": {"lean": reach},
+        "hind_upper.L": {"lean": push}, "hind_upper.R": {"lean": push},
+    }
+    for n, a in (("tail_01", 6), ("tail_02", 9), ("tail_03", 12)):
+        bones[n] = {"side": rest((0.25, a), (0.4, -2 * a), (0.6, a))}
+    return bones, lunge(0.26, 0.06, rest((0.2, -0.03), (0.3, 0.03), (0.4, 0.0)))
+
+
+STYLES["stormjiao"] = stormjiao
+STYLES["brinemaw"] = brinemaw
+
+
 def make(arm, model):
     """Replaces the clip `Attack` of `arm` by the style of `model`."""
     fwd = motion.looks(arm)

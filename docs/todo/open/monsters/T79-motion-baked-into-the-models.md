@@ -10,6 +10,9 @@
 - Snakes: a wave through the whole body in `Walk` and a lazy curl of the tail tip in `Idle`; swarms: the small creatures move on their own, each with its own phase.
 - Walks and attacks may be large and plain; the weak clips are raised (T78).
 - What cannot be baked: the turn toward a target and the lean into a diagonal step depend on the direction and stay in code; a head that leads the turn is made by code on the bone `head`.
+- Stormjiao and Brinemaw: rigged by their scripts with the clips of `quadruped.py`, both stand on the ground (the Brinemaw is aquatic: no `Swim` yet); judged from rendered frames, not played; the weights of the Brinemaw's wide head (neck bone holds most of it) are a first draft.
+- Galewing and Cloudserpent: rigged by their scripts, both stand on the ground (no lift; a falcon with legs, a serpent in loops); their clips are judged from rendered frames, not played; the death of the falcon (it pitches forward onto its chest with the wings open) and the weights of its wings and legs are a first draft.
+- Thunderroc and Thundereel: rigged by their scripts, both stand on the ground; judged from rendered frames, not played. The eagle's mesh was a shell of loose feathers with holes (mended, a shell under the head); its wings are sheets that beat by a roll, its attack and cast are a first draft. The eel is rigged as the Cloudserpent (same styles, no eel-like clips yet); its texture was lifted because the bake of the retopology made it darker and paler (values by feel, not set against the full-detail model); its portrait `thundereel.png` and the eagle's `thunderroc.png` are still drawn from code (`tools/portraits.gd -- models` needs a real renderer).
 - The originals lie in `raw/models/`; those of 11 models are still missing ([raw/README.md](../../../../raw/README.md#the-originals-models)): the user copies them from the Windows machine.
 
 ## To do
