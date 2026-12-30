@@ -1098,7 +1098,7 @@ func _card_text(u: NxUnit) -> String:
 		return t + "[b]Power[/b] %d/%d · an announced attack takes at least %d, a fallen Copy of it %d · %s
 Copies: %d of %d · %s (a missing one comes after %d rounds)
 At zero Power it falls. %s" % [u.hp, u.max_hp, NxBattle.HIT_POWER, NxBattle.FALL_POWER, _plinth_text(u.mould),
-			b.copies_of(u), u.copies, left, u.copy_rounds, "Last Stand keeps its Copy in play." if u.mould.traits.has(&"laststand") else "Its Copies vanish."] + _statue_traits(u)
+			b.copies_of(u), u.copies, left, u.copy_rounds, "Its Copies vanish."] + _statue_traits(u)
 	if not b.units.has(u):                    # a monster before its Statue stands
 		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Movement[/b] %d · [b]Speed[/b] %d\nIts Statue: [b]Power[/b] %d · %d %s · a missing one comes after %d rounds\n" % [u.max_hp, u.max_ap, u.movement, u.speed, u.power, u.copies, "Copy" if u.copies == 1 else "Copies", u.copy_rounds]
 	else:

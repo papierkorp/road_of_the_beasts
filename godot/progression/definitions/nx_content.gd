@@ -24,6 +24,8 @@ const STEPS := 4
 const TAMER_STEPS := 4
 ## The stage that opens the mastery of a monster.
 const MASTERY_STAGE := 4
+## The ids of the two masteries of its own; a monster takes one of them.
+const MASTERY_IDS: Array[String] = ["own_mastery", "own_mastery2"]
 const SHAPE_NEXT := BattleTerms.SHAPE_NEXT
 ## The families of shapes as they are shown: [name, its ladder from the smallest on]. The last one holds the
 ## special shapes, which stand on no ladder; the cup is for terrain alone.
@@ -216,12 +218,15 @@ static func own_nodes(sp: NxMonster) -> Array[Dictionary]:
 				out[-1].speed = up.speed
 		if up.has("category"):
 			out[-1].category = up.category
-	var m: Dictionary = sp.masteries[0]
-	out.append({id = "own_mastery", name = m.name, needs = "", tier = MASTERY_STAGE, mastery = true}.merged(own_change(sp, m)))
-	if m.has("speed"):
-		out[-1].speed = m.speed
-	if m.has("more"):
-		out[-1].more = m.more.map(func(x: Dictionary) -> Dictionary: return own_change(sp, x))
+	for k in sp.masteries.size():                 # its masteries, of which it takes one
+		var m: Dictionary = sp.masteries[k]
+		out.append({id = MASTERY_IDS[k], name = m.name, needs = "", tier = MASTERY_STAGE, mastery = true}.merged(own_change(sp, m)))
+		if sp.masteries.size() == 2:
+			out[-1].either = MASTERY_IDS[1 - k]
+		if m.has("speed"):
+			out[-1].speed = m.speed
+		if m.has("more"):
+			out[-1].more = m.more.map(func(x: Dictionary) -> Dictionary: return own_change(sp, x))
 	for word in [&"eager", &"reserve", &"stride", &"flowstep"]:
 		if not out.any(func(n: Dictionary) -> bool: return n.effect == "trait" and n.target == word):
 			out.append({id = "art_" + String(word), name = BattleTerms.TRAITS[word][0], needs = "", tier = 1, effect = "trait", target = String(word), value = 0})
@@ -338,9 +343,9 @@ static func body_bonus(sp: NxMonster) -> String:
 	return ", ".join(words)
 
 
-## The species Random Battle draws from. The other presets stay available in setup while three immediate attacks are tried.
+## The species Random Battle draws from: those with ways to play them written down.
 static func drawn_ids() -> Array[StringName]:
-	return tried_ids().filter(func(id: StringName) -> bool: return not id in [&"emberspit", &"bellwarden", &"drownlily"])
+	return tried_ids()
 
 
 ## The species that have ways to play them written down, the ones to try first.
@@ -440,6 +445,8 @@ static func problems() -> Array[String]:
 			out.append("monster %s: unknown own skill %s" % [id, sp.signature])
 		if sp.speed < 1 or sp.speed > 100:
 			out.append("monster %s: Speed %d" % [id, sp.speed])
+		if sp.attacks.size() != 1:
+			out.append("monster %s: %d attacks at the start instead of one" % [id, sp.attacks.size()])
 		if sp.masteries.size() != 2:
 			out.append("monster %s: %d masteries of its own instead of two" % [id, sp.masteries.size()])
 		for m: Dictionary in sp.masteries:

@@ -15,12 +15,14 @@ extends Resource
 @export var element: StringName
 ## The skill no other monster has in full: it knows it from the start and always carries it.
 @export var signature: StringName
-## The attacks it knows from the start, one at least: `strike`, the Strike of its Kin · `announced`, the attack of its
+## The attack it knows from the start, exactly one: `strike`, the Strike of its Kin · `announced`, the attack of its
 ## Element. The other one can be learned from the pool of its Kin or Element.
-@export var attacks: Array[StringName] = [&"strike", &"announced"]
+@export var attacks: Array[StringName] = [&"strike"]
 ## Its Speed, 1 to 100: its own, and nothing but a skill or a mastery changes it.
 @export var speed := 45
-## The masteries it alone has; the first is offered from Immortal on: {name, effect, value} each. `trait`: a passive (value: one of
+## Its own odds of the four aptitudes (Guardian, Hunter, Strategist, Keeper); empty: by its Kin and Speed (`Training.weights`).
+@export var aptitude_weights: Array[int] = []
+## The masteries it alone has; both are offered from Immortal on, and it takes one: {name, effect, value} each. `trait`: a passive (value: one of
 ## `BattleTerms.TRAITS`) · any other effect: a change to its own skill, to a stat or to its Statue · `more`: what it does
 ## besides, {effect, value} each.
 @export var masteries: Array[Dictionary] = []

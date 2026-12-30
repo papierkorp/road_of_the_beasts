@@ -12,8 +12,6 @@ extends RefCounted
 ## `heart`: it is bound to the Heart of the World. `fits` is what helps it now: branch → the keys that are met, and
 ## `harmony` → what good feng shui gives; {} where nobody asks for a home (the battle setup, wild ones): every branch is open.
 
-## Five active, two passive and one flexible place.
-const SLOTS_MOST := 8
 ## The slots good feng shui gives a monster, and the buildings with good feng shui it takes for that.
 const HARMONY_MOST := 1
 const HARMONY_NEEDS := 2
@@ -712,7 +710,7 @@ static func random_tamer(rank: int, rng: RandomNumberGenerator, player := false)
 	return g
 
 static func major(id: String) -> bool:
-	return id in ["kin_passive", "elem_statue", "own_mastery", "elem_up3", "strike_up2", "art_eager", "art_reserve", "art_stride"]
+	return id in ["kin_passive", "elem_statue", "own_mastery", "own_mastery2", "elem_up3", "strike_up2", "art_eager", "art_reserve", "art_stride"]
 
 
 ## Each breakthrough and the completion give a Major, each Lower and each High a Minor.
@@ -729,7 +727,7 @@ static func remaining(g: Dictionary, big: bool) -> int:
 ## they always work.
 static func is_passive(n: Dictionary) -> bool:
 	return n.effect in ["trait", "gift"] and not n.has("on") and not String(n.id).begins_with("own_up") \
-			and not n.id in ["own_mastery", "elem_statue"]
+			and not n.id in ["own_mastery", "own_mastery2", "elem_statue"]
 
 
 static func passive_limit(g: Dictionary) -> int:

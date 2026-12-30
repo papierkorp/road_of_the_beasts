@@ -20,7 +20,7 @@ static func rules() -> Array:
 			"Nothing is rolled · nothing is hidden · the board shows what will happen",
 		]],
 		["Statue and Copies", [
-			"[b]Power[/b] · an announced attack takes %d from the Statue, or as much as its card says · an own Copy that falls takes %d · at 0 the Statue falls and its Copies vanish unless they have Last Stand" % [NxBattle.HIT_POWER, NxBattle.FALL_POWER],
+			"[b]Power[/b] · an announced attack takes %d from the Statue, or as much as its card says · an own Copy that falls takes %d · at 0 the Statue falls and its Copies vanish" % [NxBattle.HIT_POWER, NxBattle.FALL_POWER],
 			"A Statue is never moved; only a Copy of a Spirit can change places with its own (Passage)",
 			"[b]The Element[/b] of a monster has something for its Statue",
 			"A Copy has [b]HP[/b], [b]AP[/b], [b]Movement[/b] and [b]Speed[/b], the skills its monster carries and its passives",

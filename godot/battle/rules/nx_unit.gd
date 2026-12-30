@@ -134,7 +134,7 @@ var fresh := false
 ## missing one comes, and its Power.
 var copies := 1
 var copy_rounds := 2
-var power := 3
+var power := 1
 ## The Plinth: its own side can push and pull its Statue, 1 square per action.
 var statue_moves := false
 

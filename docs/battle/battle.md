@@ -17,19 +17,18 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 
 **The Statue:**
 
-- It has no turn. Only Passage moves it, swapping a Spirit Copy with its own Statue.
+- It has no turn. Only Passage moves it, swapping a Spirit Copy with its own Statue, and the mastery of a few species.
 - **It has Power,** and at 0 it falls:
 
 | What happens | Power it loses |
 |---|---|
 | An announced attack strikes it | what its card says, 1 or more |
-| A Kin Strike hits it while **exposed** (marked !) | exactly 1, even with damage upgrades or Bodyguard |
+| A Kin Strike hits it while it is **exposed** (marked !): no living Copy of its own; a swallowed one counts | exactly 1 |
 | One of its own Copies falls | 1; the Copies that came of a Split cost none, the Copy that splits does |
 
-- **Exposed** means no living Copy of its own at the start of the Strike. A swallowed Copy still counts.
 - Nothing else takes its Power; the falling edge fells it at once.
 - **It calls its Copy** at the start, and again 2 rounds after it has fallen.
-- **When it falls, its Copies vanish** and their attacks lapse. With Last Stand they stay, including their attacks, until felled or the battle ends. A fallen Statue never calls replacements.
+- **When it falls, its Copies vanish** and their attacks lapse. A fallen Statue never calls replacements.
 - **It begins with 1 Power** and gains more through growth ([monsters.md §6](monsters.md#6-growth)). Its Element offers it a trait ([monsters.md §5](monsters.md#5-the-statue)).
 
 **A Copy** is the monster as it fights: its skills, its passives and four stats.

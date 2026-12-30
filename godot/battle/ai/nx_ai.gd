@@ -8,7 +8,8 @@ extends RefCounted
 ##
 ## Hard also thinks of the answer: it plays its best turns on, in the order the battle has, until its Copy has its next turn
 ## and what it announced has acted, and takes the one that then stands best (`_answered`). Easy and Normal overlook things:
-## they often play a turn that is worth less than the best they found (`_slipped`).
+## they often play a turn that is worth less than the best they found (`_slipped`), but never one that costs their own side
+## HP or Power.
 
 ## Easy, Normal, Hard. `tries`: actions it tries out in a turn at most · `skills`: skills it combines in a turn, those of
 ## the tamer among them · `tamer`: of these, by the tamer. Steps are free of both limits. `patience`: it stops after so many
@@ -121,7 +122,7 @@ static func _search(b: NxBattle, level: Dictionary, style: int) -> Dictionary:
 	var before := [_style, _since]              # a search within a search leaves the outer one as it was
 	_style = style
 	_since = {round = b.round_no, acted = b.queue.slice(0, b.turn + 1)}
-	var x := {me = b.serial, side = b.active().side, level = level, left = level.tries, better = level.tries, seen = {}, best = -INF, plan = [] as Array[Dictionary], keys = PackedFloat64Array(), open = [], ends = []}
+	var x := {me = b.serial, side = b.active().side, level = level, left = level.tries, better = level.tries, seen = {}, best = -INF, plan = [] as Array[Dictionary], keys = PackedFloat64Array(), open = [], ends = [], own = _own_health(b, b.active().side)}
 	# every square it can walk to
 	var stand := []
 	var first := _node(b, [] as Array[Dictionary], 0, 0, x)
@@ -188,7 +189,7 @@ static func _slipped(b: NxBattle, x: Dictionary) -> Array[Dictionary]:
 	x.ends.sort()
 	var out: Array[Dictionary] = x.plan
 	var first := -INF
-	for e: Array in x.ends:
+	for e: Array in x.ends.filter(func(t: Array) -> bool: return not t[3]):      # a slip never harms its own side
 		var value: float = -e[0]
 		if value < x.best - x.level.slip or (first <= x.best - loss and first > -INF and value < first - NEARLY):
 			break
@@ -321,7 +322,7 @@ static func _leaning(b: NxBattle, stood: Dictionary) -> float:
 ## the turn is over or the same was found before with as much AP and Movement left.
 static func _node(n: NxBattle, path: Array[Dictionary], skills: int, by_tamer: int, x: Dictionary) -> Array:
 	if n.over or n.serial != x.me:
-		_consider(n, path, x)
+		_consider(n, path, x, n)
 		return []
 	var u := n.active()
 	var key := _key(n)
@@ -333,7 +334,7 @@ static func _node(n: NxBattle, path: Array[Dictionary], skills: int, by_tamer: i
 	x.seen[key] = rest
 	_end = n.clone(true, _end)
 	_end.end_turn()
-	return [n, path, _consider(_end, path, x), skills, by_tamer]
+	return [n, path, _consider(_end, path, x, n), skills, by_tamer]
 
 
 ## A copy to try an action on, written over one that is no longer needed where there is one.
@@ -341,14 +342,15 @@ static func _copy(b: NxBattle) -> NxBattle:
 	return b.clone(true, null if _spare.is_empty() else _spare.pop_back())
 
 
-static func _consider(b: NxBattle, path: Array[Dictionary], x: Dictionary) -> float:
+## `within`: the battle as the turn itself left it, before it ended: what its own side lost by its own doing.
+static func _consider(b: NxBattle, path: Array[Dictionary], x: Dictionary, within: NxBattle = null) -> float:
 	var value := score(b, x.side) - path.size() * 0.01
 	if value > x.best:
 		x.best = value
 		x.better = x.left
 		x.plan = path
 	if x.level.ends > 0 or x.level.get("slip", 0.0) > 0.0:
-		x.ends.append([-value, x.ends.size(), path])
+		x.ends.append([-value, x.ends.size(), path, _own_health(within if within else b, x.side) < x.get("own", 0)])
 	return value
 
 
@@ -569,8 +571,6 @@ static func score(b: NxBattle, side: int) -> float:
 				total -= 50.0 * sign
 			continue
 		total += (BODY + HEALTH * u.hp + 0.5 * u.pace_next + 1.2 * u.boost) * sign
-		if u.copy_of >= 0 and not b.units[u.copy_of].alive:      # Last Stand: nobody replaces it
-			total += 2.0 * TURN * sign
 		total -= _danger(risk[u.index], u.hp, _blows[1 - u.side]) * _keen(b, u, side) * sign
 		total += (0.08 * u.haste_next + 1.5 * u.grown + (2.0 if u.ward else 0.0) + (1.0 if u.brace else 0.0) - (5.0 if u.burning > 0 else 0.0)) * sign
 		total += (1.5 * u.bloomed + 1.2 * u.stoked + 0.8 * u.barbed + 0.6 * u.ebbing + 0.8 * u.further + (0.8 if u.tempered else 0.0) + (0.8 if u.fast else 0.0) + 0.4 * u.lasting.size() + (0.4 if u.bright else 0.0)) * sign
@@ -878,3 +878,12 @@ static func _worth_trick(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> 
 		&"gnaw": return squares.any(func(c: Vector2i) -> bool: return b.ground(c) == NxBattle.BLOCK)
 		&"gate": return not others.is_empty()
 	return not squares.is_empty()
+
+
+## What its own side has: the HP of its living Copies and the Power of its standing Statues.
+static func _own_health(b: NxBattle, side: int) -> int:
+	var n := 0
+	for u in b.units:
+		if u.alive and u.side == side:
+			n += u.hp
+	return n

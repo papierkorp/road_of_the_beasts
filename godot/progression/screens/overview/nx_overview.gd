@@ -233,8 +233,8 @@ static func _species() -> String:
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		rows.append([picture(id, 64), "[b]%s[/b]" % sp.display_name, NxContent.tree_name(sp.kin), _element(sp), " + ".join(NxContent.attacks(sp).filter(func(a: StringName) -> bool: return NxContent.innate(sp).has(a)).map(func(a: StringName) -> String: return NxContent.skill(a).display_name)), sp.speed,
-			NxContent.skill(sp.signature).display_name, sp.masteries[0].name, " or ".join(sp.ways.map(func(w: Dictionary) -> String: return w.name))])
-	t += _head("The monsters") + _table(["", "Monster", "Kin", "Element", "First attack", "Speed", "Own skill ◉", "Mastery", "Ways to play it"], rows)
+			NxContent.skill(sp.signature).display_name, " or ".join(sp.masteries.map(func(m: Dictionary) -> String: return m.name)), " or ".join(sp.ways.map(func(w: Dictionary) -> String: return w.name))])
+	t += _head("The monsters") + _table(["", "Monster", "Kin", "Element", "First attack", "Speed", "Own skill ◉", "Mastery (one of)", "Ways to play it"], rows)
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		t += _head("%s  ·  %s, %s" % [sp.display_name, NxContent.tree_name(sp.kin), _element(sp)])
@@ -288,7 +288,7 @@ static func _special(ids: Array, what: String) -> String:
 
 
 static func _elements() -> String:
-	var t := "The Element is the power. Its announced attack ◆ alone hits a Statue. Its pool: two more skills that make the attack stronger or safer or hinder the other side, four upgrades that go on any announced attack of the monster, and something for its Statue.\n"
+	var t := "The Element is the power. Its announced attack ◆ hits any Statue; a Strike only an exposed one. Its pool: two more skills that make the attack stronger or safer or hinder the other side, four upgrades that go on any announced attack of the monster, and something for its Statue.\n"
 	t += _special(NxContent.element_ids(), "Element")
 	for id in NxContent.element_ids():
 		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)]) + "[i]%s[/i]\n" % NxContent.tree(id).special

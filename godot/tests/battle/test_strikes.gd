@@ -90,7 +90,7 @@ func test_a_strike_felling_the_last_copy_in_its_shape_does_not_take_power_twice(
 	assert_int(x.units[1].hp).is_equal(2)
 
 
-func test_a_strike_that_runs_on_over_the_last_copy_spares_its_statue() -> void:
+func test_a_strike_that_runs_on_over_the_last_copy_finds_its_statue_exposed() -> void:
 	var x := _duel(&"teardown", [Vector2i(3, 1)])
 	x.units[2].pos = Vector2i(3, 2)
 	x.units[2].skills[0].reach = 2                                  # Long Spring
@@ -98,10 +98,7 @@ func test_a_strike_that_runs_on_over_the_last_copy_spares_its_statue() -> void:
 	x.use_skill(0, NORTH)
 	assert_bool(x.units[3].alive).is_false()
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 1))
-	assert_int(x.units[1].hp).is_equal(2)                          # the fallen Copy alone cost it Power
-	x.units[2].used.clear()
-	x.use_skill(0, NORTH)                                          # the next Strike finds it exposed
-	assert_int(x.units[1].hp).is_equal(1)
+	assert_int(x.units[1].hp).is_equal(1)                          # the fallen Copy cost it 1, the exposed Statue behind it 1
 
 
 func test_a_second_or_swallowed_copy_still_protects_the_statue() -> void:

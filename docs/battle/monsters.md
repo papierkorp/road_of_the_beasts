@@ -75,7 +75,7 @@ A monster learns from four pools. What it learns stays in storage until forgotte
 
 | Pool | Entries | What stands in it |
 |---|---|---|
-| **Its own** | up to 7 | up to four shared arts · two upgrades of its own skill · its mastery (Immortal) |
+| **Its own** | up to 8 | up to four shared arts · two upgrades of its own skill · one of its two masteries (Immortal) |
 | **Kin** | 9 plus a missing Strike for ordinary Kins | three skills · two upgrades · three upgrades of its Strike · its passive |
 | **Element** | 7 plus a missing attack | two skills · four upgrades · a trait for its Statue ([§5](#5-the-statue)) |
 | **Foreign** | 1 to 3 | own skills of other monsters ([§7](#7-talent-and-foreign-skills)); one at most is taken |
@@ -83,7 +83,7 @@ A monster learns from four pools. What it learns stays in storage until forgotte
 - **An upgrade of a pool goes on a skill the player chooses:** one of the Element on any announced attack, one of the Kin on its Strike or any skill that moves someone. A skill takes three upgrades at most, those of its own among them.
 - **The upgrades of a Strike:** a wider shape or 1 square further (Minor), and damage ([§6](#6-growth)); damage goes on an own attack at once too.
 - **The upgrades of an Element:** a change of its own, a wider shape (Water: a longer Flow), two damage upgrades. **Those of a Kin:** more push or a wider shape, and an effect besides. The card names them.
-- **A mastery** changes how the monster is played; it costs a Major.
+- **A mastery** changes how the monster is played; it costs a Major. Each species has two and takes one.
 
 **Twelve shapes in four families of three,** each a ladder: a shape upgrade is the next step and holds the squares of the one before.
 
@@ -121,13 +121,13 @@ Four stages of four steps. Lower and High give a Minor, Middle a training, the b
 
 **Speed** is not trained. Some upgrades add or take up to 3 while the monster carries their skill.
 
-**Learning.** A Minor is a skill or an ordinary upgrade, a Major the mastery, a strong passive, the Statue trait or 1 more damage. An upgrade needs a skill the monster knows. Common, Gifted and Blessed draw up to 2, 3 and 4 options; a home can add one and favour pools. Only what can work now is offered: a passive only while a passive place is free. **Fixed places** stand beside the draw: the first Minor offers every skill of its Kin, the third Minor the missing basic attack and every fitting upgrade of the Strike and the Element, a Major from Immortal on the mastery. Where nothing can work, the choice waits. The same choice shows the same draw; what was declined can return. Forgetting gives the choice back and takes its upgrades along.
+**Learning.** A Minor is a skill or an ordinary upgrade, a Major the mastery, a strong passive, the Statue trait or 1 more damage. An upgrade needs a skill the monster knows. Common, Gifted and Blessed draw up to 2, 3 and 4 options; a home can add one and favour pools. Only what can work now is offered: a passive only while a passive place is free. **Fixed places** stand beside the draw: the first Minor offers every skill of its Kin, the third Minor the missing basic attack and every fitting upgrade of the Strike and the Element, a Major from Immortal on its two masteries. Where nothing can work, the choice waits. The same choice shows the same draw; what was declined can return. Forgetting gives the choice back and takes its upgrades along.
 
 **Battle slots.** Start with three active and one passive. Its own skill always takes an active one if it is a card; as a passive it takes none, nor do its upgrades, its mastery and the trait of its Statue. The player fills the others from storage and cannot put the last attack away. Foundation adds an active slot, Core a passive and Immortal an active. Very good feng shui adds a flexible slot. Change equipment on the card. A caught monster keeps its rank and learned entries.
 
 **One monster, several ways:** the same species can hunt Copies with its Strike or hit Statues with its announced attack. Fifteen species have a preset for each in the setup; Random Battle draws from twelve.
 
-**Two builds:** a monster whose home fits its Kin and its Element in all four things ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)), or that is bound to the Heart, keeps two builds and changes between them.
+**Two builds:** a monster whose home fits ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)), or that is bound to the Heart, keeps two builds and changes between them.
 
 ## 7. Talent and Foreign Skills
 

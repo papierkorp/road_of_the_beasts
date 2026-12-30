@@ -9,13 +9,11 @@ const LABELS := ["HP", "Movement", "AP", "Power"]
 ## The name of a training that raises a stat, in FIELDS order.
 const WORDS := ["Vitality", "Swiftness", "Focus", "Firm Stone"]
 
-## Individual weights override the Kin profile. Speed distinguishes species within a Kin: the slow ones are rather Guardians,
-## the fast ones Hunters.
+## Its own weights in the data go first. Else Speed distinguishes species within a Kin: the slow ones are rather
+## Guardians, the fast ones Hunters.
 static func weights(sp: NxMonster) -> Array:
-	if sp.id == &"cragboar":
-		return [50, 20, 10, 20]
-	if sp.id == &"dustvulture":
-		return [15, 50, 20, 15]
+	if not sp.aptitude_weights.is_empty():
+		return sp.aptitude_weights.duplicate()
 	var fav := [&"kin_stone", &"kin_beast", &"kin_spirit", &"kin_flora"].find(sp.kin)
 	if fav < 0:
 		fav = 1 if sp.speed >= 50 else 3

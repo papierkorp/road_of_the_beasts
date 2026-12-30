@@ -16,21 +16,20 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-State of 2026-12-30. Work goes on in the main folder on the branch `statue-power`, by the user's wish; `main` stays untouched (two commits further: merge it). Read T123 and T91 first, then battle/battle.md §2 and §4, battle/monsters.md §6 and inner_world/inner_world.md §5.
+State of 2026-12-30. Work goes on on `main`; `statue-power` is merged into it and deleted. Read T123 and T91 first, then battle/battle.md §2 and §4, battle/monsters.md §6 and inner_world/inner_world.md §5.
 
 - **Goal:** tactical 3 vs 3 of 2–4 rounds, two ways to win, species playable in different ways, lasting growth with the inner world.
 - **Decided and built** (all trials, [decisions.md](decisions.md)): a training is a step or two steps for one; at most 10 HP, 3 Movement, 5 AP, 4 Power; Movement new in every turn, 1 at the start; 1 Power at the start; no natural Power at Foundation; a side loses with its last Statue, in Random Battle too (the switch for two fallen Statues stays in the setup as a trial, off); the aptitude gives one step at Foundation; fixed places in a draw; the own skill and the Statue trait take no passive place.
-- **Decided, not built:** what is learned stays (T123); the rule files still describe resting.
+- **Put off by the user:** what is learned stays, until battle and progression work (T123); the rule files still describe resting.
 - **Measured** (bots on Normal, indications only): S086 and S087 with the Movement store; S088 compared Power and the win rule: with the last Statue and a Power less 3.8 to 4.7 rounds, the hunter at 38 to 46 of 100. Not measured with Movement per turn.
-- **Played:** the user found Easy making silly mistakes (it ran up and hit its own teammate for 3): question 2.
-- **Independent review** ([analysis](analyses/2026-12-30-statue-power-review.md)): leftovers and proposals, to go through with the user (T123).
+- **Also built after the review:** offers stay drawn; both own masteries offered at Immortal, one taken; exposure in one sentence; no Last Stand; a slip of Easy or Normal never costs its own side; leftovers deleted (an unused constant, defaults, the Random Battle exclusion, weights in code, wrong texts). Not built: what is learned stays.
+- **Independent review:** [analysis](analyses/2026-12-30-statue-power-review.md); its resting machinery goes with “what is learned stays”.
 - **Checked:** 233 gdUnit tests pass headless.
 - **Next, in this order:**
-  1. **User:** answer questions 1 and 2; say which proposals of the review to follow.
-  2. **Agent:** build “what is learned stays” and the chosen proposals of the review (T123).
-  3. **User:** play Easy, then Normal, early (ranks 0 to 3) and late (12 to 15); grow a monster at home and spar with it (T123, T91).
-  4. **Agent:** measure once the user orders it, on Hard.
-  5. **User:** decide on bringing `statue-power` into `main`. Later T96, T113/T114, T111, T74/T73/T121.
+  1. **User:** play Easy, then Normal, early (ranks 0 to 3) and late (12 to 15); grow a monster at home and spar with it (T123, T91).
+  2. **Agent:** work on what play shows, one change at a time (T123).
+  3. **Agent:** measure once the user orders it, on Hard.
+  4. **User:** later T96, T113/T114, T111, T74/T73/T121.
 - **Not looked through:** T74. T87, T96, T107, T113, T114, T116 and T120 may still refer to older progression.
 
 ## Open Questions for the User
@@ -39,16 +38,15 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | What is learned stays: for the tamer too; nothing forgotten at home until the pill, the battle setup stays free; extra trainings stay when a Training Ground goes? | yes to all three | T123 |
-| 2 | Easy makes obvious mistakes (ran up, hit its own teammate for 3): keep, or only weaker choices and never harm to its own side? | never harm to its own side; mistakes as weaker choices | T123 |
-| 3 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
-| 4 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
-| 5 | Inner world: what a fitting home gives, time, yield and arrays of parts, how breeding works, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade; breeding by a Bonded array or the Kin's landmark | T90, T92, T93 |
-| 6 | Crafts: what a sect's own craft offers beside the guild | a recipe or pattern the guild does not have, for a rank with the sect | T94 |
-| 7 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
-| 8 | Frame: the 16 parts of the milestones; skills for the overworld | the examples in the task | T67 |
-| 9 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
-| 10 | What does each legacy piece give? | Tamer growth, occasional travel techniques | T84 |
+| 1 | Battle skills: Wail, Mite Bite and Leech Tide announce 1 damage instead of 2; Thrash moves nobody from the square ahead | keep 1 for Leech Tide and Wail, look at Mite Bite; Thrash a line of 2 | T123 |
+| 2 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
+| 3 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
+| 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, how breeding works, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade; breeding by a Bonded array or the Kin's landmark | T90, T92, T93 |
+| 5 | Crafts: what a sect's own craft offers beside the guild | a recipe or pattern the guild does not have, for a rank with the sect | T94 |
+| 6 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
+| 7 | Frame: the 16 parts of the milestones; skills for the overworld | the examples in the task | T67 |
+| 8 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
+| 9 | What does each legacy piece give? | Tamer growth, occasional travel techniques | T84 |
 
 ## Waiting for the User
 

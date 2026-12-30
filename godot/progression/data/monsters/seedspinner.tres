@@ -14,5 +14,5 @@ element = &"elem_wind"
 signature = &"quickseeds"
 attacks = Array[StringName]([&"announced"])
 speed = 41
-masteries = Array[Dictionary]([{"name": "Last Stand", "effect": "trait", "value": "laststand"}, {"name": "Seedlings", "effect": "copies", "value": 1}])
+masteries = Array[Dictionary]([{"name": "Wind-Sown", "effect": "copy_rounds", "value": 1}, {"name": "Seedlings", "effect": "copies", "value": 1}])
 ways = Array[Dictionary]([{"name": "Briar", "text": "Its whip holds who it strikes, and Thrash pulls them back in.", "stats": ["movement", "hp", "ap", "movement"], "slots": ["kin_up2@thornwhip", "learn_thrash", "strike_up3@thornwhip", "strike_up2@thornwhip", "kin_passive", "learn_snare"], "carried": ["thornwhip", "thrash", "snare"]}, {"name": "Drifting Seeds", "text": "Returns far ahead and can outlive its Statue at Immortal.", "stats": ["hp", "movement", "power", "hp"], "slots": ["learn_thrash", "elem_statue", "own_up1", "elem_up3@windblade", "own_mastery", "elem_up4@windblade"], "carried": ["windblade", "thrash"]}])

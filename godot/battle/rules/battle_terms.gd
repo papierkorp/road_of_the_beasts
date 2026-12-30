@@ -267,7 +267,6 @@ static func also_texts(c: Dictionary) -> Array[String]:
 ## Passives of a monster: name → [shown name, what it does]. The first of a Kin, its masteries, and some of the pool.
 const TRAITS := {
 	&"flowstep": ["Flow Step", "a normal step ignores Flows, but they still carry it at the start of its turn or when pushed"],
-	&"laststand": ["Last Stand", "its Copy stays and keeps its announced attack when its Statue falls, but cannot return"],
 	&"heavy": ["Heavy", "nothing moves it: no push, no pull, no Flow"],
 	&"braced": ["Braced", "while its own announced attack waits, nothing deals it damage"],
 	&"aloft": ["Aloft", "cannot be held, a Flow does not carry it, a step it pays for carries one square further, if it wants, and its steps go over who stands in the way"],

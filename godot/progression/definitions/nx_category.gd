@@ -22,7 +22,7 @@ const TRAITS := {
 	&"wrath": "attack/damage", &"bodiless": "protection/immune movement/steps", &"bloodscent": "attack/damage",
 	&"grip": "attack/damage", &"juggernaut": "others/push attack/damage", &"stubborn": "tempo/ap", &"raptor": "tempo/ap",
 	&"evasive": "protection/immune", &"steadfast": "protection/immune", &"fierce": "attack/damage", &"relentless": "tempo/uses",
-	&"flowstep": "movement/steps", &"laststand": "statue/copies",
+	&"flowstep": "movement/steps",
 	&"stride": "movement/steps", &"sure": "protection/unmoved", &"eager": "tempo/ap", &"fixedpoint": "hindering/attacks",
 	&"monolith": "protection/less", &"sting": "attack/damage", &"hunt": "tempo/uses", &"firstblow": "tempo/uses",
 	&"reserve": "tempo/ap", &"restless": "tempo/uses", &"overgrowth": "attack/larger", &"flutter": "movement/steps",

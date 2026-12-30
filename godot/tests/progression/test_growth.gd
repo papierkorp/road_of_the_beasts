@@ -286,11 +286,11 @@ func test_what_is_taken_out_costs_nothing_and_takes_the_upgrades_of_its_skill_al
 
 func test_flex_slot_can_change_without_erasing_skills() -> void:
 	var g := _who(&"emberfang", ["kin_passive", "art_reserve", "elem_statue"])      # the trait of its Statue takes no place
-	assert_str(_why(g, "art_eager")).is_equal("no passive place")      # only what can work is offered
+	assert_str(_why(g, "art_stride")).is_equal("no passive place")      # only what can work is offered
 	Growth.at_home(g, {harmony = 1})
 	assert_int(Growth.active_limit(g)).is_equal(6)
 	g.flex_passive = true
-	_learn(g, "art_eager")
+	_learn(g, "art_stride")
 	assert_int(Growth.passives(g).size()).is_equal(3)
 	Growth.at_home(g, {harmony = 0})
 	assert_int(Growth.passives(g).size()).is_equal(2)
@@ -578,3 +578,12 @@ func test_random_battle_presets_get_immediate_damage_in_the_first_slot() -> void
 			var card := NxBuild.monster(g).skills[0]
 			assert_array([card.damage, card.cost]).is_equal([1, 1])
 			assert_bool(card.kind in [&"surge", &"leap"]).is_false()
+
+
+func test_a_monster_takes_one_of_its_two_masteries() -> void:
+	var g := _who(&"emberfang", [], 11)
+	assert_str(_why(g, "own_mastery")).is_empty()
+	assert_str(_why(g, "own_mastery2")).is_empty()
+	_learn(g, "own_mastery2")
+	assert_str(_why(g, "own_mastery")).is_equal("it has chosen Battle Cry")
+	assert_bool(NxBuild.monster(g).traits.has(&"eager")).is_true()
