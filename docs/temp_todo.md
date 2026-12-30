@@ -19,18 +19,19 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 State of 2026-12-30. Work goes on in the main folder on the branch `statue-power`, by the user's wish; `main` stays untouched. The state before the rebuild is commit 56607b7; the rebuild lies in the two commits after it. Read T123 and T91 first, then battle/battle.md §2, battle/monsters.md §6 and inner_world/inner_world.md §5.
 
 - **Goal:** simple tactical 3 vs 3, 2–4 rounds on average, two full ways to win, the same species playable in different ways, lasting progression with the inner world and feng shui.
-- **Rebuilt** after an [independent review](analyses/2026-12-30-progression.md), whose recommendations the user took as a whole: four steps a stage, 16 ranks; natural growth by aptitude and one training plan for all; the third Minor specialises; a Kin Strike takes 1 Power from a Statue without a Copy (marked “!”); the home favours pools, extra trainings come from the Training Ground, monsters catch up at home, learned choices rest instead of being lost; practice battles from the Heart.
+- **Reviewed again** after the rebuild ([analysis](analyses/2026-12-30-progression-after-rebuild.md)): it holds, with changes. Its proposals are neither decided nor built.
+- **Rebuilt** after a [first review](analyses/2026-12-30-progression.md): four steps a stage, one training plan, the third Minor specialises, a Strike takes Power from an exposed Statue, homes favour pools, choices rest, catching up and practice battles at home.
 - **The AI:** Easy and Normal now make mistakes on purpose, Normal combines two skills instead of three; Hard is as it was.
-- **Played:** the user has no chance against the AI, even on Normal; that was before the mistakes. Whether it was early or late, and to what the user loses, is not known. The pull of Thrash was not understood: it moves nobody from the square ahead.
+- **Played:** the user has no chance against the AI, even on Normal; that was before the mistakes. Whether it was early or late, and to what the user loses, is not known. The pull of Thrash was not understood (T123).
 - **Measured:** nothing of the rebuild. S085 and everything before it measured older rules.
-- **Checked:** 233 gdUnit tests pass headless; the growth card, the overview and the way from the inner world into a practice battle and back run headless. The new growth card and overview have not been looked at in a window by an agent.
+- **Checked:** 233 gdUnit tests pass headless; the growth card, the overview and the way from the inner world into a practice battle and back run headless. No agent has seen the new card and overview in a window.
 - **Save:** the inner world writes `inner_world_paths.cfg`; older files are read and stay. Old trainings are given back to be chosen anew.
 - **Next, in this order:**
-  1. **User:** let a new agent review the progression, with the prompt from the chat; its report goes to [analyses/](analyses/).
-  2. **User:** play against Easy, then Normal, early (ranks 0 to 3) and late (12 to 15), grow a monster at home and spar with it; what to watch is in T123 and T91.
-  3. **Agent:** measure the new rules, once the user orders it: hunter against Statue at every stage, then the four aptitudes against each other.
-  4. **Agent:** adjust what review, play and measurement ask for; if the early ranks are lost to the first hit, try 2 Power at the start.
-  5. **User:** decide on bringing `statue-power` into `main`. Later T96 for Qi, T113/T114 for species, T111 for art, T74/T73/T121 for the city.
+  1. **User:** decide on the proposals of the second review (questions 1 and 2, the others in T123), best before the next play.
+  2. **Agent:** build what is decided, with its tests.
+  3. **User:** play Easy, then Normal, early (ranks 0 to 3) and late (12 to 15), with the same team more than once; grow a monster at home and spar with it (T123, T91).
+  4. **Agent:** measure once the user orders it: hunter against Statue at every stage, then the aptitudes.
+  5. **User:** decide on bringing `statue-power` into `main`. Later T96, T113/T114, T111, T74/T73/T121.
 - **Not looked through:** T74. T87, T96, T107, T113, T114, T116 and T120 may still refer to older progression.
 
 ## Open Questions for the User
@@ -39,8 +40,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Do Wail, Mite Bite and Leech Tide keep 1 announced damage instead of 2? | Leech Tide and Wail yes, they do more besides; look at Mite Bite | T123 |
-| 2 | Thrash pulls nobody from the square ahead: another shape, and arrows for every pull in the preview? | a line of 2, after a look at Claw Grip; the arrows in any case | T123 |
+| 1 | Majors: does the own skill stop taking a passive place, and is the mastery always offered from Immortal on? | yes to both | T123 |
+| 2 | Start: does every monster begin with the first skill of its Kin and with 2 Power? | yes to both | T123 |
 | 3 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
 | 4 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
 | 5 | Inner world: what a fitting home gives, time, yield and arrays of parts, how breeding works, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade; breeding by a Bonded array or the Kin's landmark | T90, T92, T93 |

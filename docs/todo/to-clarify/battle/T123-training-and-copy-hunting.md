@@ -10,6 +10,14 @@
 1. **Announced attacks of 1 damage.** Wail, Mite Bite and Leech Tide announce 1 instead of 2, against the even start. Draft: keep it for Leech Tide and Wail, which do more besides; look at Mite Bite.
 2. **Thrash** (Sweep, pulls 1) moves nobody from the square ahead, for its user stands there; only the two corners move, straight back. Draft: a line of 2, after a look at Claw Grip of Aquatic; and arrows in the preview for every pull, squares without effect paler.
 
+From the second review in [analyses](../../../analyses/), its §8, all drafts:
+
+3. **Majors:** the own skill takes no passive place; the mastery is always offered from Immortal on. Draft: both.
+4. **Start:** the first Kin skill for all, and 2 Power. Draft: both.
+5. **Learned choices stay** when a monster moves; the home counts only while learning. Draft: yes. If not, wild entries must stop resting with one learned at home.
+6. **Aptitudes** felt from Foundation on: Hunter +1 Movement, Keeper +1 Power, Strategist +1 AP, Guardian +2 HP. Draft: yes, values open.
+7. **The Heart** opens every pool but gives no extra trainings, slot or second build. Draft: yes.
+
 ## Waiting for the user's battles, early and late
 
 - **Played:** the AI left no chance, even on Normal; Easy and Normal now make mistakes. Are both beatable, at which ranks not, and do the mistakes look human or silly?
