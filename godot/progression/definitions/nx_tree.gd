@@ -1,10 +1,8 @@
 class_name NxTree
 extends Resource
-## A branch several monsters share (docs/battle/monsters.md). A Kin branch (`kin_*`) names a passive, its skills and
-## its masteries; an Element branch (`elem_*`) its skills and what it gives the Statue; their nodes are made from
-## these by `NxContent.tree_nodes`. A stat branch (`nature_*`) names its one or two strengths and its
-## masteries, and `NxContent.stat_nodes` makes its nodes. The special pool, the tamer's tree and the list of
-## Statue nodes (`statue`) list their nodes.
+## A pool several monsters share (docs/battle/monsters.md): what a Kin (`kin_*`) or an Element (`elem_*`) offers for the
+## slots of its members. Their nodes are made from it by `NxContent.tree_nodes`. The special pool and the tamer's tree list
+## what they hold.
 
 @export var id: StringName
 @export var display_name := ""
@@ -15,16 +13,20 @@ extends Resource
 ## Kin: its members have no Element, its skills are in nobody else's special pool, and it gives the Statue what an Element
 ## gives it otherwise (the Void).
 @export var apart := false
-## Stat branch: the two stats that are cheap and go far (`NxContent.STATS`).
-@export var strengths: Array[StringName] = []
-## Element: what its Statue does, taken as a node at Foundation (a trait of `BattleTerms.TRAITS`); empty: nothing.
+## Element: what its Statue does, for a slot (a trait of `BattleTerms.TRAITS`); empty: nothing.
 @export var statue_trait: StringName
-## Element: the two paths of the Statue its monsters can walk (`path` of the nodes in `data/trees/statue.tres`).
-@export var statue_paths: Array[StringName] = []
-## Kin: the skill known from the start, that of Foundation, that of Core (its special one). Element: its announced attack,
-## known from the start and always carried, the skill of Qi Gathering, that of Core. Special pool: the own skills it holds.
+## Kin: its attack at once, the Strike (docs/battle/monsters.md); not among its `skills`.
+@export var strike: StringName
+## Kin: the three upgrades of its Strike, {name, effect, value}: `wider`, then `damage` as a Major and as a Minor (`tier`: from
+## Foundation on), which an own attack at once takes too. An Element has the same two in its `upgrades`.
+@export var strike_upgrades: Array[Dictionary] = []
+## Kin: three skills for a slot (the Void knows the first from the start). Element: its announced attack and two for a slot.
+## Special pool: the own skills it holds.
 @export var skills: Array[StringName] = []
-## Kin, stat branch: traits, open at Immortal; a monster has one mastery of all its branches.
-@export var masteries: Array[StringName] = []
-## {id, name, needs, effect, target, value, tier}: `tier` is the stage that opens the node.
+## Kin and Element: upgrades that belong to no skill, {name, effect, value} each: the player chooses the skill. Those of an
+## Element fit every announced attack of the monster, those of a Kin every skill of it that moves someone
+## (`NxContent.fits`). `effect`: `damage` · `push` · `wider`: a step larger or a square further · `twist`: what the skill does besides ·
+## `speed`: the Speed the monster has more or less while the skill it goes on is with it, 3 at most.
+@export var upgrades: Array[Dictionary] = []
+## The tamer: {id, name, needs, effect, target, value, tier}: `tier` is the stage that opens the node.
 @export var nodes: Array[Dictionary] = []

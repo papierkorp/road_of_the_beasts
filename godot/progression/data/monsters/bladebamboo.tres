@@ -12,4 +12,6 @@ look_color = Color(0.6, 0.6, 0.65, 1)
 kin = &"kin_flora"
 element = &"elem_metal"
 signature = &"bamboospears"
+attacks = Array[StringName]([&"strike"])
+speed = 34
 masteries = Array[Dictionary]([{"name": "Bamboo Cage", "effect": "twist", "value": "block"}, {"name": "Supple Stalks", "effect": "trait", "value": "supple"}])

@@ -16,24 +16,23 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-Handover of 2026-12-29.
+State of 2026-12-30. Work goes on on `main`; `statue-power` is merged into it and deleted. Read T123 and T91 first, then battle/battle.md §2 and §4, battle/monsters.md §6 and inner_world/inner_world.md §5.
 
-- **Read first:** [vision.md](vision.md). Priority: the battle and the two progressions. The rebuild in a new repository ([architecture.md](architecture.md)) comes after the overworld (T72, T67).
-- **At hand:** battle and progression are to stand in a first form (the user); the kinds of Seal wait (T97). Every monster starts alike with 1 Copy; one or two nodes of its own branch make it a Loner (its Copy back sooner, a harder Statue), a Pair or a Flock (more Copies for less HP) (T118): built and measured (S079, near each other), not played. All nodes have a category, the tamer by itself (T120).
-- **The progression** ([monsters.md](battle/monsters.md)) is an experiment of working values, not played since its rework: 129 monsters with own skills (T113, T114), one mastery each (T116), free training (T109), two builds (T107). Lately built: who takes no damage can always be moved; no own mastery takes the place of Unbroken Stone; the tamer's card in parts. **No more measuring until the user asks for it.**
-- **How the parts feed each other** (Qi, steps, breakthroughs, pills, a lost battle, the first quest) is settled as working values ([overworld.md](overworld/overworld.md)); of it only moving in the inner world is built.
-- **The build:** [godot/README.md](../godot/README.md); one progression (`Growth`) for all; measuring with `tools/sim.gd` ([tools/README.md](../godot/tools/README.md#measuring-series)).
-- **Looks:** screens in lacquer and bronze (`UiTheme`); the world in muted pixel art at 60° (T101, [pixel_style.md](concept_art/pixel_style.md)); placeholders until a picture comes (T104); a city on a grid with a canal is a map of its own, reached from the village by the path to the east; after the user's first walk its wall is lower, the grounds meet softly, lanterns and green stand in it (T74, T121).
-- **Models** (T63, T75, T79): motion made in Blender ([raw/README.md](../raw/README.md)); lately rigged, mended where needed and built in, judged from rendered frames and not played: Stormjiao, Brinemaw, Galewing, Cloudserpent, Thunderroc, Thundereel; their portraits are still drawn from code (`tools/portraits.gd -- models`); the originals of 11 older ones are on the user's Windows machine.
+- **Goal:** tactical 3 vs 3 of 2–4 rounds, two ways to win, species playable in different ways, lasting growth with the inner world.
+- **Decided and built** (all trials, [decisions.md](decisions.md)): a training is a step or two steps for one; at most 10 HP, 3 Movement, 5 AP, 4 Power; Movement new in every turn, 1 at the start; 1 Power at the start; no natural Power at Foundation; a side loses with its last Statue, in Random Battle too (the switch for two fallen Statues stays in the setup as a trial, off); the aptitude gives one step at Foundation; fixed places in a draw; the own skill and the Statue trait take no passive place.
+- **Put off by the user:** what is learned stays, until battle and progression work (T123); the rule files still describe resting.
+- **Measured** (bots on Normal, indications only): S086 and S087 with the Movement store; S088 compared Power and the win rule: with the last Statue and a Power less 3.8 to 4.7 rounds, the hunter at 38 to 46 of 100. Not measured with Movement per turn.
+- **Also built after the review:** offers stay drawn; both own masteries offered at Immortal, one taken; exposure in one sentence; no Last Stand; a slip of Easy or Normal never costs its own side; leftovers deleted.
+- **Independent review:** [analysis](analyses/2026-12-30-statue-power-review.md); its resting machinery goes with “what is learned stays”.
+- **Checked:** 233 gdUnit tests pass headless.
 - **Next, in this order:**
-  1. **User:** answers the first two questions below (T118, T120).
-  2. **User:** plays the nodes for the Copies (T118), then the new division three against three (T114, T113), at Immortal for the masteries (T116); two builds (T107); growing in the inner world (T91).
-  3. **Agent:** reworks own skills and T109 by what the user says; prompts for the 65 new monsters once they stay (T111).
-  4. **Agent,** once the user says so: a small circle to try growing in earnest: monsters of the inner world fight, a won battle gives Qi, Qi a step, a step SP (T91, T96).
-  5. **User:** walks the reworked city and says what is off (T74, T73); sends the pictures of the straight lantern and the laundry; says whether the turned well is made again. **Agent:** builds the shimmer of the arena (T121), after that the village.
-  6. **Agent,** later: grounds and landmarks of the inner world (T104, T86); the things inside the smithy, the alchemy workshop (T105).
-- **Not looked through:** T63, T67, T72 and T84.
-- **Tests:** 166 cases, all pass, run on 2026-12-29 after the models, headless.
+  1. **User:** play Easy, then Normal, early (ranks 0 to 3) and late (12 to 15); grow a monster at home and spar with it (T123, T91).
+  2. **Agent:** work on what play shows, one change at a time (T123).
+  3. **Agent:** measure once the user orders it, on Hard.
+  4. **User:** later T96, T113/T114, T111, T74/T73/T121.
+- **Not looked through:** T74. T87, T96, T107, T113, T114, T116 and T120 may still refer to older progression.
+- **Looks:** lacquer and bronze screens (`UiTheme`), muted pixel art at 60° (T101); a city on a grid with a canal east of the village (T74, T121).
+- **Models** (T63, T79): motion in Blender ([raw/README.md](../raw/README.md)); new from main and from the branch, judged from frames, not played; portraits still from code (`tools/portraits.gd -- models`).
 
 ## Open Questions for the User
 
@@ -41,32 +40,34 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Battle: whether 15 Pairs keep their own mastery for one more Copy, now that a third Copy is what a Flock has as a node | keep them until played | T118 |
+| 1 | Battle skills: Wail, Mite Bite and Leech Tide announce 1 damage instead of 2; Thrash moves nobody from the square ahead | keep 1 for Leech Tide and Wail, look at Mite Bite; Thrash a line of 2 | T123 |
 | 2 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
 | 3 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
 | 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
 | 5 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
 | 6 | Frame: the 16 parts of the milestones; skills for the overworld | the examples in the task | T67 |
 | 7 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
+| 8 | What does each legacy piece give? | Tamer growth, occasional travel techniques | T84 |
 
 ## Waiting for the User
 
 | Event | What to watch | Tasks |
 |---|---|---|
+| The new growth in Random Battle, setup and at home, early and late | Whether you trade and one stat always wins; whether 1 Movement a turn reaches a Copy; whether the start can answer an attack; whether you follow up on the bare Statue; whether one aptitude is always best | T123 |
+| Points and slots on statue-power (Random Battle) | Hover, arrows, movement, immediate damage, Normal AI, both win paths, distinct presets, slots and feng shui, comebacks and length, lost with the last Statue | T122 |
 | The city (Overworld → a look, the path to the east) | Whether it feels like a great city; whether one finds the way by the grid, the canal and the arches; its size, whether streets are too wide or too empty; walking over the bridges, through gate and arches, onto the arena; the size of the halls against the houses; whether the houses repeat too much; whether it runs smoothly | T74, T73 |
 | The previews of the other rooms | Whether each feels of a wuxia world; whether the pictures stay straight | T74 |
 | The first new pictures in the inner world | Whether the look holds there too, whether a landmark of 2 × 2 fits a home | T101, T98, T104 |
 | The inner world, second build (Overworld → map, key I or pause menu) | What else is to change (the user has more, not yet named); laying land, painting grounds, arrays, homes with a monster | T86 |
-| Growing in the inner world (key E beside a monster or the Heart; Buildings in the build view) | Whether everything is large enough; whether opening the branches by buildings makes one want to build or holds one up; whether 25 % off by the second thing is worth it; binding a monster to the Heart; whether the three prices are easy to picture; whether the wishes are fun or a chore; whether three are too many; moving buildings and monsters, making a home larger; whether a Lotus Pool for each monster is worth its land; whether the bond annoys | T91 |
+| Growing at home (E by a monster or the Heart) | Whether you build for a goal or only because the card refuses something; whether favoured pools are felt; resting and returning choices when moving; catching up; practice battles from the Heart | T91 |
 | Catching with the Seal (Battle → Wild Monster) | The Seal button in the right panel: whether 1 square for one turn catches at all, whether a catch asks for more than a win, the wild side keeping off it | T97 |
 | Keys in the settings (Settings → Keys) | Binding a key twice: whether the warning is seen and understood | T89 |
 | A wild battle from the map (World → walk into a wild monster) | Whether the example team against one wild monster plays well, the way back to the map, a beaten monster gone | T85 |
-| Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race; whether the faster monster simply wins; whether one loses without having acted; the small numbers (HP 1 to 6); the traits that answer an announcement; Statue nodes against nodes for the Copies;  whether Copies come back too fast; the tamer from round 2; the edge from round 6; whether Statues and Copies can be told apart at a glance | T70 |
+| Battles (Battle, Random Battle, Auto Battle) | Whether an announced attack on a Statue can be answered or it is a race; whether the faster monster simply wins; whether one loses without having acted; the small numbers; the traits that answer an announcement; whether Copies come back too fast; the tamer from round 2; the edge from round 6; whether Statues and Copies can be told apart at a glance | T70 |
 | The four grounds of the board ([board.md](concept_art/board.md#ground)) | Whether each stays quiet under monsters, Flow and marks | T83 |
-| The new division, all 129 monsters; good to begin with (Battle → choose monster, “Grow”): Lancefin, Cragboar, Tombwarrior, Hookvine, Razorcrow, Thornback, Ashbloom, Sparkflies, Stoneward, Stormhorn, Magmascale, Mistray, Windwraith, Driftwisp, Leechtide, Raincrane | Whether each Kin has a plan one feels and can answer an attack; whether the attacks of the Elements are told apart, light marks and Flow arrows readable; whether damage at once makes pushing pointless; whether battles last 2 to 4 rounds; which own skills are fun, which are dull or not understood | T114, T113 |
-| The nodes for the Copies in a monster's own branch: Loner (Riverclaw, Lavagolem, Quarrybear, Abysskraken …), Pair (Lancefin, Tombwarrior …), Flock (every Swarm, Razorcrow, Duskbat, Gloomcap) | Whether each feels its own once the first node is learned; whether Second Copy is bought without thinking; whether the HP it costs is felt; whether a Loner's Statue is too hard to fell; whether 3 Copies fill the board | T118 |
+| All 129 species (Battle → Grow, T114 examples) | Kin plans, counters, distinct Elements, marks and Flow arrows, pushes versus damage, duration, fun and clarity | T114, T113 |
 | Monsters at Immortal, each with one mastery (rank by “Monsters: …” in the setup) | Whether the mastery changes how one plays the monster; which are too strong | T116 |
-| The training of the stats | Whether everyone ends at the same Speed; whether 1 HP is a risk one likes; whether hastening and announcing in one turn is too cheap; Build 1 and 2 | T107, T109 |
+| Build 1 and 2 of a monster | Whether changing between them is worth a fitting home | T107 |
 | The new repository | After the overworld is designed and built in `godot/` (T67): the user creates it and names its path; the agent then builds the rebuild in it | T72 |
 | A look through the screens, PC and phone | The bodies at board size (“Show Board”), the overview; the look of lacquer and bronze in the battle and the menus: large enough, the board still easy to read | T63 |
 | The overworld demo after the ground rules | The map in the editor (`world_demo.tscn`: painting grounds, moving things); whether the tamer at 1 square, the four sizes of monsters, free walking and the outlines behind houses hold; free walking round the base of things, inside and out; the table of sizes | T73 |
@@ -78,7 +79,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 <!-- tasks:start -->
 | ID | Task | Status | Epic |
 |---|---|---|---|
-| T118 | [How Copies Come](todo/to-clarify/battle/T118-how-copies-come.md) | to-clarify | battle |
+| T123 | [Natural Growth, Training and Hunting Copies](todo/to-clarify/battle/T123-training-and-copy-hunting.md) | to-clarify | battle |
 | T90 | [Ground, Zone and Landmark: Who Does What](todo/to-clarify/inner_world/T90-grounds-and-feng-shui.md) | to-clarify | inner_world |
 | T92 | [Life in the Inner World](todo/to-clarify/inner_world/T92-life-in-the-inner-world.md) | to-clarify | inner_world |
 | T93 | [Arrays and Their Zones](todo/to-clarify/inner_world/T93-arrays.md) | to-clarify | inner_world |
@@ -90,6 +91,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
 | T83 | [The Board of Each Region](todo/waiting/battle/T83-the-board-of-each-region.md) | waiting | battle |
 | T97 | [Catching With the Seal](todo/waiting/battle/T97-catching-with-the-seal.md) | waiting | battle |
+| T122 | [Points and Slots, a Trial](todo/waiting/battle/T122-points-and-slots.md) | waiting | battle |
 | T86 | [The Inner World](todo/waiting/inner_world/T86-the-inner-world.md) | waiting | inner_world |
 | T87 | [Alchemy](todo/waiting/inner_world/T87-alchemy.md) | waiting | inner_world |
 | T88 | [Smithing](todo/waiting/inner_world/T88-smithing.md) | waiting | inner_world |
@@ -97,7 +99,6 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T94 | [Crafts as Occupations](todo/waiting/inner_world/T94-crafts-as-occupations.md) | waiting | inner_world |
 | T98 | [Things that sit in the world](todo/waiting/inner_world/T98-things-sit-in-the-world.md) | waiting | inner_world |
 | T107 | [Two Builds for a Monster with a Fitting Home](todo/waiting/inner_world/T107-two-builds-for-a-monster.md) | waiting | inner_world |
-| T109 | [Stats from the Stat Branch](todo/waiting/monsters/T109-stats-from-the-stat-branch.md) | waiting | monsters |
 | T113 | [An Own Skill for Every Monster](todo/waiting/monsters/T113-an-own-skill-for-every-monster.md) | waiting | monsters |
 | T114 | [First State of the New Division, to Play](todo/waiting/monsters/T114-first-state-of-the-new-division.md) | waiting | monsters |
 | T116 | [Masteries, and What Opens a Branch at Home](todo/waiting/monsters/T116-masteries-and-what-opens-a-branch.md) | waiting | monsters |
@@ -116,5 +117,5 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T111 | [Pictures and Models of the 65 New Monsters](todo/open/monsters/T111-pictures-and-models-of-the-64-new-monsters.md) | open | monsters |
 | T121 | [The Shimmer Round the Arena](todo/open/overworld/T121-shimmer-round-the-arena.md) | open | overworld |
 
-Closed: T66, T68, T69, T71, T75–T78, T80–T82, T102, T103, T106, T108, T110, T112, T115, T117, T119 ([todo/done/](todo/done/)).
+Closed: T66, T68, T69, T71, T75–T78, T80–T82, T102, T103, T106, T108–T110, T112, T115, T117–T119 ([todo/done/](todo/done/)).
 <!-- tasks:end -->

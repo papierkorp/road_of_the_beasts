@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"thicketmammoth"
+display_name = "Thicketmammoth"
+look_kin = 0
+look_body = "bear"
+look_color = Color(0.4, 0.38, 0.26, 1)
+kin = &"kin_beast"
+element = &"elem_wood"
+signature = &"trample"
+attacks = Array[StringName]([&"strike"])
+speed = 44
+masteries = Array[Dictionary]([{"name": "Deep Thicket", "effect": "twist", "value": "block"}, {"name": "Bristles", "effect": "trait", "value": "sting"}])

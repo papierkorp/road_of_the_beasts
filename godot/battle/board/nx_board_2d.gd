@@ -38,6 +38,8 @@ const LOOKS: Array[StringName] = [&"meadow", &"snow", &"desert", &"mountain"]
 const LOOK_DEFAULT := &"meadow"
 const BLOCK_SIZE := 0.84         # the width of the picture of a Block against a square
 const FLOW_SIZE := 0.8        # the picture of a Flow against a square
+## The size of the figure of a Statue against that of a Copy: it is small and grey, so that a Copy stands out.
+const STATUE_SIZE := 0.72
 const STONE := Color(0.62, 0.58, 0.52)      # the disc under what stands and belongs to no side
 const WATER := Color(0.45, 0.7, 0.9)
 const MUTE := Color(0.5, 0.45, 0.38)
@@ -66,6 +68,7 @@ var _pieces: Array[Node2D] = []
 var _headings := {}                # unit index -> the board direction it was last turned to
 var _blocks := {}
 var _hover := Vector2i(-1, -1)
+var _sources := {}             # positions of the Copies whose attacks are in focus
 var _notes := {}               # square -> [text, colour]
 var _font: Font
 var _title: Font
@@ -144,6 +147,11 @@ func _stand(p: Vector2i) -> Vector2:
 func cell_at_screen(pos: Vector2) -> Vector2i:
 	var p := Vector2i(((pos - _origin) / _t).floor())
 	return p if battle.inside(p) else Vector2i(-1, -1)
+
+
+func focus_attack(cell: Vector2i) -> void:
+	_hover = cell
+	queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -236,7 +244,7 @@ func _make_monster(u: NxUnit) -> Node2D:
 		var look := u.look.duplicate()
 		look["color"] = STONE.lightened(0.15) if u.statue else Color(look.get("color", Color(0.6, 0.6, 0.6))).lerp(MUTE, 0.28)
 		var body := MonsterBody.of_look(look)          # a Statue: its monster in stone, on the plinth of its side
-		var size := 1.1 if u.statue else 1.0
+		var size := STATUE_SIZE if u.statue else 1.0
 		body.view_yaw = deg_to_rad(BodyFigure.CAM_YAW)
 		body.face(facing, true)
 		body.fell.connect(func() -> void: root.visible = false)
@@ -251,6 +259,11 @@ func _make_monster(u: NxUnit) -> Node2D:
 		s.name = "Sprite"
 		s.texture = view.get_texture()
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		if u.statue:
+			var stone := ShaderMaterial.new()
+			stone.shader = preload("res://look/figures/stone.gdshader")
+			s.material = stone
+			body.still()
 		root.add_child(s)
 		_place_sprite(root, size)
 	var plate := Node2D.new()
@@ -324,17 +337,18 @@ func _draw_plate(n: Node2D, u: NxUnit) -> void:
 	var w := _t * 0.8
 	var top := -_t * (0.7 - 0.17)          # the feet stand 0.2 below the middle of the square
 	var y := _t * 0.13
-	if u.statue:                              # no HP: the hits it stands, as diamonds
-		var text := u.mould.name.to_upper()
+	if u.statue:                              # no HP: its Power, a diamond each
+		var exposed := battle.round_no > 0 and battle.exposed(u)
+		var text := u.mould.name.to_upper() + (" !" if exposed else "")
 		var fs := int(_t * 0.15)
 		var tw := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		n.draw_string_outline(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 8, Color(UiTheme.PAPER_LIGHT, 0.95))
 		n.draw_string(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.SIDE[u.side].darkened(0.35))
-		var pip := _t * 0.11
+		var pip := _t * minf(0.11, 0.6 / u.hp)      # many of them still stand on its square
 		for k in u.hp:
 			var at := Vector2((k - (u.hp - 1) / 2.0) * pip * 1.5, y + pip * 0.9)
 			var rim := PackedVector2Array([at + Vector2(0, -pip), at + Vector2(pip * 0.7, 0), at + Vector2(0, pip), at + Vector2(-pip * 0.7, 0)])
-			n.draw_colored_polygon(rim, UiTheme.PAPER_LIGHT)
+			n.draw_colored_polygon(rim, UiTheme.WARN if exposed else UiTheme.PAPER_LIGHT)
 			rim.append(rim[0])
 			n.draw_polyline(rim, UiTheme.INK, 2.0, true)
 		_draw_aim_mark(n, u, top - _t * 0.02)
@@ -574,6 +588,21 @@ func _arrow(r: Rect2, d: Vector2, color: Color) -> void:
 	draw_polyline(head, UiTheme.INK, 1.5, true)
 
 
+## A Copy with its own attack takes priority over attacks passing through its square.
+static func attack_sources(b: NxBattle, cell: Vector2i) -> Dictionary:
+	var sources := {}
+	if not b.inside(cell):
+		return sources
+	var hovered := b.unit_at(cell)
+	if hovered != null and not hovered.pending.is_empty():
+		sources[cell] = true
+		return sources
+	for u in b.units:
+		if u.alive and not u.pending.is_empty() and (cell in b.pending_area(u) or cell in b.pending_light(u)):
+			sources[u.pos] = true
+	return sources
+
+
 func _draw() -> void:
 	if battle == null:
 		return
@@ -582,22 +611,31 @@ func _draw() -> void:
 	var arrows := {}                         # the way a Flow will lie that an attack leaves
 	var lights := [{}, {}]                   # light marks: Copies alone, 1 damage
 	var threats := [{}, {}]
+	var dimmed := [{}, {}]
+	_sources = attack_sources(battle, _hover)
 	for u in battle.units:
 		if not u.alive:
 			continue
 		if not u.pending.is_empty():
+			if not _sources.is_empty() and not _sources.has(u.pos):
+				for c in battle.pending_area(u) + battle.pending_light(u):
+					dimmed[u.side][c] = true
+				continue
 			var card := battle.pending_card(u)
 			var text := ("%d" % battle.skill_damage(u, card)) if int(card.damage) > 0 else ""
 			if int(card.push) != 0:
 				text += "»" if int(card.push) > 0 else "«"
 			for c in battle.pending_area(u):
 				threats[u.side][c] = (threats[u.side][c] + "+" + text) if threats[u.side].has(c) else text
-				if card.also in [&"flowon", &"flow"] and battle.ground(c) == NxBattle.PLAIN:
+				if card.also in [&"flowon", &"flow"]:
 					arrows[c] = [Vector2(NxBattle.DIRS[int(u.pending.dir) if card.also == &"flowon" else (int(u.pending.dir) + 2) % 4]), UiTheme.SIDE[u.side]]
 			for c in battle.pending_light(u):
 				lights[u.side][c] = maxi(lights[u.side].get(c, 0), battle.light_damage(battle.pending_card(u)))
 	for bolt in battle.bolts:
 		for c: Vector2i in bolt.cells:
+			if not _sources.is_empty():
+				dimmed[bolt.side][c] = true
+				continue
 			var text := "%d⚡" % int(bolt.damage)
 			threats[bolt.side][c] = (threats[bolt.side][c] + "+" + text) if threats[bolt.side].has(c) else text
 	var aimed := {}
@@ -622,6 +660,10 @@ func _draw() -> void:
 			var note_color: Color = UiTheme.INK
 			for side in 2:
 				var col: Color = UiTheme.SIDE[side]
+				if dimmed[side].has(p):
+					_hatch(r.grow(-0.06 * _t), Color(col, 0.14))
+				if not _sources.is_empty() and (threats[side].has(p) or lights[side].has(p)):
+					draw_rect(r.grow(-3), Color(GOLD, 0.85), false, 3.0)
 				if threats[side].has(p):
 					_hatch(r.grow(-(0.02 + 0.07 * side) * _t), Color(col, 0.62 * pulse))
 					if threats[side][p] != "":
@@ -744,6 +786,9 @@ func _draw_flow(p: Vector2i) -> void:
 
 ## What a square says, above the figures.
 func _draw_top() -> void:
+	for p: Vector2i in _sources:
+		_top.draw_rect(_rect(p).grow(-3), UiTheme.INK, false, 6.0)
+		_top.draw_rect(_rect(p).grow(-3), GOLD, false, 3.0)
 	for p: Vector2i in _notes:
 		var text: String = _notes[p][0]
 		var fs := int(_t * 0.21)

@@ -12,4 +12,7 @@ look_color = Color(0.32, 0.26, 0.42, 1)
 kin = &"kin_scaled"
 element = &"elem_shadow"
 signature = &"dusklunge"
+attacks = Array[StringName]([&"strike"])
+speed = 44
 masteries = Array[Dictionary]([{"name": "Twin Fangs", "effect": "trait", "value": "restless"}, {"name": "Night Skin", "effect": "trait", "value": "evasive"}])
+ways = Array[Dictionary]([{"name": "Fangs", "text": "Runs through a Copy with Dusk Lunge and turns on it with Fang Rush.", "stats": ["movement", "hp", "ap", "movement"], "slots": ["own_up2", "strike_up1@fangrush", "strike_up3@fangrush", "strike_up2@fangrush", "own_up1", "learn_shed", "kin_passive", "own_mastery"], "carried": ["fangrush", "shed"]}, {"name": "Nightfall", "text": "Uses Ram to get close, then turns nearby attacks with Wail.", "stats": ["hp", "movement", "power", "hp"], "slots": ["own_up2", "learn_ram", "elem_up2@wail", "elem_statue", "elem_up3@wail", "elem_up4@wail"], "carried": ["wail", "ram"]}])

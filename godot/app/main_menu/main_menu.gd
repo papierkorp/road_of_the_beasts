@@ -36,6 +36,9 @@ func _ready() -> void:
 	%SetupButton.pressed.connect(func():
 		get_tree().change_scene_to_file(SETUP_SCENE))
 	%RandomButton.pressed.connect(func():
+		NxSession.team_size = NxSession.MAX_TEAM
+		NxSession.foe_size = NxSession.MAX_TEAM
+		NxSession.fallen_lose = 0
 		NxSession.randomize_all()
 		NxSession.hotseat = false
 		NxSession.start(get_tree()))

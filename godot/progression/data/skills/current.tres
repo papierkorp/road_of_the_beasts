@@ -15,4 +15,3 @@ shape = &"front"
 reach = 0
 lays = &"flow"
 also = &"toward"
-upgrades = Array[Dictionary]([{"name": "Long Current", "effect": "shape", "value": "line2"}, {"name": "Longer Current", "effect": "shape", "value": "line3"}])

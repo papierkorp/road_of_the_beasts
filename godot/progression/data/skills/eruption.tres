@@ -14,4 +14,4 @@ push = 0
 shape = &"burst"
 reach = 0
 uses = 1
-upgrades = Array[Dictionary]([{"name": "Quick Eruption", "effect": "cost", "value": 1}, {"name": "Hardened Eruption", "effect": "twist", "value": "ward"}, {"name": "Second Eruption", "effect": "uses", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Quick Eruption", "effect": "cost", "value": 1, "speed": 2}, {"name": "Hardened Eruption", "effect": "twist", "value": "ward"}, {"name": "Second Eruption", "effect": "uses", "value": 1}])

@@ -12,4 +12,6 @@ look_color = Color(0.6, 0.6, 0.65, 1)
 kin = &"kin_beast"
 element = &"elem_metal"
 signature = &"ironmane"
+attacks = Array[StringName]([&"announced"])
+speed = 44
 masteries = Array[Dictionary]([{"name": "Blood Up", "effect": "trait", "value": "bloodup"}, {"name": "Pride", "effect": "trait", "value": "pride"}])

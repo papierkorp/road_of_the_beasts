@@ -14,4 +14,4 @@ push = -1
 shape = &"far"
 reach = 0
 also = &"flowunder"
-upgrades = Array[Dictionary]([{"name": "Strong Rain Hook", "effect": "push", "value": 1}, {"name": "Long Rain Hook", "effect": "shape", "value": "reach23"}, {"name": "Wide Rain Hook", "effect": "shape", "value": "cross"}])
+upgrades = Array[Dictionary]([{"name": "Long Rain Hook", "effect": "shape", "value": "reach23", "speed": -1}, {"name": "Flow Step", "effect": "trait", "value": "flowstep"}])

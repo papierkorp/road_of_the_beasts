@@ -2,6 +2,8 @@ extends GdUnitTestSuite
 ## The own skills that are no card (bodies): what a Copy has by where it stands, by what it has done and by what befell it;
 ## and the masteries several monsters share.
 
+const Shapes := preload("res://tests/battle/shapes.gd")
+
 const HIT := {id = &"hit", name = "Hit", kind = &"strike", cost = 1, damage = 1, push = 0, shape = &"front", reach = 0, lays = &"block", hits = 1, also = &""}
 const PUSH := {id = &"push", name = "Push", kind = &"strike", cost = 1, damage = 0, push = 2, shape = &"front", reach = 0, lays = &"block", hits = 1, also = &""}
 const RUN := {id = &"run", name = "Run", kind = &"dash", cost = 1, damage = 0, push = 0, shape = &"front", reach = 2, lays = &"block", hits = 1, also = &""}
@@ -15,7 +17,8 @@ func _monster(name: String, traits: Array) -> NxUnit:
 	u.max_ap = 3
 	u.movement = 3 if name == "A" else 1
 	u.speed = u.movement
-	u.copies = 2
+	u.copies = 1
+	u.power = 2
 	for c: Dictionary in [HIT, PUSH, RUN, JAB]:
 		u.skills.append(c.duplicate())
 	u.traits.assign(traits)
@@ -40,6 +43,7 @@ func _duel(traits: Array, foe: Array = [], ground := {}) -> NxBattle:
 	x.units[2].pos = Vector2i(3, 4)
 	x.units[3].pos = Vector2i(3, 3)
 	x.start()
+	Shapes.room(x, 2)
 	x.events.clear()
 	return x
 
@@ -64,7 +68,7 @@ func _ap(x: NxBattle, at: Vector2i, foe: Vector2i, hp := 3) -> int:
 
 func _hurt(x: NxBattle, u: NxUnit, amount: int) -> int:
 	var before := u.hp
-	x._damage(u, amount, "test", &"skill")
+	Shapes.blow(x, u, amount)
 	return before - u.hp
 
 
@@ -77,7 +81,7 @@ func test_every_body_is_sound_in_full_and_in_the_special_branch() -> void:
 		assert_str(BattleTerms.gives_text({gives = NxContent.gift(id)})).is_not_empty()
 		var u := NxUnit.new()
 		NxBuild._give(u, NxContent.gift(id))
-		assert_bool(not u.traits.is_empty() or u.max_hp + u.max_ap + u.movement + u.speed > NxUnit.new().max_hp + NxUnit.new().max_ap + NxUnit.new().movement + NxUnit.new().speed or u.copies_start > 1 or u.copy_rounds < 2).is_true()
+		assert_bool(not u.traits.is_empty() or u.max_hp + u.max_ap + u.movement + u.speed > NxUnit.new().max_hp + NxUnit.new().max_ap + NxUnit.new().movement + NxUnit.new().speed or u.copies > 1 or u.copy_rounds < 2).is_true()
 
 
 func test_ap_by_the_place_a_turn_begins_on() -> void:
@@ -118,20 +122,20 @@ func test_ap_by_hp_by_the_round_and_by_who_was_first() -> void:
 func test_what_has_fallen_feeds_carrion_and_mourning() -> void:
 	var x := _duel([&"carrion", &"mourning", &"wake"])
 	x._call_copy(x.units[0])
-	x._damage(x.units[4], 9, "test", &"skill")
+	Shapes.blow(x, x.units[4], 9)
 	assert_array([x.units[2].hp, x.units[2].boost]).is_equal([4, 1])
 	_until_turn_of(x, x.units[2])
 	assert_int(x.units[2].ap).is_equal(5)                          # Carrion and Wake
-	x._damage(x.units[3], 9, "test", &"skill")                     # an enemy Copy: for Mourning alone
+	Shapes.blow(x, x.units[3], 9)                     # an enemy Copy: for Mourning alone
 	assert_int(x.units[2].hp).is_equal(5)
 	x = _duel([&"mourning", &"mournall"])
-	x._damage(x.units[3], 9, "test", &"skill")
+	Shapes.blow(x, x.units[3], 9)
 	x._call_copy(x.units[0])
-	assert_int(x.units[-1].hp).is_equal(5)
+	assert_int(x.units[-1].hp).is_equal(4)
 	x = _duel([&"feast"])
 	x.units[3].hp = 1
 	x.use_skill(0, 0)
-	assert_int(x.units[2].hp).is_equal(5)
+	assert_int(x.units[2].hp).is_equal(4)
 
 
 func test_free_steps_and_movement() -> void:
@@ -148,12 +152,12 @@ func test_free_steps_and_movement() -> void:
 	a.pos = Vector2i(2, 4)
 	x.step(3)
 	assert_int(a.pace).is_equal(2)
-	x = _duel([&"glide"])
-	x.end_turn()
-	assert_int(x.units[2].pace).is_equal(9)
+	x = _duel([&"glide"])                                          # 1 in its next turn for each AP left
+	_until_turn_of(x, x.units[2])
+	assert_int(x.units[2].pace).is_equal(6)
 	x = _duel([&"deepwell", &"wellhp"])
 	x.end_turn()
-	assert_array([x.units[2].boost, x.units[2].hp]).is_equal([2, 5])
+	assert_array([x.units[2].boost, x.units[2].hp]).is_equal([2, 4])
 	x = _duel([&"riptide"])
 	x.use_skill(1, 0)
 	assert_int(x.units[2].pace).is_equal(5)
@@ -317,7 +321,7 @@ func test_what_grows_and_what_an_attack_leaves() -> void:
 	assert_array(x.living(0).map(func(u: NxUnit) -> int: return u.hp)).is_equal([5, 5])
 	x = _duel([&"longsleep"])
 	x.end_turn()
-	assert_int(x.units[2].hp).is_equal(6)
+	assert_int(x.units[2].hp).is_equal(4)
 	x = _duel([&"bankedheat", &"kilnwall"])
 	a = x.units[2]
 	x.end_turn()

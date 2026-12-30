@@ -1,5 +1,8 @@
 extends GdUnitTestSuite
-## The own skills that hunt Copies: damage at once, by where the user or its target stands.
+## The own skills that hunt Copies: damage at once, by where the user or its target stands. What their card says falls (2),
+## what hangs on a condition or comes of it besides stays 1.
+
+const Shapes := preload("res://tests/battle/shapes.gd")
 
 
 func _monster(name: String, speed: int, skills: Array, copies: int) -> NxUnit:
@@ -9,8 +12,8 @@ func _monster(name: String, speed: int, skills: Array, copies: int) -> NxUnit:
 	u.max_ap = 9
 	u.movement = 3
 	u.speed = speed
-	u.copies = copies + 1
-	u.copies_start = copies
+	u.copies = copies
+	u.power = 2
 	for id: StringName in skills:
 		u.skills.append(NxContent.card(id))
 	u.skills[0].own = true
@@ -28,14 +31,14 @@ func _duel(skills: Array, also: StringName = &"", copies := 1, traits: Array = [
 		a.skills[0].also = also
 	a.traits.assign(traits)
 	var b := _monster("B", 1, [&"shove", &"lash"], 2)
-	preload("res://tests/battle/shapes.gd").small(a)
-	preload("res://tests/battle/shapes.gd").small(b)
+	Shapes.small(a)
+	Shapes.small(b)
 	NxBattle._mould(a, 0)
 	NxBattle._mould(b, 1)
 	x._raise_statue(0, 0, a, Vector2i(3, 6))
 	x._raise_statue(1, 0, b, Vector2i(3, 0))
 	for st: NxUnit in [x.units[0], x.units[1]]:
-		for k in st.mould.copies_start:
+		for k in st.mould.copies:
 			x._call_copy(st)
 	x.units[2].pos = Vector2i(3, 4)
 	if copies > 1:
@@ -43,6 +46,7 @@ func _duel(skills: Array, also: StringName = &"", copies := 1, traits: Array = [
 	x.units[2 + copies].pos = Vector2i(3, 3)
 	x.units[3 + copies].pos = Vector2i(0, 0)
 	x.start()
+	Shapes.room(x, copies + 1)
 	return x
 
 
@@ -54,13 +58,13 @@ func _lost(x: NxBattle) -> Array:
 func test_where_the_target_stands() -> void:
 	var x := _duel([&"anvilblow"])                                 # nothing around it but who strikes
 	x.use_skill(0, 0)
-	assert_array(_lost(x)).is_equal([1, 0])
-	x = _duel([&"anvilblow"])                                      # the edge, a Block, a Copy: 2 more at most
+	assert_array(_lost(x)).is_equal([0, 0])
+	x = _duel([&"anvilblow"])                                      # the edge, a Block, a Copy: 1 at most
 	x.units[2].pos = Vector2i(0, 1)
 	x.terrain[1] = NxBattle.BLOCK
 	x.use_skill(0, 0)
-	assert_array(_lost(x)).is_equal([0, 3])
-	for far: Array in [[&"distant", 2, 1], [&"distant", 1, 2], [&"distant2", 2, 2], [&"distant2", 1, 3]]:
+	assert_array(_lost(x)).is_equal([0, 1])
+	for far: Array in [[&"distant", 2, 0], [&"distant", 1, 1]]:
 		x = _duel([&"cairnfall"], far[0])
 		x.units[3].pos = Vector2i(3, far[1])
 		x.use_skill(0, 0)
@@ -76,12 +80,12 @@ func test_what_has_happened_to_the_target() -> void:
 	x.use_skill(1, 0)
 	x.units[2].pos = x.units[3].pos + Vector2i(0, 1)
 	x.use_skill(0, 0)
-	assert_array(_lost(x)).is_equal([2, 0])                        # it was pushed before
-	for dir in 4:                                                  # an attack that waits: 2 but where it holds who strikes
+	assert_array(_lost(x)).is_equal([1, 0])                        # it was pushed before
+	for dir in 4:                                                  # an attack that waits: nothing where it holds who strikes
 		x = _duel([&"nightclaws"])
 		x.units[3].pending = {skill = 1, dir = dir}
 		x.use_skill(0, 0)
-		assert_array(_lost(x)).is_equal([1 if dir == 2 else 2, 0])
+		assert_array(_lost(x)).is_equal([0 if dir == 2 else 1, 0])
 	for hp: Array in [[5, 3], [4, 2], [1, 1]]:                     # half of what it has left, rounded up
 		x = _duel([&"pincer"], &"vise")
 		x.units[3].hp = hp[0]
@@ -93,7 +97,7 @@ func test_what_has_happened_to_the_target() -> void:
 	x = _duel([&"needlestorm"], &"giant")
 	x.units[2].hp = 1
 	x.use_skill(0, 0)
-	assert_array(_lost(x)).is_equal([4, 0])
+	assert_array(_lost(x)).is_equal([1, 0])
 	x = _duel([&"discharge"])                                      # who is faster is passed by
 	x.units[4].pos = Vector2i(3, 2)
 	x.units[4].speed = 50
@@ -105,14 +109,12 @@ func test_what_the_user_has_done_or_pays() -> void:
 	var x := _duel([&"galesnap"])                                  # it ran a square before it struck
 	x.units[2].pos = Vector2i(3, 5)
 	x.use_skill(0, 0)
-	assert_array(_lost(x)).is_equal([2, 0])
+	assert_array(_lost(x)).is_equal([1, 0])
 	x = _duel([&"boilover"])
-	x.units[2].ap = 4
-	x.preview(0, 0)
-	assert_int(x.preview(0, 0).units[3].hp).is_equal(2)
+	assert_int(x.preview(0, 0).units[3].hp).is_equal(4)
 	x.use_skill(0, 0)
-	assert_array(_lost(x)).is_equal([3, 0])                        # 2 AP, and 1 for each of the other 2
-	assert_int(x.units[2].ap).is_equal(0)
+	assert_array(_lost(x)).is_equal([1, 0])
+	assert_bool(x.ground(x.units[3].pos) >= NxBattle.FLOW_N).is_true()      # and it stands on a Flow
 	x = _duel([&"heronstab"])
 	assert_int(x.cost_of(x.units[2], 0)).is_equal(1)
 	x.step(1)
@@ -140,7 +142,7 @@ func test_skills_that_take_their_squares_from_the_board() -> void:
 	x.terrain[0] = NxBattle.FLOW_E
 	x.terrain[4 * 7 + 3] = NxBattle.FLOW_E                         # its own Copy stands on one and is spared
 	x.use_skill(0, 0)
-	assert_array(_lost(x)).is_equal([0, 2])
+	assert_array(_lost(x)).is_equal([0, 1])
 	assert_that(x.units[4].pos).is_equal(Vector2i(1, 0))
 	assert_int(x.units[2].hp).is_equal(5)
 	x = _duel([&"gnatcloud"], &"cloud2", 3)                        # around every own Copy, and the Statue
@@ -238,12 +240,12 @@ func test_four_strikes_at_once_do_something_besides_by_an_upgrade() -> void:
 	x.units[2].skills[0].twists.append(&"chain")
 	x.units[4].pos = Vector2i(3, 1)
 	x.use_skill(0, 0)
-	assert_array(_lost(x)).is_equal([1, 1])
+	assert_array(_lost(x)).is_equal([0, 1])                        # no own Copy beside the first
 	x = _duel([&"thornstrike"])                                    # who is held is struck harder, then pushed
 	x.units[2].skills[0].push = 1
 	x.units[3].held = 1
 	x.use_skill(0, 0)
-	assert_array(_lost(x)).is_equal([2, 0])
+	assert_array(_lost(x)).is_equal([1, 0])
 	assert_that(x.units[3].pos).is_equal(Vector2i(3, 2))
 	for id: StringName in [&"torrentclaw", &"nightclaws", &"sparkdance", &"thornstrike"]:
 		assert_bool(NxContent.skill(id).upgrades.any(func(up: Dictionary) -> bool: return up.effect in ["twist", "push"])).is_true()

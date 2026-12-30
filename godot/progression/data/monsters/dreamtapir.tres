@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="NxMonster" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_monster.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dreamtapir"
+display_name = "Dreamtapir"
+look_kin = 0
+look_body = "tiger"
+look_color = Color(0.2, 0.2, 0.28, 1)
+kin = &"kin_beast"
+element = &"elem_shadow"
+signature = &"unseen"
+attacks = Array[StringName]([&"strike"])
+speed = 53
+masteries = Array[Dictionary]([{"name": "Ambush", "effect": "trait", "value": "ambush"}, {"name": "Black Coat", "effect": "trait", "value": "evasive"}])

@@ -17,6 +17,8 @@ var tamers: Array[Dictionary] = [NxBattle.new_tamer(), NxBattle.new_tamer()]
 var human: Array[bool] = [true, false]
 ## Side two is a wild monster: side one may lay the Seal and catch it.
 var wild := false
+## So many fallen Statues lose a side the battle (`NxBattle.fallen_lose`); 0: all of them.
+var fallen_lose := 0
 ## The show board in place of a battle: a board set by hand, on which nothing ends the battle.
 var showcase := false
 ## The monsters that can be set on the show board: [name, func() -> NxUnit] each.
@@ -40,10 +42,10 @@ func open(tree: SceneTree) -> void:
 static func example() -> BattleSetup:
 	var s := BattleSetup.new()
 	for side in 2:
-		s.teams[side].append(_fighter("Ram", 3, Color(0.62, 0.45, 0.32), [
-			_card("Charge", &"surge", 2, 2, 0, &"line2", true), _card("Butt", &"strike", 1, 1, 1, &"front")]))
-		s.teams[side].append(_fighter("Hawk", 4, Color(0.45, 0.52, 0.6), [
-			_card("Dive", &"surge", 2, 2, 0, &"far", true), _card("Gust", &"strike", 1, 0, 2, &"line2")]))
+		s.teams[side].append(_fighter("Ram", 1, Color(0.62, 0.45, 0.32), [
+			_card("Charge", &"surge", 2, 3, 0, &"line2", true), _card("Butt", &"strike", 1, 1, 1, &"front")]))
+		s.teams[side].append(_fighter("Hawk", 2, Color(0.45, 0.52, 0.6), [
+			_card("Dive", &"surge", 2, 3, 0, &"far", true), _card("Gust", &"strike", 1, 0, 2, &"line2")]))
 	s.way("Again", func(tree: SceneTree, _result: Dictionary) -> void: example().open(tree))
 	return s
 
@@ -51,8 +53,9 @@ static func example() -> BattleSetup:
 static func _fighter(name: String, movement: int, color: Color, skills: Array) -> NxUnit:
 	var u := NxUnit.new()
 	u.name = name
-	u.max_hp = 5
-	u.max_ap = 3
+	u.max_hp = 4
+	u.max_ap = 2
+	u.power = 2
 	u.movement = movement
 	u.speed = movement * 20
 	u.look = {id = &"", kin = 0, body = "auto", color = color, mark = &""}

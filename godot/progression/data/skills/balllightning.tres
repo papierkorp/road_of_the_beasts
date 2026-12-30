@@ -14,5 +14,5 @@ push = 0
 shape = &"front"
 reach = 0
 gives = {"trait": "ball"}
-lesser = {"movement": 2}
+lesser = {"movement": 1}
 upgrades = Array[Dictionary]([{"name": "Far Fork", "effect": "trait", "value": "farfork"}, {"name": "Thunderclap", "effect": "trait", "value": "ballpush"}])

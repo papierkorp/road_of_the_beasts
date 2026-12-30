@@ -12,4 +12,6 @@ look_color = Color(0.8, 0.4, 0.2, 1)
 kin = &"kin_scaled"
 element = &"elem_fire"
 signature = &"moltencore"
+attacks = Array[StringName]([&"strike"])
+speed = 50
 masteries = Array[Dictionary]([{"name": "Banked Embers", "effect": "trait", "value": "reserve"}, {"name": "Molten Scales", "effect": "trait", "value": "steadfast"}])

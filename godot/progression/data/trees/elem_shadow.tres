@@ -9,4 +9,4 @@ display_name = "Shadow"
 special = "Around, and it turns a waiting attack of an enemy as it announces. Turns one at once, or steals AP."
 skills = Array[StringName]([&"wail", &"feint", &"pilfer"])
 statue_trait = &"lastcall"
-statue_paths = Array[StringName]([&"stone", &"call"])
+upgrades = Array[Dictionary]([{"name": "Draining Shadow", "effect": "twist", "value": "pilfer"}, {"name": "Vast Shadow", "effect": "wider", "value": 1}, {"name": "Fierce Shadow", "effect": "damage", "value": 1, "speed": -2}, {"name": "Strong Shadow", "effect": "damage", "value": 1, "tier": 2}])

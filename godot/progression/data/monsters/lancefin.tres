@@ -12,4 +12,6 @@ look_color = Color(0.56, 0.62, 0.7, 1)
 kin = &"kin_aquatic"
 element = &"elem_metal"
 signature = &"lancerun"
-masteries = Array[Dictionary]([{"name": "Piercing Lance", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}]}, {"name": "Keen Snout", "effect": "trait", "value": "bloodscent"}])
+attacks = Array[StringName]([&"strike"])
+speed = 44
+masteries = Array[Dictionary]([{"name": "Piercing Lance", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}], "speed": -3}, {"name": "Keen Snout", "effect": "trait", "value": "bloodscent"}])

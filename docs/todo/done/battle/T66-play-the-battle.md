@@ -18,7 +18,7 @@ After playing:
 - The falling edge: are rounds 10, 15 and 20 right, and is it fair that a monster on the ring falls outright?
 - The board of 5 × 5 for one against one, and which board two against two takes.
 - The board: is it dangerous enough with three pairs of Blocks, three of Harm Ground and the pair of Wardens, or too full?
-- The homes of the special things ([monsters.md §4](../../../battle/monsters.md#4-the-rule-of-the-branches)): do Kins and Elements feel different by them?
+- The homes of the special things ([monsters.md §4](../../../battle/monsters.md#4-pools-and-shapes)): do Kins and Elements feel different by them?
 - Announced attacks with two steps of shape: do they hit more, and is a block of 3 × 3 too much on 5 × 5?
 - The tree without HP: are announced attacks worth using now, does the battle turn too much around the trees, and do 2 / 3 / 4 / 5 damage and 3 rounds hold?
 - The grid of Kin and Element: do the branches read well, and do monsters of one Kin or one Element still feel different? Nothing was measured since it was built.

@@ -13,4 +13,4 @@ damage = 2
 push = 0
 shape = &"row"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Bamboo Spears", "effect": "damage", "value": 1}, {"name": "Deep Bamboo Spears", "effect": "shape", "value": "rows"}, {"name": "Barbed Bamboo Spears", "effect": "twist", "value": "hold"}])
+upgrades = Array[Dictionary]([{"name": "Barbed Bamboo Spears", "effect": "twist", "value": "hold"}, {"name": "Deep Bamboo Spears", "effect": "shape", "value": "rows", "speed": -1}, {"name": "Fierce Bamboo Spears", "effect": "damage", "value": 1}])

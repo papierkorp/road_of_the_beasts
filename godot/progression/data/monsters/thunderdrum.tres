@@ -12,4 +12,6 @@ look_color = Color(0.5, 0.5, 0.75, 1)
 kin = &"kin_stone"
 element = &"elem_thunder"
 signature = &"shockwave"
+attacks = Array[StringName]([&"announced"])
+speed = 37
 masteries = Array[Dictionary]([{"name": "Answering Drum", "effect": "trait", "value": "shockstatue"}, {"name": "Drumbeat", "effect": "trait", "value": "relentless"}])

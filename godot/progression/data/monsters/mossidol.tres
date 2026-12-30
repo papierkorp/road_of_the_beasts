@@ -12,4 +12,6 @@ look_color = Color(0.35, 0.6, 0.35, 1)
 kin = &"kin_stone"
 element = &"elem_wood"
 signature = &"overgrowth"
+attacks = Array[StringName]([&"announced"])
+speed = 24
 masteries = Array[Dictionary]([{"name": "Old Idol", "effect": "trait", "value": "oldidol"}, {"name": "Old Moss", "effect": "trait", "value": "oldmoss", "more": [{"effect": "copy_rounds", "value": 1}]}])

@@ -12,4 +12,6 @@ look_color = Color(0.5, 0.46, 0.42, 1)
 kin = &"kin_winged"
 element = &"elem_earth"
 signature = &"rockdrop"
-masteries = Array[Dictionary]([{"name": "Rockfall", "effect": "also", "value": "rubble", "more": [{"effect": "damage", "value": 1}]}, {"name": "Cliff Nest", "effect": "trait", "value": "clamshut", "more": [{"effect": "trait", "value": "firststep"}]}])
+attacks = Array[StringName]([&"announced"])
+speed = 47
+masteries = Array[Dictionary]([{"name": "Rockfall", "effect": "also", "value": "rubble"}, {"name": "Cliff Nest", "effect": "trait", "value": "clamshut", "more": [{"effect": "trait", "value": "firststep"}]}])

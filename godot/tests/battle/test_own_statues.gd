@@ -1,6 +1,8 @@
 extends GdUnitTestSuite
 ## The own skills that hunt Statues: announced attacks of odd shapes, from other places, at other prices.
 
+const Shapes := preload("res://tests/battle/shapes.gd")
+
 const NORTH := 0
 const EAST := 1
 
@@ -21,8 +23,8 @@ func _field(card: Dictionary, copies := 1) -> NxBattle:
 		m.max_hp = 3
 		m.max_ap = 9
 		m.copies = 3
+		m.power = 2
 	a.speed = 9
-	a.copies_start = copies
 	a.skills = [own, NxContent.card(&"shove")] as Array[Dictionary]
 	b.skills = [NxContent.card(&"shove")] as Array[Dictionary]
 	NxBattle._mould(a, 0)
@@ -34,7 +36,12 @@ func _field(card: Dictionary, copies := 1) -> NxBattle:
 		x.units[-1].pos = Vector2i(3, 4) if k == 0 else Vector2i(k - 1, 6)
 	x._call_copy(x.units[1])
 	x.units[-1].pos = Vector2i(6, 6)
+	for st: NxUnit in [x.units[0], x.units[1]]:
+		st.copies = x.copies_of(st)
 	x.start()
+	for st: NxUnit in [x.units[0], x.units[1]]:
+		st.copies = 3
+		st.next_copy = 1 + st.copy_rounds
 	x.events.clear()
 	return x
 
@@ -76,14 +83,16 @@ func test_a_river_goes_the_way_the_flows_carry() -> void:
 
 func test_a_shock_runs_through_everyone_side_by_side_into_the_statue() -> void:
 	var x := _field({also = &"conduct"}, 2)
+	x.units[1].hp = 1
 	x.units[2].pos = Vector2i(3, 3)
 	_foe(x).pos = Vector2i(3, 2)
 	x.units[3].pos = Vector2i(3, 1)
+	var foe := _foe(x)
 	x.use_skill(0, NORTH)
 	_has(x.pending_area(x.units[2]), [Vector2i(3, 2), Vector2i(3, 1), Vector2i(3, 0)])
 	_act(x)
 	assert_int(x.winner).is_equal(0)
-	assert_array([x.units[3].hp, x.living(1)[0].hp]).is_equal([2, 2])
+	assert_array([x.units[3].hp, foe.hp]).is_equal([2, 2])
 
 
 func test_a_block_in_a_cone_burst_strikes_around_it() -> void:
@@ -132,7 +141,7 @@ func test_an_attack_from_an_enemy_copy_goes_where_that_one_goes() -> void:
 	assert_bool(x.pending_area(x.units[2]).has(Vector2i(3, 0))).is_true()
 	x._enter(foe, Vector2i(5, 1), "push")
 	_has(x.pending_area(x.units[2]), [Vector2i(5, 0), Vector2i(6, 1), Vector2i(5, 2), Vector2i(4, 1)])
-	x._damage(foe, 9, "test", &"skill")
+	Shapes.blow(x, foe, 9)
 	assert_bool(x.units[2].pending.is_empty()).is_true()
 
 
@@ -147,6 +156,7 @@ func test_attacks_that_move_their_copy_first() -> void:
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 2))
 	assert_int(_foe(x).hp).is_equal(2)
 	x = _field({also = &"sail", shape = &"broadside"})
+	x.units[1].hp = 1
 	x.units[2].pos = Vector2i(2, 2)
 	x.use_skill(0, NORTH)
 	_has(x.pending_area(x.units[2]), [Vector2i(1, 1), Vector2i(3, 1), Vector2i(1, 0), Vector2i(3, 0)])
@@ -204,7 +214,7 @@ func test_what_happens_as_an_attack_is_announced() -> void:
 	assert_int(x.units[2].hp).is_equal(4)
 
 
-func test_a_twist_comes_on_top_and_pincers_hit_a_statue_twice() -> void:
+func test_a_twist_comes_on_top_and_pincers_take_one_power_more_from_a_statue() -> void:
 	var x := _field({also = &"column", twists = [&"advance", &"gather"] as Array[StringName]})
 	x.use_skill(0, NORTH)
 	_act(x)
@@ -227,7 +237,7 @@ func test_the_words_of_the_cards_and_the_special_shapes() -> void:
 	for shape: StringName in BattleTerms.SPECIAL_NEXT:             # the larger form holds the smaller one
 		for c: Vector2i in BattleTerms.SHAPES[shape]:
 			assert_bool(BattleTerms.SHAPES[BattleTerms.SPECIAL_NEXT[shape]].has(c)).is_true()
-	var u := NxBuild.unit(NxContent.species(&"emberspit"), ["firespit_up1", "own_mastery_1"])
+	var u := NxBuild.unit(NxContent.species(&"emberspit"), {"own_up1": "firespit", "own_mastery": ""})
 	assert_array(u.skills[0].twists).is_equal([&"splash"])
 	assert_that(u.skills[0].also).is_equal(&"lobany")
 
@@ -235,7 +245,10 @@ func test_the_words_of_the_cards_and_the_special_shapes() -> void:
 ## The own skill of `id` as its mastery `k` leaves it.
 func _mastered(id: StringName, k: int) -> Dictionary:
 	var sp := NxContent.species(id)
-	return NxBuild.unit(sp, ["own_mastery_%d" % k]).skills.filter(func(c: Dictionary) -> bool: return c.id == sp.signature)[0]
+	var u := NxBuild.unit(sp, {})
+	for change: Dictionary in [sp.masteries[k - 1]] + sp.masteries[k - 1].get("more", []):
+		NxBuild._apply_node(u, NxContent.own_change(sp, change))
+	return u.skills.filter(func(c: Dictionary) -> bool: return c.id == sp.signature)[0]
 
 
 func test_what_a_mastery_adds_to_an_own_skill_beside_a_copy_or_safety() -> void:
@@ -257,12 +270,13 @@ func test_what_a_mastery_adds_to_an_own_skill_beside_a_copy_or_safety() -> void:
 		assert_int(_foe(x).held).override_failure_message(m[0]).is_greater(0)
 	# once it has acted
 	var h := _field(_mastered(&"nightheron", 2))
+	h.units[0].hp = 9                                              # its ring reaches its own Statue
 	h.use_skill(0, NORTH)
 	_act(h)
 	assert_int(h.units[2].haste_next).is_equal(10)
 	var t := _field(_mastered(&"duneants", 2))
 	t.units[2].pos = Vector2i(3, 1)
-	t.units[1].hp = 2
+	t.units[1].hp = 4
 	t.use_skill(0, NORTH)
 	_act(t)
 	assert_int(t.units[2].ap).is_equal(11)

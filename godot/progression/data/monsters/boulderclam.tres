@@ -12,4 +12,6 @@ look_color = Color(0.56, 0.54, 0.5, 1)
 kin = &"kin_aquatic"
 element = &"elem_earth"
 signature = &"pearlbed"
-masteries = Array[Dictionary]([{"name": "Shut Tight", "effect": "trait", "value": "clamshut"}, {"name": "Wandering Pearl", "effect": "statue_moves", "value": 1, "more": [{"effect": "statue_strides", "value": 1}]}])
+attacks = Array[StringName]([&"announced"])
+speed = 42
+masteries = Array[Dictionary]([{"name": "Shut Tight", "effect": "trait", "value": "clamshut"}, {"name": "Wandering Pearl", "effect": "statue_moves", "value": 1}])

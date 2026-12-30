@@ -8,6 +8,7 @@ signal changed
 const PATH := "user://settings.cfg"
 const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 
+var difficulty := 1
 var fullscreen := false
 var size_index := 1
 var volume := 0.8          # 0..1, master bus
@@ -50,6 +51,12 @@ func set_size_index(i: int) -> void:
 	size_index = clampi(i, 0, SIZES.size() - 1)
 	apply()
 	_save()
+
+
+func set_difficulty(level: int) -> void:
+	difficulty = clampi(level, 0, 2)
+	_save()
+	changed.emit()
 
 
 func set_volume(v: float) -> void:
@@ -128,6 +135,7 @@ func _load() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) != OK:
 		return
+	difficulty = clampi(int(cfg.get_value("battle", "difficulty", difficulty)), 0, 2)
 	fullscreen = cfg.get_value("window", "fullscreen", fullscreen)
 	size_index = clampi(int(cfg.get_value("window", "size_index", size_index)), 0, SIZES.size() - 1)
 	volume = clampf(float(cfg.get_value("audio", "volume", volume)), 0.0, 1.0)
@@ -137,6 +145,7 @@ func _load() -> void:
 
 func _save() -> void:
 	var cfg := ConfigFile.new()
+	cfg.set_value("battle", "difficulty", difficulty)
 	cfg.set_value("window", "fullscreen", fullscreen)
 	cfg.set_value("window", "size_index", size_index)
 	cfg.set_value("audio", "volume", volume)

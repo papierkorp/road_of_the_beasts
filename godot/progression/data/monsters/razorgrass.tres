@@ -12,4 +12,7 @@ look_color = Color(0.58, 0.66, 0.52, 1)
 kin = &"kin_flora"
 element = &"elem_metal"
 signature = &"grassblades"
+attacks = Array[StringName]([&"announced"])
+speed = 27
 masteries = Array[Dictionary]([{"name": "Wild Growth", "effect": "trait", "value": "overgrowth"}, {"name": "Blood Meadow", "effect": "trait", "value": "bloodscent"}])
+ways = Array[Dictionary]([{"name": "Reaper", "text": "Holds prey inside its ring of blades and whips who stays outside.", "stats": ["movement", "hp", "ap", "movement"], "slots": ["own_up2", "strike_up1@thornwhip", "strike_up3@thornwhip", "strike_up2@thornwhip", "learn_snare", "own_up1", "kin_passive", "own_mastery"], "carried": ["thornwhip", "snare"]}, {"name": "Barrage", "text": "Pulls enemies into Needle Rain with Thrash.", "stats": ["hp", "movement", "power", "hp"], "slots": ["own_up2", "learn_thrash", "elem_up2@needles", "elem_statue", "elem_up3@needles", "elem_up4@needles"], "carried": ["needles", "thrash"]}])

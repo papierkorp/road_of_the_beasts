@@ -13,4 +13,4 @@ damage = 0
 push = -1
 shape = &"reach23"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Strong Claw Grip", "effect": "push", "value": 1}, {"name": "Wide Claw Grip", "effect": "shape", "value": "cross"}, {"name": "Flowing Claw Grip", "effect": "also", "value": "flowunder"}])
+upgrades = Array[Dictionary]([{"name": "Wide Claw Grip", "effect": "shape", "value": "cross"}, {"name": "Strong Claw Grip", "effect": "push", "value": 1}])

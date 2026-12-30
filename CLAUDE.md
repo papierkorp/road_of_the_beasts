@@ -39,6 +39,7 @@
 | [`docs/todo/`](docs/todo/) | Eine Datei je Aufgabe, in Ordnern nach Status und Epic; der Ordner ist der Status | 6 000 je Aufgabe |
 | [`docs/concept_art/`](docs/concept_art/README.md) | Prompts für einen Bildgenerator, einer je Ding des Kampfs; Entwurf, keine Regeln | — |
 | [`docs/simulation_log.md`](docs/simulation_log.md) | Messreihen, nur anhängen | — |
+| [`docs/analyses/`](docs/analyses/) | Analysen und unabhängige Prüfungen, eine Datei je Analyse (`JJJJ-MM-TT-thema.md`); Momentaufnahmen, keine Regeln, werden nicht nachgeführt | — |
 | [`raw/README.md`](raw/README.md) | Rohdateien, die das Spiel nicht lädt: Originale der Modelle, Blender-Skripte, große Bilder | — |
 | [`godot/README.md`](godot/README.md) | Der Build: Aufbau, Inhalt anlegen, Tests, Android | — |
 

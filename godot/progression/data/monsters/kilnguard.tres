@@ -12,4 +12,7 @@ look_color = Color(0.8, 0.4, 0.2, 1)
 kin = &"kin_stone"
 element = &"elem_fire"
 signature = &"bankedheat"
+attacks = Array[StringName]([&"announced"])
+speed = 42
 masteries = Array[Dictionary]([{"name": "Furnace Heart", "effect": "trait", "value": "everhot"}, {"name": "Stoked", "effect": "trait", "value": "eager"}])
+ways = Array[Dictionary]([{"name": "Breaker", "text": "Walks into the line, breaks one and shoves the others away.", "stats": ["movement", "hp", "ap", "movement"], "slots": ["strike_up1@stonefist", "strike_up3@stonefist", "learn_shove", "strike_up2@stonefist", "kin_passive", "kin_up1@shove", "learn_throw"], "carried": ["stonefist", "shove", "throw"]}, {"name": "Furnace", "text": "Waits, grows hot, and burns half the board.", "stats": ["hp", "movement", "power", "hp"], "slots": ["learn_shove", "learn_stoke", "elem_up1@blaze", "elem_statue", "elem_up2@blaze", "elem_up4@blaze"], "carried": ["blaze", "stoke", "shove"]}])

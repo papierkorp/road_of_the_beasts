@@ -1,6 +1,6 @@
 extends Control
-## The setup of the battle: the tamer and up to three monsters, what is drawn when they spawn, what they carry. Nodes
-## are learned on the card (`GrowthCard`). The other side draws its species and its nodes at random (`NxSession.start`).
+## The setup of the battle: the tamer and up to three monsters, how they are played, what they carry. Slots
+## are filled on the card (`GrowthCard`). The other side is drawn at random (`NxSession.start`).
 
 const TEAM := NxSession.MAX_TEAM
 
@@ -46,7 +46,7 @@ func _ready() -> void:
 	var dice := _bar_button(bar, "Random", func():
 		NxSession.randomize_all(NxSession.monster_rank)
 		_rebuild())
-	dice.tooltip_text = "Draws the monsters, their branches, nodes and skills and the tamer anew, at the rank of the monsters."
+	dice.tooltip_text = "Draws three monsters, a way to play each, and the tamer anew, at the rank of the monsters."
 	_bar_button(bar, "−", _change_rank.bind(-1))
 	_rank = Label.new()
 	bar.add_child(_rank)
@@ -62,6 +62,12 @@ func _ready() -> void:
 	two.button_pressed = NxSession.hotseat
 	two.toggled.connect(func(on: bool): NxSession.hotseat = on)
 	bar.add_child(two)
+	var fallen := CheckBox.new()
+	fallen.text = "Two fallen Statues end it"
+	fallen.tooltip_text = "A trial, off by default: a side with three monsters has lost once two of its Statues have fallen. Else its last one decides."
+	fallen.button_pressed = NxSession.fallen_lose > 0
+	fallen.toggled.connect(func(on: bool): NxSession.fallen_lose = 2 if on else 0)
+	bar.add_child(fallen)
 	var start := _bar_button(bar, "Start the battle", func(): NxSession.start(get_tree()))
 	start.custom_minimum_size.x = 240
 
@@ -83,8 +89,10 @@ func _ready() -> void:
 ## What holds a long list of a column: it scrolls on its own, but not on a handheld, where the screen scrolls as a
 ## whole and a list in it shows all it has.
 func _list_box(col: Control) -> Control:
-	var box: Control = MarginContainer.new()
-	if not UiTheme.handheld():
+	var box: Control
+	if UiTheme.handheld():
+		box = MarginContainer.new()
+	else:
 		var scroll := ScrollContainer.new()
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		box = scroll
@@ -120,7 +128,7 @@ func _change_rank(by: int) -> void:
 
 
 func _rebuild() -> void:
-	_rank.text = "Monsters: %s · %d SP" % [Growth.rank_name(NxSession.monster_rank), Growth.SP_START + Growth.SP_STEP * Growth.steps(NxSession.monster_rank) + Growth.SP_STAGE * (Growth.stage(NxSession.monster_rank) - 1)]
+	_rank.text = "Monsters: %s" % Growth.rank_name(NxSession.monster_rank)
 	for c in _columns.get_children():
 		c.queue_free()
 	_columns.add_child(_tamer_column())
@@ -140,57 +148,50 @@ func _column(i: int) -> Control:
 	panel.add_child(col)
 
 	var pick := OptionButton.new()
-	var ids := NxContent.species_ids()
+	var ids := NxContent.tried_ids()          # those to try first stand first
+	ids.append_array(NxContent.species_ids().filter(func(id: StringName) -> bool: return not ids.has(id)))
 	for id in ids:
 		pick.add_item(NxContent.species(id).display_name)
 	pick.select(ids.find(m.species))
 	pick.custom_minimum_size.y = 48
-	pick.item_selected.connect(func(k: int):          # a new monster: its branches are drawn
-		NxSession.team[i] = Growth.fresh(ids[k], _dice(), NxSession.monster_rank)
+	pick.item_selected.connect(func(k: int):
+		NxSession.team[i] = Growth.random_monster(ids[k], NxSession.monster_rank, _dice())
 		_rebuild())
 	col.add_child(pick)
-	# the stat branch is drawn when a monster spawns; here it can be set to try each
-	var natures := NxContent.natures()
-	var third := OptionButton.new()
-	for id in natures:
-		third.add_item(NxContent.tree_name(id))
-	third.select(natures.find(m.nature))
-	third.custom_minimum_size.y = 44
-	third.tooltip_text = "Drawn once when a monster spawns. Set here to try each."
-	third.item_selected.connect(func(k: int):
-		Growth.empty(m, "stats")
-		m.nature = natures[k]
-		m.erase("other")                          # its trainings had other prices
-		m.erase("build")
+	var aptitude := OptionButton.new()
+	var family := " · ".join(sp.trees.map(func(id: StringName) -> String: return NxContent.tree_name(id)))
+	for profile in Training.NAMES:
+		aptitude.add_item("%s · %s" % [profile, family])
+	aptitude.select(m.get("profile", 0))
+	aptitude.tooltip_text = "Try another natural growth path. Trades you can no longer pay are refunded. Aptitude is permanent at home."
+	aptitude.item_selected.connect(func(k: int) -> void:
+		m.profile = k
+		Growth.trim(m)
 		_rebuild())
-	col.add_child(third)
-
-	var what := Label.new()
-	what.text = " · ".join(sp.trees.map(func(id: StringName) -> String: return NxContent.tree_name(id)))
-	what.add_theme_color_override("font_color", UiTheme.ACCENT)
-	col.add_child(what)
+	col.add_child(aptitude)
+	var ways := HBoxContainer.new()
+	col.add_child(ways)
+	for k in sp.ways.size():                  # the ways written down, a press each
+		var x := Button.new()
+		x.text = sp.ways[k].name
+		x.tooltip_text = sp.ways[k].text
+		x.custom_minimum_size.y = 44
+		x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		x.pressed.connect(func():
+			Growth.follow(m, k)
+			_rebuild())
+		ways.add_child(x)
 	var gift := OptionButton.new()
 	for k in 3:
 		gift.add_item("Talent: %s" % NxContent.TALENT_NAMES[k])
 	gift.select(clampi(m.talent, 1, 3) - 1)
 	gift.custom_minimum_size.y = 44
 	gift.clip_text = true
-	gift.tooltip_text = "Drawn once when a monster spawns: how many nodes it draws from the special pool, a first step in one or every strength, and how many SP it gets on top when that branch opens. Set here to try each; the special branch is drawn anew."
+	gift.tooltip_text = "Drawn once when a monster spawns: how many foreign entries it can choose from. Set here to try each; they are drawn anew."
 	gift.item_selected.connect(func(k: int):
 		m.talent = k + 1
 		_draw_special(m))
 	col.add_child(gift)
-	var gives := Label.new()
-	gives.text = "%d special nodes, +%d SP at %s" % [NxContent.TALENT_NODES[m.talent - 1], NxContent.TALENT_SP[m.talent - 1], NxContent.STAGES[NxContent.SPECIAL_STAGE - 1]]
-	gives.add_theme_font_size_override("font_size", 18)
-	gives.add_theme_color_override("font_color", UiTheme.DIM)
-	col.add_child(gives)
-	var grows := Label.new()
-	grows.text = NxContent.growth_text(m.nature)
-	grows.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	grows.add_theme_font_size_override("font_size", 18)
-	grows.add_theme_color_override("font_color", UiTheme.DIM)
-	col.add_child(grows)
 	col.add_child(_grow_button(m))
 	var builds := HBoxContainer.new()
 	col.add_child(builds)
@@ -201,16 +202,16 @@ func _column(i: int) -> Control:
 		if on:
 			x.add_theme_stylebox_override("disabled", UiTheme.tile(UiTheme.JADE_DEEP, UiTheme.GOOD))
 			x.add_theme_color_override("font_disabled_color", UiTheme.TEXT)
-		x.tooltip_text = "Two builds of the same monster, each with all its skill points; here without a home that has to fit."
+		x.tooltip_text = "Two builds of the same monster, each with all its slots; here without a home that has to fit."
 		x.pressed.connect(func():
 			Growth.change_build(m)
 			_rebuild())
 	var again := Button.new()
-	again.text = "Draw the special branch anew"
+	again.text = "Draw its foreign entries anew"
 	again.add_theme_font_size_override("font_size", 18)
 	again.pressed.connect(_draw_special.bind(m))
 	col.add_child(again)
-	var u := NxBuild.monster(m, true)               # with every skill it knows
+	var u := NxBuild.monster(m)
 	var carried := NxBuild.loadout(m)
 	var slots := Growth.slots(m)
 	var card := RichTextLabel.new()
@@ -218,30 +219,30 @@ func _column(i: int) -> Control:
 	card.fit_content = true
 	card.add_theme_font_size_override("normal_font_size", 18)
 	card.add_theme_font_size_override("bold_font_size", 18)
-	var t := "[b]HP[/b] %d   [b]AP[/b] %d   [b]Movement[/b] %d   [b]Speed[/b] %d\n" % [NxBattle.copy_hp(u), u.max_ap, u.movement, u.speed]
-	t += "[b]Copies[/b] · %s\n" % ("%d at the start, %d at one time, a fallen one is back %s" % [mini(u.copies_start, u.copies), u.copies, "in the next round" if u.copy_rounds == 1 else "after %d rounds" % u.copy_rounds])
+	var t := "[b]HP[/b] %d   [b]AP[/b] %d   [b]Movement[/b] %d   [b]Speed[/b] %d\n" % [u.max_hp, u.max_ap, u.movement, u.speed]
+	t += "[b]Statue[/b] · %d Power · a fallen Copy is back %s\n" % [u.power, "in the next round" if u.copy_rounds == 1 else "after %d rounds" % u.copy_rounds]
 	for id in u.traits:
 		t += "%s[b]Passive · %s[/b]: %s\n" % [_signs(NxCategory.of({effect = "trait", target = String(id)})), BattleTerms.TRAITS[id][0], BattleTerms.TRAITS[id][1]]
-	t += "[b]Skills · its own, the attack of its Element, and %d of %d carried[/b] (it knows %d more)\n" % [carried.size(), slots, Growth.known_skills(m).size() - carried.size()]
+	t += "[b]Skills · its own and %d of %d carried, an attack among them[/b] (it knows %d more)\n" % [carried.size(), slots, Growth.known_skills(m).size() - carried.size()]
 	if NxContent.skill(sp.signature).kind == &"passive":
 		t += "%s[b]%s[/b] ◉ its own: %s\n" % [_signs(NxContent.skill(sp.signature).category), NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature))]
-	for c in u.skills:
-		var own: bool = c.has("own") or c.has("elem")
-		var line := "%s[b]%s[/b]%s: %s" % [_signs(c.category), c.name, " ◉ its own, always with it" if c.has("own") else (" ◆ the attack of its Element, always with it" if own else ""), BattleTerms.card_text(c)]
+	for c in NxBuild.monster(m, true).skills:
+		var own: bool = c.has("own")
+		var line := "%s[b]%s[/b]%s: %s" % [_signs(c.category), c.name, " ◉ its own, always with it" if own else (" ◆ the attack of its Element" if c.has("elem") else (" ▲ the Strike of its Kin" if c.has("strike") else "")), BattleTerms.card_text(c)]
 		t += ("● %s\n" % line) if own or carried.has(c.id) else "[color=#%s]○ %s[/color]\n" % [UiTheme.DIM.to_html(false), line]
 	card.text = t.strip_edges()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list_box(col).add_child(card)
 	var carry := HFlowContainer.new()
 	col.add_child(carry)
-	for c in u.skills:
+	for c in NxBuild.monster(m, true).skills:
 		var id: StringName = c.id
-		if c.has("own") or c.has("elem"):
-			continue                              # always with it: they take no place
+		if c.has("own"):
+			continue                              # always with it: it takes no place
 		var on: bool = carried.has(id)
-		var x := _toggle(carry, c.name, on, not on and carried.size() >= slots)
+		var x := _toggle(carry, c.name, on, Growth.last_attack(m, carried, id) or not on and carried.size() >= slots)
 		x.custom_minimum_size = Vector2(180, 44)
-		x.tooltip_text = "Carried into the battle" if on else "Known, not carried"
+		x.tooltip_text = "Its only attack here: it carries one at least" if Growth.last_attack(m, carried, id) else "Carried into the battle" if on else "Known, not carried"
 		x.pressed.connect(func():
 			m.carried = carried.duplicate()          # with nothing chosen it was the first it knows
 			if on:
@@ -260,7 +261,7 @@ static func _signs(all: Array) -> String:
 	return t + ("" if all.is_empty() else "[color=#%s]%s[/color]  " % [UiTheme.ACCENT.to_html(false), BattleTerms.category_text(all[0])])
 
 
-## Draws the special branch of a monster anew by its talent.
+## Draws the foreign entries of a monster anew by its talent.
 func _draw_special(g: Dictionary) -> void:
 	Growth.empty(g, "special")
 	g.specials = Growth.random_specials(NxContent.species(g.species), _dice(), g.talent)
@@ -268,10 +269,10 @@ func _draw_special(g: Dictionary) -> void:
 	_rebuild()
 
 
-## Opens the card on which nodes are learned.
+## Opens the card on which slots are filled.
 func _grow_button(g: Dictionary) -> Button:
 	var x := Button.new()
-	x.text = "Grow · %d of %d SP left" % [Growth.left(g), Growth.total(g)]
+	x.text = "Grow · %d of %d rises left" % [Growth.left(g), Growth.total(g)] if Growth.is_tamer(g) else "Grow · %d/%d choices · %d training" % [Growth.left(g), Growth.total(g), Growth.points_left(g)]
 	x.custom_minimum_size.y = 52
 	x.pressed.connect(_card.open.bind(g))
 	return x
@@ -304,13 +305,13 @@ func _tamer_column() -> Control:
 	bar.add_child(title)
 	_bar_button(bar, "−", _change_tamer_rank.bind(-1))
 	var name := Label.new()
-	name.text = " %s " % Growth.rank_name(g.rank)
+	name.text = " %s " % Growth.rank_of(g)
 	bar.add_child(name)
 	_bar_button(bar, "+", _change_tamer_rank.bind(1))
 	col.add_child(_grow_button(g))
 	var slots := Growth.slots(g)
 	var info := Label.new()
-	info.text = "Learned %d of %d skills · carried %d of %d · used per battle %d" % [g.skills.size(), Growth.picks(g.rank), g.carried.size(), slots, Growth.TAMER_ACTIONS[Growth.stage(g.rank) - 1]]
+	info.text = "Learned %d skills · carried %d of %d · used per battle %d" % [g.skills.size(), g.carried.size(), slots, Growth.TAMER_ACTIONS[Growth.stage_of(g) - 1]]
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.add_theme_font_size_override("font_size", 18)
 	col.add_child(info)
@@ -368,6 +369,6 @@ func _toggle(parent: Control, text: String, on: bool, off: bool) -> Button:
 
 ## A lower rank takes back what it no longer gives.
 func _change_tamer_rank(by: int) -> void:
-	NxSession.tamer.rank = clampi(NxSession.tamer.rank + by, 0, Growth.max_rank())
+	NxSession.tamer.rank = clampi(NxSession.tamer.rank + by, 0, Growth.max_rank_of(NxSession.tamer))
 	Growth.trim(NxSession.tamer)
 	_rebuild()

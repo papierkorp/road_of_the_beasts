@@ -12,4 +12,6 @@ look_color = Color(0.35, 0.45, 0.4, 1)
 kin = &"kin_scaled"
 element = &"elem_water"
 signature = &"undertow"
-masteries = Array[Dictionary]([{"name": "Quagmire", "effect": "also", "value": "mire", "more": [{"effect": "damage", "value": 1}]}, {"name": "Ambush", "effect": "trait", "value": "eager"}])
+attacks = Array[StringName]([&"announced"])
+speed = 36
+masteries = Array[Dictionary]([{"name": "Quagmire", "effect": "also", "value": "mire"}, {"name": "Ambush", "effect": "trait", "value": "eager"}])

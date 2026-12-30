@@ -13,4 +13,3 @@ damage = 1
 push = 0
 shape = &"front"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Hale Bloom", "effect": "also", "value": "hale"}, {"name": "Deep Bloom", "effect": "damage", "value": 1}])

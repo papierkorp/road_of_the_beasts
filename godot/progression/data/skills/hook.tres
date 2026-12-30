@@ -13,4 +13,4 @@ damage = 2
 push = 0
 shape = &"bend"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Hook", "effect": "damage", "value": 1}, {"name": "Quick Hook", "effect": "cost", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Quick Hook", "effect": "cost", "value": 1, "speed": 2}, {"name": "Fierce Hook", "effect": "damage", "value": 1, "speed": -2}])

@@ -14,4 +14,4 @@ push = 0
 shape = &"line3"
 reach = 0
 also = &"shrapnel"
-upgrades = Array[Dictionary]([{"name": "Seeding Cone Burst", "effect": "twist", "value": "wallin"}, {"name": "Fierce Cone Burst", "effect": "damage", "value": 1}, {"name": "Quick Cone Burst", "effect": "cost", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Quick Cone Burst", "effect": "cost", "value": 1, "speed": 2}, {"name": "Seeding Cone Burst", "effect": "twist", "value": "wallin"}, {"name": "Fierce Cone Burst", "effect": "damage", "value": 1}])

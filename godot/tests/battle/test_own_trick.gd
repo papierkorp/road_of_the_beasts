@@ -1,6 +1,8 @@
 extends GdUnitTestSuite
 ## The own skills that are tricks: a passive or a card of one monster alone (docs/battle/monsters.md).
 
+const Shapes := preload("res://tests/battle/shapes.gd")
+
 
 ## One Copy of A (unit 2) at (3, 4) facing the first of B (unit 3) at (3, 3); the second of B at (0, 0); the Statues at (3, 6)
 ## and (3, 0). With two Copies of A those of B are units 4 and 5. A Copy has 3 HP, A 9 AP, B is slower.
@@ -10,8 +12,8 @@ func _duel(skills: Array, traits: Array = [], copies := 1) -> NxBattle:
 	a.traits.assign(traits)
 	NxBattle.SIZE = 7
 	var b := _monster("B", 1, [&"shove", &"lash"], 2)
-	preload("res://tests/battle/shapes.gd").small(a)
-	preload("res://tests/battle/shapes.gd").small(b)
+	Shapes.small(a)
+	Shapes.small(b)
 	var x := NxBattle.new()
 	x.terrain.resize(49)
 	NxBattle._mould(a, 0)
@@ -19,9 +21,10 @@ func _duel(skills: Array, traits: Array = [], copies := 1) -> NxBattle:
 	x._raise_statue(0, 0, a, Vector2i(3, 6))
 	x._raise_statue(1, 0, b, Vector2i(3, 0))
 	for st: NxUnit in [x.units[0], x.units[1]]:
-		for k in st.mould.copies_start:
+		for k in st.mould.copies:
 			x._call_copy(st)
 	x.start()
+	Shapes.room(x, 2)
 	x.units[2].pos = Vector2i(3, 4)
 	x.units[2 + copies].pos = Vector2i(3, 3)
 	x.units[3 + copies].pos = Vector2i(0, 0)
@@ -35,8 +38,8 @@ func _monster(name: String, speed: int, skills: Array, at_start: int) -> NxUnit:
 	u.max_ap = 3
 	u.movement = speed
 	u.speed = speed
-	u.copies = 2
-	u.copies_start = at_start
+	u.copies = at_start
+	u.power = 2
 	for id: StringName in skills:
 		var c := NxContent.card(id)
 		c.kin = false
@@ -77,6 +80,7 @@ func test_the_passives_that_act_as_it_announces() -> void:
 func test_the_leap_before_the_attack_is_marked_and_a_body_in_the_way_stops_it() -> void:
 	var x := _duel([&"blaze"], [&"tigerpounce", &"tigerpouncefree"])
 	x.units[3].pos = Vector2i(6, 6)
+	x.units[3].hp = 2
 	x.use_skill(0, 0)
 	assert_array(x.pending_area(x.units[2])).contains_exactly_in_any_order([Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2)])
 	x.units[3].pos = Vector2i(3, 3)
@@ -85,7 +89,7 @@ func test_the_leap_before_the_attack_is_marked_and_a_body_in_the_way_stops_it() 
 	while x.active().index != 2:
 		x.end_turn()
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 3))
-	assert_int(x.units[3].hp).is_equal(1)
+	assert_int(x.units[3].hp).is_equal(0)
 	assert_int(x.units[2].free_steps).is_equal(3)
 	x = _duel([&"blaze"], [&"tigerpounce", &"tigerpounce2", &"tigerpounceover"])
 	x.use_skill(0, 0)
@@ -127,18 +131,21 @@ func _turn_of_again(x: NxBattle) -> void:
 
 func test_a_flame_acts_as_its_copy_falls_and_a_thread_catches_one() -> void:
 	var x := _duel([&"blaze"], [&"pyre"])
-	x.units[3].skills[0].damage = 3
+	x.units[2].hp = 1
+	x.units[3].hp = 4
+	x.units[3].skills[0].damage = 1
 	x.units[3].skills[0].push = 0
 	x.use_skill(0, 0)
 	x.use_skill(0, 2)                                              # B fells it
 	assert_bool(x.units[2].alive).is_false()
-	assert_int(x.units[3].hp).is_equal(1)
+	assert_int(x.units[3].hp).is_equal(2)
 	x = _duel([&"blaze"], [&"thread", &"threadhold"])
 	x.end_turn()
-	x.units[3].skills[0].damage = 3
+	x.units[2].hp = 1
+	x.units[3].skills[0].damage = 1
 	x.units[3].hp = 6
 	x.use_skill(0, 2)
-	assert_array([x.units[2].alive, x.units[2].hp, x.units[2].pos, x.units[3].held, x.units[3].hp]).is_equal([true, 1, Vector2i(3, 5), 1, 3])
+	assert_array([x.units[2].alive, x.units[2].hp, x.units[2].pos, x.units[3].held, x.units[3].hp]).is_equal([true, 1, Vector2i(3, 5), 1, 5])
 	x.units[2].pos = Vector2i(3, 4)
 	x.units[3].used.clear()
 	x.use_skill(0, 2)

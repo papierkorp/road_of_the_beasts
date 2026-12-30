@@ -13,3 +13,19 @@ const SMALL := {
 static func small(m: NxUnit) -> void:
 	for card in m.skills:
 		card.shape = SMALL.get(card.id, card.shape)
+
+
+## Damage as an announced attack deals it: a blow at once is held to 1.
+static func blow(x: NxBattle, u: NxUnit, amount: int) -> void:
+	x._announced = true
+	x._damage(u, amount, "test", &"skill")
+	x._announced = false
+
+
+## Leaves every Statue room for Copies up to `most`, the next one `copy_rounds` rounds off: what is called in the fight
+## can be seen without a fall first.
+static func room(x: NxBattle, most: int) -> void:
+	for st in x.units:
+		if st.statue and st.copies < most:
+			st.copies = most
+			st.next_copy = x.round_no + st.copy_rounds

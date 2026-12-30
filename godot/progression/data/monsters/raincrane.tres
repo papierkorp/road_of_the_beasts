@@ -12,4 +12,7 @@ look_color = Color(0.3, 0.5, 0.6, 1)
 kin = &"kin_winged"
 element = &"elem_water"
 signature = &"rainhook"
+attacks = Array[StringName]([&"strike"])
+speed = 53
 masteries = Array[Dictionary]([{"name": "Flock", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "grip"}]}, {"name": "Patient Hunter", "effect": "trait", "value": "evasive"}])
+ways = Array[Dictionary]([{"name": "Angler", "text": "Hooks one close, strikes it and steps away.", "stats": ["movement", "hp", "ap", "movement"], "slots": ["strike_up1@talonpass", "strike_up3@talonpass", "own_up1", "strike_up2@talonpass", "kin_passive", "own_up2", "learn_gust"], "carried": ["talonpass", "gust"]}, {"name": "Tide", "text": "Flows everywhere, and it turns them all.", "stats": ["hp", "movement", "power", "hp"], "slots": ["learn_gust", "learn_hightide", "elem_up1@wave", "elem_up2@wave", "elem_statue", "elem_up4@wave"], "carried": ["wave", "hightide", "gust"]}])

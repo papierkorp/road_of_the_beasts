@@ -14,4 +14,4 @@ push = 0
 shape = &"spot"
 reach = 3
 also = &"lob"
-upgrades = Array[Dictionary]([{"name": "Splashing Fire Spit", "effect": "twist", "value": "splash"}, {"name": "Fierce Fire Spit", "effect": "damage", "value": 1}, {"name": "Wide Fire Spit", "effect": "shape", "value": "plus"}])
+upgrades = Array[Dictionary]([{"name": "Splashing Fire Spit", "effect": "twist", "value": "splash"}, {"name": "Wide Fire Spit", "effect": "shape", "value": "plus", "speed": -1}, {"name": "Fierce Fire Spit", "effect": "damage", "value": 1}])

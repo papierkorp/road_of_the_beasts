@@ -17,7 +17,7 @@ Starting points from the old system, each a draft:
 
 ## Ideas for later
 
-- **Pills for growth** (the user is thinking about it): one that empties a monster to spend its SP anew (T91), one, rare, that allows a second mastery (decided as a working value, not built: [monsters.md §4](../../../battle/monsters.md#4-the-rule-of-the-branches)).
+- **Pills for growth** (the user is thinking about it): one that empties a monster to spend its SP anew (T91), one, rare, that allows a second mastery (decided as a working value, not built: [monsters.md §4](../../../battle/monsters.md#4-pools-and-shapes)).
 - **Pill poison:** each pill leaves poison that builds up and is cleared by meditating; too much and pills stop working. Genre-typical, one system more; to be discussed once pills are in.
 
 **Done when:** the points are decided and written into a rule file.

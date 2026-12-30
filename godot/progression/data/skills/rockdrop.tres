@@ -13,4 +13,4 @@ damage = 1
 push = 0
 shape = &"far"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Rock Drop", "effect": "damage", "value": 1}, {"name": "Long Rock Drop", "effect": "shape", "value": "reach23"}, {"name": "Quick Rock Drop", "effect": "cost", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Long Rock Drop", "effect": "shape", "value": "reach23"}, {"name": "Quick Rock Drop", "effect": "cost", "value": 1, "speed": 2}])

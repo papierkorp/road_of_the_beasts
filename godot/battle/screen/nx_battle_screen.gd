@@ -38,6 +38,8 @@ var _aim_cells: Array[Vector2i] = []
 var _tamer_box: VBoxContainer
 var _foe: RichTextLabel
 var _busy := false
+## Plans the turns of the AI beside the game; it is dropped with the screen.
+var _thinker := NxThinker.new()
 var _human := [true, false]
 var _pause: PauseMenu                      # Escape, when no aim is open: continue, the team, again, settings, main menu
 var _lines: Array[String] = []
@@ -76,6 +78,10 @@ func _ready() -> void:
 	_new_battle()
 
 
+func _exit_tree() -> void:
+	_thinker.drop()
+
+
 func _new_battle() -> void:
 	var mine: Array[NxUnit] = _setup.teams[0]
 	var foes: Array[NxUnit] = _setup.teams[1]
@@ -88,6 +94,7 @@ func _new_battle() -> void:
 		_lay_showcase()
 	b.tamers.assign(_setup.tamers)
 	b.wild = _setup.wild
+	b.fallen_lose = _setup.fallen_lose
 	_show_board()
 	_set_next()
 
@@ -143,7 +150,9 @@ func _set_next() -> void:
 	var what: String = "the Statue of %s" % p.mould.name
 	_view.steps = {}
 	_view.aim = {dirs = [b.place_squares()], cells = [], hits = {}, moves = {}, falls = []}
-	_hint.text = "%sSet %s: tap one of the marked squares." % ["Side %d: " % (p.side + 1) if _human[1] else "", what]
+	_hint.text = "%sSet %s: tap a marked square." % ["Side %d: " % (p.side + 1) if _human[1] else "", what]
+	if b.fallen_lose == 2 and _setup.teams[0].size() == 3 and _setup.teams[1].size() == 3:
+		_hint.text += " Fell two Statues to win."
 	_end.disabled = true
 	_confirm.visible = false
 	_cancel.visible = false
@@ -317,7 +326,9 @@ func _skill_face(card: Dictionary, cost: int, faded: bool, picked := false, left
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if not card.get("category", []).is_empty():
-		tag.add_child(UiTheme.icon_rect(BattleTerms.category_icon(card.category[0]), 24, UiTheme.PAPER_LIGHT))
+		var push := int(card.get("push", 0))
+		var category: StringName = card.category[0] if push == 0 else (&"others/pull" if push < 0 else &"others/push")
+		tag.add_child(UiTheme.icon_rect(BattleTerms.category_icon(category), 24, UiTheme.PAPER_LIGHT))
 	var plate := StyleBoxFlat.new()
 	plate.bg_color = UiTheme.CINNABAR if announced else UiTheme.INK_SOFT
 	plate.set_corner_radius_all(4)
@@ -569,14 +580,14 @@ func _square_text(c: Vector2i) -> String:
 		var col: String = UiTheme.SIDE_TEXT[u.side].to_html(false)
 		if not u.pending.is_empty() and c in b.pending_area(u):
 			var card := b.pending_card(u)
-			var what := "%d damage to Copies, %s to a Statue" % [b.skill_damage(u, card), "a hit" if int(card.get("hits", 1)) <= 1 else "%d hits" % card.hits] if int(card.damage) > 0 else "no damage"
+			var what := "%d damage to Copies, takes %d Power from a Statue" % [b.skill_damage(u, card), maxi(b.HIT_POWER, int(card.get("hits", 1)))] if int(card.damage) > 0 else "no damage"
 			if int(card.push) != 0:
 				what += ", %s %d" % ["pushes" if int(card.push) > 0 else "pulls", absi(int(card.push))]
 			for text in BattleTerms.also_texts(card):
 				what += " · " + text
 			lines.append("[color=#%s][b]%s[/b] of %s[/color] · %s" % [col, card.name, u.name, what])
 		elif c in b.pending_light(u):
-			lines.append("[color=#%s][b]%s[/b] of %s[/color] · a light mark: 1 damage to a Copy, no hit to a Statue" % [col, b.pending_card(u).name, u.name])
+			lines.append("[color=#%s][b]%s[/b] of %s[/color] · a light mark: 1 damage to a Copy, no Power from a Statue" % [col, b.pending_card(u).name, u.name])
 	if lines.is_empty():
 		return ""
 	return "\n%s\n[color=#%s]This square[/color]\n%s" % [UiTheme.parting(), UiTheme.ACCENT.to_html(false), "\n".join(lines)]
@@ -801,10 +812,13 @@ func _ai_turn(wait := 0.0) -> void:
 	_busy = true
 	_refresh()
 	while not b.over and not _human[b.active().side]:
-		await get_tree().create_timer(maxf(PACE, wait + 0.15)).timeout
+		var ask := _quick_ready()
+		if not ask:                            # it thinks while the board still shows what happened
+			_thinker.start(b, GameSettings.difficulty)
+		await get_tree().create_timer(maxf(PACE, wait + 0.15), false).timeout
 		if not is_inside_tree():
 			return
-		if _quick_ready():                     # the player may act first; the board may then be another
+		if ask:                                # the player may act first; the board may then be another
 			_quick_asked = b.serial
 			_quick_open = true
 			b.quick = 0
@@ -815,11 +829,20 @@ func _ai_turn(wait := 0.0) -> void:
 			wait = 0.6
 			_refresh()
 			continue
+		if _thinker.thinking():
+			_hint.text = "%s is thinking…" % b.active().name
+		while _thinker.thinking() or get_tree().paused:
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
 		var serial := b.serial
-		for a in NxAi.plan(b):
+		var plan: Variant = _thinker.take(b)
+		if plan == null:                       # the battle has changed meanwhile
+			continue
+		for a: Dictionary in plan:
 			NxAi.act(b, a)
 			wait = _after()
-			await get_tree().create_timer(maxf(PACE * 0.6, wait + 0.15)).timeout
+			await get_tree().create_timer(maxf(PACE * 0.6, wait + 0.15), false).timeout
 			if not is_inside_tree():
 				return
 			if b.over or b.serial != serial:
@@ -901,6 +924,8 @@ func _refresh() -> void:
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		l.mouse_filter = Control.MOUSE_FILTER_STOP          # the pointer on a line shows that monster
 		l.mouse_entered.connect(_look_at.bind(q.pos if q.alive else Vector2i(-1, -1), q.index))
+		l.mouse_entered.connect(_view.focus_attack.bind(q.pos if q.alive else NxBattle.NOWHERE))
+		l.mouse_exited.connect(_view.focus_attack.bind(NxBattle.NOWHERE))
 		var col: Color = UiTheme.SIDE_TEXT[q.side]
 		l.add_theme_color_override("font_color", Color(col, 0.35) if not q.alive or k < b.turn else col)
 		_queue.add_child(l)
@@ -1066,14 +1091,16 @@ func _card_text(u: NxUnit) -> String:
 		t += "[color=#%s]%s[/color]\n" % [UiTheme.ACCENT.to_html(false), u.rank]
 	if u.statue:
 		var left := "none is due"
+		if b.round_no > 0 and b.exposed(u):
+			t += "[b]! Exposed[/b] · a Kin Strike takes %d Power at once.\n" % NxBattle.EXPOSED_POWER
 		if u.next_copy > 0:
 			left = "the next at the start of round %d" % maxi(u.next_copy, b.round_no + 1)
-		return t + "Falls to %s · nothing else hurts it · %s
-Copies: %d of %d · %s (the missing ones come after %d rounds)
-When it falls its Copies stay and no more come" % ["the next announced attack" if u.hp == 1 else "%d announced attacks" % u.hp, _plinth_text(u.mould),
-			b.copies_of(u), u.copies, left, u.copy_rounds] + _statue_traits(u)
+		return t + "[b]Power[/b] %d/%d · an announced attack takes at least %d, a fallen Copy of it %d · %s
+Copies: %d of %d · %s (a missing one comes after %d rounds)
+At zero Power it falls. %s" % [u.hp, u.max_hp, NxBattle.HIT_POWER, NxBattle.FALL_POWER, _plinth_text(u.mould),
+			b.copies_of(u), u.copies, left, u.copy_rounds, "Its Copies vanish."] + _statue_traits(u)
 	if not b.units.has(u):                    # a monster before its Statue stands
-		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Movement[/b] %d · [b]Speed[/b] %d\nIts Statue: stands %s · %d of %d Copies at the start · the missing ones come after %d rounds\n" % [NxBattle.copy_hp(u), u.max_ap, u.movement, u.speed, "1 announced attack" if u.statue_hits <= 1 else "%d announced attacks" % u.statue_hits, mini(u.copies_start, u.copies), u.copies, u.copy_rounds]
+		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Movement[/b] %d · [b]Speed[/b] %d\nIts Statue: [b]Power[/b] %d · %d %s · a missing one comes after %d rounds\n" % [u.max_hp, u.max_ap, u.movement, u.speed, u.power, u.copies, "Copy" if u.copies == 1 else "Copies", u.copy_rounds]
 	else:
 		if _setup.showcase:
 			t += "A Copy · [b]HP[/b] %d/%d · [b]AP[/b] endless (%d) · [b]Movement[/b] endless (%d) · [b]Speed[/b] %d\n" % [u.hp, u.max_hp, u.max_ap, u.movement, u.speed]
@@ -1135,7 +1162,7 @@ When it falls its Copies stay and no more come" % ["the next announced attack" i
 	if not u.skills.is_empty():
 		t += "\n"
 	for card in u.skills:
-		t += name % card.name + "%s · %s\n" % [" ◉" if card.get("own", false) else (" ◆" if card.get("elem", false) else ""), BattleTerms.card_text(card, true)]
+		t += name % card.name + "%s · %s\n" % [" ◉" if card.get("own", false) else (" ◆" if card.get("elem", false) else (" ▲" if card.get("strike", false) else "")), BattleTerms.card_text(card, true)]
 	return t
 
 
@@ -1143,4 +1170,4 @@ When it falls its Copies stay and no more come" % ["the next announced attack" i
 static func _plinth_text(m: NxUnit) -> String:
 	if not m.statue_moves:
 		return "is never moved"
-	return "its own side can push and pull it %s" % ("as far as the skill moves" if m.statue_strides else "1 square per action")
+	return "its own side can push and pull it 1 square per action"

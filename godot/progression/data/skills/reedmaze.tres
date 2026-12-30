@@ -14,4 +14,4 @@ push = 0
 shape = &"ring2"
 reach = 0
 also = &"twin"
-upgrades = Array[Dictionary]([{"name": "Vast Reed Maze", "effect": "shape", "value": "burst"}, {"name": "Fierce Reed Maze", "effect": "damage", "value": 1}, {"name": "Quick Reed Maze", "effect": "cost", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Quick Reed Maze", "effect": "cost", "value": 1, "speed": 2}, {"name": "Vast Reed Maze", "effect": "shape", "value": "burst", "speed": -1}, {"name": "Fierce Reed Maze", "effect": "damage", "value": 1}])

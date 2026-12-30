@@ -12,6 +12,7 @@ signal back_pressed
 @onready var _fullscreen: CheckButton = %Fullscreen
 @onready var _size_row: HBoxContainer = %SizeRow
 @onready var _size: OptionButton = %Size
+@onready var _difficulty: OptionButton = %Difficulty
 @onready var _volume: HSlider = %Volume
 @onready var _back: Button = %Back
 @onready var _keys_button: Button = %KeysButton
@@ -26,6 +27,12 @@ func _ready() -> void:
 	for s in GameSettings.SIZES:
 		_size.add_item("%d × %d" % [s.x, s.y])
 	_size.item_selected.connect(func(i: int): GameSettings.set_size_index(i))
+	for level in ["Easy", "Normal", "Hard"]:
+		_difficulty.add_item(level)
+	_difficulty.set_item_tooltip(0, "One monster skill a turn, no tamer. Often misses its best turn.")
+	_difficulty.set_item_tooltip(1, "Up to two skills a turn, one of them by the tamer at most. Sometimes misses its best turn.")
+	_difficulty.set_item_tooltip(2, "Plans the full turn with the tamer, thinks of your answer and misses nothing.")
+	_difficulty.item_selected.connect(GameSettings.set_difficulty)
 	_volume.value_changed.connect(func(v: float): GameSettings.set_volume(v))
 	_back.visible = with_back
 	_back.pressed.connect(func(): back_pressed.emit())
@@ -38,6 +45,7 @@ func _ready() -> void:
 
 func _sync() -> void:
 	_fullscreen.set_pressed_no_signal(GameSettings.fullscreen)
+	_difficulty.select(GameSettings.difficulty)
 	_size.select(GameSettings.size_index)
 	_volume.set_value_no_signal(GameSettings.volume)
 

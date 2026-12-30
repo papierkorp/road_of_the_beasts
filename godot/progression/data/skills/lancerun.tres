@@ -14,4 +14,4 @@ push = 0
 shape = &"line2"
 reach = 0
 also = &"both"
-upgrades = Array[Dictionary]([{"name": "Fierce Lance Run", "effect": "damage", "value": 1}, {"name": "Long Lance Run", "effect": "shape", "value": "line3"}, {"name": "Forceful Lance Run", "effect": "push", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Forceful Lance Run", "effect": "push", "value": 1}, {"name": "Long Lance Run", "effect": "shape", "value": "line3", "speed": -1}, {"name": "Fierce Lance Run", "effect": "damage", "value": 1}])

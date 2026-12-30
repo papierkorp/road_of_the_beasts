@@ -22,6 +22,7 @@ const TRAITS := {
 	&"wrath": "attack/damage", &"bodiless": "protection/immune movement/steps", &"bloodscent": "attack/damage",
 	&"grip": "attack/damage", &"juggernaut": "others/push attack/damage", &"stubborn": "tempo/ap", &"raptor": "tempo/ap",
 	&"evasive": "protection/immune", &"steadfast": "protection/immune", &"fierce": "attack/damage", &"relentless": "tempo/uses",
+	&"flowstep": "movement/steps",
 	&"stride": "movement/steps", &"sure": "protection/unmoved", &"eager": "tempo/ap", &"fixedpoint": "hindering/attacks",
 	&"monolith": "protection/less", &"sting": "attack/damage", &"hunt": "tempo/uses", &"firstblow": "tempo/uses",
 	&"reserve": "tempo/ap", &"restless": "tempo/uses", &"overgrowth": "attack/larger", &"flutter": "movement/steps",
@@ -76,7 +77,7 @@ const ALSO := {
 	&"broad": "attack/larger", &"surging": "others/push", &"moat": "terrain/flow", &"flank": "attack/damage",
 	&"flowunder": "terrain/flow", &"hold": "hindering/hold", &"block": "terrain/block", &"flow": "terrain/flow",
 	&"gather": "tempo/ap", &"flowon": "terrain/flow", &"waiting": "attack/damage", &"embers": "attack/damage",
-	&"held": "attack/damage", &"through": "attack/larger", &"onward": "attack/larger", &"back": "movement/runs",
+	&"held": "attack/damage", &"through": "attack/larger", &"onward": "attack/larger", &"back": "movement/runs", &"veer": "movement/steps",
 	&"ward": "protection/immune", &"oath": "statue/guard", &"pyre": "attack/larger", &"quickest": "attack/larger",
 	&"fury": "tempo/uses", &"grows": "attack/larger", &"swallow": "hindering/hold", &"twice": "tempo/uses",
 	&"pilfer": "hindering/steal", &"grudge": "attack/damage", &"flarefall": "attack/damage", &"either": "attack/larger",
@@ -94,7 +95,7 @@ const ALSO := {
 	&"omen": "attack/announced", &"reel": "others/pull", &"clutch": "hindering/hold", &"nailed": "hindering/hold",
 	&"shake": "others/push", &"afterstep": "movement/steps", &"splash": "attack/larger", &"pincer": "attack/damage",
 	&"breed": "statue/sooner", &"breednow": "statue/sooner tempo/uses", &"homeward": "movement/leaps protection/immune",
-	&"ray": "attack/larger", &"spreads": "attack/larger", &"pour": "attack/damage", &"rubble": "attack/larger",
+	&"ray": "attack/larger", &"spreads": "attack/larger", &"rubble": "attack/larger",
 	&"runs": "attack/damage", &"unseen": "attack/damage", &"halve": "attack/damage", &"vise": "hindering/hold attack/damage",
 	&"crossed": "attack/larger", &"cloud": "attack/larger", &"cloud2": "attack/larger", &"patient": "tempo/cheaper",
 	&"carries": "others/push", &"mire": "hindering/hold", &"giant": "attack/damage", &"swept": "attack/damage",
@@ -111,10 +112,9 @@ const TAMER_PASSIVES := {
 const TAMER_FLAGS := {&"fresh": "tempo/uses", &"again": "tempo/uses", &"all": "", &"firm": "protection/unmoved", &"any": "others/places", &"hush": "hindering/attacks"}
 ## An effect that is always the same thing, whatever skill or Statue it changes.
 const EFFECTS := {
-	"hp": "protection/hp", "copy_hp": "protection/hp", "ap": "tempo/ap", "movement": "movement/steps", "speed": "tempo/speed",
-	"cost": "tempo/cheaper", "uses": "tempo/uses", "slot": "tempo/uses", "hits": "attack/damage",
-	"copies": "statue/copies", "copies_start": "statue/copies", "copy_rounds": "statue/sooner",
-	"statue_hits": "statue/guard", "statue_moves": "statue/guard", "statue_strides": "statue/guard",
+	"hp": "protection/hp", "ap": "tempo/ap", "movement": "movement/steps", "speed": "tempo/speed",
+	"cost": "tempo/cheaper", "uses": "tempo/uses", "hits": "attack/damage",
+	"copies": "statue/copies", "copy_rounds": "statue/sooner", "power": "statue/guard", "statue_moves": "statue/guard",
 }
 ## Skills whose `damage` is no damage but how much of their own thing they give.
 const NO_DAMAGE: Array[StringName] = BattleTerms.SELF_KINDS + ([&"gnaw", &"swallow", &"rally"] as Array[StringName])
@@ -137,11 +137,21 @@ static func group(category: StringName) -> StringName:
 static func _part(n: Dictionary) -> Array[StringName]:
 	if n.has("category"):
 		return _list(n.category)
+	if n.effect == "training":
+		for i in Training.FIELDS.size():
+			if n.value[i] > 0:
+				return _list(EFFECTS[Training.FIELDS[i]])
 	if EFFECTS.has(n.effect):
 		return _list(EFFECTS[n.effect])
 	match n.effect:
 		"trait": return _list(TRAITS.get(StringName(n.target), ""))
 		"passive": return _list(TAMER_PASSIVES.get(StringName(n.value), ""))
+	if n.has("pool"):                         # it belongs to no skill
+		match n.effect:
+			"damage": return _list("attack/damage")
+			"push": return _list("others/push")
+			"wider": return _list("others/push" if n.pool == "kin" else "attack/larger")
+		return _list(ALSO.get(StringName(n.value), ""))
 	var id := StringName(n.get("target", ""))
 	var sk := NxContent.skill(id) if NxContent.skill(id) != null else NxContent.tamer_skill(id)
 	if sk == null or sk.category.is_empty():
@@ -170,43 +180,27 @@ static func _list(words: String) -> Array[StringName]:
 	return out
 
 
-## Every node there is, once: [the node, who has it, whether the tamer has it], those of the tamer last. The trainings of a
-## stat are one; the upgrades of the Seal are left out.
+## Every node there is, once: [the node, who has it, whether the tamer has it], those of the tamer last; the upgrades of the Seal are left out.
 static func everything() -> Array[Array]:
 	var out: Array[Array] = []
 	var whose := {}                           # a skill → who has it
 	for id in NxContent.species_ids():
 		whose[NxContent.species(id).signature] = NxContent.species(id).display_name
 	for id in NxContent.kin_ids() + NxContent.element_ids():
-		for sk in NxContent.tree(id).skills:
+		for sk in NxContent.tree(id).skills + [NxContent.tree(id).strike]:
 			whose[sk] = NxContent.tree_name(id)
 	for id in NxContent.skill_ids():
-		out.append([{id = "learn_%s" % id, name = NxContent.skill(id).display_name, needs = "", effect = "learn", target = String(id), value = 0}, whose.get(id, "nobody"), false])
-		for n in NxContent.skill_nodes(id, 1, true):
-			out.append([n, whose.get(id, "nobody"), false])
+		out.append([NxContent.learn_node(id), whose.get(id, "nobody"), false])
 	for id in NxContent.kin_ids() + NxContent.element_ids():
 		for n in NxContent.tree_nodes(id):
-			if n.effect in ["trait", "slot"] and (n.id in ["kin_passive", "elem_statue"] or n.get("mastery", false) or n.effect == "slot" and id == NxContent.kin_ids()[0]):
-				out.append([n, NxContent.tree_name(id) if n.effect != "slot" else "every Kin", false])
-	for n: Dictionary in NxContent.tree(NxContent.STATUE_TREE).nodes:
-		out.append([n, "Statue", false])
-	for id in NxContent.natures():
-		for n in NxContent.stat_nodes(id):
-			if n.get("mastery", false) or id == NxContent.natures()[0] and String(n.id).ends_with("_1"):
-				out.append([n, NxContent.tree_name(id) if n.get("mastery", false) else "every stat branch", false])
-	for kind: StringName in NxContent.COMPANIES:
-		var who := NxContent.species_ids().filter(func(id: StringName) -> bool: return NxContent.species(id).company == kind)
-		for n: Dictionary in NxContent.COMPANIES[kind]:
-			out.append([n, "%d monsters" % who.size(), false])
-	for id in NxContent.species_ids():
-		var its := NxContent.nodes(NxContent.species(id)).filter(func(n: Dictionary) -> bool: return n.name == NxContent.LONER_CALL.name)
-		if not its.is_empty():
-			out.append([its[0], "Loners, in place of Quick Call", false])
-			break
+			if n.effect != "learn":
+				out.append([n, NxContent.tree_name(id), false])
+	for n in Training.pool():
+		if n.id.ends_with("_1"):
+			out.append([n, "Training", false])
 	for id in NxContent.species_ids():
 		for n in NxContent.own_nodes(NxContent.species(id)):
-			if n.get("mastery", false):
-				out.append([n, NxContent.species(id).display_name, false])
+			out.append([n, NxContent.species(id).display_name, false])
 	for id in NxContent.tamer_skill_ids():
 		out.append([{id = "learn_%s" % id, name = NxContent.tamer_skill(id).display_name, needs = "", effect = "learn", target = String(id), value = 0}, "Tamer", true])
 	for n in NxContent.tamer_nodes():

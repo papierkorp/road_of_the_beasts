@@ -50,6 +50,7 @@ var _hover := 0.0              # how far a floating body rises and sinks
 var _breath := 0.02
 var _waddle := 0.0             # how far a body without legs rocks from side to side as it walks
 var _lit: Array[BaseMaterial3D] = []      # the materials of a model: a flash lights them
+var _still := false
 var _anim: AnimationPlayer     # the clips of a model with bones, else null
 var _charged := false          # an announced attack waits: a model holds its clip `Charge` in place of `Idle`
 var _hops := false             # a body without legs hops when it walks
@@ -353,6 +354,13 @@ func face(dir: Vector2, at_once: bool = false) -> void:
 		rotation.y = _yaw_target
 
 
+## A body of stone: it stands without breathing (a Statue).
+func still() -> void:
+	_still = true
+	_hover = 0.0
+	_breath = 0.0
+
+
 ## Whether the body walks with a clip of one round of its legs (`Walk`): its steps flow into one another, so the
 ## view moves it evenly. Every other body takes one step at a time.
 func walks_evenly() -> bool:
@@ -564,6 +572,8 @@ func _settle() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta * (1.0 + 1.4 * _walk * _pace)
+	if _still and _anim != null and _anim.is_playing() and _anim.current_animation == _clip_name(&"stand"):
+		_anim.pause()
 	var left := angle_difference(rotation.y, _yaw_target)
 	rotation.y += clampf(left * (1.0 - exp(-TURN_SPEED * delta)), -_turn_rate * delta, _turn_rate * delta)
 	if _tip != 0.0:

@@ -14,4 +14,4 @@ push = 0
 shape = &"line2"
 reach = 0
 also = &"reel"
-upgrades = Array[Dictionary]([{"name": "Long Ink Arms", "effect": "shape", "value": "line3"}, {"name": "Fierce Ink Arms", "effect": "damage", "value": 1}, {"name": "Thieving Ink Arms", "effect": "twist", "value": "pilfer"}])
+upgrades = Array[Dictionary]([{"name": "Thieving Ink Arms", "effect": "twist", "value": "pilfer"}, {"name": "Long Ink Arms", "effect": "shape", "value": "line3", "speed": -1}, {"name": "Fierce Ink Arms", "effect": "damage", "value": 1}])

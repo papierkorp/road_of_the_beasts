@@ -13,4 +13,4 @@ damage = 2
 push = 0
 shape = &"claws"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Fierce Corner Blades", "effect": "damage", "value": 1}, {"name": "Closed Corner Blades", "effect": "shape", "value": "circle"}, {"name": "Quick Corner Blades", "effect": "cost", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Quick Corner Blades", "effect": "cost", "value": 1, "speed": 2}, {"name": "Closed Corner Blades", "effect": "shape", "value": "circle", "speed": -1}, {"name": "Fierce Corner Blades", "effect": "damage", "value": 1}])

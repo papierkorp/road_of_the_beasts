@@ -1,94 +1,123 @@
 class_name Growth
 extends RefCounted
-## How a monster and the tamer grow, the only way there is (docs/battle/monsters.md §4 to §7, docs/battle/tamer.md §2):
-## skill points (SP), what a node costs by the home, masteries, the bond; and how a monster and a tamer are drawn at
-## random. What fights is made from it by `NxBuild`.
+## How a monster and the tamer grow, the only way there is (docs/battle/monsters.md, docs/battle/tamer.md §2): the steps of
+## a monster give Minors, training and Majors, those of the tamer rises; what a home opens, good
+## feng shui, the bond; and how a monster and a tamer are drawn at random. What fights is made from it by `NxBuild`.
 ##
-## One who grows is a Dictionary: {species, talent, nature: its stat branch, specials: ids of its nodes of the
-## pool, rank: its steps from 0, nodes: id → SP paid, in the order learned, bonds: branch → the helps by which a node
-## of it was learned, carried: skills it takes into a battle, other: its second build {nodes, bonds, carried}, build: 0 or 1, which
-## of the two it has now}; the tamer has {tamer = true, skills: learned} in place of the
-## first five; `heart`: it is bound to the Heart of the World. `fits` is what helps it now: branch → the keys of `HELP` that
-## are met; {} where nobody asks for a home (the battle setup, wild ones): every branch is open, at the full price.
+## One who grows is a Dictionary: {species, talent, specials: the foreign entries it can choose from, rank: its steps from 0,
+## nodes: id → the skill an upgrade goes on, "" for anything else, in the order learned, bonds: branch → the help that
+## opened it as a node of it was learned, harmony: the slot good feng shui gives it (0 or 1), lotus: the Element of the zone
+## its Lotus Pool stands in, carried: skills it takes into a battle, other: its second build {nodes, bonds, carried}, build:
+## 0 or 1, which of the two it has now}; the tamer has {tamer = true, skills: learned} in place of the first three;
+## `heart`: it is bound to the Heart of the World. `fits` is what helps it now: branch → the keys that are met, and
+## `harmony` → what good feng shui gives; {} where nobody asks for a home (the battle setup, wild ones): every branch is open.
 
-## SP of a new monster, and of every step between two stages; the tamer starts with none.
-const SP_START := 50
-const SP_STEP := 15
-## SP of a monster for every stage it has reached after the first.
-const SP_STAGE := 20
-## The three prices a node may have, in SP without help: normal, strong, greatest. A node with a `price` says it itself, the others have it by what they do (`full_price`).
-const PRICES: Array[int] = [20, 40, 60]
-## What a branch made cheaper takes off a price, in percent of the full one.
-const HELP_OFF := 25
-## The masteries a monster may have, of all its branches together.
-const MASTERIES := 1
-## The squares for each monster from which a home is larger than needed.
-const ROOMY := 12
-const BRANCHES: Array[String] = ["own", "kin", "element", "stats", "special"]
+## The slots good feng shui gives a monster, and the buildings with good feng shui it takes for that.
+const HARMONY_MOST := 1
+const HARMONY_NEEDS := 2
+## The upgrades one skill takes, and the skills a monster takes into a battle.
+const UPGRADES := 3
+const CARDS := 6
+## The rises of the tamer for each step.
+const TAMER_RISES := 1
+const BRANCHES: Array[String] = ["stats", "own", "kin", "element", "special"]
 const TAMER_BRANCH := "tamer"
-## The helps of a branch: [key, in words]. The first opens the branch of a monster, the second makes it cheaper. That of the
-## tamer is always open, and its one help makes it cheaper.
+## What opens a branch of a monster at home: [key, in words]. The foreign entries of its talent are always open, those of a
+## Lotus Pool are there as long as it is; the branch of the tamer is always open.
 const HELP := {
-	"own": [["home", "a home"], ["room", "a home of 12 squares for each monster"]],
-	"kin": [["ground", "a home on the ground of its Kin"], ["landmark", "the landmark of its Kin"]],
-	"element": [["zone", "a home in the zone of its Element"], ["grade", "a zone of grade 2 or more"]],
-	"stats": [["touch", "a Training Ground touches its home"], ["harmony", "with good feng shui"]],
-	"special": [["touch", "a Lotus Pool of its own touches its home"], ["harmony", "with good feng shui"]],
-	"tamer": [["stands", "a Meditation Pavilion stands"]],
+	"stats": ["home", "a home"],
+	"own": ["home", "a home"],
+	"kin": ["ground", "a home on the ground of its Kin"],
+	"element": ["zone", "a home in the zone of its Element"],
 }
 
 
 # ---------------------------------------------------------------- steps and stages
 
-## The stage (1 to 4) of a rank; ranks count the steps of all stages from 0.
-static func stage(rank: int) -> int:
-	return rank / NxContent.STEPS + 1
+## The stage (1 to 4) of a rank of a monster; ranks count the steps of all stages from 0. The last step of a stage already
+## belongs to the next one.
+static func stage(rank: int, steps := NxContent.STEPS) -> int:
+	return mini(4, (rank + 1) / steps + 1)
+
+
+## Both progressions have the same rhythm.
+static func stage_of(g: Dictionary) -> int:
+	return stage(g.rank, NxContent.TAMER_STEPS if is_tamer(g) else NxContent.STEPS)
 
 
 static func rank_name(rank: int) -> String:
-	return "%s %d" % [NxContent.STAGES[stage(rank) - 1], rank % NxContent.STEPS + 1]
+	if rank == max_rank():
+		return "Immortal Completion"
+	return "%s %s" % [NxContent.STAGES[stage(rank) - 1], ["Lower", "Middle", "High", "Breakthrough"][rank % NxContent.STEPS]]
+
+
+static func rank_of(g: Dictionary) -> String:
+	if not is_tamer(g):
+		return rank_name(g.rank)
+	if g.rank == max_rank_of(g):
+		return "Immortal Peak"
+	return "%s %s" % [NxContent.STAGES[stage_of(g) - 1], ["Lower", "Middle", "High", "Breakthrough"][g.rank % NxContent.TAMER_STEPS]]
 
 
 static func max_rank() -> int:
 	return NxContent.STAGES.size() * NxContent.STEPS - 1
 
 
-## The steps between two stages up to a rank: each gives SP. A stage opens the next tier of nodes and gives a monster `SP_STAGE`.
-static func steps(rank: int) -> int:
-	return (stage(rank) - 1) * (NxContent.STEPS - 1) + rank % NxContent.STEPS
+static func max_rank_of(g: Dictionary) -> int:
+	return NxContent.STAGES.size() * NxContent.TAMER_STEPS - 1 if is_tamer(g) else max_rank()
 
 
-## Skills a tamer knows, skills it carries into a battle and skills it may use in one, by stage.
-const TAMER_PICKS: Array[int] = [2, 4, 5, 7]
+## Old four-step saves keep their rank. Five-step saves map Peak to High and retain every breakthrough.
+static func rank_from_four(rank: int) -> int:
+	return clampi(rank, 0, max_rank())
+
+
+static func rank_from_five(rank: int) -> int:
+	rank = clampi(rank, 0, 19)
+	return rank / 5 * NxContent.STEPS + [0, 1, 2, 2, 3][rank % 5]
+
+
+## The rank of a tamer who goes with monsters of `rank`: the same stage, as far along in it.
+static func tamer_rank(rank: int) -> int:
+	return clampi(rank, 0, max_rank())
+
+
+## One training at each Middle. The Training Ground adds one at Foundation and a second at Core.
+static func points(g: Dictionary) -> int:
+	return (int(g.rank) + 3) / NxContent.STEPS + extra(g)
+
+
+static func extra(g: Dictionary) -> int:
+	return clampi(g.get("training_extra", 0), 0, mini(stage_of(g) - 1, Training.EXTRA_MOST))
+
+
+static func points_left(g: Dictionary) -> int:
+	return maxi(0, points(g) - g.nodes.keys().filter(is_stat).size())
+
+
+static func is_stat(id: String) -> bool:
+	return id.begins_with("stat_")
+
+
+## Skills a tamer carries into a battle and skills it may use in one, by stage.
 const TAMER_SLOTS: Array[int] = [1, 2, 2, 3]
 const TAMER_ACTIONS: Array[int] = [1, 1, 2, 2]
-## Skills a monster carries into a battle beside its own, by stage; a node may add one. Its own skill and the attack of
-## its Element are always with it and take no place.
-const SKILL_SLOTS: Array[int] = [2, 2, 3, 3]
 
 
-static func picks(rank: int) -> int:
-	return TAMER_PICKS[stage(rank) - 1]
-
-
-## The skills one who grows may carry into a battle.
+## The skills one who grows chooses for a battle: a monster beside its own one, if that is a card.
 static func slots(g: Dictionary) -> int:
-	var more := 0
-	for n in all_nodes(g):
-		if g.nodes.has(n.id) and (n.effect == "slot" or (n.effect == "passive" and n.value == "slot")):
-			more += 1 if is_tamer(g) else int(n.value)
-	return (TAMER_SLOTS if is_tamer(g) else SKILL_SLOTS)[stage(g.rank) - 1] + more
+	if not is_tamer(g):
+		return active_limit(g) - int(NxContent.skill(NxContent.species(g.species).signature).kind != &"passive")
+	return TAMER_SLOTS[stage_of(g) - 1] + NxContent.tamer_nodes().filter(func(n: Dictionary) -> bool: return g.nodes.has(n.id) and n.effect == "passive" and n.value == "slot").size()
 
 
 # ---------------------------------------------------------------- one who grows
 
-## A new monster: talent, stat branch and special branch drawn, nothing learned; it knows
-## its own skill, the attack of its Element and the first skill of its Kin.
-static func fresh(species: StringName, rng: RandomNumberGenerator, rank := 0) -> Dictionary:
-	var sp := NxContent.species(species)
+## Talent, aptitude and the draw seed belong to the individual, across both builds.
+static func fresh(species: StringName, rng: RandomNumberGenerator, rank := 0, focus := -1, chance := 0) -> Dictionary:
 	var talent := random_talent(rng)
-	return {species = species, talent = talent, nature = random_nature(rng),
-			specials = random_specials(sp, rng, talent), rank = rank, nodes = {}, bonds = {}, carried = []}
+	return {species = species, profile = Training.draw(NxContent.species(species), rng, focus, chance), draw_seed = rng.randi(), talent = talent, specials = random_specials(NxContent.species(species), rng, talent),
+			rank = rank, nodes = {}, bonds = {}, carried = []}
 
 
 static func fresh_tamer(rank := 0) -> Dictionary:
@@ -109,11 +138,11 @@ static func name_of(g: Dictionary) -> String:
 
 static func branch_name(g: Dictionary, branch: String) -> String:
 	match branch:
-		"own": return "Its own skill"
+		"own": return "Its own"
 		"kin": return NxContent.tree_name(NxContent.species(g.species).kin)
 		"element": return NxContent.tree_name(NxContent.species(g.species).element) if NxContent.species(g.species).element != &"" else "No Element"
-		"stats": return NxContent.tree_name(g.nature)
-		"special": return "Special"
+		"stats": return "Stats"
+		"special": return "Foreign"
 	return "Skills and passives"
 
 
@@ -123,11 +152,15 @@ static func nodes(g: Dictionary, branch: String) -> Array[Dictionary]:
 	var sp := NxContent.species(g.species)
 	match branch:
 		"own": return NxContent.own_nodes(sp)
-		"kin": return NxContent.kin_nodes(sp)
-		"element": return NxContent.element_nodes(sp)
-		"stats":
-			return NxContent.stat_nodes(g.nature, int(g.get("talent", 1)))
-	return NxContent.special_nodes(g.specials)
+		"kin": return NxContent.pool_nodes(sp, sp.kin)
+		"element": return NxContent.pool_nodes(sp, sp.element)
+		"stats": return Training.pool()
+	return NxContent.special_nodes(g.specials) + NxContent.lotus_nodes(sp, lotus(g))
+
+
+## Keep a learned Lotus skill visible while the pool is gone, including after a build change.
+static func lotus(g: Dictionary) -> StringName:
+	return StringName(g.bonds.special[0]) if g.bonds.has("special") else StringName(g.get("lotus", ""))
 
 
 ## Every node it can ever learn.
@@ -138,175 +171,301 @@ static func all_nodes(g: Dictionary) -> Array[Dictionary]:
 	return out
 
 
-## The SP it has won: what it started with, its steps, and by its talent when the special branch opens.
-static func total(g: Dictionary) -> int:
-	var sp := SP_STEP * steps(g.rank)
+## Skill decisions earned, independent of the number of battle slots.
+static func total(g: Dictionary, fits := {}) -> int:
+	var by_home := int(fits.get("harmony", g.get("harmony", 0)))
 	if is_tamer(g):
-		return sp
-	return SP_START + sp + SP_STAGE * (stage(g.rank) - 1) + (NxContent.TALENT_SP[clampi(g.talent, 1, 3) - 1] if stage(g.rank) >= NxContent.SPECIAL_STAGE else 0)
+		return TAMER_RISES * (g.rank + 1) + by_home
+	return earned(g, true) + earned(g, false)
 
 
+## What it has spent: the slots taken; the nodes and the skills of the tamer.
 static func spent(g: Dictionary) -> int:
-	return g.nodes.values().reduce(func(a: int, b: int) -> int: return a + b, 0)
+	return in_slots(g).size() + (g.skills.size() if is_tamer(g) else 0)
 
 
-static func left(g: Dictionary) -> int:
-	return total(g) - spent(g)
+static func in_slots(g: Dictionary) -> Array:
+	return g.nodes.keys().filter(func(id: String) -> bool: return not is_stat(id))
 
 
-## What `n` costs, in a branch made cheaper or not.
-static func price(n: Dictionary, cheaper := false) -> int:
-	var part := 100 - (HELP_OFF if cheaper else 0)
-	if n.has("before"):                       # cheap trainings: rounded over the sum, not each for itself
-		return ceili((n.before + full_price(n)) * part / 100.0) - ceili(n.before * part / 100.0)
-	return full_price(n) * part / 100
+static func left(g: Dictionary, fits := {}) -> int:
+	return total(g, fits) - spent(g)
 
 
-## What `n` costs without help: a mastery nothing, a node what it says, any other node one of `PRICES` by what it does.
-## Strong: a skill slot. All else is normal.
-static func full_price(n: Dictionary) -> int:
-	if n.get("mastery", false):
-		return 0
-	if n.has("price"):
-		return n.price
-	return PRICES[1] if n.effect == "slot" else PRICES[0]
-
-
-## The price of a branch in words.
-static func price_text(cheaper: bool) -> String:
-	return "−%d %%" % HELP_OFF if cheaper else "full price"
-
-
-## Whether nothing can be learned in `branch`, nor emptied, for want of what opens it.
-static func closed(branch: String, fits: Dictionary) -> bool:
-	return branch != TAMER_BRANCH and fits.has(branch) and not fits[branch].has(HELP[branch][0][0])
-
-
-## Whether the nodes of `branch` are cheaper now.
-static func helped(branch: String, fits: Dictionary) -> bool:
-	return not closed(branch, fits) and (fits.get(branch, []) as Array).has(HELP[branch][-1][0])
-
-
-## What the Heart gives the monster bound to it: every help of every branch.
-static func all_helps() -> Dictionary:
-	var out := {}
-	for branch in BRANCHES:
-		out[branch] = HELP[branch].map(func(help: Array) -> String: return help[0])
+## Resting nodes keep their paid choice. A skill's upgrades rest with it, even in a different branch.
+static func active(g: Dictionary) -> Dictionary:
+	var out: Dictionary = g.nodes.duplicate()
+	if is_tamer(g):
+		return out
+	var missing := []
+	for branch: String in g.get("rest_branches", []):
+		for n in nodes(g, branch):
+			if out.erase(n.id) and n.effect == "learn":
+				missing.append(String(n.target))
+	if not missing.is_empty():
+		for id: String in out.keys():
+			if missing.has(out[id]):
+				out.erase(id)
+	var stats := out.keys().filter(is_stat)
+	if stats.size() > points(g):
+		for id: String in stats.slice(points(g)):
+			out.erase(id)
+		Training.settle(g, out)
 	return out
 
 
-## Looses a monster from the Heart: it forgets everything, in both its builds, and every SP comes back.
+static func resting(g: Dictionary) -> Array[String]:
+	var working := active(g)
+	var out: Array[String] = []
+	for id: String in g.nodes:
+		if not working.has(id):
+			out.append(id)
+	return out
+
+
+## Whether nothing can be learned in `branch`, nor taken out, for want of what opens it.
+static func closed(branch: String, fits: Dictionary) -> bool:
+	return HELP.has(branch) and fits.has(branch) and not fits[branch].has(HELP[branch][0])
+
+
+## What the Heart gives the monster bound to it: every branch is open, a second build, and the slot of good feng shui.
+static func all_helps() -> Dictionary:
+	var out := {harmony = HARMONY_MOST, special = [], training_extra = Training.EXTRA_MOST, focus = []}
+	for branch: String in HELP:
+		out[branch] = [HELP[branch][0]]
+	for help: Array in TWO_BUILDS:
+		out[help[0]].append(help[1])
+	return out
+
+
+## Refresh both builds. A moved home can restore every node, including ones on an inactive build.
+static func at_home(g: Dictionary, fits: Dictionary) -> void:
+	if fits.has("harmony"):
+		g.harmony = fits.harmony
+	if is_tamer(g):
+		if left(g) < 0:
+			trim(g)
+		return
+	g.training_extra = fits.get("training_extra", 0)
+	if fits.has("special"):
+		g.lotus = fits.special[0] if not fits.special.is_empty() else &""
+	g.rest_branches = _closed_bonds(g, fits)
+	if g.has("other"):
+		g.other.rest_branches = _closed_bonds(g.other, fits)
+
+
+## Releasing the Heart preserves both builds. The world applies the actual home's conditions next.
 static func loose(g: Dictionary) -> void:
 	g.erase("heart")
-	g.erase("other")
-	g.nodes.clear()
-	g.bonds.clear()
-	g.carried.clear()
 
 
-static func masteries_of(g: Dictionary) -> int:
-	return g.nodes.keys().filter(NxContent.is_mastery).size()
+## The skills an upgrade can go on now: that it fits, with room for one more; [""] for a node that is no upgrade.
+static func cards_for(g: Dictionary, n: Dictionary, unit: NxUnit = null) -> Array[String]:
+	var out: Array[String] = []
+	if not n.has("pool") and not n.has("on"):
+		out.append("")
+		return out
+	if unit == null:
+		unit = NxBuild.monster(g, true)
+	for c in unit.skills:
+		var id := String(c.id)
+		if g.nodes.values().count(id) < UPGRADES and (id == n.on if n.has("on") else NxContent.fits(n, c)):
+			out.append(id)
+	return out
 
 
 ## Why `n` of `branch` cannot be learned now, or "". `all`: the nodes of the branch, if they are at hand.
-static func why_not(g: Dictionary, branch: String, n: Dictionary, fits := {}, all: Array = []) -> String:
+static func why_not(g: Dictionary, branch: String, n: Dictionary, fits := {}, all: Array = [], unit: NxUnit = null) -> String:
 	var tier := int(n.get("tier", 1))
 	if g.nodes.has(n.id):
 		return "learned"
 	if closed(branch, fits):
-		return "closed, opens with: %s" % HELP[branch][0][1]
-	if tier > stage(g.rank):
+		return "needs %s" % HELP[branch][1]
+	if tier > stage_of(g):
 		return "from %s" % NxContent.STAGES[tier - 1]
 	if is_tamer(g) and n.effect != "passive" and not g.skills.has(StringName(n.target)):
 		return "learn the skill first"
 	if all.is_empty():
 		all = nodes(g, branch)
+	if g.nodes.has(n.get("either", "")):
+		return "it has chosen %s" % _named(all, n.either)
 	if String(n.needs) != "" and not g.nodes.has(n.needs):
-		if n.get("training", false):
-			return "needs the training before it"
-		return "needs %s" % all.filter(func(o: Dictionary) -> bool: return o.id == n.needs)[0].name
-	if n.get("mastery", false) and masteries_of(g) >= MASTERIES:
-		return "it has its mastery"
-	if price(n, helped(branch, fits)) > left(g):
-		return "too few SP"
+		return "needs %s" % _named(all, n.needs)
+	if is_stat(n.id):
+		if points_left(g) < 1:
+			return "no training left"
+		if not Training.valid(g, n):
+			return "it has too little to give"
+		return ""
+	if branch == "special" and all.any(func(o: Dictionary) -> bool: return g.nodes.has(o.id)):
+		return "it has its foreign entry"
+	if not is_tamer(g) and remaining(g, major(n.id)) <= 0:
+		return "no Major left" if major(n.id) else "no Minor left"
+	if is_tamer(g) and left(g, fits) < 1:
+		return "no rise left"
+	if not is_tamer(g) and unit == null and n.effect in ["learn", "trait"]:
+		unit = NxBuild.monster(g, true)
+	if not is_tamer(g) and n.effect == "trait" and unit.traits.has(StringName(n.target)):
+		return "already has this passive"
+	if not is_tamer(g) and is_passive(n) and passives_learned(g) >= passive_limit(g):
+		return "no passive place"
+	if not is_tamer(g) and n.effect == "learn" and unit.skills.any(func(c: Dictionary) -> bool: return c.id == StringName(n.target)):
+		return "it knows this skill"
+	if not is_tamer(g) and cards_for(g, n, unit).is_empty():
+		return "no skill it fits" if n.has("pool") else "this skill has its %d upgrades" % UPGRADES
 	return ""
 
 
-## Learns `n` at the price of this moment; the branch is bound to what opened it and made it cheaper.
-static func learn(g: Dictionary, branch: String, n: Dictionary, fits := {}) -> void:
+static func _named(all: Array, id: String) -> String:
+	return all.filter(func(o: Dictionary) -> bool: return o.id == id)[0].name
+
+
+## Learns `n`, an upgrade on `card` (the first it fits without one); the branch is bound to what opened it.
+static func learn(g: Dictionary, branch: String, n: Dictionary, fits := {}, card := "") -> void:
 	if why_not(g, branch, n, fits) != "":
 		return
-	var helps: Array = fits.get(branch, [])
-	g.nodes[n.id] = price(n, helped(branch, fits))
-	if not helps.is_empty():
-		var bond: Array = g.bonds.get_or_add(branch, [])
-		for key: String in helps:
-			if not bond.has(key):
-				bond.append(key)
+	if not is_tamer(g):
+		var on := cards_for(g, n)
+		card = card if on.has(card) else on[0]
+	g.nodes[n.id] = card
+	if is_tamer(g):
+		_record_rise(g, n.id)
+	if not is_tamer(g) and is_passive(n) and g.has("passives") and g.passives.size() < passive_limit(g):
+		g.passives.append(n.id)
+	_remember(g, fits)
+	if fits.has(branch) and HELP.has(branch):
+		g.bonds[branch] = [HELP[branch][0]]
+	elif String(n.id).begins_with("lotus_"):
+		g.bonds[branch] = [String(g.lotus)]
 
 
-## A tamer skill costs no SP; it is carried while there is room.
-static func learn_skill(g: Dictionary, id: StringName) -> void:
+static func _remember(g: Dictionary, fits: Dictionary) -> void:
+	if fits.has("harmony"):
+		g.harmony = fits.harmony
+
+
+## Takes a node out of its slot again, or a point back, for nothing; upgrades of a skill that is forgotten go with it.
+static func forget(g: Dictionary, branch: String, id: String) -> void:
+	g.nodes.erase(id)
+	trim(g)
+	if learned(g, branch) == 0:
+		g.bonds.erase(branch)
+
+
+## Why the tamer cannot learn a skill now, or "".
+static func why_no_skill(g: Dictionary, id: StringName, fits := {}) -> String:
+	if g.skills.has(id):
+		return "learned"
+	if NxContent.tamer_skill(id).tier > stage_of(g):
+		return "from %s" % NxContent.STAGES[NxContent.tamer_skill(id).tier - 1]
+	return "no rise left" if left(g, fits) < 1 else ""
+
+
+## A tamer skill is a rise too; it is carried while there is room.
+static func learn_skill(g: Dictionary, id: StringName, fits := {}) -> void:
+	if why_no_skill(g, id, fits) != "":
+		return
 	g.skills.append(id)
+	_record_rise(g, "skill:" + String(id))
+	_remember(g, fits)
 	if g.carried.size() < slots(g):
 		g.carried.append(id)
 
 
-## What can be learned now: [branch, node] each.
+## Skills and upgrades share the Pavilion's budget. Remember their interleaved learning order.
+static func _record_rise(g: Dictionary, id: String) -> void:
+	if not g.has("rises"):
+		g.rises = []
+	g.rises.append(id)
+
+
+## What can be learned now: [branch, node, the skill it goes on or ""] each.
 static func open(g: Dictionary, fits := {}) -> Array:
+	var unit: NxUnit = null if is_tamer(g) else NxBuild.monster(g, true)
 	var out := []
 	for branch in branches(g):
 		var all := nodes(g, branch)
 		for n in all:
-			if n.get("training", false) and (g.nodes.has(n.id) or String(n.needs) != "" and not g.nodes.has(n.needs)):
-				continue                          # most of the trainings: seen at a glance
-			if why_not(g, branch, n, fits, all) == "":
-				out.append([branch, n])
+			if why_not(g, branch, n, fits, all, unit) == "":
+				for card in cards_for(g, n, unit) if not is_tamer(g) else [""] as Array[String]:
+					out.append([branch, n, card])
 	return out
 
 
-## Takes back what a lower rank no longer gives: skills of the tamer, then the last nodes learned, until what is left
-## fits its stage and its SP.
+## Takes back what a lower rank no longer gives, and what no longer holds: skills of the tamer, then the last nodes learned,
+## until what is left fits its stage, its points and its slots. What good feng shui gave rests (`active`) and stays.
 static func trim(g: Dictionary) -> void:
+	# Validate against everything learned. A temporary loss of a home must not erase a dependency.
+	var sleeping: Array = g.get("rest_branches", [])
+	if g.has("rest_branches"):
+		g.rest_branches = []
 	if is_tamer(g):
 		for id: StringName in g.skills.duplicate():
-			if NxContent.tamer_skill(id).tier > stage(g.rank):
+			if NxContent.tamer_skill(id).tier > stage_of(g):
 				_forget(g, id)
-		while g.skills.size() > picks(g.rank):
-			_forget(g, g.skills[-1])
-	elif not NxContent.natures().has(g.nature):      # a save from before the stat branches changed
-		g.nature = NxContent.natures()[hash(g.species) % NxContent.natures().size()]
-	var tiers := {}
+	var known := {}
 	for n in all_nodes(g):
-		tiers[n.id] = int(n.get("tier", 1))
-	if not is_tamer(g) and not g.specials.is_empty() and NxContent.special_nodes(g.specials).is_empty():      # a save from before the pool changed: drawn anew
-		var rng := RandomNumberGenerator.new()
-		rng.seed = hash([g.species, g.specials])
-		g.specials = random_specials(NxContent.species(g.species), rng, g.talent)
-	for id: String in g.nodes.keys():         # a save from before the branches changed
-		if not tiers.has(id):
+		known[n.id] = n
+	var has: Dictionary = g.nodes.duplicate()
+	var foreign := nodes(g, "special").map(func(n: Dictionary) -> String: return n.id) if not is_tamer(g) else []
+	g.nodes.clear()
+	for id: String in has:                    # first what is no upgrade: it teaches the skills these go on
+		if known.has(id) and not known[id].has("pool") and not known[id].has("on") and _holds(g, known[id], foreign):
+			g.nodes[id] = "" if not is_tamer(g) else has[id]
+	for id: String in has:
+		if known.has(id) and (known[id].has("pool") or known[id].has("on")) and _holds(g, known[id], foreign) and cards_for(g, known[id]).has(str(has[id])):
+			g.nodes[id] = str(has[id])
+	var kept: Dictionary = g.nodes
+	g.nodes = {}
+	for id: String in has:                    # in the order it was learned
+		if kept.has(id):
+			g.nodes[id] = kept[id]
+	if is_tamer(g):
+		while left(g) < 0 and not g.get("rises", []).is_empty():
+			var last: String = g.rises.pop_back()
+			if last.begins_with("skill:"):
+				_forget(g, StringName(last.trim_prefix("skill:")))
+			else:
+				g.nodes.erase(last)
+		# Legacy saves did not record the order across skills and upgrades.
+		while left(g) < 0 and not g.nodes.is_empty():
+			g.nodes.erase(g.nodes.keys()[-1])
+		while left(g) < 0:
+			_forget(g, g.skills[-1])
+	else:
+		var capacity := points(g.merged({training_extra = Training.EXTRA_MOST}, true)) if g.has("rest_branches") else points(g)
+		for id: String in g.nodes.keys().filter(is_stat).slice(capacity):
 			g.nodes.erase(id)
-	for n in all_nodes(g):                    # a training whose one before is missing
-		if n.get("training", false) and (String(n.needs) != "" and not g.nodes.has(n.needs) or int(g.nodes.get(n.id, 0)) > price(n)):
-			g.nodes.erase(n.id)               # or one that was paid when a training gave more
-	for id: String in g.nodes.keys():         # more masteries than one may have
-		if NxContent.is_mastery(id) and masteries_of(g) > MASTERIES:
-			g.nodes.erase(id)
-	var ids: Array = g.nodes.keys()
-	var over := spent(g) - total(g)
-	var high := ids.filter(func(id: String) -> bool: return tiers[id] > stage(g.rank)).size()
-	while over > 0 or high > 0:
-		var last: String = ids.pop_back()
-		over -= int(g.nodes[last])
-		high -= int(tiers[last] > stage(g.rank))
-		g.nodes.erase(last)
-	if not is_tamer(g):
-		var known := known_skills(g)
-		g.carried = g.carried.filter(func(id: StringName) -> bool: return known.has(id))
+		Training.settle(g, g.nodes)
+		for big in [true, false]:
+			while remaining(g, big) < 0:
+				g.nodes.erase(in_slots(g).filter(func(id: String) -> bool: return major(id) == big)[-1])
+		var skills := known_skills(g)
+		for id: String in in_slots(g):        # an upgrade of a skill that went just now
+			if g.nodes[id] != "" and not skills.has(StringName(g.nodes[id])) and g.nodes[id] != String(NxContent.species(g.species).signature):
+				g.nodes.erase(id)
+		g.carried = g.carried.filter(func(id: StringName) -> bool: return skills.has(id))
 	for branch: String in g.bonds.keys():
-		if learned(g, branch).count == 0:        # not by its SP: a mastery is free and bound all the same
+		if learned(g, branch) == 0:
 			g.bonds.erase(branch)
+	if g.has("rest_branches"):
+		g.rest_branches = sleeping
+		return # Keep the preferred loadout. NxBuild enforces today's limits.
 	g.carried = g.carried.slice(0, slots(g))
+	if not is_tamer(g):
+		if not g.carried.is_empty():
+			g.carried = NxBuild.loadout(g)     # an attack stays with it
+		if g.has("passives"):
+			g.passives = passives(g)
+
+
+## Whether a node learned before still holds: its stage, what it needs, one foreign entry.
+static func _holds(g: Dictionary, n: Dictionary, foreign: Array) -> bool:
+	if int(n.get("tier", 1)) > stage_of(g) or g.nodes.has(n.get("either", "")) or String(n.needs) != "" and not g.nodes.has(n.needs):
+		return false
+	if is_tamer(g):
+		return n.effect == "passive" or g.skills.has(StringName(n.target))
+	return not foreign.has(n.id) or not g.nodes.keys().any(func(o: String) -> bool: return foreign.has(o))
 
 
 static func _forget(g: Dictionary, skill: StringName) -> void:
@@ -316,56 +475,57 @@ static func _forget(g: Dictionary, skill: StringName) -> void:
 		g.nodes.erase(n.id)
 
 
-## Empties a branch: every SP paid in it comes back.
+## Empties a branch: its slots or points are free again.
 static func empty(g: Dictionary, branch: String) -> void:
-	for n in nodes(g, branch):
-		g.nodes.erase(n.id)
+	for id: String in g.nodes.keys():
+		if is_tamer(g) or nodes(g, branch).any(func(n: Dictionary) -> bool: return n.id == id) or branch == "special" and (id.begins_with("lotus_") or id.begins_with("sp_")):
+			g.nodes.erase(id)
+	if is_tamer(g):
+		g.skills.clear()
+		g.carried.clear()
+		g.rises = []
 	g.bonds.erase(branch)
+	trim(g)
 
 
-## {count, sp} of the nodes learned in a branch.
-static func learned(g: Dictionary, branch: String) -> Dictionary:
-	var out := {count = 0, sp = 0}
-	for n in nodes(g, branch):
-		if g.nodes.has(n.id):
-			out.count += 1
-			out.sp += int(g.nodes[n.id])
-	return out
-
-
-## The next `times` trainings of `stat`, fewer where it ends.
-static func next_trainings(g: Dictionary, stat: StringName, times: int) -> Array:
-	return nodes(g, "stats").filter(func(n: Dictionary) -> bool: return n.effect == String(stat) and n.get("training", false) and not g.nodes.has(n.id)).slice(0, times)
-
-
-## What `trainings` cost together.
-static func price_of(trainings: Array, cheaper := false) -> int:
-	return trainings.reduce(func(sum: int, n: Dictionary) -> int: return sum + price(n, cheaper), 0)
+## How many nodes it has learned in a branch.
+static func learned(g: Dictionary, branch: String) -> int:
+	return nodes(g, branch).filter(func(n: Dictionary) -> bool: return g.nodes.has(n.id)).size() + (g.skills.size() if is_tamer(g) else 0)
 
 
 # ---------------------------------------------------------------- two builds
 
-## The branches whose helps have to be met, all of them, for a second build.
-const TWO_BUILDS: Array[String] = ["kin", "element"]
+## What a home needs for a second build: [branch, key, in words] each, beside what opens the branch.
+const TWO_BUILDS := [["kin", "landmark", "the landmark of its Kin"], ["element", "grade", "a zone of grade 2 or more"]]
 
 
 ## Why `g` cannot change between two builds now, or "". One who has no home to ask (`fits` is empty) can.
 static func why_one_build(g: Dictionary, fits: Dictionary) -> String:
 	if is_tamer(g):
 		return "monsters alone have two builds"
-	for branch in TWO_BUILDS:
-		if fits.is_empty() or nodes(g, branch).is_empty():
+	for help: Array in TWO_BUILDS:
+		if fits.is_empty() or nodes(g, help[0]).is_empty():
 			continue
-		for help: Array in HELP[branch]:
-			if not (fits.get(branch, []) as Array).has(help[0]):
-				return "needs %s" % help[1]
+		if closed(help[0], fits):
+			return "needs %s" % HELP[help[0]][1]
+		if not (fits.get(help[0], []) as Array).has(help[1]):
+			return "needs %s" % help[2]
 	return ""
 
 
-## Changes to the other build: nodes, bonds and carried skills, for which the same SP are spent a second time.
+## Changes to the other build: nodes, bonds and carried skills, for which the same slots are filled a second time.
 static func change_build(g: Dictionary) -> void:
 	var other: Dictionary = g.get("other", {nodes = {}, bonds = {}, carried = []})
 	g.other = {nodes = g.nodes, bonds = g.bonds, carried = g.carried}
+	if g.has("passives"):
+		g.other.passives = g.passives
+	if g.has("rest_branches"):
+		g.other.rest_branches = g.rest_branches
+		g.rest_branches = other.get("rest_branches", [])
+	if other.has("passives"):
+		g.passives = other.passives
+	else:
+		g.erase("passives")
 	g.nodes = other.nodes
 	g.bonds = other.bonds
 	g.carried = other.carried
@@ -373,32 +533,89 @@ static func change_build(g: Dictionary) -> void:
 	trim(g)
 
 
-## The branches whose bond is broken: what opened the branch as a node was learned, or made it
-## cheaper, helps no more. What was learned in the wild is bound to nothing.
+## Only changes that suspend more entries need a warning, including on the second build.
 static func broken(g: Dictionary, fits: Dictionary) -> Array[String]:
 	var out: Array[String] = []
+	if is_tamer(g):
+		return out
+	var available := points(g.merged({training_extra = fits.get("training_extra", 0)}, true))
+	for build: Dictionary in [g, g.other] if g.has("other") else [g]:
+		for branch in _closed_bonds(build, fits):
+			if not build.get("rest_branches", []).has(branch) and not out.has(branch):
+				out.append(branch)
+		if available < mini(points(g), build.nodes.keys().filter(is_stat).size()) and not out.has("stats"):
+			out.append("stats")
+	return out
+
+
+static func _closed_bonds(g: Dictionary, fits: Dictionary) -> Array[String]:
+	var out: Array[String] = []
 	for branch: String in g.bonds:
-		if g.bonds[branch].any(func(key: String) -> bool: return not (fits.get(branch, []) as Array).has(key)):
+		if closed(branch, fits) or branch == "special" and fits.has("special") and not fits.special.map(func(x: Variant) -> String: return String(x)).has(g.bonds.special[0]):
 			out.append(branch)
 	return out
 
 
+# ---------------------------------------------------------------- the ways written down
+
+## Lets `g` grow the way `k` its species has written down, as far as its rank goes; returns what of it could not be learned.
+static func follow(g: Dictionary, k: int) -> Array[String]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(g.get("draw_seed", 0)) + k
+	g.nodes = {}
+	g.bonds = {}
+	g.carried = []
+	g.erase("passives")
+	g.passives = []
+	var way: Dictionary = NxContent.species(g.species).ways[k]
+	var priorities: Array = way.slots.duplicate()
+	for id in way.carried:                    # the attack it is about comes first where it is not known from the start
+		if NxContent.attacks(NxContent.species(g.species)).has(StringName(id)):
+			priorities.push_front("learn_" + id)
+	for id in priorities:
+		_take(g, id, [])
+	for stat: String in way.stats:
+		if not _train(g, stat):
+			_train(g, "hp")
+	for id in way.carried:
+		if known_skills(g).has(StringName(id)) and g.carried.size() < slots(g):
+			g.carried.append(StringName(id))
+	spend(g, rng)
+	return []
+
+
+## Takes the first training it can that raises `stat`, simple before trades.
+static func _train(g: Dictionary, stat: String) -> bool:
+	for n in nodes(g, "stats"):
+		if n.value[Training.FIELDS.find(stat)] > 0 and why_not(g, "stats", n) == "":
+			learn(g, "stats", n)
+			return true
+	return false
+
+
+## Learns "node" or "node@skill"; what goes wrong is added to `out`.
+static func _take(g: Dictionary, what: String, out: Array[String]) -> void:
+	var id := what.get_slice("@", 0)
+	var card := what.get_slice("@", 1) if "@" in what else ""
+	for branch in BRANCHES:
+		for n in nodes(g, branch):
+			if n.id != id:
+				continue
+			var why := why_not(g, branch, n)
+			if why == "" and card != "" and not cards_for(g, n).has(card):
+				why = "does not go on %s" % card
+			if why != "":
+				out.append("%s: %s" % [what, why])
+			else:
+				learn(g, branch, n, {}, card)
+			return
+	out.append("%s: no such node" % what)
+
+
 # ---------------------------------------------------------------- drawn at random
 
-## Of 100 things a monster that was not built by a player learns, how many are trainings of its stats, and of 100 trainings, how many go to its
-## strengths.
-const TRAINS := 60
-const TRAINS_STRENGTHS := 75
-## So many trainings of Speed at most it takes in a row.
-const TRAINS_ROW := 10
 ## Passives of the tamer only a player can use.
 const FOR_PLAYERS: Array[String] = ["quick", "slot"]
-
-
-## A stat branch at random, as a wild monster is drawn with one.
-static func random_nature(rng: RandomNumberGenerator) -> StringName:
-	var all := NxContent.natures()
-	return all[rng.randi_range(0, all.size() - 1)] if not all.is_empty() else &""
 
 
 ## The talent of a new monster: 1 to 3, the higher the rarer.
@@ -411,11 +628,11 @@ static func random_talent(rng: RandomNumberGenerator) -> int:
 	return 1
 
 
-## The special branch of a new monster: nodes of the pool, drawn at random; the higher its talent, the more.
+## The foreign entries a new monster can choose from: as many as its talent, drawn from the pool.
 static func random_specials(sp: NxMonster, rng: RandomNumberGenerator, talent := 1) -> Array:
 	var out := []
 	var pool := NxContent.special_pool(sp)
-	for i in NxContent.TALENT_NODES[clampi(talent, 1, 3) - 1]:
+	for i in clampi(talent, 1, 3):
 		if pool.is_empty():
 			break
 		var k := rng.randi_range(0, pool.size() - 1)
@@ -424,73 +641,60 @@ static func random_specials(sp: NxMonster, rng: RandomNumberGenerator, talent :=
 	return out
 
 
-## A monster as a wild one is: drawn, its SP spent at the full price, on its Copies first and then at random, carrying skills at random beside its own.
+## A monster as a wild one is: drawn, its points and slots filled at random; one with ways written down goes one of them.
 static func random_monster(species: StringName, rank: int, rng: RandomNumberGenerator) -> Dictionary:
 	var g := fresh(species, rng, rank)
-	learn_copies(g)
-	spend(g, rng)
-	carry(g, rng)
+	var ways := NxContent.species(species).ways.size()
+	if ways > 0:
+		follow(g, rng.randi_range(0, ways - 1))
+	else:
+		spend(g, rng)
 	return g
 
 
-## Learns the nodes for its Copies first, as far as its stage and its SP allow: what is drawn shows from the start what it is.
-static func learn_copies(g: Dictionary, but: Array = []) -> void:
-	for n in nodes(g, "own"):
-		if String(n.id).begins_with("own_copies") and not but.has(n.id):
-			learn(g, "own", n)
-
-
-## Spends the SP of `g` at random, each time on a node that is open at that moment, more than every second time on a
-## training of its stats. `choose`, `func(open: Array) ->
-## Array`, may narrow what it draws from ([branch, node] each).
+## Fills available decisions, including upgrades for stored skills.
+## `choose`, `func(open: Array) -> Array`, may narrow what it draws from ([branch, node, skill] each).
 static func spend(g: Dictionary, rng: RandomNumberGenerator, choose := Callable()) -> void:
-	while true:                                   # the mastery costs nothing and is taken when the SP are spent, too
+	while left(g) > 0 or not is_tamer(g) and points_left(g) > 0:
 		var from := open(g)
 		if choose.is_valid():
 			from = choose.call(from)
+		if first_minor(g):                    # its first Minor is a skill of its Kin, as the card offers it
+			var kin := from.filter(func(x: Array) -> bool: return fixed_place(g, "Minor", x))
+			from = kin if not kin.is_empty() else from
 		if from.is_empty():
-			return
-		var trainings := from.filter(func(x: Array) -> bool: return x[1].get("training", false))
-		if not trainings.is_empty() and trainings.size() < from.size():
-			if rng.randi_range(1, 100) <= TRAINS:
-				from = trainings
-				var strengths: Array = NxContent.tree(g.nature).strengths
-				var strong := from.filter(func(x: Array) -> bool: return strengths.has(StringName(x[1].effect)))
-				if not strong.is_empty() and rng.randi_range(1, 100) <= TRAINS_STRENGTHS:
-					from = strong
-			else:
-				from = from.filter(func(x: Array) -> bool: return not x[1].get("training", false))
+			break
 		var pick: Array = from[rng.randi_range(0, from.size() - 1)]
-		learn(g, pick[0], pick[1])
-		if int(pick[1].get("row", 1)) > 1:        # small trainings come in a row
-			for n: Dictionary in next_trainings(g, StringName(pick[1].effect), rng.randi_range(0, TRAINS_ROW - 1)):
-				learn(g, pick[0], n)
+		learn(g, pick[0], pick[1], {}, pick[2])
+	if not is_tamer(g):
+		for id in known_skills(g):
+			if not g.carried.has(id) and g.carried.size() < slots(g):
+				g.carried.append(id)
 
 
-## Lets a monster carry skills at random, as many as it has room for, beside those it carries.
-static func carry(g: Dictionary, rng: RandomNumberGenerator) -> void:
-	var known := known_skills(g).filter(func(id: StringName) -> bool: return not g.carried.has(id))
-	while g.carried.size() < slots(g) and not known.is_empty():
-		var k := rng.randi_range(0, known.size() - 1)
-		g.carried.append(known[k])
-		known.remove_at(k)
+## Whether `id` is the only attack among the skills `carried`: it cannot be put away.
+static func last_attack(g: Dictionary, carried: Array, id: StringName) -> bool:
+	var attacks := NxContent.attacks(NxContent.species(g.species))
+	return attacks.has(id) and carried.filter(func(o: StringName) -> bool: return attacks.has(o)) == [id]
 
 
-## The skills a monster knows beside its own and the attack of its Element: the first of its Kin and what it learned.
+## The skills in storage beside its own one: those known from the start, its attacks first, then what it has learned.
 static func known_skills(g: Dictionary) -> Array[StringName]:
-	var out: Array[StringName] = [NxContent.first_skill(NxContent.species(g.species))]
+	var out := NxContent.innate(NxContent.species(g.species))
+	var taken := active(g)
 	for n in all_nodes(g):
-		if n.effect == "learn" and g.nodes.has(n.id):
+		if n.effect == "learn" and taken.has(n.id):
 			out.append(StringName(n.target))
 	return out
 
 
-## A tamer of `rank` with skills, upgrades and passives drawn at random, who carries what it drew first. `player`: it may
-## draw the passives only a player uses; what helps against a wild monster nobody draws.
+## A tamer of its own `rank` (`tamer_rank`) with skills, upgrades and passives drawn at random, who carries what it drew first: as many skills as
+## it can carry, upgrades with the other rises. `player`: it may draw the passives only a player uses; what helps against a
+## wild monster nobody draws.
 static func random_tamer(rank: int, rng: RandomNumberGenerator, player := false) -> Dictionary:
 	var g := fresh_tamer(rank)
-	var ids := NxContent.tamer_skill_ids().filter(func(id: StringName) -> bool: return NxContent.tamer_skill(id).tier <= stage(rank))
-	while g.skills.size() < picks(rank) and not ids.is_empty():
+	var ids := NxContent.tamer_skill_ids().filter(func(id: StringName) -> bool: return NxContent.tamer_skill(id).tier <= stage_of(g))
+	while g.skills.size() < TAMER_SLOTS[stage_of(g) - 1] + int(player) and left(g) > 0 and not ids.is_empty():      # one more for Extra Slot
 		var k := rng.randi_range(0, ids.size() - 1)
 		g.skills.append(ids[k])
 		ids.remove_at(k)
@@ -504,3 +708,136 @@ static func random_tamer(rank: int, rng: RandomNumberGenerator, player := false)
 			return (player or not String(n.value) in FOR_PLAYERS) and not String(n.value).begins_with("seal_")))
 	g.carried = g.skills.slice(0, slots(g))
 	return g
+
+static func major(id: String) -> bool:
+	return id in ["kin_passive", "elem_statue", "own_mastery", "own_mastery2", "elem_up3", "strike_up2", "art_eager", "art_reserve", "art_stride"]
+
+
+## Each breakthrough and the completion give a Major, each Lower and each High a Minor.
+static func earned(g: Dictionary, big: bool) -> int:
+	var rank := int(g.rank)
+	return (rank + 1) / NxContent.STEPS if big else rank / 2 + 1
+
+
+static func remaining(g: Dictionary, big: bool) -> int:
+	return earned(g, big) - in_slots(g).filter(func(id: String) -> bool: return major(id) == big).size()
+
+
+## A passive that needs a passive place. Its own skill, its upgrades, its mastery and the trait of its Statue take none:
+## they always work.
+static func is_passive(n: Dictionary) -> bool:
+	return n.effect in ["trait", "gift"] and not n.has("on") and not String(n.id).begins_with("own_up") \
+			and not n.id in ["own_mastery", "own_mastery2", "elem_statue"]
+
+
+static func passive_limit(g: Dictionary) -> int:
+	return 1 + int(stage_of(g) >= 3) + int(g.get("harmony", 0) > 0 and g.get("flex_passive", false))
+
+
+## How many passives it has learned that need a place; its own skill takes none.
+static func passives_learned(g: Dictionary) -> int:
+	var taken := active(g)
+	return all_nodes(g).filter(func(n: Dictionary) -> bool: return is_passive(n) and taken.has(n.id)).size()
+
+
+static func active_limit(g: Dictionary) -> int:
+	return [3, 4, 4, 5][stage_of(g) - 1] + int(g.get("harmony", 0) > 0 and not g.get("flex_passive", false))
+
+
+static func passives(g: Dictionary) -> Array:
+	var learned_ids := []
+	var taken := active(g)
+	for n in all_nodes(g):
+		if is_passive(n) and taken.has(n.id):
+			learned_ids.append(n.id)
+	return g.get("passives", learned_ids).filter(func(id: String) -> bool: return learned_ids.has(id)).slice(0, passive_limit(g))
+
+
+## A stable draw for this individual and choice number. Declined entries can come up again.
+static func offers(g: Dictionary, kind: String, fits := {}) -> Array:
+	var choices := []
+	var unit := NxBuild.monster(g, true)
+	var taken := 0
+	for id: String in g.nodes:
+		if kind == ("Training" if is_stat(id) else "Major" if major(id) else "Minor"):
+			taken += 1
+	for branch in branches(g):
+		if (branch == "stats") != (kind == "Training"):
+			continue
+		var pool := nodes(g, branch)
+		for n in pool:
+			if branch != "stats" and major(n.id) != (kind == "Major"):
+				continue
+			if why_not(g, branch, n, fits, pool, unit) == "":
+				choices.append([branch, n])
+	if kind == "Training":
+		var names := {}
+		var distinct := []
+		for pair: Array in choices:
+			if not names.has(pair[1].name):
+				names[pair[1].name] = true
+				distinct.append(pair)
+		return distinct
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([g.get("draw_seed", 0), kind, taken])
+	var width := int(g.talent) + 1 + int(int(fits.get("harmony", 0)) > 0)
+	var out := []
+	var focus: Array = fits.get("focus", [])
+	for i in focus.size():
+		if out.size() >= width:
+			break
+		var branch: String = focus[(i + taken) % focus.size()] if focus.size() > width else focus[i]
+		var focused := choices.filter(func(pair: Array) -> bool: return pair[0] == branch)
+		if not focused.is_empty():
+			var pick: Array = focused[rng.randi_range(0, focused.size() - 1)]
+			choices.erase(pick)
+			out.append(pick)
+	while not choices.is_empty() and out.size() < width:
+		out.append(choices.pop_at(rng.randi_range(0, choices.size() - 1)))
+	for pair: Array in choices:               # fixed places beside the draw
+		if fixed_place(g, kind, pair):
+			out.append(pair)
+	return out
+
+
+## Whether an entry is always offered: at the first Minor the skills of its Kin, at the third its attacks and their
+## upgrades, at a Major from Immortal on its mastery.
+static func fixed_place(g: Dictionary, kind: String, pair: Array) -> bool:
+	var n: Dictionary = pair[1]
+	if kind == "Major":
+		return n.get("mastery", false)
+	if kind != "Minor" or is_tamer(g):
+		return false
+	var sp := NxContent.species(g.species)
+	if first_minor(g):
+		return pair[0] == "kin" and n.effect == "learn" and NxContent.tree(sp.kin).skills.has(StringName(n.target))
+	if specializing(g):
+		return n.get("pool", "") in ["strike", "elem"] or n.effect == "learn" and NxContent.attacks(sp).has(StringName(n.target))
+	return false
+
+
+## The first Minor, which offers every skill of its Kin beside the draw.
+static func first_minor(g: Dictionary) -> bool:
+	return not is_tamer(g) and remaining(g, false) > 0 and earned(g, false) == remaining(g, false)
+
+
+## The third Minor belongs to Foundation. It can always be spent directly on an eligible basic attack or upgrade.
+static func specializing(g: Dictionary) -> bool:
+	return not is_tamer(g) and remaining(g, false) > 0 and earned(g, false) - remaining(g, false) == 2
+
+
+## The growth card calls this on an advance or after training, never when the player just refunded a choice.
+static func auto_train(g: Dictionary, fits: Dictionary) -> Array[String]:
+	var names: Array[String] = []
+	if is_tamer(g):
+		return names
+	while points_left(g) > 0:
+		var options := offers(g, "Training", fits)
+		if options.size() != 1:
+			break
+		var n: Dictionary = options[0][1]
+		learn(g, "stats", n, fits)
+		if not g.nodes.has(n.id):
+			break
+		names.append(n.name)
+	return names
