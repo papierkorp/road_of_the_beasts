@@ -460,14 +460,19 @@ func _training_pools(parent: Control, g: Dictionary) -> void:
 	if bonus != "":
 		parent.add_child(UiTheme.label("Additional body bonus from Foundation · " + bonus, UiTheme.SMALL, UiTheme.ACCENT))
 	parent.add_child(UiTheme.label("Training Ground · %d extra now. One from Foundation, a second from Core with good feng shui." % Growth.extra(g), UiTheme.SMALL, UiTheme.DIM, true))
+	parent.add_child(UiTheme.label("At most %d HP · %d Movement · %d AP · %d Power, whatever gives it; at least what it started with." % [Training.MOST[0], Training.MOST[1], Training.MOST[2], Training.MOST[3]], UiTheme.SMALL, UiTheme.DIM, true))
 	for trade in [false, true]:
 		var flow := HFlowContainer.new()
 		flow.add_theme_constant_override("h_separation", 14)
 		parent.add_child(flow)
-		flow.add_child(UiTheme.label("Trades from Core" if trade else "Training", UiTheme.SMALL, UiTheme.ACCENT))
+		flow.add_child(UiTheme.label("Two steps for one" if trade else "One step", UiTheme.SMALL, UiTheme.ACCENT))
+		var seen := {}
 		for n in Training.pool():
-			if n.trade == trade:
-				flow.add_child(UiTheme.label(("✓ " if g.nodes.has(n.id) else "") + n.text, UiTheme.SMALL, UiTheme.GOOD if g.nodes.has(n.id) else UiTheme.TEXT))
+			if n.trade != trade or seen.has(n.name):
+				continue
+			seen[n.name] = true
+			var times := Training.pool().filter(func(o: Dictionary) -> bool: return o.name == n.name and g.nodes.has(o.id)).size()
+			flow.add_child(UiTheme.label(("✓%s " % ("" if times < 2 else "×%d" % times) if times > 0 else "") + n.text, UiTheme.SMALL, UiTheme.GOOD if times > 0 else UiTheme.TEXT))
 
 
 ## The skills the monster takes into a battle; where it knows more than it can take, a press chooses.

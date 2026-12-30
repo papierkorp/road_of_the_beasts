@@ -1589,3 +1589,95 @@ Share of the Power taken by fallen Copies in the battles the hunter won, rank 3 
 **A row that is missing:** rank 3 with 2 Power at the start was planned. The call lacked `power=2`, so the row repeated rank 3 as built and is left out. Whether 1 or 2 Power is better at the start has not been measured.
 
 **Limits:** Normal, not Hard: a first look. 44 and 50 battles at the two late ranks, good for about 15 points either way. No tamers; nobody has played it. Indications only.
+
+## S086 · 2026-12-30 · Steps and trades, Movement as a store, fixed places
+
+**Asked for by the user** to see whether the changes were good, what the average is, and which skills and upgrades are far too weak or strong (diversity is welcome). 75 minutes, 16 processes on half of 32 cores, below normal priority.
+
+**Setup:** `tools/sim.gd` on the working tree on top of commit 7191a00, not committed. The rules as built: a training is a step or two for one; at most 10 HP, 10 Movement, 5 AP, 5 Power; Movement a store; start 2 HP, 2 AP, 3 Movement, 2 Power; the aptitude gives one step at Foundation; fixed places for the first Minor, the third and the mastery; the own skill and the Statue trait take no passive place. Three against three on 7 × 7, `fallen=2`, no tamers.
+
+- **A:** `3 7 100000 <8600+rank> <rank> drawn mirror fallen=2 swap style=hunter:statue level=normal time=4500`, as S085.
+- **B and C:** `3 7 100000 <seed> <rank> fallen=2 level=normal detail time=4500`, all 129 species, own teams, free against free, random plans (species with ways go one of them).
+- **D:** `3 7 100000 <8750+rank> <rank> drawn mirror fallen=2 swap level=hard time=4500`, free against free.
+
+| Row | Rank | Battles | Wins side one / side two / draw | Mean rounds | Under 3 rounds | Over 5 rounds |
+|---|---|---|---|---|---|---|
+| A hunter / Statue | 0 | 4654 | 1982 / 2517 / 155 | 4.5 | 379 | 1380 |
+| A hunter / Statue | 3 | 1894 | 506 / 1099 / 289 | 5.9 | 17 | 1068 |
+| A hunter / Statue | 7 | 1006 | 378 / 586 / 42 | 4.9 | 13 | 313 |
+| A hunter / Statue | 11 | 674 | 262 / 377 / 35 | 5.4 | 6 | 308 |
+| A hunter / Statue | 15 | 614 | 227 / 361 / 26 | 5.1 | 4 | 223 |
+| B free | 0 | 3964 | 1858 / 1863 / 243 | 4.9 | 212 | 1644 |
+| B+C free | 3 | 2596 | 1096 / 1110 / 390 | 6.0 | 13 | 1512 |
+| B+C free | 7 | 1639 | 760 / 752 / 127 | 5.3 | 33 | 722 |
+| B+C free | 11 | 1269 | 602 / 586 / 81 | 5.4 | 14 | 579 |
+| B+C free | 15 | 1170 | 549 / 560 / 61 | 5.2 | 18 | 461 |
+| D Hard, free | 3 | 296 | 148 / 118 / 30 | 5.4 | 2 | 110 |
+| D Hard, free | 15 | 154 | 82 / 70 / 2 | 4.4 | 4 | 24 |
+
+(A: side one is the hunter, by team with `swap`; D: by seat.)
+
+**What the rows show:**
+
+- **Battles are longer than before and than the goal of 2 to 4 rounds:** 4.5 to 6.0 rounds on Normal against 3.5 to 4.4 in S085; at rank 3 more than half go over 5 rounds and 15 of 100 are draws. Hard is shorter (4.4 at rank 15, 16 of 100 over 5 rounds), rank 3 stays long (5.4, 37 of 100).
+- **Hunting Copies is behind at every rank:** 44, 32, 39, 41 and 39 of 100 decided at ranks 0, 3, 7, 11, 15 (S085: 38 to 56). Rank 3 lies outside the frame of 40 to 60.
+- **Training (B+C, by win share of the monster's side, base 46):** every kind lies between 43 and 48; giving up Power is lowest (43), plain HP and Movement highest (48). No training stands out.
+- **Upgrades and Majors** lie between 44 and 50: Long Stride 44, the mastery 48, damage of the Strike 48 and 50.
+- **Outliers:** knowing both attacks (the missing one learned: 52 to 58; Needles 58); Metal 50 and Stone 50 against Thunder 42 and Swarm 42; the side skills of the Elements that give tempo or Movement (Jolt, Ebb, Quicken, Pilfer, Tailwind, Gather, Bloom, Long Wind) 40 to 44; Swarm and Winged skills (Thousand Stings 40, Split 41, Swoop 41, Vault 41) low, Shift 52 and Shove 51 high. Species from 32 (Flashswift) to 60 (Bellwarden); seven of the ten best are of Metal.
+
+**Limits:** Normal makes mistakes on purpose, and S085 was played on the old Normal, so the two compare roughly only. Plans are random, so a node's share says how it does in a random build, not in a good one; the three monsters of a side share every result, so about 3 points either way are chance in the tallies of nodes and 5 in those of species. No tamers; nobody has played it. Indications only.
+
+## S087 · 2026-12-30 · No natural Power at Foundation
+
+**Asked for by the user** as the short check after the natural Power at Foundation was taken out. 20 minutes, 15 processes on 32 cores, below normal priority.
+
+**Setup:** as row A of [S086](#s086--2026-12-30--steps-and-trades-movement-as-a-store-fixed-places), on the same working tree with that one change: `3 7 100000 <8600+rank+100k> <rank> drawn mirror fallen=2 swap style=hunter:statue level=normal time=1200`, three seeds a rank (k = 0, 1, 2), the first as in S086. Rank 0 is not changed by the rule and stands as a control.
+
+| Rank | Battles | Hunter / Statue / draw | Hunter wins (of 100 decided) | Mean rounds | Under 3 rounds | Over 5 rounds | S086: hunter, mean rounds |
+|---|---|---|---|---|---|---|---|
+| 0 | 4152 | 1757 / 2258 / 137 | 44 | 4.53 | 336 | 1300 | 44, 4.5 |
+| 3 | 2092 | 814 / 1202 / 76 | 40 | 4.43 | 161 | 535 | 32, 5.9 |
+| 7 | 1118 | 491 / 615 / 12 | 44 | 3.70 | 120 | 112 | 39, 4.9 |
+| 11 | 750 | 326 / 418 / 6 | 44 | 4.10 | 48 | 121 | 41, 5.4 |
+| 15 | 668 | 259 / 400 / 9 | 39 | 4.03 | 47 | 101 | 39, 5.1 |
+
+**What the rows show:**
+
+- **Battles are about a round shorter from rank 3 on** (3.7 to 4.4 rounds), with far fewer over 5 rounds and few draws; rank 0, unchanged, is now the longest (4.5, 31 of 100 over 5).
+- **The hunter gains 4 to 8 points at ranks 3 to 11,** to 40 to 44, at the lower edge of the frame; at rank 15 it stays at 39.
+
+**Limits:** Normal with its mistakes; 668 to 4152 battles a row, a few points either way are chance, more for the pairings of the 12 species. No tamers; nobody has played it. Indications only.
+
+## S088 · 2026-12-30 · Power at the start and the win rule
+
+**Asked for by the user:** Power 1 or 2 at the start, and whether a side loses with its second fallen Statue of three or with its last. 64 runs of 7 minutes, 16 processes on 32 cores, below normal priority.
+
+**Setup:** the working tree of [S087](#s087--2026-12-30--no-natural-power-at-foundation), `3 7 100000 <8800+rank+100k> <rank> drawn mirror swap style=hunter:statue level=normal time=420` with four seeds a rank (k = 0 to 3) and one of four variants. `power=` moves the Power of every Statue by the same amount at every rank, so `power=1` is 1 less at every rank, not only at the start.
+
+| Variant | Power | Lost with | Rank | Battles | Mean rounds | Under 3 rounds | Over 5 rounds | Draws | Hunter wins (of 100 decided) |
+|---|---|---|---|---|---|---|---|---|---|
+| A | 2 | second Statue | 0 | 1936 | 4.53 | 141 | 614 | 54 | 44 |
+| A | 2 | second Statue | 3 | 1002 | 4.28 | 109 | 229 | 30 | 39 |
+| A | 2 | second Statue | 7 | 530 | 3.69 | 65 | 47 | 7 | 47 |
+| A | 2 | second Statue | 15 | 324 | 4.16 | 21 | 61 | 6 | 43 |
+| B | 1 | second Statue | 0 | 2742 | 2.80 | 1552 | 187 | 84 | 48 |
+| B | 1 | second Statue | 3 | 1432 | 2.90 | 744 | 113 | 30 | 46 |
+| B | 1 | second Statue | 7 | 794 | 2.45 | 516 | 6 | 3 | 49 |
+| B | 1 | second Statue | 15 | 454 | 3.06 | 171 | 21 | 7 | 42 |
+| C | 1 | last Statue | 0 | 2178 | 4.58 | 448 | 828 | 185 | 46 |
+| C | 1 | last Statue | 3 | 1102 | 4.73 | 166 | 383 | 119 | 42 |
+| C | 1 | last Statue | 7 | 614 | 3.83 | 115 | 97 | 8 | 45 |
+| C | 1 | last Statue | 15 | 336 | 4.60 | 24 | 103 | 22 | 38 |
+| D | 2 | last Statue | 0 | 1722 | 6.50 | 14 | 1179 | 454 | 43 |
+| D | 2 | last Statue | 3 | 884 | 6.28 | 7 | 546 | 216 | 35 |
+| D | 2 | last Statue | 7 | 472 | 5.21 | 9 | 179 | 43 | 43 |
+| D | 2 | last Statue | 15 | 278 | 5.54 | 0 | 123 | 27 | 43 |
+
+**What the rows show:**
+
+- **A** repeats S087 within chance (3.7 to 4.5 rounds).
+- **B, 1 Power less with the second Statue:** the shortest, 2.5 to 3.1 rounds and few over 5, but over half the battles end in under 3 rounds (rank 0: 1552 of 2742; rank 7: 516 of 794). The hunter rises to 42 to 49.
+- **C, 1 Power less with the last Statue:** about as long as A (3.8 to 4.7 rounds), with more draws at ranks 0 and 3 (185 and 119).
+- **D, the last Statue with Power as now:** the longest, 5.2 to 6.5 rounds, 37 to 68 of 100 over 5, many draws at rank 0 (454 of 1722); the hunter at 35 to 43.
+
+**Limits:** Normal with its mistakes; 278 to 2742 battles a row, a few points either way are chance. No tamers; nobody has played it. Indications only.

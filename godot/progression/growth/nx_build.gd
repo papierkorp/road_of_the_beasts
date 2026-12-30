@@ -15,6 +15,7 @@ static func monster(g: Dictionary, all := false) -> NxUnit:
 				taken.erase(n.id)
 	var u := unit(sp, taken, g.specials, Growth.lotus(g), Growth.stage_of(g), g.get("profile", 0))
 	Training.apply(u, taken)
+	Training.cap(u)
 	if not all:
 		var carried := loadout(g)
 		u.skills = u.skills.filter(func(c: Dictionary) -> bool: return c.has("own") or carried.has(c.id))

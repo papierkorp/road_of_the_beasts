@@ -28,10 +28,10 @@ cam.data.type = "ORTHO"
 cam.data.ortho_scale = float(__import__("os").environ.get("ORTHO", "1.8"))
 sc.camera = cam
 if view == "-x":
-    cam.location = (-5, 0, 0.5)
+    cam.location = (-5, 0, float(__import__("os").environ.get("CZ", "0.5")))
     cam.rotation_euler = (math.radians(90), 0, math.radians(-90))
 elif view == "x":
-    cam.location = (5, 0, 0.5)
+    cam.location = (5, 0, float(__import__("os").environ.get("CZ", "0.5")))
     cam.rotation_euler = (math.radians(90), 0, math.radians(90))
 elif view == "top":
     cam.location = (0, 0, 5)

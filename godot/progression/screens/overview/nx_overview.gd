@@ -306,7 +306,7 @@ static func _pool() -> String:
 
 
 static func _growth() -> String:
-	var t := "Lower and High give a Minor, Middle gives training. Each breakthrough and Immortal Completion give a Major. At Foundation the third Minor offers a choice of attacks and upgrades alongside the draw. Each skill takes up to %d upgrades. Damage affects Copies. Power loss is shown separately.\n" % Growth.UPGRADES
+	var t := "Lower and High give a Minor, Middle gives training. Each breakthrough and Immortal Completion give a Major. Fixed places beside the draw: the first Minor offers every skill of its Kin, the third its attacks and their upgrades, a Major from Immortal on its mastery. Only what can work now is offered. Each skill takes up to %d upgrades. Damage affects Copies. Power loss is shown separately.\n" % Growth.UPGRADES
 	var rows: Array = []
 	for s in 4:
 		rows.append([NxContent.STAGES[s], s + 1, (s + 1) * 2, s + 1, Growth.TAMER_RISES * NxContent.TAMER_STEPS * (s + 1), Growth.TAMER_SLOTS[s], Growth.TAMER_ACTIONS[s]])
@@ -325,9 +325,9 @@ static func _growth() -> String:
 		if seen.has(n.name):
 			continue
 		seen[n.name] = true
-		rows.append([n.name, n.text, _stage(n.tier), Training.pool().filter(func(o: Dictionary) -> bool: return o.name == n.name).size()])
-	t += _head("Training") + "Choose freely from the shared plan. Trades can wait. Pay with natural stats and training alone, keeping at least %d HP, %d Movement, %d AP and %d Power.\n" % Training.LEAST + _table(["Training", "Change", "From", "Limit"], rows)
-	t += _head("Battle slots") + "Start with 3 active and 1 passive. Its own skill always takes an active place, or a passive one if it is no card; the others are chosen, a Strike or an announced attack among them. Breakthroughs add active, passive, active. Very good feng shui adds a flexible place. Store unused skills for later.\n"
+		rows.append([n.name, n.text])
+	t += _head("Training") + "A training is one step on a stat, or two steps on one for one step of another; a step is %d HP, %d Movement, %d AP or %d Power. A trade is paid with natural stats and training alone, keeping at least %d HP, %d Movement, %d AP and %d Power. Nothing goes above %d HP, %d Movement, %d AP and %d Power, whatever gives it.\n" % (Training.STEP + Training.LEAST + Training.MOST) + _table(["Training", "Change"], rows)
+	t += _head("Battle slots") + "Start with 3 active and 1 passive. Its own skill always takes an active place, or none if it is no card; the others are chosen, a Strike or an announced attack among them. Breakthroughs add active, passive, active. Very good feng shui adds a flexible place. Store unused skills for later.\n"
 	rows = []
 	var names := {own = "Its own", kin = "Kin", element = "Element", stats = "Stats"}
 	for branch: String in Growth.HELP:

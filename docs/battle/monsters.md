@@ -98,30 +98,32 @@ A monster learns from four pools. What it learns stays in storage until forgotte
 
 ## 5. The Statue
 
-The pool of the Element holds one trait for the Statue ([§3](#3-elements)). It takes a slot and is there for whoever plays from the Statue.
+The pool of the Element holds one trait for the Statue ([§3](#3-elements)). It takes no slot and is there for whoever plays from the Statue.
 
 ## 6. Growth
 
 Four stages of four steps. Lower and High give a Minor, Middle a training, the breakthrough a Major with the growth and the slot of the next stage; the last step, Immortal Completion, gives the fourth Major. In all 8 Minors, 4 trainings, 4 Majors.
 
-**Aptitude** is permanent, drawn with the species' weights. The values below are HP / AP / Movement / Power before training and skills. Stat bonuses of the innate body start at Foundation. Its other traits work from birth.
+**A step** of a stat is 2 HP, 1 Movement, 1 AP or 1 Power. **At most** a monster has 10 HP, 3 Movement, 5 AP and 4 Power, whatever gives it; what goes beyond is lost.
 
-| Aptitude | Qi Gathering | Foundation | Core | Immortal |
-|---|---|---|---|---|
-| Guardian | 2/2/1/1 | 4/2/1/2 | 5/3/1/2 | 7/3/1/2 |
-| Hunter | 2/2/1/1 | 3/2/1/2 | 3/3/2/2 | 4/3/2/2 |
-| Strategist | 2/2/1/1 | 3/2/1/2 | 4/3/1/2 | 4/4/1/2 |
-| Keeper | 2/2/1/1 | 3/2/1/2 | 4/3/1/2 | 4/3/1/3 |
+**Natural growth** is the same for all: Foundation 1 HP, Core 1 HP and 1 AP, Immortal 1 HP. **Aptitude** is permanent, drawn with the species' weights, and gives one step of its stat at Foundation. The values below are HP / AP / Movement / Power before training and skills. Stat bonuses of the innate body start at Foundation. Its other traits work from birth.
 
-**Training** is chosen freely from one plan for all, shown in the Overview: gains twice each, from Core on trades once each. A trade is paid from natural stats and training alone, down to 2 HP, 2 AP, 1 Movement and 1 Power; a training can wait. A [Training Ground](../inner_world/inner_world.md#growing-at-home) can support two additional choices.
+| Aptitude | Its step | Qi Gathering | Foundation | Core | Immortal |
+|---|---|---|---|---|---|
+| Guardian | 2 HP | 2/2/1/1 | 5/2/1/1 | 6/3/1/1 | 7/3/1/1 |
+| Hunter | 1 Movement | 2/2/1/1 | 3/2/2/1 | 4/3/2/1 | 5/3/2/1 |
+| Strategist | 1 AP | 2/2/1/1 | 3/3/1/1 | 4/4/1/1 | 5/4/1/1 |
+| Keeper | 1 Power | 2/2/1/1 | 3/2/1/2 | 4/3/1/2 | 5/3/1/2 |
+
+**Training:** one step on a stat, or a trade: two steps on one stat for one step of another. Any of them can be chosen at every training. A trade is paid from natural stats and training alone, down to the start (2 HP, 2 AP, 1 Movement, 1 Power); nothing is trained beyond the most a stat can be at Immortal. A training can wait. A [Training Ground](../inner_world/inner_world.md#growing-at-home) can support two additional choices.
 
 **Damage** against Copies can rise by one as a Minor from Foundation and by one as a Major, for the Strike and the announcement alike. Power loss is separate.
 
 **Speed** is not trained. Some upgrades add or take up to 3 while the monster carries their skill.
 
-**Learning.** A Minor is a skill or an ordinary upgrade, a Major the mastery, a strong passive, the Statue trait or 1 more damage. An upgrade needs a skill the monster knows. Common, Gifted and Blessed draw up to 2, 3 and 4 options; a home can add one and favour pools. **The third Minor specialises:** beside the draw it offers the missing basic attack and every fitting upgrade of the Strike and the Element. The same choice shows the same draw; what was declined can return. Forgetting gives the choice back and takes its upgrades along.
+**Learning.** A Minor is a skill or an ordinary upgrade, a Major the mastery, a strong passive, the Statue trait or 1 more damage. An upgrade needs a skill the monster knows. Common, Gifted and Blessed draw up to 2, 3 and 4 options; a home can add one and favour pools. Only what can work now is offered: a passive only while a passive place is free. **Fixed places** stand beside the draw: the first Minor offers every skill of its Kin, the third Minor the missing basic attack and every fitting upgrade of the Strike and the Element, a Major from Immortal on the mastery. Where nothing can work, the choice waits. The same choice shows the same draw; what was declined can return. Forgetting gives the choice back and takes its upgrades along.
 
-**Battle slots.** Start with three active and one passive. Its own skill always takes one; the player fills the others from storage and cannot put the last attack away. Foundation adds an active slot, Core a passive and Immortal an active. Very good feng shui adds a flexible slot. Change equipment on the card. A caught monster keeps its rank and learned entries.
+**Battle slots.** Start with three active and one passive. Its own skill always takes an active one if it is a card; as a passive it takes none, nor do its upgrades, its mastery and the trait of its Statue. The player fills the others from storage and cannot put the last attack away. Foundation adds an active slot, Core a passive and Immortal an active. Very good feng shui adds a flexible slot. Change equipment on the card. A caught monster keeps its rank and learned entries.
 
 **One monster, several ways:** the same species can hunt Copies with its Strike or hit Statues with its announced attack. Fifteen species have a preset for each in the setup; Random Battle draws from twelve.
 

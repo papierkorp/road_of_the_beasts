@@ -16,21 +16,20 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-State of 2026-12-30. Work goes on in the main folder on the branch `statue-power`, by the user's wish; `main` stays untouched. The state before the rebuild is commit 56607b7; the rebuild lies in the two commits after it. Read T123 and T91 first, then battle/battle.md §2, battle/monsters.md §6 and inner_world/inner_world.md §5.
+State of 2026-12-30. Work goes on in the main folder on the branch `statue-power`, by the user's wish; `main` stays untouched (two commits further: merge it). Read T123 and T91 first, then battle/battle.md §2 and §4, battle/monsters.md §6 and inner_world/inner_world.md §5.
 
-- **Goal:** simple tactical 3 vs 3, 2–4 rounds on average, two full ways to win, the same species playable in different ways, lasting progression with the inner world and feng shui.
-- **Reviewed again** after the rebuild ([analysis](analyses/2026-12-30-progression-after-rebuild.md)): it holds, with changes. Its proposals are neither decided nor built.
-- **Rebuilt** after a [first review](analyses/2026-12-30-progression.md): four steps a stage, one training plan, the third Minor specialises, a Strike takes Power from an exposed Statue, homes favour pools, choices rest, catching up and practice battles at home.
-- **The AI:** Easy and Normal now make mistakes on purpose, Normal combines two skills instead of three; Hard is as it was.
-- **Played:** the user has no chance against the AI, even on Normal; that was before the mistakes. Whether it was early or late, and to what the user loses, is not known. The pull of Thrash was not understood (T123).
-- **Measured:** nothing of the rebuild. S085 and everything before it measured older rules.
-- **Checked:** 233 gdUnit tests pass headless; the growth card, the overview and the way from the inner world into a practice battle and back run headless. No agent has seen the new card and overview in a window.
-- **Save:** the inner world writes `inner_world_paths.cfg`; older files are read and stay. Old trainings are given back to be chosen anew.
+- **Goal:** tactical 3 vs 3 of 2–4 rounds, two ways to win, species playable in different ways, lasting growth with the inner world.
+- **Decided and built** (all trials, [decisions.md](decisions.md)): a training is a step or two steps for one; at most 10 HP, 3 Movement, 5 AP, 4 Power; Movement new in every turn, 1 at the start; 1 Power at the start; no natural Power at Foundation; a side loses with its last Statue, in Random Battle too (the switch for two fallen Statues stays in the setup as a trial, off); the aptitude gives one step at Foundation; fixed places in a draw; the own skill and the Statue trait take no passive place.
+- **Decided, not built:** what is learned stays (T123); the rule files still describe resting.
+- **Measured** (bots on Normal, indications only): S086 and S087 with the Movement store; S088 compared Power and the win rule: with the last Statue and a Power less 3.8 to 4.7 rounds, the hunter at 38 to 46 of 100. Not measured with Movement per turn.
+- **Played:** the user found Easy making silly mistakes (it ran up and hit its own teammate for 3): question 2.
+- **Independent review** ([analysis](analyses/2026-12-30-statue-power-review.md)): leftovers and proposals, to go through with the user (T123).
+- **Checked:** 233 gdUnit tests pass headless.
 - **Next, in this order:**
-  1. **User:** decide on the proposals of the second review (questions 1 and 2, the others in T123), best before the next play.
-  2. **Agent:** build what is decided, with its tests.
-  3. **User:** play Easy, then Normal, early (ranks 0 to 3) and late (12 to 15), with the same team more than once; grow a monster at home and spar with it (T123, T91).
-  4. **Agent:** measure once the user orders it: hunter against Statue at every stage, then the aptitudes.
+  1. **User:** answer questions 1 and 2; say which proposals of the review to follow.
+  2. **Agent:** build “what is learned stays” and the chosen proposals of the review (T123).
+  3. **User:** play Easy, then Normal, early (ranks 0 to 3) and late (12 to 15); grow a monster at home and spar with it (T123, T91).
+  4. **Agent:** measure once the user orders it, on Hard.
   5. **User:** decide on bringing `statue-power` into `main`. Later T96, T113/T114, T111, T74/T73/T121.
 - **Not looked through:** T74. T87, T96, T107, T113, T114, T116 and T120 may still refer to older progression.
 
@@ -40,8 +39,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Majors: does the own skill stop taking a passive place, and is the mastery always offered from Immortal on? | yes to both | T123 |
-| 2 | Start: does every monster begin with the first skill of its Kin and with 2 Power? | yes to both | T123 |
+| 1 | What is learned stays: for the tamer too; nothing forgotten at home until the pill, the battle setup stays free; extra trainings stay when a Training Ground goes? | yes to all three | T123 |
+| 2 | Easy makes obvious mistakes (ran up, hit its own teammate for 3): keep, or only weaker choices and never harm to its own side? | never harm to its own side; mistakes as weaker choices | T123 |
 | 3 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
 | 4 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
 | 5 | Inner world: what a fitting home gives, time, yield and arrays of parts, how breeding works, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade; breeding by a Bonded array or the Kin's landmark | T90, T92, T93 |
@@ -55,8 +54,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| The new growth in Random Battle, setup and at home, early and late | Whether you go for a Copy of your own accord and follow up on the bare Statue; whether “!” is seen; whether 1 Power at the start is too hard; whether one aptitude is always best; whether the chosen role is reached | T123 |
-| Points and slots on statue-power (Random Battle) | Hover, arrows, movement, immediate damage, Normal AI, both win paths, distinct presets, slots and feng shui, comebacks and length with two Statues to win | T122 |
+| The new growth in Random Battle, setup and at home, early and late | Whether you trade and one stat always wins; whether 1 Movement a turn reaches a Copy; whether the start can answer an attack; whether you follow up on the bare Statue; whether one aptitude is always best | T123 |
+| Points and slots on statue-power (Random Battle) | Hover, arrows, movement, immediate damage, Normal AI, both win paths, distinct presets, slots and feng shui, comebacks and length, lost with the last Statue | T122 |
 | The two smithies (on the map, east along the path: Smithy, Guild Smithy) | Whether walls, furnace, fire and the two floors hold the chosen mood; the size of the room and of the furnaces; the tamer in it; whether things now sit in the room (one light, shadows); in the guild's: doors, stairs, the fade between rooms and storeys | T105 |
 | Great city, east of the village | Scale, paving, kerbs, walls, landmarks, gate access, houses, main hall and walking routes | T74, T73 |
 | The previews of the other rooms | Whether each feels of a wuxia world; whether the pictures stay straight | T74 |

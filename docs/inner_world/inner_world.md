@@ -74,7 +74,7 @@ The tamer's own world, beside the overworld.
 - **Every blueprint has three wishes:** a zone it likes, something beside it that it likes (a ground or a decoration) and something beside it that it does not. A building with a zone in the table of §5 always likes that zone; the others are drawn for each blueprint.
 - **Harmony** is the likes met less the dislikes met. **Good feng shui:** both likes met, the dislike not.
 - **A neighbour touches an edge,** not only a corner; each counts once. Skies and monsters have no wishes and are no neighbours.
-- **Harmony never changes a number of the battle itself:** it changes how well a building works (a slot for the monsters beside it, its yield, the quality of what it makes).
+- **Harmony never changes a number of the battle itself:** it changes how well a building works (a slot or a training for the monsters beside it, its yield, the quality of what it makes).
 - While a building is placed, every wish it meets shows an arrow.
 - What good feng shui gives a workshop, the Spirit Field and the Wind Gate: not defined (T91).
 

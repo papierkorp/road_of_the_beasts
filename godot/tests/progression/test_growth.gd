@@ -71,16 +71,16 @@ func test_every_species_begins_alike_and_gets_body_stats_at_foundation() -> void
 		u = NxBuild.monster(g)
 		var body: Dictionary = NxContent.skill(sp.signature).gives
 		assert_array([u.max_hp, u.movement, u.max_ap, u.power, u.speed]).override_failure_message(id).is_equal([
-			4 + int(body.get("hp", 0)), 1 + int(body.get("movement", 0)), 2 + int(body.get("ap", 0)), 2 + int(body.get("power", 0)),
-			mini(100, sp.speed + int(body.get("speed", 0)))])
+			mini(10, 5 + int(body.get("hp", 0))), mini(3, 1 + int(body.get("movement", 0))), mini(5, 2 + int(body.get("ap", 0))),
+			mini(4, 1 + int(body.get("power", 0))), mini(100, sp.speed + int(body.get("speed", 0)))])
 
 
-func test_natural_growth_and_shared_training() -> void:
+func test_natural_growth_is_alike_but_for_one_step_of_the_aptitude() -> void:
 	var expected := [
-		[[4, 1, 2, 2], [5, 1, 3, 2], [7, 1, 3, 2]],
-		[[3, 1, 2, 2], [3, 2, 3, 2], [4, 2, 3, 2]],
-		[[3, 1, 2, 2], [4, 1, 3, 2], [4, 1, 4, 2]],
-		[[3, 1, 2, 2], [4, 1, 3, 2], [4, 1, 3, 3]]]
+		[[5, 1, 2, 1], [6, 1, 3, 1], [7, 1, 3, 1]],
+		[[3, 2, 2, 1], [4, 2, 3, 1], [5, 2, 3, 1]],
+		[[3, 1, 3, 1], [4, 1, 4, 1], [5, 1, 4, 1]],
+		[[3, 1, 2, 2], [4, 1, 3, 2], [5, 1, 3, 2]]]
 	for profile in 4:
 		var g := _who(&"emberfang")
 		g.profile = profile
@@ -92,47 +92,48 @@ func test_natural_growth_and_shared_training() -> void:
 		for talent in [1, 2, 3]:
 			g.talent = talent
 			var offered := Growth.offers(g, "Training").map(func(o: Array) -> String: return o[1].name)
-			assert_array(offered).is_equal(["Conditioning", "Endurance"])
-		_learn(g, "stat_conditioning_1")
+			assert_array(offered).is_equal(["Vitality", "Swiftness", "Focus", "Firm Stone"])      # no trade below the start
+		_learn(g, "stat_hp_1")
 		assert_int(Growth.points_left(g)).is_equal(0)
-		assert_int(NxBuild.monster(g).max_hp).is_equal(3)
+		assert_int(NxBuild.monster(g).max_hp).is_equal(4)
 
 
-func test_only_forced_positive_training_is_automatic() -> void:
-	var g := _who(&"emberfang", [], 5)
-	Growth.at_home(g, Growth.all_helps())
-	assert_int(Growth.points(g)).is_equal(3)
-	assert_array(Growth.auto_train(g, Growth.all_helps())).is_empty()
-	_learn(g, "stat_endurance_1")
-	_learn(g, "stat_endurance_2")
-	assert_array(Growth.auto_train(g, Growth.all_helps())).is_equal(["Conditioning"])
-	g.rank = 7
-	assert_array(Growth.auto_train(g, Growth.all_helps())).is_empty()
-	assert_int(Growth.points_left(g)).is_equal(1)
-
-
-func test_trades_have_a_price_and_refund_if_a_prerequisite_is_forgotten() -> void:
-	var g := _who(&"emberfang", [], 6)
-	assert_str(_why(g, "stat_bond_1")).is_equal("from Core")
-	g.rank = 7
-	assert_str(_why(g, "stat_bulwark_1")).is_equal("it has too little to give")
-	_learn(g, "stat_endurance_1")
-	_learn(g, "stat_bulwark_1")
-	assert_int(NxBuild.monster(g).max_hp).is_equal(8)
-	assert_int(Growth.points_left(g)).is_equal(0)
-	Growth.forget(g, "stats", "stat_endurance_1")
-	assert_int(Growth.points_left(g)).is_equal(2)
+func test_the_choice_of_training_does_not_shrink() -> void:
+	var g := _who(&"emberfang", [], 13)
 	g.profile = 1
-	assert_str(_why(g, "stat_discipline_1")).is_equal("it has too little to give")
-	_learn(g, "stat_conditioning_1")
-	_learn(g, "stat_discipline_1")
-	assert_array([NxBuild.monster(g).max_hp, NxBuild.monster(g).max_ap]).is_equal([2, 4])
+	for id in ["stat_power_1", "stat_hp_1", "stat_ap_for_hp_1"]:
+		_learn(g, id)
+	assert_int(Growth.points_left(g)).is_equal(1)
+	assert_int(Growth.offers(g, "Training").size()).is_greater_equal(8)
+	assert_array(Growth.auto_train(g, Growth.all_helps())).is_empty()
+
+
+func test_a_trade_is_two_steps_for_one_and_nothing_passes_the_most() -> void:
+	var g := _who(&"emberfang", [], 5)
+	g.profile = 1                                                  # Hunter: 3 HP, 2 Movement, 2 AP, 1 Power
+	assert_str(_why(g, "stat_power_for_hp_1")).is_equal("it has too little to give")      # 1 HP is below the start
+	_learn(g, "stat_hp_1")
+	_learn(g, "stat_ap_for_hp_1")
+	assert_array([NxBuild.monster(g).max_hp, NxBuild.monster(g).max_ap]).is_equal([3, 4])
+	assert_int(Growth.points_left(g)).is_equal(0)
+	Growth.forget(g, "stats", "stat_hp_1")                         # the trade can no longer be paid
+	assert_int(Growth.points_left(g)).is_equal(2)
+	assert_array([NxBuild.monster(g).max_hp, NxBuild.monster(g).max_ap]).is_equal([3, 2])
+	g.rank = 13
+	_learn(g, "stat_movement_1")                                  # 3 Movement, the most
+	assert_str(_why(g, "stat_movement_2")).is_equal("it has too little to give")
+	assert_str(_why(g, "stat_ap_for_movement_1")).is_empty()                         # 5 AP at Immortal, the most
+	assert_str(_why(g, "stat_power_for_movement_1")).is_empty()
+	_learn(g, "stat_power_for_movement_1")
+	assert_str(_why(g, "stat_power_for_hp_1")).is_equal("it has too little to give")         # 5 Power at Immortal
+	var u := NxBuild.monster(g)
+	assert_array([u.movement, u.power, u.max_ap]).is_equal([2, 3, 3])
 
 
 func test_lost_training_capacity_rests_and_returns() -> void:
 	var g := _who(&"emberfang")
 	Growth.at_home(g, Growth.all_helps())
-	var ids := ["stat_conditioning_1", "stat_endurance_1", "stat_conditioning_2", "stat_endurance_2", "stat_discipline_1", "stat_bond_1"]
+	var ids := ["stat_hp_1", "stat_movement_1", "stat_movement_2", "stat_ap_1", "stat_power_1", "stat_power_2"]
 	for id in ids:
 		_learn(g, id, Growth.all_helps())
 	assert_int(Growth.points(g)).is_equal(6)
@@ -140,10 +141,10 @@ func test_lost_training_capacity_rests_and_returns() -> void:
 	Growth.at_home(g, {stats = ["home"]})
 	Growth.trim(g)
 	assert_array(Growth.resting(g)).is_equal(ids.slice(4))
-	assert_array([NxBuild.monster(g).max_hp, NxBuild.monster(g).power]).is_equal([9, 2])
+	assert_array([NxBuild.monster(g).max_hp, NxBuild.monster(g).power]).is_equal([9, 1])
 	Growth.at_home(g, Growth.all_helps())
 	assert_array(Growth.resting(g)).is_empty()
-	assert_array([NxBuild.monster(g).max_hp, NxBuild.monster(g).power]).is_equal([5, 3])
+	assert_array([NxBuild.monster(g).max_hp, NxBuild.monster(g).power]).is_equal([9, 3])
 
 
 func test_focused_draws_and_specialization() -> void:
@@ -151,7 +152,11 @@ func test_focused_draws_and_specialization() -> void:
 	var fits := {focus = ["kin", "element"]}
 	var first := Growth.offers(g, "Minor", fits)
 	assert_array(Growth.offers(g, "Minor", fits)).is_equal(first)
-	assert_array(first.map(func(pair: Array) -> String: return pair[0])).is_equal(["kin", "element"])
+	assert_array(first.slice(0, 2).map(func(pair: Array) -> String: return pair[0])).is_equal(["kin", "element"])
+	var kin := ["learn_maul", "learn_pounce", "learn_drive"]       # the first Minor: every skill of its Kin beside the draw
+	for id in kin:
+		assert_bool(first.any(func(pair: Array) -> bool: return pair[1].id == id)).override_failure_message(id).is_true()
+	assert_bool(first.slice(2).all(func(pair: Array) -> bool: return kin.has(pair[1].id))).is_true()
 	_learn(g, "learn_pounce")
 	_learn(g, "learn_maul")
 	assert_bool(Growth.specializing(g)).is_true()
@@ -169,9 +174,9 @@ func test_saves_preserve_stage_and_refund_unknown_nodes() -> void:
 	for rank in 20:
 		assert_int(Growth.stage(Growth.rank_from_five(rank))).is_equal(Growth.stage(rank, 5))
 	var g := _who(&"emberfang", ["learn_pounce", "elem_up3@roar"], 7)
-	g.nodes.merge({"stat_poise_1": "", "stat_conditioning_1": "", "elem_up2": "blaze"})
+	g.nodes.merge({"stat_poise_1": "", "stat_hp_1": "", "elem_up2": "blaze"})
 	Growth.trim(g)
-	assert_array(g.nodes.keys()).is_equal(["learn_pounce", "elem_up3", "stat_conditioning_1"])
+	assert_array(g.nodes.keys()).is_equal(["learn_pounce", "elem_up3", "stat_hp_1"])
 	assert_int(Growth.points_left(g)).is_equal(1)
 
 
@@ -280,14 +285,16 @@ func test_what_is_taken_out_costs_nothing_and_takes_the_upgrades_of_its_skill_al
 
 
 func test_flex_slot_can_change_without_erasing_skills() -> void:
-	var g := _who(&"emberfang", ["kin_passive", "elem_statue", "art_eager"])
+	var g := _who(&"emberfang", ["kin_passive", "art_reserve", "elem_statue"])      # the trait of its Statue takes no place
+	assert_str(_why(g, "art_eager")).is_equal("no passive place")      # only what can work is offered
 	Growth.at_home(g, {harmony = 1})
 	assert_int(Growth.active_limit(g)).is_equal(6)
 	g.flex_passive = true
+	_learn(g, "art_eager")
 	assert_int(Growth.passives(g).size()).is_equal(3)
 	Growth.at_home(g, {harmony = 0})
 	assert_int(Growth.passives(g).size()).is_equal(2)
-	assert_int(g.nodes.size()).is_equal(3)
+	assert_int(g.nodes.size()).is_equal(4)
 
 
 func test_what_is_gone_breaks_the_bond_and_the_slots_are_free_again() -> void:
@@ -426,7 +433,8 @@ func test_a_lower_rank_takes_back_what_was_learned_last() -> void:
 	var rng := RandomNumberGenerator.new()
 	for id in NxContent.species_ids():
 		var g := Growth.random_monster(id, LAST, rng)
-		assert_array([Growth.left(g), Growth.points_left(g)]).override_failure_message(id).is_equal([0, 0])
+		assert_int(Growth.points_left(g)).override_failure_message(id).is_equal(0)
+		assert_bool(Growth.left(g) == 0 or Growth.open(g).is_empty()).override_failure_message(id).is_true()      # a choice waits while nothing could work
 		assert_int(NxBuild.monster(g).skills.size()).is_between(2, Growth.CARDS)
 		for rank: int in [13, 6, 1, 0]:
 			g.rank = rank
@@ -512,7 +520,8 @@ func test_the_presets_fill_their_rewards_and_differ() -> void:
 		for k in 2:
 			var g := _who(id)
 			assert_array(Growth.follow(g, k)).override_failure_message(id).is_empty()
-			assert_array([Growth.left(g), Growth.points_left(g)]).is_equal([0, 0])
+			assert_int(Growth.points_left(g)).is_equal(0)
+			assert_bool(Growth.left(g) == 0 or Growth.open(g).is_empty()).override_failure_message(id).is_true()
 			both.append(g.nodes.keys().filter(func(n: String) -> bool: return not Growth.is_stat(n)))
 			g = _who(id, [], 4)
 			Growth.follow(g, k)                                        # as far as its rank goes
@@ -555,7 +564,7 @@ func test_two_builds_fill_the_same_slots_and_need_a_home_that_fits() -> void:
 
 func test_a_save_from_before_the_slots_loses_what_is_no_more() -> void:
 	var g := {species = &"emberfang", talent = 2, nature = &"nature_brawler", specials = ["sp_veil", "sp_edge"], rank = LAST,
-			nodes = {"stat_hp_1": 1, "roar_up1": 1, "learn_pounce": 1, "stat_ap_1": 1, "elem_up1": 1}, bonds = {}, carried = [&"pounce"]}
+			nodes = {"stat_conditioning_1": 1, "roar_up1": 1, "learn_pounce": 1, "stat_discipline_1": 1, "elem_up1": 1}, bonds = {}, carried = [&"pounce"]}
 	Growth.trim(g)
 	assert_that(g.nodes).is_equal({"learn_pounce": ""})
 	assert_array(g.carried).is_equal([&"teardown", &"pounce"])         # the attack it always has with it stays

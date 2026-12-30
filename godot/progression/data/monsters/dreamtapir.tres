@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1")
-id = &"nightpanther"
-display_name = "Nightpanther"
+id = &"dreamtapir"
+display_name = "Dreamtapir"
 look_kin = 0
 look_body = "tiger"
 look_color = Color(0.2, 0.2, 0.28, 1)

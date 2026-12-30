@@ -22,7 +22,7 @@ extends SceneTree
 #   plan=a[:b]        how a side fills its slots: `any` (at random; a species with ways goes one of them), `way1`, `way2`
 #                     (as written down), `random` (at random, whatever is written down), `attack` (the pool of the
 #                     Element first), `position` (the pool of the Kin first), `own` (its own first)
-#   stats=a+a[:…]     the trainings a side takes, in this order, by name (`conditioning`, `endurance`, `bond`: `Training.PLAN`)
+#   stats=a+a[:…]     the trainings a side takes, in this order, by stat, one step each (`hp`, `movement`, `ap`, `power`: `Training.FIELDS`)
 #   take=id+id[:…]    what a side takes before all else (`elem_up2@blaze`: an upgrade with the skill it goes on)
 #   ban=id+id[:…]     nodes a side does not take; an id that ends in `*` bans every node that begins so (`stat_*`)
 #   With `mirror`, a side two with another plan, stats or nodes to take keeps the monster of side one (species, talent,

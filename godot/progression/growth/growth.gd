@@ -309,6 +309,8 @@ static func why_not(g: Dictionary, branch: String, n: Dictionary, fits := {}, al
 		unit = NxBuild.monster(g, true)
 	if not is_tamer(g) and n.effect == "trait" and unit.traits.has(StringName(n.target)):
 		return "already has this passive"
+	if not is_tamer(g) and is_passive(n) and passives_learned(g) >= passive_limit(g):
+		return "no passive place"
 	if not is_tamer(g) and n.effect == "learn" and unit.skills.any(func(c: Dictionary) -> bool: return c.id == StringName(n.target)):
 		return "it knows this skill"
 	if not is_tamer(g) and cards_for(g, n, unit).is_empty():
@@ -659,6 +661,9 @@ static func spend(g: Dictionary, rng: RandomNumberGenerator, choose := Callable(
 		var from := open(g)
 		if choose.is_valid():
 			from = choose.call(from)
+		if first_minor(g):                    # its first Minor is a skill of its Kin, as the card offers it
+			var kin := from.filter(func(x: Array) -> bool: return fixed_place(g, "Minor", x))
+			from = kin if not kin.is_empty() else from
 		if from.is_empty():
 			break
 		var pick: Array = from[rng.randi_range(0, from.size() - 1)]
@@ -720,12 +725,21 @@ static func remaining(g: Dictionary, big: bool) -> int:
 	return earned(g, big) - in_slots(g).filter(func(id: String) -> bool: return major(id) == big).size()
 
 
+## A passive that needs a passive place. Its own skill, its upgrades, its mastery and the trait of its Statue take none:
+## they always work.
 static func is_passive(n: Dictionary) -> bool:
-	return n.effect in ["trait", "gift"] and not n.has("on")
+	return n.effect in ["trait", "gift"] and not n.has("on") and not String(n.id).begins_with("own_up") \
+			and not n.id in ["own_mastery", "elem_statue"]
 
 
 static func passive_limit(g: Dictionary) -> int:
-	return 1 + int(stage_of(g) >= 3) + int(g.get("harmony", 0) > 0 and g.get("flex_passive", false)) - int(NxContent.skill(NxContent.species(g.species).signature).kind == &"passive")
+	return 1 + int(stage_of(g) >= 3) + int(g.get("harmony", 0) > 0 and g.get("flex_passive", false))
+
+
+## How many passives it has learned that need a place; its own skill takes none.
+static func passives_learned(g: Dictionary) -> int:
+	var taken := active(g)
+	return all_nodes(g).filter(func(n: Dictionary) -> bool: return is_passive(n) and taken.has(n.id)).size()
 
 
 static func active_limit(g: Dictionary) -> int:
@@ -782,13 +796,31 @@ static func offers(g: Dictionary, kind: String, fits := {}) -> Array:
 			out.append(pick)
 	while not choices.is_empty() and out.size() < width:
 		out.append(choices.pop_at(rng.randi_range(0, choices.size() - 1)))
-	if kind == "Minor" and specializing(g):
-		var attacks := NxContent.attacks(NxContent.species(g.species))
-		for pair: Array in choices:
-			var n: Dictionary = pair[1]
-			if n.get("pool", "") in ["strike", "elem"] or n.effect == "learn" and attacks.has(StringName(n.target)):
-				out.append(pair)
+	for pair: Array in choices:               # fixed places beside the draw
+		if fixed_place(g, kind, pair):
+			out.append(pair)
 	return out
+
+
+## Whether an entry is always offered: at the first Minor the skills of its Kin, at the third its attacks and their
+## upgrades, at a Major from Immortal on its mastery.
+static func fixed_place(g: Dictionary, kind: String, pair: Array) -> bool:
+	var n: Dictionary = pair[1]
+	if kind == "Major":
+		return n.get("mastery", false)
+	if kind != "Minor" or is_tamer(g):
+		return false
+	var sp := NxContent.species(g.species)
+	if first_minor(g):
+		return pair[0] == "kin" and n.effect == "learn" and NxContent.tree(sp.kin).skills.has(StringName(n.target))
+	if specializing(g):
+		return n.get("pool", "") in ["strike", "elem"] or n.effect == "learn" and NxContent.attacks(sp).has(StringName(n.target))
+	return false
+
+
+## The first Minor, which offers every skill of its Kin beside the draw.
+static func first_minor(g: Dictionary) -> bool:
+	return not is_tamer(g) and remaining(g, false) > 0 and earned(g, false) == remaining(g, false)
 
 
 ## The third Minor belongs to Foundation. It can always be spent directly on an eligible basic attack or upgrade.
@@ -799,7 +831,7 @@ static func specializing(g: Dictionary) -> bool:
 ## The growth card calls this on an advance or after training, never when the player just refunded a choice.
 static func auto_train(g: Dictionary, fits: Dictionary) -> Array[String]:
 	var names: Array[String] = []
-	if is_tamer(g) or stage_of(g) >= Training.TRADE_STAGE:
+	if is_tamer(g):
 		return names
 	while points_left(g) > 0:
 		var options := offers(g, "Training", fits)

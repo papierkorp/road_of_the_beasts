@@ -14,7 +14,7 @@ const TERRAIN := [
 static func rules() -> Array:
 	return [
 		["The aim", [
-			"Every monster has a [b]Statue[/b] with [b]Power[/b] · lost: two Statues down in Random Battle · setup can require all three",
+			"Every monster has a [b]Statue[/b] with [b]Power[/b] · a side has lost with its last Statue",
 			"Announce attacks on a Statue, or fell its Copies and follow up with a Strike",
 			"A Statue has no turn · it calls a [b]Copy[/b] of its monster, and the Copy fights",
 			"Nothing is rolled · nothing is hidden · the board shows what will happen",

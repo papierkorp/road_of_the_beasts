@@ -64,7 +64,7 @@ func _ready() -> void:
 	bar.add_child(two)
 	var fallen := CheckBox.new()
 	fallen.text = "Two fallen Statues end it"
-	fallen.tooltip_text = "To try out: a side with three monsters has lost once two of its Statues have fallen. Else its last one decides."
+	fallen.tooltip_text = "A trial, off by default: a side with three monsters has lost once two of its Statues have fallen. Else its last one decides."
 	fallen.button_pressed = NxSession.fallen_lose > 0
 	fallen.toggled.connect(func(on: bool): NxSession.fallen_lose = 2 if on else 0)
 	bar.add_child(fallen)

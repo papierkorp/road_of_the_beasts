@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d1783wnbrcw0h"
-path="res://.godot/imported/marshheron.png-d51c163db9dfe119be20e68aecbc9d01.ctex"
+uid="uid://dcrxuw5g421o2"
+path="res://.godot/imported/marshfisher_normal.jpg-f3d9e8fb810afd555c5db78c43d66dd0.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "9739e41a9a3d3e13fb1e4200098e1a32"
 }
 
 [deps]
 
-source_file="res://look/figures/monsters/marshheron.png"
-dest_files=["res://.godot/imported/marshheron.png-d51c163db9dfe119be20e68aecbc9d01.ctex"]
+source_file="res://look/figures/monsters/marshfisher_normal.jpg"
+dest_files=["res://.godot/imported/marshfisher_normal.jpg-f3d9e8fb810afd555c5db78c43d66dd0.ctex"]
 
 [params]
 

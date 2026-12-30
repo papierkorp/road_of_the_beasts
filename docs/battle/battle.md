@@ -6,7 +6,7 @@
 
 ## 1. The Idea
 
-- **Each monster has a Statue with Power.** In three against three, lose two Statues and the battle ends (§4).
+- **Each monster has a Statue with Power.** A side that loses its last Statue loses the battle (§4).
 - **Two ways to fell a Statue:** announce attacks on it, or fell its Copies and follow up with a Kin Strike. Both take its Power and they add up.
 - **A push or Strike acts at once.** An announced attack acts at the start of its Copy's next turn. Others can leave, push the attacker or push someone into its squares.
 - **Two moments, no others:** when you do it · at the start of a Copy's turn.
@@ -73,7 +73,7 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 
 **The edge falls:** at the start of round 6 and of every third round after it the outermost ring of the board falls, with all that stands on it, Statues too, whatever guards it: 7 × 7 becomes 5 × 5, then 3 × 3, then one square; 5 × 5 becomes 3 × 3, then one square. The ring is marked in the round before. The new edge blocks like the old one. When the last Statues of both sides fall together, it is a draw.
 
-**Victory:** a side loses with its last Statue, or its second in three against three (on by default, switch in setup).
+**Victory:** a side loses with its last Statue.
 
 ## 5. Skills
 

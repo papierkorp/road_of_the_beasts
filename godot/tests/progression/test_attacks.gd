@@ -90,7 +90,8 @@ func test_every_way_to_get_a_monster_holds_with_any_start() -> void:
 				for g: Dictionary in [wild, hatched]:
 					assert_int(_attacks(g)).override_failure_message("%s %s %d" % [id, start, rank]).is_greater_equal(1)
 					assert_int(_ids(g).size()).is_less_equal(Growth.active_limit(g))
-				assert_array([Growth.left(wild), Growth.points_left(wild)]).is_equal([0, 0])
+				assert_int(Growth.points_left(wild)).is_equal(0)
+				assert_bool(Growth.left(wild) == 0 or Growth.open(wild).is_empty()).is_true()      # a choice waits while nothing could work
 				wild.rank = 0
 				Growth.trim(wild)
 				assert_int(_attacks(wild)).is_greater_equal(1)

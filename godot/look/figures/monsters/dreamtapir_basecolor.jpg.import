@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://blnu82fms0pqe"
-path="res://.godot/imported/rapidotter.png-8f2a96aeee0e5604c05803204181fed0.ctex"
+uid="uid://2i3005k2y1id"
+path="res://.godot/imported/dreamtapir_basecolor.jpg-0365fbf3f1588355513b756832996851.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "a9bb057cb1952d2ef4d7f8dd49a54955"
 }
 
 [deps]
 
-source_file="res://look/figures/monsters/rapidotter.png"
-dest_files=["res://.godot/imported/rapidotter.png-8f2a96aeee0e5604c05803204181fed0.ctex"]
+source_file="res://look/figures/monsters/dreamtapir_basecolor.jpg"
+dest_files=["res://.godot/imported/dreamtapir_basecolor.jpg-0365fbf3f1588355513b756832996851.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dur8k7tshetb3"
-path="res://.godot/imported/thicketboar.png-fd859b7475bf0eb103ae8aa46c7081b7.ctex"
+uid="uid://blnu82fms0pqe"
+path="res://.godot/imported/rapidskimmer.png-b456ef294458bb638ac1c361ca5964b6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://look/figures/monsters/thicketboar.png"
-dest_files=["res://.godot/imported/thicketboar.png-fd859b7475bf0eb103ae8aa46c7081b7.ctex"]
+source_file="res://look/figures/monsters/rapidskimmer.png"
+dest_files=["res://.godot/imported/rapidskimmer.png-b456ef294458bb638ac1c361ca5964b6.ctex"]
 
 [params]
 
