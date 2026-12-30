@@ -24,6 +24,7 @@ State of 2026-12-30. Work goes on on `main`; `statue-power` is merged into it an
 - **Measured** (bots on Normal, indications only): S086 and S087 with the Movement store; S088 compared Power and the win rule: with the last Statue and a Power less 3.8 to 4.7 rounds, the hunter at 38 to 46 of 100. Not measured with Movement per turn.
 - **Also built after the review:** offers stay drawn; both own masteries offered at Immortal, one taken; exposure in one sentence; no Last Stand; a slip of Easy or Normal never costs its own side; leftovers deleted.
 - **Independent review:** [analysis](analyses/2026-12-30-statue-power-review.md); its resting machinery goes with “what is learned stays”.
+- **Reading test:** [analysis](analyses/2026-12-30-battle-reading-test.md), 30 unclear points, no task yet.
 - **Checked:** 233 gdUnit tests pass headless.
 - **Next, in this order:**
   1. **User:** play Easy, then Normal, early (ranks 0 to 3) and late (12 to 15); grow a monster at home and spar with it (T123, T91).
