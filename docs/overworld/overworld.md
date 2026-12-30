@@ -49,6 +49,6 @@ Working values, to be tried in the game. The first stage needs about 194 materia
 - How long the first stage takes.
 - The map: its form, its regions and what opens the way from one to the next.
 - How much Qi a battle gives, whether each gets all of it or they share, how much a step costs, how many spirit stones a tamer gives.
-- The milestones, the breakthroughs of the tamer, and whether pills, quests or places give up to two extra training choices (T123).
+- The milestones and the breakthroughs of the tamer.
 - The ranks of the sects and guilds.
 - Items.

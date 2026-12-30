@@ -2574,6 +2574,8 @@ func _dash(u: NxUnit, card: Dictionary, dir: int) -> void:
 			_enter(u, last, "dash")
 		_hits = 1
 		return
+	# A Strike that runs on over who fell must not find the Statue bare that this Copy guarded as it began.
+	var bare: Array = units.filter(exposed)
 	for k in int(card.reach):
 		var c := u.pos + DIRS[dir]
 		if card.also == &"breach" and inside(c) and ground(c) == BLOCK:
@@ -2585,7 +2587,7 @@ func _dash(u: NxUnit, card: Dictionary, dir: int) -> void:
 		if t != null:
 			_struck.append([t, c])
 			var amount := _damage_to(u, card, t)
-			if amount > 0:
+			if amount > 0 and (not t.statue or not card.get("strike", false) or bare.has(t)):
 				_blow(t, amount, u, card)
 			if t.alive and skill_push(u, card) > 0:
 				_push(t, DIRS[dir], skill_push(u, card))

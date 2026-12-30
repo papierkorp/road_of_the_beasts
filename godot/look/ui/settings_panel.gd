@@ -29,9 +29,9 @@ func _ready() -> void:
 	_size.item_selected.connect(func(i: int): GameSettings.set_size_index(i))
 	for level in ["Easy", "Normal", "Hard"]:
 		_difficulty.add_item(level)
-	_difficulty.set_item_tooltip(0, "Steps and one monster skill a turn, no tamer.")
-	_difficulty.set_item_tooltip(1, "Steps and up to three skills a turn, at most one of them by the tamer.")
-	_difficulty.set_item_tooltip(2, "Plans the full turn, including combinations with the tamer.")
+	_difficulty.set_item_tooltip(0, "One monster skill a turn, no tamer. Often misses its best turn.")
+	_difficulty.set_item_tooltip(1, "Up to two skills a turn, one of them by the tamer at most. Sometimes misses its best turn.")
+	_difficulty.set_item_tooltip(2, "Plans the full turn with the tamer, thinks of your answer and misses nothing.")
 	_difficulty.item_selected.connect(GameSettings.set_difficulty)
 	_volume.value_changed.connect(func(v: float): GameSettings.set_volume(v))
 	_back.visible = with_back

@@ -8,9 +8,11 @@
 ## For the user to decide
 
 1. **Announced attacks of 1 damage.** Wail, Mite Bite and Leech Tide announce 1 instead of 2, against the even start. Draft: keep it for Leech Tide and Wail, which do more besides; look at Mite Bite.
+2. **Thrash** (Sweep, pulls 1) moves nobody from the square ahead, for its user stands there; only the two corners move, straight back. Draft: a line of 2, after a look at Claw Grip of Aquatic; and arrows in the preview for every pull, squares without effect paler.
 
 ## Waiting for the user's battles, early and late
 
+- **Played:** the AI left no chance, even on Normal; Easy and Normal now make mistakes. Are both beatable, at which ranks not, and do the mistakes look human or silly?
 - How often can a hunter reach an exposed Statue before replacement? Compare 1 or 2 Power at the start: at 1 the first fallen Copy fells its Statue in Qi Gathering. Not measured: the row with 2 was run without its switch.
 - Timing of exposure, swallowed Copies, friendly fire, no Bodyguard or tamer Bond on exposed Strikes, Split requiring spare Power. Check whether these interactions are legible.
 - Is a Guardian too tough late, 1 AP more for the Strategist too good, Speed worth its price?
@@ -27,6 +29,7 @@
 
 ## To do
 
+- A probe script that went from the inner world into a practice battle and back aborted on quitting headless ("corrupted size"); the same way in other scripts did not, 11 of 11. Watch for a crash when closing the game after a practice battle.
 - A long measurement only on the user's order, with the questions that come from playing.
 - A rare hang while drawing thousands of monsters in probe scripts: seen three times, not reproduced, cause unknown. Put off by the user. Every long run needs a `timeout`.
 - Not tried after the AI moved to a thread: Quick Hand, restart by the pause menu, the phone, a real window.

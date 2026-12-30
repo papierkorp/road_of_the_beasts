@@ -1679,7 +1679,7 @@ func test_ai_levels_limit_combinations() -> void:
 	assert_bool(easy.any(func(a: Dictionary) -> bool: return a.type == "tamer")).is_false()
 	assert_int(easy.filter(func(a: Dictionary) -> bool: return a.type == "skill").size()).is_less_equal(1)
 	var normal := NxAi.plan(x, 1).filter(func(a: Dictionary) -> bool: return a.type != "step")
-	assert_int(normal.size()).is_less_equal(3)
+	assert_int(normal.size()).is_less_equal(2)
 	assert_int(normal.filter(func(a: Dictionary) -> bool: return a.type == "tamer").size()).is_less_equal(1)
 	assert_array(NxAi.plan(x, 2)).is_equal(NxAi.plan(x))
 

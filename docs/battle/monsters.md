@@ -102,7 +102,7 @@ The pool of the Element holds one trait for the Statue ([§3](#3-elements)). It 
 
 ## 6. Growth
 
-Four stages of four steps each. Lower and High give a Minor, Middle gives training. A breakthrough gives a Major and immediately brings the next stage's growth and slot. The last step is Immortal Completion and gives the fourth Major. Total: eight Minors, four trainings and four Majors.
+Four stages of four steps. Lower and High give a Minor, Middle a training, the breakthrough a Major with the growth and the slot of the next stage; the last step, Immortal Completion, gives the fourth Major. In all 8 Minors, 4 trainings, 4 Majors.
 
 **Aptitude** is permanent, drawn with the species' weights. The values below are HP / AP / Movement / Power before training and skills. Stat bonuses of the innate body start at Foundation. Its other traits work from birth.
 
@@ -113,23 +113,23 @@ Four stages of four steps each. Lower and High give a Minor, Middle gives traini
 | Strategist | 2/2/1/1 | 3/2/1/2 | 4/3/1/2 | 4/4/1/2 |
 | Keeper | 2/2/1/1 | 3/2/1/2 | 4/3/1/2 | 4/3/1/3 |
 
-**Training** is chosen directly from one shared plan, shown in Overview. Positive entries can be taken twice each. From Core, optional trades can be taken once each. Pay with natural stats and training alone, leaving at least 2 HP, 2 AP, 1 Movement and 1 Power. A [Training Ground](../inner_world/inner_world.md#growing-at-home) can support two additional choices.
+**Training** is chosen freely from one plan for all, shown in the Overview: gains twice each, from Core on trades once each. A trade is paid from natural stats and training alone, down to 2 HP, 2 AP, 1 Movement and 1 Power; a training can wait. A [Training Ground](../inner_world/inner_world.md#growing-at-home) can support two additional choices.
 
 **Damage** against Copies can rise by one as a Minor from Foundation and by one as a Major, for the Strike and the announcement alike. Power loss is separate.
 
 **Speed** is not trained. Some upgrades add or take up to 3 while the monster carries their skill.
 
-**Learning.** Eight Minors cover skills and ordinary upgrades. Four Majors cover mastery, strong passives, the Statue trait or 1 more damage for an announced attack or a Strike. Upgrades require a known target, equipped or stored. Common, Gifted and Blessed draw up to 2, 3 and 4 eligible options respectively. A home can add one and favour particular pools. For the third Minor, all eligible missing basic attacks and Strike and Element upgrades are available alongside the draw. Reopening the same choice with the same prerequisites preserves the draw. Declined options can return. Forgetting refunds the choice and removes dependent upgrades.
+**Learning.** A Minor is a skill or an ordinary upgrade, a Major the mastery, a strong passive, the Statue trait or 1 more damage. An upgrade needs a skill the monster knows. Common, Gifted and Blessed draw up to 2, 3 and 4 options; a home can add one and favour pools. **The third Minor specialises:** beside the draw it offers the missing basic attack and every fitting upgrade of the Strike and the Element. The same choice shows the same draw; what was declined can return. Forgetting gives the choice back and takes its upgrades along.
 
 **Battle slots.** Start with three active and one passive. Its own skill always takes one; the player fills the others from storage and cannot put the last attack away. Foundation adds an active slot, Core a passive and Immortal an active. Very good feng shui adds a flexible slot. Change equipment on the card. A caught monster keeps its rank and learned entries.
 
-**One monster, several ways:** the same species can hunt Copies with its Strike or stand back and hit Statues with its announced attack. Fifteen species have two presets in setup, the first a hunter with an upgraded Strike, the second built on the announced attack. Random Battle draws from twelve.
+**One monster, several ways:** the same species can hunt Copies with its Strike or hit Statues with its announced attack. Fifteen species have a preset for each in the setup; Random Battle draws from twelve.
 
 **Two builds:** a monster whose home fits its Kin and its Element in all four things ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)), or that is bound to the Heart, keeps two builds and changes between them.
 
 ## 7. Talent and Foreign Skills
 
-**Talent** is drawn when a monster spawns and seen when it is caught. It widens the draw without changing base stats. whatever the talent, a monster takes **one** foreign skill at most.
+**Talent** is drawn when a monster spawns and seen when it is caught. It widens the skill draws ([§6](#6-growth)) and the choice of foreign skills, never the stats; a monster takes **one** foreign skill at most.
 
 | Talent | Foreign skills to choose from | Of 100 monsters |
 |---|---|---|

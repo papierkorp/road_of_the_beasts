@@ -16,9 +16,7 @@
 - **Which monster a pool serves:** the first that learns by it; it is free again when that branch is empty. If the pool goes and another free one touches the home, that one takes over.
 - **A monster in the setup of the battle** has its special branch open, as a wild one has.
 - **Catching** does not lead into the inner world yet, so what a caught monster brings along is only a rule.
-
 - **Moving:** a click without a tool takes up what stands; two homes for one monster each change their monsters; a home grows over all free squares that join it and are of its Kin and Element. Between two full larger homes one monster still goes by the pasture.
-
 - **Trial values:** Kin, own, Element and foreign focus order rotating by pick. One bonus training at Foundation and a second with harmony at Core. Catch-up to the previous stage's High on either matching ground or zone. Sparring opponents match each resident's rank.
 - **Moving and releasing:** does the resting preview make clear how to recover a build?
 

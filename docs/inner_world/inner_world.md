@@ -90,7 +90,7 @@ How they are built and whether they have levels: not defined (T91).
 |---|---|---|
 | Heart of the World | — | stands from the start; the land grows from it; the pasture of the monsters without a home; opens every pool of the one monster bound to it |
 | Meditation Pavilion | Shadow | gives the tamer 1 rise, with good feng shui 2 |
-| Training Ground | by blueprint | one extra training from Foundation at a touching home, a second from Core with good feng shui |
+| Training Ground | by blueprint | one extra training from Foundation at a touching home, a second from Core with good feng shui; on the ground of the Kin it favours Kin offers |
 | Lotus Pool | by blueprint | gives one monster whose home it touches the two skills of the Element in whose zone the pool stands, as foreign skills to choose from |
 | Alchemy Cauldron | Fire | pills made at home (T87) |
 | Forging Furnace | Metal | worn pieces made at home (T88) |
@@ -102,7 +102,7 @@ How they are built and whether they have levels: not defined (T91).
 
 ### Growing at Home
 
-- **Speaking to a monster** opens its card with its stats and its four pools, where its choices and battle slots ([monsters.md §6](../battle/monsters.md#6-growth)) are filled. **The Heart** lists the tamer and every monster, those on the pasture too, and leads to the card, to where a monster lives, or to its side. In the saved world, choose one to three residents for a practice battle with the tamer against opponents of matching ranks.
+- **Speaking to a monster** opens its card with its stats and its four pools, where its choices and battle slots ([monsters.md §6](../battle/monsters.md#6-growth)) are filled. **The Heart** lists the tamer and every monster, those on the pasture too, and leads to the card, to where a monster lives, or to its side. There one to three residents and the tamer can fight a practice battle against opponents of their ranks.
 - **Everything can be changed:** in an open pool an entry is taken out or put in for nothing. What was drawn (talent, aptitude, foreign skills) stays.
 - **A home opens pools,** each by itself and for its own monsters alone: a monster chooses only from what its home offers. In a closed pool nothing is put in and nothing taken out; what was learned in the wild stays and works.
 
@@ -115,14 +115,14 @@ How they are built and whether they have levels: not defined (T91).
 | Foreign: the skills of an Element | a Lotus Pool of its own in the zone of that Element touches the home |
 | The tamer: all | always open |
 
-- **The home steers learning.** A touching Training Ground on a matching Kin home favours Kin offers. A matching landmark favours the monster's own pool. A matching Element zone of grade 2 or higher favours Element offers. A usable Lotus Pool favours foreign offers. Each focus can reserve a place in a skill draw if eligible, within its width. The remaining places draw from all open pools.
-- **Catch up** at a home brings residents matching its Kin ground or Element zone up to High of the preceding tamer stage, if behind. The player chooses when to do it. The choices earned remain open.
-- **Very good feng shui** requires two harmonious buildings touching the home. It adds one option to skill draws and one flexible active or passive slot. Losing it reduces equipment capacity. Learned entries remain in storage.
+- **The home steers what is learned:** a favoured pool has a place of its own in every skill draw, as far as the draw is wide; the other places come from all open pools. Kin: a Training Ground on its ground · its own: its landmark · Element: its zone at grade 2 or more · foreign: a Lotus Pool.
+- **Catch up:** a home brings its monsters that fit its ground or its zone up to High of the stage before the tamer's, when the player says so; their choices stay to be made.
+- **Very good feng shui** (two harmonious buildings touching the home) adds one option to skill draws and one flexible slot, active or passive; what is learned stays when it ends.
 - **Trial hatching:** choose the species of one of the first two residents at random. The hatchling goes to pasture. A rock, dummy, incense or stele beside the Pagoda lets the player favour Guardian, Hunter, Strategist or Keeper respectively (50%, or 75% with good feng shui). Otherwise use species weights.
-- **The Heart binds one monster.** It opens all ordinary pools, both stage-limited training bonuses, one extra skill option, a flexible slot and both builds without a home. It gives no building focus or Lotus skills. Release applies the actual home's conditions to both builds.
+- **The Heart binds one monster:** without any home it has every pool, both extra trainings, the gifts of very good feng shui and two builds, but no favoured pool and no Lotus skills. Released, what its own home does not support rests.
 - **Two builds:** bound to the Heart or with a home on the ground and beside the landmark of its Kin, in the zone of its Element of grade 2 or more, a monster changes at its card between two builds ([monsters.md §6](../battle/monsters.md#6-growth)).
 - **One Lotus Pool serves one monster:** the first of its homes that takes a foreign skill by it, until it gives it back.
-- **The bond.** A pool used at home depends on what opened it. When support is lost, its learned entries and dependent upgrades rest in both builds. They keep their choices and return when supported. Excess training rests in learning order, newest first. Moving checks the destination once. Losing Pavilion rises refunds the latest tamer choices until the budget fits.
+- **The bond:** what was learned at home rests, in both builds, while what opened its pool is gone, and works again as soon as it is back; of trainings the newest rest first. Without its Pavilion the tamer forgets what it learned last. The game asks before, and the change can be undone. Moving is one step, looked at once it is done.
 - **A building may stand several times,** at a price that does not rise.
 - **A landmark for each Kin,** 2 × 2: an ancient spirit tree (Flora), a cliff aerie (Winged), a rock arch (Stone), a spring basin (Aquatic), a hive mound (Swarm), a den under roots (Beast), a stone gate shrine (Spirit), sunning stones (Scaled).
 

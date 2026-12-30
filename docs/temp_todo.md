@@ -16,19 +16,22 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-State of 2026-12-30. Work goes on in the main folder on the branch `statue-power`, by the user's wish; `main` stays untouched. Nothing since c38f176 is committed. Read T123 first, then battle/battle.md and battle/monsters.md §6.
+State of 2026-12-30. Work goes on in the main folder on the branch `statue-power`, by the user's wish; `main` stays untouched. The state before the rebuild is commit 56607b7; the rebuild lies in the two commits after it. Read T123 and T91 first, then battle/battle.md §2, battle/monsters.md §6 and inner_world/inner_world.md §5.
 
 - **Goal:** simple tactical 3 vs 3, 2–4 rounds on average, two full ways to win, the same species playable in different ways, lasting progression with the inner world and feng shui.
-- **Built:** the even, weak start of all species; the Strike of the Kin and the announced attack of the Element, one of them known at the start; five steps a stage, 20 ranks; eight separate training pools; one new AI with three styles and three levels that thinks in the background. The rule files match the code.
-- **Played:** nothing of it yet. The last report is on the older rules: the player never chose a Copy over an available Statue.
-- **Evidence:** 216 gdUnit tests passed headless. S085 (Normal): 3.5 to 4.4 rounds on average; hunting Copies behind at ranks 0 and 3, level from 8 on.
-- **Save:** the inner world writes `inner_world_steps.cfg`; older files are read and stay.
+- **Rebuilt** after an [independent review](analyses/2026-12-30-progression.md), whose recommendations the user took as a whole: four steps a stage, 16 ranks; natural growth by aptitude and one training plan for all; the third Minor specialises; a Kin Strike takes 1 Power from a Statue without a Copy (marked “!”); the home favours pools, extra trainings come from the Training Ground, monsters catch up at home, learned choices rest instead of being lost; practice battles from the Heart.
+- **The AI:** Easy and Normal now make mistakes on purpose, Normal combines two skills instead of three; Hard is as it was.
+- **Played:** the user has no chance against the AI, even on Normal; that was before the mistakes. Whether it was early or late, and to what the user loses, is not known. The pull of Thrash was not understood: it moves nobody from the square ahead.
+- **Measured:** nothing of the rebuild. S085 and everything before it measured older rules.
+- **Checked:** 233 gdUnit tests pass headless; the growth card, the overview and the way from the inner world into a practice battle and back run headless. The new growth card and overview have not been looked at in a window by an agent.
+- **Save:** the inner world writes `inner_world_paths.cfg`; older files are read and stay. Old trainings are given back to be chosen anew.
 - **Next, in this order:**
-  1. **User:** play Random Battle early (ranks 0 to 4) and late (15 to 19); what to watch is in T123.
-  2. **Agent:** adjust what the play report asks for; only on the user's order the long measurement.
-  3. **User:** let an independent agent review the progression, with the prompt from the chat.
-  4. **User:** decide on bringing `statue-power` into `main`. Later T91/T96 for Qi and growth, T113/T114 for species, T111 for art, T74/T73/T121 for the city.
-- **Not looked through:** T74. T87, T91, T96, T107, T113, T114, T116 and T120 may still refer to older progression.
+  1. **User:** let a new agent review the progression, with the prompt from the chat; its report goes to [analyses/](analyses/).
+  2. **User:** play against Easy, then Normal, early (ranks 0 to 3) and late (12 to 15), grow a monster at home and spar with it; what to watch is in T123 and T91.
+  3. **Agent:** measure the new rules, once the user orders it: hunter against Statue at every stage, then the four aptitudes against each other.
+  4. **Agent:** adjust what review, play and measurement ask for; if the early ranks are lost to the first hit, try 2 Power at the start.
+  5. **User:** decide on bringing `statue-power` into `main`. Later T96 for Qi, T113/T114 for species, T111 for art, T74/T73/T121 for the city.
+- **Not looked through:** T74. T87, T96, T107, T113, T114, T116 and T120 may still refer to older progression.
 
 ## Open Questions for the User
 
@@ -37,11 +40,11 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
 | 1 | Do Wail, Mite Bite and Leech Tide keep 1 announced damage instead of 2? | Leech Tide and Wail yes, they do more besides; look at Mite Bite | T123 |
-| 2 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
-| 3 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
-| 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 5 | Crafts: what a sect's own craft offers beside the guild | a recipe or pattern the guild does not have, for a rank with the sect | T94 |
-| 6 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
+| 2 | Thrash pulls nobody from the square ahead: another shape, and arrows for every pull in the preview? | a line of 2, after a look at Claw Grip; the arrows in any case | T123 |
+| 3 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
+| 4 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
+| 5 | Inner world: what a fitting home gives, time, yield and arrays of parts, how breeding works, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade; breeding by a Bonded array or the Kin's landmark | T90, T92, T93 |
+| 6 | Crafts: what a sect's own craft offers beside the guild | a recipe or pattern the guild does not have, for a rank with the sect | T94 |
 | 7 | Inner world: its name in the game | Inner World or Grotto Heaven | T86 |
 | 8 | Frame: the 16 parts of the milestones; skills for the overworld | the examples in the task | T67 |
 | 9 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
@@ -51,14 +54,14 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| The new growth in Random Battle, setup and at home, early and late | Whether 1 Power at the start is too hard, whether hunting Copies pays, what is too strong against 2 HP, useful offers and trades | T123 |
+| The new growth in Random Battle, setup and at home, early and late | Whether you go for a Copy of your own accord and follow up on the bare Statue; whether “!” is seen; whether 1 Power at the start is too hard; whether one aptitude is always best; whether the chosen role is reached | T123 |
 | Points and slots on statue-power (Random Battle) | Hover, arrows, movement, immediate damage, Normal AI, both win paths, distinct presets, slots and feng shui, comebacks and length with two Statues to win | T122 |
 | The two smithies (on the map, east along the path: Smithy, Guild Smithy) | Whether walls, furnace, fire and the two floors hold the chosen mood; the size of the room and of the furnaces; the tamer in it; whether things now sit in the room (one light, shadows); in the guild's: doors, stairs, the fade between rooms and storeys | T105 |
 | Great city, east of the village | Scale, paving, kerbs, walls, landmarks, gate access, houses, main hall and walking routes | T74, T73 |
 | The previews of the other rooms | Whether each feels of a wuxia world; whether the pictures stay straight | T74 |
 | The first new pictures in the inner world | Whether the look holds there too, whether a landmark of 2 × 2 fits a home | T101, T98, T104 |
 | The inner world, second build (Overworld → map, key I or pause menu) | What else is to change (the user has more, not yet named); laying land, painting grounds, arrays, homes with a monster | T86 |
-| Growing at home (E by a monster or the Heart) | Readability, building requirements, Heart, wishes, moving and resizing, Lotus Pool space and bonds | T91 |
+| Growing at home (E by a monster or the Heart) | Whether you build for a goal or only because the card refuses something; whether favoured pools are felt; resting and returning choices when moving; catching up; practice battles from the Heart | T91 |
 | Catching with the Seal (Battle → Wild Monster) | The Seal button in the right panel: whether 1 square for one turn catches at all, whether a catch asks for more than a win, the wild side keeping off it | T97 |
 | Keys in the settings (Settings → Keys) | Changing a key, cancelling with the pause key, “Reset” | T89 |
 | A wild battle from the map (World → walk into a wild monster) | Whether the example team against one wild monster plays well, the way back to the map, a beaten monster gone | T85 |

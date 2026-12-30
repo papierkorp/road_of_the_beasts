@@ -7,14 +7,20 @@ extends RefCounted
 ## `HUNTER`, `STATUES`). Every style looks equally far, takes a win either way and guards its own side the same.
 ##
 ## Hard also thinks of the answer: it plays its best turns on, in the order the battle has, until its Copy has its next turn
-## and what it announced has acted, and takes the one that then stands best (`_answered`).
+## and what it announced has acted, and takes the one that then stands best (`_answered`). Easy and Normal overlook things:
+## they often play a turn that is worth less than the best they found (`_slipped`).
 
 ## Easy, Normal, Hard. `tries`: actions it tries out in a turn at most · `skills`: skills it combines in a turn, those of
 ## the tamer among them · `tamer`: of these, by the tamer. Steps are free of both limits. `patience`: it stops after so many
 ## tries that found nothing better, once every square and the first skill from each have been tried · `ends`: so many of its
 ## best turns are played on (0: none).
-const LEVELS := [{tries = 120, skills = 1, tamer = 0, patience = 120, ends = 0}, {tries = 600, skills = 3, tamer = 1, patience = 600, ends = 0},
-	{tries = 2500, skills = 60, tamer = 60, patience = 400, ends = 6}]
+## `slip`: so much a turn may be worth less than the best it found (a Power counts `POWER`) · `sharp`: the part of its turns in
+## which it slips by nothing (`_slipped`; drafts).
+const LEVELS := [{tries = 120, skills = 1, tamer = 0, patience = 120, ends = 0, slip = 48.0, sharp = 0.1},
+	{tries = 600, skills = 2, tamer = 1, patience = 600, ends = 0, slip = 20.0, sharp = 0.35},
+	{tries = 2500, skills = 60, tamer = 60, patience = 400, ends = 6, slip = 0.0, sharp = 1.0}]
+## Turns that are worth so nearly the same that the shortest of them is played when it slips.
+const NEARLY := 2.0
 ## How the others are thought to answer: a short look, with the values of the battle and no style for the other side.
 const ANSWERS := {tries = 60, skills = 2, tamer = 1, patience = 60, ends = 0}
 ## Turns that are played on: at most so many of the best are told apart for it · none that is worth so much less than the best ·
@@ -98,6 +104,8 @@ static func plan(b: NxBattle, difficulty := HARD, style := FREE) -> Array[Dictio
 	var out: Array[Dictionary] = x.plan
 	if level.ends > 1 and x.best < 900.0 and not stop:       # a win is taken
 		out = _answered(b, x, style)
+	elif level.slip > 0.0 and x.best < 900.0 and not stop:
+		out = _slipped(b, x)
 	_planning = false
 	_ways.clear()
 	_biting.clear()
@@ -166,6 +174,30 @@ static func _search(b: NxBattle, level: Dictionary, style: int) -> Dictionary:
 	_style = before[0]
 	_since = before[1]
 	return x
+
+
+## The turn of one who overlooks something: worth less than the best by an amount drawn from the position, the same for the
+## same position; of those worth about as much the shortest, for what is overlooked is mostly the combination. Where none is
+## worth so little, the least within the slip of its level; where none lies within it, the best turn is plain to see. A win
+## it always takes.
+static func _slipped(b: NxBattle, x: Dictionary) -> Array[Dictionary]:
+	var draw := (hash([b.serial, b.active().index, _key(b)]) % 1000) / 1000.0
+	var loss: float = x.level.slip * maxf(0.0, (draw - x.level.sharp) / (1.0 - x.level.sharp))
+	if loss <= 0.0:
+		return x.plan
+	x.ends.sort()
+	var out: Array[Dictionary] = x.plan
+	var first := -INF
+	for e: Array in x.ends:
+		var value: float = -e[0]
+		if value < x.best - x.level.slip or (first <= x.best - loss and first > -INF and value < first - NEARLY):
+			break
+		if first == -INF or (first > x.best - loss and value < first - NEARLY):
+			first = value
+			out = e[2]
+		elif e[2].size() < out.size():
+			out = e[2]
+	return out
 
 
 ## Of the best turns `x` found the one that stands best once the others have answered.
@@ -315,7 +347,7 @@ static func _consider(b: NxBattle, path: Array[Dictionary], x: Dictionary) -> fl
 		x.best = value
 		x.better = x.left
 		x.plan = path
-	if x.level.ends > 0:
+	if x.level.ends > 0 or x.level.get("slip", 0.0) > 0.0:
 		x.ends.append([-value, x.ends.size(), path])
 	return value
 

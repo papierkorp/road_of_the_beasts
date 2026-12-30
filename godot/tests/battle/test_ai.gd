@@ -54,7 +54,7 @@ func test_it_fells_a_copy_that_is_nearly_down() -> void:
 			x.units[2].pos = Vector2i(1, 4)
 			x.units[3].pos = Vector2i(1, 2)
 			x.units[3].hp = 1
-			_play(x, NxAi.plan(x, level, style))
+			_play(x, NxAi._search(x, NxAi.LEVELS[level], style).plan)      # what it finds; what it plays may be less
 			assert_bool(x.units[3].alive).override_failure_message("style %d, level %d" % [style, level]).is_false()
 
 
@@ -141,8 +141,46 @@ func test_easy_walks_as_far_as_hard() -> void:
 	x.units[2].pos = Vector2i(0, 4)
 	x.units[3].pos = Vector2i(0, 0)
 	x.units[3].hp = 1
-	_play(x, NxAi.plan(x, 0))
+	_play(x, NxAi._search(x, NxAi.LEVELS[0], NxAi.FREE).plan)      # what it finds; what it plays may be less
 	assert_bool(x.units[3].alive).is_false()
+
+
+## What a turn is worth to who plays it.
+func _worth(x: NxBattle, plan: Array[Dictionary]) -> float:
+	var y := x.clone(true)
+	NxAi._play(y, plan)
+	return NxAi.score(y, 0)
+
+
+func test_easy_and_normal_slip_and_never_by_more_than_their_level_allows() -> void:
+	var slips := [0, 0]
+	for k in 24:
+		var x := _duel([_card.callv(REND), _card.callv(BITE)])
+		x.units[2].pos = Vector2i(1 + k % 5, 2 + k / 12)
+		x.units[3].pos = Vector2i(1 + (k / 5 + 2 * k) % 5, 1)
+		x.units[3].hp = 1 + k % 3
+		for level in 2:
+			var sharp: Dictionary = NxAi.LEVELS[level].merged({slip = 0.0}, true)
+			var best := _worth(x, NxAi._search(x, sharp, NxAi.FREE).plan)
+			var less := best - _worth(x, NxAi.plan(x, level))
+			assert_float(less).is_less_equal(NxAi.LEVELS[level].slip + 1.0)
+			slips[level] += int(less > 1.0)
+	assert_int(slips[1]).is_greater(0)
+	assert_int(slips[0]).is_greater(0)
+	assert_float(NxAi.LEVELS[NxAi.HARD].slip).is_equal(0.0)
+
+
+func test_no_level_overlooks_a_win() -> void:
+	for level in 3:
+		for hp in [1, 2, 3]:                                       # other positions, other draws
+			var x := _duel([_card.callv(BITE)])
+			x.units[1].hp = 1
+			x.units[2].pos = Vector2i(3, 2)
+			x.units[2].hp = hp
+			x.units[3].pos = Vector2i(3, 1)
+			x.units[3].hp = 1
+			_play(x, NxAi.plan(x, level))
+			assert_int(x.winner).override_failure_message("level %d" % level).is_equal(0)
 
 
 func test_two_positions_that_differ_are_never_taken_for_one() -> void:

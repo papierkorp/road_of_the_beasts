@@ -140,4 +140,4 @@ A tamer skill is used in the turn of an own Copy and costs no AP: [tamer.md](tam
 
 ## 8. Opponents
 
-Settings → Battle AI changes planning from the next turn, with the same stats and rules. Easy uses one skill a turn and no tamer, Normal three with one by the tamer at most, Hard all. Steps are free of these limits. It has no preference between Statues and Copies.
+Settings → Battle AI changes planning from the next turn, with the same stats and rules. Easy uses one skill a turn and no tamer, Normal two with one by the tamer at most, Hard all; steps are free of these limits. **Easy and Normal overlook things:** they often play a turn worth less than the best they found, Easy more often and by more; a win they always take. Hard overlooks nothing and thinks of the answer. It has no preference between Statues and Copies.
