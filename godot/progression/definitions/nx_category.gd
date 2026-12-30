@@ -77,7 +77,7 @@ const ALSO := {
 	&"broad": "attack/larger", &"surging": "others/push", &"moat": "terrain/flow", &"flank": "attack/damage",
 	&"flowunder": "terrain/flow", &"hold": "hindering/hold", &"block": "terrain/block", &"flow": "terrain/flow",
 	&"gather": "tempo/ap", &"flowon": "terrain/flow", &"waiting": "attack/damage", &"embers": "attack/damage",
-	&"held": "attack/damage", &"through": "attack/larger", &"onward": "attack/larger", &"back": "movement/runs",
+	&"held": "attack/damage", &"through": "attack/larger", &"onward": "attack/larger", &"back": "movement/runs", &"veer": "movement/steps",
 	&"ward": "protection/immune", &"oath": "statue/guard", &"pyre": "attack/larger", &"quickest": "attack/larger",
 	&"fury": "tempo/uses", &"grows": "attack/larger", &"swallow": "hindering/hold", &"twice": "tempo/uses",
 	&"pilfer": "hindering/steal", &"grudge": "attack/damage", &"flarefall": "attack/damage", &"either": "attack/larger",
@@ -150,7 +150,7 @@ static func _part(n: Dictionary) -> Array[StringName]:
 		match n.effect:
 			"damage": return _list("attack/damage")
 			"push": return _list("others/push")
-			"wider": return _list("attack/larger" if n.pool == "elem" else "others/push")
+			"wider": return _list("others/push" if n.pool == "kin" else "attack/larger")
 		return _list(ALSO.get(StringName(n.value), ""))
 	var id := StringName(n.get("target", ""))
 	var sk := NxContent.skill(id) if NxContent.skill(id) != null else NxContent.tamer_skill(id)
@@ -187,7 +187,7 @@ static func everything() -> Array[Array]:
 	for id in NxContent.species_ids():
 		whose[NxContent.species(id).signature] = NxContent.species(id).display_name
 	for id in NxContent.kin_ids() + NxContent.element_ids():
-		for sk in NxContent.tree(id).skills:
+		for sk in NxContent.tree(id).skills + [NxContent.tree(id).strike]:
 			whose[sk] = NxContent.tree_name(id)
 	for id in NxContent.skill_ids():
 		out.append([NxContent.learn_node(id), whose.get(id, "nobody"), false])

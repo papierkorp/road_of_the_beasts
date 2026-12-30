@@ -20,7 +20,7 @@ static func rules() -> Array:
 			"Nothing is rolled · nothing is hidden · the board shows what will happen",
 		]],
 		["Statue and Copies", [
-			"[b]Power[/b] · an announced attack on the Statue takes %d, and 1 more for each hit after its first · an own Copy that falls takes %d · at 0 the Statue falls and its Copies vanish unless they have Last Stand" % [NxBattle.HIT_POWER, NxBattle.FALL_POWER],
+			"[b]Power[/b] · an announced attack takes %d from the Statue, or as much as its card says · an own Copy that falls takes %d · at 0 the Statue falls and its Copies vanish unless they have Last Stand" % [NxBattle.HIT_POWER, NxBattle.FALL_POWER],
 			"A Statue is never moved; only a Copy of a Spirit can change places with its own (Passage)",
 			"[b]The Element[/b] of a monster has something for its Statue",
 			"A Copy has [b]HP[/b], [b]AP[/b], [b]Movement[/b] and [b]Speed[/b], the skills its monster carries and its passives",
@@ -30,10 +30,10 @@ static func rules() -> Array:
 					]],
 		["Damage", [
 			"Skills and what they leave behind hurt · no push and no edge of a Block does",
-			"The skills of a Kin and the two other skills of an Element deal no damage · damage at once belongs to a few own skills",
-			"[b]A skill at once[/b]: %d damage to Copies at most · nothing to a Statue" % NxBattle.AT_ONCE_MOST,
+			"Damage comes from the [b]Strike[/b] of a Kin ▲, the announced attack of an Element ◆ and some own skills ◉ · the other skills of Kins and Elements deal none",
+			"[b]A Strike or an own attack at once[/b]: %d damage to a Copy, more by its upgrades · what else hurts at once deals %d · nothing to a Statue" % [NxBattle.BLOW, NxBattle.AT_ONCE_MOST],
 			"[b]A light mark[/b] (Fire, Thunder): 1 damage to a Copy, no Power from a Statue",
-			"[b]An announced attack[/b]: its damage to Copies and [b]%d Power from a Statue[/b] · it acts at the start of its Copy's next turn: one turn to answer it" % NxBattle.HIT_POWER,
+			"[b]An announced attack[/b]: its damage to Copies and [b]%d Power from a Statue[/b], more where its card says so · it acts at the start of its Copy's next turn: one turn to answer it" % NxBattle.HIT_POWER,
 			"A skill hits everyone in its squares, the own side too",
 			"A Copy at 0 HP falls · its Statue calls every Copy it misses when its rounds are over",
 		]],
@@ -50,7 +50,7 @@ static func rules() -> Array:
 		]],
 		["Skills", [
 			"Cost: the AP on the card · each skill once per turn · faces one of four directions",
-			"[b]Strike[/b] · at once · damage and a push or pull on everyone in its shape",
+			"[b]At once[/b] · damage, a push or a pull on everyone in its shape",
 			"[b]Announced attack[/b] · start of its Copy's next turn · announcing ends the turn",
 			"[b]Rush[/b] · at once · runs straight, enters every square · strikes and pushes the first in its way, then stops",
 			"[b]Announced rush[/b] · a rush that strikes hard, a turn later · breaks the Blocks on its way",
@@ -71,7 +71,7 @@ static func rules() -> Array:
 		["The announced attack", [
 			"Its squares are marked with its damage until it acts",
 			"Hover over a Copy or marked square to highlight the attack and its source. Other marks: light marks as a broken frame, arrows where it will leave Flows",
-			"Every Element has its own, known from the start and always with its monster ◆ · its own skill ◉ may be one more",
+			"Every Element has its own, ◆ · its own skill ◉ may be one more",
 			"A Flow under its Copy carries it first: the marks show where the attack will act",
 			"Belongs to its Copy, not to the squares: moves with it, keeps its direction",
 			"Push its Copy and the attack moves",

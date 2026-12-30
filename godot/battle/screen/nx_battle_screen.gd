@@ -38,6 +38,8 @@ var _aim_cells: Array[Vector2i] = []
 var _tamer_box: VBoxContainer
 var _foe: RichTextLabel
 var _busy := false
+## Plans the turns of the AI beside the game; it is dropped with the screen.
+var _thinker := NxThinker.new()
 var _human := [true, false]
 var _pause: PauseMenu                      # Escape, when no aim is open: continue, the team, again, settings, main menu
 var _lines: Array[String] = []
@@ -74,6 +76,10 @@ func _ready() -> void:
 			_pause.add_entry(way.text, _leave.bind(way))
 	_build_ui()
 	_new_battle()
+
+
+func _exit_tree() -> void:
+	_thinker.drop()
 
 
 func _new_battle() -> void:
@@ -574,14 +580,14 @@ func _square_text(c: Vector2i) -> String:
 		var col: String = UiTheme.SIDE_TEXT[u.side].to_html(false)
 		if not u.pending.is_empty() and c in b.pending_area(u):
 			var card := b.pending_card(u)
-			var what := "%d damage to Copies, %s to a Statue" % [b.skill_damage(u, card), "a hit" if int(card.get("hits", 1)) <= 1 else "%d hits" % card.hits] if int(card.damage) > 0 else "no damage"
+			var what := "%d damage to Copies, takes %d Power from a Statue" % [b.skill_damage(u, card), maxi(b.HIT_POWER, int(card.get("hits", 1)))] if int(card.damage) > 0 else "no damage"
 			if int(card.push) != 0:
 				what += ", %s %d" % ["pushes" if int(card.push) > 0 else "pulls", absi(int(card.push))]
 			for text in BattleTerms.also_texts(card):
 				what += " · " + text
 			lines.append("[color=#%s][b]%s[/b] of %s[/color] · %s" % [col, card.name, u.name, what])
 		elif c in b.pending_light(u):
-			lines.append("[color=#%s][b]%s[/b] of %s[/color] · a light mark: 1 damage to a Copy, no hit to a Statue" % [col, b.pending_card(u).name, u.name])
+			lines.append("[color=#%s][b]%s[/b] of %s[/color] · a light mark: 1 damage to a Copy, no Power from a Statue" % [col, b.pending_card(u).name, u.name])
 	if lines.is_empty():
 		return ""
 	return "\n%s\n[color=#%s]This square[/color]\n%s" % [UiTheme.parting(), UiTheme.ACCENT.to_html(false), "\n".join(lines)]
@@ -806,10 +812,13 @@ func _ai_turn(wait := 0.0) -> void:
 	_busy = true
 	_refresh()
 	while not b.over and not _human[b.active().side]:
-		await get_tree().create_timer(maxf(PACE, wait + 0.15)).timeout
+		var ask := _quick_ready()
+		if not ask:                            # it thinks while the board still shows what happened
+			_thinker.start(b, GameSettings.difficulty)
+		await get_tree().create_timer(maxf(PACE, wait + 0.15), false).timeout
 		if not is_inside_tree():
 			return
-		if _quick_ready():                     # the player may act first; the board may then be another
+		if ask:                                # the player may act first; the board may then be another
 			_quick_asked = b.serial
 			_quick_open = true
 			b.quick = 0
@@ -820,11 +829,20 @@ func _ai_turn(wait := 0.0) -> void:
 			wait = 0.6
 			_refresh()
 			continue
+		if _thinker.thinking():
+			_hint.text = "%s is thinking…" % b.active().name
+		while _thinker.thinking() or get_tree().paused:
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
 		var serial := b.serial
-		for a in NxAi.plan(b, GameSettings.difficulty):
+		var plan: Variant = _thinker.take(b)
+		if plan == null:                       # the battle has changed meanwhile
+			continue
+		for a: Dictionary in plan:
 			NxAi.act(b, a)
 			wait = _after()
-			await get_tree().create_timer(maxf(PACE * 0.6, wait + 0.15)).timeout
+			await get_tree().create_timer(maxf(PACE * 0.6, wait + 0.15), false).timeout
 			if not is_inside_tree():
 				return
 			if b.over or b.serial != serial:
@@ -1142,7 +1160,7 @@ At zero Power it falls. %s" % [u.hp, u.max_hp, NxBattle.HIT_POWER, NxBattle.FALL
 	if not u.skills.is_empty():
 		t += "\n"
 	for card in u.skills:
-		t += name % card.name + "%s · %s\n" % [" ◉" if card.get("own", false) else (" ◆" if card.get("elem", false) else ""), BattleTerms.card_text(card, true)]
+		t += name % card.name + "%s · %s\n" % [" ◉" if card.get("own", false) else (" ◆" if card.get("elem", false) else (" ▲" if card.get("strike", false) else "")), BattleTerms.card_text(card, true)]
 	return t
 
 

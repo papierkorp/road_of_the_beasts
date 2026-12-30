@@ -13,4 +13,4 @@ damage = 1
 push = 0
 shape = &"claws"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Wide Ash Talons", "effect": "shape", "value": "circle"}, {"name": "Quick Ash Talons", "effect": "cost", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Wide Ash Talons", "effect": "shape", "value": "circle", "speed": -1}, {"name": "Quick Ash Talons", "effect": "cost", "value": 1, "speed": 2}])

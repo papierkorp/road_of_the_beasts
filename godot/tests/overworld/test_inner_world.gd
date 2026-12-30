@@ -32,7 +32,7 @@ func after_test() -> void:
 
 ## An Immortal of Kin Beast in home `i`.
 func _live(i: int) -> Dictionary:
-	var g := {species = &"emberfang", talent = 1, specials = ["sp_bedrock"], rank = 15, nodes = {}, bonds = {}, carried = []}
+	var g := {species = &"emberfang", talent = 1, specials = ["sp_bedrock"], rank = 19, nodes = {}, bonds = {}, carried = []}
 	_w._add_monster(_w._homes[i], g)
 	return g
 
@@ -224,3 +224,24 @@ func test_pagoda_hatch_uses_neighbour_and_keeps_parents() -> void:
 	var profile: int = _w._pasture[0].profile
 	_w._lay_state(_w._state())
 	assert_int(_w._pasture[0].profile).is_equal(profile)
+
+
+## A world kept when a stage had four steps: the ranks move on, what no longer holds is given back, the tamer stays.
+func test_an_older_world_keeps_its_monsters_and_gives_back_what_no_longer_holds() -> void:
+	var old := {version = 4, tamer = {tamer = true, skills = [], rank = 7, nodes = {}, bonds = {}, carried = []}, pasture = [],
+			monsters = [[{species = &"emberfang", profile = 1, draw_seed = 5, talent = 1, specials = [], rank = 7, bonds = {}, carried = [&"blaze"],
+			nodes = {"stat_conditioning_1": "", "stat_reflexes_1": "", "learn_maul": "", "elem_up3": "blaze"}}]]}
+	var again := old.duplicate(true)
+	InnerWorld.renew(old, false, RandomNumberGenerator.new())
+	var g: Dictionary = old.monsters[0][0]
+	assert_array([g.rank, g.profile, g.draw_seed, old.tamer.rank]).is_equal([9, 1, 5, 7])
+	Growth.trim(g)
+	assert_array(g.nodes.keys()).is_equal(["stat_conditioning_1", "learn_maul"])
+	assert_array([Growth.points_left(g), Growth.left(g)]).is_equal([3, 5])
+	assert_int(NxBuild.monster(g).skills.size()).is_greater_equal(2)
+	again.version = 2                                                    # by slots, from before the aptitudes
+	InnerWorld.renew(again, true, RandomNumberGenerator.new())
+	assert_array([again.monsters[0][0].rank, again.tamer.rank]).is_equal([19, 15])
+	var now := {version = 5, monsters = [[{species = &"emberfang", rank = 7}]]}
+	InnerWorld.renew(now, false, RandomNumberGenerator.new())
+	assert_int(now.monsters[0][0].rank).is_equal(7)

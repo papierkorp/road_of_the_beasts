@@ -83,6 +83,7 @@ func test_a_river_goes_the_way_the_flows_carry() -> void:
 
 func test_a_shock_runs_through_everyone_side_by_side_into_the_statue() -> void:
 	var x := _field({also = &"conduct"}, 2)
+	x.units[1].hp = 1
 	x.units[2].pos = Vector2i(3, 3)
 	_foe(x).pos = Vector2i(3, 2)
 	x.units[3].pos = Vector2i(3, 1)
@@ -155,6 +156,7 @@ func test_attacks_that_move_their_copy_first() -> void:
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 2))
 	assert_int(_foe(x).hp).is_equal(2)
 	x = _field({also = &"sail", shape = &"broadside"})
+	x.units[1].hp = 1
 	x.units[2].pos = Vector2i(2, 2)
 	x.use_skill(0, NORTH)
 	_has(x.pending_area(x.units[2]), [Vector2i(1, 1), Vector2i(3, 1), Vector2i(1, 0), Vector2i(3, 0)])
@@ -212,7 +214,7 @@ func test_what_happens_as_an_attack_is_announced() -> void:
 	assert_int(x.units[2].hp).is_equal(4)
 
 
-func test_a_twist_comes_on_top_and_pincers_hit_a_statue_twice() -> void:
+func test_a_twist_comes_on_top_and_pincers_take_one_power_more_from_a_statue() -> void:
 	var x := _field({also = &"column", twists = [&"advance", &"gather"] as Array[StringName]})
 	x.use_skill(0, NORTH)
 	_act(x)
@@ -220,8 +222,8 @@ func test_a_twist_comes_on_top_and_pincers_hit_a_statue_twice() -> void:
 	assert_int(x.units[2].ap).is_equal(11)
 	for k in 2:
 		x = _field({twists = [&"pincer"] as Array[StringName]}, 2)
-		x.units[1].max_hp = 4
-		x.units[1].hp = 4
+		x.units[1].max_hp = 3
+		x.units[1].hp = 3
 		x.units[2].pos = Vector2i(3, 1)
 		x.units[3].pos = Vector2i(2 + 3 * k, 0)
 		x.use_skill(0, NORTH)

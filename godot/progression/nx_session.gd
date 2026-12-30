@@ -38,16 +38,13 @@ static func _dice() -> RandomNumberGenerator:
 ## Monsters at random for a battle, each another: of those whose ways to play are written down (`NxMonster.ways`).
 static func _drawn(count: int, rank: int, rng: RandomNumberGenerator) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var ids := NxContent.tried_ids()
-	# Keep the other presets available in setup while trying three immediate attacks.
-	for id in [&"emberspit", &"bellwarden", &"drownlily"]:
-		ids.erase(id)
+	var ids := NxContent.drawn_ids()
 	for i in count:
 		out.append(Growth.random_monster(ids.pop_at(rng.randi_range(0, ids.size() - 1)), rank, rng))
 	return out
 
 
-## Draws everything of the player at random, at `rank` for monsters and tamer (a rank at random with -1): three
+## Draws everything of the player at random, at `rank` for the monsters and the same stage for the tamer (a rank at random with -1): three
 ## monsters, each going one of its ways, and a tamer with skills, upgrades and passives.
 static func randomize_all(rank := -1) -> void:
 	var rng := _dice()
@@ -55,7 +52,7 @@ static func randomize_all(rank := -1) -> void:
 		rank = rng.randi_range(0, Growth.max_rank())
 	monster_rank = rank
 	team = _drawn(MAX_TEAM, rank, rng)
-	tamer = Growth.random_tamer(rank, rng, true)
+	tamer = Growth.random_tamer(Growth.tamer_rank(rank), rng, true)
 
 
 ## Fills up what is missing: a team drawn at random, a tamer.
@@ -63,7 +60,7 @@ static func complete() -> void:
 	if team.is_empty():
 		team = _drawn(MAX_TEAM, monster_rank, _dice())
 	if tamer.is_empty():
-		tamer = Growth.fresh_tamer(monster_rank)
+		tamer = Growth.fresh_tamer(Growth.tamer_rank(monster_rank))
 
 
 ## The example team of the overworld, drawn at the rank of a battle the first time it is asked for.
@@ -126,7 +123,7 @@ static func start_wild(tree: SceneTree, species: StringName, from: String) -> vo
 	won = false
 	var rng := _dice()
 	if tamer.is_empty():
-		tamer = Growth.random_tamer(monster_rank, rng, true)
+		tamer = Growth.random_tamer(Growth.tamer_rank(monster_rank), rng, true)
 	var s := BattleSetup.new()
 	s.wild = true
 	for g in example_party():

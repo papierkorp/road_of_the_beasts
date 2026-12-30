@@ -12,6 +12,6 @@ look_color = Color(0.8, 0.4, 0.2, 1)
 kin = &"kin_swarm"
 element = &"elem_fire"
 signature = &"cindercloud"
-hp = 3
+attacks = Array[StringName]([&"announced"])
 speed = 73
 masteries = Array[Dictionary]([{"name": "Second Nest", "effect": "copies", "value": 1, "more": [{"effect": "twist", "value": "slow"}]}, {"name": "Hot Stingers", "effect": "trait", "value": "sting"}])

@@ -12,6 +12,6 @@ look_color = Color(0.6, 0.6, 0.65, 1)
 kin = &"kin_spirit"
 element = &"elem_metal"
 signature = &"souledge"
-hp = 4
+attacks = Array[StringName]([&"announced"])
 speed = 41
 masteries = Array[Dictionary]([{"name": "Soul Harvest", "effect": "trait", "value": "hunt"}, {"name": "Faded Blade", "effect": "trait", "value": "evasive"}])

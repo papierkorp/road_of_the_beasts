@@ -1,0 +1,178 @@
+extends GdUnitTestSuite
+## The Strikes of the Kins (docs/battle/monsters.md §1): one test for each, what they leave alone and what holds their damage.
+
+const NORTH := 0
+
+
+func _monster(name: String, speed: int, skills: Array) -> NxUnit:
+	var u := NxUnit.new()
+	u.name = name
+	u.max_hp = 9
+	u.max_ap = 9
+	u.movement = 3
+	u.speed = speed
+	u.copies = 1
+	u.power = 3
+	for id: StringName in skills:
+		u.skills.append(NxContent.card(id))
+		u.skills[-1].strike = NxContent.kin_ids().any(func(k: StringName) -> bool: return NxContent.tree(k).strike == id)
+	return u
+
+
+## On an empty board of 7 × 7: the Statues at (3, 6) and (3, 0) · A at (3, 4) with the skill `id` · the Copies of B at `foes`.
+func _duel(id: StringName, foes: Array, traits: Array = []) -> NxBattle:
+	NxBattle.SIZE = 7
+	var x := NxBattle.new()
+	x.terrain.resize(49)
+	var a := _monster("A", 9, [id])
+	a.traits.assign(traits)
+	var b := _monster("B", 1, [&"shove"])
+	b.copies = foes.size()
+	NxBattle._mould(a, 0)
+	NxBattle._mould(b, 1)
+	x._raise_statue(0, 0, a, Vector2i(3, 6))
+	x._raise_statue(1, 0, b, Vector2i(3, 0))
+	x._call_copy(x.units[0])
+	for k in foes.size():
+		x._call_copy(x.units[1])
+	x.units[2].pos = Vector2i(3, 4)
+	for k in foes.size():
+		x.units[3 + k].pos = foes[k]
+	x.start()
+	return x
+
+
+func _lost(x: NxBattle) -> Array:
+	return x.units.filter(func(u: NxUnit) -> bool: return u.side == 1 and not u.statue).map(func(u: NxUnit) -> int: return u.max_hp - u.hp)
+
+
+func test_every_kin_has_one_for_2_ap_once_a_turn() -> void:
+	for k in NxContent.kin_ids():
+		var x := _duel(NxContent.tree(k).strike, [Vector2i(3, 3)])
+		assert_int(x.cost_of(x.units[2], 0)).is_equal(2)
+		x.use_skill(0, NORTH)
+		assert_array(_lost(x)).override_failure_message(k).is_equal([1])
+		assert_int(x.units[2].ap).is_equal(7)
+		assert_bool(x.can_use(0)).is_false()
+		assert_bool(x.units[2].pending.is_empty()).is_true()       # at once
+
+
+func test_none_touches_a_statue() -> void:
+	for k in NxContent.kin_ids():
+		var x := _duel(NxContent.tree(k).strike, [Vector2i(0, 0)])
+		x.units[2].pos = Vector2i(3, 1)
+		x.use_skill(0, NORTH)
+		assert_array([x.units[1].hp, x.units[1].pos]).override_failure_message(k).is_equal([3, Vector2i(3, 0)])
+
+
+func test_scaled_runs_up_to_2_squares_and_strikes() -> void:
+	var x := _duel(&"fangrush", [Vector2i(3, 1)])
+	x.use_skill(0, NORTH)
+	assert_array(_lost(x)).is_equal([1])
+	assert_that(x.units[2].pos).is_equal(Vector2i(3, 2))
+	x = _duel(&"fangrush", [Vector2i(3, 1)])
+	x.units[2].pos = Vector2i(3, 5)                                # a square too far
+	x.use_skill(0, NORTH)
+	assert_array(_lost(x)).is_equal([0])
+
+
+func test_winged_strikes_and_may_step_away() -> void:
+	var x := _duel(&"talonpass", [Vector2i(3, 3)])
+	x.use_skill(0, NORTH)
+	assert_int(x.units[2].free_steps).is_equal(1)
+	var ap := x.units[2].ap
+	var pace := x.units[2].pace
+	x.step(2)
+	assert_array([x.units[2].pos, x.units[2].ap, x.units[2].pace]).is_equal([Vector2i(3, 5), ap, pace])
+	x = _duel(&"talonpass", [Vector2i(0, 0)])                      # it struck nobody
+	x.use_skill(0, NORTH)
+	assert_int(x.units[2].free_steps).is_equal(0)
+
+
+func test_stone_strikes_and_pushes_1() -> void:
+	var x := _duel(&"stonefist", [Vector2i(3, 3)])
+	x.use_skill(0, NORTH)
+	assert_that(x.units[3].pos).is_equal(Vector2i(3, 2))
+
+
+func test_flora_reaches_2_squares() -> void:
+	var x := _duel(&"thornwhip", [Vector2i(3, 2), Vector2i(3, 1)])
+	x.use_skill(0, NORTH)
+	assert_array(_lost(x)).is_equal([1, 0])
+
+
+func test_spirit_strikes_across_the_corners_ahead() -> void:
+	var x := _duel(&"ghosttouch", [Vector2i(2, 3), Vector2i(4, 3), Vector2i(4, 5)])
+	x.use_skill(0, NORTH)
+	assert_array(_lost(x)).is_equal([1, 1, 0])
+
+
+func test_swarm_strikes_the_4_squares_around() -> void:
+	var x := _duel(&"stings", [Vector2i(2, 4), Vector2i(3, 5), Vector2i(2, 3)])
+	x.use_skill(0, NORTH)
+	assert_array(_lost(x)).is_equal([1, 1, 0])
+
+
+func test_beast_takes_the_square_of_who_falls() -> void:
+	var x := _duel(&"teardown", [Vector2i(3, 3)])
+	x.use_skill(0, NORTH)
+	assert_that(x.units[2].pos).is_equal(Vector2i(3, 4))           # it stands: no way through
+	x = _duel(&"teardown", [Vector2i(3, 3)])
+	x.units[3].hp = 1
+	x.use_skill(0, NORTH)
+	assert_bool(x.units[3].alive).is_false()
+	assert_that(x.units[2].pos).is_equal(Vector2i(3, 3))
+
+
+func test_aquatic_pulls_from_2_squares_away() -> void:
+	var x := _duel(&"dragbite", [Vector2i(3, 2), Vector2i(3, 1)])
+	x.use_skill(0, NORTH)
+	assert_array(_lost(x)).is_equal([1, 0])                        # the first on the line alone
+	assert_that(x.units[3].pos).is_equal(Vector2i(3, 3))
+
+
+func test_only_the_card_of_a_strike_raises_its_damage() -> void:
+	for traits: Array in [[&"bloodscent"], [&"jaws"], [&"fullrun"]]:      # passives that would make it more
+		var x := _duel(&"fangrush", [Vector2i(3, 3)], traits)
+		x.units[3].hp = 6
+		x.units[3].held = 1
+		x.use_skill(0, NORTH)
+		assert_int(x.units[3].hp).override_failure_message(str(traits)).is_equal(5)
+	var x := _duel(&"thornwhip", [Vector2i(3, 3)])
+	x.units[2].skills[0].damage = 4
+	x.use_skill(0, NORTH)
+	assert_array(_lost(x)).is_equal([4])
+	x = _duel(&"thornwhip", [Vector2i(3, 3)])                      # no larger shape: that is no damage for it
+	x.units[2].skills[0].merge({shape = &"line3", larger = 1}, true)
+	x.use_skill(0, NORTH)
+	assert_array(_lost(x)).is_equal([1])
+	x = _duel(&"stonefist", [Vector2i(3, 3)], [&"juggernaut"])     # what comes of it besides stays 1
+	x.use_skill(0, NORTH)
+	assert_array(_lost(x)).is_equal([2])
+	x = _duel(&"shove", [Vector2i(3, 3)], [&"fierce"])             # and so does what any other skill deals
+	x.units[2].skills[0].damage = 3
+	x.use_skill(0, NORTH)
+	assert_array(_lost(x)).is_equal([1])
+
+
+func test_the_ai_uses_a_strike() -> void:
+	for k in NxContent.kin_ids():
+		var x := _duel(NxContent.tree(k).strike, [Vector2i(3, 3)])
+		x.units[3].hp = 1
+		for act in NxAi.plan(x, NxAi.HARD, NxAi.HUNTER):
+			NxAi.act(x, act)
+		assert_bool(x.units[3].alive).override_failure_message(k).is_false()
+
+
+func test_an_announced_attack_takes_the_power_on_its_card() -> void:
+	for x: Array in [[&"thunderstrike", 1], [&"tombcleave", 2]]:
+		var c := NxContent.card(x[0])
+		assert_int(c.hits).is_equal(x[1])
+		assert_bool(BattleTerms.card_text(c).contains("takes 2 Power from a Statue")).is_equal(x[1] == 2)
+		var y := _duel(&"stonefist", [Vector2i(0, 0)])
+		y.units[2].pos = Vector2i(3, 1)
+		c.shape = &"front"
+		y._announced = true
+		y._strike(y.units[2], c, NORTH)
+		assert_int(y.units[1].hp).is_equal(3 - x[1])
+	assert_array([NxBattle.HIT_POWER, NxBattle.FALL_POWER, NxBattle.BLOW]).is_equal([1, 1, 1])

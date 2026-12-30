@@ -12,6 +12,6 @@ look_color = Color(0.6, 0.74, 0.68, 1)
 kin = &"kin_scaled"
 element = &"elem_wind"
 signature = &"galesnap"
-hp = 4
+attacks = Array[StringName]([&"announced"])
 speed = 55
 masteries = Array[Dictionary]([{"name": "Wind Runner", "effect": "trait", "value": "stride"}, {"name": "Slipskin", "effect": "trait", "value": "evasive"}])

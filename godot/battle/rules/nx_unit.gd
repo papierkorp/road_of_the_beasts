@@ -140,7 +140,12 @@ var statue_moves := false
 
 
 func clone() -> NxUnit:
-	var u := NxUnit.new()
+	return copy_to(NxUnit.new())
+
+
+## Makes `u` the same as this one, whatever it was before: every field of a unit stands here. An array or dictionary that
+## changes in a battle is its own in each; an empty one is left as it is where both are empty.
+func copy_to(u: NxUnit) -> NxUnit:
 	u.index = index
 	u.side = side
 	u.slot = slot
@@ -165,8 +170,10 @@ func clone() -> NxUnit:
 	u.held = held
 	u.traits = traits            # never changed during a battle
 	u.skills = skills          # never changed during a battle
-	u.used = used.duplicate()
-	u.pending = pending.duplicate()
+	if not (used.is_empty() and u.used.is_empty()):
+		u.used = used.duplicate()
+	if not (pending.is_empty() and u.pending.is_empty()):
+		u.pending = pending.duplicate()
 	u.stepped = stepped
 	u.delayed = delayed
 	u.cut = cut
@@ -191,7 +198,8 @@ func clone() -> NxUnit:
 	u.tempered = tempered
 	u.ebbing = ebbing
 	u.further = further
-	u.lasting = lasting.duplicate()
+	if not (lasting.is_empty() and u.lasting.is_empty()):
+		u.lasting = lasting.duplicate()
 	u.bright = bright
 	u.thick = thick
 	u.sapped = sapped
@@ -213,9 +221,12 @@ func clone() -> NxUnit:
 	u.mauled = mauled
 	u.inside = inside
 	u.out_at = out_at
-	u.graves = graves.duplicate()
+	if not (graves.is_empty() and u.graves.is_empty()):
+		u.graves = graves.duplicate()
 	u.ashes = ashes
 	u.lost = lost
-	u.spent = spent.duplicate()
-	u.gained = gained.duplicate()
+	if not (spent.is_empty() and u.spent.is_empty()):
+		u.spent = spent.duplicate()
+	if not (gained.is_empty() and u.gained.is_empty()):
+		u.gained = gained.duplicate()
 	return u

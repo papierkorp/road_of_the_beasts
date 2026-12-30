@@ -12,6 +12,6 @@ look_color = Color(0.66, 0.7, 0.68, 1)
 kin = &"kin_stone"
 element = &"elem_wind"
 signature = &"cairnfall"
-hp = 4
+attacks = Array[StringName]([&"announced"])
 speed = 33
 masteries = Array[Dictionary]([{"name": "Loose Stones", "effect": "trait", "value": "stride"}, {"name": "Balanced Stack", "effect": "copies", "value": 1}])

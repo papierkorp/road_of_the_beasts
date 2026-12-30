@@ -12,6 +12,6 @@ look_color = Color(0.8, 0.4, 0.2, 1)
 kin = &"kin_aquatic"
 element = &"elem_fire"
 signature = &"boilover"
-hp = 4
+attacks = Array[StringName]([&"announced"])
 speed = 49
 masteries = Array[Dictionary]([{"name": "Boiled Shell", "effect": "trait", "value": "steadfast"}, {"name": "Boiling Blood", "effect": "trait", "value": "hunt"}])

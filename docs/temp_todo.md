@@ -16,19 +16,18 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-Handover of 2026-12-30. Stay on statue-power by user request. Use the separate road_of_the_beasts_statue_power worktree. Leave main untouched. Read T123 first for the design discussion, T122 for the playable trial, then vision.md, battle/battle.md, battle/monsters.md and inner_world/inner_world.md §5.
+State of 2026-12-30. Work goes on in the main folder on the branch `statue-power`, by the user's wish; `main` stays untouched. Nothing since c38f176 is committed. Read T123 first, then battle/battle.md and battle/monsters.md §6.
 
-- **Priority:** simple tactical 3 vs 3, 2–4 rounds on average, two viable targets, distinct monsters and builds, lasting progression through the inner world and feng shui.
-- **Played:** clearer board, blocked paths, hard to identify attacks, no obvious immediate damage, oppressive AI. Crucially, the player never chose a Copy over an available Statue. This is a player report, not a balance measurement.
-- **T122:** Random Battle uses 3 vs 3, 3 base Power and two Statues to win. See T122 for presets, AI, movement and readability changes.
-- **T123:** Completion built in setup and at home. See monsters.md §6. Test the new training and equipment draws. Inner world saves to inner_world_training.cfg, falling back to inner_world_slots.cfg then inner_world.cfg. Previous files stay intact. Old stat allocations may need reselection. Hatching and extra training are trial controls. Stamina, Strike damage, Copy loss and replacement remain open.
-- **Code:** see godot/progression/growth/ for offers, training and loadouts. Test Grow across ranks in setup. Random Battle fills builds automatically. Completion awaits player feedback.
-- **Evidence:** S080 only for the earlier trial. No new simulations. 165 gdUnit tests passed headless. Setup opened the growth card headless, with resource warnings at exit. Godot logged shader and inner-world dialog errors outside the battle tests. Visual clarity, duration and balance still need play.
+- **Goal:** simple tactical 3 vs 3, 2–4 rounds on average, two full ways to win, the same species playable in different ways, lasting progression with the inner world and feng shui.
+- **Built:** the even, weak start of all species; the Strike of the Kin and the announced attack of the Element, one of them known at the start; five steps a stage, 20 ranks; eight separate training pools; one new AI with three styles and three levels that thinks in the background. The rule files match the code.
+- **Played:** nothing of it yet. The last report is on the older rules: the player never chose a Copy over an available Statue.
+- **Evidence:** 216 gdUnit tests passed headless. S085 (Normal): 3.5 to 4.4 rounds on average; hunting Copies behind at ranks 0 and 3, level from 8 on.
+- **Save:** the inner world writes `inner_world_steps.cfg`; older files are read and stay.
 - **Next, in this order:**
-  1. **Agent:** read the latest play report if available. Search decisions.md for Strikes, Movement, Power and Copy replacement. Compare the two damage ideas in T123 with a short worked example at early and late ranks.
-  2. **User:** try progression and Random Battle, decide on damage first and the reward for hunting Copies separately.
-  3. **Agent:** implement agreed combat changes only.
-  4. **User:** decide on integrating T122 into main. Later follow T91/T96 for Qi and growth, T113/T114 for species, T111 for art and T74/T73/T121 for the city.
+  1. **User:** play Random Battle early (ranks 0 to 4) and late (15 to 19); what to watch is in T123.
+  2. **Agent:** adjust what the play report asks for; only on the user's order the long measurement.
+  3. **User:** let an independent agent review the progression, with the prompt from the chat.
+  4. **User:** decide on bringing `statue-power` into `main`. Later T91/T96 for Qi and growth, T113/T114 for species, T111 for art, T74/T73/T121 for the city.
 - **Not looked through:** T74. T87, T91, T96, T107, T113, T114, T116 and T120 may still refer to older progression.
 
 ## Open Questions for the User
@@ -37,7 +36,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | How should Strikes scale and what should a fallen Copy cost? | Compare remaining Stamina with species Attack, then decide the reward separately | T123 |
+| 1 | Do Wail, Mite Bite and Leech Tide keep 1 announced damage instead of 2? | Leech Tide and Wail yes, they do more besides; look at Mite Bite | T123 |
 | 2 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
 | 3 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
 | 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
@@ -52,7 +51,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| Completion in setup and at home | Training trade-offs, useful offers, equipment changes, flexibility with feng shui and the final Major | T123 |
+| The new growth in Random Battle, setup and at home, early and late | Whether 1 Power at the start is too hard, whether hunting Copies pays, what is too strong against 2 HP, useful offers and trades | T123 |
 | Points and slots on statue-power (Random Battle) | Hover, arrows, movement, immediate damage, Normal AI, both win paths, distinct presets, slots and feng shui, comebacks and length with two Statues to win | T122 |
 | The two smithies (on the map, east along the path: Smithy, Guild Smithy) | Whether walls, furnace, fire and the two floors hold the chosen mood; the size of the room and of the furnaces; the tamer in it; whether things now sit in the room (one light, shadows); in the guild's: doors, stairs, the fade between rooms and storeys | T105 |
 | Great city, east of the village | Scale, paving, kerbs, walls, landmarks, gate access, houses, main hall and walking routes | T74, T73 |

@@ -120,11 +120,11 @@ const OUTWARD: Array[StringName] = [&"ring", &"ring2", &"burst", &"circle", &"cl
 
 ## What a skill may do besides: name → what the card says.
 const ALSO := {
-	&"glow": "a light mark on the squares its next larger shape would take: 1 damage to a Copy, no hit to a Statue",
+	&"glow": "a light mark on the squares its next larger shape would take: 1 damage to a Copy, no Power from a Statue",
 	&"riposte": "while it waits, an enemy Copy that runs or is moved into its squares takes 1 damage, once a turn",
 	&"sap": "as it is announced its Copy gets 1 HP and keeps it, 2 at most",
 	&"gap": "begins at the second or the third square ahead, as you choose",
-	&"fork": "a light mark on a second square you choose, 2 squares from its shape at most: 1 damage to a Copy, no hit to a Statue",
+	&"fork": "a light mark on a second square you choose, 2 squares from its shape at most: 1 damage to a Copy, no Power from a Statue",
 	&"cover": "as it is announced it lays a Block on a side of its Copy you choose",
 	&"cover2": "as it is announced it lays a Block on a side of its Copy you choose, and one on the side across",
 	&"divert": "as it is announced the first waiting attack of an enemy in its squares makes a quarter turn to the right",
@@ -156,8 +156,9 @@ const ALSO := {
 	&"through": "strikes everyone in its way and stops on the last free square",
 	&"onward": "runs on over who falls",
 	&"back": "then runs back to where it began",
+	&"veer": "after it has struck an enemy Copy it has 1 free step",
 	&"ward": "then the next skill that strikes its Copy deals nothing",
-	&"oath": "the first time in a battle: while it waits its Statue takes no hit",
+	&"oath": "the first time in a battle: while it waits its Statue loses no Power to an attack",
 	&"pyre": "around every own Copy and hurts nobody of its own side; then all own Copies fall",
 	&"quickest": "one step wider while no Copy on the board is faster",
 	&"fury": "if it fells an enemy Copy, its Copy has an extra turn at the end of the round",
@@ -195,7 +196,7 @@ const ALSO := {
 	&"hasten": "then its Copy has 10 Speed more in the next round",
 	&"undertow": "leaves a Flow under who it strikes, toward the nearest edge",
 	&"slow": "who it strikes has 10 Speed less in the next round",
-	&"triumph": "if it hits a Statue, its Copy has 2 AP more in the turn it acts",
+	&"triumph": "if it takes Power from a Statue, its Copy has 2 AP more in the turn it acts",
 	&"late": "faces the way its side says as it acts, not before; until then all four ways are marked",
 	&"column": "passes Blocks and its own side, unhurt, and only then takes its squares",
 	&"river": "a Flow in its way sends it on the way it carries, and takes nothing off its length",
@@ -218,8 +219,8 @@ const ALSO := {
 	&"nailed": "as it is announced, that enemy Copy cannot step in its next turn",
 	&"shake": "as it is announced it pushes every enemy Copy beside its Copy 2 away",
 	&"afterstep": "after it is announced its Copy may take a free step",
-	&"splash": "a light mark on the 4 squares around: 1 damage to a Copy, no hit to a Statue",
-	&"pincer": "a hit more to a Statue that another own Copy stands beside",
+	&"splash": "a light mark on the 4 squares around: 1 damage to a Copy, no Power from a Statue",
+	&"pincer": "takes 1 Power more from a Statue that another own Copy stands beside",
 	&"breed": "if it fells an enemy Copy, its Statue calls a Copy it misses at once",
 	&"breednow": "if it fells an enemy Copy, its Statue calls a Copy it misses at once, and that one takes a turn at the end of the round, in which it announces nothing",
 	&"homeward": "then its Copy returns to the first free square beside its Statue, and the next skill that strikes it deals nothing",
@@ -301,7 +302,7 @@ const TRAITS := {
 	&"veilcall": ["Late Veil", "a Copy of it takes no damage in the round it is called in"],
 	&"ashes": ["Ashes", "its Statue: when its Copy falls, every other own Copy has 1 AP more in its next turn; without another the next it calls has it"],
 	&"retaliation": ["Retaliation", "its Statue: when an enemy announces an attack on it, its Copies have 1 AP more in their next turn, however many attacks it is"],
-	&"bodyguard": ["Bodyguard", "its Statue: an own Copy beside it falls in place of a hit"],
+	&"bodyguard": ["Bodyguard", "its Statue: an own Copy beside it falls in place of the Power an attack would take"],
 	&"splinter": ["Splinter", "its Statue: when an enemy announces an attack on it, everything on the 4 squares around it is pushed 1 outward"],
 	&"farcall": ["Far Call", "its Statue: a Copy comes on the free square within 2 steps that lies nearest to an enemy Statue"],
 	&"lastcall": ["Last Call", "its Statue: when an enemy announces an attack on it, it calls a Copy it misses at once, and that Copy takes a turn at the end of the round, in which it announces nothing"],
@@ -501,7 +502,7 @@ const TAMER_PASSIVES := {
 	&"first": ["First Move", "Your Copies have 10 more Speed."],
 	&"head": ["Head Start", "Your Copies have 1 AP more in round 1."],
 	&"slot": ["Extra Slot", "You carry one more skill into a battle."],
-	&"bond": ["Bond", "Every hit an announced attack deals an own Statue gives one more use of a tamer skill in this battle."],
+	&"bond": ["Bond", "Every announced attack that takes Power from an own Statue gives one more use of a tamer skill in this battle."],
 	&"opening": ["Opening Hand", "In round 1 you may use tamer skills that act on your own Copies."],
 	&"quick": ["Quick Hand", "Once per battle you may use a tamer skill in an enemy's turn, after its start and before its first action; it counts as a use."],
 	&"seal_wide": ["Wide Seal", "Against a wild monster: the Seal takes 5 squares, one and the 4 around it, instead of 1."],
@@ -540,6 +541,8 @@ static func card_text(c: Dictionary, brief := false) -> String:
 	var text := _card_text(c, brief)
 	if (c.kind in SELF_KINDS or c.kind in PICK_KINDS) and ALSO.has(c.get("also", &"")):
 		text += " · " + ALSO[c.also]
+	if int(c.get("speed", 0)) != 0:
+		text += " · %+d Speed while its monster carries it" % c.speed
 	return text
 
 
@@ -556,15 +559,17 @@ static func _card_text(c: Dictionary, brief: bool) -> String:
 		&"surge":
 			parts.append("announced" if brief else "announced: acts at the start of its next turn, ends the turn")
 			if int(c.get("hits", 1)) > 1:
-				parts.append("takes %d Power from a Statue" % (NxBattle.HIT_POWER + int(c.hits) - 1))
+				parts.append("takes %d Power from a Statue" % int(c.hits))
 		&"dash":
 			if c.get("also", &"") == &"through":
 				parts.append("rushes up to %d squares straight through everyone in its way, onto the last free square" % c.reach)
 				parts.append("%d damage to each" % c.damage)
 				return " · ".join(parts)
-			parts.append(("rush %d" % c.reach) if brief else "rushes up to %d squares straight; the first monster in the way is struck" % c.reach)
+			parts.append(("rush %d" % c.reach) if brief else "rushes %s straight; the first monster in the way is struck" % ("1 square" if int(c.reach) == 1 else "up to %d squares" % c.reach))
 		&"leap":
 			parts.append(("announced rush %d" % c.reach) if brief else "announced: at the start of its next turn it rushes up to %d squares straight and strikes the first monster in the way; ends the turn" % c.reach)
+			if int(c.get("hits", 1)) > 1:
+				parts.append("takes %d Power from a Statue" % int(c.hits))
 		&"terrain":
 			var what: String = "a Block" if c.get("lays", &"block") == &"block" else ("a Flow toward its Copy" if c.get("also", &"") == &"toward" else "a Flow the way it faces")
 			parts.append("lays %s on %s%s%s" % [what, shape, " around its Statue" if c.get("also", &"") == &"moat" else "", "" if c.get("lays", &"block") == &"block" else ", under a monster too"])
@@ -805,9 +810,9 @@ static func tamer_card_text(c: Dictionary) -> String:
 		&"nudge":
 			text = "Moves any Copy %d square%s the way you choose; what stands in its way is pushed on." % [c.push, "" if c.push == 1 else "s"]
 		&"rally": text = "The Copy whose turn it is gets %d AP." % c.damage
-		&"now": text = "%s at once%s, on Copies only: a Statue takes no hit." % ["Every announced attack of your Copies acts" if flags.has(&"all") else "The announced attack of an own Copy acts", (", with %d more damage" % c.damage) if c.damage > 0 else ""]
+		&"now": text = "%s at once%s, on Copies only: a Statue loses no Power." % ["Every announced attack of your Copies acts" if flags.has(&"all") else "The announced attack of an own Copy acts", (", with %d more damage" % c.damage) if c.damage > 0 else ""]
 		&"break": text = "Breaks off %s%s." % ["every announced attack of the enemies" if flags.has(&"all") else "the announced attack of an enemy", (" and deals %d damage to its Copy" % c.damage) if c.damage > 0 else ""]
-		&"bolt": text = "Announced: %d damage to every Copy on %s; a Statue takes no hit, at the start of the next turn of the Copy in whose turn it is called." % [c.damage, where]
+		&"bolt": text = "Announced: %d damage to every Copy on %s; a Statue loses no Power, at the start of the next turn of the Copy in whose turn it is called." % [c.damage, where]
 		&"guard": text = "%s no damage until its next turn begins." % ("An own Copy takes" if c.shape == &"single" else "An own Copy and the own ones around it take")
 		&"trade": text = "Two of your Copies change places."
 		&"still": text = "Takes two uses. An enemy Copy sits out its next turn."

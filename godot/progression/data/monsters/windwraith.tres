@@ -12,6 +12,6 @@ look_color = Color(0.6, 0.75, 0.7, 1)
 kin = &"kin_spirit"
 element = &"elem_wind"
 signature = &"veil"
-hp = 4
+attacks = Array[StringName]([&"strike"])
 speed = 48
 masteries = Array[Dictionary]([{"name": "Gust Form", "effect": "trait", "value": "evasive"}, {"name": "Howl", "effect": "trait", "value": "eager"}])

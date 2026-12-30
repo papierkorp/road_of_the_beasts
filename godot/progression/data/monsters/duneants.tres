@@ -12,6 +12,6 @@ look_color = Color(0.6, 0.5, 0.35, 1)
 kin = &"kin_swarm"
 element = &"elem_earth"
 signature = &"antcolumn"
-hp = 3
+attacks = Array[StringName]([&"strike"])
 speed = 72
 masteries = Array[Dictionary]([{"name": "Marching Order", "effect": "twist", "value": "advance", "more": [{"effect": "twist", "value": "ward"}]}, {"name": "Colony", "effect": "copies", "value": 1, "more": [{"effect": "twist", "value": "triumph"}]}])

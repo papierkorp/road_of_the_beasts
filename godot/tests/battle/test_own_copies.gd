@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## The own skills that hunt Copies: damage at once, by where the user or its target stands.
+## The own skills that hunt Copies: damage at once, by where the user or its target stands. What their card says falls (2),
+## what hangs on a condition or comes of it besides stays 1.
 
 const Shapes := preload("res://tests/battle/shapes.gd")
 

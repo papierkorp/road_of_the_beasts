@@ -12,6 +12,6 @@ look_color = Color(0.64, 0.52, 0.38, 1)
 kin = &"kin_swarm"
 element = &"elem_earth"
 signature = &"gnaw"
-hp = 3
+attacks = Array[StringName]([&"strike"])
 speed = 67
 masteries = Array[Dictionary]([{"name": "Mound Builders", "effect": "trait", "value": "mound"}, {"name": "Second Mound", "effect": "trait", "value": "clamshut"}])

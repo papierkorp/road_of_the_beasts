@@ -11,6 +11,7 @@ extends Resource
 ## What it is for, the main thing first, at most a second: “group/part” of `BattleTerms.CATEGORIES` (`NxCategory`).
 @export var category: Array[StringName] = []
 @export var cost := 2
+## Of a Strike and of an own attack at once: 1, which stands for `NxBattle.BLOW` on the card.
 @export var damage := 0
 ## Squares a struck monster is moved: above 0 away from the user, below 0 toward it.
 @export var push := 0
@@ -18,7 +19,7 @@ extends Resource
 @export var shape: StringName = &"front"
 ## Squares a rush covers.
 @export var reach := 0
-## An announced attack: 1, and 1 more for each Power it takes from a Statue beyond `NxBattle.HIT_POWER`.
+## An announced attack: the Power it takes from a Statue.
 @export var hits := 1
 ## So many times a battle for all Copies of a monster together; 0: as often as it wants.
 @export var uses := 0

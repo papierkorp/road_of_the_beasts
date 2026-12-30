@@ -12,6 +12,6 @@ look_color = Color(0.42, 0.56, 0.58, 1)
 kin = &"kin_winged"
 element = &"elem_water"
 signature = &"heronstab"
-hp = 4
+attacks = Array[StringName]([&"announced"])
 speed = 55
 masteries = Array[Dictionary]([{"name": "Still Water", "effect": "trait", "value": "braced"}, {"name": "Long Legs", "effect": "trait", "value": "stride"}])

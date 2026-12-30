@@ -9,4 +9,4 @@ display_name = "Wood"
 special = "Ahead, and it grows: 1 HP each time it announces. Its attack stays larger for the battle, or it saves AP."
 skills = Array[StringName]([&"lash", &"bloom", &"gather"])
 statue_trait = &"bodyguard"
-upgrades = Array[Dictionary]([{"name": "Rooting Wood", "effect": "twist", "value": "hold"}, {"name": "Vast Wood", "effect": "wider", "value": 1}, {"name": "Fierce Wood", "effect": "damage", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Rooting Wood", "effect": "twist", "value": "hold"}, {"name": "Vast Wood", "effect": "wider", "value": 1, "speed": -1}, {"name": "Fierce Wood", "effect": "damage", "value": 1, "speed": -2}, {"name": "Strong Wood", "effect": "damage", "value": 1, "tier": 2}])

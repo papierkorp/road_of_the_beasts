@@ -214,12 +214,12 @@ func _column(i: int) -> Control:
 	t += "[b]Statue[/b] · %d Power · a fallen Copy is back %s\n" % [u.power, "in the next round" if u.copy_rounds == 1 else "after %d rounds" % u.copy_rounds]
 	for id in u.traits:
 		t += "%s[b]Passive · %s[/b]: %s\n" % [_signs(NxCategory.of({effect = "trait", target = String(id)})), BattleTerms.TRAITS[id][0], BattleTerms.TRAITS[id][1]]
-	t += "[b]Skills · its own, the attack of its Element, and %d of %d carried[/b] (it knows %d more)\n" % [carried.size(), slots, Growth.known_skills(m).size() - carried.size()]
+	t += "[b]Skills · its own and %d of %d carried, an attack among them[/b] (it knows %d more)\n" % [carried.size(), slots, Growth.known_skills(m).size() - carried.size()]
 	if NxContent.skill(sp.signature).kind == &"passive":
 		t += "%s[b]%s[/b] ◉ its own: %s\n" % [_signs(NxContent.skill(sp.signature).category), NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature))]
 	for c in NxBuild.monster(m, true).skills:
-		var own: bool = NxContent.fixed(sp).has(c.id)
-		var line := "%s[b]%s[/b]%s: %s" % [_signs(c.category), c.name, " ◉ its own, always with it" if c.has("own") else (" ◆ the attack of its Element, always with it" if own else ""), BattleTerms.card_text(c)]
+		var own: bool = c.has("own")
+		var line := "%s[b]%s[/b]%s: %s" % [_signs(c.category), c.name, " ◉ its own, always with it" if own else (" ◆ the attack of its Element" if c.has("elem") else (" ▲ the Strike of its Kin" if c.has("strike") else "")), BattleTerms.card_text(c)]
 		t += ("● %s\n" % line) if own or carried.has(c.id) else "[color=#%s]○ %s[/color]\n" % [UiTheme.DIM.to_html(false), line]
 	card.text = t.strip_edges()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -228,12 +228,12 @@ func _column(i: int) -> Control:
 	col.add_child(carry)
 	for c in NxBuild.monster(m, true).skills:
 		var id: StringName = c.id
-		if NxContent.fixed(sp).has(c.id):
-			continue                              # always with it: they take no place
+		if c.has("own"):
+			continue                              # always with it: it takes no place
 		var on: bool = carried.has(id)
-		var x := _toggle(carry, c.name, on, not on and carried.size() >= slots)
+		var x := _toggle(carry, c.name, on, Growth.last_attack(m, carried, id) or not on and carried.size() >= slots)
 		x.custom_minimum_size = Vector2(180, 44)
-		x.tooltip_text = "Carried into the battle" if on else "Known, not carried"
+		x.tooltip_text = "Its only attack here: it carries one at least" if Growth.last_attack(m, carried, id) else "Carried into the battle" if on else "Known, not carried"
 		x.pressed.connect(func():
 			m.carried = carried.duplicate()          # with nothing chosen it was the first it knows
 			if on:
@@ -296,13 +296,13 @@ func _tamer_column() -> Control:
 	bar.add_child(title)
 	_bar_button(bar, "−", _change_tamer_rank.bind(-1))
 	var name := Label.new()
-	name.text = " %s " % Growth.rank_name(g.rank)
+	name.text = " %s " % Growth.rank_of(g)
 	bar.add_child(name)
 	_bar_button(bar, "+", _change_tamer_rank.bind(1))
 	col.add_child(_grow_button(g))
 	var slots := Growth.slots(g)
 	var info := Label.new()
-	info.text = "Learned %d skills · carried %d of %d · used per battle %d" % [g.skills.size(), g.carried.size(), slots, Growth.TAMER_ACTIONS[Growth.stage(g.rank) - 1]]
+	info.text = "Learned %d skills · carried %d of %d · used per battle %d" % [g.skills.size(), g.carried.size(), slots, Growth.TAMER_ACTIONS[Growth.stage_of(g) - 1]]
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.add_theme_font_size_override("font_size", 18)
 	col.add_child(info)
@@ -360,6 +360,6 @@ func _toggle(parent: Control, text: String, on: bool, off: bool) -> Button:
 
 ## A lower rank takes back what it no longer gives.
 func _change_tamer_rank(by: int) -> void:
-	NxSession.tamer.rank = clampi(NxSession.tamer.rank + by, 0, Growth.max_rank())
+	NxSession.tamer.rank = clampi(NxSession.tamer.rank + by, 0, Growth.max_rank_of(NxSession.tamer))
 	Growth.trim(NxSession.tamer)
 	_rebuild()

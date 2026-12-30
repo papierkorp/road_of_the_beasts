@@ -1,25 +1,35 @@
 # T123 · Natural Growth, Training and Hunting Copies
 
 **Decided:** [Completion](../../../decisions.md), [growth](../../../battle/monsters.md#6-growth).
-**Built/Measured:** progression trial in statue-power. S080 predates this trial. The player never chose a Copy when a Statue was also in reach.
-**Prerequisites:** none for combat design.
+**Built/Measured:** the growth of five steps a stage, the eight training pools, one attack at the start and the Strikes are built; tests pass. S085 is a first look at it over all stages (Normal): no gross error in length; hunting Copies is behind in Qi Gathering, level later. S081 to S084 measured older numbers.
+**Prerequisites:** none.
 **Sources:** T122, T91, T96, T107, T87, [vision](../../../vision.md), [battle](../../../battle/battle.md), [growth](../../../battle/monsters.md#6-growth), [home](../../../inner_world/inner_world.md#growing-at-home).
 
 ## For the user to decide
 
-1. **Strikes and movement.** The user finds species-specific bonus damage conditions too hard to learn. Consider Movement renamed Stamina, refreshed each turn. The user suggested +1 damage per 2 or 3 remaining Stamina. One draft for damaging Strikes: 1 AP, 1 + floor(remaining / 3) damage, consume the rest, 2 Stamina per step. At 7 Stamina, 0/1/2/3 steps give 3/2/2/1 damage. Decide odd remainders, AP steps, caps, area hits and which skills qualify. Compare with a species Attack stat. Check that Stamina does not become mandatory or trivialise a 7 × 7 board. Preserve pushes, pulls, Blocks, Flows and Hold as defence. Hold stops steps but allows movement skills.
-2. **Two ways to win.** Every monster needs at least one default damaging Strike or announced attack. All currently have an announced attack, including Voidgazer through its own skill. A universal Strike is undecided. Should specialists win without announcements? Consider 2 Power lost per fallen Copy and replacement after 1 round instead of 1 Power and 2 rounds. Check focus fire before a target can act, counterplay and whether hunting Copies is worth choosing even with a Statue in reach. Separate the reward for a kill from the ability to get one.
+1. **Announced attacks of 1 damage.** Wail, Mite Bite and Leech Tide announce 1 instead of 2, against the even start. Draft: keep it for Leech Tide and Wail, which do more besides; look at Mite Bite.
+2. **A Statue without its Copy.** Proposed: a Strike takes 1 Power from a Statue whose Copy is missing. Draft: only if hunting Copies stays the weaker way in play.
+
+## Waiting for the user's battles, early and late
+
+- 1 or 2 Power at the start: at 1 the first fallen Copy fells its Statue in Qi Gathering. Not measured: the row with 2 was run without its switch.
+- 1 or 2 Power for a fallen Copy; 1 or 2 rounds until the next one comes.
+- Is a Guardian too tough late, 1 AP more for the Strategist too good, Speed worth its price?
+- Strong against 2 HP: Rockfall, Backlash and light marks (1 damage), Wrath (+2), Waiting Jaws (+3), Full Run (+2), Swallow. Four masteries still give 2 HP.
 
 ## To confirm (chosen without the user)
 
-- Profile weights, natural HP and Speed order, exact training costs and repeat limits. Compare Guardian and Strategist Cragboars at the same rank.
-- Check the shared arts, assignment of Minor and Major, automatic preset priorities, two fixed starting skills and the first Kin skill as a choice. The trial does not give every skill a bespoke set of upgrade paths.
-- Test the draw bonuses and aptitude influence from Pagoda decorations. The hatch action uses the first two residents, no breeding costs or timers. Extra training in setup stands in for missing overworld rewards.
-- Old saves remain separate. Verify rank conversion and reselect obsolete stat entries where necessary.
+- **Training:** the entries and prices of the eight pools; no upper limit on a value; two entries of the same content are never offered together; extra trainings fall back to the simple pool if no trade can be paid.
+- **Skills:** Crag Trunk and Bedrock give 1 HP, Bolt deals 2; which upgrades carry Speed; Eruption and Tomb Cleave cost 3 AP, so they need Core or their upgrade; foreign attacks at once stay weaker.
+- **Strikes:** their names; Fang Rush reaches 3 squares; Talon Pass gives a free step in any direction; Tear Down runs 1 square also when empty; Strikes count as Kin skills; Stasis can be put away; Surefooted and Stubborn were replaced.
+- **Start attacks:** 72 species begin with the Strike, 57 with the announced attack; 20 have the same way twice, 10 of each. About 5 % of random teams of three cannot hit a Statue at the start (Random Battle: 1 of 220).
+- **Presets** of the 15 species: order of trainings and damage upgrades. Trades lower HP to about 4 at ranks 16 and 17.
+- Draw bonuses and the influence of Pagoda decorations on the aptitude; hatching from the first two residents without costs.
 
 ## To do
 
-- Playtest the four training profiles, the offer mix and the completion reward. Check old saves and preset balance. Extra overworld rewards and hatching are test controls pending economy integration.
-- Present a compact draft in German and ask for the first unresolved design decision. Keep calculations, hypotheses and playtest questions separate. No simulations without an explicit request.
+- A long measurement only on the user's order, with the questions that come from playing.
+- A rare hang while drawing thousands of monsters in probe scripts: seen three times, not reproduced, cause unknown. Put off by the user. Every long run needs a `timeout`.
+- Not tried after the AI moved to a thread: Quick Hand, restart by the pause menu, the phone, a real window.
 
-**Done when:** the user has chosen the progression and combat rules to try, with examples across all stages, and the agreed scope has been recorded for implementation.
+**Done when:** the user has played the growth early and late and confirmed or replaced its numbers, and the two ways to win.

@@ -12,6 +12,6 @@ look_color = Color(0.2, 0.2, 0.28, 1)
 kin = &"kin_beast"
 element = &"elem_shadow"
 signature = &"unseen"
-hp = 4
+attacks = Array[StringName]([&"strike"])
 speed = 53
 masteries = Array[Dictionary]([{"name": "Ambush", "effect": "trait", "value": "ambush"}, {"name": "Black Coat", "effect": "trait", "value": "evasive"}])

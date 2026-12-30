@@ -1,11 +1,14 @@
 class_name Training
 extends RefCounted
+## What a monster trains (docs/battle/monsters.md): each aptitude (`NAMES`) has two pools of its own, one that only gives for
+## the first four trainings, one of trades for the last four. An entry is taken once; how far a stat goes is what the pool holds.
 
 const NAMES := ["Guardian", "Hunter", "Strategist", "Keeper"]
-const FIELDS := ["hp", "movement", "speed", "ap", "power"]
-const LABELS := ["HP", "Movement", "Speed", "AP", "Power"]
+const FIELDS := ["hp", "movement", "ap", "power"]
+const LABELS := ["HP", "Movement", "AP", "Power"]
 
-## Individual weights override the Kin profile. Speed and HP distinguish species within a Kin.
+## Individual weights override the Kin profile. Speed distinguishes species within a Kin: the slow ones are rather Guardians,
+## the fast ones Hunters.
 static func weights(sp: NxMonster) -> Array:
 	if sp.id == &"cragboar":
 		return [50, 20, 10, 20]
@@ -14,7 +17,7 @@ static func weights(sp: NxMonster) -> Array:
 	var fav := [&"kin_stone", &"kin_beast", &"kin_spirit", &"kin_flora"].find(sp.kin)
 	if fav < 0:
 		fav = 1 if sp.speed >= 50 else 3
-	var out := [10 + 3 * sp.hp, 10 + sp.speed / 5, 15, 15]
+	var out := [10 + (100 - sp.speed) / 5, 10 + sp.speed / 5, 15, 15]
 	out[fav] += 25
 	return out
 
@@ -33,59 +36,96 @@ static func draw(sp: NxMonster, rng: RandomNumberGenerator, focus := -1, chance 
 	return 3
 
 
-## Each row: name, minimum stage, repetitions, HP, Movement, Speed, AP, Power.
+## The stage from which its trainings are trades, and the trainings before it.
+const TRADE_STAGE := 3
+const SIMPLE_MOST := 4
+## The trainings the world gives at most; each comes out of the pool of the stage it is at.
+const EXTRA_MOST := 2
+## No price takes a stat below this: HP, Movement, AP, Power.
+const LEAST := [2, 1, 2, 1]
+## The pools by aptitude, first the simple one, then the trades. Each row: name, HP, Movement, AP, Power. The numbers are drafts.
+const POOLS := [
+	[[["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0],
+		["Toughness", 2, 0, 0, 0], ["Endurance", 0, 1, 0, 0]],
+	[["Bulwark", 3, -1, 0, 0], ["Armour", 2, -1, 0, 0], ["Hardening", 3, 0, 0, -1],
+		["Bond", -1, 0, 0, 1], ["Discipline", -3, 0, 1, 0], ["Footwork", -2, 1, 0, 0]]],
+	[[["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0],
+		["Endurance", 0, 1, 0, 0], ["Endurance", 0, 1, 0, 0]],
+	[["Footwork", -1, 1, 0, 0], ["Armour", 2, -1, 0, 0], ["Bulwark", 3, -1, 0, 0],
+		["Hardening", 2, 0, 0, -1], ["Discipline", -2, 0, 1, 0], ["Bond", -2, 0, 0, 1]]],
+	[[["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0],
+		["Endurance", 0, 1, 0, 0], ["Focus", 0, 0, 1, 0]],
+	[["Footwork", -1, 1, 0, 0], ["Armour", 2, -1, 0, 0], ["Hardening", 2, 0, 0, -1],
+		["Bond", -1, 0, 0, 1], ["Stillness", 4, 0, -1, 0], ["Devotion", 1, 0, -1, 1]]],
+	[[["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0],
+		["Endurance", 0, 1, 0, 0], ["Communion", 0, 0, 0, 1]],
+	[["Bond", -1, 0, 0, 1], ["Rooted Bond", 0, -1, 0, 1], ["Armour", 2, -1, 0, 0],
+		["Hardening", 3, 0, 0, -1], ["Footwork", -2, 1, 0, 0], ["Discipline", -2, 0, 1, 0]]]]
+
 static var _pools := {}
+static var _trade_ids := {}
+
 
 static func pool(profile: int) -> Array[Dictionary]:
 	if _pools.has(profile):
 		return _pools[profile]
-	var body := 2 if profile == 0 else 1
-	var run := 2 if profile == 1 else 1
-	var rows := [
-		["Conditioning", 1, 3, body, 0, 0, 0, 0],
-		["Endurance", 1, 2, 0, run, 0, 0, 0],
-		["Reflexes", 1, 3, 0, 0, 3, 0, 0],
-		["Footwork", 1, 2, -1, 1, 2, 0, 0],
-		["Fortitude", 1, 2, body + 1, 0, -3, 0, 0],
-		["Pursuit", 2, 2, -1, 0, 5, 0, 0],
-		["Armour", 2, 2, body + 1, -1, 0, 0, 0],
-		["Balance", 2, 2, 1, 1, -2, 0, 0],
-		["Discipline", 3, 1, -1 if profile == 2 else -3, 0, 0, 1, 0],
-		["Bond", 3, 1, -1 if profile == 3 else -2, 0, 0, 0, 1],
-		["Poise", 4, 1, body, 0, 2, 0, 0]]
 	var out: Array[Dictionary] = []
-	for row in rows:
-		var words := PackedStringArray()
-		for i in FIELDS.size():
-			if row[i + 3] != 0:
-				words.append("%+d %s" % [row[i + 3], LABELS[i]])
-		for k in row[2]:
-			var key := "stat_%s_" % row[0].to_lower()
-			out.append({id = key + str(k + 1), name = row[0], tier = row[1], effect = "training",
-				needs = "" if k == 0 else key + str(k), target = "", value = row.slice(3), text = ", ".join(words)})
+	for kind in 2:
+		var count := {}
+		for row: Array in POOLS[profile][kind]:
+			count[row[0]] = count.get(row[0], 0) + 1
+			var words := PackedStringArray()
+			for i in FIELDS.size():
+				if row[i + 1] != 0:
+					words.append("%+d %s" % [row[i + 1], LABELS[i]])
+			out.append({id = "stat_%s_%d" % [row[0].to_snake_case(), count[row[0]]], name = row[0], tier = TRADE_STAGE if kind == 1 else 1,
+				effect = "training", needs = "", target = "", value = row.slice(1), text = ", ".join(words), trade = kind == 1})
 	_pools[profile] = out
 	return out
 
 
+## Whether the training `id` is a trade.
+static func is_trade(id: String) -> bool:
+	if _trade_ids.is_empty():
+		for profile in POOLS.size():
+			for n in pool(profile):
+				_trade_ids[n.id] = n.trade
+	return _trade_ids.get(id, false)
+
+
+## Whether nothing it costs goes below `LEAST`.
 static func valid(u: NxUnit, n: Dictionary) -> bool:
-	return u.max_hp + n.value[0] >= 2 and u.movement + n.value[1] in range(1, 4) and u.speed + n.value[2] in range(1, 101) and u.max_ap + n.value[3] <= NxContent.AP_MOST
+	var has := [u.max_hp, u.movement, u.max_ap, u.power]
+	return range(4).all(func(i: int) -> bool: return n.value[i] >= 0 or has[i] + n.value[i] >= LEAST[i])
+
+
+## Gives back the trades learned last until no stat lies below `LEAST`: for a save from other values, or when something that
+## made room for them is forgotten.
+static func settle(g: Dictionary) -> void:
+	var u := NxBuild.unit(NxContent.species(g.species), Growth.active(g), g.specials, StringName(g.get("lotus", "")), Growth.stage_of(g))
+	while true:
+		var has := [u.max_hp, u.movement, u.max_ap, u.power]
+		var last := ""
+		for id: String in g.nodes:
+			for n in pool(g.get("profile", 0)):
+				if n.id == id:
+					last = id if n.trade else last
+					for i in 4:
+						has[i] += n.value[i]
+		if last == "" or range(4).all(func(i: int) -> bool: return has[i] >= LEAST[i]):
+			return
+		g.nodes.erase(last)
 
 
 static func apply(u: NxUnit, g: Dictionary) -> void:
-	var sp := NxContent.species(g.species)
-	var gains := (int(g.rank) + 1) / 4
-	# All four milestones grant growth. Heavy species gain HP earlier.
-	u.max_hp += (gains + int(sp.hp == 5)) / 2
-	u.speed += gains / 2 if sp.hp == 5 else (gains + 1) / 2
 	for n in pool(g.get("profile", 0)):
 		if g.nodes.has(n.id):
 			u.max_hp += n.value[0]
 			u.movement += n.value[1]
-			u.speed += n.value[2]
-			u.max_ap += n.value[3]
-			u.power += n.value[4]
-	u.hp = maxi(2, u.max_hp)
-	u.max_hp = u.hp
-	u.movement = clampi(u.movement, 1, 3)
-	u.speed = clampi(u.speed, 1, 100)
-	u.max_ap = mini(u.max_ap, NxContent.AP_MOST)
+			u.max_ap += n.value[2]
+			u.power += n.value[3]
+	u.max_hp = maxi(LEAST[0], u.max_hp)      # a passive that gave some and rests now
+	u.hp = u.max_hp
+	u.movement = maxi(LEAST[1], u.movement)
+	u.max_ap = maxi(LEAST[2], u.max_ap)
+	u.power = maxi(LEAST[3], u.power)

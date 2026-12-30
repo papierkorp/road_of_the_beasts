@@ -80,6 +80,7 @@ func test_the_passives_that_act_as_it_announces() -> void:
 func test_the_leap_before_the_attack_is_marked_and_a_body_in_the_way_stops_it() -> void:
 	var x := _duel([&"blaze"], [&"tigerpounce", &"tigerpouncefree"])
 	x.units[3].pos = Vector2i(6, 6)
+	x.units[3].hp = 2
 	x.use_skill(0, 0)
 	assert_array(x.pending_area(x.units[2])).contains_exactly_in_any_order([Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2)])
 	x.units[3].pos = Vector2i(3, 3)
@@ -112,9 +113,9 @@ func test_what_follows_once_the_attack_has_acted() -> void:
 	assert_array([x.units[2].pos, x.units[3].pos]).is_equal([Vector2i(4, 3), Vector2i(6, 3)])
 	x = _duel([&"wail"], [&"echo"])                                # it waits again, but the Copy has its turn
 	x.use_skill(0, 0)
-	x.units[3].hp = 4
+	x.units[3].hp = 2
 	_turn_of_again(x)
-	assert_int(x.units[3].hp).is_equal(2)
+	assert_int(x.units[3].hp).is_equal(1)
 	assert_bool(x.units[2].pending.is_empty()).is_false()
 	assert_bool(x.can_step(1)).is_true()
 	assert_bool(x.can_use(0)).is_false()
@@ -137,7 +138,7 @@ func test_a_flame_acts_as_its_copy_falls_and_a_thread_catches_one() -> void:
 	x.use_skill(0, 0)
 	x.use_skill(0, 2)                                              # B fells it
 	assert_bool(x.units[2].alive).is_false()
-	assert_int(x.units[3].hp).is_equal(1)
+	assert_int(x.units[3].hp).is_equal(2)
 	x = _duel([&"blaze"], [&"thread", &"threadhold"])
 	x.end_turn()
 	x.units[2].hp = 1

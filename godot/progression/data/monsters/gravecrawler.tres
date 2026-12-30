@@ -12,6 +12,6 @@ look_color = Color(0.4, 0.35, 0.5, 1)
 kin = &"kin_swarm"
 element = &"elem_shadow"
 signature = &"carrion"
-hp = 3
+attacks = Array[StringName]([&"strike"])
 speed = 76
 masteries = Array[Dictionary]([{"name": "Carrion Feast", "effect": "trait", "value": "carrionfeast"}, {"name": "Teeming Grave", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "mournall"}]}])

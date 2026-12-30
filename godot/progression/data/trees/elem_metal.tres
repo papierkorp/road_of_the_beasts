@@ -9,4 +9,4 @@ display_name = "Metal"
 special = "Broad, and nobody gets in unhurt: who runs or is moved into the squares while it waits is hurt. Sharper, or not to be turned."
 skills = Array[StringName]([&"needles", &"barbs", &"temper"])
 statue_trait = &"retaliation"
-upgrades = Array[Dictionary]([{"name": "Triumphant Steel", "effect": "twist", "value": "triumph"}, {"name": "Vast Steel", "effect": "wider", "value": 1}, {"name": "Fierce Steel", "effect": "damage", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Triumphant Steel", "effect": "twist", "value": "triumph"}, {"name": "Vast Steel", "effect": "wider", "value": 1, "speed": -1}, {"name": "Fierce Steel", "effect": "damage", "value": 1, "speed": -2}, {"name": "Strong Steel", "effect": "damage", "value": 1, "tier": 2}])

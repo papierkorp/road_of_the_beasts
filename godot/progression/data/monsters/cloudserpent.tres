@@ -12,6 +12,6 @@ look_color = Color(0.6, 0.75, 0.7, 1)
 kin = &"kin_scaled"
 element = &"elem_wind"
 signature = &"slipstream"
-hp = 4
+attacks = Array[StringName]([&"strike"])
 speed = 50
 masteries = Array[Dictionary]([{"name": "Sky Swimmer", "effect": "trait", "value": "stride"}, {"name": "Mist Body", "effect": "trait", "value": "mistbody"}])

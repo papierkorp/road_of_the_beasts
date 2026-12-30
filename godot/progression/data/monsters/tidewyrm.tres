@@ -12,6 +12,6 @@ look_color = Color(0.24, 0.48, 0.66, 1)
 kin = &"kin_scaled"
 element = &"elem_water"
 signature = &"riverrun"
-hp = 5
+attacks = Array[StringName]([&"strike"])
 speed = 10
 masteries = Array[Dictionary]([{"name": "Undertide", "effect": "twist", "value": "advance", "more": [{"effect": "twist", "value": "ward"}]}, {"name": "Deep Coils", "effect": "hp", "value": 2}])

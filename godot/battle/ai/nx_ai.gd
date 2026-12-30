@@ -2,106 +2,400 @@ class_name NxAi
 extends RefCounted
 ## The opponent of the battle: it tries the turns its Copy can take, on copies of the battle, and plays the one
 ## whose end it likes best; before the battle it sets its Statues (`place`). It knows nothing the player cannot see.
+##
+## Two knobs, each for itself: the level says how thoroughly it looks (`LEVELS`), the style what it is keen on (`FREE`,
+## `HUNTER`, `STATUES`). Every style looks equally far, takes a win either way and guards its own side the same.
+##
+## Hard also thinks of the answer: it plays its best turns on, in the order the battle has, until its Copy has its next turn
+## and what it announced has acted, and takes the one that then stands best (`_answered`).
 
-const BUDGET := 2500
-## So many actions of a turn it looks ahead at most: with free steps a turn has no end of its own.
+## Easy, Normal, Hard. `tries`: actions it tries out in a turn at most · `skills`: skills it combines in a turn, those of
+## the tamer among them · `tamer`: of these, by the tamer. Steps are free of both limits. `patience`: it stops after so many
+## tries that found nothing better, once every square and the first skill from each have been tried · `ends`: so many of its
+## best turns are played on (0: none).
+const LEVELS := [{tries = 120, skills = 1, tamer = 0, patience = 120, ends = 0}, {tries = 600, skills = 3, tamer = 1, patience = 600, ends = 0},
+	{tries = 2500, skills = 60, tamer = 60, patience = 400, ends = 6}]
+## How the others are thought to answer: a short look, with the values of the battle and no style for the other side.
+const ANSWERS := {tries = 60, skills = 2, tamer = 1, patience = 60, ends = 0}
+## Turns that are played on: at most so many of the best are told apart for it · none that is worth so much less than the best ·
+## so many alike but for where its Copy stands · so many turns of others (drafts).
+const LOOKED := 40
+const MARGIN := 45.0
+const ALIKE := 2
+const TURNS_ON := 9
+## What a battle won or lost counts that ends only as it is played on: the others may answer otherwise (a draft).
+const ENDED := 0.4
+const HARD := 2
+## The longest plan: with free steps a turn has no end of its own.
 const DEEPEST := 60
+## Of its tries: the most for walking before the first skill, and the part up to which first skills go before second ones.
+const WALKING := 0.4
+const FIRST_SKILLS := 0.7
+
+## No preference · rather fells Copies · rather strikes Statues.
+const FREE := 0
+const HUNTER := 1
+const STATUES := 2
+const STYLES: Array[String] = ["free", "hunter", "statue"]
+## So many times more a style counts what is open against its own target, and so many times less against the other (a draft).
+## What has happened by the end of its turn (Power, a fallen Statue) and what would win the battle counts the same for all.
+const LEAN := 1.6
+
 ## What a Statue that stands is worth, and each Power left in it (drafts).
 const STATUE := 40.0
-const POWER := 9.0
+const POWER := 13.5
+## What it is worth besides that a Copy stands · each of its HP · each turn its side misses while it is gone (drafts).
+const BODY := 3.0
+const HEALTH := 0.9
+const TURN := 6.0
+## How much of its fall a Copy with 1 HP already counts for, and on top for each enemy that can strike it at once before its
+## next turn, two at most; with more HP by so much less (drafts).
+const DANGER := 0.3
+const DANGER_NEAR := 0.15
+## The chance that an announced attack finds a Copy: that has a turn before, that is held in it, that has none (drafts).
+const CHANCE := 0.35
+const CHANCE_HELD := 0.7
+const CHANCE_SURE := 0.9
+## The chance that it finds a Statue, and how much each enemy Copy that has a turn before takes from it, three at most (drafts).
+const CHANCE_STATUE := 0.95
+const ANSWER := 0.1
+## What the fall of the Statue that ends the battle counts more (a draft).
+const LAST := 60.0
+## The kinds of skills at once that strike a Copy.
+const BITES: Array[StringName] = [&"strike", &"dash", &"shot", &"jump", &"cord", &"rockburst", &"blast", &"flood"]
 
+## What each side deals at once to a Copy at most, by the cards of its monsters (`_strikes`): so many blows fell one.
+static var _blows: Array[int] = [1, 1]
 ## Ways to the nearest enemy Statue, by the squares the Statues stand on.
 static var _ways := {}
+## For the plan that is being made: its style · the round it began in and who had had its turn · how its monsters strike at once.
+static var _style := FREE
+static var _since := {}
+static var _biting := {}
+static var _planning := false
+## Battles of this plan nobody holds any more, to be written over, and the one the ends of the turn are looked at in.
+static var _spare: Array[NxBattle] = []
+static var _end: NxBattle = null
+## Of the last plan: the tries it used, and whether they ran out.
+static var tried := 0
+static var ran_out := false
+## Set from outside (`NxThinker.drop`): the plan that is being made is no longer wanted and ends as soon as it can.
+static var stop := false
 
 
 ## The actions of the active Copy's turn: {type = "step", dir} · {type = "skill", i, dir} · {type = "tamer", i,
 ## cell, cell2}, a skill with `at`, the square chosen besides; `act` plays one. Whoever plays them
 ## ends the turn afterwards if it is still that Copy's.
-static func plan(b: NxBattle, difficulty := 2) -> Array[Dictionary]:
+static func plan(b: NxBattle, difficulty := HARD, style := FREE) -> Array[Dictionary]:
 	_ways.clear()
-	var ctx := {depth = [2, 4, DEEPEST][difficulty], difficulty = difficulty, left = [120, 600, BUDGET][difficulty], seen = {}, best = -INF, plan = [] as Array[Dictionary]}
-	_search(b, b.serial, b.active().side, [] as Array[Dictionary], ctx)
-	return ctx.plan
+	_biting.clear()
+	_planning = true
+	_count_blows(b)
+	var level: Dictionary = LEVELS[difficulty]
+	var x := _search(b, level, style)
+	tried = level.tries - x.left
+	ran_out = x.left <= 0
+	var out: Array[Dictionary] = x.plan
+	if level.ends > 1 and x.best < 900.0 and not stop:       # a win is taken
+		out = _answered(b, x, style)
+	_planning = false
+	_ways.clear()
+	_biting.clear()
+	_spare.clear()
+	_end = null
+	return out
 
 
-static func _search(b: NxBattle, me: int, side: int, path: Array[Dictionary], ctx: Dictionary) -> void:
-	# ending the turn here
-	var e := b.clone()
-	e.end_turn()
-	_consider(e, side, path, ctx)
-	if ctx.left <= 0 or path.size() >= ctx.depth:
+## Looks through the turn of the active Copy as one who thinks so thoroughly and is keen on that: {best, plan, left, ends}.
+## First every square it can walk to, then a skill from each in turn, then on from the best of what came of it: tries that
+## run out cost the last combinations, not the ways.
+static func _search(b: NxBattle, level: Dictionary, style: int) -> Dictionary:
+	var before := [_style, _since]              # a search within a search leaves the outer one as it was
+	_style = style
+	_since = {round = b.round_no, acted = b.queue.slice(0, b.turn + 1)}
+	var x := {me = b.serial, side = b.active().side, level = level, left = level.tries, better = level.tries, seen = {}, best = -INF, plan = [] as Array[Dictionary], keys = PackedFloat64Array(), open = [], ends = []}
+	# every square it can walk to
+	var stand := []
+	var first := _node(b, [] as Array[Dictionary], 0, 0, x)
+	if first.is_empty():
+		first = [b, [] as Array[Dictionary], 0.0, 0, 0]
+	var walk := [first]
+	var k := 0
+	var floor_left := int(level.tries * (1.0 - WALKING))
+	while k < walk.size():
+		var node: Array = walk[k]
+		k += 1
+		stand.append(node)
+		if x.left > floor_left:
+			walk.append_array(_steps(node, x))
+	# from each the first skill, taking turns, so that no square goes without
+	var lists := []
+	var most := 0
+	for i in 0 if stop else stand.size():
+		var list := _skills(stand[i], x)
+		most = maxi(most, list.size())
+		lists.append([-stand[i][2], i, stand[i], list])
+	lists.sort()
+	var wide := []
+	for i in most:
+		for l: Array in lists:
+			if i < l[3].size():
+				wide.append([l[2], l[3][i]])
+	var wide_left := int(level.tries * (1.0 - FIRST_SKILLS))
+	k = 0
+	while x.left > 0 and x.best < 900.0:
+		if k < wide.size() and (x.left > wide_left or x.open.is_empty()):
+			_keep(_try(wide[k][0], wide[k][1], x), x)
+			k += 1
+			if k == wide.size():
+				x.better = mini(x.better, x.left)       # the patience begins here
+		elif k >= wide.size() and x.better - x.left >= level.patience:
+			break
+		elif not x.open.is_empty():
+			x.keys.remove_at(x.keys.size() - 1)
+			var node: Array = x.open.pop_back()
+			for a in _skills(node, x):
+				if x.left <= 0:
+					break
+				_keep(_try(node, a, x), x)
+			for n: Array in _steps(node, x):
+				_keep(n, x)
+			_spare.append(node[0])                  # taken out of `open` and gone on from: nobody holds it
+		else:
+			break
+	_style = before[0]
+	_since = before[1]
+	return x
+
+
+## Of the best turns `x` found the one that stands best once the others have answered.
+static func _answered(b: NxBattle, x: Dictionary, style: int) -> Array[Dictionary]:
+	var me := b.active()
+	x.ends.sort()
+	var picked := []                            # [kind of turn, path, the battle after it]
+	var alike := {}
+	for k in mini(LOOKED, x.ends.size()):
+		if -x.ends[k][0] < x.best - MARGIN:
+			break
+		var n := _copy(b)
+		_play(n, x.ends[k][2])
+		var what := _ending(n, me.index)
+		alike[what[1]] = int(alike.get(what[1], 0)) + 1
+		if alike[what[1]] <= ALIKE:
+			picked.append([what[0], x.ends[k][2], n])
+	var chosen := []                            # the best of each kind first, then the best of all
+	var kinds := {}
+	for p: Array in picked:
+		if not kinds.has(p[0]):
+			kinds[p[0]] = true
+			chosen.append(p)
+	for p: Array in picked:
+		if chosen.size() >= x.level.ends:
+			break
+		if not chosen.any(func(o: Array) -> bool: return is_same(o, p)):
+			chosen.append(p)
+	if chosen.size() < 2:
+		return x.plan
+	var best := -INF
+	var out: Array[Dictionary] = x.plan
+	for p: Array in chosen:
+		if stop:
+			break
+		var value := _played_on(p[2], me.index, b.round_no, b.speed_of(me), x.side, style)
+		if value > best:
+			best = value
+			out = p[1]
+	return out
+
+
+## Plays a plan and ends the turn.
+static func _play(b: NxBattle, path: Array[Dictionary]) -> void:
+	var serial := b.serial
+	for a in path:
+		act(b, a)
+		if b.over or b.serial != serial:
+			return
+	b.end_turn()
+
+
+## What tells the end of a turn from another: [its kind: nothing announced, an attack on nobody, on Copies, on a Statue;
+## whom the attack holds, and all that has become of the others].
+static func _ending(b: NxBattle, me: int) -> Array:
+	var u := b.units[me]
+	var holds := []
+	var kind := 0
+	if u.alive and not u.pending.is_empty():
+		kind = 1
+		for c in b.pending_area(u):
+			var t := b.unit_at(c)
+			if t != null and t.side != u.side:
+				holds.append(t.index)
+				kind = maxi(kind, 3 if t.statue else 2)
+		holds.sort()
+	var key := [kind, u.alive, u.hp, u.pending.get("skill", -1), holds]
+	for o in b.units:
+		if o != u:
+			key.append([o.pos, o.hp, o.alive, o.held, o.guard, o.pending.get("dir", -1)])
+	return [kind, key]
+
+
+## Plays `b` on, every Copy in its turn as its own side likes it best, until the Copy `me`, whose turn has ended in round
+## `from`, has its next turn and its attack has acted; one that has fallen, until its place in the order. What that is worth
+## for `side`: nothing of it hangs on a chance any more, only what is announced and still waits.
+static func _played_on(b: NxBattle, me: int, from: int, speed: int, side: int, style: int) -> float:
+	var stood := {}                             # the enemy Statues as the turn ended: [Power, Copies lost]
+	for st in b.statues_of(1 - side):
+		stood[st.index] = [st.hp, st.lost]
+	var turns := 0
+	while not stop and not b.over and turns < TURNS_ON and b.round_no <= from + 1:
+		var u := b.active()
+		if b.round_no > from and (u.index == me or (not b.units[me].alive and b.speed_of(u) <= speed)):
+			break
+		turns += 1
+		_play(b, _search(b, ANSWERS, style if u.side == side else FREE).plan)
+	if not b.over and b.aiming and b.active().index == me:      # it acts the way it was announced
+		b.end_turn()
+	var before := [_style, _since]
+	_style = style
+	_since = {}
+	var value := score(b, side) * (ENDED if b.over else 1.0)
+	if not b.over:
+		value += _leaning(b, stood)
+	_style = before[0]
+	_since = before[1]
+	return value
+
+
+## What a style adds for the Power that was only a chance as its turn ended and has been taken since: as keen on it as on
+## the chance (`_keen`).
+static func _leaning(b: NxBattle, stood: Dictionary) -> float:
+	if _style == FREE:
+		return 0.0
+	var by_attacks := 0
+	var by_falls := 0
+	for k: int in stood:
+		var gone: int = stood[k][0] - b.units[k].hp
+		var falls := mini(gone, (b.units[k].lost - int(stood[k][1])) * NxBattle.FALL_POWER)
+		if not b.units[k].alive and gone <= NxBattle.FALL_POWER:      # its last Power: by a Copy, as far as can be told
+			falls = gone
+		by_falls += falls
+		by_attacks += gone - falls
+	var on := by_attacks if _style == STATUES else by_falls
+	var off := by_falls if _style == STATUES else by_attacks
+	return POWER * (on * (LEAN - 1.0) + off * (1.0 / LEAN - 1.0))
+
+
+## A position within the turn: [battle, path, value if the turn ended here, skills used, tamer skills among them]; empty when
+## the turn is over or the same was found before with as much AP and Movement left.
+static func _node(n: NxBattle, path: Array[Dictionary], skills: int, by_tamer: int, x: Dictionary) -> Array:
+	if n.over or n.serial != x.me:
+		_consider(n, path, x)
+		return []
+	var u := n.active()
+	var key := _key(n)
+	var rest := Vector2i(u.ap, u.pace)
+	if x.seen.has(key):
+		var had: Vector2i = x.seen[key]
+		if had.x >= rest.x and had.y >= rest.y:
+			return []
+	x.seen[key] = rest
+	_end = n.clone(true, _end)
+	_end.end_turn()
+	return [n, path, _consider(_end, path, x), skills, by_tamer]
+
+
+## A copy to try an action on, written over one that is no longer needed where there is one.
+static func _copy(b: NxBattle) -> NxBattle:
+	return b.clone(true, null if _spare.is_empty() else _spare.pop_back())
+
+
+static func _consider(b: NxBattle, path: Array[Dictionary], x: Dictionary) -> float:
+	var value := score(b, x.side) - path.size() * 0.01
+	if value > x.best:
+		x.best = value
+		x.better = x.left
+		x.plan = path
+	if x.level.ends > 0:
+		x.ends.append([-value, x.ends.size(), path])
+	return value
+
+
+## Keeps a position to go on from, the best one last; of equal ones the first found.
+static func _keep(node: Array, x: Dictionary) -> void:
+	if node.is_empty():
 		return
+	var at: int = x.keys.bsearch(node[2])
+	x.keys.insert(at, node[2])
+	x.open.insert(at, node)
+
+
+static func _try(node: Array, a: Dictionary, x: Dictionary) -> Array:
+	var n := _copy(node[0])
+	var by_tamer: int = node[4]
+	match a.type:
+		"step": n.step(a.dir)
+		"skill": n.use_skill(a.i, a.dir, a.at)
+		"tamer":
+			by_tamer += 1
+			if not n.use_tamer(a.i, a.cell, a.cell2):
+				_spare.append(n)
+				return []
+	x.left = 0 if stop else x.left - 1
+	var path: Array[Dictionary] = node[1].duplicate()
+	path.append(a)
+	var out := _node(n, path, node[3] + int(a.type != "step"), by_tamer, x)
+	if out.is_empty():
+		_spare.append(n)
+	return out
+
+
+## The positions one step further.
+static func _steps(node: Array, x: Dictionary) -> Array:
+	var out := []
+	if node[1].size() >= DEEPEST:
+		return out
+	for dir in 4:
+		if x.left > 0 and node[0].can_step(dir):
+			var n := _try(node, {type = "step", dir = dir}, x)
+			if not n.is_empty():
+				out.append(n)
+	return out
+
+
+## The skills worth trying from a position: its attacks first, then the others, then the tamer's.
+static func _skills(node: Array, x: Dictionary) -> Array[Dictionary]:
+	var b: NxBattle = node[0]
+	var out: Array[Dictionary] = []
+	if node[3] >= x.level.skills or node[1].size() >= DEEPEST:
+		return out
 	var u := b.active()
+	var others: Array[Dictionary] = []
+	for i in u.skills.size():
+		if not b.can_use(i):
+			continue
+		var card: Dictionary = u.skills[i]
+		var attack: bool = card.kind in [&"surge", &"leap"] or (card.kind in BITES and int(card.damage) > 0)
+		for dir in 4:
+			if not _worth(b, u, card, dir):
+				continue
+			for at in _choices(b, u, card, dir):
+				(out if attack else others).append({type = "skill", i = i, dir = dir, at = at})
+	out.append_array(others)
+	if node[4] >= x.level.tamer:
+		return out
 	# the tamer: what moves or changes an announced attack, and a Bolt; it raises no Blocks
 	for i in b.tamer().skills.size():
-		if ctx.difficulty == 0 or (ctx.difficulty == 1 and path.any(func(a: Dictionary) -> bool: return a.type == "tamer")):
-			break
 		if not b.can_tamer(i) or b.tamer().skills[i].kind == &"terrain":
 			continue
-		var targets := b.tamer_targets(i)
-		for c in targets:
-			if b.tamer().skills[i].kind == &"bolt" and (b.unit_at(c) == null or b.unit_at(c).side == side or b.unit_at(c).statue):
+		for c in b.tamer_targets(i):
+			if b.tamer().skills[i].kind == &"bolt" and (b.unit_at(c) == null or b.unit_at(c).side == x.side or b.unit_at(c).statue):
 				continue                             # a Bolt is aimed at an enemy Copy
 			var seconds := b.tamer_second(i, c)
 			if seconds.is_empty():
 				seconds = [Vector2i(-1, -1)]
 			for c2: Vector2i in seconds:
-				var n := b.clone()
-				if not n.use_tamer(i, c, c2):
-					continue
-				ctx.left -= 1
-				var next := path.duplicate()
-				next.append({type = "tamer", i = i, cell = c, cell2 = c2})
-				if n.over or n.serial != me:
-					_consider(n, side, next, ctx)
-				else:
-					_branch(n, me, side, next, ctx)
-	for i in u.skills.size():
-		if ctx.difficulty == 0 and path.any(func(a: Dictionary) -> bool: return a.type == "skill"):
-			break
-		if not b.can_use(i):
-			continue
-		var card: Dictionary = u.skills[i]
-		for dir in 4:
-			if not _worth(b, u, card, dir):
-				continue
-			for at in _choices(b, u, card, dir):
-				var n := b.clone()
-				n.use_skill(i, dir, at)
-				ctx.left -= 1
-				var next := path.duplicate()
-				next.append({type = "skill", i = i, dir = dir, at = at})
-				if n.over or n.serial != me:
-					_consider(n, side, next, ctx)
-				else:
-					_branch(n, me, side, next, ctx)
-	for dir in 4:
-		if not b.can_step(dir):
-			continue
-		var n := b.clone()
-		n.step(dir)
-		ctx.left -= 1
-		var next := path.duplicate()
-		next.append({type = "step", dir = dir})
-		if n.over or n.serial != me:
-			_consider(n, side, next, ctx)
-		else:
-			_branch(n, me, side, next, ctx)
-
-
-static func _branch(n: NxBattle, me: int, side: int, path: Array[Dictionary], ctx: Dictionary) -> void:
-	var key := _key(n)
-	if ctx.seen.has(key) or ctx.left <= 0 or path.size() >= DEEPEST:
-		return
-	ctx.seen[key] = true
-	_search(n, me, side, path, ctx)
-
-
-static func _consider(b: NxBattle, side: int, path: Array[Dictionary], ctx: Dictionary) -> void:
-	var value := score(b, side) - path.size() * 0.01
-	if value > ctx.best:
-		ctx.best = value
-		ctx.plan = path.duplicate()
+				out.append({type = "tamer", i = i, cell = c, cell2 = c2})
+	return out
 
 
 ## The squares worth trying for a skill that takes one of its choice: of many the few that matter.
@@ -174,34 +468,62 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 	return false
 
 
-static func _key(b: NxBattle) -> String:
+## All that tells two positions of one turn apart but the AP and Movement left, compared by value: no two different ones
+## are taken for the same. An empty list stands as null: a battle that is written over keeps its empty ones and fills them.
+static func _key(b: NxBattle) -> Array:
 	var u := b.active()
-	var key := "%d|%d|%s|%d|%s|%d|%d" % [u.index, u.ap, str(u.used), hash(b.terrain), str(b.tamer().used), b.bolts.size(), b.again]
-	key += "|%d|%d|%d" % [b.units.size(), mini(u.walked, 2), int(not u.pending.is_empty()) + 2 * int(b.aiming)]
+	var key := [u.index, b.terrain, b.under, b.queue, b.again, b.aiming, b.seal, b.bolts.size(), b.units.size(), b.rings]
+	for t in b.tamers:
+		key.append([t.used, t.spent, t.get("quick_used", false)])
 	for x in b.units:
-		key += "|%d,%d,%d,%d,%d,%d,%d,%d" % [x.pos.x, x.pos.y, x.hp, x.guard, x.still, x.pace + 16 * x.pace_next, x.boost, x.stride + 4 * x.held]
-		key += ",%d,%d,%d,%d,%d,%d" % [x.haste_next, x.grown, x.burning, x.free_steps, x.chase, x.gripped]
-		key += ",%d,%d" % [x.max_ap, hash(x.gained)]
-		key += ",%d,%d,%d,%d,%d,%d" % [x.stoked, x.barbed, x.ebbing, x.further, x.via, x.bloomed]
-		key += ",%d" % (int(x.ward) + 2 * int(x.brace) + 4 * int(x.flown) + 8 * int(x.rooted) + 32 * int(x.stepped) + 64 * int(x.fast) + 128 * int(x.tempered) + 256 * int(x.bright) + 512 * int(x.thick) + 1024 * int(x.mauled) + 2048 * x.lasting.size())
+		if not x.alive and x.inside < 0 and not x.statue:
+			key.append(x.index)
+			continue
+		if x.statue:                            # it has no turn: what only a turn uses says nothing about it
+			key.append([x.index, x.alive, x.pos, x.hp, x.max_hp, x.guard, x.still, x.held, x.shoved, x.ward, x.brace, x.grown, x.gained if x.gained else null, x.graves if x.graves else null,
+				x.spent if x.spent else null, x.pending if x.pending else null, x.next_copy, x.lost, x.called, x.copies, x.copy_rounds, x.power, x.ashes])
+			continue
+		var used: Variant = null
+		if x.used.size() > 0:
+			used = x.used.duplicate()
+			used.sort()
+		key.append([x.index, x.alive, x.pos, x.hp, x.max_hp, x.max_ap, x.movement, x.speed, x.guard, x.still, x.boost, x.stride, x.held, x.haste, x.haste_next, x.pace_next,
+			x.grown, x.burning, x.free_steps, x.chase, x.chases, x.gripped, x.gained if x.gained else null, x.stoked, x.barbed, x.ebbing, x.further, x.via, x.bloomed, x.lasting if x.lasting else null, x.pending if x.pending else null,
+			x.delayed, x.shoved, x.ward, x.brace, x.flown, x.rooted, x.stepped, mini(x.walked, 2), x.idle, x.fast, x.tempered, x.bright, x.thick, x.mauled, x.robbed,
+			x.sapped, x.cut, x.inside, x.spent if x.spent else null, x.graves if x.graves else null, x.next_copy, x.lost, x.ashes, x.sprout, used, 0 if x == u else x.ap, 0 if x == u else x.pace])
 	return key
 
 
-## How good a position is for `side`. Statues count most, and an announced attack that holds one counts nearly
-## as a hit, for a Statue cannot leave; a Copy in one may still step out.
+## How good a position is for `side`. What has happened counts in full: Power, a fallen Statue, the turns a side misses for
+## a Copy that is gone. What may happen counts by its chance: an announced attack over a Statue or a Copy, the HP a Copy
+## has left.
 static func score(b: NxBattle, side: int) -> float:
 	if b.over:
 		return 0.0 if b.winner == 2 else (1000.0 if b.winner == side else -1000.0)
+	if not _planning:
+		_count_blows(b)
 	var total := 0.0
 	var way := _way(b, side)
 	var edge_near: bool = b.edge_round() > 0 and b.edge_round() - b.round_no <= 1
+	var when := _turns(b)
+	var foes: Array[NxUnit] = []
+	var on := {}                                # who stands where
+	var risk := {}                              # by Copy: what it stands to lose, for `_danger`
+	for u in b.units:
+		if u.alive:
+			on[u.pos] = u
+			if not u.statue:
+				risk[u.index] = _risk(b, u, when)
+				if u.side != side:
+					foes.append(u)
 	for bolt in b.bolts:                        # counted like an announced attack
 		for c: Vector2i in bolt.cells:
-			var t := b.unit_at(c)
+			var t: NxUnit = on.get(c)
 			if t != null and not t.statue:
-				total += _held(b, t, int(bolt.damage), side) * (1.0 if t.side != side else -1.0)
+				total += _held(b, t, int(bolt.damage), side, bolt.unit, when, risk) * (1.0 if t.side != side else -1.0)
 	if b.again >= 0:
 		total += 6.0 if b.units[b.again].side == side else -6.0
+	total += _missed(b, side)
 	for u in b.units:
 		if not u.alive:
 			continue
@@ -212,9 +534,12 @@ static func score(b: NxBattle, side: int) -> float:
 			if edge_near and b.on_edge(u.pos):
 				total -= 50.0 * sign
 			continue
-		total += (6.0 + 1.0 * u.hp + 0.5 * u.pace_next + 1.2 * u.boost) * sign
+		total += (BODY + HEALTH * u.hp + 0.5 * u.pace_next + 1.2 * u.boost) * sign
+		if u.copy_of >= 0 and not b.units[u.copy_of].alive:      # Last Stand: nobody replaces it
+			total += 2.0 * TURN * sign
+		total -= _danger(risk[u.index], u.hp, _blows[1 - u.side]) * _keen(b, u, side) * sign
 		total += (0.08 * u.haste_next + 1.5 * u.grown + (2.0 if u.ward else 0.0) + (1.0 if u.brace else 0.0) - (5.0 if u.burning > 0 else 0.0)) * sign
-		total += (1.5 * u.bloomed + 1.2 * u.stoked + 0.8 * u.barbed + 0.6 * u.ebbing + 0.8 * u.further + (0.8 if u.tempered else 0.0) + (0.8 if u.fast else 0.0) - (3.0 if u.sprout else 0.0) + 0.4 * u.lasting.size() + (0.4 if u.bright else 0.0)) * sign
+		total += (1.5 * u.bloomed + 1.2 * u.stoked + 0.8 * u.barbed + 0.6 * u.ebbing + 0.8 * u.further + (0.8 if u.tempered else 0.0) + (0.8 if u.fast else 0.0) + 0.4 * u.lasting.size() + (0.4 if u.bright else 0.0)) * sign
 		if not u.traits.is_empty():                 # what its body will give it here, and what it gave for good
 			total += (0.8 * b.place_ap(u) + 1.5 * int(u.gained.get(&"strucktree", 0))) * sign
 		if edge_near and b.on_edge(u.pos):
@@ -231,37 +556,184 @@ static func score(b: NxBattle, side: int) -> float:
 			var card := b.pending_card(u)
 			var dmg := b.skill_damage(u, card)
 			for c in b.pending_area(u):
-				var t := b.unit_at(c)
+				var t: NxUnit = on.get(c)
 				if t != null and t != u and not (card.also == &"pyre" and t.side == u.side):
-					total += _held(b, t, dmg, side) * (1.0 if t.side != side else -1.0) * (0.5 if int(u.pending.get("wait", 0)) > 0 else 1.0)
-			for c in b.pending_light(u):
-				var t := b.unit_at(c)
+					total += _held(b, t, dmg, side, u.index, when, risk, int(card.get("hits", 1))) * (1.0 if t.side != side else -1.0) * (0.5 if int(u.pending.get("wait", 0)) > 0 else 1.0)
+			for c in b.light_area(u, card, u.pending.dir):
+				var t: NxUnit = on.get(c)
 				if t != null and t != u and not t.statue:
-					total += _held(b, t, b.light_damage(b.pending_card(u)), side) * (1.0 if t.side != side else -1.0)
+					total += _held(b, t, b.light_damage(card), side, u.index, when, risk) * (1.0 if t.side != side else -1.0)
 		if mine:
-			total -= 0.5 * way[u.pos.y * NxBattle.SIZE + u.pos.x]
+			total -= 0.5 * _far(u, way, foes)
 	return total
 
 
-## What it is worth that `t` stands in an announced attack of `dmg` damage, seen from `side`. A Copy may still
-## leave: it counts little, more where its fall takes the last Power of its Statue. An own Statue in an attack weighs more
-## than an enemy's: the attack that stands already acts before one announced now, and the last Statue is the battle.
-static func _held(b: NxBattle, t: NxUnit, dmg: int, side: int) -> float:
+## How far a Copy is from what its style is after: an enemy Statue, an enemy Copy, half of both.
+static func _far(u: NxUnit, way: PackedInt32Array, foes: Array[NxUnit]) -> float:
+	var statue := float(way[u.pos.y * NxBattle.SIZE + u.pos.x])
+	if _style == STATUES or foes.is_empty():
+		return statue
+	var copy := 99
+	for o in foes:
+		copy = mini(copy, absi(o.pos.x - u.pos.x) + absi(o.pos.y - u.pos.y))
+	return float(copy) if _style == HUNTER else 0.5 * (statue + copy)
+
+
+## How keen the style is on a target of `side`: more on its own, less on the other. Own Copies and Statues count the same for
+## every style, and so does what would win the battle.
+static func _keen(b: NxBattle, t: NxUnit, side: int) -> float:
+	if _style == FREE or t.side == side:
+		return 1.0
+	if t.statue == (_style == STATUES):
+		return LEAN
+	var st := t if t.statue else (b.units[t.copy_of] if t.copy_of >= 0 else null)
+	if st != null and st.alive and st.hp <= (NxBattle.HIT_POWER if t.statue else NxBattle.FALL_POWER) and _last(b, st):
+		return 1.0
+	return 1.0 / LEAN
+
+
+## Whether the fall of this Statue ends the battle.
+static func _last(b: NxBattle, st: NxUnit) -> bool:
+	return b.statues_of(st.side).size() == 1 or (b.fallen_lose > 0 and b.statue_falls.filter(func(f: Vector2i) -> bool: return f.x == st.side).size() >= b.fallen_lose - 1)
+
+
+## When each living Copy has its next turn, to be compared: first those of this round, then by Speed.
+static func _turns(b: NxBattle) -> Dictionary:
+	var out := {}
+	for k in range(b.turn, b.queue.size()):
+		if not out.has(b.queue[k]) and b.units[b.queue[k]].alive:
+			out[b.queue[k]] = float(k)
+	for u in b.units:
+		if u.alive and not u.statue and not out.has(u.index):
+			out[u.index] = 1000.0 - b.speed_of(u) - u.haste_next + u.haste + 0.5 * u.side
+	return out
+
+
+## What the turns count that Copies which are gone miss until their Statue calls the next: those of `side` against it. Counted
+## from where the plan began, so that a Copy that falls before its turn misses that one too, whenever its fall is looked at.
+static func _missed(b: NxBattle, side: int) -> float:
+	var began: int = _since.round if not _since.is_empty() else b.round_no
+	var acted: Array = _since.acted if not _since.is_empty() else b.queue.slice(0, b.turn)
+	var total := 0.0
+	var lack := {}
+	for k in range(b.units.size() - 1, -1, -1):
+		var u := b.units[k]
+		if u.statue or u.alive or u.inside >= 0 or u.sprout or u.copy_of < 0:
+			continue
+		var st := b.units[u.copy_of]
+		if not st.alive or st.next_copy == 0:
+			continue
+		if not lack.has(st.index):
+			lack[st.index] = st.copies - b.copies_of(st)
+		if lack[st.index] <= 0:
+			continue
+		lack[st.index] -= 1
+		var turns := maxi(0, st.next_copy - began - 1) + int(not acted.has(u.index))
+		total += TURN * turns * (-1.0 if st.side == side else _keen(b, u, side))
+	return total
+
+
+## What the fall of a Copy would cost its side now: its body, the turns until the next one comes, the Power of its Statue.
+static func _fall(b: NxBattle, u: NxUnit, when: Dictionary) -> float:
+	var st := b.units[u.copy_of] if u.copy_of >= 0 else null
+	if st == null or not st.alive:
+		return BODY + 2.0 * TURN
+	var worth := BODY + TURN * (st.copy_rounds - 1 + int(when.get(u.index, 1000.0) < 900.0))
+	if not u.sprout:
+		worth += POWER * mini(NxBattle.FALL_POWER, st.hp)
+		if st.hp <= NxBattle.FALL_POWER:
+			worth += STATUE + (LAST if _last(b, st) else 0.0)
+	return worth
+
+
+## How much of its fall counts already for a Copy with `hp` left, of what it stands to lose (`_risk`): the fewer blows of
+## `blow` damage it still takes, the more.
+static func _danger(risk: float, hp: int, blow := 1) -> float:
+	return risk / maxi(1, ceili(hp / float(blow)))
+
+
+## What a Copy that takes one blow more stands to lose: the part of its fall that counts already, more by the enemies that can strike it at
+## once before its next turn.
+static func _risk(b: NxBattle, u: NxUnit, when: Dictionary) -> float:
+	var near := 0
+	if u.guard <= 0:
+		var mine: float = when[u.index]
+		for k: int in when:
+			if near < 2 and when[k] < mine and b.units[k].side != u.side:
+				var o := b.units[k]
+				if absi(o.pos.x - u.pos.x) + absi(o.pos.y - u.pos.y) <= _strikes(o)[1]:
+					near += 1
+	return _fall(b, u, when) * (DANGER + DANGER_NEAR * near)
+
+
+## How a monster strikes at once, by its cards: [the most damage to a Copy, how far off it can strike one in a turn: its
+## Movement, the AP the skill leaves it, the reach of the skill]; [0, -1] with no such skill.
+static func _strikes(u: NxUnit) -> Array[int]:
+	var key := u.copy_of if u.copy_of >= 0 else u.index
+	if _planning and _biting.has(key):
+		return _biting[key]
+	var out: Array[int] = [0, -1]
+	for c in u.skills:
+		if not c.kind in BITES:
+			continue
+		var blow := NxBattle.blow(c)
+		if blow <= 0 and (c.also == &"swept" or (int(c.push) != 0 and u.traits.has(&"fierce"))):
+			blow = 1
+		if blow <= 0 or int(c.cost) > u.max_ap:
+			continue
+		var reach := int(c.reach) + int(c.kind == &"jump")
+		if c.kind != &"dash" and c.kind != &"jump":
+			for o: Vector2i in BattleTerms.SHAPES.get(c.shape, []):
+				reach = maxi(reach, absi(o.x) + absi(o.y))
+		out[0] = maxi(out[0], blow)
+		out[1] = maxi(out[1], u.movement + u.max_ap - int(c.cost) + maxi(1, reach))
+	_biting[key] = out
+	return out
+
+
+static func _count_blows(b: NxBattle) -> void:
+	_biting.clear()
+	_blows = [1, 1]
+	for u in b.units:
+		if not u.statue:
+			_blows[u.side] = maxi(_blows[u.side], _strikes(u)[0])
+		elif u.mould != null:                       # its Copy may be gone for now
+			for c in u.mould.skills:
+				if c.kind in BITES:
+					_blows[u.side] = maxi(_blows[u.side], NxBattle.blow(c))
+
+
+## What it is worth that `t` stands in an announced attack of `dmg` damage and `power` Power by the Copy `by`, seen from `side`. A Copy that has
+## a turn before may still leave. A Statue cannot, but every enemy Copy that has a turn before may answer: one that is gone
+## does not. An own Statue that would fall weighs more than an enemy's: the attack that stands already acts before one
+## announced now, and the last Statue is the battle.
+static func _held(b: NxBattle, t: NxUnit, dmg: int, side: int, by: int, when: Dictionary, risk: Dictionary, power := NxBattle.HIT_POWER) -> float:
+	var at: float = when.get(by, 1000.0)
 	if not t.statue:
-		if dmg < t.hp:
-			return 2.0 * dmg / t.hp
-		return 4.0 if t.copy_of < 0 or t.sprout or b.units[t.copy_of].hp > NxBattle.FALL_POWER else 12.0
+		var before: bool = when.get(t.index, 0.0) < at
+		if t.guard > 0 and not before:
+			return 0.0
+		var chance := CHANCE_SURE if not before else (CHANCE_HELD if t.held == 1 or t.held == 2 else CHANCE)
+		var blow := _blows[1 - t.side]
+		var now := _danger(risk[t.index], t.hp, blow)
+		var worth := _fall(b, t, when) + HEALTH * t.hp - now if dmg >= t.hp else _danger(risk[t.index], t.hp - dmg, blow) - now + HEALTH * dmg
+		return chance * worth * _keen(b, t, side)
 	if t.guard > 0:
 		return 0.0
-	if t.hp > NxBattle.HIT_POWER:
-		return POWER * NxBattle.HIT_POWER * 0.8
-	var last := b.statues_of(t.side).size() == 1 or (b.fallen_lose > 0 and b.statue_falls.filter(func(f: Vector2i) -> bool: return f.x == t.side).size() >= b.fallen_lose - 1)
-	return (150.0 if last else 45.0) if t.side == side else (60.0 if last else 30.0)
+	var answers := 0
+	for k: int in when:
+		if when[k] < at and b.units[k].side == t.side:
+			answers += 1
+	var chance := CHANCE_STATUE - ANSWER * mini(3, answers)
+	if t.hp > power:
+		return POWER * power * chance * _keen(b, t, side)
+	var last := _last(b, t)
+	return ((180.0 if last else 55.0) if t.side == side else (75.0 if last else 38.0)) * chance * _keen(b, t, side)
 
 
 ## For every square the steps to the nearest enemy Statue of `side`, around Blocks and its own Statues.
 static func _way(b: NxBattle, side: int) -> PackedInt32Array:
-	var key := "%d|%d" % [side, hash(b.terrain)]
+	var key := "%d|%d|%d" % [side, b.rings, hash(b.terrain)]
 	for u in b.units:
 		if u.alive and u.statue:
 			key += "|%d,%d" % [u.pos.x, u.pos.y]

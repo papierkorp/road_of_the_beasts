@@ -12,6 +12,6 @@ look_color = Color(0.62, 0.64, 0.72, 1)
 kin = &"kin_swarm"
 element = &"elem_metal"
 signature = &"needlestorm"
-hp = 3
+attacks = Array[StringName]([&"announced"])
 speed = 69
 masteries = Array[Dictionary]([{"name": "Giant Slayers", "effect": "also", "value": "giant"}, {"name": "Quick Stingers", "effect": "trait", "value": "eager", "more": [{"effect": "speed", "value": 10}]}])

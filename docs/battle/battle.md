@@ -23,21 +23,21 @@ A Statue has one Copy. Split and a few masteries allow a second.
 
 | What happens | Power it loses |
 |---|---|
-| An announced attack strikes it, whatever its damage | 2; an attack with two hits 3 |
+| An announced attack strikes it | what its card says, 1 or more |
 | One of its own Copies falls | 1; the Copies that came of a Split cost none, the Copy that splits does |
 
 - Nothing else takes its Power; the falling edge fells it at once.
 - **It calls its Copy** at the start, and again 2 rounds after it has fallen.
 - **When it falls, its Copies vanish** and their attacks lapse. With Last Stand they stay, including their attacks, until felled or the battle ends. A fallen Statue never calls replacements.
-- **It has 3 Power,** more through training ([monsters.md §6](monsters.md#6-growth)); its Element offers it a trait ([monsters.md §5](monsters.md#5-the-statue)).
+- **It begins with 1 Power** and has 2 from Foundation on, more through training ([monsters.md §6](monsters.md#6-growth)); its Element offers it a trait ([monsters.md §5](monsters.md#5-the-statue)).
 
 **A Copy** is the monster as it fights: its skills, its passives and four stats.
 
 | Stat | What it does |
 |---|---|
 | HP | at 0 the Copy falls and leaves the board |
-| AP | 2 to 4: what a turn may spend on steps and skills |
-| Movement | 1 to 3: free steps, new in every turn ([§3](#3-round-and-turn)) |
+| AP | 2 at first: what a turn may spend on steps and skills |
+| Movement | 1 at first: free steps, new in every turn ([§3](#3-round-and-turn)) |
 | Speed | 1 to 100, set by the species: the higher acts earlier ([§3](#3-round-and-turn)) |
 
 - **A Copy comes at the start of a round, beside its Statue:** on the first free square of north, west, south, east. While none of the four is free, no Copy comes; it stays due and is tried at the start of every round.
@@ -80,7 +80,7 @@ A skill faces one of the four directions and takes the squares of its shape ([mo
 
 | Kind | When it acts | What it does |
 |---|---|---|
-| **Strike** | at once | a push or a pull on everyone in its shape, or damage, or both |
+| **At once** | at once | a push or a pull on everyone in its shape, or damage, or both |
 | **Announced attack** | at the start of its Copy's next turn | damage and perhaps a push or pull; **announcing it ends the turn** |
 | **Rush** | at once | the Copy runs straight up to its range and enters every square on the way; the first in the way is struck and pushed, and the rush stops |
 | **Announced rush** | at the start of its Copy's next turn | a rush that strikes hard; as every announced attack it first breaks the Blocks on its way; announcing it ends the turn |
@@ -101,8 +101,9 @@ A skill faces one of the four directions and takes the squares of its shape ([mo
 
 **Damage:**
 
-- **A skill that acts at once** deals 1 damage at most to every Copy it strikes and nothing to a Statue. Two own skills that halve HP are the exception. No Kin and no Element has such damage; a few own skills do ([monsters.md §1](monsters.md#1-a-monster)).
-- **An announced attack** deals its damage, about 3, to every Copy in its squares and takes Power from every Statue in them. Many do one thing besides.
+- **A Strike and an own attack at once** deal 1 to every Copy they strike, nothing to a Statue; only their upgrades add to it. Two own skills halve HP instead.
+- **All else that hurts at once** deals 1; the other skills of Kins and Elements deal none ([monsters.md §2](monsters.md#2-kins)).
+- **An announced attack** deals its damage, 2 before upgrades, to every Copy in its squares and takes Power from every Statue in them. Many do one thing besides.
 - **A light mark** is a part of an announced attack that deals 1 damage to a Copy and takes no Power.
 - **A skill hits everyone in its squares, the own side too.**
 - **Nothing else hurts,** no push and no ground, but by a few passives and masteries.
@@ -138,4 +139,4 @@ A tamer skill is used in the turn of an own Copy and costs no AP: [tamer.md](tam
 
 ## 8. Opponents
 
-Settings → Battle AI changes planning from the next turn. Easy combines up to two actions, one monster skill at most, without the tamer. Normal combines up to four actions with one tamer skill at most. Hard searches the full turn. All use the same stats and rules.
+Settings → Battle AI changes planning from the next turn, with the same stats and rules. Easy uses one skill a turn and no tamer, Normal three with one by the tamer at most, Hard all. Steps are free of these limits. It has no preference between Statues and Copies.

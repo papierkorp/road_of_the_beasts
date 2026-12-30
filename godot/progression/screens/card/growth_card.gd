@@ -156,7 +156,7 @@ func _fill_table(parent: Control, all: Array) -> void:
 		grid.add_child(_leaf(g, 72))
 		grid.add_child(UiTheme.title(Growth.name_of(g), 24))
 		grid.add_child(UiTheme.label("" if tamer else _kind(g), UiTheme.SMALL))
-		grid.add_child(UiTheme.label(Growth.rank_name(g.rank), UiTheme.SMALL))
+		grid.add_child(UiTheme.label(Growth.rank_of(g), UiTheme.SMALL))
 		grid.add_child(UiTheme.label("" if tamer else NxContent.TALENT_NAMES[g.talent - 1], UiTheme.SMALL))
 		grid.add_child(UiTheme.label("%d / %d" % [Growth.left(g, fits), Growth.total(g, fits)], UiTheme.TEXT_SIZE, UiTheme.ACCENT))
 		for branch in Growth.BRANCHES:
@@ -292,11 +292,11 @@ func _side(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	# aids to try it out: in the game steps are won
 	var aids := _row(col, 8)
 	if not trying:
-		var next := Growth.rank_name(mini(g.rank + 1, Growth.max_rank()))
+		var next := Growth.rank_of(g.merged({rank = mini(g.rank + 1, Growth.max_rank_of(g))}, true))
 		var step := _button(aids, "→ " + next, func() -> void:
 			g.rank += 1
 			_done(g))
-		step.disabled = g.rank >= Growth.max_rank()
+		step.disabled = g.rank >= Growth.max_rank_of(g)
 	_button(aids, "Reset (test)", func() -> void:
 		if not trying:
 			g.rank = 0
@@ -361,7 +361,7 @@ func _stats(parent: Control, g: Dictionary, _fits: Dictionary) -> void:
 	var u := NxBuild.monster(g)
 	parent.add_child(UiTheme.title(Training.NAMES[g.get("profile", 0)], 24))
 	parent.add_child(UiTheme.label("%d HP · %d AP · %d Power\n%d Movement · %d Speed" % [u.max_hp, u.max_ap, u.power, u.movement, u.speed], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
-	parent.add_child(UiTheme.label("Lower / High: Minor\nMiddle: Training\nBreakthrough / Peak: Major", UiTheme.SMALL, UiTheme.DIM, true))
+	parent.add_child(UiTheme.label("Lower / High: Minor\nMiddle / Peak: Training, a trade from Core on\nBreakthrough / Completion: Major", UiTheme.SMALL, UiTheme.DIM, true))
 	if g.get("harmony", 0) > 0:
 		_button(parent, "Flex: " + ("passive" if g.get("flex_passive", false) else "active"), func() -> void:
 			g.flex_passive = not g.get("flex_passive", false)
@@ -405,16 +405,32 @@ func _choices(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 		if left <= 0:
 			continue
 		rows.add_child(UiTheme.title("%s · %d left" % [kind, left], 23))
+		if kind == "Training":
+			_training_pools(rows, g)
 		var options := Growth.offers(g, kind, fits)
 		if options.is_empty():
 			rows.add_child(UiTheme.label("No eligible offer. Check your home, Kin ground and Element zone.", UiTheme.SMALL, UiTheme.WARN, true))
 		for pair: Array in options:
 			_entry(rows, g, pair[0], pair[1], fits)
+	if Growth.points_left(g) <= 0:
+		_training_pools(rows, g)
 	rows.add_child(UiTheme.title("Learned · select to retrain", 23))
 	for branch in Growth.BRANCHES:
 		for n in Growth.nodes(g, branch):
 			if g.nodes.has(n.id):
 				_entry(rows, g, branch, n, fits)
+
+
+## All that its aptitude can ever train, both pools: what it has taken is marked.
+func _training_pools(parent: Control, g: Dictionary) -> void:
+	for trade in [false, true]:
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", 14)
+		parent.add_child(flow)
+		flow.add_child(UiTheme.label("Trades, from Core on:" if trade else "Simple, in Qi Gathering and Foundation:", UiTheme.SMALL, UiTheme.ACCENT))
+		for n in Training.pool(g.get("profile", 0)):
+			if n.trade == trade:
+				flow.add_child(UiTheme.label(("✓ " if g.nodes.has(n.id) else "") + n.text, UiTheme.SMALL, UiTheme.GOOD if g.nodes.has(n.id) else UiTheme.TEXT))
 
 
 ## The skills the monster takes into a battle; where it knows more than it can take, a press chooses.
@@ -424,10 +440,10 @@ func _carried(parent: Control, g: Dictionary) -> void:
 	parent.add_child(flow)
 	var u := NxBuild.monster(g, true)
 	var carried := NxBuild.loadout(g)
-	var chooses := not Growth.known_skills(g).is_empty()
 	flow.add_child(UiTheme.label("Active skills · up to %d" % Growth.active_limit(g), UiTheme.SMALL, UiTheme.DIM))
 	for c in u.skills:
-		var fixed: bool = NxContent.fixed(NxContent.species(g.species)).has(c.id)
+		var fixed: bool = c.has("own")
+		var last := Growth.last_attack(g, carried, c.id)
 		var on := fixed or carried.has(c.id)
 		var b := _button(flow, c.name, func() -> void:
 			g.carried = carried.duplicate()
@@ -438,8 +454,8 @@ func _carried(parent: Control, g: Dictionary) -> void:
 			_done(g))
 		b.toggle_mode = true
 		b.button_pressed = on
-		b.disabled = fixed or not chooses or not on and carried.size() >= Growth.slots(g) or on and carried.size() == 1
-		b.tooltip_text = BattleTerms.card_text(c) + ("\nAlways with it." if fixed else "")
+		b.disabled = fixed or last or not on and carried.size() >= Growth.slots(g)
+		b.tooltip_text = BattleTerms.card_text(c) + ("\nAlways with it." if fixed else ("\nIts only attack here: it carries one at least." if last else ""))
 		b.add_theme_font_size_override("font_size", UiTheme.SMALL)
 		if on:
 			b.add_theme_stylebox_override("disabled", UiTheme.tile(UiTheme.JADE_DEEP, UiTheme.GOOD, 6.0))
@@ -496,7 +512,7 @@ func _tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	heads.visible = not tiers.is_empty()
 	for t: int in tiers:
 		var k := t - 1
-		var open_now := Growth.stage(g.rank) > k
+		var open_now := Growth.stage_of(g) > k
 		var l := UiTheme.label(NxContent.STAGES[k] + ("" if open_now else " (closed)"), UiTheme.TEXT_SIZE, UiTheme.ACCENT if open_now else UiTheme.DIM)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.custom_minimum_size.x = 10
@@ -654,7 +670,7 @@ func _tamer_pages(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 		var tier := NxContent.tamer_skill(page).tier if skill else 1
 		var state := "%d of %d" % [had, its.size()]
 		if not known:
-			state = "from %s" % NxContent.STAGES[tier - 1] if tier > Growth.stage(g.rank) else "not learned"
+			state = "from %s" % NxContent.STAGES[tier - 1] if tier > Growth.stage_of(g) else "not learned"
 		elif skill:
 			state = "✓  " + state
 		row.add_child(UiTheme.label(state, UiTheme.SMALL, UiTheme.GOOD if known and (skill or had > 0) else UiTheme.DIM))
@@ -703,7 +719,7 @@ func _kind(g: Dictionary) -> String:
 
 
 func _standing(g: Dictionary) -> String:
-	return Growth.rank_name(g.rank) + ("" if Growth.is_tamer(g) else " · %s" % NxContent.TALENT_NAMES[g.talent - 1])
+	return Growth.rank_of(g) + ("" if Growth.is_tamer(g) else " · %s" % NxContent.TALENT_NAMES[g.talent - 1])
 
 
 func _clear() -> void:

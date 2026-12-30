@@ -55,7 +55,7 @@ static func _fighter(name: String, movement: int, color: Color, skills: Array) -
 	u.name = name
 	u.max_hp = 4
 	u.max_ap = 2
-	u.power = 3
+	u.power = 2
 	u.movement = movement
 	u.speed = movement * 20
 	u.look = {id = &"", kin = 0, body = "auto", color = color, mark = &""}

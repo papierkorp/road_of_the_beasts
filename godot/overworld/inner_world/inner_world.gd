@@ -15,12 +15,13 @@ extends Control
 ## walk keys or `camera_drag` move the view. Both zoom with `camera_zoom_in` and `camera_zoom_out`. Nobody else
 ## comes here.
 
-const SAVE := "user://inner_world_training.cfg"
+const SAVE := "user://inner_world_steps.cfg"
+## The worlds kept in older forms, the newest first: read while there is no newer one, and never written.
+const SAVE_TRAINING := "user://inner_world_training.cfg"
 const SAVE_SLOTS := "user://inner_world_slots.cfg"
-## The world kept before monsters grew by slots: read while there is no newer one, and never written.
 const SAVE_BEFORE := "user://inner_world.cfg"
 ## The versions of what is kept that can be read; the last one is written.
-const SAVE_VERSIONS: Array[int] = [2, 3, 4]
+const SAVE_VERSIONS: Array[int] = [2, 3, 4, 5]
 const PERSON_MODEL := "res://overworld/player/tamer.glb"
 ## Pixels of a square of the tiles in `inner_tiles.tres` and of the positions in the scene `Map`.
 const TILE := 64.0
@@ -2306,29 +2307,41 @@ func _building_def(id: String) -> Dictionary:
 ## Lays what was kept in the file over the land of the scene.
 func _load() -> void:
 	var cfg := ConfigFile.new()
-	var source := SAVE if FileAccess.file_exists(SAVE) else SAVE_SLOTS
-	if not FileAccess.file_exists(source):
-		source = SAVE_BEFORE
+	var source := SAVE
+	for older: String in [SAVE_TRAINING, SAVE_SLOTS, SAVE_BEFORE]:
+		if not FileAccess.file_exists(source):
+			source = older
 	if cfg.load(source) != OK or not SAVE_VERSIONS.has(cfg.get_value("land", "version", 0)):
 		return
 	var s := {}
 	for key in cfg.get_section_keys("land"):
 		s[key] = cfg.get_value("land", key)
-	if int(s.version) < 4:
-		var all: Array = s.get("pasture", []) + [s.get("tamer", {})]
-		for who: Variant in s.get("monsters", []):
-			all.append_array(who if who is Array else [who])
-		for g: Variant in all:
-			if g is Dictionary and g.has("rank"):
-				if source == SAVE_SLOTS:
-					g.rank = [1, 2, 5, 6, 9, 10, 13, 15][clampi(int(g.rank), 0, 7)]
-				if not Growth.is_tamer(g):
-					g.profile = Training.draw(NxContent.species(g.species), _rng) if NxContent.species(g.species) != null else 0
-					g.draw_seed = _rng.randi()
+	renew(s, source == SAVE_SLOTS, _rng)
 	_lay_state(s)
 	for x: Array in _broken():
 		Growth.empty(x[0], x[1])
 	_broken()
+
+
+## Brings a world kept in an older form up to date: the ranks count five steps a stage now (`slots`: they once counted two),
+## and one from before the aptitudes gets one. What no longer holds of what they learned `Growth.trim` gives back.
+static func renew(s: Dictionary, slots: bool, rng: RandomNumberGenerator) -> void:
+	if int(s.version) >= SAVE_VERSIONS.back():
+		return
+	var all: Array = s.get("pasture", []) + [s.get("tamer", {})]
+	for who: Variant in s.get("monsters", []):
+		all.append_array(who if who is Array else [who])
+	for g: Variant in all:
+		if not (g is Dictionary and g.has("rank")):
+			continue
+		if slots:
+			g.rank = [1, 2, 5, 6, 9, 10, 13, 15][clampi(int(g.rank), 0, 7)]
+		if Growth.is_tamer(g):
+			continue
+		g.rank = Growth.rank_from_four(int(g.rank))
+		if int(s.version) < 4:
+			g.profile = Training.draw(NxContent.species(g.species), rng) if NxContent.species(g.species) != null else 0
+			g.draw_seed = rng.randi()
 
 
 ## Lays the world `s` (`_state`) in place of the one that is there: the land and its grounds, the arrays, the homes, the

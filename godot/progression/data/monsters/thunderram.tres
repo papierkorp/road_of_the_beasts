@@ -12,6 +12,6 @@ look_color = Color(0.72, 0.68, 0.34, 1)
 kin = &"kin_beast"
 element = &"elem_thunder"
 signature = &"thunderhead"
-hp = 4
+attacks = Array[StringName]([&"strike"])
 speed = 57
 masteries = Array[Dictionary]([{"name": "Ram Fury", "effect": "twist", "value": "fury"}, {"name": "Thick Skull", "effect": "trait", "value": "steadfast"}])

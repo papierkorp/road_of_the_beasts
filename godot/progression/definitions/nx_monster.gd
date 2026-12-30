@@ -15,8 +15,9 @@ extends Resource
 @export var element: StringName
 ## The skill no other monster has in full: it knows it from the start and always carries it.
 @export var signature: StringName
-## The HP of its Copy when it has trained none.
-@export var hp := 4
+## The attacks it knows from the start, one at least: `strike`, the Strike of its Kin · `announced`, the attack of its
+## Element. The other one can be learned from the pool of its Kin or Element.
+@export var attacks: Array[StringName] = [&"strike", &"announced"]
 ## Its Speed, 1 to 100: its own, and nothing but a skill or a mastery changes it.
 @export var speed := 45
 ## The masteries it alone has; the first is offered from Immortal on: {name, effect, value} each. `trait`: a passive (value: one of
@@ -24,8 +25,9 @@ extends Resource
 ## besides, {effect, value} each.
 @export var masteries: Array[Dictionary] = []
 
-## Two ways to play it, for the monsters that are tried first: one that moves and hunts Copies, then one that strikes Statues: {name, text, stats: the stats raised, slots: what its slots
-## take, in this order, an upgrade with the skill it goes on ("elem_up2@blaze"), carried: the skills beside the fixed ones}.
+## Two ways to play it, for the monsters that are tried first: one that hunts Copies with its Strike, then one that strikes Statues with its announced attack: {name, text,
+## stats: the stats it trains, in this order, four times simply and four times by a trade (`Growth.points`), slots: what it learns, in this order, an upgrade with the skill it goes on ("elem_up2@blaze"),
+## carried: the skills beside its own one, an attack first}.
 @export var ways: Array[Dictionary] = []
 
 

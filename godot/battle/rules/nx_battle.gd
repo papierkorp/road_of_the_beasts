@@ -47,11 +47,14 @@ const PACK_MOST: Array[int] = [3, 5]
 const FORK_REACH := 2
 ## No square: a skill that takes none, or one not chosen yet.
 const NOWHERE := Vector2i(-1, -1)
-## The Power an announced attack takes from a Statue, and a fallen Copy from its own.
-const HIT_POWER := 2
-const FALL_POWER := 1
+## The Power an announced attack takes from a Statue if its card says no more (`hits`), and a fallen Copy from its own; the
+## latter is changed by `tools/sim.gd` alone.
+const HIT_POWER := 1
+static var FALL_POWER := 1
 ## The most damage one blow at once deals.
 const AT_ONCE_MOST := 1
+## The damage of every Strike and every own attack at once before any upgrade; changed by `tools/sim.gd` alone.
+static var BLOW := 1
 ## The first round tamer skills may be used in; Opening Hand allows those on own Copies before it.
 const TAMER_FROM := 2
 ## The edge falls: at the start of round `EDGE_FIRST` and of every `EDGE_EVERY`-th round after it the outermost
@@ -81,7 +84,7 @@ var placing: Array[Dictionary] = []
 ## The tamer of each side: {skills: cards, used: the index of a skill once for every use in this battle, actions:
 ## how many skills it may use in a battle, spent: how many it has, passives: names of `BattleTerms.TAMER_PASSIVES`,
 ## quick_used}; no skills, no tamer.
-var tamers: Array[Dictionary] = [new_tamer(), new_tamer()]
+var tamers: Array[Dictionary] = []
 ## The side whose tamer acts in the turn of an enemy (Quick Hand), set for that one use. -1: the side whose turn it is.
 var quick := -1
 ## The active Copy has to say which way its attack faces before it acts (Void Gaze): `use_skill` with that attack.
@@ -143,7 +146,19 @@ var _pulling := false
 var _hits := 1
 ## The blow that falls now may deal more than `AT_ONCE_MOST`.
 var _uncapped := false
-var _rng := RandomNumberGenerator.new()
+## The most the blow that falls now deals at once (`_blow`); `_damage` sets it back.
+var _most := AT_ONCE_MOST
+## A copy to think ahead with (`clone`): it writes no events.
+var _quiet := false
+## What a quiet battle has as its one event, for what is written on the last one.
+static var _UNHEARD := {}
+var _rng: RandomNumberGenerator = null
+
+
+func _init(blank := false) -> void:
+	if not blank:
+		tamers = [new_tamer(), new_tamer()]
+		_rng = RandomNumberGenerator.new()
 
 
 static func new_tamer(skills: Array = []) -> Dictionary:
@@ -304,21 +319,36 @@ func _call_copy(st: NxUnit, now := false, at := NOWHERE) -> bool:
 	return true
 
 
-func clone() -> NxBattle:
-	var b := NxBattle.new()
+## A copy that goes on by itself. `quiet`: it writes no `events`, for who only wants to know where it leads (the AI).
+## `into`: a battle nobody needs any more, which becomes the copy; making a new one takes most of the time of a copy.
+func clone(quiet := false, into: NxBattle = null) -> NxBattle:
+	var b := into
+	if b == null:
+		b = NxBattle.new(true)
+	else:
+		b._forget_action()
+		b.events.clear()
+	b._quiet = quiet
+	if quiet:
+		b.events.append(_UNHEARD)
 	b.terrain = terrain.duplicate()
 	b.under = under.duplicate()
 	b.aiming = aiming
 	b._still = _still
 	b.board_look = board_look
 	b.block_look = block_look.duplicate()
-	for u in units:
-		b.units.append(u.clone())
+	if b.units.size() > units.size():
+		b.units.resize(units.size())
+	for k in units.size():
+		if k < b.units.size():
+			units[k].copy_to(b.units[k])
+		else:
+			b.units.append(units[k].clone())
 	b.round_no = round_no
 	b.queue = queue.duplicate()
 	b.turn = turn
 	b.serial = serial
-	b.tamers = []
+	b.tamers.clear()
 	for t in tamers:
 		var copy := t.duplicate()
 		copy.used = t.used.duplicate()
@@ -341,6 +371,23 @@ func clone() -> NxBattle:
 	b.over = over
 	b.winner = winner
 	return b
+
+
+## What belongs to the action that is running, as in a new battle.
+func _forget_action() -> void:
+	_tamer_acting = -1
+	_announced = false
+	_carried = {}
+	_by = null
+	_by_card = &""
+	_from = Vector2i.ZERO
+	_struck = []
+	_broken = 0
+	_pure = false
+	_hit_statue = false
+	_pulling = false
+	_hits = 1
+	_uncapped = false
 
 
 ## Round 1 begins; a Statue that found no square for a Copy calls it then.
@@ -408,7 +455,7 @@ func ground(c: Vector2i) -> int:
 
 func unit_at(c: Vector2i) -> NxUnit:
 	for u in units:
-		if u.alive and u.pos == c:
+		if u.pos == c and u.alive:            # few stand there: the square first
 			return u
 	return null
 
@@ -1629,6 +1676,7 @@ func widened(u: NxUnit, card: Dictionary) -> Dictionary:
 		elif BattleTerms.SHAPE_NEXT.has(c.shape):
 			c.shape = BattleTerms.SHAPE_NEXT[c.shape]
 		else:
+			c.base = c.get("base", c.damage)
 			c.damage += 1
 	return c
 
@@ -1882,6 +1930,22 @@ func skill_damage(u: NxUnit, card: Dictionary) -> int:
 	return d
 
 
+## The most a skill at once deals to a Copy: the Strike of a Kin and an own attack as much as their card says, every other
+## `AT_ONCE_MOST`. What would make it more in the fight (a step wider, how the target stands, a passive) stays below that.
+static func most(card: Dictionary) -> int:
+	return maxi(AT_ONCE_MOST, int(card.get("base", card.damage))) if card.get("strike", false) or card.get("own", false) else AT_ONCE_MOST
+
+
+## Whether nothing holds what a skill at once deals: its own thing, half of what is left.
+static func past_cap(card: Dictionary) -> bool:
+	return card.also in [&"halve", &"vise"]
+
+
+## What a skill at once is good for by its card alone, wherever it stands: its damage as far as the cap lets it.
+static func blow(card: Dictionary) -> int:
+	return int(card.damage) if past_cap(card) else mini(int(card.damage), most(card))
+
+
 ## What a skill of `u` deals to `t`: more by what the skill does besides and by Blood Scent.
 func _damage_to(u: NxUnit, card: Dictionary, t: NxUnit) -> int:
 	var d := skill_damage(u, card)
@@ -1918,6 +1982,12 @@ func skill_push(u: NxUnit, card: Dictionary) -> int:
 				p += 2 if thick else 1
 		p = maxi(absi(int(card.push)), mini(p, PACK_MOST[1 if thick else 0]))
 	return p + (1 if u.traits.has(&"juggernaut") else 0) + (1 if u.traits.has(&"strongarm") and card.get("first", false) else 0)
+
+
+## The blow of a skill itself, held to what a skill at once may deal (`most`); what comes of it besides is not.
+func _blow(t: NxUnit, amount: int, u: NxUnit, card: Dictionary) -> void:
+	_most = amount if past_cap(card) else most(card)
+	_damage(t, amount, _cause(u, card), &"skill")
 
 
 func _cause(u: NxUnit, card: Dictionary) -> String:
@@ -2047,7 +2117,7 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 				if ground(c) != PLAIN or (block and unit_at(c) != null):
 					if block and unit_at(c) != null and unit_at(c).side != u.side and int(card.damage) > 0:      # no room for the Block: it strikes who stands there
 						_struck.append([unit_at(c), c])
-						_damage(unit_at(c), int(card.damage), _cause(u, card), &"skill")
+						_blow(unit_at(c), int(card.damage), u, card)
 					continue
 				if not block and card.shape == &"cup":       # a cup of Flows carries toward the square it stands around
 					kind = FLOW_N + DIRS.find(centre - c)
@@ -2055,7 +2125,7 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 				_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[kind]], 0, c, c)
 				var on := unit_at(c)
 				if on != null and on.side != u.side and int(card.damage) > 0:      # by its upgrades it hurts who stands there
-					_damage(on, int(card.damage), _cause(u, card), &"skill")
+					_blow(on, int(card.damage), u, card)
 		&"swap":
 			_swap(u, card, dir)
 		&"jump":
@@ -2152,7 +2222,7 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 				var t := unit_at(c)
 				if t != null and not t.statue:
 					_struck.append([t, c])
-					_damage(t, skill_damage(u, card), _cause(u, card), &"skill")
+					_blow(t, skill_damage(u, card), u, card)
 			_give_up(u, card.name)
 		&"hold":
 			if card.also == &"held":              # it hurts who was held before
@@ -2409,10 +2479,7 @@ func _strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 		var amount := _damage_to(u, card, t)
 		_hits = maxi(1, int(card.get("hits", 1))) + _pincer(u, card, t)
 		if amount > 0:
-			var free := _uncapped
-			_uncapped = free or card.also in [&"halve", &"vise"]      # their own thing: half of what is left
-			_damage(t, amount, _cause(u, card), &"skill")
-			_uncapped = free
+			_blow(t, amount, u, card)
 	_hits = 1
 	var push := int(card.push)
 	if push == 0:
@@ -2462,7 +2529,7 @@ func _swap(u: NxUnit, card: Dictionary, dir: int) -> void:
 		_carry(u)
 		_carry(t)
 		if t.alive and t.side != u.side and int(card.damage) > 0:      # by its upgrades a swap hurts and shoves
-			_damage(t, skill_damage(u, card), _cause(u, card), &"skill")
+			_blow(t, skill_damage(u, card), u, card)
 		if t.alive and u.alive and skill_push(u, card) > 0:
 			_push(t, -DIRS[dir], skill_push(u, card))
 		return
@@ -2484,7 +2551,7 @@ func _dash(u: NxUnit, card: Dictionary, dir: int) -> void:
 				last = c
 				continue
 			_struck.append([t, c])
-			_damage(t, _damage_to(u, card, t), _cause(u, card), &"skill")
+			_blow(t, _damage_to(u, card, t), u, card)
 			if not t.alive:
 				last = c
 		if last != u.pos and u.alive:
@@ -2503,7 +2570,7 @@ func _dash(u: NxUnit, card: Dictionary, dir: int) -> void:
 			_struck.append([t, c])
 			var amount := _damage_to(u, card, t)
 			if amount > 0:
-				_damage(t, amount, _cause(u, card), &"skill")
+				_blow(t, amount, u, card)
 			if t.alive and skill_push(u, card) > 0:
 				_push(t, DIRS[dir], skill_push(u, card))
 			if t.alive or card.also != &"onward":      # Rampage runs on over who falls
@@ -2661,6 +2728,8 @@ func _carry(u: NxUnit) -> void:
 ## Skills alone hurt (`kind` &"skill"). A Copy loses HP. A Statue loses `HIT_POWER` to an announced attack and
 ## nothing from anything else. A guarded Copy takes nothing. `kind` &"edge": what falls with the edge falls.
 func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> void:
+	var held_to := _most
+	_most = AT_ONCE_MOST
 	if not t.alive:
 		return
 	var sure := kind == &"edge" or kind == &"power"
@@ -2693,9 +2762,9 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 				return
 	var loss := t.hp if kind == &"edge" else amount
 	if t.statue and not sure:
-		loss = HIT_POWER + _hits - 1
+		loss = maxi(HIT_POWER, _hits)
 	elif not sure and not _announced and not _uncapped:
-		loss = mini(loss, AT_ONCE_MOST)
+		loss = mini(loss, held_to)
 	if not sure and not t.statue and not _pure:
 		if t.brace:
 			loss -= 2 if t.traits.has(&"monolith") else 1
@@ -2894,6 +2963,8 @@ func take(c: Vector2i) -> bool:
 
 
 func _log(type: String, u: NxUnit, text: String, amount := 0, from := Vector2i.ZERO, to := Vector2i.ZERO) -> void:
+	if _quiet:
+		return
 	events.append({type = type, unit = (u.index if u != null else -1), text = text, amount = amount, from = from, to = to})
 
 
@@ -3199,7 +3270,7 @@ func _land(u: NxUnit, card: Dictionary) -> void:
 		var t := unit_at(u.pos + d)
 		if u.alive and t != null and not t.statue:
 			_struck.append([t, t.pos])
-			_damage(t, _damage_to(u, card, t), _cause(u, card), &"skill")
+			_blow(t, _damage_to(u, card, t), u, card)
 
 
 ## The first Block ahead breaks and hurts every other Copy on the 8 squares around it; then it pushes them away from it.
@@ -3215,7 +3286,7 @@ func _burst_rock(u: NxUnit, card: Dictionary, dir: int) -> void:
 		var t := unit_at(c)
 		if t != null and not t.statue:
 			_struck.append([t, c])
-			_damage(t, _damage_to(u, card, t), _cause(u, card), &"skill")
+			_blow(t, _damage_to(u, card, t), u, card)
 	if skill_push(u, card) > 0:
 		for d in DIRS:
 			var t := unit_at(rock + d)
@@ -3230,6 +3301,9 @@ func _hunts_after(u: NxUnit, card: Dictionary, dir: int, foes: Array) -> void:
 			for o in units:
 				if o == u or (u.traits.has(&"overgrowth") and (o.index == u.copy_of or (o.copy_of == u.copy_of and u.copy_of >= 0))):
 					o.grown += 1
+		&"veer":
+			if u.alive and not foes.is_empty():
+				u.free_steps += 1
 		&"home", &"homeward":
 			if u.alive:
 				_also(u, card.merged({also = &"home"}, true), dir)

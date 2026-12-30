@@ -12,6 +12,6 @@ look_color = Color(0.6, 0.78, 0.72, 1)
 kin = &"kin_winged"
 element = &"elem_wind"
 signature = &"kiteglide"
-hp = 4
+attacks = Array[StringName]([&"strike"])
 speed = 58
 masteries = Array[Dictionary]([{"name": "Paper Kite", "effect": "trait", "value": "paperkite"}, {"name": "Long String", "effect": "trait", "value": "stride"}])
