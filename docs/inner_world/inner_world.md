@@ -90,20 +90,20 @@ How they are built and whether they have levels: not defined (T91).
 |---|---|---|
 | Heart of the World | — | stands from the start; the land grows from it; the pasture of the monsters without a home; opens every pool of the one monster bound to it |
 | Meditation Pavilion | Shadow | gives the tamer 1 rise, with good feng shui 2 |
-| Training Ground | by blueprint | what it does beside its feng shui: not defined (T122) |
+| Training Ground | by blueprint | with good feng shui, one extra option per training draw at a touching home |
 | Lotus Pool | by blueprint | gives one monster whose home it touches the two skills of the Element in whose zone the pool stands, as foreign skills to choose from |
 | Alchemy Cauldron | Fire | pills made at home (T87) |
 | Forging Furnace | Metal | worn pieces made at home (T88) |
 | Array Workshop | Metal | anchors, parts of arrays and talismans made at home (T93) |
 | Spirit Field | Wood | herbs grown from seeds (T92) |
 | Wind Gate | Wind | travel back to a place visited in the overworld |
-| Incubation Pagoda | Fire | eggs from breeding (T92); later |
+| Incubation Pagoda | Fire | trial hatching at a touching home with two residents (T92) |
 | Hall of the Legacy | Earth | the pieces of the master's legacy and the artifact (T84); later |
 
 ### Growing at Home
 
-- **Speaking to a monster** opens its card with its stats and its four pools, where its points and slots ([monsters.md §6](../battle/monsters.md#6-growth)) are filled. **The Heart** lists the tamer and every monster, those on the pasture too, and leads to the card, to where a monster lives, or to its side.
-- **Everything can be changed:** in an open pool an entry is taken out or put in for nothing. What was drawn (talent, foreign skills) stays.
+- **Speaking to a monster** opens its card with its stats and its four pools, where its choices and battle slots ([monsters.md §6](../battle/monsters.md#6-growth)) are filled. **The Heart** lists the tamer and every monster, those on the pasture too, and leads to the card, to where a monster lives, or to its side.
+- **Everything can be changed:** in an open pool an entry is taken out or put in for nothing. What was drawn (talent, aptitude, foreign skills) stays.
 - **A home opens pools,** each by itself and for its own monsters alone: a monster chooses only from what its home offers. In a closed pool nothing is put in and nothing taken out; what was learned in the wild stays and works.
 
 | Pool | Opens it |
@@ -115,8 +115,9 @@ How they are built and whether they have levels: not defined (T91).
 | Foreign: the skills of an Element | a Lotus Pool of its own in the zone of that Element touches the home |
 | The tamer: all | always open |
 
-- **Very good feng shui gives a fifth slot:** two buildings with good feng shui ([§3](#3-feng-shui)) touch the home, whatever they do otherwise. More of them give no more. When it ends, what was learned last rests, and works again once the feng shui is back.
-- **The Heart binds one monster:** every pool of it is open and it has the fifth slot, without any home. Released, it forgets everything it has learned, in both builds, what it learned in the wild too; all its points and slots are free again.
+- **Very good feng shui** requires two harmonious buildings touching the home. It adds one option to skill draws and one flexible active or passive slot. Losing it reduces equipment capacity. Learned entries remain in storage.
+- **Trial hatching:** choose the species of one of the first two residents at random. The hatchling goes to pasture. A rock, dummy, incense or stele beside the Pagoda lets the player favour Guardian, Hunter, Strategist or Keeper respectively (50%, or 75% with good feng shui). Otherwise use species weights.
+- **The Heart binds one monster:** every pool of it is open and it gets both draw bonuses and the flexible slot, without any home. Released, it forgets everything it has learned, in both builds, what it learned in the wild too; all its choices are free again.
 - **Two builds:** bound to the Heart or with a home on the ground and beside the landmark of its Kin, in the zone of its Element of grade 2 or more, a monster changes at its card between two builds ([monsters.md §6](../battle/monsters.md#6-growth)).
 - **One Lotus Pool serves one monster:** the first of its homes that takes a foreign skill by it, until it gives it back.
 - **The bond:** a monster that learns something at home is bound to what opened the pool. When that is gone, or the monster moves out, all it has of that pool is emptied and its slots are free again. When the feng shui of the Pavilion ends, the tamer forgets what it learned last. The game asks before, and the change can be undone; materials come back. **Moving is one step:** a monster to another home, a building to another place, a home made larger; only what no longer fits after it breaks a bond.

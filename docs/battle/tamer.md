@@ -17,7 +17,7 @@ How the tamer reaches into the battle of [battle.md](battle.md), and how the tam
 
 ## 2. Stages
 
-Four stages, each with 2 steps.
+Four stages, each with 4 steps.
 
 | | Qi Gathering | Foundation | Core | Immortal |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ Four stages, each with 2 steps.
 | Skills used per battle | 1 | 1 | 2 | 2 |
 | Tier of upgrades opened | 1 | 2 | 3 | 4 |
 
-- **The tamer grows by rises:** every step gives two, 16 in all, and the Meditation Pavilion up to two more ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)). A rise is a skill learned, an upgrade of one, or a passive.
+- **The tamer grows by rises:** every step gives one, 16 in all, and the Meditation Pavilion up to two more ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)). A rise is a skill learned, an upgrade of one, or a passive.
 - **Only upgrades make a skill stronger;** its base values do not rise with the stage.
 - **A second use opens at Core,** the stage from which the tamer may use two skills in a battle.
 - **A strike on a Statue stays answerable:** no tamer skill lets an announced attack strike a Statue before the other side has had its turn.

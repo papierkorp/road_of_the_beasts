@@ -29,7 +29,7 @@ A Statue has one Copy. Split and a few masteries allow a second.
 - Nothing else takes its Power; the falling edge fells it at once.
 - **It calls its Copy** at the start, and again 2 rounds after it has fallen.
 - **When it falls, its Copies vanish** and their attacks lapse. With Last Stand they stay, including their attacks, until felled or the battle ends. A fallen Statue never calls replacements.
-- **It has 3 Power,** more by points of its monster ([monsters.md §6](monsters.md#6-growth)); its Element offers it a trait ([monsters.md §5](monsters.md#5-the-statue)).
+- **It has 3 Power,** more through training ([monsters.md §6](monsters.md#6-growth)); its Element offers it a trait ([monsters.md §5](monsters.md#5-the-statue)).
 
 **A Copy** is the monster as it fights: its skills, its passives and four stats.
 

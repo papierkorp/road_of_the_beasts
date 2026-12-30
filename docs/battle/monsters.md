@@ -12,7 +12,7 @@ What a monster is and how it grows. The battle: [battle.md](battle.md).
 | **Element** | the power, and **the announced attack** | fixed; shared with every monster of that Element |
 | **Its own skill** | what no other monster has | the monster |
 | **Talent and foreign skills** | what differs between two of one kind | drawn at spawn, seen when it is caught |
-| **Points and slots** | how it is played | chosen by the player, changed for nothing ([§6](#6-growth)) |
+| **Training and equipment** | how it is played | chosen by the player, changed for nothing ([§6](#6-growth)) |
 
 - **A monster is the mould of a Statue** whose Copies fight as it ([battle.md §2](battle.md#2-statue-and-copies)).
 - **129 monsters:** two for each pair of Kin and Element, and Voidgazer of the Void, which has no Element.
@@ -57,18 +57,18 @@ The Element gives **the announced attack,** always with its monster: 2 AP, 3 dam
 
 ## 4. Pools and Shapes
 
-A monster fills its slots ([§6](#6-growth)) from four small pools, 13 or 14 entries in all and the foreign ones; Voidgazer, without an Element, has 9. It never has room for most of them.
+A monster learns from four pools. What it learns stays in storage until forgotten. See [Growth](#6-growth).
 
 | Pool | Entries | What stands in it |
 |---|---|---|
-| **Its own** | 3 | two upgrades of its own skill · its mastery (Immortal) |
+| **Its own** | 9 | six shared arts ·  two upgrades of its own skill · its mastery (Immortal) |
 | **Kin** | 5 | two skills · two upgrades · its passive |
 | **Element** | 6 | two skills · three upgrades · a trait for its Statue ([§5](#5-the-statue)) |
 | **Foreign** | 1 to 3 | own skills of other monsters ([§7](#7-talent-and-foreign-skills)); one at most is taken |
 
 - **An upgrade of a pool goes on a skill the player chooses:** one of the Element on any announced attack, one of the Kin on any skill at once that moves someone. A skill takes two upgrades at most, those of its own among them.
 - **The upgrades of an Element:** a change of its own, a wider shape (Water: a longer Flow), 1 more damage. **Those of a Kin:** more push or a wider shape, and an effect besides. The card names them.
-- **A mastery** changes how the monster is played; it takes a slot as anything else.
+- **A mastery** changes how the monster is played; it costs a Major.
 
 **Twelve shapes in four families of three,** each a ladder: a shape upgrade is the next step and holds the squares of the one before.
 
@@ -87,26 +87,23 @@ The pool of the Element holds one trait for the Statue ([§3](#3-elements)). It 
 
 ## 6. Growth
 
-Four stages (Qi Gathering, Foundation, Core, Immortal) with 2 steps each. The first step of a stage is a small one, the second a big one.
+Qi Gathering, Foundation, Core and Immortal each give four choices.
 
-| Step | What it gives | In all |
+| Milestone | Choice | Automatic gain |
 |---|---|---|
-| First of a stage | **a point** for a stat | 4 |
-| Second of a stage | **a slot** for one entry of a pool | 4 |
+| Lower | Minor | At hatching, two fixed skills including an attack |
+| Middle | Training only | — |
+| High | Minor | — |
+| Breakthrough | Major | Enter the next stage and gain one battle slot |
+| Immortal Peak | Major | Complete the last stage in place of another breakthrough |
 
-**The stats:** a point gives 1, each stat takes two at most.
+Each breakthrough and Peak also gives +1 HP or +1 Speed, alternating. Species starting at 5 HP gain HP first, others Speed. AP starts at 2 and rises to 3 at Core. Movement starts at 1, Statue Power at 3.
 
-| Stat | Start | Never more than |
-|---|---|---|
-| HP | 3 to 5, by the species | — |
-| Power of the Statue | 3 | — |
-| Movement | 1 | 3 |
-| AP | 2, and 3 from Core on, without a point | 4 |
+**Training.** Four regular choices plus up to two extra from the overworld (simulated in setup). A wild monster draws a permanent aptitude with species weights. All can train every stat. Guardian gains more HP, Hunter more Movement, Strategist pays less HP for AP and Keeper less HP for Power. Some options repeat up to two or three times. AP and Power each appear from Core and can each be taken once. Training respects 2 HP minimum, Movement 1–3, Speed 1–100 and AP at most 4.
 
-- **Six slots at most:** the four of the stages; the fifth by very good feng shui at home ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)); what gives the sixth is not defined (T122).
-- **Nothing is spent for good:** a point or an entry is taken back for nothing and put elsewhere.
-- **A skill in a battle, four at most:** its own skill and the attack of its Element are always with it; beside them it carries two, chosen before the battle, from the first of its Kin, which it knows from the start, and those it has in its slots.
-- **A wild monster and one of another tamer** have every pool open. A caught one keeps its rank and what it has learned.
+**Learning.** Eight Minors cover skills and ordinary upgrades. Four Majors cover mastery, strong passives, the Statue trait or extra announced damage. Upgrades require a known target, equipped or stored. Common, Gifted and Blessed draw up to 2, 3 and 4 eligible options respectively. A home can add one. Reopening the same choice with the same prerequisites preserves the draw. Declined options can return. Forgetting refunds the choice and removes dependent upgrades.
+
+**Battle slots.** Start with three active and one passive, including fixed skills. Foundation adds an active slot, Core a passive and Immortal an active. Very good feng shui adds a flexible slot. Change equipment on the card. A caught monster keeps its rank and learned entries.
 
 **One monster, several ways:** the same species can hunt Copies with Movement and pushes or stand back and strike Statues. Fifteen species have two presets in setup. Random Battle draws from twelve, including Duskviper, Reedtoad and Razorgrass. Both presets of these three spend their first slot to bring a 1-damage immediate attack down to 1 AP.
 

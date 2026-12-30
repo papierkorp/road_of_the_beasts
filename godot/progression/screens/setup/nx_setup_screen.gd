@@ -157,7 +157,7 @@ func _column(i: int) -> Control:
 		_rebuild())
 	col.add_child(pick)
 	var what := Label.new()
-	what.text = " · ".join(sp.trees.map(func(id: StringName) -> String: return NxContent.tree_name(id)))
+	what.text = Training.NAMES[m.get("profile", 0)] + " · " + " · ".join(sp.trees.map(func(id: StringName) -> String: return NxContent.tree_name(id)))
 	what.add_theme_color_override("font_color", UiTheme.ACCENT)
 	col.add_child(what)
 	var ways := HBoxContainer.new()
@@ -202,7 +202,7 @@ func _column(i: int) -> Control:
 	again.add_theme_font_size_override("font_size", 18)
 	again.pressed.connect(_draw_special.bind(m))
 	col.add_child(again)
-	var u := NxBuild.monster(m, true)               # with every skill it knows
+	var u := NxBuild.monster(m)
 	var carried := NxBuild.loadout(m)
 	var slots := Growth.slots(m)
 	var card := RichTextLabel.new()
@@ -217,8 +217,8 @@ func _column(i: int) -> Control:
 	t += "[b]Skills · its own, the attack of its Element, and %d of %d carried[/b] (it knows %d more)\n" % [carried.size(), slots, Growth.known_skills(m).size() - carried.size()]
 	if NxContent.skill(sp.signature).kind == &"passive":
 		t += "%s[b]%s[/b] ◉ its own: %s\n" % [_signs(NxContent.skill(sp.signature).category), NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature))]
-	for c in u.skills:
-		var own: bool = c.has("own") or c.has("elem")
+	for c in NxBuild.monster(m, true).skills:
+		var own: bool = NxContent.fixed(sp).has(c.id)
 		var line := "%s[b]%s[/b]%s: %s" % [_signs(c.category), c.name, " ◉ its own, always with it" if c.has("own") else (" ◆ the attack of its Element, always with it" if own else ""), BattleTerms.card_text(c)]
 		t += ("● %s\n" % line) if own or carried.has(c.id) else "[color=#%s]○ %s[/color]\n" % [UiTheme.DIM.to_html(false), line]
 	card.text = t.strip_edges()
@@ -226,9 +226,9 @@ func _column(i: int) -> Control:
 	_list_box(col).add_child(card)
 	var carry := HFlowContainer.new()
 	col.add_child(carry)
-	for c in u.skills:
+	for c in NxBuild.monster(m, true).skills:
 		var id: StringName = c.id
-		if c.has("own") or c.has("elem"):
+		if NxContent.fixed(sp).has(c.id):
 			continue                              # always with it: they take no place
 		var on: bool = carried.has(id)
 		var x := _toggle(carry, c.name, on, not on and carried.size() >= slots)
@@ -263,7 +263,7 @@ func _draw_special(g: Dictionary) -> void:
 ## Opens the card on which slots are filled.
 func _grow_button(g: Dictionary) -> Button:
 	var x := Button.new()
-	x.text = "Grow · %d of %d rises left" % [Growth.left(g), Growth.total(g)] if Growth.is_tamer(g) else "Slots · %d of %d free · %d points left" % [Growth.left(g), Growth.total(g), Growth.points_left(g)]
+	x.text = "Grow · %d of %d rises left" % [Growth.left(g), Growth.total(g)] if Growth.is_tamer(g) else "Grow · %d/%d choices · %d training" % [Growth.left(g), Growth.total(g), Growth.points_left(g)]
 	x.custom_minimum_size.y = 52
 	x.pressed.connect(_card.open.bind(g))
 	return x

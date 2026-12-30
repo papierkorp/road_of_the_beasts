@@ -6,10 +6,21 @@ extends RefCounted
 
 ## The monster `g` as it fights; with `all`, with every skill it knows instead of those it carries.
 static func monster(g: Dictionary, all := false) -> NxUnit:
-	var u := unit(NxContent.species(g.species), Growth.active(g), g.specials, StringName(g.get("lotus", "")), Growth.stage(g.rank))
+	var taken := Growth.active(g)
+	var sp := NxContent.species(g.species)
+	if not all:
+		var equipped := Growth.passives(g)
+		for n in Growth.all_nodes(g):
+			if Growth.is_passive(n) and not equipped.has(n.id):
+				taken.erase(n.id)
+	var u := unit(sp, taken, g.specials, StringName(g.get("lotus", "")), Growth.stage(g.rank))
+	Training.apply(u, g)
+	var first := NxContent.first_skill(sp)
+	if sp.element != &"" and not taken.has("learn_" + String(first)):
+		u.skills = u.skills.filter(func(c: Dictionary) -> bool: return c.id != first)
 	if not all:
 		var carried := loadout(g)
-		u.skills = u.skills.filter(func(c: Dictionary) -> bool: return c.has("own") or c.has("elem") or carried.has(c.id))
+		u.skills = u.skills.filter(func(c: Dictionary) -> bool: return c.has("own") or c.has("elem") or carried.has(c.id) or sp.element == &"" and c.id == first)
 	u.rank = Growth.rank_name(g.rank)
 	return u
 

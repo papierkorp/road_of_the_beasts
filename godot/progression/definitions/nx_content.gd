@@ -16,15 +16,13 @@ const STATS := {
 	&"power": {name = "Firm Stone", word = "Power", start = 3},
 	&"movement": {name = "Swiftness", word = "Movement", start = 1, most = 3},
 }
-## A stat is raised so often at most.
-const STAT_TWICE := 2
 ## The AP of every monster, and the stage from which it has one more; nobody has more than the most.
 const AP_START := 2
 const AP_STAGE := 3
 const AP_MOST := 4
-## The stages of the tamer and of a monster, and the steps of each: a small one, then a big one.
+## Lower, Middle, High and the breakthrough or final Peak.
 const STAGES: Array[String] = ["Qi Gathering", "Foundation", "Core", "Immortal"]
-const STEPS := 2
+const STEPS := 4
 ## The stage that opens the mastery of a monster.
 const MASTERY_STAGE := 4
 const SHAPE_NEXT := BattleTerms.SHAPE_NEXT
@@ -154,21 +152,19 @@ static func nodes(sp: NxMonster, specials: Array = []) -> Array[Dictionary]:
 	out.append_array(own_nodes(sp))
 	out.append_array(tree_nodes(sp.kin))
 	out.append_array(tree_nodes(sp.element))
-	out.append_array(stat_nodes())
 	out.append_array(special_nodes(specials))
 	return out
 
 
-## The skills a monster knows from the start: its own, the attack of its Element and the first of its Kin.
+## Its own skill and the Element attack (Stasis for the Void).
 static func known(sp: NxMonster) -> Array[StringName]:
-	return fixed(sp) + ([first_skill(sp)] as Array[StringName])
+	return fixed(sp)
 
 
 ## The skills it always carries, which take no place: its own and the announced attack of its Element (the Void has none).
 static func fixed(sp: NxMonster) -> Array[StringName]:
 	var out: Array[StringName] = [sp.signature]
-	if attack(sp) != &"":
-		out.append(attack(sp))
+	out.append(attack(sp) if attack(sp) != &"" else first_skill(sp))
 	return out
 
 
@@ -204,6 +200,9 @@ static func own_nodes(sp: NxMonster) -> Array[Dictionary]:
 	out.append({id = "own_mastery", name = m.name, needs = "", tier = MASTERY_STAGE, mastery = true}.merged(own_change(sp, m)))
 	if m.has("more"):
 		out[-1].more = m.more.map(func(x: Dictionary) -> Dictionary: return own_change(sp, x))
+	for word in [&"eager", &"reserve", &"stride", &"stubborn", &"sure", &"flowstep"]:
+		if not out.any(func(n: Dictionary) -> bool: return n.effect == "trait" and n.target == word):
+			out.append({id = "art_" + String(word), name = BattleTerms.TRAITS[word][0], needs = "", tier = 1, effect = "trait", target = String(word), value = 0})
 	return out
 
 
@@ -224,7 +223,7 @@ static func tree_nodes(id: StringName) -> Array[Dictionary]:
 	var t: NxTree = _trees[id]
 	if String(id).begins_with("kin_") or String(id).begins_with("elem_"):
 		var part := String(id).get_slice("_", 0)
-		for k in range(1, t.skills.size()):
+		for k in range(0 if part == "kin" and id != &"kin_void" else 1, t.skills.size()):
 			out.append(learn_node(t.skills[k]))
 		for k in t.upgrades.size():
 			out.append({id = "%s_up%d" % [part, k + 1], needs = "", target = "", tier = 1, pool = part}.merged(t.upgrades[k]))
@@ -290,14 +289,6 @@ static func element_ids() -> Array[StringName]:
 
 
 ## The nodes of the stats: each can be raised twice, a point each time.
-static func stat_nodes() -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for stat: StringName in STATS:
-		for k in STAT_TWICE:
-			out.append({id = "stat_%s_%d" % [stat, k + 1], name = STATS[stat].name if k == 0 else "Great %s" % STATS[stat].name, needs = "" if k == 0 else "stat_%s_1" % stat, effect = String(stat), target = "", value = 1, tier = 1})
-	return out
-
-
 ## What a species has before it has learned anything, in words.
 static func body_text(sp: NxMonster) -> String:
 	return "%d HP · a Statue with %d Power · %d AP · %d Movement · %d Speed" % [sp.hp, STATS[&"power"].start, AP_START, STATS[&"movement"].start, sp.speed]
@@ -446,6 +437,7 @@ static func node_kind(n: Dictionary) -> String:
 	if n.has("pool"):
 		return "UPGRADE"
 	match n.effect:
+		"training": return "TRAINING"
 		"learn": return "NEW SKILL"
 		"trait", "gift": return "PASSIVE"
 		"hp", "ap", "movement", "speed", "power": return "STAT"
@@ -454,6 +446,8 @@ static func node_kind(n: Dictionary) -> String:
 
 ## What a node does; a node with a second thing says both.
 static func node_text(n: Dictionary) -> String:
+	if n.effect == "training":
+		return n.text
 	var text := _node_text(n)
 	for more: Dictionary in n.get("more", []):      # a skill named before is not named again
 		text += " · " + _node_text(more)

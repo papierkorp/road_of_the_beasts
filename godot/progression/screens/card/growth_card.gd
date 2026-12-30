@@ -223,7 +223,7 @@ func open(g: Dictionary) -> void:
 	page.add_child(right)
 	var bar := _row(right, 12)
 	var tamer := Growth.is_tamer(g)
-	var head := UiTheme.title(_page_name(_page) if tamer else "Slots", 32)
+	var head := UiTheme.title(_page_name(_page) if tamer else "Growth", 32)
 	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(head)
 	if tamer:
@@ -239,9 +239,7 @@ func open(g: Dictionary) -> void:
 		_tamer_skill(right, g, fits)
 		_tree(right, g, fits)
 	else:
-		_slots(right, g, fits)
-		_carried(right, g)
-		_pools(right, g, fits)
+		_choices(right, g, fits)
 	visible = true
 	# the texts wrap once they know their width, and only then the nodes can be made level: not seen until then
 	var tree := _tree_scroll
@@ -294,11 +292,12 @@ func _side(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	# aids to try it out: in the game steps are won
 	var aids := _row(col, 8)
 	if not trying:
-		var step := _button(aids, "A step up (test)", func() -> void:
+		var next := Growth.rank_name(mini(g.rank + 1, Growth.max_rank()))
+		var step := _button(aids, "→ " + next, func() -> void:
 			g.rank += 1
 			_done(g))
 		step.disabled = g.rank >= Growth.max_rank()
-	_button(aids, "Start anew (test)", func() -> void:
+	_button(aids, "Reset (test)", func() -> void:
 		if not trying:
 			g.rank = 0
 		for b in Growth.branches(g):
@@ -358,71 +357,64 @@ func _builds(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 		parent.add_child(UiTheme.label("A second build %s" % why, UiTheme.SMALL, UiTheme.DIM, true))
 
 
-## The stats: what the monster has now, and a point more or back for each that can be raised.
-func _stats(parent: Control, g: Dictionary, fits: Dictionary) -> void:
+func _stats(parent: Control, g: Dictionary, _fits: Dictionary) -> void:
 	var u := NxBuild.monster(g)
-	var closed := Growth.closed("stats", fits)
-	parent.add_child(UiTheme.label("needs %s" % Growth.HELP.stats[1] if closed else "%d points left" % Growth.points_left(g), UiTheme.TEXT_SIZE,
-			UiTheme.WARN if closed else UiTheme.ACCENT if Growth.points_left(g) > 0 else UiTheme.DIM))
-	for one: Array in [["HP", u.max_hp, "hp"], ["Power of its Statue", u.power, "power"], ["Movement", u.movement, "movement"], ["AP", u.max_ap, ""], ["Speed", u.speed, ""]]:
-		var row := _row(parent, 8)
-		var name := UiTheme.label(one[0])
-		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(name)
-		row.add_child(UiTheme.title(str(one[1]), 28))
-		if one[2] == "":
+	parent.add_child(UiTheme.title(Training.NAMES[g.get("profile", 0)], 24))
+	parent.add_child(UiTheme.label("%d HP · %d AP · %d Power\n%d Movement · %d Speed" % [u.max_hp, u.max_ap, u.power, u.movement, u.speed], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
+	parent.add_child(UiTheme.label("Lower / High: Minor\nMiddle: Training\nBreakthrough / Peak: Major", UiTheme.SMALL, UiTheme.DIM, true))
+	if g.get("harmony", 0) > 0:
+		_button(parent, "Flex: " + ("passive" if g.get("flex_passive", false) else "active"), func() -> void:
+			g.flex_passive = not g.get("flex_passive", false)
+			_done(g))
+	if trying:
+		var extra := int(g.get("extra_training", 0))
+		_button(parent, "Overworld training +1 (%d/2)" % extra, func() -> void:
+			g.extra_training = extra + 1
+			_done(g)).disabled = extra >= 2
+
+
+func _choices(parent: Control, g: Dictionary, fits: Dictionary) -> void:
+	var rows := _scroll(parent)
+	_tree_scroll = rows.get_parent()
+	_tree_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
+	_carried(rows, g)
+	var passives := Growth.passives(g)
+	var passive_bar := HFlowContainer.new()
+	rows.add_child(passive_bar)
+	var innate := int(NxContent.skill(NxContent.species(g.species).signature).kind == &"passive")
+	passive_bar.add_child(UiTheme.label("Passives %d / %d" % [passives.size() + innate, Growth.passive_limit(g) + innate], UiTheme.SMALL))
+	if innate:
+		passive_bar.add_child(UiTheme.label(NxContent.skill(NxContent.species(g.species).signature).display_name + " (innate)", UiTheme.SMALL))
+	for n in Growth.all_nodes(g):
+		if not Growth.is_passive(n) or not g.nodes.has(n.id):
 			continue
-		var its := Growth.nodes(g, "stats").filter(func(n: Dictionary) -> bool: return n.effect == one[2])
-		var has := its.filter(func(n: Dictionary) -> bool: return g.nodes.has(n.id))
-		var less := _button(row, "−", func() -> void:
-			Growth.forget(g, "stats", has[-1].id)
+		var on := passives.has(n.id)
+		var button := _button(passive_bar, n.name, func() -> void:
+			g.passives = passives.duplicate()
+			if on:
+				g.passives.erase(n.id)
+			else:
+				g.passives.append(n.id)
 			_done(g))
-		less.disabled = closed or has.is_empty()
-		var next := its.filter(func(n: Dictionary) -> bool: return Growth.why_not(g, "stats", n, fits) == "")
-		var more := _button(row, "+", func() -> void:
-			Growth.learn(g, "stats", next[0], fits)
-			_done(g))
-		more.disabled = next.is_empty()
-		for b: Button in [less, more]:
-			b.custom_minimum_size.x = 48
-	parent.add_child(UiTheme.label("AP grows by itself at %s, Speed is its own." % NxContent.STAGES[NxContent.AP_STAGE - 1], UiTheme.SMALL, UiTheme.DIM, true))
-
-
-## The slots, all there can be: filled ones are pressed to take out what is in them.
-func _slots(parent: Control, g: Dictionary, fits: Dictionary) -> void:
-	var row := _row(parent, 8)
-	var filled := Growth.in_slots(g)
-	var works := Growth.active(g)
-	var all := {}
+		button.toggle_mode = true
+		button.button_pressed = on
+		button.disabled = not on and passives.size() >= Growth.passive_limit(g)
+		button.tooltip_text = NxContent.node_text(n)
+	for kind: String in ["Training", "Minor", "Major"]:
+		var left := Growth.points_left(g) if kind == "Training" else Growth.remaining(g, kind == "Major")
+		if left <= 0:
+			continue
+		rows.add_child(UiTheme.title("%s · %d left" % [kind, left], 23))
+		var options := Growth.offers(g, kind, fits)
+		if options.is_empty():
+			rows.add_child(UiTheme.label("No eligible offer. Check your home, Kin ground and Element zone.", UiTheme.SMALL, UiTheme.WARN, true))
+		for pair: Array in options:
+			_entry(rows, g, pair[0], pair[1], fits)
+	rows.add_child(UiTheme.title("Learned · select to retrain", 23))
 	for branch in Growth.BRANCHES:
 		for n in Growth.nodes(g, branch):
-			all[n.id] = [branch, n]
-	var have := Growth.total(g, fits)
-	for k in Growth.SLOTS_MOST:
-		var id: String = filled[k] if k < filled.size() else ""
-		var branch: String = all[id][0] if id != "" else ""
-		var able := id != "" and not Growth.closed(branch, fits)
-		var look := UiTheme.tile(UiTheme.LACQUER.lightened(0.03), Color(UiTheme.BRONZE, 0.25), 9.0)
-		if id != "":
-			look = UiTheme.tile(UiTheme.JADE_DEEP, UiTheme.GOOD if works.has(id) else UiTheme.WARN, 9.0)
-		elif k < have:
-			look = UiTheme.tile(UiTheme.LACQUER_LIGHT.lightened(0.08), UiTheme.ACCENT, 9.0)
-		var col := _press_tile(row, look, able, func() -> void:
-			Growth.forget(g, branch, id)
-			_done(g))
-		var box := col.get_parent_control()
-		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		box.custom_minimum_size = Vector2(10, 86)
-		if id == "":
-			var stages := NxContent.STAGES.size()
-			var why := "free" if k < have else "from %s" % NxContent.STAGES[k] if k < stages else "very good feng shui" if k == stages else "not yet to be had"
-			col.add_child(UiTheme.label(why, UiTheme.SMALL, UiTheme.ACCENT if k < have else UiTheme.DIM, true))
-			continue
-		col.add_child(UiTheme.label(all[id][1].name, UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
-		var on := String(g.nodes[id])
-		col.add_child(UiTheme.label("rests: good feng shui is gone" if not works.has(id) else "on %s" % NxContent.skill(StringName(on)).display_name if on != "" else SHORT[branch], UiTheme.SMALL, UiTheme.DIM, true))
-		if able:
-			box.tooltip_text = "Press to take it out: the slot is free again, for nothing."
+			if g.nodes.has(n.id):
+				_entry(rows, g, branch, n, fits)
 
 
 ## The skills the monster takes into a battle; where it knows more than it can take, a press chooses.
@@ -432,10 +424,10 @@ func _carried(parent: Control, g: Dictionary) -> void:
 	parent.add_child(flow)
 	var u := NxBuild.monster(g, true)
 	var carried := NxBuild.loadout(g)
-	var chooses := Growth.known_skills(g).size() > Growth.slots(g)
-	flow.add_child(UiTheme.label("Into the battle, %d skills at most:" % Growth.CARDS, UiTheme.SMALL, UiTheme.DIM))
+	var chooses := not Growth.known_skills(g).is_empty()
+	flow.add_child(UiTheme.label("Active skills · up to %d" % Growth.active_limit(g), UiTheme.SMALL, UiTheme.DIM))
 	for c in u.skills:
-		var fixed: bool = c.has("own") or c.has("elem")
+		var fixed: bool = NxContent.fixed(NxContent.species(g.species)).has(c.id)
 		var on := fixed or carried.has(c.id)
 		var b := _button(flow, c.name, func() -> void:
 			g.carried = carried.duplicate()
@@ -452,28 +444,6 @@ func _carried(parent: Control, g: Dictionary) -> void:
 		if on:
 			b.add_theme_stylebox_override("disabled", UiTheme.tile(UiTheme.JADE_DEEP, UiTheme.GOOD, 6.0))
 			b.add_theme_color_override("font_disabled_color", UiTheme.TEXT)
-
-
-## The pools side by side, a column each.
-func _pools(parent: Control, g: Dictionary, fits: Dictionary) -> void:
-	var rows := _scroll(parent)
-	_tree_scroll = rows.get_parent()
-	_tree_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
-	var row := _row(rows, 12)
-	for branch in POOLS:
-		if branch == "element" and Growth.nodes(g, branch).is_empty():      # the Void has none
-			continue
-		var col := VBoxContainer.new()
-		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col.custom_minimum_size.x = 10
-		col.add_theme_constant_override("separation", 8)
-		row.add_child(col)
-		col.add_child(UiTheme.title(Growth.branch_name(g, branch), 26))
-		var closed := Growth.closed(branch, fits)
-		var help := "one of them; a Lotus Pool at its home adds more" if branch == "special" else "needs %s" % Growth.HELP[branch][1] if closed else "open"
-		col.add_child(UiTheme.label(help, UiTheme.SMALL, UiTheme.WARN if closed else UiTheme.DIM, true))
-		for n in Growth.nodes(g, branch):
-			_entry(col, g, branch, n, fits)
 
 
 ## One thing a pool offers: what kind of thing, its name, what it does, and what it waits for. An upgrade with more than
@@ -722,7 +692,7 @@ func _leaf(g: Dictionary, size: float) -> Control:
 func _rises(g: Dictionary, fits: Dictionary) -> String:
 	if Growth.is_tamer(g):
 		return "%d of %d rises left" % [Growth.left(g, fits), Growth.total(g, fits)]
-	return "%d of %d slots free" % [maxi(0, Growth.left(g, fits)), Growth.total(g, fits)]
+	return "%d Minor · %d Major · %d Training" % [Growth.remaining(g, false), Growth.remaining(g, true), Growth.points_left(g)]
 
 
 func _kind(g: Dictionary) -> String:

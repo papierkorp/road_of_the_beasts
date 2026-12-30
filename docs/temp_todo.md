@@ -16,17 +16,18 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-Handover of 2026-12-29. Stay on statue-power by user request. Leave main untouched. Read T123 first for the design discussion, T122 for the playable trial, then vision.md, battle/battle.md, battle/monsters.md and inner_world/inner_world.md §5.
+Handover of 2026-12-30. Stay on statue-power by user request. Use the separate road_of_the_beasts_statue_power worktree. Leave main untouched. Read T123 first for the design discussion, T122 for the playable trial, then vision.md, battle/battle.md, battle/monsters.md and inner_world/inner_world.md §5.
 
 - **Priority:** simple tactical 3 vs 3, 2–4 rounds on average, two viable targets, distinct monsters and builds, lasting progression through the inner world and feng shui.
 - **Played:** clearer board, blocked paths, hard to identify attacks, no obvious immediate damage, oppressive AI. Crucially, the player never chose a Copy over an available Statue. This is a player report, not a balance measurement.
 - **Built in T122:** Random Battle starts 3 vs 3 with 3 base Power and two Statues to win. Hover links attackers and squares. Push and pull have separate icons. Announcements clear Flows. Raincrane can learn Flow Step, Rootcrag and Seedspinner Last Stand. Revised Boulder and Nest. 15 preset pairs, 12 species in the draw including three with immediate damage for 1 AP from slot one. Settings → Battle AI defaults to Normal. Hard keeps the old search. See T122 for unconfirmed choices.
-- **Design only:** the user likes natural growth plus training with trade-offs such as +1 AP for −2 HP. T123 records the alternatives, Stamina arithmetic and open questions. No changes yet to stat points, stages, Strike damage, Copy loss or replacement.
-- **Evidence:** S080 only for the earlier trial. No new simulations. 164 gdUnit tests passed headless. Menu smoke test verified saved difficulty and Random Battle setup. Godot logged shader and inner-world dialog errors outside the battle tests. Visual clarity, duration and balance still need play.
+- **T123:** Completion built in setup and at home. See monsters.md §6. Test the new training and equipment draws. Inner world saves to inner_world_training.cfg, falling back to inner_world_slots.cfg then inner_world.cfg. Previous files stay intact. Old stat allocations may need reselection. Hatching and extra training are trial controls. Stamina, Strike damage, Copy loss and replacement remain open.
+- **Where to look:** progression/growth/growth.gd controls milestones, offers and equipment, training.gd holds profile weights and costs, nx_build.gd applies them. In setup use Grow and change the rank to compare stages. Random Battle draws a rank and fills presets automatically. No player report yet for Completion.
+- **Evidence:** S080 only for the earlier trial. No new simulations. 165 gdUnit tests passed headless. Setup opened the growth card headless, with resource warnings at exit. Godot logged shader and inner-world dialog errors outside the battle tests. Visual clarity, duration and balance still need play.
 - **Next, in this order:**
-  1. **Agent:** draft T123 with two Cragboars across four stages. Search decisions.md by topic first. Compare main read-only. No implementation yet.
-  2. **User:** choose growth and combat rules, report further Random Battle feedback.
-  3. **Agent:** implement only agreed changes, update tasks and run headless rule tests.
+  1. **Agent:** read the latest play report if available. Search decisions.md for Strikes, Movement, Power and Copy replacement. Compare the two damage ideas in T123 with a short worked example at early and late ranks.
+  2. **User:** try progression and Random Battle, decide on damage first and the reward for hunting Copies separately.
+  3. **Agent:** implement agreed combat changes only.
   4. **User:** decide on integrating T122 into main. Later follow T91/T96 for Qi and growth, T113/T114 for species, T111 for art and T74/T73/T121 for the city.
 - **Not looked through:** T74. T87, T91, T96, T107, T113, T114, T116 and T120 may still refer to older progression.
 
@@ -36,7 +37,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | How should growth and specialisation alternate? | Two natural gains, one training trade-off and one skill slot per stage | T123 |
+| 1 | How should Strikes scale and what should a fallen Copy cost? | Compare remaining Stamina with species Attack, then decide the reward separately | T123 |
 | 2 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
 | 3 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
 | 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
@@ -51,6 +52,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Event | What to watch | Tasks |
 |---|---|---|
+| Completion in setup and at home | Training trade-offs, useful offers, equipment changes, flexibility with feng shui and the final Major | T123 |
 | Points and slots on statue-power (Random Battle) | Hover, arrows, movement, immediate damage, Normal AI, both win paths, distinct presets, slots and feng shui, comebacks and length with two Statues to win | T122 |
 | The two smithies (on the map, east along the path: Smithy, Guild Smithy) | Whether walls, furnace, fire and the two floors hold the chosen mood; the size of the room and of the furnaces; the tamer in it; whether things now sit in the room (one light, shadows); in the guild's: doors, stairs, the fade between rooms and storeys | T105 |
 | Great city, east of the village | Scale, paving, kerbs, walls, landmarks, gate access, houses, main hall and walking routes | T74, T73 |

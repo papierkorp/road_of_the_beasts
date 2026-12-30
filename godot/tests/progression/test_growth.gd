@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## their upgrades that go on a skill of one's choice, the one foreign entry, the bond to the home, what a lower rank takes
 ## back, the ways written down, and the fighter that comes of it.
 
-const LAST := 7
+const LAST := 15
 
 
 ## A monster of `rank` that has learned nothing; `ids`: "node" or "node@skill" each, learned as far as they can be.
@@ -36,44 +36,60 @@ func _skill(g: Dictionary, id: StringName) -> Dictionary:
 	return NxBuild.monster(g, true).skills.filter(func(c: Dictionary) -> bool: return c.id == id)[0]
 
 
-func test_a_stage_gives_a_point_with_its_first_step_and_a_slot_with_its_second() -> void:
-	assert_int(Growth.max_rank()).is_equal(LAST)
-	for rank in LAST + 1:
+func test_sixteen_rewards_and_three_breakthroughs() -> void:
+	assert_int(Growth.max_rank()).is_equal(15)
+	var minor := 0
+	var big := 0
+	var stats := 0
+	for rank in 16:
 		var g := _who(&"emberfang", [], rank)
-		assert_array([Growth.points(g), Growth.total(g)]).is_equal([rank / 2 + 1, (rank + 1) / 2])
-		assert_int(NxBuild.monster(g).max_ap).is_equal(2 if rank < 4 else 3)      # one more AP at Core, for everyone
-	assert_array([_why(_who(&"emberfang", [], 0), "learn_pounce"), _why(_who(&"emberfang", [], 1), "learn_pounce")]).is_equal(["no free slot", ""])
+		match rank % 4:
+			0, 2: minor += 1
+			1: stats += 1
+			3: big += 1
+		assert_array([Growth.remaining(g, false), Growth.remaining(g, true), Growth.points(g)]).is_equal([minor, big, stats])
+		assert_int(Growth.total(g)).is_equal(minor + big)
+		assert_int(NxBuild.monster(g).max_ap).is_equal(2 if rank < 7 else 3)
+		assert_int(Growth.active_limit(g) + Growth.passive_limit(g)).is_equal(4 + mini(3, big))
+	assert_str(Growth.rank_name(3)).is_equal("Foundation Breakthrough")
+	assert_str(Growth.rank_name(15)).is_equal("Immortal Peak")
+	assert_str(_why(_who(&"emberfang", [], 2), "kin_passive")).is_equal("no Major left")
 
 
-func test_a_stat_is_raised_twice_at_most_and_takes_no_slot() -> void:
-	var g := _who(&"emberfang", ["stat_hp_1", "stat_hp_2", "stat_power_1"])
-	var u := NxBuild.monster(g)
-	assert_array([u.max_hp, u.power, u.movement, u.copies]).is_equal([6, 4, 1, 1])
-	assert_array([Growth.left(g), Growth.points_left(g)]).is_equal([4, 1])
-	assert_str(_why(g, "stat_movement_2")).starts_with("needs")
-	_learn(g, "stat_movement_1")
-	assert_str(_why(g, "stat_power_2")).is_equal("no point left")
-	Growth.forget(g, "stats", "stat_hp_2")
-	assert_str(_why(g, "stat_power_2")).is_empty()
-	for id in NxContent.species_ids():
-		assert_int(NxContent.stat_nodes().size()).is_equal(6)
-		var all := _who(id)
-		for n in NxContent.stat_nodes() + NxContent.own_nodes(NxContent.species(id)):
-			all.nodes[n.id] = ""
-		assert_int(NxBuild.monster(all).movement).is_less_equal(3)
-		assert_int(NxBuild.monster(all).max_ap).is_less_equal(4)
+func test_training_draw_is_stable_and_uses_talent_and_home() -> void:
+	var g := _who(&"emberfang", [], 1)
+	assert_int(Growth.offers(g, "Training").size()).is_equal(2)
+	g.talent = 3
+	var first := Growth.offers(g, "Training")
+	assert_int(first.size()).is_equal(4)
+	assert_array(Growth.offers(g, "Training")).is_equal(first)
+	assert_int(Growth.offers(g, "Training", {training_bonus = true}).size()).is_equal(5)
+	_learn(g, "stat_conditioning_1")
+	assert_int(Growth.points_left(g)).is_equal(0)
+	assert_int(NxBuild.monster(g).max_hp).is_equal(6)
+	g.rank = LAST
+	g.extra_training = 9
+	assert_int(Growth.points(g)).is_equal(6)
+	assert_str(_why(g, "stat_conditioning_2")).is_empty()
+	assert_str(_why(g, "stat_conditioning_3")).starts_with("needs")
+	_learn(g, "stat_discipline_1")
+	assert_int(NxBuild.monster(g).max_ap).is_equal(4)
 
 
-func test_a_grown_monster_can_have_a_third_of_what_it_is_offered_at_most() -> void:
-	for id in NxContent.species_ids():
-		var g := _who(id)
-		var offered := Growth.all_nodes(g).filter(func(n: Dictionary) -> bool: return not Growth.is_stat(n.id)).size()
-		assert_int(offered).override_failure_message(id).is_between(9 if NxContent.species(id).element == &"" else 13, 14)
-		assert_int(Growth.total(g)).is_equal(4)
+func test_profile_is_permanent_and_hatching_can_target_it() -> void:
+	var rng := RandomNumberGenerator.new()
+	assert_array(Training.weights(NxContent.species(&"cragboar"))).is_equal([50, 20, 10, 20])
+	assert_array(Training.weights(NxContent.species(&"dustvulture"))).is_equal([15, 50, 20, 15])
+	for i in 4:
+		var g := Growth.fresh(&"cragboar", rng, LAST, i, 100)
+		Growth.change_build(g)
+		Growth.loose(g)
+		assert_int(g.profile).is_equal(i)
+		assert_int(Growth.total(g)).is_equal(12)
 
 
 func test_an_upgrade_of_a_pool_goes_on_a_skill_of_ones_choice_two_on_one_at_most() -> void:
-	var g := _who(&"emberfang")
+	var g := _who(&"emberfang", ["learn_maul"])
 	assert_array(Growth.cards_for(g, _node(g, "elem_up3")[1])).is_equal(["roar", "blaze"])      # both announced attacks
 	assert_array(Growth.cards_for(g, _node(g, "kin_up1")[1])).is_equal(["maul"])
 	_learn(g, "learn_pounce")
@@ -96,11 +112,13 @@ func test_every_upgrade_fits_a_skill_of_nearly_every_monster_and_changes_it() ->
 					continue
 				all += 1
 				var g := _who(id)
+				if branch == "kin" and id != &"voidgazer":
+					_learn(g, "learn_" + String(NxContent.first_skill(NxContent.species(id))))
 				var on := Growth.cards_for(g, n)
 				none += int(on.is_empty())
 				for card in on:
 					var before := _skill(g, StringName(card))
-					var h := _who(id)
+					var h: Dictionary = g.duplicate(true)
 					Growth.learn(h, branch, n, {}, card)
 					assert_bool(_skill(h, StringName(card)) == before).override_failure_message("%s: %s on %s" % [id, n.name, card]).is_false()
 	assert_int(none * 20).is_less(all)
@@ -132,8 +150,8 @@ func test_a_monster_has_one_foreign_entry_by_its_talent_or_a_lotus_pool() -> voi
 
 
 func test_the_mastery_opens_at_immortal() -> void:
-	assert_str(_why(_who(&"emberfang", [], 5), "own_mastery")).is_equal("from Immortal")
-	assert_str(_why(_who(&"emberfang", [], 6), "own_mastery")).is_empty()
+	assert_str(_why(_who(&"emberfang", [], 10), "own_mastery")).is_equal("from Immortal")
+	assert_str(_why(_who(&"emberfang", [], 11), "own_mastery")).is_empty()
 
 
 func test_what_is_taken_out_costs_nothing_and_takes_the_upgrades_of_its_skill_along() -> void:
@@ -142,28 +160,18 @@ func test_what_is_taken_out_costs_nothing_and_takes_the_upgrades_of_its_skill_al
 	Growth.forget(g, "kin", "learn_pounce")
 	assert_array(g.nodes.keys()).is_equal(["elem_up3"])
 	assert_array(g.carried).is_empty()
-	assert_int(Growth.left(g)).is_equal(3)
+	assert_int(Growth.left(g)).is_equal(11)
 
 
-func test_very_good_feng_shui_gives_a_slot_that_rests_when_it_is_gone() -> void:
-	var fits := {own = ["home"], stats = ["home"], kin = ["ground"], element = ["zone"], special = [], harmony = 1}
-	var g := _who(&"emberfang")
-	for id: String in ["elem_up3", "elem_up2", "kin_passive", "elem_statue"]:
-		_learn(g, id, fits, "blaze")
-	assert_int(Growth.left(g, fits)).is_equal(1)
-	_learn(g, "kin_up1", fits)
-	assert_int(_skill(g, &"maul").push).is_equal(2)
-	fits.harmony = 0
-	assert_array(Growth.broken(g, fits)).is_empty()                # no question, nothing is forgotten
-	Growth.at_home(g, fits)
-	assert_int(_skill(g, &"maul").push).is_equal(1)
-	Growth.trim(g)
-	assert_int(g.nodes.size()).is_equal(5)
-	fits.harmony = 1
-	Growth.at_home(g, fits)
-	assert_int(_skill(g, &"maul").push).is_equal(2)
-	g.extra = 5
-	assert_int(Growth.total(g)).is_equal(Growth.SLOTS_MOST)
+func test_flex_slot_can_change_without_erasing_skills() -> void:
+	var g := _who(&"emberfang", ["kin_passive", "elem_statue", "art_eager"])
+	Growth.at_home(g, {harmony = 1})
+	assert_int(Growth.active_limit(g)).is_equal(6)
+	g.flex_passive = true
+	assert_int(Growth.passives(g).size()).is_equal(3)
+	Growth.at_home(g, {harmony = 0})
+	assert_int(Growth.passives(g).size()).is_equal(2)
+	assert_int(g.nodes.size()).is_equal(3)
 
 
 func test_what_is_gone_breaks_the_bond_and_the_slots_are_free_again() -> void:
@@ -200,19 +208,19 @@ func test_the_heart_opens_everything_and_loosed_from_it_a_monster_forgets_everyt
 	var fits := Growth.all_helps()
 	for branch in Growth.BRANCHES:
 		assert_bool(Growth.closed(branch, fits)).is_false()
-	assert_int(Growth.total(g, fits)).is_equal(5)
+	assert_int(Growth.total(g, fits)).is_equal(12)
 	assert_str(Growth.why_one_build(g, fits)).is_empty()
 	g.heart = true
 	_learn(g, "learn_stoke", fits)
 	Growth.change_build(g)
 	_learn(g, "kin_passive", fits)
 	Growth.loose(g)
-	assert_array([Growth.spent(g), Growth.total(g)]).is_equal([0, 4])
+	assert_array([Growth.spent(g), Growth.total(g)]).is_equal([0, 12])
 	assert_bool(g.has("heart") or g.has("other") or not g.bonds.is_empty()).is_false()
 
 
 func test_the_tamer_grows_by_rises_and_a_skill_is_one() -> void:
-	var t := Growth.fresh_tamer(1)
+	var t := Growth.fresh_tamer(3)
 	assert_int(Growth.total(t)).is_equal(4)
 	var n: Dictionary = Growth.nodes(t, "tamer").filter(func(x: Dictionary) -> bool: return x.effect != "passive" and int(x.tier) == 1 and String(x.needs) == "")[0]
 	assert_str(Growth.why_not(t, "tamer", n, {})).is_equal("learn the skill first")
@@ -244,21 +252,22 @@ func test_a_lower_rank_takes_back_what_was_learned_last() -> void:
 	assert_int(Growth.left(t)).is_greater_equal(0)
 
 
-func test_a_monster_drawn_at_random_leaves_nothing_at_home_a_slot_went_into() -> void:
+func test_a_monster_stores_more_than_it_carries() -> void:
 	var rng := RandomNumberGenerator.new()
 	for id in NxContent.species_ids():
 		var g := Growth.fresh(id, rng, LAST)
 		Growth.spend(g, rng)
+		assert_int(NxBuild.monster(g).skills.size()).is_less_equal(Growth.active_limit(g))
 		for skill in Growth.used_skills(g):
-			assert_bool(NxBuild.monster(g).skills.any(func(c: Dictionary) -> bool: return c.id == skill)).override_failure_message(id).is_true()
+			assert_bool(NxBuild.monster(g, true).skills.any(func(c: Dictionary) -> bool: return c.id == skill)).override_failure_message(id).is_true()
 
 
-func test_a_monster_starts_with_its_own_skill_the_attack_of_its_element_and_the_first_skill_of_its_kin() -> void:
+func test_a_monster_starts_with_two_skills_including_an_attack() -> void:
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		var want: Array = [sp.signature, NxContent.attack(sp), NxContent.tree(sp.kin).skills[0]]
+		var want: Array = [sp.signature, NxContent.attack(sp)]
 		if sp.element == &"":                                          # the Void has none
-			want.remove_at(1)
+			want[1] = NxContent.first_skill(sp)
 		if NxContent.skill(sp.signature).kind == &"passive":           # what it is by itself is no card
 			want.remove_at(0)
 		var u := NxBuild.monster(_who(id, [], 0))
@@ -267,13 +276,15 @@ func test_a_monster_starts_with_its_own_skill_the_attack_of_its_element_and_the_
 		assert_int(sp.hp).is_between(3, 5)
 
 
-func test_every_species_has_its_own_speed_and_no_point_trains_it() -> void:
+func test_every_species_has_base_speed_and_reflexes_can_raise_it() -> void:
 	var seen := {}
 	for id in NxContent.species_ids():
 		assert_int(NxContent.species(id).speed).override_failure_message(id).is_between(1, 100)
 		seen[NxContent.species(id).speed] = true
 	assert_int(seen.size()).is_greater(10)
-	assert_bool(NxContent.stat_nodes().any(func(n: Dictionary) -> bool: return n.effect == "speed")).is_false()
+	var g := _who(&"cragboar", [], 1)
+	_learn(g, "stat_reflexes_1")
+	assert_int(NxBuild.monster(g).speed).is_equal(19)
 
 
 func test_every_node_has_a_category() -> void:
@@ -300,7 +311,7 @@ func test_every_node_has_a_category() -> void:
 	assert_array(wrong).is_empty()
 
 
-func test_the_monsters_to_try_first_have_two_ways_to_play_that_share_nothing_but_a_slot() -> void:
+func test_the_presets_fill_their_rewards_and_differ() -> void:
 	var kins := {}
 	var elements := {}
 	var ids := NxContent.tried_ids()
@@ -319,14 +330,14 @@ func test_the_monsters_to_try_first_have_two_ways_to_play_that_share_nothing_but
 			g = _who(id, [], 3)
 			Growth.follow(g, k)                                        # as far as its rank goes
 			assert_int(Growth.left(g)).is_equal(0)
-		assert_int(both[0].filter(func(n: String) -> bool: return both[1].has(n)).size()).override_failure_message(id).is_less_equal(1)
+		assert_bool(both[0] == both[1]).override_failure_message(id).is_false()
 	assert_array([kins.size(), elements.size()]).is_equal([6, 7])
 
 
 func test_a_monster_fights_with_four_skills_and_the_tamer_with_its_upgrades() -> void:
-	var g := _who(&"emberfang", ["learn_pounce", "learn_drive"])
+	var g := _who(&"emberfang", ["learn_pounce", "learn_drive", "learn_maul"])
 	assert_int(NxBuild.monster(g, true).skills.size()).is_equal(5)
-	assert_array(NxBuild.monster(g).skills.map(func(c: Dictionary) -> StringName: return c.id)).is_equal([&"roar", &"blaze", &"pounce", &"drive"])
+	assert_array(NxBuild.monster(g).skills.map(func(c: Dictionary) -> StringName: return c.id)).is_equal([&"roar", &"blaze", &"maul", &"pounce", &"drive"])
 	g.carried = [&"maul"]
 	assert_array(NxBuild.monster(g).skills.map(func(c: Dictionary) -> StringName: return c.id)).is_equal([&"roar", &"blaze", &"maul"])
 	var t := Growth.fresh_tamer(2)
@@ -348,7 +359,7 @@ func test_two_builds_fill_the_same_slots_and_need_a_home_that_fits() -> void:
 	_learn(g, "learn_pounce", fits)
 	var first: Dictionary = g.nodes.duplicate()
 	Growth.change_build(g)
-	assert_array([g.build, g.nodes.size(), Growth.left(g)]).is_equal([1, 0, 4])
+	assert_array([g.build, g.nodes.size(), Growth.left(g)]).is_equal([1, 0, 12])
 	_learn(g, "learn_stoke", fits)
 	Growth.change_build(g)
 	assert_that(g.nodes).is_equal(first)
@@ -359,7 +370,7 @@ func test_a_save_from_before_the_slots_loses_what_is_no_more() -> void:
 	var g := {species = &"emberfang", talent = 2, nature = &"nature_brawler", specials = ["sp_veil", "sp_edge"], rank = LAST,
 			nodes = {"stat_hp_1": 1, "roar_up1": 1, "learn_pounce": 1, "stat_ap_1": 1, "elem_up1": 1}, bonds = {}, carried = [&"pounce"]}
 	Growth.trim(g)
-	assert_that(g.nodes).is_equal({"stat_hp_1": "", "learn_pounce": ""})
+	assert_that(g.nodes).is_equal({"learn_pounce": ""})
 	assert_array(g.carried).is_equal([&"pounce"])
 
 

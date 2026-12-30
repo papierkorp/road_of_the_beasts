@@ -15,11 +15,12 @@ extends Control
 ## walk keys or `camera_drag` move the view. Both zoom with `camera_zoom_in` and `camera_zoom_out`. Nobody else
 ## comes here.
 
-const SAVE := "user://inner_world_slots.cfg"
+const SAVE := "user://inner_world_training.cfg"
+const SAVE_SLOTS := "user://inner_world_slots.cfg"
 ## The world kept before monsters grew by slots: read while there is no newer one, and never written.
 const SAVE_BEFORE := "user://inner_world.cfg"
 ## The versions of what is kept that can be read; the last one is written.
-const SAVE_VERSIONS: Array[int] = [2, 3]
+const SAVE_VERSIONS: Array[int] = [2, 3, 4]
 const PERSON_MODEL := "res://overworld/player/tamer.glb"
 ## Pixels of a square of the tiles in `inner_tiles.tres` and of the positions in the scene `Map`.
 const TILE := 64.0
@@ -1238,6 +1239,38 @@ func _elsewhere(i: int) -> Array:
 	return out
 
 
+## Test hatch from a pair sharing a home. A neighbouring Pagoda reads its own decorations.
+const HATCH := 5000
+const HATCH_DECO := ["rock", "dummy", "incense", "stele"]
+
+
+func _hatch_options(h: Dictionary) -> Dictionary:
+	var out := {}
+	if h.monsters.size() < 2:
+		return out
+	for b in _buildings:
+		if b.id != "pagoda":
+			continue
+		var r := Rect2i(b.at, _building_def(b.id).size)
+		if not _touches(r, h):
+			continue
+		out[-1] = 0
+		for c in InnerFengShui.ring(r):
+			var deco := _building_at(c)
+			var focus := HATCH_DECO.find(deco.get("id", ""))
+			if focus >= 0:
+				out[focus] = maxi(out.get(focus, 0), 75 if _harmonic(b) else 50)
+	return out
+
+
+func _hatch(h: Dictionary, focus: int) -> void:
+	var options := _hatch_options(h)
+	if not options.has(focus):
+		return
+	var parent: Dictionary = h.monsters[_rng.randi_range(0, 1)].own
+	_pasture.append(Growth.fresh(parent.species, _rng, 0, focus, options[focus]))
+
+
 ## Opens the list of home `i`: to make it larger; who lives there, to be sent to the pasture; who comes from there or
 ## from another home; and a new monster of every species, those it fits first.
 func _open_species(i: int) -> void:
@@ -1259,12 +1292,16 @@ func _open_species(i: int) -> void:
 		_species_menu.add_item("Make it larger: %d squares" % more, LARGER)
 	for k in h.monsters.size():
 		_species_menu.add_item("To the pasture: %s" % Growth.name_of(h.monsters[k].own), SEND_AWAY + k)
+	var hatch := _hatch_options(h)
+	for focus: int in hatch:
+		var label := "natural odds" if focus < 0 else "%s %d%%" % [Training.NAMES[focus], hatch[focus]]
+		_species_menu.add_item("Hatch to pasture (test) · " + label, HATCH + focus + 1)
 	_species_menu.add_separator("From the pasture")
 	# a home for one swaps its monster; a full larger one first sends one away
 	var full: bool = room > 1 and h.monsters.size() >= room
 	for k in _pasture.size():
 		var g := _pasture[k]
-		_species_menu.add_item("%s  (%s, %d slots free)" % [Growth.name_of(g), Growth.rank_name(g.rank), maxi(0, Growth.left(g))], FROM_PASTURE + k)
+		_species_menu.add_item("%s  (%s, %s, %d choices left)" % [Growth.name_of(g), Training.NAMES[g.get("profile", 0)], Growth.rank_name(g.rank), maxi(0, Growth.left(g))], FROM_PASTURE + k)
 		_species_menu.set_item_disabled(_species_menu.item_count - 1, full)
 	var others := _elsewhere(i)
 	if not others.is_empty():
@@ -1290,7 +1327,9 @@ func _species_chosen(id: int) -> void:
 	if _choosing < 0 or _choosing >= _homes.size():
 		return
 	var h := _homes[_choosing]
-	if id == LARGER:
+	if id >= HATCH:
+		_hatch(h, id - HATCH - 1)
+	elif id == LARGER:
 		h.squares = _larger(h)
 		_overlay.queue_redraw()
 	elif id >= FROM_HOME:
@@ -1400,7 +1439,7 @@ func _fits_for(g: Dictionary) -> Dictionary:
 	var h := _homes[i]
 	var pool := _pool_of(g, h)
 	var sp := NxContent.species(g.species)
-	var out := {own = ["home"], kin = [], element = [], stats = ["home"],
+	var out := {own = ["home"], kin = [], element = [], stats = ["home"], training_bonus = "harmony" in _helped_by("training_ground", h),
 			special = [], harmony = int(_good_beside(h).size() >= Growth.HARMONY_NEEDS)}
 	if pool != {}:
 		var water := _zone_at(pool.at)
@@ -2056,7 +2095,7 @@ func _draw_wishes(wishes: Array, r: Rect2i, id: String) -> void:
 			var way := (to - from).normalized()
 			_cursor.draw_line(from, to, color, 8.0)
 			_cursor.draw_colored_polygon(PackedVector2Array([to + way * _t * 0.3, to + way.orthogonal() * _t * 0.22, to - way.orthogonal() * _t * 0.22]), color)
-	if id in ["training_ground", "lotus_pool"]:
+	if id in ["training_ground", "lotus_pool", "pagoda"]:
 		for h in _homes:
 			if _touches(r, h):
 				_draw_edge(_cursor, h.squares, UiTheme.JADE, 7.0)
@@ -2267,18 +2306,25 @@ func _building_def(id: String) -> Dictionary:
 ## Lays what was kept in the file over the land of the scene.
 func _load() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SAVE if FileAccess.file_exists(SAVE) else SAVE_BEFORE) != OK or not SAVE_VERSIONS.has(cfg.get_value("land", "version", 0)):
+	var source := SAVE if FileAccess.file_exists(SAVE) else SAVE_SLOTS
+	if not FileAccess.file_exists(source):
+		source = SAVE_BEFORE
+	if cfg.load(source) != OK or not SAVE_VERSIONS.has(cfg.get_value("land", "version", 0)):
 		return
 	var s := {}
 	for key in cfg.get_section_keys("land"):
 		s[key] = cfg.get_value("land", key)
-	if not FileAccess.file_exists(SAVE):          # a monster had twice as many steps
+	if int(s.version) < 4:
 		var all: Array = s.get("pasture", []) + [s.get("tamer", {})]
 		for who: Variant in s.get("monsters", []):
 			all.append_array(who if who is Array else [who])
 		for g: Variant in all:
 			if g is Dictionary and g.has("rank"):
-				g.rank = int(g.rank) / 2
+				if source == SAVE_SLOTS:
+					g.rank = [1, 2, 5, 6, 9, 10, 13, 15][clampi(int(g.rank), 0, 7)]
+				if not Growth.is_tamer(g):
+					g.profile = Training.draw(NxContent.species(g.species), _rng) if NxContent.species(g.species) != null else 0
+					g.draw_seed = _rng.randi()
 	_lay_state(s)
 	for x: Array in _broken():
 		Growth.empty(x[0], x[1])

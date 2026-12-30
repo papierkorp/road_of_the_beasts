@@ -32,7 +32,7 @@ func after_test() -> void:
 
 ## An Immortal of Kin Beast in home `i`.
 func _live(i: int) -> Dictionary:
-	var g := {species = &"emberfang", talent = 1, specials = ["sp_bedrock"], rank = 7, nodes = {}, bonds = {}, carried = []}
+	var g := {species = &"emberfang", talent = 1, specials = ["sp_bedrock"], rank = 15, nodes = {}, bonds = {}, carried = []}
 	_w._add_monster(_w._homes[i], g)
 	return g
 
@@ -184,7 +184,7 @@ func test_the_heart_opens_everything_for_one_on_the_pasture() -> void:
 
 
 ## The buildings wish for the ground of the home here, so that both have good feng shui beside it.
-func test_two_buildings_with_good_feng_shui_beside_the_home_give_a_slot_that_rests_without_one() -> void:
+func test_two_harmonious_buildings_give_a_flex_slot_and_training_bonus() -> void:
 	_w._place_building("training_ground", Vector2i(4, 0), true)
 	_w._place_building("lotus_pool", Vector2i(0, 2), true)
 	var g := _live(0)
@@ -192,12 +192,35 @@ func test_two_buildings_with_good_feng_shui_beside_the_home_give_a_slot_that_res
 		b.wishes = [{good = true, kind = "ground", id = "forest"}]
 	assert_array([_w._harmonic(_building("training_ground")), _w._fits_for(g).harmony]).is_equal([true, 1])
 	assert_int(_w._fits_for(_live(1)).harmony).is_equal(0)               # it touches neither
-	g.rank = 1
+	g.rank = 2
+	_w._broken()
+	assert_bool(_w._fits_for(g).training_bonus).is_true()
+	assert_int(Growth.active_limit(g)).is_equal(4)
 	_learn(g, "own")
-	_learn(g, "kin")                                                     # a slot of its step, one of the buildings
+	_learn(g, "kin")                                                     # two Minor choices
 	assert_int(Growth.left(g, _w._fits_for(g))).is_equal(0)
 	_move(_building("lotus_pool"), Vector2i(9, 4))
 	assert_array(_questions()).is_empty()
-	assert_array([g.nodes.size(), Growth.active(g).size()]).is_equal([2, 1])
+	assert_array([g.nodes.size(), Growth.active(g).size()]).is_equal([2, 2])
+	assert_int(Growth.active_limit(g)).is_equal(3)
 	_move(_building("lotus_pool"), Vector2i(0, 2))
 	assert_int(Growth.active(g).size()).is_equal(2)
+
+
+func test_pagoda_hatch_uses_neighbour_and_keeps_parents() -> void:
+	var h: Dictionary = _w._homes[0]
+	h.squares.append_array([Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2), Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3)])
+	_live(0)
+	_live(0)
+	assert_bool(_w._hatch_options(h).is_empty()).is_true()
+	_w._place_building("pagoda", Vector2i(4, 0), true)
+	_w._place_building("dummy", Vector2i(6, 0), true)
+	_building("pagoda").wishes = [{good = true, kind = "ground", id = "forest"}]
+	assert_int(_w._hatch_options(h)[1]).is_equal(75)
+	_w._hatch(h, 1)
+	assert_int(_w._pasture.size()).is_equal(1)
+	assert_int(_w._pasture[0].rank).is_equal(0)
+	assert_int(h.monsters.size()).is_equal(2)
+	var profile: int = _w._pasture[0].profile
+	_w._lay_state(_w._state())
+	assert_int(_w._pasture[0].profile).is_equal(profile)

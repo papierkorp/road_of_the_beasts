@@ -14,7 +14,7 @@ static var tamer := {}
 static var team_size := 3
 static var foe_size := 3
 ## The rank of the team as the setup sets it, and of the monsters drawn for the other side (`Growth.stage`).
-static var monster_rank := 7
+static var monster_rank := Growth.max_rank()
 ## So many fallen Statues lose a side the battle, 0: all of them (`BattleSetup.fallen_lose`); a switch of the setup, to try
 ## it out.
 static var fallen_lose := 2

@@ -300,17 +300,17 @@ static func _pool() -> String:
 
 
 static func _growth() -> String:
-	var t := "Four stages with two steps each. The first step of a stage is small and gives a monster a point: +1 %s, each twice at most. The second is big and gives a slot. The tamer has %d rises for every step, for skills, their upgrades and passives.\n" % [", ".join(NxContent.STATS.values().map(func(x: Dictionary) -> String: return x.word)), Growth.TAMER_RISES]
+	var t := "Lower and High offer Minor choices, Middle offers training. Each breakthrough and Immortal Peak offer a Major. The tamer earns one rise per step.\n"
 	var rows: Array = []
 	for s in 4:
-		rows.append(["[b]%s[/b]" % NxContent.STAGES[s], s + 1, s + 1, NxContent.AP_START + int(s + 1 >= NxContent.AP_STAGE), Growth.TAMER_RISES * NxContent.STEPS * (s + 1), Growth.TAMER_SLOTS[s], Growth.TAMER_ACTIONS[s]])
-	t += _head("Stages") + _table(["At the end of", "Points", "Slots", "AP", "Tamer: rises", "Tamer: skills carried", "Tamer: skills used per battle"], rows)
-	t += _head("Slots") + "A slot takes a new skill, an upgrade, a passive or something for the Statue. An upgrade of a Kin or an Element belongs to no skill: you choose the one it goes on, %d on one at most. A monster takes %d skills into a battle; its own and the attack of its Element are always with it. What is in a slot can be changed at any time, for nothing. A monster has %d slots at most: one of each stage, one more by very good feng shui (%d buildings with good feng shui touch its home), and one nothing gives yet.\n" % [Growth.UPGRADES, Growth.CARDS, Growth.SLOTS_MOST, Growth.HARMONY_NEEDS]
+		rows.append(["[b]%s[/b]" % NxContent.STAGES[s], s + 1, (s + 1) * 3, NxContent.AP_START + int(s + 1 >= NxContent.AP_STAGE), Growth.TAMER_RISES * NxContent.STEPS * (s + 1), Growth.TAMER_SLOTS[s], Growth.TAMER_ACTIONS[s]])
+	t += _head("Stages") + _table(["At the end of", "Training", "Skill choices", "AP", "Tamer: rises", "Tamer: skills carried", "Tamer: skills used per battle"], rows)
+	t += _head("Battle slots") + "Start with 3 active and 1 passive. Breakthroughs add active, passive, active. Very good feng shui adds a flexible place. Store unused skills for later.\n"
 	rows = []
 	var names := {own = "Its own", kin = "Kin", element = "Element", stats = "Stats"}
 	for branch: String in Growth.HELP:
 		rows.append(["[b]%s[/b]" % names[branch], Growth.HELP[branch][1]])
-	t += _head("At home") + "What stands around the home of a monster opens its pools; from a closed one nothing can be learned or taken out, but what it learned in the wild stays. What was learned at home is bound to it: a pool whose opening is gone is emptied. Without very good feng shui the slot learned last rests. A Meditation Pavilion gives the tamer a rise, with good feng shui two. One monster can be bound to the Heart of the World: that opens every pool and gives the slot of feng shui; loosed again, it forgets everything. A second build needs %s and %s.\n" % [Growth.TWO_BUILDS[0][2], Growth.TWO_BUILDS[1][2]] + _table(["Pool", "Opens it"], rows)
+	t += _head("At home") + "What stands around the home of a monster opens its pools; from a closed one nothing can be learned or taken out, but what it learned in the wild stays. What was learned at home is bound to it: a pool whose opening is gone is emptied. A harmonious Training Ground gives one more training offer. A Meditation Pavilion gives the tamer a rise, with good feng shui two. One monster can be bound to the Heart of the World: that opens every pool and gives the slot of feng shui; loosed again, it forgets everything. A second build needs %s and %s.\n" % [Growth.TWO_BUILDS[0][2], Growth.TWO_BUILDS[1][2]] + _table(["Pool", "Opens it"], rows)
 	rows = []
 	for k in 3:
 		rows.append(["[b]%s[/b]" % NxContent.TALENT_NAMES[k], k + 1, "%d of 100" % NxContent.TALENT_ODDS[k]])
