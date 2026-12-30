@@ -47,9 +47,9 @@ const PACK_MOST: Array[int] = [3, 5]
 const FORK_REACH := 2
 ## No square: a skill that takes none, or one not chosen yet.
 const NOWHERE := Vector2i(-1, -1)
-## The Power an announced attack takes from a Statue if its card says no more (`hits`), and a fallen Copy from its own; the
-## latter is changed by `tools/sim.gd` alone.
+## Default Power taken by an announced attack, fixed Power taken by a Kin Strike and the cost of a fallen Copy.
 const HIT_POWER := 1
+const EXPOSED_POWER := 1
 static var FALL_POWER := 1
 ## The most damage one blow at once deals.
 const AT_ONCE_MOST := 1
@@ -254,6 +254,11 @@ func copies_of(st: NxUnit) -> int:
 		if (u.alive or u.inside >= 0) and u.copy_of == st.index:      # a swallowed one still counts
 			n += 1
 	return n
+
+
+## A swallowed Copy still belongs to its Statue. A blocked or pending replacement does not.
+func exposed(st: NxUnit) -> bool:
+	return st.statue and st.alive and copies_of(st) == 0
 
 
 ## A Statue calls a Copy of its monster onto the first free square beside it, north, west, south, east. False
@@ -847,7 +852,9 @@ func can_use(i: int) -> bool:
 	match card.kind:
 		&"runner": return not picks(u, card, 0).is_empty()
 		&"join": return not picks(u, card, 0).is_empty()
-		&"split": return not u.sprout and _split_square(u).x >= 0
+		&"split":
+			var st := _statue_of(u)
+			return not u.sprout and (u.copy_of < 0 or st != null and st.hp > FALL_POWER) and _split_square(u).x >= 0
 		&"nourish": return living(u.side).size() > 1
 		&"stand": return not u.fast
 		&"castle":
@@ -1155,6 +1162,8 @@ func _split_square(u: NxUnit) -> Vector2i:
 func _split(u: NxUnit, card: Dictionary) -> void:
 	var made: Array[NxUnit] = []
 	_give_up(u, card.name)
+	if u.copy_of >= 0 and _statue_of(u) == null:
+		return
 	for k in 3 if u.traits.has(&"split3") else 2:
 		var c := u.pos if k == 0 and unit_at(u.pos) == null else _split_square(u)
 		if c.x < 0:
@@ -1716,7 +1725,7 @@ func origin(u: NxUnit, card: Dictionary, dir: int) -> Vector2i:
 	if u.traits.has(&"roots") and (not u.rooted or u.traits.has(&"deeproots")) and card.get("kin", false):
 		var foe := func(c: Vector2i) -> bool:
 			var t := unit_at(c)
-			return t != null and t.side != u.side and not t.statue
+			return t != null and t.side != u.side and (not t.statue or card.get("strike", false) and exposed(t))
 		if not card.kind in BattleTerms.FROM_BODY and not _cells(u.pos, card, dir).any(foe) and _cells(st, card, dir).any(foe):
 			return st
 	return here
@@ -1986,6 +1995,10 @@ func skill_push(u: NxUnit, card: Dictionary) -> int:
 
 ## The blow of a skill itself, held to what a skill at once may deal (`most`); what comes of it besides is not.
 func _blow(t: NxUnit, amount: int, u: NxUnit, card: Dictionary) -> void:
+	if t.statue and card.get("strike", false):
+		if exposed(t):
+			_damage(t, EXPOSED_POWER, "Exposed, " + _cause(u, card), &"exposed")
+		return
 	_most = amount if past_cap(card) else most(card)
 	_damage(t, amount, _cause(u, card), &"skill")
 
@@ -2468,6 +2481,9 @@ func _strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 	var targets: Array[NxUnit] = []
 	for c in area(u, card, dir):
 		var t := unit_at(c)
+		# Check cover before any Copy in the same shape can fall, regardless of square order.
+		if t != null and t.statue and card.get("strike", false) and not exposed(t):
+			continue
 		if t != null and t != u and not (card.also == &"pyre" and t.side == u.side) and not _spares(u, card, t):
 			targets.append(t)
 			if not _struck.any(func(x: Array) -> bool: return x[0] == t):      # a skill that holds has it already
@@ -2725,14 +2741,14 @@ func _carry(u: NxUnit) -> void:
 	_after_flow(u, c, DIRS[g - FLOW_N])
 
 
-## Skills alone hurt (`kind` &"skill"). A Copy loses HP. A Statue loses `HIT_POWER` to an announced attack and
-## nothing from anything else. A guarded Copy takes nothing. `kind` &"edge": what falls with the edge falls.
+## A Copy loses HP. Announced attacks take their card's Power. A fallen Copy and a Strike on an exposed
+## Statue take Power directly. The edge fells everything.
 func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> void:
 	var held_to := _most
 	_most = AT_ONCE_MOST
 	if not t.alive:
 		return
-	var sure := kind == &"edge" or kind == &"power"
+	var sure := kind == &"edge" or kind == &"power" or kind == &"exposed"
 	if not sure:
 		if kind != &"skill" or amount <= 0 or (t.statue and not _announced):
 			return
@@ -2773,9 +2789,11 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 	t.hp -= loss
 	if t.statue:
 		_log("damage", t, "%s: −%d Power (%s)%s" % [t.name, loss, cause, "" if t.hp == 0 else ", %d left" % t.hp], loss, t.pos, t.pos)
+		if not _quiet:
+			events[-1].kind = kind
 	else:
 		_log("damage", t, "%s: %s (%s)" % [t.name, ("−%d HP" % loss) if loss > 0 else "no damage", cause], loss, t.pos, t.pos)
-	if t.statue and loss > 0 and kind != &"power":
+	if t.statue and loss > 0 and kind != &"power" and kind != &"exposed":
 		_hit_statue = _hit_statue or (_by != null and _by.side != t.side)
 		if tamers[t.side].passives.has(&"bond") and not sure:      # Bond: a hit by an announced attack gives one use more
 			tamers[t.side].spent -= 1

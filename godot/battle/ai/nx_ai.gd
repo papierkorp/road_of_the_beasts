@@ -444,7 +444,9 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 	if card.kind == &"shed":
 		return b.ground(squares[0]) != NxBattle.BLOCK and b.unit_at(squares[0]) == null
 	if card.kind in [&"throw", &"drive", &"grip", &"shot"]:
-		return squares.any(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c) != u and not b.unit_at(c).statue)
+		return squares.any(func(c: Vector2i) -> bool:
+			var t := b.unit_at(c)
+			return t != null and t != u and (not t.statue or card.get("strike", false) and t.side != u.side and b.exposed(t)))
 	if card.kind == &"dash" or card.kind == &"jump" or card.kind == &"tide":
 		return true
 	if card.kind == &"usurp":

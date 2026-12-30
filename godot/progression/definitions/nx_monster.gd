@@ -26,7 +26,7 @@ extends Resource
 @export var masteries: Array[Dictionary] = []
 
 ## Two ways to play it, for the monsters that are tried first: one that hunts Copies with its Strike, then one that strikes Statues with its announced attack: {name, text,
-## stats: the stats it trains, in this order, four times simply and four times by a trade (`Growth.points`), slots: what it learns, in this order, an upgrade with the skill it goes on ("elem_up2@blaze"),
+## stats: the stats it trains, in this order, once per Middle (`Growth.points`), slots: what it learns, in this order, an upgrade with the skill it goes on ("elem_up2@blaze"),
 ## carried: the skills beside its own one, an attack first}.
 @export var ways: Array[Dictionary] = []
 

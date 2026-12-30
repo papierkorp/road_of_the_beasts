@@ -338,7 +338,8 @@ func _draw_plate(n: Node2D, u: NxUnit) -> void:
 	var top := -_t * (0.7 - 0.17)          # the feet stand 0.2 below the middle of the square
 	var y := _t * 0.13
 	if u.statue:                              # no HP: its Power, a diamond each
-		var text := u.mould.name.to_upper()
+		var exposed := battle.round_no > 0 and battle.exposed(u)
+		var text := u.mould.name.to_upper() + (" !" if exposed else "")
 		var fs := int(_t * 0.15)
 		var tw := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		n.draw_string_outline(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 8, Color(UiTheme.PAPER_LIGHT, 0.95))
@@ -347,7 +348,7 @@ func _draw_plate(n: Node2D, u: NxUnit) -> void:
 		for k in u.hp:
 			var at := Vector2((k - (u.hp - 1) / 2.0) * pip * 1.5, y + pip * 0.9)
 			var rim := PackedVector2Array([at + Vector2(0, -pip), at + Vector2(pip * 0.7, 0), at + Vector2(0, pip), at + Vector2(-pip * 0.7, 0)])
-			n.draw_colored_polygon(rim, UiTheme.PAPER_LIGHT)
+			n.draw_colored_polygon(rim, UiTheme.WARN if exposed else UiTheme.PAPER_LIGHT)
 			rim.append(rim[0])
 			n.draw_polyline(rim, UiTheme.INK, 2.0, true)
 		_draw_aim_mark(n, u, top - _t * 0.02)

@@ -57,12 +57,82 @@ func test_every_kin_has_one_for_2_ap_once_a_turn() -> void:
 		assert_bool(x.units[2].pending.is_empty()).is_true()       # at once
 
 
-func test_none_touches_a_statue() -> void:
+func test_a_living_copy_protects_its_statue_from_every_strike() -> void:
 	for k in NxContent.kin_ids():
 		var x := _duel(NxContent.tree(k).strike, [Vector2i(0, 0)])
 		x.units[2].pos = Vector2i(3, 1)
 		x.use_skill(0, NORTH)
 		assert_array([x.units[1].hp, x.units[1].pos]).override_failure_message(k).is_equal([3, Vector2i(3, 0)])
+
+
+func test_every_kin_strike_takes_exactly_one_power_while_exposed() -> void:
+	for k in NxContent.kin_ids():
+		var x := _duel(NxContent.tree(k).strike, [Vector2i(0, 0)])
+		x.units[2].pos = Vector2i(3, 1)
+		x.units[2].skills[0].damage = 3
+		x._damage(x.units[3], 9, "Copy falls", &"edge")
+		assert_bool(x.exposed(x.units[1])).is_true()
+		assert_int(x.preview(0, NORTH).units[1].hp).override_failure_message(k).is_equal(1)
+		assert_int(x.units[1].hp).is_equal(2)
+		x.use_skill(0, NORTH)
+		assert_int(x.units[1].hp).override_failure_message(k).is_equal(1)
+		assert_bool(x.events.any(func(e: Dictionary) -> bool: return e.type == "damage" and e.get("kind") == &"exposed")).is_true()
+		assert_bool(x._call_copy(x.units[1])).is_true()
+		assert_bool(x.exposed(x.units[1])).is_false()
+
+
+func test_a_strike_felling_the_last_copy_in_its_shape_does_not_take_power_twice() -> void:
+	var x := _duel(&"thornwhip", [Vector2i(3, 1)])
+	x.units[2].pos = Vector2i(3, 2)
+	x.units[3].hp = 1
+	x.use_skill(0, NORTH)
+	assert_bool(x.exposed(x.units[1])).is_true()
+	assert_int(x.units[1].hp).is_equal(2)
+
+
+func test_a_second_or_swallowed_copy_still_protects_the_statue() -> void:
+	var x := _duel(&"stonefist", [Vector2i(0, 0), Vector2i(0, 1)])
+	x.units[2].pos = Vector2i(3, 1)
+	x._damage(x.units[3], 9, "Copy falls", &"edge")
+	assert_bool(x.exposed(x.units[1])).is_false()
+	x.units[4].alive = false
+	x.units[4].inside = 2
+	x.use_skill(0, NORTH)
+	assert_int(x.units[1].hp).is_equal(2)
+
+
+func test_only_a_kin_strike_can_follow_up_and_bond_does_not_trigger() -> void:
+	var x := _duel(&"stonefist", [Vector2i(0, 0)])
+	x.units[2].pos = Vector2i(3, 1)
+	x.tamers[1].passives.append(&"bond")
+	x._damage(x.units[3], 9, "Copy falls", &"edge")
+	x.units[2].skills[0].strike = false
+	x.units[2].skills[0].own = true
+	assert_int(x.preview(0, NORTH).units[1].hp).is_equal(2)
+	x.units[2].skills[0].strike = true
+	x.use_skill(0, NORTH)
+	assert_int(x.units[1].hp).is_equal(1)
+	assert_int(x.tamers[1].spent).is_equal(0)
+
+
+func test_the_ai_can_finish_an_exposed_statue_with_dragging_bite() -> void:
+	var x := _duel(&"dragbite", [Vector2i(0, 0)])
+	x.units[2].pos = Vector2i(3, 2)
+	x.units[1].hp = 2
+	x._damage(x.units[3], 9, "Copy falls", &"edge")
+	for act in NxAi.plan(x, NxAi.HARD, NxAi.HUNTER):
+		NxAi.act(x, act)
+	assert_bool(x.units[1].alive).is_false()
+	assert_int(x.winner).is_equal(0)
+
+
+func test_split_cannot_spend_the_last_power() -> void:
+	var x := _duel(&"split", [Vector2i(0, 0)])
+	x.units[0].hp = 1
+	assert_bool(x.can_use(0)).is_false()
+	assert_bool(x.use_skill(0, NORTH)).is_false()
+	assert_int(x.living(0).size()).is_equal(1)
+	assert_int(x.units[0].hp).is_equal(1)
 
 
 func test_scaled_runs_up_to_2_squares_and_strikes() -> void:
@@ -168,7 +238,7 @@ func test_an_announced_attack_takes_the_power_on_its_card() -> void:
 	for x: Array in [[&"thunderstrike", 1], [&"tombcleave", 2]]:
 		var c := NxContent.card(x[0])
 		assert_int(c.hits).is_equal(x[1])
-		assert_bool(BattleTerms.card_text(c).contains("takes 2 Power from a Statue")).is_equal(x[1] == 2)
+		assert_bool(BattleTerms.card_text(c).contains("takes %d Power from a Statue" % x[1])).is_true()
 		var y := _duel(&"stonefist", [Vector2i(0, 0)])
 		y.units[2].pos = Vector2i(3, 1)
 		c.shape = &"front"

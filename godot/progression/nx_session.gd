@@ -75,6 +75,22 @@ static func example_party() -> Array[Dictionary]:
 
 # ---------------------------------------------------------------- into a battle
 
+## Try the actual home builds without changing the setup team or spending anything.
+static func spar(tree: SceneTree, residents: Array, owner: Dictionary, from: String) -> void:
+	if residents.is_empty() or residents.size() > MAX_TEAM:
+		return
+	var rng := _dice()
+	var s := BattleSetup.new()
+	var ids := NxContent.drawn_ids()
+	for g: Dictionary in residents:
+		s.teams[0].append(NxBuild.monster(g))
+		var foe := Growth.random_monster(ids.pop_at(rng.randi_range(0, ids.size() - 1)), g.rank, rng)
+		s.teams[1].append(NxBuild.monster(foe))
+	s.tamers.assign([NxBuild.tamer(owner), NxBuild.tamer(Growth.random_tamer(owner.rank, rng))])
+	s.fallen_lose = 2 if residents.size() == MAX_TEAM else 0
+	s.way("Return home", func(t: SceneTree, _r: Dictionary) -> void: t.change_scene_to_file(from))
+	s.open(tree)
+
 ## The team against monsters and a tamer drawn at random, at their ranks. `auto`: the AI plays both sides.
 static func start(tree: SceneTree, auto := false) -> void:
 	complete()

@@ -1,35 +1,32 @@
 # T91 · Buildings of the Inner World
 
-**Decided:** working values ([inner_world.md](../../../inner_world/inner_world.md)): the first fitting thing of a home opens a branch, the second takes 25 % off; the Heart binds one monster at a time; the 11 buildings of §5 and the landmarks; skill points, the bond, several of one building; a blueprint is a single thing with wishes of its own, used up when built; the tamer by the same points.
-**Built/Measured:** the inner world of the build has all of it to try: blueprints with drawn wishes, arrows while placing, the card of a monster and of the tamer, the list of the Heart (cards or table, “Show”, “Go there”), the grades of an array, the question before a bond breaks. The battle, its setup and the inner world use the same growth (`Growth`), but the monsters of the inner world do not fight yet: the team of a battle and the example team of the map are others. Reckoned as the mean of all monsters: Kin, Element and itself 582 SP, 436 at 25 % off; every training 1020 and 760; the special branch 72 and 54; against 340 to 440 SP it can get. Not played.
+**Decided:** trial [home support and growth](../../../inner_world/inner_world.md#growing-at-home), blueprint wishes, one Heart binding and multiple buildings.
+**Built/Measured:** buildings, home-based offers, catch-up, resting choices in both builds and practice from the Heart. Awaiting play.
 **Waiting for:** the user tries it in the inner world.
 **Prerequisites:** none.
 
 ## To confirm (chosen without the user)
 
-1. **Three wishes a blueprint:** a zone it likes, a ground or a decoration beside it that it likes, one that it does not. Garden grass and other buildings are never named.
-2. **Good feng shui** is both likes met and the dislike not.
-3. **Workshops, Pavilion, Spirit Field and Wind Gate always like their own zone;** only the Training Ground and the Lotus Pool draw it too.
-4. **Taken down, a building gives its blueprint back** with the same wishes.
-5. **The tamer's upgrades and passives are one branch,** so the bond empties them all at once.
-6. **Growing by speaking to a monster;** the Heart lists all and holds the tamer's card.
-7. **The Heart can be moved,** never taken away.
-8. **Random monsters pay the full price:** every measuring series up to S076 was made with older prices.
-9. **In the setup of the battle** nodes are learned on the same card, without a home, at the full price; a branch is emptied as a whole there too.
-10. **Which monster a pool serves:** the first that learns by it; it is free again when that branch is empty. If the pool goes and another free one touches the home, that one takes over.
-11. **A monster in the setup of the battle** has its special branch open, as a wild one has.
-12. **Catching** does not lead into the inner world yet, so what a caught monster brings along is only a rule.
-13. **The tamer:** the Pavilion alone takes 25 % off; its good feng shui gives nothing.
-14. **A monster without home and Heart** can learn nothing in any branch.
-15. **Bound to the Heart** a monster may still live in a home; released, it forgets what it learned there too.
+- **Three wishes a blueprint:** a zone it likes, a ground or a decoration beside it that it likes, one that it does not. Garden grass and other buildings are never named.
+- **Good feng shui** is both likes met and the dislike not.
+- **Workshops, Pavilion, Spirit Field and Wind Gate always like their own zone;** only the Training Ground and the Lotus Pool draw it too.
+- **Taken down, a building gives its blueprint back** with the same wishes.
+- **Growing by speaking to a monster;** the Heart lists all and holds the tamer's card.
+- **The Heart can be moved,** never taken away.
+- **Which monster a pool serves:** the first that learns by it; it is free again when that branch is empty. If the pool goes and another free one touches the home, that one takes over.
+- **A monster in the setup of the battle** has its special branch open, as a wild one has.
+- **Catching** does not lead into the inner world yet, so what a caught monster brings along is only a rule.
 
-16. **Moving:** a click without a tool takes up what stands; two homes for one monster each change their monsters; a home grows over all free squares that join it and are of its Kin and Element. Between two full larger homes one monster still goes by the pasture.
+- **Moving:** a click without a tool takes up what stands; two homes for one monster each change their monsters; a home grows over all free squares that join it and are of its Kin and Element. Between two full larger homes one monster still goes by the pasture.
+
+- **Trial values:** Kin, own, Element and foreign focus order rotating by pick. One bonus training at Foundation and a second with harmony at Core. Catch-up to the previous stage's High on either matching ground or zone. Sparring opponents match each resident's rank.
+- **Moving and releasing:** does the resting preview make clear how to recover a build?
 
 ## Later
 
 - The upgrade “Second Hearth” of [§6](../../../inner_world/inner_world.md#6-what-opens-when) (a cauldron and a forging furnace may stand twice) gives nothing, since every building may stand several times: it needs another effect.
-- What good feng shui gives the buildings that make nothing cheaper.
-- Whether emptying a branch shall cost something (free for now, a pill is an idea of the user; T87); breakthroughs (T96, T67).
+- What good feng shui gives workshops, the Spirit Field and the Wind Gate.
+- Breakthroughs (T96, T67).
 - Feng shui as a fourth craft that makes blueprints of one's own.
 - One roster kept in one save, so that the monsters of the inner world walk along and fight (T67).
 - How buildings are built, whether they have levels, picks or variants.

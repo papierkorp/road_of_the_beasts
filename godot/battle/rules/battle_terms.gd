@@ -274,7 +274,7 @@ const TRAITS := {
 	&"runup": ["Run-up", "its rushes go 1 square further, those at once and the announced ones"],
 	&"flyby": ["Fly-by", "after its first skill at once on an enemy Copy in a turn it has 1 free step"],
 	&"planted": ["Rooted Weight", "after a turn in which it has stepped 1 square at most it has 1 AP more in its next turn"],
-	&"roots": ["Roots", "once a turn a skill of its Kin that would strike no enemy Copy from its own square goes out from its Statue, if it strikes one from there"],
+	&"roots": ["Roots", "once a turn a Kin skill with no enemy in reach goes out from its Statue if it reaches an enemy Copy or, with a Strike, an exposed Statue"],
 	&"brood": ["Brood", "a new Copy comes on the square where one of them fell, if that is free"],
 	&"pursuit": ["Pursuit", "after a skill at once has pushed an enemy Copy, one step the same way is free"],
 	&"suction": ["Suction", "an enemy Copy on the 4 squares around it pays 1 more for a step"],
@@ -302,7 +302,7 @@ const TRAITS := {
 	&"veilcall": ["Late Veil", "a Copy of it takes no damage in the round it is called in"],
 	&"ashes": ["Ashes", "its Statue: when its Copy falls, every other own Copy has 1 AP more in its next turn; without another the next it calls has it"],
 	&"retaliation": ["Retaliation", "its Statue: when an enemy announces an attack on it, its Copies have 1 AP more in their next turn, however many attacks it is"],
-	&"bodyguard": ["Bodyguard", "its Statue: an own Copy beside it falls in place of the Power an attack would take"],
+	&"bodyguard": ["Bodyguard", "its Statue: an own Copy beside it falls in place of the Power an announced attack would take"],
 	&"splinter": ["Splinter", "its Statue: when an enemy announces an attack on it, everything on the 4 squares around it is pushed 1 outward"],
 	&"farcall": ["Far Call", "its Statue: a Copy comes on the free square within 2 steps that lies nearest to an enemy Statue"],
 	&"lastcall": ["Last Call", "its Statue: when an enemy announces an attack on it, it calls a Copy it misses at once, and that Copy takes a turn at the end of the round, in which it announces nothing"],
@@ -539,6 +539,8 @@ static func category_icon(category: StringName) -> String:
 ## One line that says everything a skill does.
 static func card_text(c: Dictionary, brief := false) -> String:
 	var text := _card_text(c, brief)
+	if c.get("strike", false):
+		text += " · −%d Power on a Statue without a Copy" % NxBattle.EXPOSED_POWER
 	if (c.kind in SELF_KINDS or c.kind in PICK_KINDS) and ALSO.has(c.get("also", &"")):
 		text += " · " + ALSO[c.also]
 	if int(c.get("speed", 0)) != 0:
@@ -558,8 +560,6 @@ static func _card_text(c: Dictionary, brief: bool) -> String:
 			parts.append("at once")
 		&"surge":
 			parts.append("announced" if brief else "announced: acts at the start of its next turn, ends the turn")
-			if int(c.get("hits", 1)) > 1:
-				parts.append("takes %d Power from a Statue" % int(c.hits))
 		&"dash":
 			if c.get("also", &"") == &"through":
 				parts.append("rushes up to %d squares straight through everyone in its way, onto the last free square" % c.reach)
@@ -568,8 +568,6 @@ static func _card_text(c: Dictionary, brief: bool) -> String:
 			parts.append(("rush %d" % c.reach) if brief else "rushes %s straight; the first monster in the way is struck" % ("1 square" if int(c.reach) == 1 else "up to %d squares" % c.reach))
 		&"leap":
 			parts.append(("announced rush %d" % c.reach) if brief else "announced: at the start of its next turn it rushes up to %d squares straight and strikes the first monster in the way; ends the turn" % c.reach)
-			if int(c.get("hits", 1)) > 1:
-				parts.append("takes %d Power from a Statue" % int(c.hits))
 		&"terrain":
 			var what: String = "a Block" if c.get("lays", &"block") == &"block" else ("a Flow toward its Copy" if c.get("also", &"") == &"toward" else "a Flow the way it faces")
 			parts.append("lays %s on %s%s%s" % [what, shape, " around its Statue" if c.get("also", &"") == &"moat" else "", "" if c.get("lays", &"block") == &"block" else ", under a monster too"])
@@ -684,7 +682,7 @@ static func _card_text(c: Dictionary, brief: bool) -> String:
 				parts.append("it takes 1 less damage until then")
 			return " · ".join(parts)
 		&"split":
-			parts.append("itself · gives up its Copy for two with %d HP and %s, on its square and one beside it · they act from the next round on and do not split" % [c.damage, "no Movement" if int(c.reach) == 0 else "%d Movement" % c.reach])
+			parts.append("itself · needs more than %d Power · gives up its Copy for two with %d HP and %s, on its square and one beside it · they act from the next round on and do not split" % [NxBattle.FALL_POWER, c.damage, "no Movement" if int(c.reach) == 0 else "%d Movement" % c.reach])
 			return " · ".join(parts)
 		&"nourish":
 			parts.append("itself · gives up its Copy · every other own Copy gets %d HP" % c.damage)
@@ -771,7 +769,11 @@ static func _card_text(c: Dictionary, brief: bool) -> String:
 				parts.append("pushes %d all around there" % c.push)
 			return " · ".join(parts)
 	if c.damage > 0:
-		parts.append("%d damage" % c.damage)
+		if c.kind in [&"surge", &"leap"]:
+			parts.append("%d damage to Copies" % c.damage)
+			parts.append("takes %d Power from a Statue" % maxi(NxBattle.HIT_POWER, int(c.get("hits", 1))))
+		else:
+			parts.append("%d damage" % c.damage)
 	if c.push > 0:
 		parts.append("pushes %d" % c.push)
 	elif c.push < 0:

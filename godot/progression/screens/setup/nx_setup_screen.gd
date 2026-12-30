@@ -89,8 +89,10 @@ func _ready() -> void:
 ## What holds a long list of a column: it scrolls on its own, but not on a handheld, where the screen scrolls as a
 ## whole and a list in it shows all it has.
 func _list_box(col: Control) -> Control:
-	var box: Control = MarginContainer.new()
-	if not UiTheme.handheld():
+	var box: Control
+	if UiTheme.handheld():
+		box = MarginContainer.new()
+	else:
 		var scroll := ScrollContainer.new()
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		box = scroll
@@ -156,10 +158,17 @@ func _column(i: int) -> Control:
 		NxSession.team[i] = Growth.random_monster(ids[k], NxSession.monster_rank, _dice())
 		_rebuild())
 	col.add_child(pick)
-	var what := Label.new()
-	what.text = Training.NAMES[m.get("profile", 0)] + " · " + " · ".join(sp.trees.map(func(id: StringName) -> String: return NxContent.tree_name(id)))
-	what.add_theme_color_override("font_color", UiTheme.ACCENT)
-	col.add_child(what)
+	var aptitude := OptionButton.new()
+	var family := " · ".join(sp.trees.map(func(id: StringName) -> String: return NxContent.tree_name(id)))
+	for profile in Training.NAMES:
+		aptitude.add_item("%s · %s" % [profile, family])
+	aptitude.select(m.get("profile", 0))
+	aptitude.tooltip_text = "Try another natural growth path. Trades you can no longer pay are refunded. Aptitude is permanent at home."
+	aptitude.item_selected.connect(func(k: int) -> void:
+		m.profile = k
+		Growth.trim(m)
+		_rebuild())
+	col.add_child(aptitude)
 	var ways := HBoxContainer.new()
 	col.add_child(ways)
 	for k in sp.ways.size():                  # the ways written down, a press each

@@ -195,10 +195,9 @@ static func everything() -> Array[Array]:
 		for n in NxContent.tree_nodes(id):
 			if n.effect != "learn":
 				out.append([n, NxContent.tree_name(id), false])
-	for profile in 4:
-		for n in Training.pool(profile):
-			if n.needs == "":
-				out.append([n, Training.NAMES[profile], false])
+	for n in Training.pool():
+		if n.id.ends_with("_1"):
+			out.append([n, "Training", false])
 	for id in NxContent.species_ids():
 		for n in NxContent.own_nodes(NxContent.species(id)):
 			out.append([n, NxContent.species(id).display_name, false])

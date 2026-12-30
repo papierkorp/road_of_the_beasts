@@ -1,7 +1,6 @@
 class_name Training
 extends RefCounted
-## What a monster trains (docs/battle/monsters.md): each aptitude (`NAMES`) has two pools of its own, one that only gives for
-## the first four trainings, one of trades for the last four. An entry is taken once; how far a stat goes is what the pool holds.
+## Aptitude sets the natural increases. All monsters can choose from the same training plan.
 
 const NAMES := ["Guardian", "Hunter", "Strategist", "Keeper"]
 const FIELDS := ["hp", "movement", "ap", "power"]
@@ -36,96 +35,91 @@ static func draw(sp: NxMonster, rng: RandomNumberGenerator, focus := -1, chance 
 	return 3
 
 
-## The stage from which its trainings are trades, and the trainings before it.
 const TRADE_STAGE := 3
-const SIMPLE_MOST := 4
-## The trainings the world gives at most; each comes out of the pool of the stage it is at.
 const EXTRA_MOST := 2
-## No price takes a stat below this: HP, Movement, AP, Power.
+## All values are in FIELDS order. Increases at Foundation, Core and Immortal.
 const LEAST := [2, 1, 2, 1]
-## The pools by aptitude, first the simple one, then the trades. Each row: name, HP, Movement, AP, Power. The numbers are drafts.
-const POOLS := [
-	[[["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0],
-		["Toughness", 2, 0, 0, 0], ["Endurance", 0, 1, 0, 0]],
-	[["Bulwark", 3, -1, 0, 0], ["Armour", 2, -1, 0, 0], ["Hardening", 3, 0, 0, -1],
-		["Bond", -1, 0, 0, 1], ["Discipline", -3, 0, 1, 0], ["Footwork", -2, 1, 0, 0]]],
-	[[["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0],
-		["Endurance", 0, 1, 0, 0], ["Endurance", 0, 1, 0, 0]],
-	[["Footwork", -1, 1, 0, 0], ["Armour", 2, -1, 0, 0], ["Bulwark", 3, -1, 0, 0],
-		["Hardening", 2, 0, 0, -1], ["Discipline", -2, 0, 1, 0], ["Bond", -2, 0, 0, 1]]],
-	[[["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0],
-		["Endurance", 0, 1, 0, 0], ["Focus", 0, 0, 1, 0]],
-	[["Footwork", -1, 1, 0, 0], ["Armour", 2, -1, 0, 0], ["Hardening", 2, 0, 0, -1],
-		["Bond", -1, 0, 0, 1], ["Stillness", 4, 0, -1, 0], ["Devotion", 1, 0, -1, 1]]],
-	[[["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0], ["Conditioning", 1, 0, 0, 0],
-		["Endurance", 0, 1, 0, 0], ["Communion", 0, 0, 0, 1]],
-	[["Bond", -1, 0, 0, 1], ["Rooted Bond", 0, -1, 0, 1], ["Armour", 2, -1, 0, 0],
-		["Hardening", 3, 0, 0, -1], ["Footwork", -2, 1, 0, 0], ["Discipline", -2, 0, 1, 0]]]]
-
-static var _pools := {}
-static var _trade_ids := {}
+const GAINS := [
+	[[2, 0, 0, 1], [1, 0, 1, 0], [2, 0, 0, 0]],
+	[[1, 0, 0, 1], [0, 1, 1, 0], [1, 0, 0, 0]],
+	[[1, 0, 0, 1], [1, 0, 1, 0], [0, 0, 1, 0]],
+	[[1, 0, 0, 1], [1, 0, 1, 0], [0, 0, 0, 1]],
+]
+## Each row gives the name, number of uses and four changes. A negative change opens the entry at Core.
+const PLAN := [
+	["Conditioning", 2, 1, 0, 0, 0], ["Endurance", 2, 0, 1, 0, 0],
+	["Discipline", 1, -2, 0, 1, 0], ["Bond", 1, -2, 0, 0, 1],
+	["Bulwark", 1, 3, -1, 0, 0], ["Hardening", 1, 3, 0, 0, -1],
+	["Footwork", 1, -1, 1, 0, 0], ["Stillness", 1, 3, 0, -1, 0],
+]
+static var _entries: Array[Dictionary] = []
+static var _by_id := {}
 
 
-static func pool(profile: int) -> Array[Dictionary]:
-	if _pools.has(profile):
-		return _pools[profile]
-	var out: Array[Dictionary] = []
-	for kind in 2:
-		var count := {}
-		for row: Array in POOLS[profile][kind]:
-			count[row[0]] = count.get(row[0], 0) + 1
+static func base(profile: int, stage: int) -> Array:
+	var values := LEAST.duplicate()
+	for step in range(stage - 1):
+		for i in FIELDS.size():
+			values[i] += GAINS[profile][step][i]
+	return values
+
+
+static func pool(_profile := 0) -> Array[Dictionary]:
+	if _entries.is_empty():
+		for row: Array in PLAN:
+			var changes := row.slice(2)
+			var trade: bool = changes.min() < 0
 			var words := PackedStringArray()
 			for i in FIELDS.size():
-				if row[i + 1] != 0:
-					words.append("%+d %s" % [row[i + 1], LABELS[i]])
-			out.append({id = "stat_%s_%d" % [row[0].to_snake_case(), count[row[0]]], name = row[0], tier = TRADE_STAGE if kind == 1 else 1,
-				effect = "training", needs = "", target = "", value = row.slice(1), text = ", ".join(words), trade = kind == 1})
-	_pools[profile] = out
-	return out
+				if changes[i] != 0:
+					words.append("%+d %s" % [changes[i], LABELS[i]])
+			for k in row[1]:
+				var id := "stat_%s_%d" % [row[0].to_snake_case(), k + 1]
+				var n := {id = id, name = row[0], tier = TRADE_STAGE if trade else 1, effect = "training",
+						needs = "", target = "", value = changes, text = ", ".join(words), trade = trade}
+				_entries.append(n)
+				_by_id[id] = n
+	return _entries
 
 
-## Whether the training `id` is a trade.
-static func is_trade(id: String) -> bool:
-	if _trade_ids.is_empty():
-		for profile in POOLS.size():
-			for n in pool(profile):
-				_trade_ids[n.id] = n.trade
-	return _trade_ids.get(id, false)
+## A trade is paid out of natural growth and training only. Equipment can change without cancelling it.
+## When its price can no longer be paid, return the latest trade spending the missing stat.
+static func settle(g: Dictionary, taken: Dictionary) -> Array:
+	pool()
+	var has := base(g.get("profile", 0), Growth.stage_of(g))
+	var trades: Array[String] = []
+	for id: String in taken:
+		if not _by_id.has(id):
+			continue
+		var n: Dictionary = _by_id[id]
+		if n.trade:
+			trades.push_front(id)
+		for i in FIELDS.size():
+			has[i] += n.value[i]
+	for i in FIELDS.size():
+		if has[i] < LEAST[i]:
+			for id in trades:
+				if taken.has(id) and _by_id[id].value[i] < 0:
+					taken.erase(id)
+					return settle(g, taken)
+	return has
 
 
-## Whether nothing it costs goes below `LEAST`.
-static func valid(u: NxUnit, n: Dictionary) -> bool:
-	var has := [u.max_hp, u.movement, u.max_ap, u.power]
-	return range(4).all(func(i: int) -> bool: return n.value[i] >= 0 or has[i] + n.value[i] >= LEAST[i])
+static func valid(g: Dictionary, n: Dictionary) -> bool:
+	if not n.trade:
+		return true
+	var values := settle(g, Growth.active(g))
+	for i in FIELDS.size():
+		if values[i] + n.value[i] < LEAST[i]:
+			return false
+	return true
 
 
-## Gives back the trades learned last until no stat lies below `LEAST`: for a save from other values, or when something that
-## made room for them is forgotten.
-static func settle(g: Dictionary) -> void:
-	var u := NxBuild.unit(NxContent.species(g.species), Growth.active(g), g.specials, StringName(g.get("lotus", "")), Growth.stage_of(g))
-	while true:
-		var has := [u.max_hp, u.movement, u.max_ap, u.power]
-		var last := ""
-		for id: String in g.nodes:
-			for n in pool(g.get("profile", 0)):
-				if n.id == id:
-					last = id if n.trade else last
-					for i in 4:
-						has[i] += n.value[i]
-		if last == "" or range(4).all(func(i: int) -> bool: return has[i] >= LEAST[i]):
-			return
-		g.nodes.erase(last)
-
-
-static func apply(u: NxUnit, g: Dictionary) -> void:
-	for n in pool(g.get("profile", 0)):
-		if g.nodes.has(n.id):
+static func apply(u: NxUnit, taken: Dictionary) -> void:
+	for n in pool():
+		if taken.has(n.id):
 			u.max_hp += n.value[0]
 			u.movement += n.value[1]
 			u.max_ap += n.value[2]
 			u.power += n.value[3]
-	u.max_hp = maxi(LEAST[0], u.max_hp)      # a passive that gave some and rests now
 	u.hp = u.max_hp
-	u.movement = maxi(LEAST[1], u.movement)
-	u.max_ap = maxi(LEAST[2], u.max_ap)
-	u.power = maxi(LEAST[3], u.power)

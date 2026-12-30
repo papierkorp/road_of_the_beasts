@@ -15,7 +15,7 @@ static func rules() -> Array:
 	return [
 		["The aim", [
 			"Every monster has a [b]Statue[/b] with [b]Power[/b] · lost: two Statues down in Random Battle · setup can require all three",
-			"Two ways to take its Power: strike the Statue, or fell its Copy again and again",
+			"Announce attacks on a Statue, or fell its Copies and follow up with a Strike",
 			"A Statue has no turn · it calls a [b]Copy[/b] of its monster, and the Copy fights",
 			"Nothing is rolled · nothing is hidden · the board shows what will happen",
 		]],
@@ -31,7 +31,8 @@ static func rules() -> Array:
 		["Damage", [
 			"Skills and what they leave behind hurt · no push and no edge of a Block does",
 			"Damage comes from the [b]Strike[/b] of a Kin ▲, the announced attack of an Element ◆ and some own skills ◉ · the other skills of Kins and Elements deal none",
-			"[b]A Strike or an own attack at once[/b]: %d damage to a Copy, more by its upgrades · what else hurts at once deals %d · nothing to a Statue" % [NxBattle.BLOW, NxBattle.AT_ONCE_MOST],
+			"[b]A Strike or an own attack at once[/b]: %d damage to a Copy, more by its upgrades · what else hurts at once deals %d" % [NxBattle.BLOW, NxBattle.AT_ONCE_MOST],
+			"[b]! Exposed[/b] · a Statue without a living Copy loses %d Power directly to a Kin Strike ▲ · other instant attacks cannot hit it · a Copy felled by the same Strike still protects it" % NxBattle.EXPOSED_POWER,
 			"[b]A light mark[/b] (Fire, Thunder): 1 damage to a Copy, no Power from a Statue",
 			"[b]An announced attack[/b]: its damage to Copies and [b]%d Power from a Statue[/b], more where its card says so · it acts at the start of its Copy's next turn: one turn to answer it" % NxBattle.HIT_POWER,
 			"A skill hits everyone in its squares, the own side too",
@@ -77,7 +78,6 @@ static func rules() -> Array:
 			"Push its Copy and the attack moves",
 			"Breaks every Block in its squares, before anyone is moved",
 			"Lapses when its Copy falls",
-			"Nothing else strikes a Statue but the falling edge",
 		]],
 		["Push and pull", [
 			"Push: away from the user · around the user: outward · pull: toward the user",

@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## The attacks of a monster in its growth (docs/battle/monsters.md §1, §6): what it knows from the start, that it carries
 ## one at least, the upgrades of its Strike, the ways written down for it.
 
-const LAST := 19
+const LAST := 15
 ## What a species may know from the start.
 const STARTS := [[&"strike", &"announced"], [&"strike"], [&"announced"]]
 
@@ -149,7 +149,7 @@ func test_strike_and_announced_attack_grow_alike_by_upgrades_alone() -> void:
 			if x[0] == &"":
 				continue
 			var first: Array = [] if sp.attacks.has(StringName(x[1])) else ["learn_" + x[0]]
-			for rank: int in [0, 4, 9, 14, LAST]:                      # no stage gives any
+			for rank: int in [0, 3, 7, 11, LAST]:                      # no stage gives any
 				assert_int(_card(_who(id, first, rank), x[0]).damage).override_failure_message("%s %s" % [id, x[0]]).is_equal(NxContent.card(x[0]).damage)
 			assert_int(NxContent.card(x[0]).damage).is_equal(x[5] if x[0] != &"wail" else 1)      # Wail turns attacks besides
 			var its := _who(id, first)

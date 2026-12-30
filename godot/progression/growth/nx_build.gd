@@ -13,8 +13,8 @@ static func monster(g: Dictionary, all := false) -> NxUnit:
 		for n in Growth.all_nodes(g):
 			if Growth.is_passive(n) and not equipped.has(n.id):
 				taken.erase(n.id)
-	var u := unit(sp, taken, g.specials, StringName(g.get("lotus", "")), Growth.stage_of(g))
-	Training.apply(u, g)
+	var u := unit(sp, taken, g.specials, Growth.lotus(g), Growth.stage_of(g), g.get("profile", 0))
+	Training.apply(u, taken)
 	if not all:
 		var carried := loadout(g)
 		u.skills = u.skills.filter(func(c: Dictionary) -> bool: return c.has("own") or carried.has(c.id))
@@ -41,20 +41,21 @@ static func loadout(g: Dictionary) -> Array:
 
 
 ## A monster of a species with the nodes `taken` (id → the skill an upgrade goes on).
-static func unit(sp: NxMonster, taken: Dictionary, specials: Array = [], lotus: StringName = &"", stage := 1) -> NxUnit:
+static func unit(sp: NxMonster, taken: Dictionary, specials: Array = [], lotus: StringName = &"", stage := 1, profile := 0) -> NxUnit:
 	var u := NxUnit.new()
 	u.species = sp.id
 	u.look = NxContent.look(sp.id)
 	u.name = sp.display_name
 	u.copies = 1
-	u.max_hp = NxContent.STATS[&"hp"].start
-	u.power = NxContent.STATS[&"power"].start + int(stage >= NxContent.POWER_STAGE)
-	u.max_ap = NxContent.AP_START + int(stage >= NxContent.AP_STAGE)
-	u.movement = NxContent.STATS[&"movement"].start
+	var base := Training.base(profile, stage)
+	u.max_hp = base[0]
+	u.movement = base[1]
+	u.max_ap = base[2]
+	u.power = base[3]
 	u.speed = sp.speed
 	var own := NxContent.skill(sp.signature)
 	if own.kind == &"passive":            # no card: what it is by itself
-		_give(u, own.gives)
+		_give(u, own.gives, stage < 2)
 	else:
 		u.skills.append(NxContent.card(sp.signature))
 		u.skills[-1]["own"] = true
@@ -80,8 +81,6 @@ static func unit(sp: NxMonster, taken: Dictionary, specials: Array = [], lotus: 
 		c.kin = taught.has(c.id) or c.has("strike")
 		c.first = c.id == taught[0]
 		c.special = taught.size() > 2 and c.id == taught[2]
-	u.max_ap = mini(u.max_ap, NxContent.AP_MOST)
-	u.movement = mini(u.movement, NxContent.STATS[&"movement"].most)
 	u.hp = u.max_hp
 	return u
 
@@ -130,8 +129,10 @@ static func _apply_node(u: NxUnit, n: Dictionary) -> void:
 
 
 ## Stats and passives a monster has by a skill that is no card.
-static func _give(u: NxUnit, gives: Dictionary) -> void:
+static func _give(u: NxUnit, gives: Dictionary, before_foundation := false) -> void:
 	for key: String in gives:
+		if before_foundation and key in NxContent.BODY_STATS:
+			continue
 		_apply_node(u, {effect = key, value = 0, target = String(gives[key])} if key == "trait" else {effect = key, value = gives[key]})
 
 

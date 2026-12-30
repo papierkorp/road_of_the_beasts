@@ -1091,9 +1091,11 @@ func _card_text(u: NxUnit) -> String:
 		t += "[color=#%s]%s[/color]\n" % [UiTheme.ACCENT.to_html(false), u.rank]
 	if u.statue:
 		var left := "none is due"
+		if b.round_no > 0 and b.exposed(u):
+			t += "[b]! Exposed[/b] · a Kin Strike takes %d Power at once.\n" % NxBattle.EXPOSED_POWER
 		if u.next_copy > 0:
 			left = "the next at the start of round %d" % maxi(u.next_copy, b.round_no + 1)
-		return t + "[b]Power[/b] %d/%d · an announced attack takes %d, a fallen Copy of it %d · %s
+		return t + "[b]Power[/b] %d/%d · an announced attack takes at least %d, a fallen Copy of it %d · %s
 Copies: %d of %d · %s (a missing one comes after %d rounds)
 At zero Power it falls. %s" % [u.hp, u.max_hp, NxBattle.HIT_POWER, NxBattle.FALL_POWER, _plinth_text(u.mould),
 			b.copies_of(u), u.copies, left, u.copy_rounds, "Last Stand keeps its Copy in play." if u.mould.traits.has(&"laststand") else "Its Copies vanish."] + _statue_traits(u)

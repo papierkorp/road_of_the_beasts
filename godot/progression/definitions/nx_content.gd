@@ -9,22 +9,18 @@ const TREE_DIR := "res://progression/data/trees"
 const TAMER_SKILL_DIR := "res://progression/data/tamer_skills"
 ## The tree of the tamer (one of `TREE_DIR`).
 const TAMER_TREE := &"tamer"
-## The three stats a monster raises, a point each (`Growth`). `most`: no monster has more, whatever gives it. Every
-## species begins alike; Speed alone is its own.
+## The starting stats. A monster grows through its aptitude and training.
 const STATS := {
 	&"hp": {name = "Vitality", word = "HP", start = 2},
 	&"power": {name = "Firm Stone", word = "Power", start = 1},
-	&"movement": {name = "Swiftness", word = "Movement", start = 1, most = 3},
+	&"movement": {name = "Swiftness", word = "Movement", start = 1},
 }
-## The AP of every monster, and the stage from which it has one more; nobody has more than the most.
+## Starting AP.
 const AP_START := 2
-const AP_STAGE := 3
-const AP_MOST := 4
-## The stage from which its Statue has 1 Power more.
-const POWER_STAGE := 2
-## Four stages of five steps for a monster (Lower, Middle, High, Peak, breakthrough or completion), of four for the tamer.
+const BODY_STATS := {"hp": "HP", "movement": "Movement", "ap": "AP", "power": "Power", "speed": "Speed"}
+## Both monsters and tamers have four steps per stage.
 const STAGES: Array[String] = ["Qi Gathering", "Foundation", "Core", "Immortal"]
-const STEPS := 5
+const STEPS := 4
 const TAMER_STEPS := 4
 ## The stage that opens the mastery of a monster.
 const MASTERY_STAGE := 4
@@ -330,6 +326,16 @@ static func element_ids() -> Array[StringName]:
 ## What a species has before it has learned anything, in words.
 static func body_text(sp: NxMonster) -> String:
 	return "%d HP · a Statue with %d Power · %d AP · %d Movement · %d Speed" % [STATS[&"hp"].start, STATS[&"power"].start, AP_START, STATS[&"movement"].start, sp.speed]
+
+
+## Stat bonuses from an innate body start at Foundation. Its other traits work from birth.
+static func body_bonus(sp: NxMonster) -> String:
+	var words := PackedStringArray()
+	var gives := skill(sp.signature).gives
+	for key: String in BODY_STATS:
+		if gives.has(key):
+			words.append("%+d %s" % [gives[key], BODY_STATS[key]])
+	return ", ".join(words)
 
 
 ## The species Random Battle draws from. The other presets stay available in setup while three immediate attacks are tried.

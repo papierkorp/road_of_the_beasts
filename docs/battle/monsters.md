@@ -11,12 +11,12 @@ What a monster is and how it grows. The battle: [battle.md](battle.md).
 | **Kin** | the body, and **position:** who stands where | fixed; shared with every monster of that Kin |
 | **Element** | the power, and **the announced attack** | fixed; shared with every monster of that Element |
 | **Its own skill** | what no other monster has | the monster |
-| **Talent and foreign skills** | what differs between two of one kind | drawn at spawn, seen when it is caught |
+| **Talent, aptitude and foreign skills** | what differs between two of one kind | drawn at spawn, seen when it is caught |
 | **Training and equipment** | how it is played | chosen by the player, changed for nothing ([§6](#6-growth)) |
 
 - **A monster is the mould of a Statue** whose Copies fight as it ([battle.md §2](battle.md#2-statue-and-copies)).
 - **129 monsters:** two for each pair of Kin and Element, and Voidgazer of the Void, which has no Element.
-- **Two attacks:** the Element gives the announced attack, which alone hits a Statue; the Kin gives the Strike, which hurts Copies at once. A species knows one from the start; the other is a Minor. By its own skill it may have both ways, or the same way twice. A monster always carries one.
+- **Two attacks:** the Element gives the announced attack, which can hit a guarded Statue; the Kin gives the Strike, which hurts Copies at once and takes 1 Power from an exposed Statue. A species knows one from the start; the other is a Minor. By its own skill it may have both ways, or the same way twice. A monster always carries one.
 - **An own skill is of one of four kinds:** a hunter of Statues (one more announced attack, of an odd shape) · a hunter of Copies (damage at once, as much as a Strike, or 1 under a condition) · a body (more of a stat) · a trick (a rule of its own). The two monsters of a pair are of different kinds.
 - **Every species begins alike:** 2 HP, 2 AP, 1 Movement, 1 Power. Its Speed, 1 to 100, is its own.
 - **One Statue, one Copy.** Only a few own masteries and the Split of the Swarm bring a second.
@@ -25,7 +25,7 @@ What a monster is and how it grows. The battle: [battle.md](battle.md).
 
 The Kin says **who stands where:** a Strike, a passive and three skills of position, one of them no other Kin has. Those three deal no damage.
 
-**The Strike:** 2 AP, once a turn, at once, damage by [battle.md §5](battle.md#5-skills).
+**The Strike:** 2 AP, once a turn, at once, damage and exposure by [battle.md §5](battle.md#5-skills).
 
 | Kin | Strike | What it does |
 |---|---|---|
@@ -75,14 +75,14 @@ A monster learns from four pools. What it learns stays in storage until forgotte
 
 | Pool | Entries | What stands in it |
 |---|---|---|
-| **Its own** | 7 | four shared arts · two upgrades of its own skill · its mastery (Immortal) |
-| **Kin** | 8 | three skills · two upgrades · two upgrades of its Strike · its passive |
-| **Element** | 6 | two skills · three upgrades · a trait for its Statue ([§5](#5-the-statue)) |
+| **Its own** | up to 7 | up to four shared arts · two upgrades of its own skill · its mastery (Immortal) |
+| **Kin** | 9 plus a missing Strike for ordinary Kins | three skills · two upgrades · three upgrades of its Strike · its passive |
+| **Element** | 7 plus a missing attack | two skills · four upgrades · a trait for its Statue ([§5](#5-the-statue)) |
 | **Foreign** | 1 to 3 | own skills of other monsters ([§7](#7-talent-and-foreign-skills)); one at most is taken |
 
 - **An upgrade of a pool goes on a skill the player chooses:** one of the Element on any announced attack, one of the Kin on its Strike or any skill that moves someone. A skill takes three upgrades at most, those of its own among them.
 - **The upgrades of a Strike:** a wider shape or 1 square further (Minor), and damage ([§6](#6-growth)); damage goes on an own attack at once too.
-- **The upgrades of an Element:** a change of its own, a wider shape (Water: a longer Flow), 1 more damage. **Those of a Kin:** more push or a wider shape, and an effect besides. The card names them.
+- **The upgrades of an Element:** a change of its own, a wider shape (Water: a longer Flow), two damage upgrades. **Those of a Kin:** more push or a wider shape, and an effect besides. The card names them.
 - **A mastery** changes how the monster is played; it costs a Major.
 
 **Twelve shapes in four families of three,** each a ladder: a shape upgrade is the next step and holds the squares of the one before.
@@ -102,23 +102,24 @@ The pool of the Element holds one trait for the Statue ([§3](#3-elements)). It 
 
 ## 6. Growth
 
-Four stages, Qi Gathering, Foundation, Core and Immortal, of five steps each:
+Four stages of four steps each. Lower and High give a Minor, Middle gives training. A breakthrough gives a Major and immediately brings the next stage's growth and slot. The last step is Immortal Completion and gives the fourth Major. Total: eight Minors, four trainings and four Majors.
 
-| Step | Choice |
-|---|---|
-| Lower, High | Minor |
-| Middle, Peak | Training |
-| Breakthrough; at the end of Immortal the completion | Major |
+**Aptitude** is permanent, drawn with the species' weights. The values below are HP / AP / Movement / Power before training and skills. Stat bonuses of the innate body start at Foundation. Its other traits work from birth.
 
-In all 8 Minors, 8 trainings, 4 Majors. Foundation gives 1 Power, Core 1 AP; nothing else comes by itself.
+| Aptitude | Qi Gathering | Foundation | Core | Immortal |
+|---|---|---|---|---|
+| Guardian | 2/2/1/1 | 4/2/1/2 | 5/3/1/2 | 7/3/1/2 |
+| Hunter | 2/2/1/1 | 3/2/1/2 | 3/3/2/2 | 4/3/2/2 |
+| Strategist | 2/2/1/1 | 3/2/1/2 | 4/3/1/2 | 4/4/1/2 |
+| Keeper | 2/2/1/1 | 3/2/1/2 | 4/3/1/2 | 4/3/1/3 |
 
-**Training.** A permanent aptitude (Guardian, Hunter, Strategist, Keeper), drawn in the wild with the weights of the species, has two pools of six entries, each taken once: the first four trainings only give, the four from Core on are trades. No price goes below 2 HP, 1 Movement, 2 AP or 1 Power. The overworld gives up to two more (simulated in setup), from the pool of the current stage, or the simple one if no trade can be paid.
+**Training** is chosen directly from one shared plan, shown in Overview. Positive entries can be taken twice each. From Core, optional trades can be taken once each. Pay with natural stats and training alone, leaving at least 2 HP, 2 AP, 1 Movement and 1 Power. A [Training Ground](../inner_world/inner_world.md#growing-at-home) can support two additional choices.
 
-**Damage** grows by upgrades alone: 1 more as a Minor from Foundation on, 1 more as a Major, alike for the Strike and the announced attack.
+**Damage** against Copies can rise by one as a Minor from Foundation and by one as a Major, for the Strike and the announcement alike. Power loss is separate.
 
 **Speed** is not trained. Some upgrades add or take up to 3 while the monster carries their skill.
 
-**Learning.** Eight Minors cover skills and ordinary upgrades. Four Majors cover mastery, strong passives, the Statue trait or 1 more damage for an announced attack or a Strike. Upgrades require a known target, equipped or stored. Common, Gifted and Blessed draw up to 2, 3 and 4 eligible options respectively. A home can add one. Reopening the same choice with the same prerequisites preserves the draw. Declined options can return. Forgetting refunds the choice and removes dependent upgrades.
+**Learning.** Eight Minors cover skills and ordinary upgrades. Four Majors cover mastery, strong passives, the Statue trait or 1 more damage for an announced attack or a Strike. Upgrades require a known target, equipped or stored. Common, Gifted and Blessed draw up to 2, 3 and 4 eligible options respectively. A home can add one and favour particular pools. For the third Minor, all eligible missing basic attacks and Strike and Element upgrades are available alongside the draw. Reopening the same choice with the same prerequisites preserves the draw. Declined options can return. Forgetting refunds the choice and removes dependent upgrades.
 
 **Battle slots.** Start with three active and one passive. Its own skill always takes one; the player fills the others from storage and cannot put the last attack away. Foundation adds an active slot, Core a passive and Immortal an active. Very good feng shui adds a flexible slot. Change equipment on the card. A caught monster keeps its rank and learned entries.
 
@@ -128,7 +129,7 @@ In all 8 Minors, 8 trainings, 4 Majors. Foundation gives 1 Power, Core 1 AP; not
 
 ## 7. Talent and Foreign Skills
 
-**Talent** is drawn when a monster spawns and seen when it is caught. It is more choice, not more strength: whatever the talent, a monster takes **one** foreign skill at most.
+**Talent** is drawn when a monster spawns and seen when it is caught. It widens the draw without changing base stats. whatever the talent, a monster takes **one** foreign skill at most.
 
 | Talent | Foreign skills to choose from | Of 100 monsters |
 |---|---|---|

@@ -2,9 +2,9 @@ class_name InnerWorld
 extends Control
 ## The tamer's inner world, a second build (docs/inner_world/inner_world.md): land grown by pieces, grounds, arrays
 ## that lay zones, homes of 8 squares or more with a monster for every 8, landmarks and buildings laid from blueprints
-## with wishes of their own (`InnerFengShui`). Everything is laid for free, to try it. What stands makes the nodes of a
-## monster and of the tamer cheaper (`Growth`, `_fits_for`); `inner_talk` beside a monster opens its card
-## (`GrowthCard`), beside the Heart the list of all. A change that breaks a bond is asked about first (`_save`). Reached with `inner_world` (or the pause menu) from the map and from
+## with wishes of their own (`InnerFengShui`). Everything is laid for free, to try it. The home opens pools, steers
+## offers and adds trainings (`Growth`, `_fits_for`). `inner_talk` beside a monster opens its card
+## (`GrowthCard`), beside the Heart the list of all. A change that rests a pool is asked about first (`_save`). Reached with `inner_world` (or the pause menu) from the map and from
 ## a house and left the same way, back to where the tamer was.
 ## The land the world starts with is the child `Map` of `inner_world.tscn`, laid out in the editor: its `Ground`
 ## (`inner_tiles.tres`, a tile per ground of `GROUNDS`) says which squares are land, `Start` the tamer's square.
@@ -15,13 +15,14 @@ extends Control
 ## walk keys or `camera_drag` move the view. Both zoom with `camera_zoom_in` and `camera_zoom_out`. Nobody else
 ## comes here.
 
-const SAVE := "user://inner_world_steps.cfg"
+const SAVE := "user://inner_world_paths.cfg"
 ## The worlds kept in older forms, the newest first: read while there is no newer one, and never written.
+const SAVE_STEPS := "user://inner_world_steps.cfg"
 const SAVE_TRAINING := "user://inner_world_training.cfg"
 const SAVE_SLOTS := "user://inner_world_slots.cfg"
 const SAVE_BEFORE := "user://inner_world.cfg"
 ## The versions of what is kept that can be read; the last one is written.
-const SAVE_VERSIONS: Array[int] = [2, 3, 4, 5]
+const SAVE_VERSIONS: Array[int] = [2, 3, 4, 5, 6]
 const PERSON_MODEL := "res://overworld/player/tamer.glb"
 ## Pixels of a square of the tiles in `inner_tiles.tres` and of the positions in the scene `Map`.
 const TILE := 64.0
@@ -100,6 +101,7 @@ const SEND_AWAY := 1000
 const FROM_PASTURE := 2000
 const FROM_HOME := 3000
 const LARGER := 4000
+const CATCH_UP := 4001
 ## The grades of an array, and the one from which its zone allows a second build.
 const GRADES := 4
 const HIGH_GRADE := 2
@@ -324,6 +326,7 @@ func _ready() -> void:
 	var start: Node2D = map.get_node_or_null("Start")
 	var at := Vector2i((start.position / TILE).floor()) if start != null else Vector2i.ZERO
 	_ensure_heart(at)
+	_broken(true)
 	_ground.refresh(_ground_layer)
 	_walker = Walker.new(_player, _fits)
 	_walker.pos = Walker.feet_of(_free_square(at))
@@ -335,6 +338,11 @@ func _ready() -> void:
 	for i in 3:
 		_offers.append(_new_piece())
 	_card = GrowthCard.new()
+	if random_seed == 0:
+		_card.spar = func(team: Array) -> void:
+			if _broken().is_empty():
+				_keep()
+				NxSession.spar(get_tree(), team, _tamer, scene_file_path)
 	_card.fits_of = _fits_for
 	_card.place_of = _place_of
 	_card.at_heart = func() -> Dictionary:
@@ -504,14 +512,20 @@ func _sync_tool() -> void:
 		"array":
 			text = "Array of %s: %s on one corner, then on the opposite one (%d to %d squares a side); on an anchor it raises the grade." % [
 					_zone_def(_tool.id).name, place, ARRAY_MIN, ARRAY_MAX]
+			if _zone_def(_tool.id).element != &"":
+				text += " Grade %d focuses matching Element offers." % HIGH_GRADE
 		"home":
-			text = "Home: %s on a Kin's ground or an Element's zone makes a home of all that joins (8 squares or more); on a home, choose its monsters or make it larger." % place
+			text = "Home: %s on 8 or more connected Kin or Element squares. On a home, choose residents, catch up or expand." % place
 		"landmark":
-			text = "Landmark: %s lays the %s on a home without one." % [place, _landmark_def(_tool.id).name]
+			text = "Landmark: %s lays the %s on a home without one. A matching Kin focuses the monster's own offers." % [place, _landmark_def(_tool.id).name]
 		"building":
 			text = "Building: choose a blueprint below; %s lays the %s and uses it up." % [place, _building_def(_tool.id).name]
 			if _tool.id == "heart":
 				text = "Building: %s moves the Heart of the World." % place
+			elif _tool.id == "training_ground":
+				text = "%s lays the Training Ground beside a home. +1 training at Foundation, another at Core with harmony. Matching ground focuses Kin offers." % place
+			elif _tool.id == "lotus_pool":
+				text = "%s lays the Lotus Pool beside a home in an Element zone. It focuses foreign offers and teaches skills from the pool's zone." % place
 		"move":
 			text = "Move: %s sets the %s down in its new place; its bonds stay where it still fits." % [place, _thing_def(_held).name]
 		"deco":
@@ -1272,6 +1286,24 @@ func _hatch(h: Dictionary, focus: int) -> void:
 	_pasture.append(Growth.fresh(parent.species, _rng, 0, focus, options[focus]))
 
 
+## A fitting home brings its residents up to High of the preceding stage. The next breakthrough and
+## all the choices earned along the way are still the player's to make.
+func _catch_up_rank() -> int:
+	return maxi(0, (Growth.stage_of(_tamer) - 1) * NxContent.STEPS - 2)
+
+
+func _learners(h: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var rank := _catch_up_rank()
+	var kin := _home_kin(h)
+	var zone := _home_zone(h)
+	for m: Dictionary in h.monsters:
+		var sp := NxContent.species(m.own.species)
+		if m.own.rank < rank and (sp.kin == kin or zone != "" and sp.element == _zone_def(zone).element):
+			out.append(m.own)
+	return out
+
+
 ## Opens the list of home `i`: to make it larger; who lives there, to be sent to the pasture; who comes from there or
 ## from another home; and a new monster of every species, those it fits first.
 func _open_species(i: int) -> void:
@@ -1291,6 +1323,9 @@ func _open_species(i: int) -> void:
 	var more := _larger(h).size()
 	if more > h.squares.size():
 		_species_menu.add_item("Make it larger: %d squares" % more, LARGER)
+	var count := _learners(h).size()
+	if count > 0:
+		_species_menu.add_item("Catch up to %s · %d eligible" % [Growth.rank_name(_catch_up_rank()), count], CATCH_UP)
 	for k in h.monsters.size():
 		_species_menu.add_item("To the pasture: %s" % Growth.name_of(h.monsters[k].own), SEND_AWAY + k)
 	var hatch := _hatch_options(h)
@@ -1330,6 +1365,9 @@ func _species_chosen(id: int) -> void:
 	var h := _homes[_choosing]
 	if id >= HATCH:
 		_hatch(h, id - HATCH - 1)
+	elif id == CATCH_UP:
+		for g in _learners(h):
+			g.rank = _catch_up_rank()
 	elif id == LARGER:
 		h.squares = _larger(h)
 		_overlay.queue_redraw()
@@ -1436,55 +1474,86 @@ func _fits_for(g: Dictionary) -> Dictionary:
 		return Growth.all_helps()
 	var i := _home_of(g)
 	if i < 0:
-		return {own = [], kin = [], element = [], stats = [], special = [], harmony = 0}
+		return {own = [], kin = [], element = [], stats = [], special = [], harmony = 0, training_extra = 0, focus = []}
 	var h := _homes[i]
 	var pool := _pool_of(g, h)
 	var sp := NxContent.species(g.species)
-	var out := {own = ["home"], kin = [], element = [], stats = ["home"], training_bonus = "harmony" in _helped_by("training_ground", h),
+	var out := {own = ["home"], kin = [], element = [], stats = ["home"], training_extra = _helped_by("training_ground", h).size(), focus = [],
 			special = [], harmony = int(_good_beside(h).size() >= Growth.HARMONY_NEEDS)}
 	if pool != {}:
-		var water := _zone_at(pool.at)
-		if water != "" and _zone_def(water).element != &"":
-			out.special.append(_zone_def(water).element)
+		out.special.append(_pool_element(pool))
 	if _home_kin(h) == sp.kin:
 		out.kin.append("ground")
+		if out.training_extra > 0:
+			out.focus.append("kin")
 	var l := _landmark_of(i)
 	if l >= 0 and StringName(_landmarks[l].kin) == sp.kin:
 		out.kin.append("landmark")
+		out.focus.append("own")
 	var zone := _home_zone(h)
 	if zone != "" and _zone_def(zone).element == sp.element:
 		out.element.append("zone")
 		if h.squares.all(func(c: Vector2i) -> bool: return _grade_at(c) >= HIGH_GRADE):
 			out.element.append("grade")
+			out.focus.append("element")
+	if not out.special.is_empty():
+		out.focus.append("special")
 	return out
 
 
-## The Lotus Pool that serves `g` of home `h`, or {}: a pool serves one monster, the one that has learned by it
-## (`pool`, its square, `_claim_pools`); else a free one, rather one with good feng shui.
+## The active build gets first choice, then the other build. A pool in a different zone may teach
+## a fresh entry, but resting entries never claim it.
+func _lotus_elements(g: Dictionary) -> Array:
+	return g.bonds.get("special", []) + g.get("other", {}).get("bonds", {}).get("special", [])
+
+
+func _pool_element(b: Dictionary) -> StringName:
+	var zone := _zone_at(b.at)
+	return _zone_def(zone).element if zone != "" else &""
+
+
+## A Lotus Pool serves one monster. Within the right zone prefer the one it has, then good feng shui.
 func _pool_of(g: Dictionary, h: Dictionary) -> Dictionary:
 	var taken := _growing().filter(func(o: Dictionary) -> bool: return not is_same(o, g) and o.has("pool")).map(
 			func(o: Dictionary) -> Vector2i: return o.pool)
 	var free := _buildings.filter(func(b: Dictionary) -> bool:
 		return b.id == "lotus_pool" and not taken.has(b.at) and _touches(Rect2i(b.at, _building_def(b.id).size), h))
+	var elements := _lotus_elements(g)
 	var best := {}
+	var best_score := -1
 	for b: Dictionary in free:
-		if b.at == g.get("pool"):
-			return b
-		if best == {} or (_harmonic(b) and not _harmonic(best)):
+		var element := _pool_element(b)
+		if element == &"":
+			continue
+		var preference := elements.find(element)
+		var score := 4 * (elements.size() - preference) if preference >= 0 else 0
+		score += 2 * int(b.at == g.get("pool")) + int(_harmonic(b))
+		if score > best_score:
 			best = b
+			best_score = score
 	return best
 
 
 ## Every monster that has learned a foreign entry by a pool holds it; one without lets it go.
 func _claim_pools() -> void:
+	# Release first so a returning resident can reclaim a pool vacated in the same move.
+	var residents: Array[Dictionary] = []
 	for g: Dictionary in _growing():
 		if Growth.is_tamer(g):
 			continue
 		var i := _home_of(g)
-		var pool := _pool_of(g, _homes[i]) if i >= 0 and not g.get("heart", false) and g.bonds.has("special") else {}
-		if pool == {}:
+		var elements := _lotus_elements(g)
+		if i < 0 or g.get("heart", false) or elements.is_empty():
 			g.erase("pool")
-		else:
+			continue
+		residents.append(g)
+		if g.has("pool"):
+			var b := _building_at(g.pool)
+			if b.get("id") != "lotus_pool" or not _touches(Rect2i(b.at, _building_def(b.id).size), _homes[i]) or not elements.has(_pool_element(b)):
+				g.erase("pool")
+	for g in residents:
+		var pool := _pool_of(g, _homes[_home_of(g)])
+		if pool != {} and _lotus_elements(g).has(_pool_element(pool)):
 			g.pool = pool.at
 
 
@@ -1609,37 +1678,48 @@ func _speak_at(c: Vector2i) -> void:
 		_card.open_list("A home", _homes[i].monsters.map(func(m: Dictionary) -> Dictionary: return m.own))
 
 
-## The bonds broken as the world is now: [who, branch] each. While none is, everyone gets what its home gives beside
-## opening branches (`Growth.at_home`).
-func _broken() -> Array:
+## Preview changes before applying any of them, including the inactive build. A confirmed move or a load
+## may apply everything at once. The Pavilion can take back rises already spent.
+func _broken(confirmed := false) -> Array:
 	_claim_pools()
 	var out := []
-	for g: Dictionary in _growing():
-		for branch in Growth.broken(g, _fits_for(g)):
-			out.append([g, branch])
+	var all := _growing()
+	var homes := []
+	for g: Dictionary in all:
+		var fits := _fits_for(g)
+		homes.append(fits)
+		if confirmed:
+			continue
+		if Growth.is_tamer(g):
+			var lost := -Growth.left(g, fits)
+			if lost > 0:
+				out.append([g, Growth.TAMER_BRANCH, lost])
+		else:
+			for branch in Growth.broken(g, fits):
+				out.append([g, branch])
 	if out.is_empty():
-		for g: Dictionary in _growing():
-			Growth.at_home(g, _fits_for(g))
+		for i in all.size():
+			Growth.at_home(all[i], homes[i])
 	return out
 
 
-## Asks whether a change that breaks bonds is wanted: the branches are emptied, or the world is as before. The card closes
-## with either: what it shows is no more.
+## Resting entries return when the home fits again. Undo restores the whole previous layout.
 func _ask(broken: Array) -> void:
 	_painting = false
-	var text := "This takes away what opened a pool. Emptied, its slots are free again:\n"
+	var text := "This change affects your training. Resting choices return when the home fits again.\n"
 	for x: Array in broken:
-		text += "\n%s, %s: %d learned" % [Growth.name_of(x[0]), Growth.branch_name(x[0], x[1]), Growth.learned(x[0], x[1])]
+		if Growth.is_tamer(x[0]):
+			text += "\nTamer loses %d spent Pavilion rise(s)." % x[2]
+		else:
+			text += "\n%s · %s rests" % [Growth.name_of(x[0]), Growth.branch_name(x[0], x[1])]
 	var ask := ConfirmationDialog.new()
 	ask.theme = theme
-	ask.title = "A bond breaks"
+	ask.title = "Change the home?"
 	ask.dialog_text = text
 	ask.ok_button_text = "Go on"
 	ask.cancel_button_text = "Undo"
 	ask.confirmed.connect(func() -> void:
-		for x: Array in broken:
-			Growth.empty(x[0], x[1])
-		_broken()
+		_broken(true)
 		_card.close()
 		_keep()
 		ask.queue_free())
@@ -2103,7 +2183,7 @@ func _draw_wishes(wishes: Array, r: Rect2i, id: String) -> void:
 
 
 ## What lies on `c`, in words: its ground, its zone, the building there or being laid with its wishes, and the home
-## there with how its monster fits and what its nodes cost.
+## there with how its monsters fit and what the home offers.
 func _info_at(c: Vector2i) -> String:
 	if not _is_land(c):
 		return ""
@@ -2137,6 +2217,10 @@ func _info_at(c: Vector2i) -> String:
 		text += "\n%s (%s, %s): Kin %s, Element %s\n%d slots by good feng shui; pools: %s" % [sp.display_name, _kin_name(sp.kin), _kin_name(sp.element),
 				"✓" if sp.kin == kin else "✗", "✓" if sp.element == element else "✗", fits.harmony,
 				", ".join(Growth.BRANCHES.map(func(x: String) -> String: return "%s %s" % [x, "closed" if Growth.closed(x, fits) else "open"]))]
+		var focus: Array = fits.focus.map(func(key: String) -> String: return Growth.branch_name(m.own, key))
+		text += "\nExtra training capacity +%d · Focus %s" % [fits.training_extra, ", ".join(focus) if not focus.is_empty() else "—"]
+	if not _learners(h).is_empty():
+		text += "\nCatch up to %s in the home menu" % Growth.rank_name(_catch_up_rank())
 	return text
 
 
@@ -2308,7 +2392,7 @@ func _building_def(id: String) -> Dictionary:
 func _load() -> void:
 	var cfg := ConfigFile.new()
 	var source := SAVE
-	for older: String in [SAVE_TRAINING, SAVE_SLOTS, SAVE_BEFORE]:
+	for older: String in [SAVE_STEPS, SAVE_TRAINING, SAVE_SLOTS, SAVE_BEFORE]:
 		if not FileAccess.file_exists(source):
 			source = older
 	if cfg.load(source) != OK or not SAVE_VERSIONS.has(cfg.get_value("land", "version", 0)):
@@ -2318,13 +2402,10 @@ func _load() -> void:
 		s[key] = cfg.get_value("land", key)
 	renew(s, source == SAVE_SLOTS, _rng)
 	_lay_state(s)
-	for x: Array in _broken():
-		Growth.empty(x[0], x[1])
-	_broken()
 
 
-## Brings a world kept in an older form up to date: the ranks count five steps a stage now (`slots`: they once counted two),
-## and one from before the aptitudes gets one. What no longer holds of what they learned `Growth.trim` gives back.
+## Version 5 counted five steps, earlier files four (two for slots). Only the old training entries
+## are given back in both builds. A new training with the same id may have a different price.
 static func renew(s: Dictionary, slots: bool, rng: RandomNumberGenerator) -> void:
 	if int(s.version) >= SAVE_VERSIONS.back():
 		return
@@ -2338,10 +2419,18 @@ static func renew(s: Dictionary, slots: bool, rng: RandomNumberGenerator) -> voi
 			g.rank = [1, 2, 5, 6, 9, 10, 13, 15][clampi(int(g.rank), 0, 7)]
 		if Growth.is_tamer(g):
 			continue
-		g.rank = Growth.rank_from_four(int(g.rank))
+		g.rank = Growth.rank_from_five(int(g.rank)) if int(s.version) == 5 else clampi(int(g.rank), 0, Growth.max_rank())
+		g.erase("extra_training")
+		for build: Dictionary in [g, g.get("other", {})]:
+			for id: String in build.get("nodes", {}).keys():
+				if Growth.is_stat(id):
+					build.nodes.erase(id)
+			if build.has("bonds"):
+				build.bonds.erase("stats")
 		if int(s.version) < 4:
 			g.profile = Training.draw(NxContent.species(g.species), rng) if NxContent.species(g.species) != null else 0
 			g.draw_seed = rng.randi()
+	s.version = SAVE_VERSIONS.back()
 
 
 ## Lays the world `s` (`_state`) in place of the one that is there: the land and its grounds, the arrays, the homes, the

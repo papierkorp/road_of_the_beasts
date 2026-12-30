@@ -2,8 +2,8 @@ extends SceneTree
 ## Measuring tool for the battle: the AI sets the Statues and plays both sides; one line per run with the sums.
 ## See tools/README.md.
 # -- <team> <size> <battles> <seed> [<rank> [tamers]] [<option> ...]
-# <team>: monsters per side, or `3:1`. <size>: the side of the board, 5 or 7. <rank>: 0 to 19 (five steps for each of the four
-# stages, `Growth.rank_name`), 19 when left out, or `a:b` for side one at rank a against side two at rank b. `tamers`: each
+# <team>: monsters per side, or `3:1`. <size>: the side of the board, 5 or 7. <rank>: 0 to 15 (four steps for each of the four
+# stages, `Growth.rank_name`), 15 when left out, or `a:b` for side one at rank a against side two at rank b. `tamers`: each
 # side has a tamer of the same stage (`Growth.tamer_rank`), drawn at random.
 # Every battle has a seed of its own from <seed> and its number: the same call draws the same battles whatever the AI does.
 # Options, in any order after the rank:
@@ -22,7 +22,7 @@ extends SceneTree
 #   plan=a[:b]        how a side fills its slots: `any` (at random; a species with ways goes one of them), `way1`, `way2`
 #                     (as written down), `random` (at random, whatever is written down), `attack` (the pool of the
 #                     Element first), `position` (the pool of the Kin first), `own` (its own first)
-#   stats=a+a[:…]     the trainings a side takes, in this order, by name (`conditioning`, `endurance`, `bond`: `Training.POOLS`; which there are depends on the aptitude)
+#   stats=a+a[:…]     the trainings a side takes, in this order, by name (`conditioning`, `endurance`, `bond`: `Training.PLAN`)
 #   take=id+id[:…]    what a side takes before all else (`elem_up2@blaze`: an upgrade with the skill it goes on)
 #   ban=id+id[:…]     nodes a side does not take; an id that ends in `*` bans every node that begins so (`stat_*`)
 #   With `mirror`, a side two with another plan, stats or nodes to take keeps the monster of side one (species, talent,
@@ -40,7 +40,7 @@ extends SceneTree
 #   strike=n          the damage of every Strike and every own attack at once before its upgrades (1)
 #   replace=n         the rounds until the next Copy comes (2)
 #   trace             prints what happens in every battle, line by line
-# Lines besides `ROW`: `TEAM <side or team> <style> <level> | battles | wins | Copies it felled | Power it took by attacks | by
+# Lines besides `ROW`: `TEAM <side or team> <style> <level> | battles | wins | Copies it felled | Power it took by announcements | by
 # felled Copies | Power the edge took from the other | plans | tries ran out | ms a plan | ms the longest`, in sums over all battles but the last two.
 #   detail            lines `TALLY <group> <key> <games> <wins> <rounds> <under 3> <over 5>` for species (`side1`, `side2`: of that side alone), way, Kin, Element,
 #                     node taken, skill carried, and `USE <skill> <uses>`; `HIST` counts the battles by rounds
@@ -53,7 +53,7 @@ var opt := {}
 
 
 func _tally() -> Dictionary:
-	return {wins = 0, copies = 0, attacks = 0, falls = 0, edge = 0, plans = 0, out = 0, time = 0, longest = 0}
+	return {wins = 0, copies = 0, attacks = 0, exposed = 0, falls = 0, edge = 0, plans = 0, out = 0, time = 0, longest = 0}
 
 
 func _pair(key: String, fallback: String) -> Array:
@@ -223,7 +223,11 @@ func _initialize() -> void:
 						sum.hits += 1
 						if b.units[e.unit].statue:
 							var foe: Dictionary = team[(1 - b.units[e.unit].side) ^ flip]
-							foe["edge" if "the edge fell" in e.text else "falls" if "has fallen" in e.text else "attacks"] += int(e.amount)
+							match e.get("kind", &"skill"):
+								&"edge": foe.edge += int(e.amount)
+								&"power": foe.falls += int(e.amount)
+								&"exposed": foe.exposed += int(e.amount)
+								_: foe.attacks += int(e.amount)
 					"fall":
 						if b.units[e.unit].statue and first == 0:
 							first = b.round_no
@@ -292,6 +296,7 @@ func _initialize() -> void:
 	print("SUM %d %d %d %d %d %d %d %d %d %d %d %d %d %d" % [count, sum.rounds, sum.under3, sum.over5, sum.win0, sum.win1, sum.draw, sum.open, sum.givenwin, sum.given, sum.fastwin, sum.announced, sum.copies, sum.tamer])
 	for k in 2:
 		var t: Dictionary = team[k]
+		print("EXPOSED %s | %d |" % [["A", "B"][k] if swap else str(k + 1), t.exposed])
 		print("TEAM %s %s %s | %d | %d | %d | %d | %d | %d | %d | %d | %d | %d |" % [["A", "B"][k] if swap else str(k + 1), NxAi.STYLES[styles[k]], LEVEL_NAMES[levels[k]], count, t.wins, t.copies, t.attacks, t.falls, t.edge, t.plans, t.out, t.time / 1000 / maxi(1, t.plans), t.longest])
 	for k in 2:
 		var parts: Array = range(4).map(func(n: int) -> Array: return reach[k].get(n, [0, 0, 0]))
@@ -312,7 +317,7 @@ func _initialize() -> void:
 	quit()
 
 
-## Whether a monster carries an attack that takes Power from a Statue.
+## Whether a monster carries an announced attack that can hit a guarded Statue.
 static func _strikes_statues(u: NxUnit) -> bool:
 	return u.skills.any(func(c: Dictionary) -> bool: return c.kind in [&"surge", &"leap"] and int(c.damage) > 0)
 

@@ -2,34 +2,35 @@
 
 **Announce and push:** turn-based, deterministic, nothing hidden.
 
-- **This file owns** the rules of the battle: Statues and Copies, round and turn, board, skills. The monsters: [monsters.md](monsters.md). The tamer: [tamer.md](tamer.md).
-- **Status:** built ([godot/README.md](../../godot/README.md)); all of it working values that can change until played (T122).
+- **Status:** [built](../../godot/README.md), working values pending play (T122).
 
 ## 1. The Idea
 
 - **Each monster has a Statue with Power.** In three against three, lose two Statues and the battle ends (§4).
-- **Two ways to fell a Statue:** strike it with announced attacks, or fell its Copies; both take its Power, and they add up.
-- **A push acts at once; what fells a Statue is announced.** An announced attack acts at the start of its Copy's next turn: the others can answer it, by leaving, by pushing the attacker, by pushing someone into its squares.
+- **Two ways to fell a Statue:** announce attacks on it, or fell its Copies and follow up with a Kin Strike. Both take its Power and they add up.
+- **A push or Strike acts at once.** An announced attack acts at the start of its Copy's next turn. Others can leave, push the attacker or push someone into its squares.
 - **Two moments, no others:** when you do it · at the start of a Copy's turn.
 
 ## 2. Statue and Copies
 
-A Statue has one Copy. Split and a few masteries allow a second.
+A Statue has one Copy. Split and a few masteries allow a second. Split requires enough Power for the Statue to survive the loss of the original Copy.
 
 **The Statue:**
 
-- It has no turn and is **never moved:** a push, a pull and a Flow leave it where it stands. One thing alone moves it: Passage, with which a Copy of a Spirit changes places with its own Statue.
+- It has no turn. Only Passage moves it, swapping a Spirit Copy with its own Statue.
 - **It has Power,** and at 0 it falls:
 
 | What happens | Power it loses |
 |---|---|
 | An announced attack strikes it | what its card says, 1 or more |
+| A Kin Strike hits it while **exposed** (marked !) | exactly 1, even with damage upgrades or Bodyguard |
 | One of its own Copies falls | 1; the Copies that came of a Split cost none, the Copy that splits does |
 
+- **Exposed** means no living Copy of its own at the start of the Strike. A swallowed Copy still counts.
 - Nothing else takes its Power; the falling edge fells it at once.
 - **It calls its Copy** at the start, and again 2 rounds after it has fallen.
 - **When it falls, its Copies vanish** and their attacks lapse. With Last Stand they stay, including their attacks, until felled or the battle ends. A fallen Statue never calls replacements.
-- **It begins with 1 Power** and has 2 from Foundation on, more through training ([monsters.md §6](monsters.md#6-growth)); its Element offers it a trait ([monsters.md §5](monsters.md#5-the-statue)).
+- **It begins with 1 Power** and gains more through growth ([monsters.md §6](monsters.md#6-growth)). Its Element offers it a trait ([monsters.md §5](monsters.md#5-the-statue)).
 
 **A Copy** is the monster as it fights: its skills, its passives and four stats.
 
@@ -40,7 +41,7 @@ A Statue has one Copy. Split and a few masteries allow a second.
 | Movement | 1 at first: free steps, new in every turn ([§3](#3-round-and-turn)) |
 | Speed | 1 to 100, set by the species: the higher acts earlier ([§3](#3-round-and-turn)) |
 
-- **A Copy comes at the start of a round, beside its Statue:** on the first free square of north, west, south, east. While none of the four is free, no Copy comes; it stays due and is tried at the start of every round.
+- **A Copy comes beside its Statue** on the first free square north, west, south, east. If blocked, try again at each round start.
 - When a replacement is due the Statue calls all its missing Copies together.
 
 **Placement:** before round 1, set Statues one at a time on free Plain squares, including the edge. Lowest Speed first, ties side two first, then later slot first. After placement each Statue calls its Copies.
@@ -101,9 +102,9 @@ A skill faces one of the four directions and takes the squares of its shape ([mo
 
 **Damage:**
 
-- **A Strike and an own attack at once** deal 1 to every Copy they strike, nothing to a Statue; only their upgrades add to it. Two own skills halve HP instead.
+- **A Strike and an own attack at once** deal 1 to every Copy they strike. Only their upgrades add to it. Two own skills halve HP instead. Only a Kin Strike can take Power at once (§2).
 - **All else that hurts at once** deals 1; the other skills of Kins and Elements deal none ([monsters.md §2](monsters.md#2-kins)).
-- **An announced attack** deals its damage, 2 before upgrades, to every Copy in its squares and takes Power from every Statue in them. Many do one thing besides.
+- **An announced attack** deals its damage, usually 2 before upgrades, to every Copy in its squares and takes Power from every Statue in them. Many do one thing besides.
 - **A light mark** is a part of an announced attack that deals 1 damage to a Copy and takes no Power.
 - **A skill hits everyone in its squares, the own side too.**
 - **Nothing else hurts,** no push and no ground, but by a few passives and masteries.

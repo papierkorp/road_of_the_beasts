@@ -212,7 +212,7 @@ static func _nodes(nodes: Array, sp: NxMonster = null) -> String:
 
 
 static func _species() -> String:
-	var t := "A monster is a member of one Kin (its body) and one Element (its power). It has one Statue and one Copy at a time. It has its own skill ◉, always with it, and two attacks: the Strike of its Kin ▲, which hurts Copies at once, and the announced attack of its Element ◆, which alone hits a Statue. Most know both from the start; it carries one of them at least. As it grows it fills slots from the pools of its Kin, its Element and its own.\n"
+	var t := "A monster is a member of one Kin (its body) and one Element (its power). It has one Statue and one Copy at a time. It has its own skill ◉, always with it, and two attacks: the Strike of its Kin ▲, which hurts Copies at once, and the announced attack of its Element ◆, which hits Statues. A Strike takes 1 Power from an exposed Statue with no living Copy. Each species begins with one basic attack and must carry at least one. As it grows it fills slots from the pools of its Kin, its Element and its own.\n"
 	# the grid: Kins down, Elements across
 	var grid: Array = []
 	var heads: Array = [""]
@@ -240,6 +240,9 @@ static func _species() -> String:
 		t += _head("%s  ·  %s, %s" % [sp.display_name, NxContent.tree_name(sp.kin), _element(sp)])
 		t += picture(id, 160) + "\n"
 		t += NxContent.body_text(sp) + "\n"
+		var body := NxContent.body_bonus(sp)
+		if body != "":
+			t += "Body bonus from Foundation · " + body + "\n"
 		t += "%s ◉: %s\n" % [NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature), true)]
 		for w: Dictionary in sp.ways:
 			t += "[b]%s[/b]: %s\n" % [w.name, w.text]
@@ -303,24 +306,33 @@ static func _pool() -> String:
 
 
 static func _growth() -> String:
-	var t := "Every monster begins with %d HP, %d AP, %d Movement and a Statue with %d Power; Speed alone is its own. A stage has five steps: Lower and High offer a Minor, Middle and Peak a training, the breakthrough a Major; the last step of Immortal is the completion, with the fourth Major. Damage grows by upgrades alone: a Minor from Foundation on and a Major, for the Strike as for the announced attack. A skill takes %d upgrades. The tamer has four steps in each stage and earns one rise per step.\n" % [NxContent.STATS[&"hp"].start, NxContent.AP_START, NxContent.STATS[&"movement"].start, NxContent.STATS[&"power"].start, Growth.UPGRADES]
+	var t := "Lower and High give a Minor, Middle gives training. Each breakthrough and Immortal Completion give a Major. At Foundation the third Minor offers a choice of attacks and upgrades alongside the draw. Each skill takes up to %d upgrades. Damage affects Copies. Power loss is shown separately.\n" % Growth.UPGRADES
 	var rows: Array = []
 	for s in 4:
-		rows.append(["[b]%s[/b]" % NxContent.STAGES[s], (s + 1) * 2, (s + 1) * 3, NxContent.AP_START + int(s + 1 >= NxContent.AP_STAGE), NxContent.STATS[&"power"].start + int(s + 1 >= NxContent.POWER_STAGE), Growth.TAMER_RISES * NxContent.TAMER_STEPS * (s + 1), Growth.TAMER_SLOTS[s], Growth.TAMER_ACTIONS[s]])
-	t += _head("Stages") + _table(["At the end of", "Training", "Skill choices", "AP", "Power", "Tamer: rises", "Tamer: skills carried", "Tamer: skills used per battle"], rows)
+		rows.append([NxContent.STAGES[s], s + 1, (s + 1) * 2, s + 1, Growth.TAMER_RISES * NxContent.TAMER_STEPS * (s + 1), Growth.TAMER_SLOTS[s], Growth.TAMER_ACTIONS[s]])
+	t += _head("Stages") + _table(["Through", "Training", "Minors", "Majors", "Tamer rises", "Carried", "Uses"], rows)
 	rows = []
 	for profile in Training.NAMES.size():
-		var words := ["", ""]
-		for n in Training.pool(profile):
-			words[int(n.trade)] += ("" if words[int(n.trade)] == "" else "[br]") + n.text
-		rows.append(["[b]%s[/b]" % Training.NAMES[profile], words[0], words[1]])
-	t += _head("Training") + "Each aptitude has two pools of its own. The first %d trainings, in Qi Gathering and Foundation, only give; the four of Core and Immortal are trades. Each entry is taken once. No price goes below %d HP, %d Movement, %d AP or %d Power. The world gives two more trainings at most, from the pool of the stage the monster is at. Speed is not trained: some upgrades of a skill bring a little of it or take it, while the monster carries that skill.\n" % ([Training.SIMPLE_MOST] + Training.LEAST) + _table(["Aptitude", "Simple", "Trades"], rows)
+		var row := [Training.NAMES[profile]]
+		for stage in range(1, 5):
+			var v := Training.base(profile, stage)
+			row.append("%d / %d / %d / %d" % [v[0], v[2], v[1], v[3]])
+		rows.append(row)
+	t += _head("Natural growth") + "HP / AP / Movement / Power before training and body bonuses. The aptitude is permanent.\n" + _table(["Aptitude", "Qi Gathering", "Foundation", "Core", "Immortal"], rows)
+	rows = []
+	var seen := {}
+	for n in Training.pool():
+		if seen.has(n.name):
+			continue
+		seen[n.name] = true
+		rows.append([n.name, n.text, _stage(n.tier), Training.pool().filter(func(o: Dictionary) -> bool: return o.name == n.name).size()])
+	t += _head("Training") + "Choose freely from the shared plan. Trades can wait. Pay with natural stats and training alone, keeping at least %d HP, %d Movement, %d AP and %d Power.\n" % Training.LEAST + _table(["Training", "Change", "From", "Limit"], rows)
 	t += _head("Battle slots") + "Start with 3 active and 1 passive. Its own skill always takes an active place, or a passive one if it is no card; the others are chosen, a Strike or an announced attack among them. Breakthroughs add active, passive, active. Very good feng shui adds a flexible place. Store unused skills for later.\n"
 	rows = []
 	var names := {own = "Its own", kin = "Kin", element = "Element", stats = "Stats"}
 	for branch: String in Growth.HELP:
 		rows.append(["[b]%s[/b]" % names[branch], Growth.HELP[branch][1]])
-	t += _head("At home") + "What stands around the home of a monster opens its pools; from a closed one nothing can be learned or taken out, but what it learned in the wild stays. What was learned at home is bound to it: a pool whose opening is gone is emptied. A harmonious Training Ground gives one more training offer. A Meditation Pavilion gives the tamer a rise, with good feng shui two. One monster can be bound to the Heart of the World: that opens every pool and gives the slot of feng shui; loosed again, it forgets everything. A second build needs %s and %s.\n" % [Growth.TWO_BUILDS[0][2], Growth.TWO_BUILDS[1][2]] + _table(["Pool", "Opens it"], rows)
+	t += _head("At home") + "A Training Ground grants another training from Foundation, and a second with harmony from Core. It favours Kin offers on matching ground. A matching grade 2 zone favours Element, a landmark favours own skills and a Lotus Pool favours foreign skills. Two harmonious neighbours add a skill option and a flexible slot. Unsupported choices rest until their requirements return. The Heart gives one resident all basic pools and both training bonuses. A Pavilion grants one tamer rise, two with harmony. A second build needs %s and %s.\n" % [Growth.TWO_BUILDS[0][2], Growth.TWO_BUILDS[1][2]] + _table(["Pool", "Opens it"], rows)
 	rows = []
 	for k in 3:
 		rows.append(["[b]%s[/b]" % NxContent.TALENT_NAMES[k], k + 1, "%d of 100" % NxContent.TALENT_ODDS[k]])

@@ -18,14 +18,13 @@ After playing:
 - **Acting first:** one against one with the same monster the side that acts second won 126 of 168 (S080); whether that is felt, and whether anything balances it.
 - **Play:** is Normal fair? Is there room to move? Is 1 immediate damage once per skill per turn enough? Do Flow Step and Last Stand earn their slots?
 - **Speed:** whether a fixed Speed makes a species interesting or a slow one hopeless.
-- **The Training Ground:** what it does, now that a home opens the stats.
 - **The battle pills** (HP, Movement, AP for good): whether they stay beside training.
 
 ## To confirm (chosen without the user)
 
-- **Numbers:** HP 3 to 5 by species, 3 Flows; AP 3 from Core on; two upgrades a skill; the Speed of all species.
+- **Numbers:** 3 Flows, three upgrades a skill, the Speed of all species.
 - **The entries of the pools:** which two upgrades each Kin and which three each Element has, and their names; the first two upgrades and the first mastery of every own skill.
-- **Presets:** Boulder and Nest trade HP for Movement and carry Maul or Gust. Duskviper, Reedtoad and Razorgrass replace Emberspit, Drownlily and Bellwarden in the draw. Both ways spend slot one on 1 AP attacks (2 AP before that).
+- **Presets:** whether the twelve Random Battle species represent both routes adequately.
 - **Choices:** Raincrane takes Flow Step instead of Strong Rain Hook. Rootcrag and Seedspinner have Last Stand instead of Broad Trunk and Fresh Shoots. Normal is the default. Easy and Normal plan 2 and 4 actions with search budgets of 120 and 600.
 - **Talent:** 1, 2 or 3 foreign skills to choose from, one taken at most; a Lotus Pool gives the two skills of the Element of its zone.
 - **The paths of a Statue** (Call, Plinth) and the masteries of Kins, Elements and stat branches are gone.
