@@ -19,12 +19,14 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 State of 2026-12-31 on `main`. Read T123 and T91 first, then battle/battle.md §2 and §4, battle/monsters.md §6 and inner_world/inner_world.md §5.
 
 - **Goal:** tactical 3 vs 3 of 2–4 rounds, two ways to win, species playable in different ways, lasting growth with the inner world.
-- **Decided and built** (all trials, [decisions.md](decisions.md)): a training is a step or two steps for one; at most 10 HP, 3 Movement, 5 AP, 4 Power; Movement new in every turn, 1 at the start; 1 Power at the start; no natural Power at Foundation; a side loses with its last Statue, in Random Battle too (the switch for two fallen Statues stays in the setup as a trial, off); the aptitude gives one step at Foundation; fixed places in a draw; the signature skill and the Statue trait take no passive place.
+- **Decided and built** (trials but for what is final below, [decisions.md](decisions.md)): a training is a step or two steps for one; at most 10 HP, 3 Movement, 5 AP, 4 Power; 1 Movement and 1 Power at the start; no natural Power at Foundation; the switch for two fallen Statues is still in the setup, off; the aptitude gives one step at Foundation; fixed places in a draw; the signature skill and the Statue trait take no passive place.
 - **Put off by the user:** what is learned stays, until battle and progression work (T123); the rule files still describe resting.
-- **Measured** (bots on Normal, indications only): S086 and S087 with the Movement store; S088 compared Power and the win rule: with the last Statue and a Power less 3.8 to 4.7 rounds, the hunter at 38 to 46 of 100. Not measured with Movement per turn.
+- **Measured** (bots on Normal, indications only): S088, last Statue and a Power less: 3.8 to 4.7 rounds, the hunter at 38 to 46 of 100. Not measured with Movement per turn.
 - **Also built after the review:** offers stay drawn; both own masteries offered at Immortal, one taken; no Last Stand; a slip of Easy or Normal never costs its own side; leftovers deleted.
 - **Independent review:** [analysis](analyses/2026-12-30-statue-power-review.md); its resting machinery goes with “what is learned stays”.
 - **Reading test:** [analysis](analyses/2026-12-30-battle-reading-test.md), T124 added skill symbols, HP and Power previews and help sections. Combat unchanged.
+- **Final since 2026-12-31:** announce and push, 3 vs 3 on 7 × 7, no healing, auras or traps, Movement per turn, loss with the last Statue. One Copy and Kin/Element stay open.
+- **Outside view:** [analysis](analyses/2026-12-31-battle-outside-view.md) with leftovers, a test set of 8 and the conflict of battle and growth; its clean-up is not ordered yet.
 - **Checked:** gdUnit 241/241, focused 23/23. Headless shader errors outside battle.
 - **Next, in this order:**
   1. **User:** play Easy, then Normal, early (ranks 0 to 3) and late (12 to 15); grow a monster at home and spar with it (T123, T91).
@@ -42,13 +44,14 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
 | 1 | Battle skills: Wail, Mite Bite and Leech Tide announce 1 damage instead of 2; Thrash moves nobody from the square ahead | keep 1 for Leech Tide and Wail, look at Mite Bite; Thrash a line of 2 | T123 |
-| 2 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
-| 3 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
-| 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 5 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
-| 6 | Frame: the 16 parts of the milestones; skills for the overworld | the examples in the task | T67 |
-| 7 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
-| 8 | What does each legacy piece give? | Tamer growth, occasional travel techniques | T84 |
+| 2 | Battle: whether a Copy may gain HP in a battle (Wood’s attack, Feast, Healing Water) although nothing heals | allowed, never called healing | T123 |
+| 3 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
+| 4 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
+| 5 | Inner world: what a fitting home gives, time, yield and arrays of parts, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
+| 6 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
+| 7 | Frame: the 16 parts of the milestones; skills for the overworld | the examples in the task | T67 |
+| 8 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
+| 9 | What does each legacy piece give? | Tamer growth, occasional travel techniques | T84 |
 
 ## Waiting for the User
 

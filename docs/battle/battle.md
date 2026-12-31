@@ -2,7 +2,7 @@
 
 **Announce and push:** turn-based, deterministic, nothing hidden.
 
-- **Status:** [built](../../godot/README.md), working values pending play (T122).
+- **Status:** [built](../../godot/README.md). Decided: announce and push (§1), three against three on 7 × 7 and the loss with the last Statue (§4), Movement new in every turn (§3), no healing, auras or traps (§5). All else are working values pending play (T123).
 
 ## 1. The Idea
 
@@ -107,6 +107,7 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 - **An announced attack** deals its damage, usually 2 before upgrades, to every Copy in its squares and takes Power from every Statue in them. Many do one thing besides.
 - **A light mark** is a part of an announced attack that deals 1 damage to a Copy and takes no Power.
 - **A skill hits everyone in its squares, the own side too.**
+- **Nothing heals,** and there are no auras and no traps. A few effects give a Copy more HP than it came with.
 - **Nothing else hurts,** no push and no ground, but by a few passives and masteries.
 - **Stealing:** AP and Movement are missing in the next turn of who was struck, AP 1 a turn at most.
 - **From elsewhere:** a few skills go out from the own Statue or another own Copy; an announced one follows that body and lapses when that body or the announcing Copy falls.

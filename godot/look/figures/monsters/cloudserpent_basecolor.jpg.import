@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ciiu5aok3ahv1"
-path="res://.godot/imported/cloudserpent_basecolor.jpg-2d6196bcdde38630bf40a302690f688d.ctex"
+path.s3tc="res://.godot/imported/cloudserpent_basecolor.jpg-2d6196bcdde38630bf40a302690f688d.s3tc.ctex"
+path.etc2="res://.godot/imported/cloudserpent_basecolor.jpg-2d6196bcdde38630bf40a302690f688d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "98e3d9e8d8331a966198cd09432420a5"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://look/figures/monsters/cloudserpent_basecolor.jpg"
-dest_files=["res://.godot/imported/cloudserpent_basecolor.jpg-2d6196bcdde38630bf40a302690f688d.ctex"]
+dest_files=["res://.godot/imported/cloudserpent_basecolor.jpg-2d6196bcdde38630bf40a302690f688d.s3tc.ctex", "res://.godot/imported/cloudserpent_basecolor.jpg-2d6196bcdde38630bf40a302690f688d.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

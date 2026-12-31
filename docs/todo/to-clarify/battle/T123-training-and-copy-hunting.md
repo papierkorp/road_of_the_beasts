@@ -1,7 +1,7 @@
 # T123 · Natural Growth, Training and Hunting Copies
 
-**Decided:** [Four steps and natural growth, A step or two for one, Movement new in every turn again, Lost with the last Statue and a Power less, A step of the aptitude, Fixed places in a draw, The Statue trait takes no place, What is learned stays, Specialisation, Exposed in one sentence, Two own masteries to choose, A slip never costs its own side](../../../decisions.md), [growth](../../../battle/monsters.md#6-growth), [Movement](../../../battle/battle.md#2-statue-and-copies).
-**Built/Measured:** trainings of a step or two for one with the most a stat can be; Movement new in every turn, 1 at the start, 3 at most; 1 Power at the start, 4 at most; lost with the last Statue; one step of the aptitude; fixed places for the first Minor, the third and the mastery; only offers that can work; no passive place for the own skill and the Statue trait. Not built: what is learned stays. Bot runs only, S086 to S088 (Normal); nothing of it played.
+**Decided:** [Four steps and natural growth, A step or two for one, Movement new in every turn again, Lost with the last Statue and a Power less, A step of the aptitude, Fixed places in a draw, The Statue trait takes no place, What is learned stays, Specialisation, What is final in the battle, Exposed in one sentence, Two own masteries to choose, A slip never costs its own side](../../../decisions.md), [growth](../../../battle/monsters.md#6-growth), [Movement](../../../battle/battle.md#2-statue-and-copies).
+**Built/Measured:** trainings of a step or two for one with the most a stat can be; one step of the aptitude; fixed places for the first Minor, the third and the mastery; only offers that can work; no passive place for the own skill and the Statue trait. Not built: what is learned stays. Bot runs S086 to S088 (Normal); the user has played parts of it.
 **Prerequisites:** none.
 **Sources:** T122, T91, T96, T107, T87, [vision](../../../vision.md), [battle](../../../battle/battle.md), [growth](../../../battle/monsters.md#6-growth), [home](../../../inner_world/inner_world.md#growing-at-home), the second review in [analyses](../../../analyses/).
 
@@ -10,13 +10,16 @@
 1. **Announced attacks of 1 damage.** Wail, Mite Bite and Leech Tide announce 1 instead of 2, against the even start. Draft: keep it for Leech Tide and Wail, which do more besides; look at Mite Bite.
 2. **Thrash** (Sweep, pulls 1) moves nobody from the square ahead, for its user stands there; only the two corners move, straight back. Draft: a line of 2, after a look at Claw Grip of Aquatic; and arrows in the preview for every pull, squares without effect paler.
 
+3. **HP gained in a battle.** Nothing heals (final), but Wood’s attack and passives such as Feast or Healing Water give a Copy more HP, current and most. Draft: allowed, but never called healing.
+
 ## Waiting for the user's battles, early and late
 
 - **What is learned stays** is put off by the user until battle and progression work; then: for the tamer too (its last rise without its Pavilion)? nothing forgotten at home until the pill, the battle setup free? extra trainings stay when a Training Ground goes? Draft: yes to all three.
 
 - **Played:** are Easy and Normal beatable, and at which ranks not?
 - **The new training:** is the trade chosen of one's own accord, does one stat always win (2 AP for 2 HP early?), does the choice stay open to the end?
-- **Movement per turn with 1 at the start:** does the hunter reach a Copy, and is 3 at most enough?
+- **Room for growth:** do the two presets of Emberfang play differently in one team at ranks 3 and 12? On it hang one Copy for each Statue and the division of Kin and Element.
+- **Movement, numbers only:** does 1 at the start reach a Copy, is 3 at most enough?
 - **Start A:** is a Kin skill taken at the first Minor, and can the start now answer an attack?
 - How often can a hunter reach an exposed Statue before replacement, now with 1 Power at the start?
 - Timing of exposure, swallowed Copies, friendly fire, no Bodyguard or tamer Bond on exposed Strikes, Split requiring spare Power. Check whether these interactions are legible.
@@ -26,7 +29,7 @@
 
 - **Natural growth:** the same for all, Foundation 1 HP, Core 1 HP and 1 AP, Immortal 1 HP; names of the trainings (Vitality, Swiftness, Focus, Firm Stone, “… over …”).
 - **Training:** checked against natural growth at Immortal and training alone; body bonuses and skills are cut at the most afterwards, so a training can be partly lost on a species with a body bonus.
-- **Stats:** a step of Movement is 1, at most 3; Power at most 4 (one less, as the start).
+- **Stats:** Power at most 4 (one less, as the start).
 - **Review:** Deep Roots (1 Power more) for Rootcrag and Wind-Sown (a Copy 1 round sooner) for Seedspinner in place of Last Stand; a slip counts as harm what its own side lost in HP or Power during the turn.
 - **Majors:** the mastery takes no passive place either; Minor passives need a free place too; a wild monster takes a Kin skill with its first Minor.
 - Draw bonuses and the influence of Pagoda decorations on the aptitude; hatching from the first two residents without costs.

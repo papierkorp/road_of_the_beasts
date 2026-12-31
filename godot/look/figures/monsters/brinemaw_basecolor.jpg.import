@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://sj2btw4q3ksc"
-path="res://.godot/imported/brinemaw_basecolor.jpg-dce4d5b9e17eb565d26b91d4cde50a9e.ctex"
+path.s3tc="res://.godot/imported/brinemaw_basecolor.jpg-dce4d5b9e17eb565d26b91d4cde50a9e.s3tc.ctex"
+path.etc2="res://.godot/imported/brinemaw_basecolor.jpg-dce4d5b9e17eb565d26b91d4cde50a9e.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "cca626ffdd1258bbe7e209677c1ec84f"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://look/figures/monsters/brinemaw_basecolor.jpg"
-dest_files=["res://.godot/imported/brinemaw_basecolor.jpg-dce4d5b9e17eb565d26b91d4cde50a9e.ctex"]
+dest_files=["res://.godot/imported/brinemaw_basecolor.jpg-dce4d5b9e17eb565d26b91d4cde50a9e.s3tc.ctex", "res://.godot/imported/brinemaw_basecolor.jpg-dce4d5b9e17eb565d26b91d4cde50a9e.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +42,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
