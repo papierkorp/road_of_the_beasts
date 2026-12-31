@@ -12,6 +12,5 @@ look_color = Color(0.6, 0.75, 0.7, 1)
 kin = &"kin_swarm"
 element = &"elem_wind"
 signature = &"locustcloud"
-attacks = Array[StringName]([&"strike"])
 speed = 78
 masteries = Array[Dictionary]([{"name": "Gale Front", "effect": "push", "value": 2}, {"name": "Plague", "effect": "copies", "value": 1, "more": [{"effect": "twist", "value": "clutch"}]}])

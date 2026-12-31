@@ -12,6 +12,5 @@ look_color = Color(0.35, 0.6, 0.35, 1)
 kin = &"kin_swarm"
 element = &"elem_wood"
 signature = &"silkthread"
-attacks = Array[StringName]([&"strike"])
 speed = 76
 masteries = Array[Dictionary]([{"name": "Web Anchor", "effect": "trait", "value": "threadhold"}, {"name": "Hatchlings", "effect": "copies", "value": 1}])

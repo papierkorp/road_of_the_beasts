@@ -12,6 +12,5 @@ look_color = Color(0.35, 0.6, 0.35, 1)
 kin = &"kin_beast"
 element = &"elem_wood"
 signature = &"bearstrength"
-attacks = Array[StringName]([&"announced"])
 speed = 27
 masteries = Array[Dictionary]([{"name": "Great Bear", "effect": "trait", "value": "greatbear"}, {"name": "Long Sleep", "effect": "trait", "value": "longsleep"}])

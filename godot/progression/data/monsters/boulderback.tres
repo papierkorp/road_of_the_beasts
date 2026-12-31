@@ -12,6 +12,5 @@ look_color = Color(0.52, 0.44, 0.34, 1)
 kin = &"kin_scaled"
 element = &"elem_earth"
 signature = &"bouldershell"
-attacks = Array[StringName]([&"announced"])
 speed = 38
 masteries = Array[Dictionary]([{"name": "Rolling Boulder", "effect": "trait", "value": "trample", "more": [{"effect": "movement", "value": 1}]}, {"name": "Mountain Shell", "effect": "trait", "value": "heavy"}])

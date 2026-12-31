@@ -34,7 +34,7 @@ Alchemy, smithing and arrays: what each makes, how, and from what.
 | World: World-Widening | a further piece of land | rare | 1 |
 | World: Swiftness, Calm Mind | faster walking; more from enlightenment | for a time | 1 |
 
-- **Battle pills** are proposals outside the growth trial. They are excluded from natural growth, training and the playable build pending T87 and T122.
+- **Battle pills** are proposals outside the growth trial. They are not in the drawn tree or the playable build (T87).
 
 | Material | Kinds | Used by |
 |---|---|---|

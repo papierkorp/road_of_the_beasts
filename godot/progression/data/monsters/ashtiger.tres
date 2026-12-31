@@ -12,6 +12,5 @@ look_color = Color(0.56, 0.34, 0.28, 1)
 kin = &"kin_beast"
 element = &"elem_fire"
 signature = &"tigerpounce"
-attacks = Array[StringName]([&"strike"])
 speed = 50
 masteries = Array[Dictionary]([{"name": "Over Their Heads", "effect": "trait", "value": "tigerpounceover"}, {"name": "Fresh Prey", "effect": "trait", "value": "tigerpouncefree"}])

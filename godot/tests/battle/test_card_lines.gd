@@ -25,7 +25,7 @@ func test_every_skill_of_the_game_has_facts_and_short_lines() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	for id in NxContent.species_ids():
-		var cards := NxBuild.monster(Growth.random_monster(id, 15, rng), true).skills
+		var cards := NxBuild.monster(Growth.random_monster(id, 12, rng)).skills
 		for c: Dictionary in cards + ([NxContent.card(NxContent.species(id).signature)] as Array[Dictionary]):
 			_fits(c.name, CardLines.facts(c))
 			for line in CardLines.extras(c):

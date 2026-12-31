@@ -237,7 +237,8 @@ func test_the_words_of_the_cards_and_the_special_shapes() -> void:
 	for shape: StringName in BattleTerms.SPECIAL_NEXT:             # the larger form holds the smaller one
 		for c: Vector2i in BattleTerms.SHAPES[shape]:
 			assert_bool(BattleTerms.SHAPES[BattleTerms.SPECIAL_NEXT[shape]].has(c)).is_true()
-	var u := NxBuild.unit(NxContent.species(&"emberspit"), {"own_up1": "firespit", "own_mastery": ""})
+	var spit := NxContent.species(&"emberspit")
+	var u := NxBuild.unit(spit, 4, NxContent.own_nodes(spit).filter(func(n: Dictionary) -> bool: return n.id in ["own_up1", "own_mastery"]).map(NxDrawnTree._entry.bind("own")))
 	assert_array(u.skills[0].twists).is_equal([&"splash"])
 	assert_that(u.skills[0].also).is_equal(&"lobany")
 
@@ -245,7 +246,7 @@ func test_the_words_of_the_cards_and_the_special_shapes() -> void:
 ## The own skill of `id` as its mastery `k` leaves it.
 func _mastered(id: StringName, k: int) -> Dictionary:
 	var sp := NxContent.species(id)
-	var u := NxBuild.unit(sp, {})
+	var u := NxBuild.unit(sp)
 	for change: Dictionary in [sp.masteries[k - 1]] + sp.masteries[k - 1].get("more", []):
 		NxBuild._apply_node(u, NxContent.own_change(sp, change))
 	return u.skills.filter(func(c: Dictionary) -> bool: return c.id == sp.signature)[0]

@@ -302,7 +302,10 @@ func test_a_step_pushes_on_what_is_in_the_way() -> void:
 	x.step(0)
 	assert_array([x.units[2].pos, x.units[3].pos]).is_equal([Vector2i(3, 3), Vector2i(3, 2)])
 	x.step(0)
-	assert_bool(x.can_step(0)).is_false()                          # its Statue stands behind the enemy
+	x.units[2].pace = 9
+	assert_bool(x.step(0)).is_true()                               # its Statue stands behind the enemy, who goes onto it
+	assert_array([x.units[2].pos, x.units[3].pos, x.units[1].pos]).is_equal([Vector2i(3, 1), Vector2i(3, 0), Vector2i(3, 0)])
+	assert_bool(x.can_step(0)).is_false()                          # the edge
 	x = _duel([&"trample"], [], {Vector2i(4, 4): NxBattle.BLOCK})   # a Block too
 	x.step(1)
 	assert_that(x.units[2].pos).is_equal(Vector2i(4, 4))

@@ -11,7 +11,7 @@ How the game is built anew in its own repository: modules, data, interfaces, fol
 ## 1. Principles
 
 1. **One folder per system, dependencies one way:** `app → overworld → progression → battle`, with `look` beside them, on which all may build. A folder holds everything of its system (scripts, scenes, pictures, models) and could be taken into another project with the folders it names. **The battle is told everything it uses:** it defines what a fighter, a tamer and a setup look like (`BattleSetup`), takes them finished and hands back only a result; it does not know how a fighter grew, and no overworld, save or menu. Each of the folders starts on its own scene. A test checks every border (`tests/test_borders.gd`).
-   **There is one progression** for monsters and the tamer: the battle uses what it builds, the overworld changes a monster only through it; the inner world only says what helps a monster, points, slots and the bond are reckoned in `progression`.
+   **There is one progression** for monsters and the tamer: the battle uses what it builds, the overworld changes a monster only through it; the inner world only says what helps a monster, the tree and the bond are reckoned in `progression`.
 2. **The rules know no view.** The battle is plain data and code without Nodes: it runs headless, in tests, in the AI and in `sim`.
 3. **One definition of each thing.** Each species, skill, branch and tamer skill is one Resource in `data/`, and nothing holds a second copy.
 4. **Typed data, not dictionaries.** Cards, nodes, upgrades and events are classes with typed fields; ids are `StringName`, each set listed once ([§3](#3-content-progressiondefinitions)).
@@ -33,7 +33,7 @@ project/
   progression/            monsters, elements, trees, the tamer: used in battle, changed in the overworld
     data/                 one folder per kind: monsters/ skills/ pools/ tamer_skills/
     definitions/          the classes of the data, every set of ids and the registry that loads them
-    growth/               the records, points and slots, the draw, the builder of a fighter
+    growth/               the records, the drawn tree, the builder of a fighter
     screens/              card/ (where nodes are learned), setup/, overview/
   overworld/              world/ map/ player/ interior/ inner_world/ and the crafts, each with its pictures
   look/                   figures/ (bodies, models and pictures of every monster), effects/, ui/ (theme, pause menu)
@@ -75,11 +75,11 @@ The single monster and the tamer as the save keeps them, and the builder that tu
 
 | Class | What it holds |
 |---|---|
-| `MonsterRecord` | species id; what it drew at spawn (talent, foreign skills); its rank; its points, its slots and the skill each upgrade goes on; what each pool is bound to; whether it is bound to the Heart; the skills it carries |
+| `MonsterRecord` | species id; what it drew at spawn (talent, foreign skills); its rank; its tree and the choices of each build; whether it is bound to the Heart |
 | `TamerRecord` | its rank; the skills learned and carried; the upgrades and passives taken |
-| `Growth` | stages and steps, points and slots, the rises of the tamer, what opens a pool, what good feng shui gives, the bond ([monsters.md §6](battle/monsters.md#6-growth), [tamer.md §2](battle/tamer.md#2-stages)) |
-| `Spawner` | draws a new `MonsterRecord` for a species with a given rng: talent and foreign skills, and for a wild one its points and slots |
-| `Builder` | `fighter(record) -> Fighter` and `tamer(record) -> TamerLoadout`; checks the record against growth (points, slots, stages) |
+| `Growth` | stages and ranks, the tree and its choices, the rises of the tamer, what the home opens ([monsters.md §6](battle/monsters.md#6-growth), [tamer.md §2](battle/tamer.md#2-stages)) |
+| `Spawner` | draws a new `MonsterRecord` for a species with a given rng: talent and tree, and for a wild one its choices |
+| `Builder` | `fighter(record) -> Fighter` and `tamer(record) -> TamerLoadout`; checks the record against growth |
 
 **What the battle gets: `Fighter`** (immutable once built)
 
@@ -90,7 +90,7 @@ The single monster and the tamer as the save keeps them, and the builder that tu
 **`TamerLoadout`:** the carried tamer skills as `TamerCard` (upgrades applied, uses per battle), uses per battle in all, passives.
 
 - **A record names by id** its species, nodes and skills and embeds no definition: the save stays small, and a changed definition acts on monsters already caught.
-- **Only progression changes a record:** its functions (fill a slot, empty it, raise a stat, add a step, carry a skill, learn a tamer skill) check the rules; the overworld and the setup screen call them, nothing writes a field directly.
+- **Only progression changes a record:** its functions (take an entry, undo one, add a rank, learn a tamer skill) check the rules; the overworld and the setup screen call them, nothing writes a field directly.
 
 The builder is the only code that reads pools and nodes; the battle reads only `Fighter` and `TamerLoadout`. A record of the save, a setup screen, a wild monster and a test all reach the battle the same way.
 

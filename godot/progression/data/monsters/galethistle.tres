@@ -12,6 +12,5 @@ look_color = Color(0.66, 0.6, 0.74, 1)
 kin = &"kin_flora"
 element = &"elem_wind"
 signature = &"windsown"
-attacks = Array[StringName]([&"announced"])
 speed = 38
 masteries = Array[Dictionary]([{"name": "Thistledown", "effect": "trait", "value": "aloft"}, {"name": "Rich Harvest", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "ashes"}]}])

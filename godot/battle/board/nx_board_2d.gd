@@ -342,7 +342,7 @@ func _draw_plate(n: Node2D, u: NxUnit) -> void:
 		var text := u.mould.name.to_upper() + (" !" if exposed else "")
 		var fs := int(_t * 0.15)
 		var tw := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var under := battle.ghosts and battle.stander_at(u.pos) != null
+		var under := battle.stander_at(u.pos) != null
 		if under:                               # the Copy on it has the middle of the square: its Power goes to the side
 			text = "!" if exposed else ""
 		n.draw_string_outline(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 8, Color(UiTheme.PAPER_LIGHT, 0.95))
@@ -551,7 +551,7 @@ func refresh() -> void:
 				(_blocks[p] as Node2D).visible = is_block
 	for i in _pieces.size():
 		var piece := _pieces[i]
-		if battle.units[i].statue and battle.ghosts:      # a ghost, all but gone under who stands on it
+		if battle.units[i].statue:      # a ghost, all but gone under who stands on it
 			(piece.get_node("Sprite") as Node2D).modulate.a = 0.55 if battle.stander_at(battle.units[i].pos) == null else 0.15
 		(piece.get_node("Base") as Node2D).queue_redraw()
 		(piece.get_node("Plate") as Node2D).queue_redraw()

@@ -12,6 +12,5 @@ look_color = Color(0.46, 0.28, 0.48, 1)
 kin = &"kin_flora"
 element = &"elem_shadow"
 signature = &"nightbloom"
-attacks = Array[StringName]([&"announced"])
 speed = 38
 masteries = Array[Dictionary]([{"name": "Early Dusk", "effect": "trait", "value": "earlydusk"}, {"name": "Closed Bud", "effect": "trait", "value": "veil", "more": [{"effect": "trait", "value": "veilcall"}]}])

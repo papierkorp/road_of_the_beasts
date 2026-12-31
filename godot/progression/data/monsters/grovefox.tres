@@ -12,6 +12,5 @@ look_color = Color(0.35, 0.6, 0.35, 1)
 kin = &"kin_spirit"
 element = &"elem_wood"
 signature = &"bewitch"
-attacks = Array[StringName]([&"announced"])
 speed = 43
 masteries = Array[Dictionary]([{"name": "Fox Mask", "effect": "trait", "value": "witchturn"}, {"name": "Nine Tails", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "prowl"}]}])

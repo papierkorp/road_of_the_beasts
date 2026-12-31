@@ -12,6 +12,5 @@ look_color = Color(0.4, 0.38, 0.26, 1)
 kin = &"kin_beast"
 element = &"elem_wood"
 signature = &"trample"
-attacks = Array[StringName]([&"strike"])
 speed = 44
 masteries = Array[Dictionary]([{"name": "Deep Thicket", "effect": "twist", "value": "block"}, {"name": "Bristles", "effect": "trait", "value": "sting"}])

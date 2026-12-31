@@ -1,8 +1,8 @@
 # T122 · Points and Slots, a Trial
 
+**Closed:** accepted into `main`; points and slots replaced by the drawn tree (T127), the open points on play stand in T123.
 **Decided:** as a trial in the branch `statue-power`: the Power of a Statue, one Copy for each, Movement new in every turn, Speed by species, damage at once of 1, [growth under T123](../../../battle/monsters.md#6-growth) ([decisions.md](../../../decisions.md), the rows “a trial” that are not replaced).
 **Built/Measured:** rules, data, growth, inner world, AI, screens, help, measuring tool ([battle.md](../../../battle/battle.md), [monsters.md](../../../battle/monsters.md), [inner_world.md §5](../../../inner_world/inner_world.md#growing-at-home)); 17 species with two presets, all in Random Battle. S080 predates the first playtest changes. The board was easier to read.
-**Waiting for:** another Random Battle playtest with clearable Flows, revised presets, hover highlights and AI levels.
 **Prerequisites:** none.
 **Replaces:** T109, T118.
 

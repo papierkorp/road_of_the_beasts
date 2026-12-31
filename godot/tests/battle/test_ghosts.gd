@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The trial of the Statue as a ghost (T125, `NxBattle.ghosts`), and the warning of a skill that would do nothing.
+## A Statue is a ghost: a Copy may stand on it and nothing lies under it. And the warning of a skill that would do nothing.
 
 const NORTH := 0
 const EAST := 1
@@ -13,6 +13,9 @@ const CARDS := {
 	&"rush": {kind = &"dash", cost = 1, damage = 1, push = 0, shape = &"front", reach = 3, strike = true},
 	&"rend": {kind = &"surge", cost = 1, damage = 2, push = 0, shape = &"front"},
 	&"brook": {kind = &"terrain", cost = 1, damage = 0, push = 0, shape = &"front", lays = &"flow"},
+	&"tug": {kind = &"strike", cost = 1, damage = 0, push = -1, shape = &"far"},
+	&"passage": {kind = &"castle", cost = 1, damage = 0, push = 0, shape = &"front", reach = 4},
+	&"roots": {kind = &"walk", cost = 1, damage = 0, push = 0, shape = &"front", reach = 1},
 	&"wall": {kind = &"terrain", cost = 1, damage = 0, push = 0, shape = &"front"},
 }
 
@@ -32,10 +35,9 @@ func _monster(name: String, speed: int, skills: Array) -> NxUnit:
 
 
 ## 7 × 7, empty: the Statue of A at (3, 5), of B at (3, 1), their Copies, units 2 and 3, on `a` and `b`; A acts.
-func _duel(skills: Array, a: Vector2i, b: Vector2i, ghosts := true) -> NxBattle:
+func _duel(skills: Array, a: Vector2i, b: Vector2i) -> NxBattle:
 	NxBattle.SIZE = 7
 	var x := NxBattle.new()
-	x.ghosts = ghosts
 	x.terrain.resize(49)
 	var ma := _monster("A", 9, skills)
 	var mb := _monster("B", 1, [&"shove"])
@@ -58,19 +60,14 @@ func test_a_copy_comes_on_its_ghost_and_beside_it_when_that_is_taken() -> void:
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 5))
 	x._call_copy(x.units[0])
 	assert_that(x.units[4].pos).is_equal(Vector2i(3, 4))
-	x = _duel([&"shove"], NxBattle.NOWHERE, NxBattle.NOWHERE, false)
-	assert_that(x.units[2].pos).is_equal(Vector2i(3, 4))
 
 
-func test_a_copy_steps_on_an_enemy_ghost_and_only_there_with_the_trial() -> void:
-	for on: bool in [true, false]:
-		var x := _duel([&"shove"], Vector2i(3, 2), Vector2i(0, 0), on)
-		assert_bool(x.step(NORTH)).is_equal(on)
-		assert_bool(x.clone().ghosts).is_equal(on)
-		if on:
-			assert_object(x.unit_at(Vector2i(3, 1))).is_same(x.units[2])
-			assert_object(x.statue_at(Vector2i(3, 1))).is_same(x.units[1])
-			assert_bool(x.step(NORTH)).is_true()
+func test_a_copy_steps_on_an_enemy_ghost_and_off_it() -> void:
+	var x := _duel([&"shove"], Vector2i(3, 2), Vector2i(0, 0))
+	assert_bool(x.step(NORTH)).is_true()
+	assert_object(x.unit_at(Vector2i(3, 1))).is_same(x.units[2])
+	assert_object(x.statue_at(Vector2i(3, 1))).is_same(x.units[1])
+	assert_bool(x.step(NORTH)).is_true()
 
 
 func test_two_copies_never_share_a_ghost() -> void:
@@ -132,24 +129,69 @@ func test_nothing_is_laid_on_a_ghost_even_under_a_copy() -> void:
 
 
 func test_a_skill_that_would_do_nothing_is_known_before() -> void:
-	for on: bool in [true, false]:
-		var x := _duel([&"gust", &"rend"], Vector2i(2, 3), Vector2i(3, 3), on)
-		assert_bool(NxAi.idle(x, 0, EAST)).is_true()        # it stands too near
-		assert_bool(NxAi.idle(x, 1, SOUTH)).is_false()      # an announced attack may wait on nobody
-		x.units[3].pos = Vector2i(4, 3)
-		assert_bool(NxAi.idle(x, 0, EAST)).is_false()
-		x.put_ground(Vector2i(5, 3), NxBattle.BLOCK)
-		assert_bool(NxAi.idle(x, 0, EAST)).is_true()        # it cannot be moved
-		assert_that(x.units[3].pos).is_equal(Vector2i(4, 3))
+	var x := _duel([&"gust", &"rend"], Vector2i(2, 3), Vector2i(3, 3))
+	assert_bool(NxAi.idle(x, 0, EAST)).is_true()            # it stands too near
+	assert_bool(NxAi.idle(x, 1, SOUTH)).is_false()          # an announced attack may wait on nobody
+	x.units[3].pos = Vector2i(4, 3)
+	assert_bool(NxAi.idle(x, 0, EAST)).is_false()
+	x.put_ground(Vector2i(5, 3), NxBattle.BLOCK)
+	assert_bool(NxAi.idle(x, 0, EAST)).is_true()            # it cannot be moved
+	assert_that(x.units[3].pos).is_equal(Vector2i(4, 3))
 
 
 ## The own Statue between them changes nothing.
 func test_gust_pushes_over_a_statue() -> void:
-	for on: bool in [true, false]:
-		var x := _duel([&"gust"], Vector2i(3, 3), Vector2i(3, 5), on)
-		x.units[0].pos = Vector2i(3, 4)
-		x.use_skill(0, SOUTH)
-		assert_that(x.units[3].pos).is_equal(Vector2i(3, 6))
+	var x := _duel([&"gust"], Vector2i(3, 3), Vector2i(3, 5))
+	x.units[0].pos = Vector2i(3, 4)
+	x.use_skill(0, SOUTH)
+	assert_that(x.units[3].pos).is_equal(Vector2i(3, 6))
+
+
+## A Flow at `at` is gone and the Statue of A stands there.
+func _stands_plain(x: NxBattle, at: Vector2i) -> void:
+	assert_that(x.units[0].pos).is_equal(at)
+	assert_int(x.ground(at)).is_equal(NxBattle.PLAIN)
+
+
+func test_a_flow_vanishes_where_a_statue_comes_to_stand() -> void:
+	for flow in 4:
+		var x := _duel([&"passage"], Vector2i(3, 4), Vector2i(0, 0))
+		x.terrain[x._at(Vector2i(3, 4))] = NxBattle.FLOW_N + flow
+		x.use_skill(0, NORTH)
+		_stands_plain(x, Vector2i(3, 4))
+		assert_that(x.units[2].pos).is_equal(Vector2i(3, 5))
+		x = _duel([&"roots"], Vector2i(0, 4), Vector2i(0, 0))
+		x.terrain[x._at(Vector2i(2, 5))] = NxBattle.FLOW_N + flow
+		x.use_skill(0, NORTH, Vector2i(2, 5))
+		_stands_plain(x, Vector2i(2, 5))
+
+
+func test_a_pushed_and_a_pulled_statue_clears_the_flow_it_comes_on() -> void:
+	for id: StringName in [&"shove", &"tug"]:
+		var x := _duel([id], Vector2i(3, 6) if id == &"shove" else Vector2i(3, 2), Vector2i(0, 0))
+		x.units[0].mould.statue_moves = true
+		x.terrain[x._at(Vector2i(3, 4))] = NxBattle.FLOW_N + EAST
+		x.units[0].pos = Vector2i(3, 5)
+		if id == &"tug":                                       # it stands two squares behind the Flow
+			x.units[2].pos = Vector2i(3, 3)
+		x.use_skill(0, NORTH if id == &"shove" else SOUTH)
+		_stands_plain(x, Vector2i(3, 4))                       # not carried on either
+
+
+## Nobody advances in a row that cannot: the Copy on the other Statue is not pushed off it first.
+func test_a_statue_is_stopped_by_a_statue_and_leaves_the_copy_on_it() -> void:
+	var x := _duel([&"shove"], Vector2i(3, 3), Vector2i(3, 1))
+	x.units[0].mould.statue_moves = true
+	x.units[0].pos = Vector2i(3, 2)
+	x.use_skill(0, NORTH)
+	assert_array([x.units[0].pos, x.units[3].pos, x.units[1].pos]).is_equal([Vector2i(3, 2), Vector2i(3, 1), Vector2i(3, 1)])
+
+
+func test_the_show_board_lays_nothing_under_a_statue() -> void:
+	var x := _duel([&"shove"], Vector2i(0, 6), Vector2i(0, 0))
+	for kind: int in [NxBattle.BLOCK, NxBattle.FLOW_N]:
+		assert_bool(x.put_ground(Vector2i(3, 5), kind)).is_false()
+	assert_object(x.put_copy(1, x.units[1].mould, Vector2i(3, 5))).is_not_null()
 
 
 func _battle(seed: int) -> NxBattle:
@@ -162,12 +204,11 @@ func _battle(seed: int) -> NxBattle:
 			teams[side].append(NxBuild.monster(Growth.random_monster(ids[rng.randi_range(0, ids.size() - 1)], 12, rng)))
 	NxBattle.SIZE = 7
 	var x := NxBattle.create(teams[0], teams[1], seed)
-	x.ghosts = true
 	return x
 
 
-## Whole battles of every kind of monster: no two Copies and no two Statues ever share a square, and no Copy a Block.
-func test_battles_with_ghosts_keep_the_board_in_order() -> void:
+## Whole battles of every kind of monster: no two Copies and no two Statues ever share a square, no Copy a Block, no Statue anything.
+func test_battles_keep_the_board_in_order() -> void:
 	for seed in 6:
 		var x := _battle(seed)
 		while not x.placing.is_empty():
@@ -190,6 +231,8 @@ func test_battles_with_ghosts_keep_the_board_in_order() -> void:
 					assert_bool(seen.has(key)).override_failure_message("seed %d: two on %s" % [seed, key]).is_false()
 					seen[key] = true
 					assert_int(x.ground(u.pos)).is_not_equal(NxBattle.BLOCK)
+					if u.statue:
+						assert_int(x.ground(u.pos)).is_equal(NxBattle.PLAIN)
 
 
 func test_the_screen_warns_of_a_skill_that_hits_nobody_and_keeps_skills_apart() -> void:

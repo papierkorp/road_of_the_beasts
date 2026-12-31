@@ -12,6 +12,5 @@ look_color = Color(0.46, 0.46, 0.56, 1)
 kin = &"kin_stone"
 element = &"elem_thunder"
 signature = &"anvilblow"
-attacks = Array[StringName]([&"announced"])
 speed = 38
 masteries = Array[Dictionary]([{"name": "Heavy Hammer", "effect": "trait", "value": "juggernaut"}, {"name": "Forge Weight", "effect": "trait", "value": "braced"}])

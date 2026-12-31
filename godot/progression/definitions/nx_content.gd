@@ -9,21 +9,11 @@ const TREE_DIR := "res://progression/data/trees"
 const TAMER_SKILL_DIR := "res://progression/data/tamer_skills"
 ## The tree of the tamer (one of `TREE_DIR`).
 const TAMER_TREE := &"tamer"
-## The starting stats. A monster grows through its aptitude and training.
-const STATS := {
-	&"hp": {name = "Vitality", word = "HP", start = 2},
-	&"power": {name = "Firm Stone", word = "Power", start = 1},
-	&"movement": {name = "Swiftness", word = "Movement", start = 1},
-}
-## Starting AP.
-const AP_START := 2
 const BODY_STATS := {"hp": "HP", "movement": "Movement", "ap": "AP", "power": "Power", "speed": "Speed"}
-## Both monsters and tamers have four steps per stage.
 const STAGES: Array[String] = ["Qi Gathering", "Foundation", "Core", "Immortal"]
-const STEPS := 4
+## The steps of a stage: of a monster, whose steps are its choices, and of the tamer.
+const STEPS := 3
 const TAMER_STEPS := 4
-## The stage that opens the mastery of a monster.
-const MASTERY_STAGE := 4
 ## The ids of the two masteries of its own; a monster takes one of them.
 const MASTERY_IDS: Array[String] = ["own_mastery", "own_mastery2"]
 const SHAPE_NEXT := BattleTerms.SHAPE_NEXT
@@ -51,19 +41,15 @@ static func shape_reaches(from: StringName, to: StringName) -> bool:
 
 
 ## The pool the foreign entries of a monster are drawn from (one of `TREE_DIR`): own skills of other monsters, weaker: no
-## upgrades, no mastery, a smaller leap in a stat. Its talent (1 to 3) says how many it can choose from.
+## upgrades, no mastery, a smaller leap in a stat. Its talent (1 to 3) says at how many knots one stands.
 const SPECIAL_POOL := &"special_pool"
 ## The effects of a node that raise what a monster gives its Statue.
 const STATUE_EFFECTS: Array[String] = ["copies", "copy_rounds", "power", "statue_moves"]
 const TALENT_NAMES: Array[String] = ["Common", "Gifted", "Blessed"]
 ## Of 100 monsters that spawn, how many have talent 1, 2 and 3.
 const TALENT_ODDS: Array[int] = [60, 30, 10]
-## The kinds of skills at once that move someone, which the upgrades of a Kin fit: those that can push, those that strike
-## or hold someone (`twist`), those that go further by their `reach`.
-const PUSH_KINDS: Array[StringName] = [&"strike", &"dash", &"hold", &"swap", &"throw", &"jump", &"join", &"shot", &"burrow", &"walk", &"wake", &"gate", &"rockburst"]
-const TWIST_KINDS: Array[StringName] = [&"strike", &"dash", &"hold", &"shot", &"drive", &"swap", &"throw", &"delay"]
+## The kinds of skills that go further by their `reach`.
 const REACH_KINDS: Array[StringName] = [&"dash", &"leap", &"jump", &"drive", &"shed", &"wake", &"flight"]
-const WIDE_KINDS: Array[StringName] = [&"strike", &"hold", &"swap", &"shot", &"terrain", &"delay", &"whirl", &"gate"]
 
 ## The kinds of skills at once whose `damage` is damage to a Copy (`hits_at_once`).
 const BLOW_KINDS: Array[StringName] = [&"strike", &"dash", &"shot", &"jump", &"cord", &"flood", &"rockburst", &"blast", &"terrain"]
@@ -155,19 +141,12 @@ static func species_ids() -> Array[StringName]:
 	return ids
 
 
-## Every node of the pools of a monster: its own, its Kin, its Element, the stats and the foreign entries (`specials`).
-static func nodes(sp: NxMonster, specials: Array = []) -> Array[Dictionary]:
-	_ensure()
-	var out: Array[Dictionary] = []
-	out.append_array(own_nodes(sp))
-	out.append_array(pool_nodes(sp, sp.kin))
-	out.append_array(pool_nodes(sp, sp.element))
-	out.append_array(special_nodes(specials))
-	return out
+## Every node the tree of a monster can be drawn from: its own, its Kin, its Element and the foreign entries.
+static func nodes(sp: NxMonster) -> Array[Dictionary]:
+	return own_nodes(sp) + tree_nodes(sp.kin) + tree_nodes(sp.element) + special_pool(sp)
 
 
-## The attacks it can have: the announced one of its Element (the Void has none) and the Strike of its Kin. It always
-## carries one of them.
+## The attacks of a monster: the announced one of its Element (the Void has none) and the Strike of its Kin.
 static func attacks(sp: NxMonster) -> Array[StringName]:
 	var out: Array[StringName] = [strike(sp)]
 	if attack(sp) != &"":
@@ -175,11 +154,11 @@ static func attacks(sp: NxMonster) -> Array[StringName]:
 	return out
 
 
-## What it knows from the start beside its own skill: its attacks (`NxMonster.attacks`), the Void Stasis too.
+## What it knows from the start beside its own skill: its attacks, the Void Stasis too.
 static func innate(sp: NxMonster) -> Array[StringName]:
-	var out := attacks(sp).filter(func(id: StringName) -> bool: return sp.attacks.has(&"strike" if id == strike(sp) else &"announced"))
+	var out := attacks(sp)
 	if sp.element == &"":
-		out.append(first_skill(sp))
+		out.append(tree(sp.kin).skills[0])
 	return out
 
 
@@ -193,25 +172,20 @@ static func attack(sp: NxMonster) -> StringName:
 	return tree(sp.element).skills[0] if sp.element != &"" else &""
 
 
-## The first skill of its Kin.
-static func first_skill(sp: NxMonster) -> StringName:
-	return tree(sp.kin).skills[0]
-
-
 ## The node that teaches a skill.
-static func learn_node(id: StringName, prefix := "learn") -> Dictionary:
-	return {id = "%s_%s" % [prefix, id], name = skill(id).display_name, needs = "", effect = "learn", target = String(id), value = 0, tier = 1}
+static func learn_node(id: StringName) -> Dictionary:
+	return {id = "learn_%s" % id, name = skill(id).display_name, effect = "learn", target = String(id), value = 0, tier = 1}
 
 
-## The small pool of a monster itself: the first two upgrades of its own skill and, at Immortal, its mastery: a passive, a
-## change to its own skill or something for its Statue.
+## The small pool of a monster itself: the first two upgrades of its own skill, its two masteries (a passive, a change to its
+## own skill or something for its Statue) and the passives anybody can have.
 static func own_nodes(sp: NxMonster) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var ups := skill(sp.signature).upgrades
 	for k in mini(2, ups.size()):
 		var up: Dictionary = ups[k]
 		var given: bool = up.effect == "trait"
-		out.append({id = "own_up%d" % (k + 1), name = up.name, needs = "", effect = up.effect, target = String(up.value) if given else String(sp.signature), value = 0 if given else up.value, tier = 1})
+		out.append({id = "own_up%d" % (k + 1), name = up.name, effect = up.effect, target = String(up.value) if given else String(sp.signature), value = 0 if given else up.value})
 		if skill(sp.signature).kind != &"passive":
 			out[-1].on = String(sp.signature)
 			if up.has("speed"):
@@ -220,7 +194,7 @@ static func own_nodes(sp: NxMonster) -> Array[Dictionary]:
 			out[-1].category = up.category
 	for k in sp.masteries.size():                 # its masteries, of which it takes one
 		var m: Dictionary = sp.masteries[k]
-		out.append({id = MASTERY_IDS[k], name = m.name, needs = "", tier = MASTERY_STAGE, mastery = true}.merged(own_change(sp, m)))
+		out.append({id = MASTERY_IDS[k], name = m.name, mastery = true}.merged(own_change(sp, m)))
 		if sp.masteries.size() == 2:
 			out[-1].either = MASTERY_IDS[1 - k]
 		if m.has("speed"):
@@ -229,7 +203,7 @@ static func own_nodes(sp: NxMonster) -> Array[Dictionary]:
 			out[-1].more = m.more.map(func(x: Dictionary) -> Dictionary: return own_change(sp, x))
 	for word in [&"eager", &"reserve", &"stride", &"flowstep"]:
 		if not out.any(func(n: Dictionary) -> bool: return n.effect == "trait" and n.target == word):
-			out.append({id = "art_" + String(word), name = BattleTerms.TRAITS[word][0], needs = "", tier = 1, effect = "trait", target = String(word), value = 0})
+			out.append({id = "art_" + String(word), name = BattleTerms.TRAITS[word][0], effect = "trait", target = String(word), value = 0})
 	return out
 
 
@@ -237,16 +211,7 @@ static func own_nodes(sp: NxMonster) -> Array[Dictionary]:
 static func own_change(sp: NxMonster, m: Dictionary) -> Dictionary:
 	if m.effect in ["learn", "trait"]:
 		return {effect = m.effect, target = String(m.value), value = 0}
-	return {effect = m.effect, target = "" if m.effect in ["speed", "ap"] or m.effect in STATUE_EFFECTS or STATS.has(StringName(m.effect)) else String(sp.signature), value = m.value}
-
-
-## What the pool of its Kin or its Element (`id`) offers a species: an attack it does not know from the start comes first.
-static func pool_nodes(sp: NxMonster, id: StringName) -> Array[Dictionary]:
-	var out := tree_nodes(id)
-	var its := &"" if id == &"" else (strike(sp) if id == sp.kin else attack(sp))
-	if its != &"" and not innate(sp).has(its):
-		out.push_front(learn_node(its))
-	return out
+	return {effect = m.effect, target = "" if BODY_STATS.has(m.effect) or m.effect in STATUE_EFFECTS else String(sp.signature), value = m.value}
 
 
 ## The nodes of a pool. A Kin: its skills, its upgrades, those of its Strike, its passive. An Element: its two skills, its upgrades and what
@@ -262,53 +227,32 @@ static func tree_nodes(id: StringName) -> Array[Dictionary]:
 		for k in range(0 if part == "kin" and id != &"kin_void" else 1, t.skills.size()):
 			out.append(learn_node(t.skills[k]))
 		for k in t.upgrades.size():
-			out.append({id = "%s_up%d" % [part, k + 1], needs = "", target = "", tier = 1, pool = part}.merged(t.upgrades[k], true))
+			out.append({id = "%s_up%d" % [part, k + 1], target = "", pool = part}.merged(t.upgrades[k], true))
 		for k in t.strike_upgrades.size():
-			out.append({id = "strike_up%d" % (k + 1), needs = "", target = "", tier = 1, pool = "strike"}.merged(t.strike_upgrades[k], true))
+			out.append({id = "strike_up%d" % (k + 1), target = "", pool = "strike"}.merged(t.strike_upgrades[k], true))
 		if t.passive != &"":
-			out.append({id = "kin_passive", name = BattleTerms.TRAITS[t.passive][0], needs = "", effect = "trait", target = String(t.passive), value = 0, tier = 1})
+			out.append({id = "kin_passive", name = BattleTerms.TRAITS[t.passive][0], effect = "trait", target = String(t.passive), value = 0})
 		if t.statue_trait != &"":
-			out.append({id = "elem_statue", name = BattleTerms.TRAITS[t.statue_trait][0], needs = "", effect = "trait", target = String(t.statue_trait), value = 0, tier = 1, statue = true})
+			out.append({id = "elem_statue", name = BattleTerms.TRAITS[t.statue_trait][0], effect = "trait", target = String(t.statue_trait), value = 0, statue = true})
 	elif id == SPECIAL_POOL:
 		for sk in t.skills:
-			out.append({id = "sp_%s" % sk, name = skill(sk).display_name, needs = "", effect = "gift" if skill(sk).kind == &"passive" else "learn", target = String(sk), value = 0, tier = 1})
+			out.append({id = "sp_%s" % sk, name = skill(sk).display_name, effect = "gift" if skill(sk).kind == &"passive" else "learn", target = String(sk), value = 0})
 	else:
 		out.append_array(t.nodes)
 	return out
 
 
-## Whether an upgrade of a pool can go on `card`, as the monster has it: that of an Element on an announced attack, that of a
-## Kin on a skill at once, that of a Strike on it, its damage on an own attack at once too; and only where it changes something.
+## Whether an upgrade of a pool changes something on `card`: a Kin's goes on its Strike, an Element's on its announced attack.
 static func fits(n: Dictionary, card: Dictionary) -> bool:
-	if n.pool == "elem" and not card.kind in [&"surge", &"leap"] or n.pool == "kin" and card.kind == &"surge":
-		return false
-	if n.pool == "strike" and not card.get("strike", false) and not (n.effect == "damage" and card.get("own", false) and hits_at_once(card)):
-		return false
 	match n.effect:
-		"wider":
-			return card.kind in REACH_KINDS or (card.kind == &"surge" or card.kind in WIDE_KINDS) and (SHAPE_NEXT.has(card.shape) or BattleTerms.SPECIAL_NEXT.has(card.shape))
-		"push": return card.kind in PUSH_KINDS
-		"twist": return (n.pool == "elem" or card.kind in TWIST_KINDS) and card.also != StringName(n.value) and not (card.twists as Array).has(StringName(n.value))
+		"wider": return card.kind in REACH_KINDS or SHAPE_NEXT.has(card.shape) or BattleTerms.SPECIAL_NEXT.has(card.shape)
+		"twist": return card.also != StringName(n.value) and not card.twists.has(StringName(n.value))
 	return true
-
-
-## The foreign entries a monster drew.
-static func special_nodes(specials: Array) -> Array[Dictionary]:
-	return tree_nodes(SPECIAL_POOL).filter(func(n: Dictionary) -> bool: return specials.has(n.id))
 
 
 ## What of the pool a monster can draw: everything but its own skill.
 static func special_pool(sp: NxMonster) -> Array[Dictionary]:
 	return tree_nodes(SPECIAL_POOL).filter(func(n: Dictionary) -> bool: return StringName(n.target) != sp.signature)
-
-
-## The foreign entries a Lotus Pool gives in the zone of `element`: the two skills of that Element; none of its own.
-static func lotus_nodes(sp: NxMonster, element: StringName) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	if element != &"" and element != sp.element:
-		for sk in tree(element).skills.slice(1):
-			out.append(learn_node(sk, "lotus_%s" % element))
-	return out
 
 
 ## What a skill that is no card gives another monster as a foreign entry.
@@ -330,7 +274,7 @@ static func element_ids() -> Array[StringName]:
 
 ## What a species has before it has learned anything, in words.
 static func body_text(sp: NxMonster) -> String:
-	return "%d HP · a Statue with %d Power · %d AP · %d Movement · %d Speed" % [STATS[&"hp"].start, STATS[&"power"].start, AP_START, STATS[&"movement"].start, sp.speed]
+	return "%d HP · a Statue with %d Power · %d AP · %d Movement · %d Speed" % [NxStats.LEAST[0], NxStats.LEAST[3], NxStats.LEAST[2], NxStats.LEAST[1], sp.speed]
 
 
 ## Stat bonuses from an innate body start at Foundation. Its other traits work from birth.
@@ -343,8 +287,9 @@ static func body_bonus(sp: NxMonster) -> String:
 	return ", ".join(words)
 
 
-## The test set: every Kin and every Element once, half of them beginning with the Strike, all with two presets.
-const TEST_SET: Array[StringName] = [&"emberfang", &"raincrane", &"duskviper", &"sparkflies", &"rootcrag", &"bellwarden", &"reedtoad", &"bladesoul"]
+## The species the random battles draw: every Kin and every Element (the Void apart) twice, no pair of them twice.
+const TEST_SET: Array[StringName] = [&"emberfang", &"raincrane", &"duskviper", &"sparkflies", &"rootcrag", &"bellwarden", &"reedtoad", &"bladesoul",
+		&"galehound", &"dustvulture", &"kilnguard", &"razorgrass", &"thornback", &"leechtide", &"hollowmask", &"thundereel"]
 
 
 ## The species every random draw for a battle takes: the test set, until the battle stands.
@@ -443,14 +388,10 @@ static func problems() -> Array[String]:
 		elif not _trees.has(sp.element) or not String(sp.element).begins_with("elem_"):
 			out.append("monster %s: unknown Element %s" % [id, sp.element])
 			continue
-		if innate(sp).filter(func(sk: StringName) -> bool: return attacks(sp).has(sk)).is_empty() or sp.attacks.any(func(a: StringName) -> bool: return not a in [&"strike", &"announced"] or a == &"announced" and sp.element == &""):
-			out.append("monster %s: it knows no attack from the start, or one there is not" % id)
 		if not _skills.has(sp.signature):
 			out.append("monster %s: unknown own skill %s" % [id, sp.signature])
 		if sp.speed < 1 or sp.speed > 100:
 			out.append("monster %s: Speed %d" % [id, sp.speed])
-		if sp.attacks.size() != 1:
-			out.append("monster %s: %d attacks at the start instead of one" % [id, sp.attacks.size()])
 		if sp.masteries.size() != 2:
 			out.append("monster %s: %d masteries of its own instead of two" % [id, sp.masteries.size()])
 		for m: Dictionary in sp.masteries:
@@ -466,28 +407,26 @@ static func problems() -> Array[String]:
 		if owners.has(sp.signature):
 			out.append("monster %s: its own skill %s is that of %s too" % [id, sp.signature, owners[sp.signature]])
 		owners[sp.signature] = id
-		var all := nodes(sp, special_pool(sp).map(func(n: Dictionary) -> String: return n.id))
+		var all := nodes(sp)
 		var ids := {}
 		for n in all:
 			if ids.has(n.id):
 				out.append("monster %s: node %s twice" % [id, n.id])
 			ids[n.id] = true
 		for n in all:
-			if String(n.needs) != "" and not ids.has(n.needs):
-				out.append("monster %s: node %s needs the unknown %s" % [id, n.id, n.needs])
 			if n.effect in ["learn", "damage", "push", "shape", "cost", "reach", "hits", "also", "twist", "uses", "larger", "gift"] and not n.has("pool") and not _skills.has(StringName(n.target)):
 				out.append("monster %s: node %s names the unknown skill %s" % [id, n.id, n.target])
 			if n.effect == "trait" and not BattleTerms.TRAITS.has(StringName(n.target)):
 				out.append("monster %s: node %s names the unknown trait %s" % [id, n.id, n.target])
 			if n.effect == "shape" and not BattleTerms.SHAPES.has(StringName(n.value)):
 				out.append("monster %s: node %s names the unknown shape %s" % [id, n.id, n.value])
-		for k in sp.ways.size():
-			for sk: String in sp.ways[k].carried:
-				if not innate(sp).has(StringName(sk)) and not attacks(sp).has(StringName(sk)) and not sp.ways[k].slots.has("learn_" + sk):
-					out.append("monster %s, way %s: carries %s without learning it" % [id, sp.ways[k].name, sk])
-			var g := Growth.fresh(id, RandomNumberGenerator.new(), Growth.max_rank())
-			for wrong in Growth.follow(g, k):
-				out.append("monster %s, way %s: %s" % [id, sp.ways[k].name, wrong])
+		for way in sp.ways:
+			for want: String in way.wants:
+				if not ids.has(want):
+					out.append("monster %s, way %s: wants the unknown %s" % [id, way.name, want])
+			for stat: String in way.stats:
+				if not NxStats.FIELDS.has(stat):
+					out.append("monster %s, way %s: wants the unknown stat %s" % [id, way.name, stat])
 	return out
 
 
@@ -511,7 +450,7 @@ static func card(id: StringName) -> Dictionary:
 		category = s.category, shape = s.shape, reach = s.reach, lays = s.lays, hits = s.hits, also = s.also, uses = s.uses, gives = s.gives, twists = [] as Array[StringName]}
 
 
-## What kind of thing a node of a monster's tree is, as its button says first.
+## What kind of thing a node of a monster's pools is, as its button says first.
 static func node_kind(n: Dictionary) -> String:
 	if n.get("mastery", false):
 		return "MASTERY"
@@ -520,7 +459,6 @@ static func node_kind(n: Dictionary) -> String:
 	if n.has("pool"):
 		return "UPGRADE"
 	match n.effect:
-		"training": return "TRAINING"
 		"learn": return "NEW SKILL"
 		"trait", "gift": return "PASSIVE"
 		"hp", "ap", "movement", "speed", "power": return "STAT"
@@ -529,19 +467,15 @@ static func node_kind(n: Dictionary) -> String:
 
 ## What a node does; a node with a second thing says both.
 static func node_text(n: Dictionary) -> String:
-	if n.effect == "training":
-		return n.text
 	var text := _node_text(n)
 	for more: Dictionary in n.get("more", []):      # a skill named before is not named again
 		text += " · " + _node_text(more)
 	return text + (" · %+d Speed" % n.speed if n.has("speed") else "")
 
 
-## What an upgrade of a pool does, whatever skill it goes on.
+## What an upgrade of a pool does.
 static func _upgrade_text(n: Dictionary) -> String:
-	var on: String = {elem = "an announced attack", kin = "a Strike or a skill that moves someone", strike = "its Strike"}[n.pool]
-	if n.pool == "strike" and n.effect == "damage":
-		on += " or its instant signature attack"
+	var on: String = "its announced attack" if n.pool == "elem" else "its Strike"
 	match n.effect:
 		"damage": return "%s: +%d damage to a Copy" % [on, n.value]
 		"push": return "%s: moves who it strikes %d further" % [on, n.value]

@@ -12,6 +12,5 @@ look_color = Color(0.6, 0.6, 0.65, 1)
 kin = &"kin_aquatic"
 element = &"elem_metal"
 signature = &"pincer"
-attacks = Array[StringName]([&"strike"])
 speed = 43
 masteries = Array[Dictionary]([{"name": "Vise", "effect": "also", "value": "vise"}, {"name": "Barbed Claws", "effect": "trait", "value": "grip"}])

@@ -2,13 +2,13 @@
 
 Prompts for an image generator, **one prompt per thing of the battle**, each a complete code block to copy: it carries the shared style, so nothing has to be pasted together.
 
-**Status: trial, draft.** Nothing here is a rule. The prompts of the monsters ask for the dark, realistic look of the 3D models, those of the board for stylized hand-painted fantasy ([board.md](board.md)), those of the overworld and the inner world for muted pixel art ([pixel_style.md](pixel_style.md)); all are untried, except those of the twelve monsters whose models are in the game ([monsters.md](monsters.md) marks them), and that of the plain ground of the board. What the game shows otherwise is the ink look: pictures of the board and the overworld, the paper figures of the Cragboar and the tamer, and everything built in code ([godot/README.md](../../godot/README.md#look)).
+**Status: trial, draft.** Nothing here is a rule. The prompts of the monsters ask for the dark, realistic look of the 3D models, those of the board for stylized hand-painted fantasy ([board.md](board.md)), those of the overworld and the inner world for muted pixel art ([pixel_style.md](pixel_style.md)); all are untried, except those of the monsters whose models are in the game ([monsters.md](monsters.md) and [monsters_second.md](monsters_second.md) mark them), and that of the plain ground of the board. What the game shows otherwise is the ink look: pictures of the board and the overworld, the paper figures of the Cragboar and the tamer, and everything built in code ([godot/README.md](../../godot/README.md#look)).
 
 ## Files
 
 | File | What |
 |---|---|
-| [monsters_second.md](monsters_second.md) | The second monster of each of the 64 squares, each with the prompt of the reference picture of its 3D model (draft, untried; no picture or model yet) |
+| [monsters_second.md](monsters_second.md) | The second monster of each of the 64 squares, each with the prompt of the reference picture of its 3D model (draft; those with a model in the game are marked, the others are untried) |
 | [monsters.md](monsters.md) | 64 monsters, one for every square of the grid of Kin and Element (all built as data; a working picture of each lies in `godot/look/figures/monsters/`, rendered from its test body), each with the prompt of the reference picture of its 3D model (trial) |
 | [board.md](board.md) | the two layers of the board, in the look of the overworld: the ground of stone, and what stands on it; the Block with a look for each of the 8 Elements |
 | [overworld.md](overworld.md) | the overworld: what every region shares (look, base tile, how the game lays the pictures) and the tamer as a 3D model; the prompts of each region in a folder of its own under [overworld/](overworld/meadow/outside.md), outside and inside a house: meadow (outside in the game), mountains, desert, snow; the buildings, stalls and signs of a xianxia and wuxia town ([buildings/](overworld/meadow/buildings/outside.md)) and the rooms inside ([rooms/](overworld/rooms/README.md)) |

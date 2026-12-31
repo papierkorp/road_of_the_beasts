@@ -13,12 +13,10 @@ static var tamer := {}
 ## Monsters of the player in a battle, 1 to 3, and of the other side.
 static var team_size := 3
 static var foe_size := 3
-## The rank of the team as the setup sets it, and of the monsters drawn for the other side (`Growth.stage`).
-static var monster_rank := Growth.max_rank()
+## The rank of the team as the setup sets it, and of the monsters drawn for the other side.
+static var monster_rank := Growth.MAX_RANK
 ## The ranks a random battle draws from: one early, one late, as the tests of the battle ask.
 const TEST_RANKS: Array[int] = [3, 12]
-## A trial of the setup and of Random Battle: a Copy may stand on a Statue (`BattleSetup.ghosts`, T125).
-static var ghosts := true
 ## Both sides are played at this device.
 static var hotseat := false
 ## Whether the last battle against a wild monster was won.
@@ -46,7 +44,7 @@ static func _drawn(count: int, rank: int, rng: RandomNumberGenerator) -> Array[D
 
 
 ## Draws everything of the player at random, at `rank` for the monsters and the same stage for the tamer (one of `TEST_RANKS` with -1): three
-## monsters, each going one of its ways, and a tamer with skills, upgrades and passives.
+## monsters, each going one of its ways if it has any, and a tamer with skills, upgrades and passives.
 static func randomize_all(rank := -1) -> void:
 	var rng := _dice()
 	if rank < 0:
@@ -102,7 +100,6 @@ static func start(tree: SceneTree, auto := false) -> void:
 		s.teams[1].append(NxBuild.monster(g))
 	s.tamers.assign([NxBuild.tamer(tamer), NxBuild.tamer(Growth.random_tamer(tamer.rank, rng))])
 	s.human.assign([not auto, hotseat and not auto])
-	s.ghosts = ghosts
 	if not auto:
 		s.way("Change the team", func(t: SceneTree, _r: Dictionary) -> void: t.change_scene_to_file(SETUP_SCENE), true, false)
 	s.way("Start again", func(t: SceneTree, _r: Dictionary) -> void: start(t, auto), true, false)
@@ -117,7 +114,7 @@ static func start(tree: SceneTree, auto := false) -> void:
 	s.open(tree)
 
 
-## The show board: every species can be set, with slots filled at random and every skill it knows.
+## The show board: every species can be set, with choices as `Growth.random_monster` makes them.
 static func show_board(tree: SceneTree) -> void:
 	complete()
 	var rng := _dice()
@@ -127,7 +124,7 @@ static func show_board(tree: SceneTree) -> void:
 	s.tamers.assign([NxBuild.tamer(tamer), NxBuild.tamer(Growth.random_tamer(tamer.rank, rng))])
 	for id in NxContent.species_ids():
 		s.bench.append([NxContent.species(id).display_name, func() -> NxUnit:
-			return NxBuild.monster(Growth.random_monster(id, monster_rank, rng), true)])
+			return NxBuild.monster(Growth.random_monster(id, monster_rank, rng))])
 	s.way("Change the team", func(t: SceneTree, _r: Dictionary) -> void: t.change_scene_to_file(SETUP_SCENE))
 	s.way("Start again", func(t: SceneTree, _r: Dictionary) -> void: show_board(t))
 	s.open(tree)

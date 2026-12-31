@@ -557,7 +557,7 @@ static func score(b: NxBattle, side: int) -> float:
 	var risk := {}                              # by Copy: what it stands to lose, for `_danger`
 	for u in b.units:
 		if u.alive:
-			(ghosts if b.ghosts and u.statue else on)[u.pos] = u
+			(ghosts if u.statue else on)[u.pos] = u
 			if not u.statue:
 				risk[u.index] = _risk(b, u, when)
 				if u.side != side:
@@ -776,9 +776,9 @@ static func _held(b: NxBattle, t: NxUnit, dmg: int, side: int, by: int, when: Di
 	return ((180.0 if last else 55.0) if t.side == side else (75.0 if last else 38.0)) * chance * _keen(b, t, side)
 
 
-## For every square the steps to the nearest enemy Statue of `side`, around Blocks and its own Statues.
+## For every square the steps to the nearest enemy Statue of `side`, around Blocks.
 static func _way(b: NxBattle, side: int) -> PackedInt32Array:
-	var key := "%d|%d|%d|%s" % [side, b.rings, hash(b.terrain), b.ghosts]
+	var key := "%d|%d|%d" % [side, b.rings, hash(b.terrain)]
 	for u in b.units:
 		if u.alive and u.statue:
 			key += "|%d,%d" % [u.pos.x, u.pos.y]
@@ -789,21 +789,16 @@ static func _way(b: NxBattle, side: int) -> PackedInt32Array:
 	d.resize(n * n)
 	d.fill(99)
 	var open: Array[int] = []
-	var shut := {}
 	for u in b.units:
-		if u.alive and u.statue:
-			if u.side == side:
-				if not b.ghosts:
-					shut[u.pos] = true
-			else:
-				d[u.pos.y * n + u.pos.x] = 0
-				open.append(u.pos.y * n + u.pos.x)
+		if u.alive and u.statue and u.side != side:
+			d[u.pos.y * n + u.pos.x] = 0
+			open.append(u.pos.y * n + u.pos.x)
 	while not open.is_empty():
 		var at: int = open.pop_front()
 		var c := Vector2i(at % n, at / n)
 		for dir in NxBattle.DIRS:
 			var to := c + dir
-			if not b.inside(to) or b.ground(to) == NxBattle.BLOCK or shut.has(to):
+			if not b.inside(to) or b.ground(to) == NxBattle.BLOCK:
 				continue
 			if d[at] + 1 < d[to.y * n + to.x]:
 				d[to.y * n + to.x] = d[at] + 1

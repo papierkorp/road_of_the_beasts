@@ -94,7 +94,6 @@ func _new_battle() -> void:
 		_lay_showcase()
 	b.tamers.assign(_setup.tamers)
 	b.wild = _setup.wild
-	b.ghosts = _setup.ghosts
 	_show_board()
 	_set_next()
 
@@ -547,7 +546,7 @@ func _show_card() -> void:
 		return
 	if shown == null:                         # a statue battle before it starts: what to do, and whose Statue is set
 		var t := "[font_size=30][color=#%s]Set your Statues[/color][/font_size]\n" % UiTheme.ACCENT.to_html(false)
-		t += "The battle starts when all Statues stand. [b]Tap one of the marked squares[/b] to set the Statue named below; its Copies come beside it. The slowest monster sets first, and the other side sets its own in between.\n\n"
+		t += "The battle starts when all Statues stand. [b]Tap one of the marked squares[/b] to set the Statue named below; its Copy comes on the same square. The slowest monster sets first, and the other side sets its own in between.\n\n"
 		if not b.placing.is_empty():
 			var p: Dictionary = b.placing[0]
 			t += "[b]Statue %d of %d[/b]\n" % [b.units.size() + 1, b.units.size() + b.placing.size()]
@@ -582,7 +581,7 @@ func _square_text(c: Vector2i) -> String:
 	if c.x < 0:
 		return ""
 	var lines: Array[String] = []
-	var ghost := b.statue_at(c) if b.ghosts else null
+	var ghost := b.statue_at(c)
 	if ghost != null:
 		lines.append("[color=#%s][b]%s[/b][/color] · Power %d/%d%s · a ghost: a Copy may stand here, nothing is laid here, a skill strikes both" % [UiTheme.SIDE_TEXT[ghost.side].to_html(false), ghost.name, ghost.hp, ghost.max_hp, " · [b]! Exposed[/b]" if b.round_no > 0 and b.exposed(ghost) else ""])
 	match b.ground(c):

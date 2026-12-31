@@ -3,7 +3,7 @@ extends SceneTree
 ## species come apart. Changes nothing. See tools/README.md.
 # -- [<trees a species> [<seed>]]
 
-const STATS := Training.FIELDS
+const STATS := NxStats.FIELDS
 const INTENTS: Array[String] = ["copies", "statues", "chance"]
 
 var rng := RandomNumberGenerator.new()

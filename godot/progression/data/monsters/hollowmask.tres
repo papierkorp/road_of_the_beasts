@@ -12,6 +12,5 @@ look_color = Color(0.38, 0.32, 0.46, 1)
 kin = &"kin_spirit"
 element = &"elem_shadow"
 signature = &"stolenmask"
-attacks = Array[StringName]([&"strike"])
 speed = 51
 masteries = Array[Dictionary]([{"name": "Heavy Mask", "effect": "twist", "value": "nailed", "more": [{"effect": "twist", "value": "pilfer"}]}, {"name": "Many Faces", "effect": "copies", "value": 1, "more": [{"effect": "reach", "value": 2}]}])

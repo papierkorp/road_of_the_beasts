@@ -12,6 +12,5 @@ look_color = Color(0.44, 0.36, 0.24, 1)
 kin = &"kin_winged"
 element = &"elem_wood"
 signature = &"barkdive"
-attacks = Array[StringName]([&"announced"])
 speed = 57
 masteries = Array[Dictionary]([{"name": "Hollow Oak", "effect": "also", "value": "homeward"}, {"name": "Silent Wing", "effect": "trait", "value": "firstblow"}])

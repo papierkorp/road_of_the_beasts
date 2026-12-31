@@ -1,16 +1,14 @@
 class_name GrowthCard
 extends CanvasLayer
-## The card of one who grows (`Growth`), the one place where something is learned. A drawn tree shows its four stages
-## side by side, including future choices. Other monsters: on the left who it is, its
-## stats to raise and its two builds; on the right its slots, the skills it takes along, and below its pools side by side,
-## each open or closed and what opens it. The tamer: its passives, each of its skills and the Seal on the left, on the right
-## the chosen one as a tree, a column for each stage.
+## The card of one who grows (`Growth`), the one place where something is learned. A monster: on the left who it is, its
+## stats, what it takes into battle and its two builds; on the right its whole tree, the four stages side by side. The tamer:
+## its passives, each of its skills and the Seal on the left, on the right the chosen one as a tree, a column for each stage.
 ## The inner world opens it by speaking to a monster, the setup of the battle by a button. And the list of all who grow
 ## (the Heart), as cards or as a table. `pause` goes back a page, then closes. `changed` after every change.
 
 signal changed
 
-## What helps one who grows now, `func(g: Dictionary) -> Dictionary` (branch → keys of `Growth.HELP`).
+## What helps one who grows now, `func(g: Dictionary) -> Dictionary` (`fits` of `Growth`).
 var fits_of := func(_g: Dictionary) -> Dictionary: return {}
 ## Where it lives, in words, `func(g: Dictionary) -> String`.
 var place_of := func(_g: Dictionary) -> String: return ""
@@ -22,17 +20,13 @@ var at_heart := Callable()
 var trying := false
 var spar := Callable()
 var _team: Array[Dictionary] = []
-var _auto_note := ""
 
 const PICTURES := "res://look/figures/monsters/%s.png"
-## The least height of a node; every node of a branch is as high as the highest of them, and all are a quarter wide.
+## The least height of a node of the tamer; every one of a page is as high as the highest of them, and all are a quarter wide.
 const NODE_HIGH := 172.0
 const COLUMNS := 4
 const PASSIVES := &"passives"
 const SEAL := &"seal"
-const SHORT := {"own": "Own", "kin": "Kin", "element": "Element", "stats": "Stats", "special": "Foreign", "tamer": "All"}
-## The pools of a monster in the order they stand side by side.
-const POOLS: Array[String] = ["element", "kin", "own", "special"]
 
 var _panel: PanelContainer
 var _box: VBoxContainer
@@ -145,23 +139,18 @@ func _small_card(parent: Control, g: Dictionary) -> void:
 	place.custom_minimum_size.y = 60
 	place.max_lines_visible = 2
 	col.add_child(place)
-	var costs := _row(col, 6)
-	if Growth.drawn(g):
-		costs.add_child(UiTheme.label("Tree · %d / %d chosen" % [g.choices.size(), g.tree.size()], UiTheme.SMALL))
-	else:
-		for branch in Growth.branches(g):
-			costs.add_child(_state(g, branch, fits, true))
+	col.add_child(UiTheme.label(_learned(g), UiTheme.SMALL))
 	var acts := _row(col, 8)
 	_acts(acts, g, true)
 
 
 func _fill_table(parent: Control, all: Array) -> void:
 	var grid := GridContainer.new()
-	grid.columns = 13
+	grid.columns = 9
 	grid.add_theme_constant_override("h_separation", 20)
 	grid.add_theme_constant_override("v_separation", 8)
 	parent.add_child(grid)
-	for text: String in ["", "Name", "Kin · Element", "Stage", "Talent", "Left", "Stats", "Own", "Kin", "Element", "Foreign", "Home", ""]:
+	for text: String in ["", "Name", "Kin · Element", "Stage", "Talent", "Left", "Learned", "Home", ""]:
 		grid.add_child(UiTheme.label(text, UiTheme.SMALL, UiTheme.ACCENT))
 	for g: Dictionary in all:
 		var tamer := Growth.is_tamer(g)
@@ -172,15 +161,7 @@ func _fill_table(parent: Control, all: Array) -> void:
 		grid.add_child(UiTheme.label(Growth.rank_of(g), UiTheme.SMALL))
 		grid.add_child(UiTheme.label("" if tamer else NxContent.TALENT_NAMES[g.talent - 1], UiTheme.SMALL))
 		grid.add_child(UiTheme.label("%d / %d" % [Growth.left(g, fits), Growth.total(g, fits)], UiTheme.TEXT_SIZE, UiTheme.ACCENT))
-		for branch in Growth.BRANCHES:
-			if Growth.drawn(g):
-				grid.add_child(UiTheme.label("Tree" if branch == Growth.BRANCHES[0] else "", UiTheme.SMALL))
-			elif not tamer:
-				grid.add_child(_state(g, branch, fits, false))
-			elif branch == Growth.BRANCHES[0]:
-				grid.add_child(_state(g, Growth.TAMER_BRANCH, fits, false))
-			else:
-				grid.add_child(Control.new())
+		grid.add_child(UiTheme.label(_learned(g), UiTheme.SMALL))
 		var place := UiTheme.label(place_of.call(g), UiTheme.SMALL, UiTheme.DIM, true)
 		place.custom_minimum_size.x = 250
 		place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -213,23 +194,8 @@ func _acts(row: HBoxContainer, g: Dictionary, wide: bool) -> void:
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
-## Whether a branch is open now, and how much of it is learned.
-func _state(g: Dictionary, branch: String, fits: Dictionary, named: bool) -> Control:
-	var closed := Growth.closed(branch, fits)
-	var number := UiTheme.label("–" if closed else str(Growth.learned(g, branch)), UiTheme.TEXT_SIZE, UiTheme.DIM if closed else UiTheme.GOOD)
-	number.tooltip_text = "Closed, opens with: %s" % Growth.HELP[branch][1] if closed else "Open: so many nodes learned."
-	number.mouse_filter = Control.MOUSE_FILTER_STOP
-	if not named:
-		return number
-	var col := VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", -2)
-	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var name := UiTheme.label(SHORT[branch], 16, UiTheme.DIM)
-	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(name)
-	col.add_child(number)
-	return col
+static func _learned(g: Dictionary) -> String:
+	return "%d learned" % Growth.spent(g) if Growth.is_tamer(g) else "Tree · %d / %d chosen" % [g.choices.size(), g.tree.size()]
 
 
 # ---------------------------------------------------------------- one who grows
@@ -248,30 +214,28 @@ func open(g: Dictionary) -> void:
 	page.add_child(right)
 	var bar := _row(right, 12)
 	var tamer := Growth.is_tamer(g)
-	var head := UiTheme.title(_page_name(_page) if tamer else "Learning tree" if Growth.drawn(g) else "Growth", 32)
+	var head := UiTheme.title(_page_name(_page) if tamer else "Learning tree", 32)
 	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(head)
-	if Growth.drawn(g):
+	if tamer:
+		var had := Growth.spent(g)
+		var wipe := _button(bar, "Empty all: %d rises back" % had, func() -> void:
+			Growth.empty(g)
+			_done(g))
+		wipe.disabled = had == 0
+	else:
 		var undo := _button(bar, "Undo last choice", func() -> void:
 			Growth.tree_undo(g)
 			_done(g))
 		undo.disabled = g.choices.is_empty()
-	if tamer:
-		var had := Growth.learned(g, Growth.TAMER_BRANCH)
-		var wipe := _button(bar, "Empty all: %d rises back" % had, func() -> void:
-			Growth.empty(g, Growth.TAMER_BRANCH)
-			_done(g))
-		wipe.disabled = had == 0
 	if not _list.is_empty():
 		_button(bar, "Back to the list", func() -> void: open_list(_list.title, _list.all))
 	_button(bar, "Close" if not _list.is_empty() else "Close (%s)" % UiTheme.key_text(&"pause"), close)
 	if tamer:
 		_tamer_skill(right, g, fits)
 		_tree(right, g, fits)
-	elif Growth.drawn(g):
-		_drawn_tree(right, g, fits)
 	else:
-		_choices(right, g, fits)
+		_drawn_tree(right, g, fits)
 	visible = true
 	# the texts wrap once they know their width, and only then the nodes can be made level: not seen until then
 	var tree := _tree_scroll
@@ -317,7 +281,7 @@ func _side(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	if Growth.is_tamer(g):
 		_tamer_pages(col, g, fits)
 	else:
-		_stats(col, g, fits)
+		_stats(col, g)
 	var room := Control.new()
 	room.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(room)
@@ -327,39 +291,34 @@ func _side(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 		var next := Growth.rank_of(g.merged({rank = mini(g.rank + 1, Growth.max_rank_of(g))}, true))
 		var step := _button(aids, "→ " + next, func() -> void:
 			g.rank += 1
-			if not Growth.is_tamer(g) and not Growth.drawn(g):
-				_auto_train(g, fits)
 			_done(g))
 		step.disabled = g.rank >= Growth.max_rank_of(g)
 	_button(aids, "Reset (test)", func() -> void:
 		if not trying:
 			g.rank = 0
-		if Growth.drawn(g):
-			while not g.choices.is_empty():
-				Growth.tree_undo(g)
-		else:
-			for b in Growth.branches(g):
-				Growth.empty(g, b)
-			g.carried.clear()
+		if Growth.is_tamer(g):
+			Growth.empty(g)
+		while not Growth.is_tamer(g) and not g.choices.is_empty():
+			Growth.tree_undo(g)
 		_done(g))
 	for b: Button in aids.get_children():
 		b.add_theme_font_size_override("font_size", UiTheme.SMALL)
 
 
-## Binds a monster to the Heart, which opens all its pools and gives the slot of good feng shui, or looses it again.
+## Binds a monster to the Heart, which opens all its ⌂ entries and a second build, or looses it again.
 func _heart(parent: Control, g: Dictionary) -> void:
 	if at_heart.is_null() or Growth.is_tamer(g):
 		return
 	var who: Dictionary = at_heart.call()
 	if who.is_empty():
-		_button(parent, "Bind to the Heart" if Growth.drawn(g) else "Bind to the Heart: every pool open, +%d slot" % Growth.HARMONY_MOST, func() -> void:
+		_button(parent, "Bind to the Heart: every ⌂ entry, two builds", func() -> void:
 			g.heart = true
 			_done(g))
 	elif not g.get("heart", false):
 		parent.add_child(UiTheme.label("The Heart holds %s" % Growth.name_of(who), UiTheme.SMALL, UiTheme.DIM, true))
 	else:
 		_button(parent, "Release from the Heart", func() -> void:
-			Growth.loose(g)
+			g.erase("heart")
 			_done(g))
 
 
@@ -367,7 +326,7 @@ func _heart(parent: Control, g: Dictionary) -> void:
 func _builds(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	if Growth.is_tamer(g):
 		return
-	var why := Growth.why_one_build(g, fits)
+	var why := Growth.why_one_build(fits)
 	var row := _row(parent, 8)
 	for k in 2:
 		var b := _button(row, "Build %d" % (k + 1), func() -> void:
@@ -385,41 +344,22 @@ func _builds(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 		parent.add_child(UiTheme.label("A second build %s" % why, UiTheme.SMALL, UiTheme.DIM, true))
 
 
-func _stats(parent: Control, g: Dictionary, _fits: Dictionary) -> void:
+## Its stats, and everything it takes into battle.
+func _stats(parent: Control, g: Dictionary) -> void:
 	var u := NxBuild.monster(g)
-	if not Growth.drawn(g):
-		parent.add_child(UiTheme.title(Training.NAMES[g.get("profile", 0)], 24))
 	parent.add_child(UiTheme.label("%d HP · %d AP · %d Power\n%d Movement · %d Speed" % [u.max_hp, u.max_ap, u.power, u.movement, u.speed], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
-	if Growth.drawn(g):
-		parent.add_child(UiTheme.title("In battle", 24))
-		for c in u.skills:
-			var sign := "◉ " if c.has("own") else "▲ " if c.has("strike") else "◆ " if c.has("elem") else "• "
-			var skill := UiTheme.label(sign + c.name, UiTheme.TEXT_SIZE, UiTheme.TEXT, true)
-			skill.mouse_filter = Control.MOUSE_FILTER_STOP
-			skill.tooltip_text = BattleTerms.card_text(c)
-			parent.add_child(skill)
-		for id in u.traits:
-			var trait_label := UiTheme.label(BattleTerms.TRAITS[id][0], UiTheme.SMALL, UiTheme.GOOD, true)
-			trait_label.mouse_filter = Control.MOUSE_FILTER_STOP
-			trait_label.tooltip_text = CardLines.trait_text(id)
-			parent.add_child(trait_label)
-		return
-	parent.add_child(UiTheme.label("Lower and High · Minor\nMiddle · Training\nBreakthrough and Completion · Major", UiTheme.SMALL, UiTheme.DIM, true))
-	if g.get("harmony", 0) > 0:
-		_button(parent, "Flex: " + ("passive" if g.get("flex_passive", false) else "active"), func() -> void:
-			g.flex_passive = not g.get("flex_passive", false)
-			_done(g))
-	if trying:
-		var extra := int(g.get("training_extra", 0))
-		_button(parent, "Training Ground · " + ["None", "Built", "Harmonious"][extra], func() -> void:
-			g.training_extra = (extra + 1) % 3
-			_done(g))
-
-
-func _auto_train(g: Dictionary, fits: Dictionary) -> void:
-	var names := Growth.auto_train(g, fits)
-	if not names.is_empty():
-		_auto_note = "Only one training available. Learned " + ", ".join(names)
+	parent.add_child(UiTheme.title("In battle", 24))
+	for c in u.skills:
+		var sign := "◉ " if c.has("own") else "▲ " if c.has("strike") else "◆ " if c.has("elem") else "• "
+		var skill := UiTheme.label(sign + c.name, UiTheme.TEXT_SIZE, UiTheme.TEXT, true)
+		skill.mouse_filter = Control.MOUSE_FILTER_STOP
+		skill.tooltip_text = BattleTerms.card_text(c)
+		parent.add_child(skill)
+	for id in u.traits:
+		var trait_label := UiTheme.label(BattleTerms.TRAITS[id][0], UiTheme.SMALL, UiTheme.GOOD, true)
+		trait_label.mouse_filter = Control.MOUSE_FILTER_STOP
+		trait_label.tooltip_text = CardLines.trait_text(id)
+		parent.add_child(trait_label)
 
 
 ## One column per stage. Keep the whole draw in view while inspecting an entry.
@@ -438,10 +378,10 @@ func _drawn_tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		title.clip_text = true
 		heads.add_child(title)
-	for place in 3:
+	for place in NxContent.STEPS:
 		var row := _row(rows, 12)
 		for stage in COLUMNS:
-			var index := stage * 3 + place
+			var index := stage * NxContent.STEPS + place
 			var knot: Dictionary = g.tree[index]
 			var current: bool = index == g.choices.size() and Growth.left(g, fits) > 0
 			var taken: bool = index < g.choices.size()
@@ -452,8 +392,7 @@ func _drawn_tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 			row.add_child(panel)
 			var col := VBoxContainer.new()
 			panel.add_child(col)
-			var kind: String = {"skill": "Skill", "up": "Upgrade", "strong": "Damage", "passive": "Passive", "stat": "Body", "mastery": "Mastery"}.get(knot.kind, String(knot.kind).capitalize())
-			col.add_child(UiTheme.label("%02d   %s%s" % [index + 1, kind, " · Choose" if current else ""], UiTheme.SMALL, edge if current or taken else UiTheme.DIM))
+			col.add_child(UiTheme.label("%02d   %s%s" % [index + 1, NxDrawnTree.KNOTS[knot.kind], " · Choose" if current else ""], UiTheme.SMALL, edge if current or taken else UiTheme.DIM))
 			for entry: Dictionary in knot.entries + knot.extra:
 				var learned: bool = taken and g.choices[index].id == entry.id
 				var locked := Growth.tree_locked(entry, fits)
@@ -489,165 +428,6 @@ func _tree_detail(entry: Dictionary, locked: bool, why: String) -> String:
 	if why != "":
 		detail += "\n" + why
 	return detail
-
-
-func _choices(parent: Control, g: Dictionary, fits: Dictionary) -> void:
-	var rows := _scroll(parent)
-	_tree_scroll = rows.get_parent()
-	_tree_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
-	_carried(rows, g)
-	var resting := Growth.resting(g)
-	if not _auto_note.is_empty():
-		rows.add_child(UiTheme.label(_auto_note, UiTheme.SMALL, UiTheme.GOOD, true))
-		_auto_note = ""
-	if not resting.is_empty():
-		rows.add_child(UiTheme.label("%d choices resting · restore their home requirements to use them again." % resting.size(), UiTheme.SMALL, UiTheme.WARN, true))
-	if not fits.get("focus", []).is_empty():
-		var focus: Array = fits.focus.map(func(b: String) -> String: return Growth.branch_name(g, b))
-		rows.add_child(UiTheme.label("Home favours " + ", ".join(focus), UiTheme.SMALL, UiTheme.GOOD, true))
-	var passives := Growth.passives(g)
-	var passive_bar := HFlowContainer.new()
-	rows.add_child(passive_bar)
-	var innate := int(NxContent.skill(NxContent.species(g.species).signature).kind == &"passive")
-	passive_bar.add_child(UiTheme.label("Passives %d / %d" % [passives.size() + innate, Growth.passive_limit(g) + innate], UiTheme.SMALL))
-	if innate:
-		passive_bar.add_child(UiTheme.label(NxContent.skill(NxContent.species(g.species).signature).display_name + " (innate)", UiTheme.SMALL))
-	for n in Growth.all_nodes(g):
-		if not Growth.is_passive(n) or not g.nodes.has(n.id) or resting.has(n.id):
-			continue
-		var on := passives.has(n.id)
-		var button := _button(passive_bar, n.name, func() -> void:
-			g.passives = passives.duplicate()
-			if on:
-				g.passives.erase(n.id)
-			else:
-				g.passives.append(n.id)
-			_done(g))
-		button.toggle_mode = true
-		button.button_pressed = on
-		button.disabled = not on and passives.size() >= Growth.passive_limit(g)
-		button.tooltip_text = NxContent.node_text(n)
-	for kind: String in ["Training", "Minor", "Major"]:
-		var left := Growth.points_left(g) if kind == "Training" else Growth.remaining(g, kind == "Major")
-		if left <= 0:
-			continue
-		rows.add_child(UiTheme.title("%s · %d left" % [kind, left], 23))
-		if kind == "Minor" and Growth.specializing(g):
-			rows.add_child(UiTheme.label("Specialise · choose a missing attack or an available attack upgrade alongside the usual offers.", UiTheme.SMALL, UiTheme.GOOD, true))
-		var options := Growth.offers(g, kind, fits)
-		if options.is_empty():
-			rows.add_child(UiTheme.label("No eligible offer. Check your home, Kin ground and Element zone.", UiTheme.SMALL, UiTheme.WARN, true))
-		for pair: Array in options:
-			_entry(rows, g, pair[0], pair[1], fits)
-	_training_pools(rows, g)
-	rows.add_child(UiTheme.title("Learned · select to retrain", 23))
-	for branch in Growth.BRANCHES:
-		for n in Growth.nodes(g, branch):
-			if g.nodes.has(n.id):
-				_entry(rows, g, branch, n, fits)
-
-
-## Separate the aptitude's guaranteed growth from choices and temporary bonuses.
-func _training_pools(parent: Control, g: Dictionary) -> void:
-	var profile := int(g.get("profile", 0))
-	parent.add_child(UiTheme.title("Natural growth · " + Training.NAMES[profile], 23))
-	var stages := HFlowContainer.new()
-	stages.add_theme_constant_override("h_separation", 20)
-	parent.add_child(stages)
-	for stage in range(1, 5):
-		var v := Training.base(profile, stage)
-		stages.add_child(UiTheme.label("%s\n%d HP · %d AP · %d Move · %d Power" % [NxContent.STAGES[stage - 1], v[0], v[2], v[1], v[3]], UiTheme.SMALL, UiTheme.GOOD if stage == Growth.stage_of(g) else UiTheme.DIM))
-	var bonus := NxContent.body_bonus(NxContent.species(g.species))
-	if bonus != "":
-		parent.add_child(UiTheme.label("Additional body bonus from Foundation · " + bonus, UiTheme.SMALL, UiTheme.ACCENT))
-	parent.add_child(UiTheme.label("Training Ground · %d extra now. One from Foundation, a second from Core with good feng shui." % Growth.extra(g), UiTheme.SMALL, UiTheme.DIM, true))
-	parent.add_child(UiTheme.label("At most %d HP · %d Movement · %d AP · %d Power, whatever gives it; at least what it started with." % [Training.MOST[0], Training.MOST[1], Training.MOST[2], Training.MOST[3]], UiTheme.SMALL, UiTheme.DIM, true))
-	for trade in [false, true]:
-		var flow := HFlowContainer.new()
-		flow.add_theme_constant_override("h_separation", 14)
-		parent.add_child(flow)
-		flow.add_child(UiTheme.label("Two steps for one" if trade else "One step", UiTheme.SMALL, UiTheme.ACCENT))
-		var seen := {}
-		for n in Training.pool():
-			if n.trade != trade or seen.has(n.name):
-				continue
-			seen[n.name] = true
-			var times := Training.pool().filter(func(o: Dictionary) -> bool: return o.name == n.name and g.nodes.has(o.id)).size()
-			flow.add_child(UiTheme.label(("✓%s " % ("" if times < 2 else "×%d" % times) if times > 0 else "") + n.text, UiTheme.SMALL, UiTheme.GOOD if times > 0 else UiTheme.TEXT))
-
-
-## The skills the monster takes into a battle; where it knows more than it can take, a press chooses.
-func _carried(parent: Control, g: Dictionary) -> void:
-	var flow := HFlowContainer.new()
-	flow.add_theme_constant_override("h_separation", 8)
-	parent.add_child(flow)
-	var u := NxBuild.monster(g, true)
-	var carried := NxBuild.loadout(g)
-	flow.add_child(UiTheme.label("Active skills · up to %d" % Growth.active_limit(g), UiTheme.SMALL, UiTheme.DIM))
-	for c in u.skills:
-		var fixed: bool = c.has("own")
-		var last := Growth.last_attack(g, carried, c.id)
-		var on := fixed or carried.has(c.id)
-		var b := _button(flow, c.name, func() -> void:
-			g.carried = carried.duplicate()
-			if on:
-				g.carried.erase(c.id)
-			else:
-				g.carried.append(c.id)
-			_done(g))
-		b.toggle_mode = true
-		b.button_pressed = on
-		b.disabled = fixed or last or not on and carried.size() >= Growth.slots(g)
-		b.tooltip_text = BattleTerms.card_text(c) + ("\nAlways with it." if fixed else ("\nIts only attack here: it carries one at least." if last else ""))
-		b.add_theme_font_size_override("font_size", UiTheme.SMALL)
-		if on:
-			b.add_theme_stylebox_override("disabled", UiTheme.tile(UiTheme.JADE_DEEP, UiTheme.GOOD, 6.0))
-			b.add_theme_color_override("font_disabled_color", UiTheme.TEXT)
-
-
-## One thing a pool offers: what kind of thing, its name, what it does, and what it waits for. An upgrade with more than
-## one skill to go on has a button for each.
-func _entry(parent: Control, g: Dictionary, branch: String, n: Dictionary, fits: Dictionary) -> void:
-	var why := Growth.why_not(g, branch, n, fits)
-	var has := why == "learned"
-	var on: Array[String] = []
-	if why == "":
-		on = Growth.cards_for(g, n)
-	var box := UiTheme.tile(UiTheme.LACQUER.lightened(0.03), Color(UiTheme.BRONZE, 0.25), 9.0)
-	if has:
-		box = UiTheme.tile(UiTheme.JADE_DEEP, UiTheme.GOOD, 9.0)
-	elif why == "":
-		box = UiTheme.tile(UiTheme.LACQUER_LIGHT.lightened(0.08), UiTheme.ACCENT, 9.0)
-	var able := has and not Growth.closed(branch, fits) or on.size() == 1
-	var col := _press_tile(parent, box, able, func() -> void:
-		if has:
-			Growth.forget(g, branch, n.id)
-		else:
-			Growth.learn(g, branch, n, fits, on[0])
-			if branch == "stats":
-				_auto_train(g, fits)
-		_done(g))
-	var bright := UiTheme.TEXT if has or why == "" else UiTheme.DIM
-	col.add_child(UiTheme.label(NxContent.node_kind(n), 15, UiTheme.ACCENT if has or why == "" else UiTheme.DIM))
-	col.add_child(UiTheme.label(("✓ " if has else "") + n.name, UiTheme.TEXT_SIZE, bright, true))
-	col.add_child(UiTheme.label(NxContent.node_text(n), UiTheme.SMALL, bright, true))
-	if has:
-		if Growth.resting(g).has(n.id):
-			col.add_child(UiTheme.label("Resting · check home and prerequisites", UiTheme.SMALL, UiTheme.WARN, true))
-		if String(g.nodes[n.id]) != "":
-			col.add_child(UiTheme.label("on %s" % NxContent.skill(StringName(g.nodes[n.id])).display_name, UiTheme.SMALL, UiTheme.GOOD, true))
-	elif why != "":
-		if not Growth.closed(branch, fits):   # that stands at the head of the pool
-			col.add_child(UiTheme.label(why, UiTheme.SMALL, UiTheme.WARN, true))
-	elif on.size() == 1 and on[0] != "":
-		col.add_child(UiTheme.label("on %s" % NxContent.skill(StringName(on[0])).display_name, UiTheme.SMALL, UiTheme.ACCENT, true))
-	elif on.size() > 1:
-		var flow := HFlowContainer.new()
-		col.add_child(flow)
-		for card in on:
-			_button(flow, "on %s" % NxContent.skill(StringName(card)).display_name, func() -> void:
-				Growth.learn(g, branch, n, fits, card)
-				_done(g)).add_theme_font_size_override("font_size", UiTheme.SMALL)
 
 
 ## The chosen part of the tamer's tree: a row for each chain of nodes, a column for each stage.
@@ -722,7 +502,7 @@ func _level() -> void:
 
 ## A node of the tamer: its name, that it is learned, what it does, and what it waits for.
 func _node(parent: Control, g: Dictionary, n: Dictionary, fits: Dictionary) -> void:
-	var why := Growth.why_not(g, Growth.TAMER_BRANCH, n, fits)
+	var why := Growth.why_not(g, n, fits)
 	var has := why == "learned"
 	var box := UiTheme.tile(UiTheme.LACQUER.lightened(0.03), Color(UiTheme.BRONZE, 0.25), 11.0)
 	if has:
@@ -730,7 +510,7 @@ func _node(parent: Control, g: Dictionary, n: Dictionary, fits: Dictionary) -> v
 	elif why == "":
 		box = UiTheme.tile(UiTheme.LACQUER_LIGHT.lightened(0.08), UiTheme.ACCENT, 11.0)
 	var col := _press_tile(parent, box, why == "", func() -> void:
-		Growth.learn(g, Growth.TAMER_BRANCH, n, fits)
+		Growth.learn(g, n, fits)
 		_done(g))
 	_nodes.append(col.get_parent_control())
 	var head := _row(col, 8)
@@ -851,13 +631,9 @@ func _leaf(g: Dictionary, size: float) -> Control:
 	return sign
 
 
-## What it has left: rises of the tamer; slots and points of a monster.
+## What it has left: rises of the tamer, choices of a monster.
 func _rises(g: Dictionary, fits: Dictionary) -> String:
-	if Growth.drawn(g):
-		return "%d choices left" % Growth.left(g, fits)
-	if Growth.is_tamer(g):
-		return "%d of %d rises left" % [Growth.left(g, fits), Growth.total(g, fits)]
-	return "%d Minor · %d Major · %d Training" % [Growth.remaining(g, false), Growth.remaining(g, true), Growth.points_left(g)]
+	return "%d of %d %s left" % [Growth.left(g, fits), Growth.total(g, fits), "rises" if Growth.is_tamer(g) else "choices"]
 
 
 func _kind(g: Dictionary) -> String:

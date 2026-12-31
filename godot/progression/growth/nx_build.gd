@@ -4,55 +4,24 @@ extends RefCounted
 ## with its cards (`NxBattle.new_tamer`). It reads what was learned and changes nothing of it.
 
 
-## The monster `g` as it fights; with `all`, with every skill it knows instead of those it carries.
-static func monster(g: Dictionary, all := false) -> NxUnit:
-	var taken := Growth.active(g)
-	var sp := NxContent.species(g.species)
-	var drawn := Growth.drawn(g)
-	if not all and not drawn:
-		var equipped := Growth.passives(g)
-		for n in Growth.all_nodes(g):
-			if Growth.is_passive(n) and not equipped.has(n.id):
-				taken.erase(n.id)
-	var u := unit(sp, taken, g.specials, Growth.lotus(g), Growth.stage_of(g), g.get("profile", 0), g.get("choices"))
-	if not drawn:
-		Training.apply(u, taken)
-	Training.cap(u)
-	if not all and not drawn:
-		var carried := loadout(g)
-		u.skills = u.skills.filter(func(c: Dictionary) -> bool: return c.has("own") or carried.has(c.id))
-	for c in u.skills:                    # the Speed that comes with an upgrade: as long as its skill is with it
+## The monster `g` as it fights: everything it has chosen counts.
+static func monster(g: Dictionary) -> NxUnit:
+	var u := unit(NxContent.species(g.species), Growth.stage_of(g), g.choices)
+	for c in u.skills:                    # the Speed that comes with an upgrade
 		u.speed += int(c.get("speed", 0))
 	u.speed = clampi(u.speed, 1, 100)
 	u.rank = Growth.rank_of(g) + (" · %s" % g.preset if g.has("preset") else "")      # which way to play it goes
 	return u
 
 
-## The skills a monster carries beside its own one: what it chose, as far as it still knows them and has room; with nothing
-## chosen, the first it knows. An attack is always among them: where none was chosen (a save from before that was a choice)
-## the first it knows comes in, for the last skill if there is no room.
-static func loadout(g: Dictionary) -> Array:
-	var known := Growth.known_skills(g)
-	if Growth.drawn(g):
-		return known
-	var out: Array = g.get("carried", []).filter(func(id: StringName) -> bool: return known.has(id))
-	if out.is_empty():
-		out = known
-	out = out.slice(0, Growth.slots(g))
-	var attacks := NxContent.attacks(NxContent.species(g.species))
-	if not out.any(func(id: StringName) -> bool: return attacks.has(id)):
-		out.push_front(attacks.filter(func(id: StringName) -> bool: return known.has(id))[0])
-	return out.slice(0, Growth.slots(g))
-
-
-## A monster of a species with the nodes `taken` (id → the skill an upgrade goes on).
-static func unit(sp: NxMonster, taken: Dictionary, specials: Array = [], lotus: StringName = &"", stage := 1, profile := 0, choices: Variant = null) -> NxUnit:
+## A monster of a species at `stage` with the entries `choices` of a tree (`NxDrawnTree`).
+static func unit(sp: NxMonster, stage := 1, choices: Array = []) -> NxUnit:
 	var u := NxUnit.new()
 	u.species = sp.id
 	u.look = NxContent.look(sp.id)
 	u.name = sp.display_name
 	u.copies = 1
-	var base := Training.base(-1 if choices != null else profile, stage)
+	var base := NxStats.natural(stage)
 	u.max_hp = base[0]
 	u.movement = base[1]
 	u.max_ap = base[2]
@@ -64,35 +33,24 @@ static func unit(sp: NxMonster, taken: Dictionary, specials: Array = [], lotus: 
 	else:
 		u.skills.append(NxContent.card(sp.signature))
 		u.skills[-1]["own"] = true
-	for id in NxContent.attacks(sp) if choices != null else NxContent.innate(sp):
+	for id in NxContent.innate(sp):
 		u.skills.append(NxContent.card(id))
-	var nodes: Array[Dictionary] = []
-	if choices != null:
-		for entry: Dictionary in choices:
-			if entry.kind == "stat":
-				_apply_node(u, {effect = entry.id, value = entry.amount})
-			else:
-				nodes.append(entry.node)
-	else:
-		nodes = NxContent.nodes(sp, specials) + NxContent.lotus_nodes(sp, lotus)
-	for n in nodes:                       # new skills first, so that an upgrade may go on them
-		if taken.has(n.id) and n.effect == "learn" and not u.skills.any(func(c: Dictionary) -> bool: return c.id == StringName(n.target)):
-			u.skills.append(NxContent.foreign_card(StringName(n.target)) if String(n.id).begins_with("sp_") else NxContent.card(StringName(n.target)))
-	for c in u.skills:
-		if c.id == NxContent.attack(sp):
-			c.elem = true
-		if c.id == NxContent.strike(sp):
-			c.strike = true
-	for n in nodes:
-		if not taken.has(n.id):
+		if id == NxContent.attack(sp):
+			u.skills[-1]["elem"] = true
+		if id == NxContent.strike(sp):
+			u.skills[-1]["strike"] = true
+	for e: Dictionary in choices:
+		if e.kind == "stat":
+			_apply_node(u, {effect = e.id, value = e.amount})
 			continue
-		_apply_node(u, n.merged({target = String(taken[n.id])}, true) if n.has("pool") else n)
-		for more: Dictionary in n.get("more", []):      # a node may do a second thing: {effect, target, value}
-			_apply_node(u, more)
+		if e.kind == "active":
+			u.skills.append((NxContent.foreign_card if e.side == "foreign" else NxContent.card).call(StringName(e.node.target)))
+		for part: Dictionary in [e.node.merged({target = String(e.on)}, true) if e.node.has("pool") else e.node] + e.node.get("more", []):      # a node may do a second thing
+			_apply_node(u, part)
 	var taught := NxContent.tree(sp.kin).skills
 	for c in u.skills:                     # what the passives of its Kin work on
 		c.kin = taught.has(c.id) or c.has("strike")
-	u.hp = u.max_hp
+	NxStats.cap(u)
 	return u
 
 

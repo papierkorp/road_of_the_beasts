@@ -46,7 +46,7 @@ func _monster(name: String, movement: int, skills: Array, copies := 2, at_start 
 
 
 ## One monster a side on an empty board of 7 × 7, set by hand for the cases: the Statues at (3, 6) and (3, 0),
-## units 0 and 1; the Copies of A beside its Statue, north first, then those of B. A Copy has 3 HP.
+## units 0 and 1; the Copies of A, the first on its Statue, then beside it, north first, then those of B. A Copy has 3 HP.
 func _battle(a: NxUnit, b: NxUnit) -> NxBattle:
 	NxBattle.SIZE = 7
 	var x := NxBattle.new()
@@ -84,8 +84,8 @@ func test_every_monster_has_a_statue_and_its_copies_at_the_start() -> void:
 	assert_that(x.units[0].pos).is_equal(Vector2i(3, 6))
 	assert_int(x.copies_of(x.units[0])).is_equal(2)
 	assert_int(x.copies_of(x.units[1])).is_equal(1)
-	assert_that(x.units[2].pos).is_equal(Vector2i(3, 5))           # north of its Statue first
-	assert_that(x.units[3].pos).is_equal(Vector2i(2, 6))           # then west
+	assert_that(x.units[2].pos).is_equal(Vector2i(3, 6))           # on its Statue first
+	assert_that(x.units[3].pos).is_equal(Vector2i(3, 5))           # then north of it
 	assert_int(x.units[2].max_hp).is_equal(3)                      # the HP of its monster
 	assert_bool(x.active().copy_of == 0).is_true()                 # Copies have the turns, Statues none
 	assert_int(x.queue.size()).is_equal(3)
@@ -172,7 +172,7 @@ func test_a_statue_stands_the_hits_its_monster_gives_it_and_an_attack_hits_its_o
 	assert_bool(x.over).is_false()
 
 
-func test_a_push_moves_the_whole_row_until_the_edge_a_block_or_a_statue() -> void:
+func test_a_push_moves_the_whole_row_until_the_edge_or_a_block_and_goes_onto_a_statue() -> void:
 	var x := _battle(_monster("A", 3, [&"shove", &"rend"]), _monster("B", 1, [&"ram", &"rend"], 2, 2))
 	var a := x.units[2]
 	var b1 := x.units[3]
@@ -195,7 +195,7 @@ func test_a_push_moves_the_whole_row_until_the_edge_a_block_or_a_statue() -> voi
 	a.used.clear()
 	a.ap = 3
 	x.use_skill(0, 0)
-	assert_that(b1.pos).is_equal(Vector2i(3, 1))
+	assert_that(b1.pos).is_equal(Vector2i(3, 0))                   # onto it; the Statue stands
 	assert_that(x.units[1].pos).is_equal(Vector2i(3, 0))
 	x.terrain[2 * 7 + 5] = NxBattle.BLOCK                          # a Block ends a row
 	a.pos = Vector2i(5, 5)
@@ -388,7 +388,7 @@ func test_a_pull_moves_no_row_and_a_flow_carries_once() -> void:
 	assert_that(a.pos).is_equal(Vector2i(2, 3))
 
 
-func test_statues_are_set_in_the_order_of_speed_and_a_copy_comes_beside_in_a_fixed_order_or_not_at_all() -> void:
+func test_statues_are_set_in_the_order_of_speed_and_a_copy_comes_on_its_own_or_beside_it_in_a_fixed_order_or_not_at_all() -> void:
 	NxBattle.SIZE = 7
 	var a: Array[NxUnit] = [_monster("Slow", 2, [&"ram", &"rend"]), _monster("Fast", 6, [&"ram", &"rend"])]
 	var b: Array[NxUnit] = [_monster("Mid", 4, [&"ram", &"rend"], 3, 1, 1)]
@@ -406,13 +406,14 @@ func test_statues_are_set_in_the_order_of_speed_and_a_copy_comes_beside_in_a_fix
 	x.place(Vector2i(1, 1))
 	assert_bool(x.placing.is_empty()).is_true()
 	var mid := x.units[1]
-	assert_that(x.units.filter(func(u: NxUnit) -> bool: return u.copy_of == mid.index)[0].pos).is_equal(Vector2i(2, 3))      # north is a Block: west
-	assert_that(x.units.filter(func(u: NxUnit) -> bool: return u.copy_of == 2)[0].pos).is_equal(Vector2i(1, 0))
+	var called := x.units.filter(func(u: NxUnit) -> bool: return u.copy_of == mid.index)
+	assert_array(called.map(func(u: NxUnit) -> Vector2i: return u.pos)).is_equal([Vector2i(3, 3), Vector2i(2, 3)])      # on it; north is a Block: west
+	assert_that(x.units.filter(func(u: NxUnit) -> bool: return u.copy_of == 2)[0].pos).is_equal(Vector2i(1, 1))
 	x.start()
 	assert_int(mid.next_copy).is_equal(1)
 	while x.round_no < 3:
 		x.end_turn()
-	assert_int(x.copies_of(mid)).is_equal(1)                       # no square beside it: none comes
+	assert_int(x.copies_of(mid)).is_equal(2)                       # neither its own square nor one beside it is free: the third does not come
 	assert_int(mid.next_copy).is_equal(1)                          # it stays due
 
 
@@ -550,6 +551,7 @@ func test_nothing_is_announced_in_an_extra_turn() -> void:
 func test_an_announced_rush_breaks_the_blocks_on_its_way() -> void:
 	var x := _battle(_monster("A", 3, [&"dive", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
 	var a := x.units[2]
+	a.pos = Vector2i(3, 5)
 	x.terrain[4 * 7 + 3] = NxBattle.BLOCK                          # a Block north of A, at (3, 4)
 	x._announced = true
 	x._apply(a, a.skills[0], 0)
@@ -571,7 +573,7 @@ func test_a_flow_carries_the_copy_alone_and_a_square_not_free_keeps_it() -> void
 	assert_that(b.pos).is_equal(Vector2i(2, 3))                    # no row is moved
 
 
-func test_a_nudge_moves_an_own_plinth_statue_in_its_row_and_never_an_enemy_one() -> void:
+func test_a_nudge_moves_a_copy_onto_a_plinth_statue_and_never_the_statue() -> void:
 	var m := _monster("A", 3, [&"ram", &"rend"])
 	m.statue_moves = true
 	var n := _monster("B", 1, [&"ram", &"rend"])
@@ -582,14 +584,14 @@ func test_a_nudge_moves_an_own_plinth_statue_in_its_row_and_never_an_enemy_one()
 	own.pos = Vector2i(3, 3)
 	x.units[2].pos = Vector2i(3, 2)
 	assert_bool(x.use_tamer(0, Vector2i(3, 2), Vector2i(3, 3))).is_true()
-	assert_that(own.pos).is_equal(Vector2i(3, 4))                  # its own Plinth Statue goes with the row
+	assert_that(own.pos).is_equal(Vector2i(3, 3))                  # its own, under it, stays
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 3))
 	x.tamers[0].used.clear()
 	x.tamers[0].spent = 0
 	x.units[3].pos = Vector2i(2, 0)
 	assert_bool(x.use_tamer(0, Vector2i(2, 0), Vector2i(3, 0))).is_true()
 	assert_that(x.units[1].pos).is_equal(Vector2i(3, 0))           # the enemy's stands
-	assert_that(x.units[3].pos).is_equal(Vector2i(2, 0))
+	assert_that(x.units[3].pos).is_equal(Vector2i(3, 0))
 
 
 func test_the_ai_plays_battles_with_tamers_to_their_end() -> void:
@@ -670,6 +672,7 @@ func test_the_seal_catches_by_a_copy_that_falls_on_it_or_by_the_statue_while_a_c
 
 	var y := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
 	y.wild = true
+	y.units[3].pos = Vector2i(3, 1)
 	y.lay_seal(y.units[1].pos)                                     # under the Statue alone: it does not count
 	y._damage(y.units[1], 1, "test", &"edge")
 	assert_array(y.caught).is_empty()
@@ -848,8 +851,8 @@ func test_every_skill_can_be_used_every_way_and_leaves_a_sound_board() -> void:
 			var taken := {}
 			for u in x.units:
 				if u.alive:
-					assert_bool(x.inside(u.pos) and not taken.has(u.pos) and x.ground(u.pos) != NxBattle.BLOCK).override_failure_message("%s %d: %s" % [id, dir, u.name]).is_true()
-					taken[u.pos] = true
+					assert_bool(x.inside(u.pos) and not taken.has([u.pos, u.statue]) and (x.ground(u.pos) == NxBattle.PLAIN if u.statue else x.ground(u.pos) != NxBattle.BLOCK)).override_failure_message("%s %d: %s" % [id, dir, u.name]).is_true()
+					taken[[u.pos, u.statue]] = true
 
 
 ## A Copy of A at (3, 4) that has announced its own skill `also` (a Jab north of 1 damage), one of B north of it; `card`
@@ -1189,7 +1192,7 @@ func test_stone_and_flora() -> void:
 	var x := _duel([&"shove"], [&"planted"])
 	x.units[3].pos = Vector2i(3, 3)
 	x.units[4].pos = Vector2i(6, 6)
-	x.use_skill(0, 0)                                              # the Statue of B stands at (3, 0): 2 squares are free
+	x.use_skill(0, 0)                                              # 2 squares are free
 	assert_that(x.units[3].pos).is_equal(Vector2i(3, 1))
 	x.end_turn()
 	assert_int(x.units[2].boost).is_equal(1)                       # Rooted Weight
@@ -1260,11 +1263,12 @@ func test_a_swarm_comes_back_where_it_fell() -> void:
 	var m := _monster("A", 3, [&"ram"], 1, 1)
 	m.traits = [&"brood"]
 	var x := _battle(m, _monster("B", 1, [&"ram"]))
+	x.units[2].pos = Vector2i(1, 4)
 	Shapes.blow(x, x.units[2], 9)
 	x.units[2].pos = Vector2i(-9, -9)
 	while x.copies_of(x.units[0]) == 0:
 		x.end_turn()
-	assert_that(x.units.filter(func(u: NxUnit) -> bool: return u.alive and u.copy_of == 0)[0].pos).is_equal(Vector2i(3, 5))
+	assert_that(x.units.filter(func(u: NxUnit) -> bool: return u.alive and u.copy_of == 0)[0].pos).is_equal(Vector2i(1, 4))
 
 
 func test_ashes_reach_the_next_copy_when_none_is_left() -> void:

@@ -6,7 +6,7 @@ extends RefCounted
 const TERRAIN := [
 	["Plain", "open ground"],
 	["Block", "an obstacle over Plain or Flow. It blocks steps and pushes. Skills reach past it. Moving it reveals the ground underneath. A Block moved onto a Flow slides one more square if free."],
-	["Flow", "carries an entering Copy one square along the arrow, once per action. It carries again at turn start, before attacks. A blocked exit stops it. Statues stay put."],
+	["Flow", "carries an entering Copy one square along the arrow, once per action. It carries again at turn start, before attacks. A blocked exit stops it. It vanishes where a Statue comes to stand."],
 ]
 
 
@@ -25,7 +25,9 @@ static func rules() -> Array:
 			"A new monster starts with 1 Power. Growth sets its starting Power for each battle. Statues take no turns.",
 			"Before round 1 place Statues on free Plain, slowest first. Passage swaps a Spirit Copy with its Statue. Wandering Pearl lets allies move their Statue one square per action.",
 			"A Copy at 0 HP falls. Normally a fall in round 3 means a return at the start of round 5. Check the Statue for the next attempt.",
-			"All missing Copies try to return together. Try north, west, south, east in order. If blocked, retry each round.",
+			"All missing Copies try to return together. A Copy comes on its Statue. If a Copy stands there, try beside it: north, west, south, east in order. If blocked, retry each round.",
+			"[b]A Copy may stand on a Statue[/b], its own or the enemy's. An attack on that square hits both; a Strike takes Power only from an exposed Statue. A push moves the Copy alone.",
+			"No Block or Flow lies under a Statue. A rush passes over a Statue it cannot strike.",
 			"A fallen Statue takes its Copies and their attacks with it. Losing both sides' last Statues together is a draw.",
 		]],
 		["Round and turn", [
@@ -85,7 +87,7 @@ static func rules() -> Array:
 		]],
 		["The board", [
 			"7 × 7 · one against one: 5 × 5 · no sides",
-			"Plain or Flow underfoot. A square holds at most one Block, Statue or Copy.",
+			"Plain or Flow underfoot. A square holds one Block, or one Copy, one Statue or both.",
 		] + TERRAIN.map(func(r: Array) -> String: return "[b]%s[/b]: %s" % [r[0], r[1]])],
 		["The edge falls", [
 			"Start of round %d, then every %d rounds: the outermost ring falls with all on it, Statues too" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY],

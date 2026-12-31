@@ -2,7 +2,7 @@
 
 **Announce and push:** turn-based, deterministic, nothing hidden.
 
-- **Status:** [built](../../godot/README.md). Decided: announce and push (§1), three against three on 7 × 7 and the loss with the last Statue (§4), Movement new in every turn (§3), no healing, auras or traps (§5). All else are working values pending play (T123).
+- **Status:** [built](../../godot/README.md). Decided: announce and push (§1), Statues as ghosts (§2), three against three on 7 × 7 and the loss with the last Statue (§4), Movement new in every turn (§3), no healing, auras or traps (§5). All else are working values pending play (T123).
 
 ## 1. The Idea
 
@@ -17,7 +17,8 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 
 **The Statue:**
 
-- It has no turn. Passage swaps a Spirit Copy with its Statue. Wandering Pearl lets its side push or pull it one square per action.
+- **It is a ghost:** one Copy at a time, own or enemy, may stand on it. An announced attack strikes both. Steps, pushes, pulls, Flows and leaps go onto and over it. A rush or shot at once passes over a Statue it cannot strike; an announced rush stops at any. No Block or Flow is laid under a Statue, and a Flow vanishes where one comes to stand.
+- It has no turn. Passage swaps a Spirit Copy with its Statue, unless a Copy stands on it. Wandering Pearl lets its side push or pull it one square per action.
 - **It has Power,** and at 0 it falls:
 
 | What happens | Power it loses |
@@ -26,9 +27,9 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 | A Kin Strike hits it while it is **exposed** (marked !): no living Copy of its own; a swallowed one counts | exactly 1 |
 | One of its own Copies falls | 1; the Copies that came of a Split cost none, the Copy that splits does |
 
-- Simultaneous hits check protection together. A rush continuing past a fallen Copy checks again at the Statue.
+- Simultaneous hits check protection together; a rush going on past a fallen Copy checks anew.
 - Nothing else takes its Power; the falling edge fells it at once.
-- **It calls its Copy** after placement. Normally a fall in round 3 means a call at the start of round 5.
+- **It calls its Copy** after placement. A Copy fallen in round 3 is normally called again at the start of round 5.
 - **When it falls, its Copies vanish** and their attacks lapse. A fallen Statue never calls replacements.
 - **Starting Power** is 1 for a new monster and increases with growth ([monsters.md §6](monsters.md#6-growth)). Its Element offers it a trait ([monsters.md §5](monsters.md#5-the-statue)).
 
@@ -41,7 +42,7 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 | Movement | 1 at first: free steps, new in every turn ([§3](#3-round-and-turn)) |
 | Speed | 1 to 100, set by the species: the higher acts earlier ([§3](#3-round-and-turn)) |
 
-- **A Copy comes beside its Statue** on the first free square north, west, south, east. If blocked, try again at each round start.
+- **A Copy comes on its Statue,** if a Copy stands there on the first free square north, west, south, east of it. If all are taken, try again at each round start.
 - When a replacement is due the Statue calls all its missing Copies together.
 
 **Placement:** before round 1, set Statues one at a time on free Plain squares, including the edge. Lowest Speed first, ties side two first, then later slot first. After placement each Statue calls its Copies.
@@ -49,7 +50,7 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 ## 3. Round and Turn
 
 - **A round:** each living Copy acts once, highest Speed first. Ties favour side one, then team order, then earlier Copy.
-- **Speed changes** of up to ±20 apply next round only. Haste can let an attack resolve before the opponent acts.
+- **Speed changes** of up to ±20 apply next round only.
 - **An extra turn** (by a trait) comes at the end of the round, after every Copy has had its own. **Nothing is announced in an extra turn:** its attack would act before anyone could answer it.
 - **Round start:** the edge may fall, then due Copies come.
 - **The start of a turn, in this order:** a Flow under it carries it · its announced attack acts, from where it now stands · a Bolt of its tamer strikes ([tamer.md](tamer.md)) · it gets its AP and its Movement.
@@ -61,7 +62,7 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 
 ## 4. The Board
 
-**Three monsters a side are the main battle,** on 7 × 7 squares; only one against one takes 5 × 5. The board has no sides. Plain or Flow can hold one Block, Statue or Copy.
+**Three monsters a side are the main battle,** on 7 × 7 squares; only one against one takes 5 × 5. The board has no sides. Plain or Flow can hold one Block or Copy; a Statue stands on Plain and shares its square with a Copy.
 
 | Terrain | What it does |
 |---|---|
@@ -71,7 +72,7 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 
 - **What lies on a board** (working values): 3 Blocks and 3 Flows on 7 × 7, 2 and 2 on 5 × 5, each on a square drawn for it alone, anywhere.
 
-**The edge falls:** at the start of round 6 and of every third round after it the outermost ring of the board falls, with all that stands on it, Statues too, whatever guards it: 7 × 7 becomes 5 × 5, then 3 × 3, then one square; 5 × 5 becomes 3 × 3, then one square. The ring is marked in the round before. The new edge blocks like the old one.
+**The edge falls:** at the start of round 6 and of every third round after it the outermost ring of the board falls, with all that stands on it, Statues too, whatever guards it: 7 × 7 becomes 5 × 5, then 3 × 3, then one square; 5 × 5 becomes 3 × 3, then one square. The ring is marked in the round before.
 
 **Victory:** a side loses with its last Statue. Both sides losing together is a draw.
 
@@ -92,7 +93,7 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 | **Join** | at once | the Copy goes to a free square beside another own Copy or its own Statue |
 | **Swap** | at once | changes places with the first movable Copy in its shape |
 | **Leap over** | at once | the Copy lands on the furthest free square within its range, over everything |
-| **Turn** | at once | the announced attack of every Copy in its shape now faces the way this skill faces; an ally's too |
+| **Turn** | at once | the announced attack of every Copy in its shape now faces the way this skill faces |
 | **Delay** | at once | the announced attack of every enemy in its shape acts a turn later, once; its Copy has its turn meanwhile, but announces nothing more |
 | **Take over** | at once | the announced attack of the first enemy in its shape is now that of the user, announced the way this skill faces; ends the turn |
 | **Hold** | at once | an enemy Copy in its shape cannot step in its next turn; it can still be pushed, pulled and use skills. After that turn nothing can hold it again until its turn after has begun: of three turns at most one is held |
@@ -107,7 +108,7 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 - **An announced attack** deals its damage, usually 2 before upgrades, to every Copy in its squares and takes Power from every Statue in them. Many do one thing besides.
 - **A light mark** is a part of an announced attack that deals 1 damage to a Copy and takes no Power.
 - **A skill hits everyone in its squares, the own side too.**
-- **Nothing heals,** and there are no auras and no traps. A few effects give a Copy more HP than it came with.
+- **Nothing heals,** and there are no auras and no traps. A few effects give a Copy more HP.
 - **Nothing else hurts,** no push and no ground, but by a few passives and masteries.
 - **Stealing:** AP and Movement are missing in the next turn of who was struck, AP 1 a turn at most.
 - **From elsewhere:** a few skills go out from the own Statue or another own Copy; an announced one follows that body and lapses when that body or the announcing Copy falls.
@@ -127,18 +128,18 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 - **A push moves a row one square at a time.** If the edge, a Block or an immovable figure stops it, nobody advances that step.
 - **A pull moves no row:** what stands between the pulled Copy and the user blocks.
 - **What holds a Copy against a push, a pull and a Flow:** for a turn Stand of the Kin Stone and the upgraded Guard of the tamer ([tamer.md](tamer.md)); a few passives and masteries.
-- **Who takes no damage can always be moved:** while a Copy takes none, from all skills or from those of one kind, what holds it does not work. The upgraded Guard of the tamer is the exception; cover against a single blow is not meant.
+- **Who takes no damage can always be moved:** while a Copy takes none, from all skills or from those of one kind, what holds it does not work. The upgraded Guard of the tamer is the exception.
 - A waiting attack can be turned even if its Copy cannot move.
 - **Order inside a skill:** damage first, the fallen leave, then the others move, the one furthest along first.
 
 ## 6. What Makes a Monster Its Own
 
-See [monsters.md](monsters.md) for Kin, Element, skills and passives.
+See [monsters.md](monsters.md).
 
 ## 7. The Tamer
 
-Tamer skills cost no AP. For timing and Quick Hand see [tamer.md](tamer.md).
+See [tamer.md](tamer.md).
 
 ## 8. Opponents
 
-Settings → Battle AI changes planning from the next turn, with the same stats and rules. Easy uses one skill a turn and no tamer, Normal two with one by the tamer at most, Hard all; steps are free of these limits. **Easy and Normal overlook things:** they often play a turn worth less than the best they found, Easy more often and by more; a win they always take. Hard overlooks nothing and thinks of the answer. It has no preference between Statues and Copies.
+Settings → Battle AI changes planning from the next turn, with the same stats and rules. Easy uses one skill a turn and no tamer, Normal two with one by the tamer at most, Hard all; steps are free of these limits. **Easy and Normal overlook things:** they often play a turn worth less than the best they found, Easy more often and by more; a win they always take. Hard overlooks nothing and thinks of the answer.

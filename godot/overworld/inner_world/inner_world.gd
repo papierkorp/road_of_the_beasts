@@ -2,9 +2,9 @@ class_name InnerWorld
 extends Control
 ## The tamer's inner world, a second build (docs/inner_world/inner_world.md): land grown by pieces, grounds, arrays
 ## that lay zones, homes of 8 squares or more with a monster for every 8, landmarks and buildings laid from blueprints
-## with wishes of their own (`InnerFengShui`). Everything is laid for free, to try it. The home opens pools, steers
-## offers and adds trainings (`Growth`, `_fits_for`). `inner_talk` beside a monster opens its card
-## (`GrowthCard`), beside the Heart the list of all. A change that rests a pool is asked about first (`_save`). Reached with `inner_world` (or the pause menu) from the map and from
+## with wishes of their own (`InnerFengShui`). Everything is laid for free, to try it. The home opens the ⌂ entries of
+## its monsters and a second build (`Growth`, `_fits_for`). `inner_talk` beside a monster opens its card
+## (`GrowthCard`), beside the Heart the list of all. A change that costs the tamer a rise is asked about first (`_save`). Reached with `inner_world` (or the pause menu) from the map and from
 ## a house and left the same way, back to where the tamer was.
 ## The land the world starts with is the child `Map` of `inner_world.tscn`, laid out in the editor: its `Ground`
 ## (`inner_tiles.tres`, a tile per ground of `GROUNDS`) says which squares are land, `Start` the tamer's square.
@@ -124,8 +124,8 @@ const LANDMARKS: Array[Dictionary] = [
 	{id = "kin_scaled", name = "Sunning Stones", color = Color(0.8, 0.6, 0.4)},
 ]
 ## The buildings, any number of each but the Heart; one without a picture in `PICTURES` is a `Placeholder`. `zone`: the
-## one every blueprint of it likes (else each likes one of its own). A Lotus Pool gives
-## foreign entries, the Pavilion the tamer a rise; any of them with good feng shui helps the monsters it touches.
+## one every blueprint of it likes (else each likes one of its own). The Pavilion gives the tamer a rise, another with good
+## feng shui; those of `IDLE` give nothing yet.
 const BUILDINGS: Array[Dictionary] = [
 	{id = "heart", name = "Heart of the World", size = Vector2i(3, 3), color = Color(0.85, 0.75, 0.45)},
 	{id = "pavilion", name = "Meditation Pavilion", size = Vector2i(2, 2), zone = "shadow", color = Color(0.45, 0.35, 0.65)},
@@ -139,6 +139,8 @@ const BUILDINGS: Array[Dictionary] = [
 	{id = "pagoda", name = "Incubation Pagoda", size = Vector2i(2, 2), zone = "fire", color = Color(0.8, 0.45, 0.25)},
 	{id = "legacy_hall", name = "Hall of the Legacy", size = Vector2i(4, 3), zone = "earth", color = Color(0.35, 0.25, 0.2)},
 ]
+## Buildings that give nothing yet, and say so.
+const IDLE: Array[String] = ["training_ground", "lotus_pool"]
 ## Decoration, any number of each. `wide` is how many squares wide its picture stands (else as its footprint); `turn`
 ## is the id it becomes when turned (`inner_rotate`), a turned one is not in the menu. One with `edge` takes no square:
 ## it stands on the line between two (`_lay_fence`).
@@ -326,7 +328,7 @@ func _ready() -> void:
 	var start: Node2D = map.get_node_or_null("Start")
 	var at := Vector2i((start.position / TILE).floor()) if start != null else Vector2i.ZERO
 	_ensure_heart(at)
-	_broken(true)
+	Growth.at_home(_tamer, _fits_for(_tamer))
 	_ground.refresh(_ground_layer)
 	_walker = Walker.new(_player, _fits)
 	_walker.pos = Walker.feet_of(_free_square(at))
@@ -340,7 +342,7 @@ func _ready() -> void:
 	_card = GrowthCard.new()
 	if random_seed == 0:
 		_card.spar = func(team: Array) -> void:
-			if _broken().is_empty():
+			if _lost_rises() == 0:
 				_keep()
 				NxSession.spar(get_tree(), team, _tamer, scene_file_path)
 	_card.fits_of = _fits_for
@@ -513,21 +515,19 @@ func _sync_tool() -> void:
 			text = "Array of %s: %s on one corner, then on the opposite one (%d to %d squares a side); on an anchor it raises the grade." % [
 					_zone_def(_tool.id).name, place, ARRAY_MIN, ARRAY_MAX]
 			if _zone_def(_tool.id).element != &"":
-				text += " Grade %d focuses matching Element offers." % HIGH_GRADE
+				text += " Grade %d is part of what a second build needs." % HIGH_GRADE
 		"home":
 			text = "Home: %s on 8 or more connected Kin or Element squares. On a home, choose residents, catch up or expand." % place
 		"landmark":
-			text = "Landmark: %s lays the %s on a home without one. A matching Kin focuses the monster's own offers." % [place, _landmark_def(_tool.id).name]
+			text = "Landmark: %s lays the %s on a home without one. That of its Kin is part of what a second build needs." % [place, _landmark_def(_tool.id).name]
 		"building":
 			text = "Building: choose a blueprint below; %s lays the %s and uses it up." % [place, _building_def(_tool.id).name]
 			if _tool.id == "heart":
 				text = "Building: %s moves the Heart of the World." % place
-			elif _tool.id == "training_ground":
-				text = "%s lays the Training Ground beside a home. +1 training at Foundation, another at Core with harmony. Matching ground focuses Kin offers." % place
-			elif _tool.id == "lotus_pool":
-				text = "%s lays the Lotus Pool beside a home in an Element zone. It focuses foreign offers and teaches skills from the pool's zone." % place
+			elif _tool.id in IDLE:
+				text = "%s lays the %s. It gives a monster nothing yet." % [place, _building_def(_tool.id).name]
 		"move":
-			text = "Move: %s sets the %s down in its new place; its bonds stay where it still fits." % [place, _thing_def(_held).name]
+			text = "Move: %s sets the %s down in its new place; what it helps keeps its help where it still fits." % [place, _thing_def(_held).name]
 		"deco":
 			var turn := ", %s turns it" % UiTheme.key_text(&"inner_rotate") if _building_def(_tool.id).has("turn") else ""
 			text = "Decoration: %s lays the %s%s." % [place, _building_def(_tool.id).name, turn]
@@ -625,7 +625,7 @@ func _plate(parent: Node) -> Label:
 
 
 func _leave() -> void:
-	if _broken().is_empty():
+	if _lost_rises() == 0:
 		_keep()
 	random_seed = 0
 	get_tree().change_scene_to_file(back)
@@ -1254,56 +1254,27 @@ func _elsewhere(i: int) -> Array:
 	return out
 
 
-## Test hatch from a pair sharing a home. A neighbouring Pagoda reads its own decorations.
+## Test hatch from a pair sharing a home beside a Pagoda.
 const HATCH := 5000
-const HATCH_DECO := ["rock", "dummy", "incense", "stele"]
 
 
-func _hatch_options(h: Dictionary) -> Dictionary:
-	var out := {}
-	if h.monsters.size() < 2:
-		return out
-	var has_aptitude: bool = h.monsters[0].own.species not in NxContent.TEST_SET or h.monsters[1].own.species not in NxContent.TEST_SET
-	for b in _buildings:
-		if b.id != "pagoda":
-			continue
-		var r := Rect2i(b.at, _building_def(b.id).size)
-		if not _touches(r, h):
-			continue
-		out[-1] = 0
-		if not has_aptitude:
-			continue
-		for c in InnerFengShui.ring(r):
-			var deco := _building_at(c)
-			var focus := HATCH_DECO.find(deco.get("id", ""))
-			if focus >= 0:
-				out[focus] = maxi(out.get(focus, 0), 75 if _harmonic(b) else 50)
-	return out
+func _can_hatch(h: Dictionary) -> bool:
+	return h.monsters.size() >= 2 and _buildings.any(func(b: Dictionary) -> bool:
+		return b.id == "pagoda" and _touches(Rect2i(b.at, _building_def(b.id).size), h))
 
 
-func _hatch(h: Dictionary, focus: int) -> void:
-	var options := _hatch_options(h)
-	if not options.has(focus):
-		return
-	var parent: Dictionary = h.monsters[_rng.randi_range(0, 1)].own
-	_pasture.append(Growth.fresh(parent.species, _rng, 0, focus, options[focus]))
+func _hatch(h: Dictionary) -> void:
+	_pasture.append(Growth.fresh(h.monsters[_rng.randi_range(0, 1)].own.species, _rng))
 
 
 ## A fitting home brings its residents to the last step before their next breakthrough. The breakthrough and
 ## all the choices earned along the way are still the player's to make.
-func _catch_up_rank(g: Dictionary) -> int:
-	if Growth.drawn(g):
-		return maxi(0, (Growth.stage_of(_tamer) - 1) * 3 - 1)
-	return maxi(0, (Growth.stage_of(_tamer) - 1) * NxContent.STEPS - 2)
+func _catch_up_rank() -> int:
+	return maxi(0, (Growth.stage_of(_tamer) - 1) * NxContent.STEPS - 1)
 
 
-func _catch_up_text(learners: Array[Dictionary]) -> String:
-	var targets: Array[String] = []
-	for g in learners:
-		var title := Growth.rank_of(g.merged({rank = _catch_up_rank(g)}, true))
-		if not targets.has(title):
-			targets.append(title)
-	return "Catch up to " + " / ".join(targets)
+func _catch_up_text() -> String:
+	return "Catch up to " + Growth.rank_of({rank = _catch_up_rank()})
 
 
 func _learners(h: Dictionary) -> Array[Dictionary]:
@@ -1312,7 +1283,7 @@ func _learners(h: Dictionary) -> Array[Dictionary]:
 	var zone := _home_zone(h)
 	for m: Dictionary in h.monsters:
 		var sp := NxContent.species(m.own.species)
-		if m.own.rank < _catch_up_rank(m.own) and (sp.kin == kin or zone != "" and sp.element == _zone_def(zone).element):
+		if m.own.rank < _catch_up_rank() and (sp.kin == kin or zone != "" and sp.element == _zone_def(zone).element):
 			out.append(m.own)
 	return out
 
@@ -1338,20 +1309,17 @@ func _open_species(i: int) -> void:
 		_species_menu.add_item("Make it larger: %d squares" % more, LARGER)
 	var learners := _learners(h)
 	if not learners.is_empty():
-		_species_menu.add_item("%s · %d eligible" % [_catch_up_text(learners), learners.size()], CATCH_UP)
+		_species_menu.add_item("%s · %d eligible" % [_catch_up_text(), learners.size()], CATCH_UP)
 	for k in h.monsters.size():
 		_species_menu.add_item("To the pasture: %s" % Growth.name_of(h.monsters[k].own), SEND_AWAY + k)
-	var hatch := _hatch_options(h)
-	for focus: int in hatch:
-		var label := "natural odds" if focus < 0 else "%s %d%% (only if born with aptitude)" % [Training.NAMES[focus], hatch[focus]]
-		_species_menu.add_item("Hatch to pasture (test) · " + label, HATCH + focus + 1)
+	if _can_hatch(h):
+		_species_menu.add_item("Hatch to pasture (test)", HATCH)
 	_species_menu.add_separator("From the pasture")
 	# a home for one swaps its monster; a full larger one first sends one away
 	var full: bool = room > 1 and h.monsters.size() >= room
 	for k in _pasture.size():
 		var g := _pasture[k]
-		var gift: String = NxContent.TALENT_NAMES[g.talent - 1] if Growth.drawn(g) else Training.NAMES[g.get("profile", 0)]
-		_species_menu.add_item("%s  (%s, %s, %d choices left)" % [Growth.name_of(g), gift, Growth.rank_of(g), maxi(0, Growth.left(g))], FROM_PASTURE + k)
+		_species_menu.add_item("%s  (%s, %s, %d choices left)" % [Growth.name_of(g), NxContent.TALENT_NAMES[g.talent - 1], Growth.rank_of(g), Growth.left(g)], FROM_PASTURE + k)
 		_species_menu.set_item_disabled(_species_menu.item_count - 1, full)
 	var others := _elsewhere(i)
 	if not others.is_empty():
@@ -1377,11 +1345,11 @@ func _species_chosen(id: int) -> void:
 	if _choosing < 0 or _choosing >= _homes.size():
 		return
 	var h := _homes[_choosing]
-	if id >= HATCH:
-		_hatch(h, id - HATCH - 1)
+	if id == HATCH:
+		_hatch(h)
 	elif id == CATCH_UP:
 		for g in _learners(h):
-			g.rank = _catch_up_rank(g)
+			g.rank = _catch_up_rank()
 	elif id == LARGER:
 		h.squares = _larger(h)
 		_overlay.queue_redraw()
@@ -1478,122 +1446,35 @@ func _roomy(h: Dictionary, p: Vector2) -> bool:
 
 # ---------------------------------------------------------------- growing
 
-## What opens the branches of `g` now: branch → the keys of `Growth.HELP` and `Growth.TWO_BUILDS` that are met; `special`: the
-## Element of the zone its Lotus Pool stands in; `harmony`: the slot of very good feng shui, for enough buildings with good
-## feng shui that touch its home. The tamer has a rise by a Pavilion that stands, and another if it has good feng shui.
+## What helps `g` now (`fits` of `Growth`). The tamer has a rise by a Pavilion that stands, and another if one has good feng
+## shui.
 func _fits_for(g: Dictionary) -> Dictionary:
 	if Growth.is_tamer(g):
-		return {harmony = _helped_by("pavilion", {}).size()}
+		var pavilions := _buildings.filter(func(b: Dictionary) -> bool: return b.id == "pavilion")
+		return {harmony = int(not pavilions.is_empty()) + int(pavilions.any(_harmonic))}
 	if g.get("heart", false):
-		return Growth.all_helps()
+		return Growth.HEART_FITS
+	var out := {kin = [], elem = []}
 	var i := _home_of(g)
 	if i < 0:
-		return {own = [], kin = [], element = [], stats = [], special = [], harmony = 0, training_extra = 0, focus = []}
+		return out
 	var h := _homes[i]
-	var pool := _pool_of(g, h)
 	var sp := NxContent.species(g.species)
-	var out := {own = ["home"], kin = [], element = [], stats = ["home"], training_extra = _helped_by("training_ground", h).size(), focus = [],
-			special = [], harmony = int(_good_beside(h).size() >= Growth.HARMONY_NEEDS)}
-	if pool != {}:
-		out.special.append(_pool_element(pool))
 	if _home_kin(h) == sp.kin:
 		out.kin.append("ground")
-		if out.training_extra > 0:
-			out.focus.append("kin")
 	var l := _landmark_of(i)
 	if l >= 0 and StringName(_landmarks[l].kin) == sp.kin:
 		out.kin.append("landmark")
-		out.focus.append("own")
 	var zone := _home_zone(h)
 	if zone != "" and _zone_def(zone).element == sp.element:
-		out.element.append("zone")
+		out.elem.append("zone")
 		if h.squares.all(func(c: Vector2i) -> bool: return _grade_at(c) >= HIGH_GRADE):
-			out.element.append("grade")
-			out.focus.append("element")
-	if not out.special.is_empty():
-		out.focus.append("special")
+			out.elem.append("grade")
 	return out
-
-
-## The active build gets first choice, then the other build. A pool in a different zone may teach
-## a fresh entry, but resting entries never claim it.
-func _lotus_elements(g: Dictionary) -> Array:
-	return g.bonds.get("special", []) + g.get("other", {}).get("bonds", {}).get("special", [])
-
-
-func _pool_element(b: Dictionary) -> StringName:
-	var zone := _zone_at(b.at)
-	return _zone_def(zone).element if zone != "" else &""
-
-
-## A Lotus Pool serves one monster. Within the right zone prefer the one it has, then good feng shui.
-func _pool_of(g: Dictionary, h: Dictionary) -> Dictionary:
-	var taken := _growing().filter(func(o: Dictionary) -> bool: return not is_same(o, g) and o.has("pool")).map(
-			func(o: Dictionary) -> Vector2i: return o.pool)
-	var free := _buildings.filter(func(b: Dictionary) -> bool:
-		return b.id == "lotus_pool" and not taken.has(b.at) and _touches(Rect2i(b.at, _building_def(b.id).size), h))
-	var elements := _lotus_elements(g)
-	var best := {}
-	var best_score := -1
-	for b: Dictionary in free:
-		var element := _pool_element(b)
-		if element == &"":
-			continue
-		var preference := elements.find(element)
-		var score := 4 * (elements.size() - preference) if preference >= 0 else 0
-		score += 2 * int(b.at == g.get("pool")) + int(_harmonic(b))
-		if score > best_score:
-			best = b
-			best_score = score
-	return best
-
-
-## Every monster that has learned a foreign entry by a pool holds it; one without lets it go.
-func _claim_pools() -> void:
-	# Release first so a returning resident can reclaim a pool vacated in the same move.
-	var residents: Array[Dictionary] = []
-	for g: Dictionary in _growing():
-		if Growth.is_tamer(g):
-			continue
-		var i := _home_of(g)
-		var elements := _lotus_elements(g)
-		if i < 0 or g.get("heart", false) or elements.is_empty():
-			g.erase("pool")
-			continue
-		residents.append(g)
-		if g.has("pool"):
-			var b := _building_at(g.pool)
-			if b.get("id") != "lotus_pool" or not _touches(Rect2i(b.at, _building_def(b.id).size), _homes[i]) or not elements.has(_pool_element(b)):
-				g.erase("pool")
-	for g in residents:
-		var pool := _pool_of(g, _homes[_home_of(g)])
-		if pool != {} and _lotus_elements(g).has(_pool_element(pool)):
-			g.pool = pool.at
 
 
 func _harmonic(b: Dictionary) -> bool:
 	return InnerFengShui.is_good(self, b.wishes, Rect2i(b.at, _building_def(b.id).size))
-
-
-## The buildings with good feng shui that touch home `h`.
-func _good_beside(h: Dictionary) -> Array:
-	return _buildings.filter(func(b: Dictionary) -> bool:
-		return _touches(Rect2i(b.at, _building_def(b.id).size), h) and _harmonic(b))
-
-
-## The helps of the buildings `id` that touch home `h` (any that stands with {}): "touch", and "harmony" if one of them
-## has good feng shui.
-func _helped_by(id: String, h: Dictionary) -> Array:
-	var out := []
-	for b in _buildings:
-		var r := Rect2i(b.at, _building_def(b.id).size)
-		if b.id != id or (not h.is_empty() and not _touches(r, h)):
-			continue
-		if not out.has("touch"):
-			out.append("touch")
-		if not out.has("harmony") and _harmonic(b):
-			out.append("harmony")
-	return out
 
 
 func _touches(r: Rect2i, h: Dictionary) -> bool:
@@ -1692,48 +1573,27 @@ func _speak_at(c: Vector2i) -> void:
 		_card.open_list("A home", _homes[i].monsters.map(func(m: Dictionary) -> Dictionary: return m.own))
 
 
-## Preview changes before applying any of them, including the inactive build. A confirmed move or a load
-## may apply everything at once. The Pavilion can take back rises already spent.
-func _broken(confirmed := false) -> Array:
-	_claim_pools()
-	var out := []
-	var all := _growing()
-	var homes := []
-	for g: Dictionary in all:
-		var fits := _fits_for(g)
-		homes.append(fits)
-		if confirmed:
-			continue
-		if Growth.is_tamer(g):
-			var lost := -Growth.left(g, fits)
-			if lost > 0:
-				out.append([g, Growth.TAMER_BRANCH, lost])
-		else:
-			for branch in Growth.broken(g, fits):
-				out.append([g, branch])
-	if out.is_empty():
-		for i in all.size():
-			Growth.at_home(all[i], homes[i])
-	return out
+## How many rises already spent a change of the home would take from the tamer (its Pavilion). None: what the home gives now
+## is applied.
+func _lost_rises() -> int:
+	var fits := _fits_for(_tamer)
+	var lost := maxi(0, -Growth.left(_tamer, fits))
+	if lost == 0:
+		Growth.at_home(_tamer, fits)
+	return lost
 
 
-## Resting entries return when the home fits again. Undo restores the whole previous layout.
-func _ask(broken: Array) -> void:
+## Asks before the tamer loses rises. Undo restores the whole previous layout.
+func _ask(lost: int) -> void:
 	_painting = false
-	var text := "This change affects your training. Resting choices return when the home fits again.\n"
-	for x: Array in broken:
-		if Growth.is_tamer(x[0]):
-			text += "\nTamer loses %d spent Pavilion rise(s)." % x[2]
-		else:
-			text += "\n%s · %s rests" % [Growth.name_of(x[0]), Growth.branch_name(x[0], x[1])]
 	var ask := ConfirmationDialog.new()
 	ask.theme = theme
 	ask.title = "Change the home?"
-	ask.dialog_text = text
+	ask.dialog_text = "The tamer loses %d spent Pavilion rise(s), the last learned first." % lost
 	ask.ok_button_text = "Go on"
 	ask.cancel_button_text = "Undo"
 	ask.confirmed.connect(func() -> void:
-		_broken(true)
+		Growth.at_home(_tamer, _fits_for(_tamer))
 		_card.close()
 		_keep()
 		ask.queue_free())
@@ -2024,8 +1884,7 @@ func _take_up(thing: Dictionary) -> void:
 	_sync_tool()
 
 
-## Sets down what is held at `at`: one step, after which the bonds are looked at once. A Lotus Pool goes on serving its
-## monster.
+## Sets down what is held at `at`: one step, after which it is looked at once what the change costs.
 func _set_down(at: Vector2i) -> void:
 	var thing := _held
 	if not _can_move(thing, at):
@@ -2039,9 +1898,6 @@ func _set_down(at: Vector2i) -> void:
 		_lay_landmark(thing.kin, at, true)
 	else:
 		_place_building(thing.id, at, true, thing.wishes)
-		for g: Dictionary in _growing():
-			if thing.id == "lotus_pool" and g.get("pool") == thing.at:
-				g.pool = at
 	_save()
 
 
@@ -2190,7 +2046,7 @@ func _draw_wishes(wishes: Array, r: Rect2i, id: String) -> void:
 			var way := (to - from).normalized()
 			_cursor.draw_line(from, to, color, 8.0)
 			_cursor.draw_colored_polygon(PackedVector2Array([to + way * _t * 0.3, to + way.orthogonal() * _t * 0.22, to - way.orthogonal() * _t * 0.22]), color)
-	if id in ["training_ground", "lotus_pool", "pagoda"]:
+	if id == "pagoda":
 		for h in _homes:
 			if _touches(r, h):
 				_draw_edge(_cursor, h.squares, UiTheme.JADE, 7.0)
@@ -2207,7 +2063,7 @@ func _info_at(c: Vector2i) -> String:
 		return InnerFengShui.report(self, _held.wishes, Rect2i(_place_for(_held, c), _thing_size(_held)))
 	var b := _building_at(c)
 	if b != {} and not b.wishes.is_empty():
-		return "%s\n%s" % [_building_def(b.id).name, InnerFengShui.report(self, b.wishes, Rect2i(b.at, _building_def(b.id).size))]
+		return "%s%s\n%s" % [_building_def(b.id).name, " · gives a monster nothing yet" if b.id in IDLE else "", InnerFengShui.report(self, b.wishes, Rect2i(b.at, _building_def(b.id).size))]
 	var g: Dictionary = GROUNDS[_ground_index(c)]
 	var text: String = g.name + ("" if g.kin == &"" else " (%s)" % _kin_name(g.kin))
 	var zone := _zone_at(c)
@@ -2228,18 +2084,11 @@ func _info_at(c: Vector2i) -> String:
 	for m: Dictionary in h.monsters:
 		var sp := NxContent.species(m.own.species)
 		var fits := _fits_for(m.own)
-		if Growth.drawn(m.own):
-			text += "\n%s · Learning tree · %d choices left" % [sp.display_name, Growth.left(m.own, fits)]
-			text += "\n⌂ Kin ground %s · Element zone %s" % ["✓" if fits.get("kin", []).has("ground") else "✗", "✓" if fits.get("element", []).has("zone") else "✗"]
-			continue
-		text += "\n%s (%s, %s): Kin %s, Element %s\n%d slots by good feng shui; pools: %s" % [sp.display_name, _kin_name(sp.kin), _kin_name(sp.element),
-				"✓" if sp.kin == kin else "✗", "✓" if sp.element == element else "✗", fits.harmony,
-				", ".join(Growth.BRANCHES.map(func(x: String) -> String: return "%s %s" % [x, "closed" if Growth.closed(x, fits) else "open"]))]
-		var focus: Array = fits.focus.map(func(key: String) -> String: return Growth.branch_name(m.own, key))
-		text += "\nExtra training capacity +%d · Focus %s" % [fits.training_extra, ", ".join(focus) if not focus.is_empty() else "—"]
+		text += "\n%s · Learning tree · %d choices left" % [sp.display_name, Growth.left(m.own)]
+		text += "\n⌂ Kin ground %s · Element zone %s" % ["✓" if fits.kin.has("ground") else "✗", "✓" if fits.elem.has("zone") else "✗"]
 	var learners := _learners(h)
 	if not learners.is_empty():
-		text += "\n%s in the home menu" % _catch_up_text(learners)
+		text += "\n%s in the home menu" % _catch_up_text()
 	return text
 
 
@@ -2419,13 +2268,12 @@ func _load() -> void:
 	var s := {}
 	for key in cfg.get_section_keys("land"):
 		s[key] = cfg.get_value("land", key)
-	renew(s, source == SAVE_SLOTS, _rng)
+	renew(s, source == SAVE_SLOTS)
 	_lay_state(s)
 
 
-## Version 5 counted five steps, earlier files four (two for slots). Only the old training entries
-## are given back in both builds. A new training with the same id may have a different price.
-static func renew(s: Dictionary, slots: bool, rng: RandomNumberGenerator) -> void:
+## Version 5 counted five steps, earlier files four (two for slots).
+static func renew(s: Dictionary, slots: bool) -> void:
 	if int(s.version) >= SAVE_VERSIONS.back():
 		return
 	var all: Array = s.get("pasture", []) + [s.get("tamer", {})]
@@ -2436,20 +2284,23 @@ static func renew(s: Dictionary, slots: bool, rng: RandomNumberGenerator) -> voi
 			continue
 		if slots:
 			g.rank = [1, 2, 5, 6, 9, 10, 13, 15][clampi(int(g.rank), 0, 7)]
-		if Growth.is_tamer(g):
-			continue
-		g.rank = Growth.rank_from_five(int(g.rank)) if int(s.version) == 5 else clampi(int(g.rank), 0, Growth.max_rank())
-		g.erase("extra_training")
-		for build: Dictionary in [g, g.get("other", {})]:
-			for id: String in build.get("nodes", {}).keys():
-				if Growth.is_stat(id):
-					build.nodes.erase(id)
-			if build.has("bonds"):
-				build.bonds.erase("stats")
-		if int(s.version) < 4:
-			g.profile = Training.draw(NxContent.species(g.species), rng) if NxContent.species(g.species) != null else 0
-			g.draw_seed = rng.randi()
+		g.rank = Growth.rank_from_five(int(g.rank)) if int(s.version) == 5 and not Growth.is_tamer(g) else int(g.rank)
 	s.version = SAVE_VERSIONS.back()
+
+
+## A monster as it was kept, or {} where its species is no more. One from before the trees gets one drawn: its rank (12 at
+## most), its talent and its bond to the Heart stay, its choices are open. In version 2 a home kept the names of its species alone.
+func _kept_monster(who: Variant) -> Dictionary:
+	var g: Dictionary = who if who is Dictionary else {species = StringName(who)}
+	if NxContent.species(g.species) == null:
+		return {}
+	if not g.has("tree"):
+		var heart: bool = g.get("heart", false)
+		g = Growth.fresh(g.species, _rng, g.get("rank", 0), g.get("talent", 0))
+		if heart:
+			g.heart = true
+	Growth.trim(g)
+	return g
 
 
 ## Lays the world `s` (`_state`) in place of the one that is there: the land and its grounds, the arrays, the homes, the
@@ -2492,19 +2343,13 @@ func _lay_state(s: Dictionary) -> void:
 			_lay_landmark(str(l.kin), l.get("at", Vector2i.ZERO), true)
 	var monsters: Array = s.get("monsters", [])
 	for i in mini(monsters.size(), _homes.size()):
-		# in version 2 a home kept the names of its species alone
 		for who: Variant in (monsters[i] if monsters[i] is Array else [monsters[i]]):
-			if not who is Dictionary:
-				who = Growth.fresh(StringName(who), _rng) if NxContent.species(StringName(who)) != null else {}
-			if who != {} and NxContent.species(who.species) != null:
-				who.merge({carried = []})              # saves from before a monster kept what it carries
-				Growth.trim(who)
-				_add_monster(_homes[i], who)
-	_pasture.assign(s.get("pasture", []).filter(func(g: Dictionary) -> bool: return NxContent.species(g.species) != null))
+			var g := _kept_monster(who)
+			if g != {}:
+				_add_monster(_homes[i], g)
+	_pasture.assign(s.get("pasture", []).map(_kept_monster).filter(func(g: Dictionary) -> bool: return g != {}))
 	_tamer = s.get("tamer", Growth.fresh_tamer())
-	for g: Dictionary in _pasture + [_tamer]:
-		g.merge({carried = []})
-		Growth.trim(g)
+	Growth.trim(_tamer)
 	_hand = s.get("blueprints", {})
 	for b: Dictionary in s.get("buildings", []):
 		var def := _building_def(str(b.get("id", "")))
@@ -2538,13 +2383,13 @@ func _state() -> Dictionary:
 	}.duplicate(true)
 
 
-## After every change: keeps the world, or asks first when the change breaks a bond.
+## After every change: keeps the world, or asks first when the change costs the tamer a rise.
 func _save() -> void:
-	var broken := _broken()
-	if broken.is_empty():
+	var lost := _lost_rises()
+	if lost == 0:
 		_keep()
 	else:
-		_ask(broken)
+		_ask(lost)
 
 
 ## Writes the world as it is; a random one is only remembered.

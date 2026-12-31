@@ -1,8 +1,8 @@
 # T125 · The Statue as a Ghost
 
+**Closed:** Statues are ghosts in every battle; the rule stands in battle.md §2, what play has to show and the second Copy in T123.
 **Decided:** the ghost is tried with one Copy; nothing is laid on it ([decisions.md](../../../decisions.md), “The Statue as a ghost, a trial”). A trial, no rule yet: [battle.md](../../../battle/battle.md#2-statue-and-copies) describes the Statue that takes its square alone.
 **Built:** `NxBattle.ghosts`, on in Random Battle and the setup, where “Statues are ghosts” turns it off ([godot/README.md](../../../../godot/README.md)). Checked by tests; never seen in a window.
-**Waiting for:** battles of the user with it and without it.
 **Sources:** T118, T123, S077 to S079 in the [log](../../../simulation_log.md).
 
 **Why:** the board is blocked too much, and a second Copy could come back as an upgrade.

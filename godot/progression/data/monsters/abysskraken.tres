@@ -12,6 +12,5 @@ look_color = Color(0.4, 0.35, 0.5, 1)
 kin = &"kin_aquatic"
 element = &"elem_shadow"
 signature = &"abyssalgrasp"
-attacks = Array[StringName]([&"announced"])
 speed = 12
 masteries = Array[Dictionary]([{"name": "Crushing Arms", "effect": "trait", "value": "grasphold"}, {"name": "Ink Cloud", "effect": "trait", "value": "evasive"}])

@@ -28,7 +28,7 @@ func _wait(t: NxThinker) -> int:
 
 
 func test_it_plans_the_same_as_without_a_thread() -> void:
-	var b := _battle(15, 3)
+	var b := _battle(12, 3)
 	var t := NxThinker.new()
 	for k in 4:
 		var level: int = [2, 1, 0, 2][k]
@@ -58,7 +58,7 @@ func test_a_plan_for_a_battle_that_has_changed_is_dropped() -> void:
 
 
 func test_a_new_search_drops_the_one_that_runs() -> void:
-	var b := _battle(15, 3)
+	var b := _battle(12, 3)
 	var plan := NxAi.plan(b.clone(), 1)
 	var one := NxThinker.new()
 	var two := NxThinker.new()
@@ -81,7 +81,7 @@ func _screen() -> Control:
 	var ids := NxContent.drawn_ids()
 	for side in 2:
 		for i in 3:
-			s.teams[side].append(NxBuild.monster(Growth.random_monster(ids[i + 3 * side], 15, rng)))
+			s.teams[side].append(NxBuild.monster(Growth.random_monster(ids[i + 3 * side], 12, rng)))
 	s.human.assign([false, false])
 	BattleSetup.next = s
 	var screen: Control = load(BattleSetup.SCENE).instantiate()
@@ -97,7 +97,7 @@ func test_the_screen_runs_on_while_it_thinks_and_can_be_left() -> void:
 	var frames := 0
 	var longest := 0
 	var last := Time.get_ticks_msec()
-	var until := last + 20000
+	var until := last + 40000
 	while b.serial < 4 and Time.get_ticks_msec() < until:          # some turns are played
 		await get_tree().process_frame
 		var now := Time.get_ticks_msec()

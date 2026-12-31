@@ -12,6 +12,5 @@ look_color = Color(0.4, 0.35, 0.5, 1)
 kin = &"kin_scaled"
 element = &"elem_shadow"
 signature = &"constrict"
-attacks = Array[StringName]([&"strike"])
 speed = 49
 masteries = Array[Dictionary]([{"name": "Death Roll", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}], "speed": -3}, {"name": "Cold Blood", "effect": "trait", "value": "steadfast"}])

@@ -84,6 +84,7 @@ func test_a_wound_counts_more_the_closer_the_copy_is_to_its_fall() -> void:
 
 func test_an_ally_that_can_still_strike_makes_a_wound_worth_more() -> void:
 	var x := _duel([_card.callv(BITE)])
+	x.units[2].pos = Vector2i(3, 5)
 	x.units[3].pos = Vector2i(3, 3)
 	x.units[3].hp = 2
 	var near := NxAi._risk(x, x.units[3], NxAi._turns(x))

@@ -12,6 +12,5 @@ look_color = Color(0.62, 0.24, 0.14, 1)
 kin = &"kin_stone"
 element = &"elem_fire"
 signature = &"eruption"
-attacks = Array[StringName]([&"announced"])
 speed = 5
 masteries = Array[Dictionary]([{"name": "Basalt Field", "effect": "twist", "value": "block"}, {"name": "Molten Heart", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}], "speed": -3}])

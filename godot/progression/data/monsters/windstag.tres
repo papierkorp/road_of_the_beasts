@@ -12,6 +12,5 @@ look_color = Color(0.7, 0.72, 0.6, 1)
 kin = &"kin_beast"
 element = &"elem_wind"
 signature = &"stagrush"
-attacks = Array[StringName]([&"strike"])
 speed = 54
 masteries = Array[Dictionary]([{"name": "Free Run", "effect": "trait", "value": "stride"}, {"name": "Crowning Blow", "effect": "twist", "value": "triumph", "more": [{"effect": "larger", "value": 1}], "speed": -2}])

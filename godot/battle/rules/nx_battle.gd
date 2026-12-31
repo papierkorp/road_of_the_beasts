@@ -27,7 +27,7 @@ const DIR_NAMES: Array[String] = ["north", "east", "south", "west"]
 const BLOCKS := 3
 const FLOWS := 3
 const SMALL_BOARD := 2
-## The order in which a Statue looks for the square of a Copy beside it: north, west, south, east (`DIRS`).
+## The order in which a Statue looks for the square of a Copy beside it when its own is taken: north, west, south, east (`DIRS`).
 const BESIDE: Array[int] = [0, 3, 2, 1]
 ## The Speed First Move of a tamer adds to its Copies.
 const FIRST_MOVE := 10
@@ -114,8 +114,6 @@ var again := -1
 ## The turns of the round every living Copy has; a turn after them is an extra turn (Last Call), in
 ## which nothing can be announced: its attack would act before anyone could answer it.
 var base_turns := 0
-## The side of the tamer whose skill acts now; -1: none.
-var _tamer_acting := -1
 var tamer_from := TAMER_FROM
 var edge_falls := true
 ## Every Statue that has fallen: its side and the round.
@@ -143,9 +141,6 @@ var _hits := 1
 var _uncapped := false
 ## The most the blow that falls now deals at once (`_blow`); `_damage` sets it back.
 var _most := AT_ONCE_MOST
-## A trial (T125): a Statue lies on its square as a ghost. A Copy may stand there, nothing is laid there, and what strikes
-## the square strikes both. False: a Statue takes its square alone.
-var ghosts := false
 ## A copy to think ahead with (`clone`): it writes no events.
 var _quiet := false
 ## What a quiet battle has as its one event, for what is written on the last one.
@@ -259,14 +254,12 @@ func exposed(st: NxUnit) -> bool:
 	return st.statue and st.alive and copies_of(st) == 0
 
 
-## A Statue calls a Copy of its monster onto the first free square beside it, north, west, south, east. False
-## while none of the four is free: then no Copy comes. Far Call: onto the free square within 2 steps that lies
+## A Statue calls a Copy of its monster onto its own square, or onto the first free one beside it, north, west, south, east,
+## when a Copy stands there. False while none of the five is free: then no Copy comes. Far Call: onto the free square within 2 steps that lies
 ## nearest to an enemy Statue. Brood: onto the square where one of its Copies fell, if it is free. `now`: the Copy takes a turn at the end of the round that is running (Last Call).
 func _call_copy(st: NxUnit, now := false, at := NOWHERE) -> bool:
 	var best := Vector2i(-1, -1)
-	var where: Array[Vector2i] = []
-	if ghosts:                                # on the ghost itself, else beside it
-		where.append(Vector2i.ZERO)
+	var where: Array[Vector2i] = [Vector2i.ZERO]
 	for dir in BESIDE:
 		where.append(DIRS[dir])
 	var far: bool = st.mould.traits.has(&"farcall")
@@ -368,7 +361,6 @@ func clone(quiet := false, into: NxBattle = null) -> NxBattle:
 	b.bolts = bolts.duplicate()
 	b.again = again
 	b.wild = wild
-	b.ghosts = ghosts
 	b.seal = seal
 	b.seals_laid = seals_laid
 	b.caught = caught.duplicate()
@@ -380,7 +372,6 @@ func clone(quiet := false, into: NxBattle = null) -> NxBattle:
 
 ## What belongs to the action that is running, as in a new battle.
 func _forget_action() -> void:
-	_tamer_acting = -1
 	_announced = false
 	_carried = {}
 	_by = null
@@ -456,21 +447,23 @@ func ground(c: Vector2i) -> int:
 	return terrain[_at(c)]
 
 
-## Who is on a square; of a Copy and the ghost it stands on the Copy.
+## Who is on a square. A Statue is a ghost: a Copy may stand on it, its own or an enemy's, and is the one named here.
 func unit_at(c: Vector2i) -> NxUnit:
 	var ghost: NxUnit = null
 	for u in units:
 		if u.pos == c and u.alive:            # few stand there: the square first
-			if not ghosts or not u.statue:
+			if not u.statue:
 				return u
 			ghost = u
 	return ghost
 
 
-## Who keeps a Copy off a square: anyone but a ghost.
+## The Copy on a square: it alone keeps another Copy off.
 func stander_at(c: Vector2i) -> NxUnit:
-	var u := unit_at(c)
-	return null if u != null and ghosts and u.statue else u
+	for u in units:
+		if u.pos == c and u.alive and not u.statue:
+			return u
+	return null
 
 
 func statue_at(c: Vector2i) -> NxUnit:
@@ -480,31 +473,32 @@ func statue_at(c: Vector2i) -> NxUnit:
 	return null
 
 
-## Everyone on a square: the Copy, then the ghost under it.
+## Everyone on a square: the Copy, then the Statue under it.
 func units_at(c: Vector2i) -> Array[NxUnit]:
 	var out: Array[NxUnit] = []
-	var u := unit_at(c)
-	if u != null:
-		out.append(u)
-		if ghosts and not u.statue and statue_at(c) != null:
-			out.append(statue_at(c))
+	for u in units:
+		if u.pos == c and u.alive:
+			if u.statue:
+				out.append(u)
+			else:
+				out.push_front(u)
 	return out
 
 
-## Whom a rush or a shot of `u` meets on a square. It passes over a ghost that it cannot strike.
+## Whom a rush or a shot of `u` meets on a square. It passes over a Statue that it cannot strike.
 func _met(u: NxUnit, card: Dictionary, c: Vector2i) -> Array[NxUnit]:
 	return units_at(c).filter(func(t: NxUnit) -> bool:
-		return t != u and (not ghosts or not t.statue or card.kind in [&"surge", &"leap"] or (card.get("strike", false) and exposed(t))))
+		return t != u and (not t.statue or card.kind in [&"surge", &"leap"] or (card.get("strike", false) and exposed(t))))
 
 
-## Plain ground on which a Flow can be laid: not under a ghost.
+## Plain ground on which a Flow can be laid: not under a Statue.
 func _layable(c: Vector2i) -> bool:
-	return ground(c) == PLAIN and not (ghosts and statue_at(c) != null)
+	return ground(c) == PLAIN and statue_at(c) == null
 
 
-## Who stops `t` on a square it is moved to: a Statue is stopped by everyone.
+## Who stops `t` on a square it is moved to: a Statue is stopped by everyone, by another Statue before the Copy on it.
 func _in_way(t: NxUnit, c: Vector2i) -> NxUnit:
-	return unit_at(c) if t.statue else stander_at(c)
+	return statue_at(c) if t.statue and statue_at(c) != null else stander_at(c)
 
 
 ## The living Copies of a side.
@@ -884,7 +878,7 @@ func can_use(i: int) -> bool:
 		&"stand": return not u.fast
 		&"castle":
 			var st := _statue_of(u)
-			return st != null and _steps_apart(u, st) <= int(card.reach) and (not ghosts or (st.pos != u.pos and stander_at(st.pos) == null and statue_at(u.pos) == null))
+			return st != null and _steps_apart(u, st) <= int(card.reach) and st.pos != u.pos and stander_at(st.pos) == null and statue_at(u.pos) == null
 	if u.skills[i].kind in [&"surge", &"leap", &"usurp"] and extra_turn():
 		return false
 	return true
@@ -1434,9 +1428,7 @@ func use_tamer(i: int, c: Vector2i, c2 := Vector2i(-1, -1)) -> bool:
 		&"terrain":
 			_raise_blocks(card, squares)
 		&"nudge":
-			_tamer_acting = side                # its row may carry an own Plinth Statue, never an enemy's
 			_push(u, c2 - c, int(card.push))
-			_tamer_acting = -1
 		&"rally":
 			me.ap += int(card.damage)
 			_log("ap", me, "%s: +%d AP (%s)" % [me.name, int(card.damage), card.name])
@@ -2266,7 +2258,7 @@ func _also(u: NxUnit, card: Dictionary, dir: int) -> void:
 		&"flow", &"flowon":
 			var kind := FLOW_N + ((dir + 2) % 4 if card.also == &"flow" else dir)       # toward the Copy, or the way it faces
 			for c in area(u, card, dir):
-				if ground(c) == PLAIN and statue_at(c) == null:
+				if _layable(c):
 					terrain[_at(c)] = kind
 					_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[kind]], 0, c, c)
 
@@ -2505,7 +2497,7 @@ func _push(t: NxUnit, d: Vector2i, squares: int) -> void:
 
 
 ## What stands in the way of a push is pushed on 1 square, and what stands behind it too: the whole row moves, as
-## far as the edge, a Block or a Statue lets it. False when it could not move.
+## far as the edge, a Block or who stands fast lets it. False when it could not move.
 func _shove_on(o: NxUnit, d: Vector2i) -> bool:
 	if not o.alive or (_stands(o) and not (o.statue and _statue_goes(o))):
 		return false
@@ -2531,11 +2523,8 @@ func _statue_goes(st: NxUnit) -> bool:
 	return not _carried.has(st.index)
 
 
-## The side that moves things now: that of the tamer whose skill acts, else that of the Copy whose skill acts, else
-## that of the Copy whose turn it is.
+## The side that moves things now: that of the Copy whose skill acts, else that of the Copy whose turn it is.
 func _acting_side() -> int:
-	if _tamer_acting >= 0:
-		return _tamer_acting
 	if _by != null:
 		return _by.side
 	return active().side if active() != null else -1
@@ -2587,8 +2576,11 @@ func _enter(u: NxUnit, c: Vector2i, how := "move") -> void:
 
 
 ## A Copy has come onto a square, whoever moved it: who comes into the squares of a waiting attack of Metal (`riposte`)
-## takes 1 (more by Barbs), once a turn.
+## takes 1 (more by Barbs), once a turn. Nothing lies under a Statue: where one comes to stand a Flow vanishes.
 func _arrive(u: NxUnit) -> void:
+	if u.statue and ground(u.pos) != PLAIN:
+		put_ground(u.pos, PLAIN)
+		_log("terrain", null, "A Flow vanishes under %s" % u.name, 0, u.pos, u.pos)
 	_snap(u)
 	if not u.alive or u.statue or u.cut == serial:
 		return
@@ -2603,7 +2595,7 @@ func _arrive(u: NxUnit) -> void:
 
 
 ## A Flow moves the Copy on it one square its way, once per action. It carries the Copy alone: no row moves,
-## and a square that is not free (the edge, a Block, anyone on it) keeps it where it is.
+## and a square that is not free (the edge, a Block, a Copy on it) keeps it where it is.
 func _carry(u: NxUnit) -> void:
 	var g := ground(u.pos)
 	if g < FLOW_N or g > FLOW_W or _carried.has(u.index) or not _flows(u):
@@ -2644,8 +2636,8 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 			_log("damage", t, "%s: no damage (%s, Stone Skin)" % [t.name, cause], 0, t.pos, t.pos)
 			_body_warded(t)
 			return
-	if t.statue and not sure and t.mould.traits.has(&"bodyguard"):      # Bodyguard: an own Copy beside it falls for it
-		for at: Vector2i in ([t.pos] if ghosts else []) + BESIDE.map(func(dir: int) -> Vector2i: return t.pos + DIRS[dir]):
+	if t.statue and not sure and t.mould.traits.has(&"bodyguard"):      # Bodyguard: an own Copy on it or beside it falls for it
+		for at: Vector2i in [t.pos] + BESIDE.map(func(dir: int) -> Vector2i: return t.pos + DIRS[dir]):
 			var g := unit_at(at)
 			if g != null and g.alive and not g.statue and g.side == t.side:
 				_log("hold", t, "%s: %s takes the hit (Bodyguard)" % [t.name, g.name])
@@ -2781,7 +2773,7 @@ func _lost(side: int) -> bool:
 
 # ---------------------------------------------------------------- the show board
 
-## Sets a Copy of the monster `m` for `side` on the free square `c`, without a Statue; it takes a turn in the
+## Sets a Copy of the monster `m` for `side` on the square `c`, which no Copy holds, without a Statue; it takes a turn in the
 ## round that is running. Null when the square is not free.
 func put_copy(side: int, m: NxUnit, c: Vector2i) -> NxUnit:
 	if not inside(c) or ground(c) == BLOCK or stander_at(c) != null:
@@ -2819,9 +2811,9 @@ func put_statue(side: int, m: NxUnit, c: Vector2i) -> NxUnit:
 
 
 ## Lays `kind` of ground on `c`; a Block in the look `element` (the look of the board without one), and only
-## where nothing stands.
+## where nothing stands; a Flow not under a Statue.
 func put_ground(c: Vector2i, kind: int, element: StringName = &"") -> bool:
-	if not inside(c) or (kind == BLOCK and unit_at(c) != null):
+	if not inside(c) or (kind == BLOCK and unit_at(c) != null) or (kind != PLAIN and statue_at(c) != null):
 		return false
 	terrain[_at(c)] = kind
 	under.erase(c)
@@ -3811,7 +3803,7 @@ func _whirl(u: NxUnit, card: Dictionary, dir: int) -> void:
 func _lay_pool(card: Dictionary, at: Vector2i) -> void:
 	for o: Vector2i in BattleTerms.SHAPES[&"circle"]:
 		var c := at + o
-		if not inside(c) or ground(c) != PLAIN or statue_at(c) != null:
+		if not inside(c) or not _layable(c):
 			continue
 		var way := 1 if o.y < 0 and o.x < 1 else (2 if o.x > 0 and o.y < 1 else (3 if o.y > 0 and o.x > -1 else 0))
 		terrain[_at(c)] = FLOW_N + way

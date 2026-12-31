@@ -1,7 +1,7 @@
 extends SceneTree
 ## Measures how a monster plays, not only whether it wins, and whether every action keeps the rules. See tools/README.md.
-# -- play <seconds> <seed> <rank> [ghosts] [level=steady] [style=a:b]     the AI plays monsters with ways written down, 3 against 3
-# -- fuzz <seconds> <seed> [ghosts]     random legal actions of monsters of every species at rank 15, to test the skills
+# -- play <seconds> <seed> <rank> [level=steady] [style=a:b]     the AI plays monsters with ways written down, 3 against 3
+# -- fuzz <seconds> <seed>     random legal actions of complete monsters of every species, to test the skills
 # `F|` names the numbers of a line `I|`: one monster in one battle, sums over its turns. `B|`: one battle. `S|`: a skill and
 # its uses. `X|`: a broken rule, with the skill that acted. `Z|` (fuzz): a skill, uses, those that changed nothing.
 
@@ -22,7 +22,7 @@ func _initialize() -> void:
 	NxBattle.SIZE = 7
 	var until := Time.get_ticks_msec() + int(a[1]) * 1000
 	if a[0] == "fuzz":
-		_fuzz(until, int(a[2]), opt)
+		_fuzz(until, int(a[2]))
 	else:
 		_play(until, int(a[2]), int(a[3]), opt)
 	for k in broken:
@@ -49,7 +49,6 @@ func _play(until: int, seed: int, rank: int, opt: Dictionary) -> void:
 		rng.seed = hash([seed, n])
 		var two := [_team(NxContent.tried_ids(), rank), _team(NxContent.tried_ids(), rank)]
 		var b := NxBattle.create(two[0][1], two[1][1], rng.randi())
-		b.ghosts = opt.has("ghosts")
 		var styles := [NxAi.STYLES.find(style.get_slice(":", n % 2)), NxAi.STYLES.find(style.get_slice(":", 1 - n % 2))]
 		while not b.placing.is_empty():
 			b.place(NxAi.place(b))
@@ -223,7 +222,7 @@ func _check(b: NxBattle, before: Array, skill: StringName) -> void:
 		if not u.alive:
 			continue
 		var on := statues if u.statue else copies
-		if on.has(u.pos) or (not b.ghosts and (statues.has(u.pos) or copies.has(u.pos))):
+		if on.has(u.pos):
 			_fault("two on a square", skill, "%s and another on %s" % [u.name, u.pos])
 		on[u.pos] = true
 		if not b.inside(u.pos):
@@ -231,7 +230,7 @@ func _check(b: NxBattle, before: Array, skill: StringName) -> void:
 			continue
 		if b.ground(u.pos) == NxBattle.BLOCK:
 			_fault("in a Block", skill, u.name)
-		if u.statue and b.ghosts and b.ground(u.pos) != NxBattle.PLAIN:
+		if u.statue and b.ground(u.pos) != NxBattle.PLAIN:
 			_fault("ground under a ghost", skill, u.name)
 		if u.hp > u.max_hp or u.hp <= 0:
 			_fault("HP out of range", skill, "%s %d/%d" % [u.name, u.hp, u.max_hp])
@@ -241,18 +240,14 @@ func _check(b: NxBattle, before: Array, skill: StringName) -> void:
 
 # ---------------------------------------------------------------- the skills by chance
 
-func _fuzz(until: int, seed: int, opt: Dictionary) -> void:
+func _fuzz(until: int, seed: int) -> void:
 	var idle := {}
 	var n := 0
 	while Time.get_ticks_msec() < until:
 		rng.seed = hash([seed, n])
 		n += 1
-		var teams := [_team(NxContent.species_ids(), 15), _team(NxContent.species_ids(), 15)]
-		for side in 2:                          # every skill it knows
-			for i in 3:
-				teams[side][1][i] = NxBuild.monster(teams[side][0][i], true)
+		var teams := [_team(NxContent.species_ids(), Growth.MAX_RANK), _team(NxContent.species_ids(), Growth.MAX_RANK)]
 		var b := NxBattle.create(teams[0][1], teams[1][1], rng.randi())
-		b.ghosts = opt.has("ghosts")
 		while not b.placing.is_empty():
 			var free := b.place_squares()
 			b.place(free[rng.randi_range(0, free.size() - 1)])

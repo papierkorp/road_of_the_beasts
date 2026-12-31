@@ -3,7 +3,7 @@
 How the tamer reaches into the battle of [battle.md](battle.md), and how the tamer grows.
 
 - **This file owns** the tamer skills, their upgrades, the passives and the stages of the tamer.
-- **Status:** built but for the talismans ([§5](#5-catching)); all of it working values that can change until played (T122, T97). A step comes by Qi ([overworld.md §1](../overworld/overworld.md#1-what-is-set)); what a stage asks of the tamer is not defined.
+- **Status:** built but for the talismans ([§5](#5-catching)); all of it working values that can change until played (T123, T97). A step comes by Qi ([overworld.md §1](../overworld/overworld.md#1-what-is-set)); what a stage asks of the tamer is not defined.
 
 ## 1. Using Tamer Skills
 

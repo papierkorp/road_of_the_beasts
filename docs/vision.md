@@ -38,14 +38,15 @@ flowchart LR
 
 ## 3. Monsters
 
-- **A monster is a member of a Kin and of an Element,** has a skill of its own, and the single monster differs by what it drew and what the player made of it ([monsters.md](battle/monsters.md)). About 100 monsters are the aim.
+- **A monster is a member of a Kin and of an Element,** has a skill of its own, and the single monster differs by what it drew and what the player made of it ([monsters.md](battle/monsters.md)). 128 monsters and Voidgazer are the aim, two for each pair of Kin and Element.
+- **Each region has** an ape, a group of monsters that share one fate, an ensemble or pair that belongs together, and loners. A group has 3 to 5 members of any Kin and Element, each of a shape of its own; about half of all monsters belong to one. Which: [overworld.md §3](overworld/overworld.md#3-regions-and-their-monsters).
 - **The collection has no limit:** the player keeps every monster caught.
 - **The start:** the player finds a nest with three eggs and chooses one; the first monster hatches from it.
 
 ## 4. The Goal
 
 - **The Sovereign beast:** a great monster that terrorises everyone. **Defeating it is the goal of the game,** and the save goes on after it.
-- **The way to it: the legacy of the first beast master,** who once tamed the Sovereign beast. His legacy was torn apart and scattered; **each region holds one piece of it,** and the player gathers them to face the beast. The sects of the world are rivals who want it for themselves. What the pieces are and give is not defined (T84).
+- **The way to it: the legacy of the first beast master,** who once tamed the Sovereign beast. His legacy was torn apart and scattered; **each region holds one piece of it,** and the player gathers them to face the beast. An ape, once a companion of the master, guards each piece. The sects of the world are rivals who want it for themselves. What the pieces are and give is not defined (T84).
 - **The master's artifact** is an extra, not needed for the goal: found in a hard place and usable at once, it is woken further by optional challenges, a few stages in all, and each stage weakens the Sovereign beast in the last battle. How exactly is not defined (T84).
 
 ## 5. The Inner World

@@ -214,10 +214,10 @@ func test_the_cards_that_move_others() -> void:
 	x.units[4].pos = Vector2i(3, 2)
 	x.use_skill(0, 1)
 	assert_array([x.units[2].pos, x.units[3].pos, x.units[4].pos]).is_equal([Vector2i(3, 4), Vector2i(4, 3), Vector2i(4, 2)])
-	x = _duel([&"toll"], [&"tollpin"])                             # a row is moved once; against its Statue it stands
+	x = _duel([&"toll"], [&"tollpin"])                             # a row is moved once; onto its Statue
 	x.units[4].pos = Vector2i(3, 1)
 	x.use_skill(0, 0)
-	assert_array([x.units[3].pos, x.units[4].pos, x.units[4].held, x.units[3].held]).is_equal([Vector2i(3, 2), Vector2i(3, 1), 1, 1])
+	assert_array([x.units[3].pos, x.units[4].pos, x.units[4].held, x.units[3].held]).is_equal([Vector2i(3, 2), Vector2i(3, 0), 1, 1])
 	x = _duel([&"slippast"], [&"slipstep"])
 	x.use_skill(0, 0)
 	assert_array([x.units[2].pos, x.units[3].pos, x.units[2].free_steps]).is_equal([Vector2i(3, 2), Vector2i(3, 4), 1])

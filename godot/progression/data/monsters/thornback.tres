@@ -12,6 +12,5 @@ look_color = Color(0.45, 0.5, 0.3, 1)
 kin = &"kin_scaled"
 element = &"elem_wood"
 signature = &"thornstrike"
-attacks = Array[StringName]([&"announced"])
 speed = 38
 masteries = Array[Dictionary]([{"name": "Spiked Shell", "effect": "trait", "value": "sting"}, {"name": "Thick Shell", "effect": "trait", "value": "steadfast"}])

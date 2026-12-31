@@ -12,6 +12,5 @@ look_color = Color(0.4, 0.35, 0.5, 1)
 kin = &"kin_beast"
 element = &"elem_shadow"
 signature = &"nightclaws"
-attacks = Array[StringName]([&"strike"])
 speed = 54
 masteries = Array[Dictionary]([{"name": "Lurker", "effect": "trait", "value": "aloft"}, {"name": "Endless Hunt", "effect": "trait", "value": "hunt"}])

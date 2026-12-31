@@ -130,10 +130,6 @@ static func group(category: StringName) -> StringName:
 static func _part(n: Dictionary) -> Array[StringName]:
 	if n.has("category"):
 		return _list(n.category)
-	if n.effect == "training":
-		for i in Training.FIELDS.size():
-			if n.value[i] > 0:
-				return _list(EFFECTS[Training.FIELDS[i]])
 	if EFFECTS.has(n.effect):
 		return _list(EFFECTS[n.effect])
 	match n.effect:
@@ -188,9 +184,8 @@ static func everything() -> Array[Array]:
 		for n in NxContent.tree_nodes(id):
 			if n.effect != "learn":
 				out.append([n, NxContent.tree_name(id), false])
-	for n in Training.pool():
-		if n.id.ends_with("_1"):
-			out.append([n, "Training", false])
+	for i in NxStats.FIELDS.size():
+		out.append([{name = NxStats.step_text(i), effect = NxStats.FIELDS[i], value = NxStats.STEP[i]}, "Body", false])
 	for id in NxContent.species_ids():
 		for n in NxContent.own_nodes(NxContent.species(id)):
 			out.append([n, NxContent.species(id).display_name, false])

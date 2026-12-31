@@ -12,6 +12,5 @@ look_color = Color(0.55, 0.5, 0.45, 1)
 kin = &"kin_stone"
 element = &"elem_earth"
 signature = &"bedrock"
-attacks = Array[StringName]([&"announced"])
 speed = 32
 masteries = Array[Dictionary]([{"name": "Mountain Heart", "effect": "hp", "value": 2}, {"name": "Bastion", "effect": "trait", "value": "braced"}])

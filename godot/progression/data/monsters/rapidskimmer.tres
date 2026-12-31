@@ -12,6 +12,5 @@ look_color = Color(0.38, 0.46, 0.5, 1)
 kin = &"kin_beast"
 element = &"elem_water"
 signature = &"otterslide"
-attacks = Array[StringName]([&"strike"])
 speed = 53
 masteries = Array[Dictionary]([{"name": "River Born", "effect": "trait", "value": "riverborn"}, {"name": "Slick Fur", "effect": "trait", "value": "slickfur"}])
