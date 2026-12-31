@@ -337,6 +337,7 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-31 | Random Battle draws the test set | Every random draw for a battle takes the eight monsters of the test set, for now; at an early or a late rank, with the name of the preset on the card (both chosen by the agent) | all 17 species with presets, any rank | the user tests with it | [godot/README.md](../godot/README.md) |
 | 2026-12-31 | The Statue as a ghost, a trial | A Copy may stand on a Statue; tried with one Copy for each, no rule yet. Neither a Block nor a Flow is laid on it | Blocks and Flows on it: a Block would shut it in, a Flow would carry off whoever comes there | the user: the board is blocked too much, and Copies could become an upgrade again; no terrain on it is the user's leaning, the agent agreed | T125 |
 | 2026-12-31 | Warning before a skill that does nothing | While aiming, a skill at once that would hit nobody or change nothing says so before it is confirmed; it can still be used | — | the user: a Gust passed over the Copy beside it and its AP were lost | [godot/README.md](../godot/README.md) |
+| 2026-12-31 | One form for the cards | A skill is shown as one line of facts, always in the same order, and one short line for each thing it does besides; what is usual is left out; the full sentences stay in the overview | full sentences on every card | the user: the cards have too much text and no common form | [godot/README.md](../godot/README.md) |
 
 ## Overworld
 

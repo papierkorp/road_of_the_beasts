@@ -205,6 +205,6 @@ func test_the_screen_warns_of_a_skill_that_hits_nobody_and_keeps_skills_apart() 
 	screen._aim_dir = -1
 	screen._refresh()
 	assert_bool(screen._hint.text.contains("Hits nobody")).is_false()
-	assert_str(screen._card_text(screen.b.units[2])).contains(BattleTerms.card_text(screen.b.units[2].skills[0], true) + "\n")
+	assert_str(screen._card_text(screen.b.units[2])).contains(CardLines.text(screen.b.units[2].skills[0]) + "\n")
 	assert_str(screen._square_text(Vector2i(3, 1))).contains("a ghost")
 	screen.free()

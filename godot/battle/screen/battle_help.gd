@@ -57,6 +57,7 @@ static func rules() -> Array:
 			"[b]Leap over[/b] · lands on the furthest free square, over all obstacles",
 			"[b]Join[/b] · move beside an allied Copy or your Statue",
 			"[b]Turn[/b] · announced attacks in its shape now face its way, an ally's too",
+			"[b]Reading a card[/b] · first the facts: AP, when, dmg, Power, push, squares · under them what it does besides · without “announced” it acts at once · held: cannot step in its next turn · a bare “−2 Speed”: while its monster carries the skill · the full sentences: the pointer on its button, or the overview",
 			"[b]Hold[/b] · an enemy cannot step in its next turn · of three turns at most one is held",
 			"[b]Self[/b] · for its own Copy: AP, Movement, Speed, cover, an immovable stance or something for the next attack of its Element",
 			"[b]Once a battle[/b] · counted for all Copies of a monster together",

@@ -510,7 +510,7 @@ static func card_text(c: Dictionary, brief := false) -> String:
 	var text := _card_text(c, brief)
 	if c.get("strike", false):
 		text += " · −%d Power on a Statue without a Copy" % NxBattle.EXPOSED_POWER
-	if (c.kind in SELF_KINDS or c.kind in PICK_KINDS) and ALSO.has(c.get("also", &"")):
+	if (c.kind in SELF_KINDS or c.kind in PICK_KINDS) and ALSO.has(c.get("also", &"")) and not text.contains(ALSO[c.also]):
 		text += " · " + ALSO[c.also]
 	if int(c.get("speed", 0)) != 0:
 		text += " · %+d Speed while its monster carries it" % c.speed

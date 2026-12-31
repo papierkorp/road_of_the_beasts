@@ -562,7 +562,7 @@ func _statue_traits(st: NxUnit) -> String:
 	var t := ""
 	for id in st.mould.traits:
 		if String(BattleTerms.TRAITS[id][1]).begins_with("its Statue: "):
-			t += "\n[b]%s[/b] · %s" % [BattleTerms.TRAITS[id][0], String(BattleTerms.TRAITS[id][1]).trim_prefix("its Statue: ")]
+			t += "\n[b]%s[/b] · %s" % [BattleTerms.TRAITS[id][0], CardLines.trait_text(id).trim_prefix("its Statue: ")]
 	return t
 
 
@@ -597,14 +597,12 @@ func _square_text(c: Vector2i) -> String:
 		var col: String = UiTheme.SIDE_TEXT[u.side].to_html(false)
 		if not u.pending.is_empty() and c in b.pending_area(u):
 			var card := b.pending_card(u)
-			var what := "%d damage to Copies, takes %d Power from a Statue" % [b.skill_damage(u, card), maxi(b.HIT_POWER, int(card.get("hits", 1)))] if int(card.damage) > 0 else "no damage"
+			var what := "%d dmg to a Copy, %d Power from a Statue" % [b.skill_damage(u, card), maxi(b.HIT_POWER, int(card.get("hits", 1)))] if int(card.damage) > 0 else "no damage"
 			if int(card.push) != 0:
 				what += ", %s %d" % ["pushes" if int(card.push) > 0 else "pulls", absi(int(card.push))]
-			for text in BattleTerms.also_texts(card):
-				what += " · " + text
 			lines.append("[color=#%s][b]%s[/b] of %s[/color] · %s" % [col, card.name, u.name, what])
 		elif c in b.pending_light(u):
-			lines.append("[color=#%s][b]%s[/b] of %s[/color] · a light mark: 1 damage to a Copy, no Power from a Statue" % [col, b.pending_card(u).name, u.name])
+			lines.append("[color=#%s][b]%s[/b] of %s[/color] · light mark: 1 dmg to a Copy" % [col, b.pending_card(u).name, u.name])
 	for bolt in b.bolts:
 		if c in bolt.cells:
 			lines.append("[b]%s[/b] · %d damage to Copies at the start of %s’s next turn" % [bolt.name, bolt.damage, b.units[bolt.unit].name])
@@ -1093,7 +1091,7 @@ func _refresh() -> void:
 		_hint.text = "Endless AP and Movement" if _setup.showcase else "%d AP · %d Movement" % [u.ap, u.pace]
 	else:
 		var picked: Dictionary = u.skills[_aim_skill]
-		_hint.text = "%s: %s\n%s" % [BattleTerms.skill_name(picked), BattleTerms.card_text(picked, true), "Tap the side it shall face." if _aim_dir < 0 else "Tap one of the marked squares." if _aim_fixed and _aim_at.x < 0 else ("Tap the marked square or confirm." if _own_square(picked).x >= 0 else "Tap again or confirm.")]
+		_hint.text = "%s  %s\n%s" % [BattleTerms.skill_name(picked), CardLines.text(picked), "Tap the side it shall face." if _aim_dir < 0 else "Tap one of the marked squares." if _aim_fixed and _aim_at.x < 0 else ("Tap the marked square or confirm." if _own_square(picked).x >= 0 else "Tap again or confirm.")]
 		if picked.kind in [&"surge", &"leap"] and not b.aiming and _aim_dir >= 0:
 			_hint.text += " Preview assumes no response."
 		if _aim_dir >= 0 and NxAi.idle(b, _aim_skill, _aim_dir):
@@ -1196,11 +1194,11 @@ func _card_text(u: NxUnit) -> String:
 	if not u.traits.is_empty():
 		t += "\n"
 	for id in u.traits:
-		t += name % BattleTerms.TRAITS[id][0] + " · %s\n" % BattleTerms.TRAITS[id][1]
+		t += name % BattleTerms.TRAITS[id][0] + " · %s\n" % CardLines.trait_text(id)
 	if not u.skills.is_empty():
 		t += "\n"
 	for card in u.skills:
-		t += name % BattleTerms.skill_name(card) + " · " + BattleTerms.card_text(card, true) + "\n"
+		t += name % BattleTerms.skill_name(card) + "  " + CardLines.text(card) + "\n"
 	return t
 
 
