@@ -62,12 +62,6 @@ func _ready() -> void:
 	two.button_pressed = NxSession.hotseat
 	two.toggled.connect(func(on: bool): NxSession.hotseat = on)
 	bar.add_child(two)
-	var fallen := CheckBox.new()
-	fallen.text = "Two fallen Statues end it"
-	fallen.tooltip_text = "A trial, off by default: a side with three monsters has lost once two of its Statues have fallen. Else its last one decides."
-	fallen.button_pressed = NxSession.fallen_lose > 0
-	fallen.toggled.connect(func(on: bool): NxSession.fallen_lose = 2 if on else 0)
-	bar.add_child(fallen)
 	var start := _bar_button(bar, "Start the battle", func(): NxSession.start(get_tree()))
 	start.custom_minimum_size.x = 240
 

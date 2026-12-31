@@ -213,7 +213,7 @@ func test_aquatic_pulls_from_2_squares_away() -> void:
 
 
 func test_only_the_card_of_a_strike_raises_its_damage() -> void:
-	for traits: Array in [[&"bloodscent"], [&"jaws"], [&"fullrun"]]:      # passives that would make it more
+	for traits: Array in [[&"bloodscent"], [&"jaws"]]:      # passives that would make it more
 		var x := _duel(&"fangrush", [Vector2i(3, 3)], traits)
 		x.units[3].hp = 6
 		x.units[3].held = 1
@@ -230,7 +230,7 @@ func test_only_the_card_of_a_strike_raises_its_damage() -> void:
 	x = _duel(&"stonefist", [Vector2i(3, 3)], [&"juggernaut"])     # what comes of it besides stays 1
 	x.use_skill(0, NORTH)
 	assert_array(_lost(x)).is_equal([2])
-	x = _duel(&"shove", [Vector2i(3, 3)], [&"fierce"])             # and so does what any other skill deals
+	x = _duel(&"shove", [Vector2i(3, 3)])                          # and so does what any other skill deals
 	x.units[2].skills[0].damage = 3
 	x.use_skill(0, NORTH)
 	assert_array(_lost(x)).is_equal([1])

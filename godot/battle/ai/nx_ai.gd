@@ -524,8 +524,8 @@ static func _key(b: NxBattle) -> Array:
 			used = x.used.duplicate()
 			used.sort()
 		key.append([x.index, x.alive, x.pos, x.hp, x.max_hp, x.max_ap, x.movement, x.speed, x.guard, x.still, x.boost, x.stride, x.held, x.haste, x.haste_next, x.pace_next,
-			x.grown, x.burning, x.free_steps, x.chase, x.chases, x.gripped, x.gained if x.gained else null, x.stoked, x.barbed, x.ebbing, x.further, x.via, x.bloomed, x.lasting if x.lasting else null, x.pending if x.pending else null,
-			x.delayed, x.shoved, x.ward, x.brace, x.flown, x.rooted, x.stepped, mini(x.walked, 2), x.idle, x.fast, x.tempered, x.bright, x.thick, x.mauled, x.robbed,
+			x.grown, x.burning, x.free_steps, x.chase, x.chases, x.gripped, x.gained if x.gained else null, x.stoked, x.barbed, x.ebbing, x.further, x.via, x.bloomed, x.pending if x.pending else null,
+			x.delayed, x.shoved, x.ward, x.brace, x.flown, x.rooted, x.stepped, mini(x.walked, 2), x.fast, x.tempered, x.mauled, x.robbed,
 			x.sapped, x.cut, x.inside, x.spent if x.spent else null, x.graves if x.graves else null, x.next_copy, x.lost, x.ashes, x.sprout, used, 0 if x == u else x.ap, 0 if x == u else x.pace])
 	return key
 
@@ -573,7 +573,7 @@ static func score(b: NxBattle, side: int) -> float:
 		total += (BODY + HEALTH * u.hp + 0.5 * u.pace_next + 1.2 * u.boost) * sign
 		total -= _danger(risk[u.index], u.hp, _blows[1 - u.side]) * _keen(b, u, side) * sign
 		total += (0.08 * u.haste_next + 1.5 * u.grown + (2.0 if u.ward else 0.0) + (1.0 if u.brace else 0.0) - (5.0 if u.burning > 0 else 0.0)) * sign
-		total += (1.5 * u.bloomed + 1.2 * u.stoked + 0.8 * u.barbed + 0.6 * u.ebbing + 0.8 * u.further + (0.8 if u.tempered else 0.0) + (0.8 if u.fast else 0.0) + 0.4 * u.lasting.size() + (0.4 if u.bright else 0.0)) * sign
+		total += (1.5 * u.bloomed + 1.2 * u.stoked + 0.8 * u.barbed + 0.6 * u.ebbing + 0.8 * u.further + (0.8 if u.tempered else 0.0) + (0.8 if u.fast else 0.0)) * sign
 		if not u.traits.is_empty():                 # what its body will give it here, and what it gave for good
 			total += (0.8 * b.place_ap(u) + 1.5 * int(u.gained.get(&"strucktree", 0))) * sign
 		if edge_near and b.on_edge(u.pos):
@@ -596,7 +596,7 @@ static func score(b: NxBattle, side: int) -> float:
 			for c in b.light_area(u, card, u.pending.dir):
 				var t: NxUnit = on.get(c)
 				if t != null and t != u and not t.statue:
-					total += _held(b, t, b.light_damage(card), side, u.index, when, risk) * (1.0 if t.side != side else -1.0)
+					total += _held(b, t, NxBattle.LIGHT_DAMAGE, side, u.index, when, risk) * (1.0 if t.side != side else -1.0)
 		if mine:
 			total -= 0.5 * _far(u, way, foes)
 	return total
@@ -628,7 +628,7 @@ static func _keen(b: NxBattle, t: NxUnit, side: int) -> float:
 
 ## Whether the fall of this Statue ends the battle.
 static func _last(b: NxBattle, st: NxUnit) -> bool:
-	return b.statues_of(st.side).size() == 1 or (b.fallen_lose > 0 and b.statue_falls.filter(func(f: Vector2i) -> bool: return f.x == st.side).size() >= b.fallen_lose - 1)
+	return b.statues_of(st.side).size() == 1
 
 
 ## When each living Copy has its next turn, to be compared: first those of this round, then by Speed.
@@ -711,7 +711,7 @@ static func _strikes(u: NxUnit) -> Array[int]:
 		if not c.kind in BITES:
 			continue
 		var blow := NxBattle.blow(c)
-		if blow <= 0 and (c.also == &"swept" or (int(c.push) != 0 and u.traits.has(&"fierce"))):
+		if blow <= 0 and c.also == &"swept":
 			blow = 1
 		if blow <= 0 or int(c.cost) > u.max_ap:
 			continue

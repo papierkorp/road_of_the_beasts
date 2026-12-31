@@ -94,7 +94,6 @@ func _new_battle() -> void:
 		_lay_showcase()
 	b.tamers.assign(_setup.tamers)
 	b.wild = _setup.wild
-	b.fallen_lose = _setup.fallen_lose
 	_show_board()
 	_set_next()
 
@@ -151,8 +150,6 @@ func _set_next() -> void:
 	_view.steps = {}
 	_view.aim = {dirs = [b.place_squares()], cells = [], moves = {}}
 	_hint.text = "%sSet %s: tap a marked square." % ["Side %d: " % (p.side + 1) if _human[1] else "", what]
-	if b.fallen_lose == 2 and _setup.teams[0].size() == 3 and _setup.teams[1].size() == 3:
-		_hint.text += " Fell two Statues to win."
 	_end.disabled = true
 	_confirm.visible = false
 	_cancel.visible = false

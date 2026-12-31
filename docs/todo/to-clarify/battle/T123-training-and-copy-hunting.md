@@ -1,6 +1,6 @@
 # T123 · Natural Growth, Training and Hunting Copies
 
-**Decided:** [Four steps and natural growth, A step or two for one, Movement new in every turn again, Lost with the last Statue and a Power less, A step of the aptitude, Fixed places in a draw, The Statue trait takes no place, What is learned stays, Specialisation, What is final in the battle, Exposed in one sentence, Two own masteries to choose, A slip never costs its own side](../../../decisions.md), [growth](../../../battle/monsters.md#6-growth), [Movement](../../../battle/battle.md#2-statue-and-copies).
+**Decided:** [Four steps and natural growth, A step or two for one, Movement new in every turn again, Lost with the last Statue and a Power less, A step of the aptitude, Fixed places in a draw, The Statue trait takes no place, What is learned stays, Specialisation, What is final in the battle, HP gained is no healing, Exposed in one sentence, Two own masteries to choose, A slip never costs its own side](../../../decisions.md), [growth](../../../battle/monsters.md#6-growth), [Movement](../../../battle/battle.md#2-statue-and-copies).
 **Built/Measured:** trainings of a step or two for one with the most a stat can be; one step of the aptitude; fixed places for the first Minor, the third and the mastery; only offers that can work; no passive place for the own skill and the Statue trait. Not built: what is learned stays. Bot runs S086 to S088 (Normal); the user has played parts of it.
 **Prerequisites:** none.
 **Sources:** T122, T91, T96, T107, T87, [vision](../../../vision.md), [battle](../../../battle/battle.md), [growth](../../../battle/monsters.md#6-growth), [home](../../../inner_world/inner_world.md#growing-at-home), the second review in [analyses](../../../analyses/).
@@ -10,7 +10,6 @@
 1. **Announced attacks of 1 damage.** Wail, Mite Bite and Leech Tide announce 1 instead of 2, against the even start. Draft: keep it for Leech Tide and Wail, which do more besides; look at Mite Bite.
 2. **Thrash** (Sweep, pulls 1) moves nobody from the square ahead, for its user stands there; only the two corners move, straight back. Draft: a line of 2, after a look at Claw Grip of Aquatic; and arrows in the preview for every pull, squares without effect paler.
 
-3. **HP gained in a battle.** Nothing heals (final), but Wood’s attack and passives such as Feast or Healing Water give a Copy more HP, current and most. Draft: allowed, but never called healing.
 
 ## Waiting for the user's battles, early and late
 
@@ -36,7 +35,7 @@
 - **Skills:** Crag Trunk and Bedrock give 1 HP, Bolt deals 2; which upgrades carry Speed; Eruption and Tomb Cleave cost 3 AP, so they need Core or their upgrade; foreign attacks at once stay weaker.
 - **Strikes:** their names; Fang Rush reaches 3 squares; Talon Pass gives a free step in any direction; Tear Down runs 1 square also when empty; Strikes count as Kin skills; Stasis can be put away; Surefooted and Stubborn were replaced.
 - **Start attacks:** 72 species begin with the Strike, 57 with the announced attack; 20 have the same way twice, 10 of each. About 5 % of random teams of three cannot hit a Statue at the start (Random Battle: 1 of 220).
-- **Presets:** training priorities for 15 species.
+- **Presets:** training priorities for 17 species; those of Sparkflies and Bladesoul whole; the name Swelling Water.
 
 ## To do
 

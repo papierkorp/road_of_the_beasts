@@ -1,8 +1,8 @@
 # T122 · Points and Slots, a Trial
 
-**Decided:** as a trial in the branch `statue-power`: the Power of a Statue, one Copy for each, Movement new in every turn, Speed by species, damage at once of 1, [growth under T123](../../../battle/monsters.md#6-growth), and a switch for two fallen Statues ([decisions.md](../../../decisions.md), the rows “a trial” that are not replaced).
-**Built/Measured:** rules, data, growth, inner world, AI, screens, help, measuring tool ([battle.md](../../../battle/battle.md), [monsters.md](../../../battle/monsters.md), [inner_world.md §5](../../../inner_world/inner_world.md#growing-at-home)); 15 species with two presets, 12 in Random Battle. S080 predates the first playtest changes. The board was easier to read.
-**Waiting for:** another Random Battle playtest with two fallen Statues, clearable Flows, revised presets, hover highlights and AI levels.
+**Decided:** as a trial in the branch `statue-power`: the Power of a Statue, one Copy for each, Movement new in every turn, Speed by species, damage at once of 1, [growth under T123](../../../battle/monsters.md#6-growth) ([decisions.md](../../../decisions.md), the rows “a trial” that are not replaced).
+**Built/Measured:** rules, data, growth, inner world, AI, screens, help, measuring tool ([battle.md](../../../battle/battle.md), [monsters.md](../../../battle/monsters.md), [inner_world.md §5](../../../inner_world/inner_world.md#growing-at-home)); 17 species with two presets, all in Random Battle. S080 predates the first playtest changes. The board was easier to read.
+**Waiting for:** another Random Battle playtest with clearable Flows, revised presets, hover highlights and AI levels.
 **Prerequisites:** none.
 **Replaces:** T109, T118.
 
@@ -14,7 +14,7 @@ After playing:
 - **Readability:** can the player identify the source of each attack and distinguish pushes from pulls?
 - **Two ways:** whether hunting Statues and hunting Copies both win, and whether the same monster feels different in its two ways.
 - **Choice:** whether eight Minors and four Majors are a decision, or still too many or too few.
-- **Length:** does the two-Statue finish reach 2 to 4 rounds without favouring one approach? Can the side behind still recover?
+- **Length:** are 2 to 4 rounds reached without favouring one approach? Can the side behind still recover?
 - **Acting first:** one against one with the same monster the side that acts second won 126 of 168 (S080); whether that is felt, and whether anything balances it.
 - **Play:** is Normal fair? Is there room to move? Is 1 immediate damage once per skill per turn enough? Do Flow Step and Last Stand earn their slots?
 - **Speed:** whether a fixed Speed makes a species interesting or a slow one hopeless.
@@ -24,7 +24,7 @@ After playing:
 
 - **Numbers:** 3 Flows, three upgrades a skill, the Speed of all species.
 - **The entries of the pools:** which two upgrades each Kin and which three each Element has, and their names; the first two upgrades and the first mastery of every own skill.
-- **Presets:** whether the twelve Random Battle species represent both routes adequately.
+- **Presets:** whether the 17 Random Battle species represent both routes adequately.
 - **Choices:** Raincrane takes Flow Step instead of Strong Rain Hook. Rootcrag and Seedspinner have Last Stand instead of Broad Trunk and Fresh Shoots. Normal is the default. Easy and Normal plan 2 and 4 actions with search budgets of 120 and 600.
 - **Talent:** 1, 2 or 3 foreign skills to choose from, one taken at most; a Lotus Pool gives the two skills of the Element of its zone.
 - **The paths of a Statue** (Call, Plinth) and the masteries of Kins, Elements and stat branches are gone.
@@ -34,7 +34,7 @@ After playing:
 
 If the branch is accepted:
 
-- Take out what no monster uses any more: third upgrades and second masteries of own skills, the words of skills and passives (`BattleTerms.ALSO`, `TRAITS`, their rules in `NxBattle`), and the Statue that its own side moves (`statue_moves`).
+- Take out what no monster is offered: third upgrades of signature skills, and the Statue that its own side moves (`statue_moves`, one mastery of Boulderclam).
 - Write ways for the other monsters worth keeping, or leave them to chance.
 - Look through T91, T96, T107, T113, T114, T116 and T120, whose numbers are those of the skill points.
 

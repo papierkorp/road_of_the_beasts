@@ -32,7 +32,6 @@ extends SceneTree
 #                     (a number added to the monster) · `flag:statue_moves` · `trait:<name>` · `node:<id>` (a node of its
 #                     pools) · `skill:<id>` (a skill it carries on top) ·
 #                     `instant:1`, `announced:2` (damage of all such skills)
-#   fallen=n          a side has lost once n of its Statues have fallen (`NxBattle.fallen_lose`); without it, all
 #   both=what+what    the same gifts, to both sides in every battle: a way to try another base value
 #   Another base value for both sides, to try it; without them the rules as they stand:
 #   power=n           the Power a Statue begins with (1)
@@ -162,7 +161,6 @@ func _initialize() -> void:
 			drawn.reverse()
 			lucky = 1 - lucky if lucky >= 0 else -1
 		var b := NxBattle.create(teams[0], teams[1], board)
-		b.fallen_lose = int(opt.get("fallen", "0"))
 		if tamers:
 			for side in 2:
 				b.tamers[side] = drawn[side]
@@ -306,7 +304,7 @@ func _initialize() -> void:
 		line += " %d" % int(hist.get(r, 0))
 	print(line)
 	# FALLS: the battles three against three or more, in which a side had lost two Statues | mean round of that second
-	# fall | mean round of the end | that side lost in the end | it did not: what `fallen=2` would have turned round
+	# fall | mean round of the end | that side lost in the end | it did not
 	if falls.games > 0:
 		print("FALLS | %d | %.1f | %.1f | %d | %d |" % [falls.games, falls.second / float(falls.games), falls.end / float(falls.games), falls.same, falls.turned])
 	if detail:

@@ -80,8 +80,6 @@ static func unit(sp: NxMonster, taken: Dictionary, specials: Array = [], lotus: 
 	var taught := NxContent.tree(sp.kin).skills
 	for c in u.skills:                     # what the passives of its Kin work on
 		c.kin = taught.has(c.id) or c.has("strike")
-		c.first = c.id == taught[0]
-		c.special = taught.size() > 2 and c.id == taught[2]
 	u.hp = u.max_hp
 	return u
 

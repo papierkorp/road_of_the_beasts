@@ -71,11 +71,6 @@ var barbed := 0
 var tempered := false
 var ebbing := 0
 var further := 0
-## Which of these last for its attack after the next one too (`lasting`), and whether the light mark of the next one deals 1 more.
-var lasting: Array[StringName] = []
-var bright := false
-## The skill that goes out from elsewhere (Runner) is a step larger.
-var thick := false
 ## HP it has got by announcing the attack of Wood.
 var sapped := 0
 ## Nothing moves it until its next turn begins (Stand).
@@ -101,9 +96,8 @@ var chases := 0
 var gripped := -1
 var rooted := false
 var flown := false
-## Squares it has stepped in this turn, and its turns without announcing its own skill.
+## Squares it has stepped in this turn.
 var walked := 0
-var idle := 0
 ## In this turn: its skills have moved an enemy Copy (`chased`).
 var mauled := false
 ## A Copy that was swallowed: the index of who holds it and the round it comes back at the latest; -1: it is not.
@@ -198,10 +192,6 @@ func copy_to(u: NxUnit) -> NxUnit:
 	u.tempered = tempered
 	u.ebbing = ebbing
 	u.further = further
-	if not (lasting.is_empty() and u.lasting.is_empty()):
-		u.lasting = lasting.duplicate()
-	u.bright = bright
-	u.thick = thick
 	u.sapped = sapped
 	u.fast = fast
 	u.via = via
@@ -217,7 +207,6 @@ func copy_to(u: NxUnit) -> NxUnit:
 	u.rooted = rooted
 	u.flown = flown
 	u.walked = walked
-	u.idle = idle
 	u.mauled = mauled
 	u.inside = inside
 	u.out_at = out_at

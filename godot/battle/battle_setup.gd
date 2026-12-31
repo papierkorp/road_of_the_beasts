@@ -17,8 +17,6 @@ var tamers: Array[Dictionary] = [NxBattle.new_tamer(), NxBattle.new_tamer()]
 var human: Array[bool] = [true, false]
 ## Side two is a wild monster: side one may lay the Seal and catch it.
 var wild := false
-## So many fallen Statues lose a side the battle (`NxBattle.fallen_lose`); 0: all of them.
-var fallen_lose := 0
 ## The show board in place of a battle: a board set by hand, on which nothing ends the battle.
 var showcase := false
 ## The monsters that can be set on the show board: [name, func() -> NxUnit] each.

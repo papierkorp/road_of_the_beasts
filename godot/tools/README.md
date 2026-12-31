@@ -31,7 +31,7 @@ Headless tools of the Godot project. Call them from the project folder:
 - **`time=<s>`** begins no more battles after so many seconds. Every battle has its own seed from `<seed>` and its number, so two calls that differ in the AI alone fight the same battles.
 - **Another base value for both sides:** `power=` (the Power a Statue begins with), `fall=` (the Power a fallen Copy takes), `strike=` (the damage of every Strike and own attack at once before its upgrades), `replace=` (the rounds until the next Copy comes). Without them the rules as they stand: 1, 1, 1, 2.
 - **`REACH`** counts, by side or team, the battles in which 0, 1, 2 or 3 of its monsters carry an attack that takes Power from a Statue, then the wins and the rounds of each group. A side with 0 can win by felling Copies alone.
-- **`fallen=<n>`** ends a battle for the side that has lost n Statues. Without it the line `FALLS` tells, three against three, how battles went on after a side had lost its second one: how many, the mean round of that fall and of the end, how often that side lost, how often it won.
+- **`FALLS`** tells, three against three, how battles went on after a side had lost its second one: how many, the mean round of that fall and of the end, how often that side lost, how often it won.
 - **Only on request** of the user, and reported with the mean rounds and the number of battles under 3 and over 5 rounds ([CLAUDE.md](../../CLAUDE.md)); entries go to [docs/simulation_log.md](../../docs/simulation_log.md).
 - **What it cannot show:** the AI lays no terrain with tamer skills, sets no marker, keeps no Copy back as a guard and does not use Quick Hand. A thing it does not use reads as the cost of carrying it.
 - **Indications only:** no approval of a rule or a number.

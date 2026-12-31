@@ -510,7 +510,7 @@ func test_the_presets_fill_their_rewards_and_differ() -> void:
 	var kins := {}
 	var elements := {}
 	var ids := NxContent.tried_ids()
-	assert_int(ids.size()).is_equal(15)
+	assert_int(ids.size()).is_equal(17)
 	for id in ids:
 		var sp := NxContent.species(id)
 		kins[sp.kin] = true
@@ -527,7 +527,7 @@ func test_the_presets_fill_their_rewards_and_differ() -> void:
 			Growth.follow(g, k)                                        # as far as its rank goes
 			assert_int(Growth.left(g)).is_equal(0)
 		assert_bool(both[0] == both[1]).override_failure_message(id).is_false()
-	assert_array([kins.size(), elements.size()]).is_equal([6, 7])
+	assert_array([kins.size(), elements.size()]).is_equal([8, 8])
 
 
 func test_a_monster_fights_with_four_skills_and_the_tamer_with_its_upgrades() -> void:

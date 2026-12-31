@@ -125,7 +125,7 @@ Four stages of four steps. Lower and High give a Minor, Middle a training, the b
 
 **Battle slots.** Start with three active and one passive. Its signature skill always takes an active one if it is a card; as a passive it takes none, nor do its upgrades, its mastery and the trait of its Statue. The player fills the others from storage and cannot put the last attack away. Foundation adds an active slot, Core a passive and Immortal an active. Very good feng shui adds a flexible slot. Change equipment on the card. A caught monster keeps its rank and learned entries.
 
-**One monster, several ways:** the same species can hunt Copies with its Strike or hit Statues with its announced attack. Fifteen species have a preset for each in the setup; Random Battle draws from twelve.
+**One monster, several ways:** the same species can hunt Copies with its Strike or hit Statues with its announced attack. Seventeen species, every Kin and Element among them, have a preset for each in the setup; Random Battle draws from them.
 
 **Two builds:** a monster whose home fits ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)), or that is bound to the Heart, keeps two builds and changes between them.
 

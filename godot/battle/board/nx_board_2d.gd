@@ -632,7 +632,7 @@ func _draw() -> void:
 				if card.also in [&"flowon", &"flow"]:
 					arrows[c] = [Vector2(NxBattle.DIRS[int(u.pending.dir) if card.also == &"flowon" else (int(u.pending.dir) + 2) % 4]), UiTheme.SIDE[u.side]]
 			for c in battle.pending_light(u):
-				lights[u.side][c] = maxi(lights[u.side].get(c, 0), battle.light_damage(battle.pending_card(u)))
+				lights[u.side][c] = maxi(lights[u.side].get(c, 0), NxBattle.LIGHT_DAMAGE)
 	for bolt in battle.bolts:
 		for c: Vector2i in bolt.cells:
 			if not _sources.is_empty():

@@ -15,9 +15,6 @@ static var team_size := 3
 static var foe_size := 3
 ## The rank of the team as the setup sets it, and of the monsters drawn for the other side (`Growth.stage`).
 static var monster_rank := Growth.max_rank()
-## So many fallen Statues lose a side the battle, 0: all of them (`BattleSetup.fallen_lose`); a switch of the setup, to try
-## it out.
-static var fallen_lose := 0
 ## Both sides are played at this device.
 static var hotseat := false
 ## Whether the last battle against a wild monster was won.
@@ -87,7 +84,6 @@ static func spar(tree: SceneTree, residents: Array, owner: Dictionary, from: Str
 		var foe := Growth.random_monster(ids.pop_at(rng.randi_range(0, ids.size() - 1)), g.rank, rng)
 		s.teams[1].append(NxBuild.monster(foe))
 	s.tamers.assign([NxBuild.tamer(owner), NxBuild.tamer(Growth.random_tamer(owner.rank, rng))])
-	s.fallen_lose = 0
 	s.way("Return home", func(t: SceneTree, _r: Dictionary) -> void: t.change_scene_to_file(from))
 	s.open(tree)
 
@@ -102,7 +98,6 @@ static func start(tree: SceneTree, auto := false) -> void:
 		s.teams[1].append(NxBuild.monster(g))
 	s.tamers.assign([NxBuild.tamer(tamer), NxBuild.tamer(Growth.random_tamer(tamer.rank, rng))])
 	s.human.assign([not auto, hotseat and not auto])
-	s.fallen_lose = fallen_lose if team_size == MAX_TEAM and foe_size == MAX_TEAM else 0
 	if not auto:
 		s.way("Change the team", func(t: SceneTree, _r: Dictionary) -> void: t.change_scene_to_file(SETUP_SCENE), true, false)
 	s.way("Start again", func(t: SceneTree, _r: Dictionary) -> void: start(t, auto), true, false)
