@@ -11,7 +11,8 @@
 
 - **Branch:** `main`. Vor Änderungen Branch und Git-Status prüfen; bei anderem Branch anhalten und nachfragen, nicht selbst wechseln.
 - **Schreibbereich:** `docs/`, diese `CLAUDE.md`, `AGENTS.md` (verweist nur hierher), `.gitattributes` und die Ordner `godot/` und `raw/`. Keine Änderungen an anderen Pfaden.
-- **Git:** keine Commits, Branchwechsel, Pulls oder Resets ohne ausdrücklichen Auftrag. Nutzeränderungen erhalten.
+- **Commits:** Die Hauptsitzung committet fertige, geprüfte Arbeit selbständig auf `main`, ohne zu fragen: ein Commit je abgeschlossenem Stück, nur wenn die betroffenen Tests und `git diff --check` in Ordnung sind. Nichts Halbfertiges, nichts, woran ein Unteragent noch schreibt, keine fremden Änderungen im Arbeitsbaum. Unteragenten committen nicht.
+- **Git sonst:** kein Push, Branchwechsel, Pull, Reset oder Umschreiben der Geschichte ohne ausdrücklichen Auftrag. Nutzeränderungen erhalten.
 - **Simulationsläufe nur auf ausdrücklichen Auftrag:** keine Messreihen (`godot/tools/sim.gd`) aus eigenem Antrieb, auch nicht zur Absicherung und nicht als stiller Teil einer Rückfrage-Option. Abgesichert wird mit den Regeltests (gdUnit) und kurzen gezielten Prüfungen; eine Serie höchstens vorschlagen.
 - **Ergebnisse von Läufen:** immer mittlere Runden und die Zahl der Kämpfe unter 3 und über 5 Runden nennen. Läufe liefern Indizien, keine Freigabe von Regeln, Preisen oder Balance.
 - **Validierung:** Dokumentprüfung, Rechenproben, Tests und Bot-Läufe sind keine Gameplay-Validierung.
@@ -78,7 +79,7 @@ Der Ordner unter `docs/todo/` ist der Status und sagt, wer als Nächstes handeln
 - **`docs/temp_todo.md`** hat fünf Abschnitte: How the Task Folder Works; Current State (Übergabe mit Datum, etwa 3 000 Zeichen, wird überschrieben; jeder Schritt von „Next, in this order“ beginnt mit „User:“ oder „Agent:“); Open Questions for the User (nur heute ohne Test Entscheidbares; Rang eindeutig, zuerst nach Abhängigkeit, dann nach freigegebener Arbeit; höchstens zehn; eine Entscheidung je Zeile mit Empfehlung als Entwurf; die Aufgabe liegt in `to-clarify/`); Waiting for the User (eine Zeile je Ereignis: worauf zu achten ist, welche Aufgaben); Tasks (vom Skript).
 - **Nur die Hauptsitzung** legt Aufgaben an, verschiebt sie und schreibt `docs/temp_todo.md`; Unteragenten berichten.
 - **Skript** `godot/tools/tasks.gd` (Aufruf wie die anderen Werkzeuge, [godot/tools/README.md](godot/tools/README.md#task-folder)): `-- generate` schreibt die Aufgabentabelle zwischen die Marken in `docs/temp_todo.md`; `-- check` ändert nichts und meldet Fehler (Fehlercode 1) und Warnungen; `-- next` nennt die nächste freie Nummer.
-- **Übergabe,** wenn der Nutzer sie verlangt und vor jedem beauftragten Commit:
+- **Übergabe,** wenn der Nutzer sie verlangt; vor einem selbständigen Commit genügen die Schritte 1 und 5 und ein „Current State“, der stimmt:
   1. `check`; jede gemeldete Aufgabendatei, die in der Sitzung berührt wurde, auf das Offene kürzen. Vor dem Löschen eines entschiedenen Punkts prüfen, dass seine Zeile in `docs/decisions.md` steht. Nicht berührte gemeldete Dateien nicht kürzen, sondern in „Current State“ unter „Not looked through“ nennen.
   2. Geschlossene Aufgaben mit `Closed:` nach `done/` verschieben.
   3. Fragentabelle und „Waiting for the User“ neu ordnen.
@@ -88,8 +89,8 @@ Der Ordner unter `docs/todo/` ist der Status und sagt, wer als Nächstes handeln
 ## Working style
 
 - **Orchestrator:** Die Hauptsitzung führt Arbeiten nicht selbst aus, sondern startet dafür Unteragenten im Hintergrund, damit der Nutzer jederzeit mit ihr weiterreden kann; das gilt als ständiger Auftrag, Agenten zu starten. Das betrifft Bauen, Testläufe, Auswertungen, längeres Suchen und größere Dokumentarbeit.
-  - Selbst macht sie nur Kurzes: Fragen beantworten, gezielt nachlesen, Entscheidungen festhalten, Aufgaben und `docs/temp_todo.md` pflegen, beauftragte Commits. Nie im Vordergrund auf einen langen Befehl warten.
-  - Jeder Auftrag nennt Ziel, betroffene Dateien, die geltenden Regeln dieser Datei, was nicht erlaubt ist (Commits, Messreihen ohne Auftrag) und was zu berichten ist. Zwei Agenten schreiben nie gleichzeitig an denselben Dateien.
+  - Selbst macht sie nur Kurzes: Fragen beantworten, gezielt nachlesen, Entscheidungen festhalten, Aufgaben und `docs/temp_todo.md` pflegen, Commits. Nie im Vordergrund auf einen langen Befehl warten.
+  - Jeder Auftrag nennt Ziel, betroffene Dateien, die geltenden Regeln dieser Datei, was nicht erlaubt ist (Commits; Messreihen ohne Auftrag) und was zu berichten ist. Zwei Agenten schreiben nie gleichzeitig an denselben Dateien.
   - Sie sagt kurz, was gestartet wurde, prüft das Ergebnis und berichtet es; Entscheidungen des Nutzers bleiben im Chat.
 - **Sprache:** Chat Deutsch, knapp und verständlich; Dokumente unter `docs/` Englisch.
 - **Wiedereinstieg:** `docs/temp_todo.md` lesen, dann gezielt die zuständigen Abschnitte. `docs/decisions.md` ist keine Pflichtlektüre beim Einstieg (siehe Regel 4).

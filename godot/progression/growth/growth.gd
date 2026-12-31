@@ -59,12 +59,6 @@ static func rank_of(g: Dictionary) -> String:
 	return "Immortal Peak" if g.rank == TAMER_MAX_RANK else "%s %s" % [stage, ["Lower", "Middle", "High", "Breakthrough"][g.rank % NxContent.TAMER_STEPS]]
 
 
-## A rank of a save with five steps a stage: Peak becomes High, every breakthrough stays.
-static func rank_from_five(rank: int) -> int:
-	rank = clampi(rank, 0, 19)
-	return rank / 5 * NxContent.TAMER_STEPS + [0, 1, 2, 2, 3][rank % 5]
-
-
 ## The rank of a tamer who goes with monsters of `rank`: the same stage, as far along in it, both complete together.
 static func tamer_rank(rank: int) -> int:
 	return TAMER_MAX_RANK if rank >= MAX_RANK else rank + maxi(0, rank / NxContent.STEPS - 1)

@@ -6,6 +6,8 @@ const A := Rect2i(0, 0, 4, 2)
 const B := Rect2i(0, 6, 4, 2)
 
 var _w: InnerWorld
+## The bare land, as it is kept.
+var _bare := {}
 
 
 func before_test() -> void:
@@ -22,6 +24,7 @@ func before_test() -> void:
 	for home: Rect2i in [A, B]:
 		_w._lay_home(home.position, true)
 	_w._kept = _w._state()
+	_bare = _w._state()
 
 
 func after_test() -> void:
@@ -55,6 +58,17 @@ func _building(id: String) -> Dictionary:
 func _move(thing: Dictionary, to: Vector2i) -> void:
 	_w._take_up(thing)
 	_w._set_down(to)
+
+
+func _file() -> String:
+	return "user://test_inner_world_%d.cfg" % Time.get_ticks_usec()
+
+
+func _put(path: String, s: Dictionary) -> void:
+	var cfg := ConfigFile.new()
+	for key: String in s:
+		cfg.set_value("land", key, s[key])
+	cfg.save(path)
 
 
 func test_a_monster_moves_and_keeps_what_it_chose_at_home() -> void:
@@ -192,22 +206,60 @@ func test_a_pair_beside_a_pagoda_hatches_one_with_a_tree_of_its_own() -> void:
 	assert_array(_w._pasture[0].tree).is_equal(child.tree)
 
 
-## A monster from before the trees gets one drawn; its rank (12 at most), its talent and the Heart stay, its choices are open.
-func test_an_older_world_keeps_its_monsters_and_draws_their_trees() -> void:
-	var old := {version = 5, tamer = {tamer = true, skills = [], rank = 7, nodes = {}, bonds = {}, carried = []},
-			pasture = [{species = &"stoneward", rank = 19, talent = 1, nodes = {}, carried = []}, {species = &"nobody", rank = 1}],
-			homes = [{squares = _w._homes[0].squares.duplicate()}],
-			monsters = [[{species = &"emberfang", profile = 1, talent = 3, heart = true, specials = [], rank = 7, bonds = {}, carried = [&"blaze"],
-			nodes = {"stat_hp_1": "", "learn_maul": ""}, other = {nodes = {}, bonds = {}, carried = []}}]]}
-	var slots := old.duplicate(true)
-	InnerWorld.renew(old, false)
-	InnerWorld.renew(old, false)                                         # once
-	assert_int(old.monsters[0][0].rank).is_equal(6)
-	_w._lay_state(old)
+## The real saving and loading, in a file of the test's own.
+func test_a_kept_world_is_read_back_as_it_was() -> void:
+	var g := _live(0)
+	Growth.follow(g, 0)
+	Growth.change_build(g)
+	Growth.tree_take(g, g.tree[0].entries[1])
+	g.heart = true
+	_live(1, &"stoneward")
+	_w._send_away(_w._homes[1], 0)
+	_w._lay_landmark("kin_beast", Vector2i(0, 0), true)
+	_w._place_building("pavilion", Vector2i(4, 0), true)
+	_w._lay_array("fire", Rect2i(4, 3, 3, 3), true, 2)
+	_w._lay_fence(Vector2i(9, 2), true, true)
+	_w._tamer.rank = 5
+	Growth.learn_skill(_w._tamer, &"nudge")
+	_w._save()
+	var kept := _w._state()
+	assert_array([kept.version, kept.landmarks.size(), kept.arrays.size(), kept.fences.size(), kept.pasture.size()]).is_equal([6, 1, 1, 1, 1])
+	var path := _file()
+	_w._write(path)
+	_w._lay_state(_bare)
+	assert_bool(_w._state() == kept).is_false()
+	_w._load(path)
+	assert_bool(_w._state() == kept).is_true()
+	DirAccess.remove_absolute(path)
+
+
+## The first files of the present version are from before the trees: a monster gets one drawn; its rank (12 at most), its talent
+## and the Heart stay, its choices are open. A species that is no more is left out.
+func test_a_kept_monster_without_a_tree_gets_one_drawn() -> void:
+	var s := _bare.duplicate(true)
+	s.tamer = {tamer = true, skills = [], rank = 7, nodes = {}, bonds = {}, carried = []}
+	s.pasture = [{species = &"stoneward", rank = 15, talent = 1, nodes = {}, carried = []}, {species = &"nobody", rank = 1}]
+	s.monsters = [[{species = &"emberfang", profile = 1, talent = 3, heart = true, specials = [], rank = 6, bonds = {}, carried = [&"blaze"],
+			nodes = {"stat_hp_1": "", "learn_maul": ""}, other = {nodes = {}, bonds = {}, carried = []}}], []]
+	var path := _file()
+	_put(path, s)
+	_w._load(path)
 	var g: Dictionary = _w._homes[0].monsters[0].own
 	assert_array([g.rank, g.talent, g.heart, g.tree.size(), g.choices.size(), g.has("other"), Growth.left(g)]).is_equal([6, 3, true, 12, 0, false, 6])
 	assert_int(NxBuild.monster(g).skills.size()).is_equal(3)
 	assert_array([_w._pasture.size(), _w._pasture[0].rank, _w._tamer.rank]).is_equal([1, 12, 7])
-	slots.version = 2                                                    # by slots
-	InnerWorld.renew(slots, true)
-	assert_array([slots.monsters[0][0].rank, slots.tamer.rank]).is_equal([15, 15])
+	DirAccess.remove_absolute(path)
+
+
+func test_a_file_of_an_older_version_is_not_read_and_stays() -> void:
+	var before := _w._state()
+	var path := _file()
+	for version in [2, 3, 4, 5]:
+		_put(path, {version = version, grounds = {Vector2i.ZERO: "garden"}, monsters = ["emberfang"]})
+		var text := FileAccess.get_file_as_string(path)
+		_w._load(path)
+		assert_bool(_w._state() == before).is_true()
+		assert_str(FileAccess.get_file_as_string(path)).is_equal(text)
+	DirAccess.remove_absolute(path)
+	_w._load(path)                                                       # none there
+	assert_bool(_w._state() == before).is_true()

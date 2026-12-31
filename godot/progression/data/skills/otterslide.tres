@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 id = &"otterslide"
-display_name = "Otter Slide"
+display_name = "Water Slide"
 kind = &"passive"
 category = Array[StringName]([&"movement/steps"])
 cost = 0
@@ -15,4 +15,4 @@ shape = &"front"
 reach = 0
 gives = {"movement": 1, "trait": "slide"}
 lesser = {"trait": "slide"}
-upgrades = Array[Dictionary]([{"name": "Quick Otter Slide", "effect": "movement", "value": 1}, {"name": "Long Slide", "effect": "trait", "value": "longslide"}])
+upgrades = Array[Dictionary]([{"name": "Quick Water Slide", "effect": "movement", "value": 1}, {"name": "Long Slide", "effect": "trait", "value": "longslide"}])

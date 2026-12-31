@@ -21,7 +21,19 @@ extends SceneTree
 #   talent=n          the talent, 1 to 3
 #   plan=a[:b]        how a side chooses in its trees: `any` (a species with ways goes one of them, else at random), `way1`, `way2`
 #                     (as written down; only with species that have ways), `random` (at random, whatever is written down)
-#   With `mirror`, a side two with another plan keeps the monster of side one (species, talent, tree) and chooses anew.
+#   take=id+id[:…]    entries every monster of a side takes, by the ids of the lines `TALLY entry` of `detail`: a skill `learn_pounce`, a stat
+#                     `power`, an upgrade `elem_up2` or `strike_up1`, `own_mastery`. Each mention is one knot: `power+power` takes two steps.
+#                     All other knots go by the plan. Where the tree did not offer them all, up to its rank, it is drawn anew
+#                     (same species and talent) until it does, so the monster is always one the rules allow.
+#                     A species that cannot have an entry at this rank plays without it; `TAKEN` counts who has it.
+#   ban=id+id[:…]     entries no monster of a side takes; an id that ends in `*` bans all that begin so (`elem_up*`). A tree with
+#                     nothing else at a knot is drawn anew.
+#                     ⌂ entries stay shut here, as nobody has a home; the same entries are ordinary ones in other trees. A foreign entry
+#                     (`sp_voidgaze`) is taken where it is the ★ of a tree: one a monster.
+#                     An error, before the first battle: an id no tree has, an entry to take that no species drawn can have at
+#                     this rank, and entries no tree has together (two masteries).
+#   With `mirror`, a side two with another rank, plan, `take` or `ban` keeps the monster of side one (species, talent, tree) and
+#   chooses anew; the tree is one that serves both sides. `take=x: ban=:x` sets a monster with x against itself without.
 #   give=what+what    what one side gets on top, for nothing; the side changes with every battle, and the row says
 #                     how often it won. `hp:1` `ap:1` `movement:1` `speed:10` `copies:1` `copy_rounds:-1` `power:1`
 #                     (a number added to the monster) · `flag:statue_moves` · `trait:<name>` ·
@@ -38,12 +50,22 @@ extends SceneTree
 # felled Copies | Power the edge took from the other | plans | tries ran out | ms a plan | ms the longest`, in sums over all battles but the last two.
 #   detail            lines `TALLY <group> <key> <games> <wins> <rounds> <under 3> <over 5>` for species (`side1`, `side2`: of that side alone), way, Kin, Element,
 #                     entry chosen, and `USE <skill> <uses>`; `HIST` counts the battles by rounds
+# `TAKEN <side or team> <id> <monsters that have it> <monsters>`: for each entry of `take`.
 # `REACH <side or team> | teams with 0, 1, 2, 3 monsters that carry an attack on Statues | wins of each | rounds of each`: a side
 # with none can only fell Copies.
 
 const LEVEL_NAMES: Array[String] = ["easy", "normal", "hard"]
+const OPTIONS: Array[String] = ["style", "level", "swap", "time", "mirror", "species", "tried", "drawn", "kin", "element", "talent", "plan",
+		"take", "ban", "give", "both", "power", "fall", "strike", "replace", "trace", "detail"]
+## Trees drawn for one monster before `take` and `ban` count as impossible.
+const TRIES := 5000
 
 var opt := {}
+var ranks: Array = [Growth.MAX_RANK, Growth.MAX_RANK]      # `<rank>` may be `a:b`: side one at rank a, side two at rank b
+var plans: Array = []
+var takes: Array = [[], []]             # by side: ids
+var bans: Array = [[], []]
+var offers := {}                        # [species, rank] → the ids its trees can offer
 
 
 func _tally() -> Dictionary:
@@ -62,7 +84,6 @@ func _initialize() -> void:
 	var count := int(a[2])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(a[3])
-	var ranks: Array = [Growth.MAX_RANK, Growth.MAX_RANK]      # `<rank>` may be `a:b`: side one at rank a, side two at rank b
 	if a.size() > 4:
 		ranks = [int(a[4].get_slice(":", 0)), int(a[4].get_slice(":", 1)) if ":" in a[4] else int(a[4])]
 	var tamers := false
@@ -73,6 +94,11 @@ func _initialize() -> void:
 			opt[a[k].get_slice("=", 0)] = a[k].get_slice("=", 1)
 		else:
 			opt[a[k]] = "1"
+	for key: String in opt:
+		if not key in OPTIONS:
+			push_error("sim: unknown option %s" % key)
+			quit(1)
+			return
 	NxBattle.FALL_POWER = int(opt.get("fall", str(NxBattle.FALL_POWER)))
 	NxBattle.BLOW = int(opt.get("strike", str(NxBattle.BLOW)))
 	var base := {power = int(opt.get("power", str(NxStats.LEAST[3]))) - NxStats.LEAST[3], copy_rounds = int(opt.get("replace", str(NxUnit.new().copy_rounds))) - NxUnit.new().copy_rounds}
@@ -81,13 +107,20 @@ func _initialize() -> void:
 	var gives: Array = Array(String(opt.get("give", "")).split("+", false))
 	var boths: Array = Array(String(opt.get("both", "")).split("+", false))
 	var species := _pair("species", "")
-	var plans := _pair("plan", "any")
+	plans = _pair("plan", "any")
+	takes = _pair("take", "").map(func(x: String) -> Array: return Array(x.split("+", false)))
+	bans = _pair("ban", "").map(func(x: String) -> Array: return Array(x.split("+", false)))
 	var styles := _pair("style", "free").map(func(x: String) -> int: return NxAi.STYLES.find(x))
 	var levels := _pair("level", "hard").map(func(x: String) -> int: return LEVEL_NAMES.find(x))
 	if -1 in styles or -1 in levels or plans.any(func(p: String) -> bool: return not p in ["any", "way1", "way2", "random"]):
 		push_error("sim: unknown style, level or plan")
 		quit(1)
 		return
+	for id: String in species:
+		if id != "" and not StringName(id) in NxContent.species_ids():
+			push_error("sim: unknown species %s" % id)
+			quit(1)
+			return
 	var swap := opt.has("swap")
 	if swap and sizes[0] != sizes[1]:
 		push_error("sim: swap needs teams of the same size")
@@ -98,10 +131,16 @@ func _initialize() -> void:
 	for key: String in ["kin", "element"]:
 		if opt.has(key):
 			ids = ids.filter(func(id: StringName) -> bool: return String(NxContent.species(id).get(key)).ends_with("_" + opt[key]))
+	var wrong := _wrong_choices(ids, species, mirror)
+	if wrong != "":
+		push_error("sim: " + wrong)
+		quit(1)
+		return
 	var sum := {rounds = 0, under3 = 0, over5 = 0, win0 = 0, win1 = 0, draw = 0, open = 0, first = 0, firsts = 0, announced = 0, hits = 0, copies = 0, tamer = 0, lastwin = 0, set = 0, fastwin = 0, given = 0, givenwin = 0}
 	var tally := {}
 	var uses := {}
 	var hist := {}
+	var taken := [{}, {}]                   # by side or team: entry → monsters that have it
 	var falls := {games = 0, second = 0, end = 0, same = 0, turned = 0}
 	var team := [_tally(), _tally()]        # by side, with `swap` by team
 	var reach := [{}, {}]                   # by side or team: monsters that can strike a Statue → [battles, wins, rounds]
@@ -115,21 +154,25 @@ func _initialize() -> void:
 		rng.seed = hash([int(a[3]), n / 2 if swap else n])
 		var teams: Array = [[] as Array[NxUnit], [] as Array[NxUnit]]
 		var made: Array = [[], []]              # what each side drew, for the tallies
+		var twins := []                         # with `mirror`: side one's monsters as side two has them
 		var lucky := (n / 2 if swap else n) % 2 if not gives.is_empty() else -1      # the side that is given something
 		for side in 2:
 			for i in sizes[side]:
 				var m: Dictionary
-				if mirror and side == 1 and i < made[0].size():
-					m = made[0][i].duplicate(true)
-					m.rank = ranks[side]
-					if plans[0] != plans[1] or ranks[0] != ranks[1]:
-						_choose(m, rng, plans[side])
+				if side == 1 and i < twins.size():
+					m = twins[i]
 				else:
 					var id: StringName = StringName(species[side]) if species[side] != "" else ids[rng.randi_range(0, ids.size() - 1)]
 					while apart and species[side] == "" and made[side].any(func(o: Dictionary) -> bool: return o.species == id):
 						id = ids[rng.randi_range(0, ids.size() - 1)]
-					m = Growth.fresh(id, rng, ranks[side], int(opt.get("talent", "0")))
-					_choose(m, rng, plans[side])
+					var drew := _draw(id, [0, 1] if mirror and side == 0 else [side], rng)
+					if drew.is_empty():
+						push_error("sim: " + _no_tree(id, side))
+						quit(1)
+						return
+					m = drew[0]
+					if drew.size() > 1 and i < sizes[1]:
+						twins.append(drew[1])
 				made[side].append(m)
 				var u := NxBuild.monster(m)
 				u.power = maxi(1, u.power + base.power)
@@ -255,6 +298,12 @@ func _initialize() -> void:
 			row[0] += 1
 			row[1] += int(b.over and b.winner == side)
 			row[2] += b.round_no
+			for m: Dictionary in made[side]:
+				var has := {}
+				for e: Dictionary in m.choices:
+					has[e.id] = true
+				for id: String in has:
+					taken[side ^ flip][id] = int(taken[side ^ flip].get(id, 0)) + 1
 		_count_falls(falls, b)
 		if detail:
 			for side in 2:
@@ -286,6 +335,12 @@ func _initialize() -> void:
 	for k in 2:
 		var parts: Array = range(4).map(func(n: int) -> Array: return reach[k].get(n, [0, 0, 0]))
 		print("REACH %s | %s | %s | %s |" % [["A", "B"][k] if swap else str(k + 1), " ".join(parts.map(func(x: Array) -> String: return str(x[0]))), " ".join(parts.map(func(x: Array) -> String: return str(x[1]))), " ".join(parts.map(func(x: Array) -> String: return str(x[2])))])
+	for k in 2:
+		var told := {}
+		for id: String in takes[k]:
+			if not told.has(id):
+				print("TAKEN %s %s %d %d" % [["A", "B"][k] if swap else str(k + 1), id, taken[k].get(id, 0), sizes[k] * count])
+			told[id] = true
 	var line := "HIST"
 	for r in range(1, 14):
 		line += " %d" % int(hist.get(r, 0))
@@ -333,16 +388,108 @@ func _count_falls(falls: Dictionary, b: NxBattle) -> void:
 			return
 
 
-## Makes the choices of a monster anew.
-func _choose(m: Dictionary, rng: RandomNumberGenerator, plan: String) -> void:
-	m.choices.clear()
-	m.erase("way")
-	var ways := NxContent.species(m.species).ways.size()
-	if ways > 0 and plan != "random":
-		m.way = ["way1", "way2"].find(plan) if plan != "any" else rng.randi_range(0, ways - 1)
-		Growth.follow(m, m.way)
-	else:
-		Growth.choose_random(m, rng)
+## Draws one monster for each of `sides`, all with the same tree, one in which each side can choose as `take` and `ban` say;
+## [] if there is none in `TRIES` trees.
+func _draw(id: StringName, sides: Array, rng: RandomNumberGenerator) -> Array:
+	var m := Growth.fresh(id, rng, ranks[sides[0]], int(opt.get("talent", "0")))
+	for k in TRIES:
+		if k > 0:
+			m.tree = NxDrawnTree.draw(NxContent.species(id), rng, m.talent)
+		var out := []
+		for side: int in sides:
+			var one := m.duplicate()
+			if not out.is_empty() and [ranks[0], plans[0], takes[0], bans[0]] == [ranks[1], plans[1], takes[1], bans[1]]:
+				one = out[0].duplicate()
+			else:
+				one.rank = ranks[side]
+				if not _choose(one, rng, side):
+					break
+			out.append(one)
+		if out.size() == sides.size():
+			return out
+	return []
+
+
+## Makes the choices of a monster: what its side is to take where it is offered, else by the plan among what is not banned.
+## False if this tree does not allow it.
+func _choose(m: Dictionary, rng: RandomNumberGenerator, side: int) -> bool:
+	m.choices = []
+	var ways: Array = NxContent.species(m.species).ways
+	if not ways.is_empty() and plans[side] != "random":
+		m.way = ["way1", "way2"].find(plans[side]) if plans[side] != "any" else rng.randi_range(0, ways.size() - 1)
+	var wanted: Array = takes[side].filter(func(id: String) -> bool: return _offers(m.species, ranks[side]).has(id))
+	while Growth.left(m) > 0:
+		var options := Growth.tree_options(m).filter(func(e: Dictionary) -> bool: return not _banned(e.id, side))
+		if options.is_empty():
+			return false
+		var first := options.filter(func(e: Dictionary) -> bool: return e.id in wanted)
+		var entry: Dictionary
+		if not first.is_empty():
+			entry = first[0]
+			wanted.erase(entry.id)
+		elif m.has("way"):                      # as `Growth.follow`
+			var places := options.map(Growth._wanted.bind(ways[m.way], m.way))
+			entry = options[places.find(places.min())]
+		else:                                   # as `Growth.choose_random`
+			entry = options[rng.randi_range(0, options.size() - 1)]
+		Growth.tree_take(m, entry)
+	m.preset = ways[m.way].name if m.has("way") else Growth.RANDOM_CHOICES
+	return wanted.is_empty()
+
+
+func _banned(id: String, side: int) -> bool:
+	return bans[side].any(func(b: String) -> bool: return id.match(b))
+
+
+## The ids the trees of a species can offer without a home up to `rank`.
+func _offers(id: StringName, rank: int) -> Dictionary:
+	if offers.has([id, rank]):
+		return offers[[id, rank]]
+	var sp := NxContent.species(id)
+	var pools := NxDrawnTree._pools(sp)
+	pools.skill = pools.kin + pools.elem
+	pools.stat = NxStats.FIELDS.map(func(f: String) -> Dictionary: return {id = f})
+	for n in NxContent.special_pool(sp):        # as `NxDrawnTree._talent`
+		if n.effect == "learn" or not String(NxContent.gift(StringName(n.target)).get("trait", "")) in pools.given:
+			pools[NxDrawnTree.knot_of(n)].append({id = String(n.id)})
+	var out := {}
+	for knot: Dictionary in NxDrawnTree.draw(sp, RandomNumberGenerator.new(), 1).slice(0, rank):
+		for e: Dictionary in pools[knot.kind]:
+			out[e.id] = true
+	offers[[id, rank]] = out
+	return out
+
+
+## What is wrong with `take` and `ban` for the species that can be drawn, or "".
+func _wrong_choices(ids: Array, species: Array, mirror: bool) -> String:
+	if takes == [[], []] and bans == [[], []]:
+		return ""
+	var known := {}
+	for id in NxContent.species_ids():
+		known.merge(_offers(id, Growth.MAX_RANK))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	for side in 2:
+		var from := 0 if mirror else side
+		var drawn: Array = [StringName(species[from])] if species[from] != "" else ids
+		for id: String in takes[side]:
+			if not known.has(id):
+				return "take: no tree has an entry %s" % id
+			if _banned(id, side):
+				return "%s is both in take and in ban" % id
+			if not drawn.any(func(sp: StringName) -> bool: return _offers(sp, ranks[side]).has(id)):
+				return "take: no monster drawn for side %d can have %s at rank %d" % [side + 1, id, ranks[side]]
+		for ban: String in bans[side]:
+			if not known.keys().any(func(id: String) -> bool: return id.match(ban)):
+				return "ban: no tree has an entry %s" % ban
+		for sp: StringName in drawn:
+			if _draw(sp, [0, 1] if mirror else [side], rng).is_empty():
+				return _no_tree(sp, side)
+	return ""
+
+
+func _no_tree(id: StringName, side: int) -> String:
+	return "no tree of %s in %d allows take and ban together (side %d at rank %d%s)" % [id, TRIES, side + 1, ranks[side], ", with mirror for both sides" if opt.has("mirror") else ""]
 
 
 ## Gives the monster that fights something on top (`give=`).

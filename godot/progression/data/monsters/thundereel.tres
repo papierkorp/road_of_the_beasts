@@ -14,3 +14,4 @@ element = &"elem_thunder"
 signature = &"discharge"
 speed = 52
 masteries = Array[Dictionary]([{"name": "Charged", "effect": "trait", "value": "firstblow"}, {"name": "Jolt Start", "effect": "trait", "value": "eager"}])
+ways = Array[Dictionary]([{"name": "Live Wire", "text": "Quickens itself, discharges all around and bites who is left.", "stats": ["ap", "movement", "hp"], "wants": ["own_up2", "learn_quicken", "strike_up3", "strike_up1", "own_up1", "strike_up2", "kin_passive", "art_stride", "learn_drag", "own_mastery"]}, {"name": "Slow Thunder", "text": "Slows one with Jolt, so that Thunderstrike falls before it can leave.", "stats": ["hp", "ap", "power"], "wants": ["learn_jolt", "learn_clawgrip", "elem_up2", "elem_up1", "elem_statue", "art_reserve", "elem_up4", "own_mastery2"]}])

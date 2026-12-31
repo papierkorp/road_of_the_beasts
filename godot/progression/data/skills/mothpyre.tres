@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 id = &"mothpyre"
-display_name = "Moth Pyre"
+display_name = "Ember Pyre"
 kind = &"passive"
 category = Array[StringName]([&"attack/announced"])
 cost = 0
@@ -14,4 +14,4 @@ push = 0
 shape = &"front"
 reach = 0
 gives = {"trait": "pyre"}
-upgrades = Array[Dictionary]([{"name": "Bright Wings", "effect": "movement", "value": 1}, {"name": "Bright Pyre", "effect": "trait", "value": "pyrewide"}])
+upgrades = Array[Dictionary]([{"name": "Quick Legs", "effect": "movement", "value": 1}, {"name": "Bright Pyre", "effect": "trait", "value": "pyrewide"}])

@@ -288,7 +288,7 @@ func _call_copy(st: NxUnit, now := false, at := NOWHERE) -> bool:
 			if inside(grave) and ground(grave) != BLOCK and stander_at(grave) == null:
 				best = grave
 				break
-	if at != NOWHERE:                         # onto the square a skill names (Wind Sown, Mound Builders)
+	if at != NOWHERE:                         # onto the square a skill names (Wind Sown, Burrow Brood)
 		best = at
 	if best.x < 0:
 		return false
@@ -2005,7 +2005,7 @@ func _fix(t: NxUnit, stood: Vector2i) -> void:
 
 func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 	card = widened(u, card)
-	var stood := u.alive                      # Moth Pyre acts as its Copy falls
+	var stood := u.alive                      # Ember Pyre acts as its Copy falls
 	card = _own_begins(u, card, dir)
 	if stood and not u.alive:                 # on its way it ran into an attack of Metal
 		return
@@ -4074,7 +4074,7 @@ func _caught_by_thread(t: NxUnit) -> bool:
 	return false
 
 
-## Moth Pyre: the waiting attack of a Copy that an enemy's skill has felled acts at once, from where it fell.
+## Ember Pyre: the waiting attack of a Copy that an enemy's skill has felled acts at once, from where it fell.
 func _last_flame(t: NxUnit, waited: Dictionary) -> void:
 	if t.statue or waited.is_empty() or not t.traits.has(&"pyre") or _by == null or _by.side == t.side:
 		return

@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource("1")
-id = &"thicketmammoth"
-display_name = "Thicketmammoth"
-look_kin = 0
-look_body = "bear"
-look_color = Color(0.4, 0.38, 0.26, 1)
+id = &"grovegibbon"
+display_name = "Grovegibbon"
+look_kin = 5
+look_body = "colossus"
+look_color = Color(0.4, 0.46, 0.28, 1)
 kin = &"kin_beast"
 element = &"elem_wood"
 signature = &"trample"

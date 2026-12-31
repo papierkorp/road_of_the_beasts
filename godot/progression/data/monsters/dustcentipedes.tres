@@ -4,13 +4,13 @@
 
 [resource]
 script = ExtResource("1")
-id = &"termitehost"
-display_name = "Termitehost"
+id = &"dustcentipedes"
+display_name = "Dustcentipedes"
 look_kin = 3
 look_body = "mites"
-look_color = Color(0.64, 0.52, 0.38, 1)
+look_color = Color(0.66, 0.54, 0.38, 1)
 kin = &"kin_swarm"
 element = &"elem_earth"
 signature = &"gnaw"
 speed = 67
-masteries = Array[Dictionary]([{"name": "Mound Builders", "effect": "trait", "value": "mound"}, {"name": "Second Mound", "effect": "trait", "value": "clamshut"}])
+masteries = Array[Dictionary]([{"name": "Burrow Brood", "effect": "trait", "value": "mound"}, {"name": "Curled Up", "effect": "trait", "value": "clamshut"}])

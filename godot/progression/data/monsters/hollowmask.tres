@@ -14,3 +14,4 @@ element = &"elem_shadow"
 signature = &"stolenmask"
 speed = 51
 masteries = Array[Dictionary]([{"name": "Heavy Mask", "effect": "twist", "value": "nailed", "more": [{"effect": "twist", "value": "pilfer"}]}, {"name": "Many Faces", "effect": "copies", "value": 1, "more": [{"effect": "reach", "value": 2}]}])
+ways = Array[Dictionary]([{"name": "Haunting", "text": "Changes places until it stands among them, then touches three at once.", "stats": ["ap", "movement", "hp"], "wants": ["learn_shift", "strike_up1", "strike_up3", "strike_up2", "kin_up1", "kin_passive", "art_eager", "learn_passage", "own_mastery"]}, {"name": "Masquerade", "text": "Hides its attack in an enemy Copy, which carries it among its own side.", "stats": ["hp", "power", "movement"], "wants": ["own_up2", "own_up1", "learn_feint", "learn_pilfer", "elem_up2", "elem_statue", "art_reserve", "elem_up3", "elem_up4", "own_mastery2"]}])

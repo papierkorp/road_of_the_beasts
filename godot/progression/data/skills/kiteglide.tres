@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 id = &"kiteglide"
-display_name = "Kite Glide"
+display_name = "Gale Glide"
 kind = &"passive"
 category = Array[StringName]([&"movement/steps"])
 cost = 0
@@ -14,4 +14,4 @@ push = 0
 shape = &"front"
 reach = 0
 gives = {"movement": 1, "trait": "glide"}
-upgrades = Array[Dictionary]([{"name": "Light Kite Glide", "effect": "movement", "value": 1}, {"name": "Tailfeathers", "effect": "trait", "value": "tailfeathers"}])
+upgrades = Array[Dictionary]([{"name": "Light Gale Glide", "effect": "movement", "value": 1}, {"name": "Gathered Wind", "effect": "trait", "value": "tailfeathers"}])

@@ -23,17 +23,17 @@ State of 2026-12-31 on `main`. Read T127 first, then T123 and T128, battle/battl
 - **Rebuilt today:** the drawn tree is the only growth, for all 129 species (T127); Statues are ghosts in every battle, the switch is gone (T123); the test set has 16 monsters.
 - **Trial, not played:** the tree itself, its numbers and pools. No other growth system before it is played.
 - **Without effect for now:** Training Ground, Lotus Pool and very good feng shui give a monster nothing (T127).
-- **World:** eight regions, each with an ape that guards a piece of the legacy, a group of one fate and an ensemble; working values (T128). Nothing of it is in the data yet; new monsters replace present ones.
-- **Concept art:** every entry that has a model is marked, 68 of 128; 16 entries of monsters_second.md bear another name than the species in the game (T128).
+- **Done since the rebuild:** two ways for each of the 16, `take=` and `ban=` in `sim.gd`, older saves of the inner world no longer read (T127).
+- **World:** eight regions as landscapes with places, each with an ape, a group of one fate and an ensemble; working values. Seven apes, Emberscorpions and Dustcentipedes are in the data in place of nine others, without pictures; their prompts are written (T128).
+- **Concept art:** every entry that has a model is marked, 63 of 128; 14 entries of monsters_second.md bear another name than the species in the game (T128).
 - **Measured:** nothing since the rebuild. S086 to S089 do not compare with it.
-- **Godot 4.8 headless:** gdUnit 237 of 237. No window was opened.
+- **Godot 4.8 headless:** gdUnit 239 of 239, the three tools started once each. No window was opened.
 - **Reviews:** [battle from outside](analyses/2026-12-31-battle-outside-view.md), [Statue and Power](analyses/2026-12-30-statue-power-review.md), [reading test](analyses/2026-12-30-battle-reading-test.md).
 - **Next, in this order:**
-  1. **Agent:** the first three points under “To do” of T127, side by side: `sim.gd`, older saves, presets.
-  2. **User:** play about ten Random Battles, half at rank 3 and half at rank 12 (T123, T127).
-  3. **User:** answer questions 3 to 5 on regions and monsters (T128).
-  4. **Agent:** then the prompts for the seven new apes, the scorpions and the centipedes, if the user wants them (T128).
-  5. **Agent:** complete the pools once the tree is played and the skill changes are settled; measure only on the user's order.
+  1. **User:** play about ten Random Battles, half at rank 3 and half at rank 12 (T123, T127).
+  2. **User:** make the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
+  3. **Agent:** repair Gliding Wind, make the working pictures of the nine new monsters (T127, T128).
+  4. **Agent:** complete the pools once the tree is played and the skill changes are settled; measure only on the user's order.
 - **Not looked through:** T74. T87 and T96 may still refer to older progression.
 
 ## Open Questions for the User
@@ -44,14 +44,11 @@ Only what can be decided today without a test. Every recommendation is a draft.
 |---|---|---|---|
 | 1 | Monsters: play the 16 with the pools as they are, or complete the pools first? | play first, so that content does not come before the proof | T127 |
 | 2 | Monsters: which skills fit the chosen themes? | review the pool changes in T127 | T127 |
-| 3 | Regions: a region is a landscape, the groups live at places in it (the old battlefield in the ore gorges, the ruined city in a misty land)? | yes, as the table in T128 | T128 |
-| 4 | Monsters: Emberscorpions for Embermoths, Dustcentipedes for Termitehost? | yes, both a Swarm of the same Element | T128 |
-| 5 | Monsters: when does a new monster replace the present one in the game? | once its picture is chosen | T128 |
-| 6 | Battle skills: Wail and Mite Bite announce 1 damage instead of 2; Thrash moves nobody from the square ahead | keep 1 for Wail, look at Mite Bite; Thrash a line of 2 | T123 |
-| 7 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; the rest once the Training Ground has a use again | T96 |
-| 8 | Inner world: what a fitting home gives, time, yield and arrays of parts, the plain grounds, how breeding works, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 9 | Frame: the 16 parts of the milestones; skills for the overworld; what a piece of the legacy gives | the examples in the tasks | T67, T84 |
-| 10 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
+| 3 | Battle skills: Wail and Mite Bite announce 1 damage instead of 2; Thrash moves nobody from the square ahead | keep 1 for Wail, look at Mite Bite; Thrash a line of 2 | T123 |
+| 4 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; the rest once the Training Ground has a use again | T96 |
+| 5 | Inner world: what a fitting home gives, time, yield and arrays of parts, the plain grounds, how breeding works, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
+| 6 | Frame: the 16 parts of the milestones; skills for the overworld; what a piece of the legacy gives | the examples in the tasks | T67, T84 |
+| 7 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
 
 ## Waiting for the User
 
@@ -76,6 +73,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | A look through the screens, PC and phone | The bodies at board size (“Show Board”), the overview; the look of lacquer and bronze in the battle and the menus: large enough, the board still easy to read | T63 |
 | The overworld demo after the ground rules | The map in the editor (`world_demo.tscn`: painting grounds, moving things); whether the tamer at 1 square, the four sizes of monsters, free walking and the outlines behind houses hold; free walking round the base of things, inside and out; the table of sizes | T73 |
 | Pictures of the buildings and rooms | Whether the street houses stand side by side, the landmarks impress, the rooms of training, workshops and trade feel of a wuxia world and their things belong together | T74 |
+| The models of the nine new monsters | Which old files can go once they stand | T129 |
 | Further 3D models | Whether the dark models replace the paper figure; a swarm, a floating and a rooted monster as a model; turns, rushes, Cast and Charge natural and quick; the HP number enough without a name | T63, T79 |
 
 ## Tasks
@@ -91,7 +89,6 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T127 | [How a Monster Learns](todo/to-clarify/monsters/T127-how-a-monster-learns.md) | to-clarify | monsters |
 | T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
-| T128 | [Groups of Monsters and Their Stories](todo/to-clarify/overworld/T128-groups-of-monsters-and-their-stories.md) | to-clarify | overworld |
 | T96 | [Progression and Economy](todo/to-clarify/project/T96-progression-and-economy.md) | to-clarify | project |
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
 | T83 | [The Board of Each Region](todo/waiting/battle/T83-the-board-of-each-region.md) | waiting | battle |
@@ -104,6 +101,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T98 | [Things that sit in the world](todo/waiting/inner_world/T98-things-sit-in-the-world.md) | waiting | inner_world |
 | T107 | [Two Builds for a Monster with a Fitting Home](todo/waiting/inner_world/T107-two-builds-for-a-monster.md) | waiting | inner_world |
 | T113 | [An Own Skill for Every Monster](todo/waiting/monsters/T113-an-own-skill-for-every-monster.md) | waiting | monsters |
+| T129 | [Old Models of Replaced Monsters](todo/waiting/monsters/T129-old-models-of-replaced-monsters.md) | waiting | monsters |
 | T73 | [Ground Rules of the Overworld Look](todo/waiting/overworld/T73-ground-rules-of-the-overworld-look.md) | waiting | overworld |
 | T74 | [Buildings of a Wuxia World](todo/waiting/overworld/T74-buildings-of-a-wuxia-world.md) | waiting | overworld |
 | T85 | [The First Wild Battle](todo/waiting/overworld/T85-the-first-wild-battle.md) | waiting | overworld |
@@ -118,6 +116,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T79 | [Motion Baked into the Model Files](todo/open/monsters/T79-motion-baked-into-the-models.md) | open | monsters |
 | T111 | [Pictures and Models of the 65 New Monsters](todo/open/monsters/T111-pictures-and-models-of-the-64-new-monsters.md) | open | monsters |
 | T121 | [The Shimmer Round the Arena](todo/open/overworld/T121-shimmer-round-the-arena.md) | open | overworld |
+| T128 | [Groups of Monsters and Their Stories](todo/open/overworld/T128-groups-of-monsters-and-their-stories.md) | open | overworld |
 
 Closed: T66, T68, T69, T71, T75–T78, T80–T82, T102, T103, T106, T108–T110, T112, T114–T120, T122, T124–T126 ([todo/done/](todo/done/)).
 <!-- tasks:end -->

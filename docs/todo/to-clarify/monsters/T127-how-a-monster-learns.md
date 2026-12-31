@@ -1,7 +1,7 @@
 # T127 · How a Monster Learns
 
 **Decided:** the drawn tree for every monster, the only growth system; no other one before it is played; growth never adds a rule to the battle; a test set of 16; one theme for each Kin and Element; 12 knots with stats against stats, a trial; shut entries for the home; no slots and no storage, a trial; the Statue trait as an entry of a passive knot ([decisions.md](../../../decisions.md)).
-**Built/Measured:** [the tree](../../../battle/monsters.md#6-growth) with pools of three Kin and two Element skills, for all 129 species; Minors, Majors, trainings, slots and storage are gone from the code; Random Battle draws the 16. Neither played nor measured, no screen seen in a window; S089 covers earlier builds.
+**Built/Measured:** [the tree](../../../battle/monsters.md#6-growth) with pools of three Kin and two Element skills, for all 129 species; Minors, Majors, trainings, slots and storage are gone from the code; Random Battle draws the 16, each with two ways written down; `sim.gd` forces and bans entries of the tree (`take=`, `ban=`). Neither played nor measured, no screen seen in a window; S089 covers earlier builds.
 **Prerequisites:** none.
 **Sources:** [monsters.md §4, §6, §7, §9](../../../battle/monsters.md#4-pools-and-shapes), [inner_world.md §5](../../../inner_world/inner_world.md#growing-at-home), S086, S089, T109, T120, T123.
 
@@ -34,7 +34,9 @@ Open: whether an entry can be drawn anew in the overworld; whether a start with 
 | Hollowmask | Spirit, Shadow | Stolen Mask, announced |
 | Thundereel | Aquatic, Thunder | Discharge, at once |
 
-Trial defaults: rank 0 has no choice yet, rank 12 has all twelve. The last choice can be undone for testing. A home key is independent of the source of the alternative. Losing the home leaves learned choices in place. Presets prefer fitting entries from the individual draw. Nine species have no ⌂ entry in Qi Gathering, for want of entries. Monster ranks 3, 6, 9, 12 match tamer ranks 3, 7, 11, 15. Decorations no longer steer hatching. The setup sets neither talent nor foreign entries.
+**The ways of the test set** (the first hunts Copies, the second hits Statues): Thornback Coiling Thorns, Hedge; Leechtide Brood Tide, Spring Tide; Hollowmask Haunting, Masquerade; Thundereel Live Wire, Slow Thunder. Most hunters want AP first and stay at 1 Power, so one fallen Copy fells their Statue. Open: whether hunters should want Power more.
+
+Trial defaults: the last choice can be undone for testing. A home key is independent of the source of the alternative. Losing the home leaves learned choices in place. Presets prefer fitting entries from the individual draw. Nine species have no ⌂ entry in Qi Gathering, for want of entries. Monster ranks 3, 6, 9, 12 match tamer ranks 3, 7, 11, 15. Decorations no longer steer hatching. The setup sets neither talent nor foreign entries.
 
 Pool review (draft, before implementation). The foreign pool consists of signatures. Borrow ideas from Slip Past, Moth Flight, Whirlpool, Lily Moat, Gate Slam and Hush while keeping the originals distinct.
 
@@ -44,18 +46,14 @@ Pool review (draft, before implementation). The foreign pool consists of signatu
 
 ## Waiting for the user's battles
 
-- Is the whole tree read at a glance; are twelve choices a decision each; do two trees of one species play differently; do the two ways of one monster?
-- About ten battles, half at rank 3 and half at rank 12.
+About ten, half at rank 3 and half at rank 12: is the whole tree read at a glance; is each choice a decision; do two trees, and the two ways, of one species play differently?
 
 ## To do
 
-- **`sim.gd`:** options to force or ban an entry of the tree (the old `stats=`, `take=`, `ban=` are gone); start each tool once (`sim.gd`, `playstyle.gd` and `tree_trial.gd` were only parsed since).
-- **Older saves:** take the four older files of the inner world, versions 2 to 5, `renew` and `Growth.rank_from_five` out ([decisions.md](../../../decisions.md), “Older saves of the inner world”). The present file stays readable.
-- **Presets:** two ways each for Thornback, Leechtide, Hollowmask and Thundereel; look through the order of the wishes of the 17 others, whose upgrades now go on the Strike.
+- **Gliding Wind does nothing:** `nx_battle.gd` counts only the free steps of Ebb for an attack of the Element and passes over `afterstep`. It touches every Wind monster (Galehound and Bellwarden in the test set).
+- **Entries without effect:** Wind-Sown of Seedspinner; Long Whip and Wide Roots of Flora both make the line 3 long, so the second is lost.
 - A step of a body knot can be lost to the most a stat can be, when the body or an upgrade gives it too: look at it once played.
-- Upgrades no monster is offered (76: third ones of signature skills, those of shared skills) and the shared skill Leech Tide, which no pool holds, stay in the data: use them when the pools are completed, else delete them.
+- Upgrades no monster is offered (76) and the shared skill Leech Tide, which no pool holds, stay in the data: use them when the pools are completed, else delete them.
 - Gaps to look at with the themes: Statue and Copies only in Swarm and Void; Protection in none of Aquatic, Beast, Flora, Winged, Water, Wind; Tempo in none of Shadow, Water, Wind; Terrain only in Aquatic, Spirit, Earth, Water.
-
-Fill gaps without duplicating signatures.
 
 **Done when:** the tree is played with the test set, and system, numbers and themes stand in monsters.md.

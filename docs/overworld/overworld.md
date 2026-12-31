@@ -45,51 +45,62 @@ Working values, to be tried in the game. The first stage needs about 194 materia
 
 ## 3. Regions and Their Monsters
 
-Working values. Eight regions, one for each Element; each has an ape, a group of one fate, an ensemble, and loners ([vision.md §3](../vision.md#3-monsters)).
+Working values. Eight regions, one for each Element. A region is a landscape one walks through for long; its groups live at places in it. Each has an ape, a group of one fate, an ensemble, and loners ([vision.md §3](../vision.md#3-monsters)).
+
+| Element | Region (landscape) | Places |
+|---|---|---|
+| Wood | Meadows and bamboo wood | the rooted sect, the clearing of the fox wedding |
+| Earth | Loess desert | the lost caravan, the gate to the master's tomb |
+| Water | Lakes and marshes | the drowned village |
+| Fire | Ash lands (volcanic land under ash) | the burnt monastery |
+| Metal | Ore gorges (rust-red, full of ore) | the old battlefield (the Grave of Swords), a forge |
+| Wind | Cloud needles (needles of rock above a sea of clouds) | the silent monastery |
+| Thunder | Snow peaks | the altar of the tribulation |
+| Shadow | Misty land (without sun, dead woods) | the ruined city with its theatre, the buried court |
 
 **The apes** guard the pieces of the legacy. There is one of each; it can be caught once its test is passed. An ape takes the Kin, Element and signature skill of the monster it replaces, so two monsters for each pair remain.
 
 | Region | Ape | Bearing and silhouette | Its test | In place of |
 |---|---|---|---|---|
-| Meadow and bamboo wood | Grovegibbon | thin, arms twice its length, hangs from one hand | find it | Thicketmammoth |
+| Meadows and bamboo wood | Grovegibbon | thin, arms twice its length, hangs from one hand | find it | Thicketmammoth |
 | Loess desert | Quarryape | massive, on its knuckles, a block on its back | move the stones to the tomb | — |
 | Lakes and marshes | Moongibbon | pale, bent far over the water, one arm reaching down | come at night | Rapidskimmer |
-| Ash fields | Cinderape | sits upright like a monk, burnt fur, prayer beads of coal | wait, do not strike first | Lavagolem |
-| Ore mountains | Forgeape | one huge bronze arm, one thin one | bring it a broken blade | Bronzeguard |
-| High cliffs | Galegibbon | skin between arm and flank, crouches on a point of rock | follow it to the top | Zephyrkite |
-| Storm peaks | Thunderape | upright, beats its chest like a drum, white mane | answer its rhythm | Thunderram |
-| Ruined city | Maskape | stooped in a torn robe, a human mask before its face | see that it is not the master | Gloomstalker |
+| Ash lands | Cinderape | sits upright like a monk, burnt fur, prayer beads of coal | wait, do not strike first | Lavagolem |
+| Ore gorges | Forgeape | one huge bronze arm, one thin one | bring it a broken blade | Bronzeguard |
+| Cloud needles | Galegibbon | skin between arm and flank, crouches on a point of rock | follow it to the top | Zephyrkite |
+| Snow peaks | Thunderape | upright, beats its chest like a drum, white mane | answer its rhythm | Thunderram |
+| Misty land | Maskape | stooped in a torn robe, a human mask before its face | see that it is not the master | Gloomstalker |
 
 **The groups of one fate:**
 
 | Region | Group | Members | What happened |
 |---|---|---|---|
-| Meadow and bamboo wood | The Rooted Sect | Mossback, Mosswyrm, Mossidol, Rootpillar | a sect begged the wood for eternal life and got it |
+| Meadows and bamboo wood | The Rooted Sect | Mossback, Mosswyrm, Mossidol, Rootpillar | a sect begged the wood for eternal life and got it |
 | Loess desert | The Lost Caravan | Dune Ants, Dunecrawler, Dustvulture, Dustmourner | a caravan went astray in a storm of sand; one still mourns it |
 | Lakes and marshes | The Drowned Village | Drownedbride, Drownlily, Wellshade, Wellstone | on a wedding day the water came out of the well |
-| Ash fields | The Burnt Sect | Ashtiger, Ashowl, Ashbloom, Pyrewraith | a sect burnt in one night; the Cinderape was its last pupil |
-| Ore mountains | The Grave of Swords | Bladesoul, Bladewidow, Bladebamboo, Bladelynx | the swords of a lost battle grew into what lived there |
-| High cliffs | The Silent Monastery | Bellwarden, Windcairn, Windwraith, Kitespirit | the bell fell silent and no pilgrim found the way any more |
-| Storm peaks | The Failed Tribulation | Thundermonk, Stormwillow, Stormhorn, Stormjiao | all sought to rise, and heaven's lightning struck them down |
-| Ruined city | The Buried Court | Tombwarrior, Tombgate, Gravebound, Gravecrawler | a ruler took his court along into the grave |
+| Ash lands | The Burnt Sect | Ashtiger, Ashowl, Ashbloom, Pyrewraith | a sect burnt in one night; the Cinderape was its last pupil |
+| Ore gorges | The Grave of Swords | Bladesoul, Bladewidow, Bladebamboo, Bladelynx | the swords of a lost battle grew into what lived there |
+| Cloud needles | The Silent Monastery | Bellwarden, Windcairn, Windwraith, Kitespirit | the bell fell silent and no pilgrim found the way any more |
+| Snow peaks | The Failed Tribulation | Thundermonk, Stormwillow, Stormhorn, Stormjiao | all sought to rise, and heaven's lightning struck them down |
+| Misty land | The Buried Court | Tombwarrior, Tombgate, Gravebound, Gravecrawler | a ruler took his court along into the grave |
 
 **The ensembles:**
 
 | Region | Ensemble | Members | What joins them |
 |---|---|---|---|
-| Meadow and bamboo wood | The Fox Wedding | Grovefox, Leafspecter, Silkbrood | bride, guest and the weaver of the dress; by night only |
+| Meadows and bamboo wood | The Fox Wedding | Grovefox, Leafspecter, Silkbrood | bride, guest and the weaver of the dress; by night only |
 | Loess desert | The Three at the Gate | Gatelion, Stoneward, Boulderback | they guard the way to the master's tomb |
 | Lakes and marshes | Who Eats Whom | Marshgnats, Reedtoad, Marshfisher | each is found where its prey is |
-| Ash fields | The Three Embers | Emberfang, Emberspit, Emberlotus | each saved a spark of the holy fire of the Burnt Sect |
-| Ore mountains | The Living Armour | Ironmane, Ironscale, Ironclaw | helmet, mail and gauntlet of one armour |
-| High cliffs | The Endless Hunt | Galehound, Galewing, Windstag | hound and hawk have chased the stag since ever |
-| Storm peaks | Heaven's Music | Thunderdrum, Thunderanvil, Boltcrickets | a storm sounds full only with all three |
-| Ruined city | The Night Theatre | Hollowmask, Duskmoths, Dreamtapir | player, curtain and the one that eats the dreams of the audience |
+| Ash lands | The Three Embers | Emberfang, Emberspit, Emberlotus | each saved a spark of the holy fire of the Burnt Sect |
+| Ore gorges | The Living Armour | Ironmane, Ironscale, Ironclaw | helmet, mail and gauntlet of one armour |
+| Cloud needles | The Endless Hunt | Galehound, Galewing, Windstag | hound and hawk have chased the stag since ever |
+| Snow peaks | Heaven's Music | Thunderdrum, Thunderanvil, Boltcrickets | a storm sounds full only with all three |
+| Misty land | The Night Theatre | Hollowmask, Duskmoths, Dreamtapir | player, curtain and the one that eats the dreams of the audience |
 
 **Two legends across the regions:**
 
 - **The Dragon Road:** Mosswyrm, Tidewyrm, Cinderdrake, Cloudserpent, Stormjiao. Five steps on the way to a true dragon; none has got there.
-- **The Five Venoms:** Duskviper, Reedtoad, Galeskink, a scorpion and a centipede, both in place of present monsters.
+- **The Five Venoms:** Duskviper, Reedtoad, Galeskink, Emberscorpions (Swarm, Fire, in place of Embermoths) and Dustcentipedes (Swarm, Earth, in place of Termitehost).
 
 ## 4. Not Defined
 

@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource("1")
-id = &"lavagolem"
-display_name = "Lavagolem"
+id = &"cinderape"
+display_name = "Cinderape"
 look_kin = 5
-look_body = "golem"
-look_color = Color(0.62, 0.24, 0.14, 1)
+look_body = "colossus"
+look_color = Color(0.32, 0.2, 0.16, 1)
 kin = &"kin_stone"
 element = &"elem_fire"
 signature = &"eruption"

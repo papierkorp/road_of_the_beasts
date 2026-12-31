@@ -28,7 +28,6 @@ func test_a_rank_is_a_choice_and_the_tamer_goes_along() -> void:
 	assert_array([0, 3, 12].map(func(r: int) -> String: return Growth.rank_of({rank = r}))).is_equal(["Qi Gathering · 0", "Foundation · 3", "Immortal Completion"])
 	assert_str(Growth.rank_of(Growth.fresh_tamer(3))).is_equal("Foundation Breakthrough")
 	assert_str(Growth.rank_of(Growth.fresh_tamer(15))).is_equal("Immortal Peak")
-	assert_array(range(20).map(Growth.rank_from_five)).is_equal([0, 1, 2, 2, 3, 4, 5, 6, 6, 7, 8, 9, 10, 10, 11, 12, 13, 14, 14, 15])
 
 
 func test_every_species_begins_alike_and_gets_body_stats_at_foundation() -> void:

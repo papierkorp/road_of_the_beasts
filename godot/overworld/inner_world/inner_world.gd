@@ -16,13 +16,8 @@ extends Control
 ## comes here.
 
 const SAVE := "user://inner_world_paths.cfg"
-## The worlds kept in older forms, the newest first: read while there is no newer one, and never written.
-const SAVE_STEPS := "user://inner_world_steps.cfg"
-const SAVE_TRAINING := "user://inner_world_training.cfg"
-const SAVE_SLOTS := "user://inner_world_slots.cfg"
-const SAVE_BEFORE := "user://inner_world.cfg"
-## The versions of what is kept that can be read; the last one is written.
-const SAVE_VERSIONS: Array[int] = [2, 3, 4, 5, 6]
+## The version of what is kept; a file of another one is not read.
+const SAVE_VERSION := 6
 const PERSON_MODEL := "res://overworld/player/tamer.glb"
 ## Pixels of a square of the tiles in `inner_tiles.tres` and of the positions in the scene `Map`.
 const TILE := 64.0
@@ -2257,41 +2252,20 @@ func _building_def(id: String) -> Dictionary:
 # ---------------------------------------------------------------- keeping
 
 ## Lays what was kept in the file over the land of the scene.
-func _load() -> void:
+func _load(path := SAVE) -> void:
 	var cfg := ConfigFile.new()
-	var source := SAVE
-	for older: String in [SAVE_STEPS, SAVE_TRAINING, SAVE_SLOTS, SAVE_BEFORE]:
-		if not FileAccess.file_exists(source):
-			source = older
-	if cfg.load(source) != OK or not SAVE_VERSIONS.has(cfg.get_value("land", "version", 0)):
+	if cfg.load(path) != OK or cfg.get_value("land", "version", 0) != SAVE_VERSION:
 		return
 	var s := {}
 	for key in cfg.get_section_keys("land"):
 		s[key] = cfg.get_value("land", key)
-	renew(s, source == SAVE_SLOTS)
 	_lay_state(s)
 
 
-## Version 5 counted five steps, earlier files four (two for slots).
-static func renew(s: Dictionary, slots: bool) -> void:
-	if int(s.version) >= SAVE_VERSIONS.back():
-		return
-	var all: Array = s.get("pasture", []) + [s.get("tamer", {})]
-	for who: Variant in s.get("monsters", []):
-		all.append_array(who if who is Array else [who])
-	for g: Variant in all:
-		if not (g is Dictionary and g.has("rank")):
-			continue
-		if slots:
-			g.rank = [1, 2, 5, 6, 9, 10, 13, 15][clampi(int(g.rank), 0, 7)]
-		g.rank = Growth.rank_from_five(int(g.rank)) if int(s.version) == 5 and not Growth.is_tamer(g) else int(g.rank)
-	s.version = SAVE_VERSIONS.back()
-
-
-## A monster as it was kept, or {} where its species is no more. One from before the trees gets one drawn: its rank (12 at
-## most), its talent and its bond to the Heart stay, its choices are open. In version 2 a home kept the names of its species alone.
-func _kept_monster(who: Variant) -> Dictionary:
-	var g: Dictionary = who if who is Dictionary else {species = StringName(who)}
+## A monster as it was kept, or {} where its species is no more. The first files of `SAVE_VERSION` are from
+## before the trees: a monster without one gets it drawn; its rank (12 at most), its talent and its bond to the Heart stay,
+## its choices are open.
+func _kept_monster(g: Dictionary) -> Dictionary:
 	if NxContent.species(g.species) == null:
 		return {}
 	if not g.has("tree"):
@@ -2343,8 +2317,8 @@ func _lay_state(s: Dictionary) -> void:
 			_lay_landmark(str(l.kin), l.get("at", Vector2i.ZERO), true)
 	var monsters: Array = s.get("monsters", [])
 	for i in mini(monsters.size(), _homes.size()):
-		for who: Variant in (monsters[i] if monsters[i] is Array else [monsters[i]]):
-			var g := _kept_monster(who)
+		for kept: Dictionary in monsters[i]:
+			var g := _kept_monster(kept)
 			if g != {}:
 				_add_monster(_homes[i], g)
 	_pasture.assign(s.get("pasture", []).map(_kept_monster).filter(func(g: Dictionary) -> bool: return g != {}))
@@ -2369,7 +2343,7 @@ func _state() -> Dictionary:
 	for c in _ground_layer.get_used_cells():
 		grounds[c] = GROUNDS[_ground_index(c)].id
 	return {
-		version = SAVE_VERSIONS.back(),
+		version = SAVE_VERSION,
 		grounds = grounds,
 		arrays = _arrays.map(func(a: Dictionary) -> Dictionary: return {zone = a.zone, rect = a.rect, grade = a.grade}),
 		homes = _homes.map(func(h: Dictionary) -> Dictionary: return {squares = h.squares}),
@@ -2395,9 +2369,12 @@ func _save() -> void:
 ## Writes the world as it is; a random one is only remembered.
 func _keep() -> void:
 	_kept = _state()
-	if random_seed != 0:
-		return
+	if random_seed == 0:
+		_write()
+
+
+func _write(path := SAVE) -> void:
 	var cfg := ConfigFile.new()
 	for key: String in _kept:
 		cfg.set_value("land", key, _kept[key])
-	cfg.save(SAVE)
+	cfg.save(path)
