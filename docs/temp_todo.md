@@ -27,7 +27,7 @@ State of 2026-12-31 on `main`. Read T127 first, then T123 and T128, battle/battl
 - **World:** eight regions as landscapes with places, each with an ape, a group of one fate and an ensemble; working values. Seven apes, Emberscorpions and Dustcentipedes are in the data in place of nine others, with stand-in bodies and pictures; their prompts are written (T128).
 - **Concept art:** every entry that has a model is marked, 63 of 128; 14 entries of monsters_second.md bear another name than the species in the game (T128).
 - **Measured:** nothing since the rebuild. S086 to S089 do not compare with it.
-- **Godot 4.8 headless:** gdUnit 241 of 241, the three tools started once each. No screen was looked at in a window.
+- **Godot 4.8 headless:** gdUnit 242 of 242, the three tools started once each. No screen was looked at in a window.
 - **Reviews:** [battle from outside](analyses/2026-12-31-battle-outside-view.md), [Statue and Power](analyses/2026-12-30-statue-power-review.md), [reading test](analyses/2026-12-30-battle-reading-test.md).
 - **Next, in this order:**
   1. **User:** play about ten Random Battles, half at rank 3 and half at rank 12 (T123, T127).
@@ -43,7 +43,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
 | 1 | Monsters: play the 16 with the pools as they are, or complete the pools first? | play first, so that content does not come before the proof | T127 |
-| 2 | Monsters: which skills fit the chosen themes? | review the pool changes in T127 | T127 |
+| 2 | Monsters: where learned skills come from (pools by category or by Kin and Element), and what feng shui does for a monster, the negative too | pools by category; negative shuts the ⌂ entries | T130 |
 | 3 | Battle skills: Wail and Mite Bite announce 1 damage instead of 2; Thrash moves nobody from the square ahead | keep 1 for Wail, look at Mite Bite; Thrash a line of 2 | T123 |
 | 4 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; the rest once the Training Ground has a use again | T96 |
 | 5 | Inner world: what a fitting home gives, time, yield and arrays of parts, the plain grounds, how breeding works, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
@@ -87,6 +87,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T93 | [Arrays and Their Zones](todo/to-clarify/inner_world/T93-arrays.md) | to-clarify | inner_world |
 | T100 | [Variants of decorations](todo/to-clarify/inner_world/T100-variants-of-decorations.md) | to-clarify | inner_world |
 | T127 | [How a Monster Learns](todo/to-clarify/monsters/T127-how-a-monster-learns.md) | to-clarify | monsters |
+| T130 | [Pools, Talent and Feng Shui of the Tree](todo/to-clarify/monsters/T130-pools-talent-and-feng-shui.md) | to-clarify | monsters |
 | T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
 | T96 | [Progression and Economy](todo/to-clarify/project/T96-progression-and-economy.md) | to-clarify | project |

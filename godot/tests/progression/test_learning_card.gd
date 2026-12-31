@@ -27,6 +27,38 @@ func test_choose_and_undo_on_the_same_tree() -> void:
 	assert_bool(_button(card, name_before).disabled).is_false()
 
 
+## Every entry shows the signs of its categories beside its whole name and names them in its detail; a stat has none.
+func test_the_entries_show_their_categories() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var card: GrowthCard = auto_free(GrowthCard.new())
+	add_child(card)
+	for id: StringName in [&"cragboar", &"raincrane"]:
+		var g := Growth.fresh(id, rng, 12, 3)
+		Growth.choose_random(g, rng)
+		await card.open(g)
+		var buttons := card._tree_scroll.find_children("*", "Button", true, false)
+		var at := 0
+		for knot: Dictionary in _by_row(g.tree):
+			for e: Dictionary in knot.entries + knot.extra:
+				var b: Button = buttons[at]
+				at += 1
+				assert_str(b.text).contains(e.name)
+				var signs := b.find_children("*", "TextureRect", true, false)
+				assert_int(signs.size()).override_failure_message(e.name).is_equal(e.cats.size())
+				for c: String in e.cats:
+					assert_str(b.tooltip_text).contains(BattleTerms.CATEGORIES[StringName(c)].name)
+				if not signs.is_empty():
+					var wide := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.SMALL).x
+					assert_float(b.global_position.x + 10 + wide).override_failure_message(e.name).is_less(signs[0].global_position.x)
+		assert_int(at).is_equal(buttons.size())
+
+
+## The knots as the card lays them out: a row for each place, a column for each stage.
+func _by_row(tree: Array) -> Array:
+	return range(tree.size()).map(func(i: int) -> Dictionary: return tree[i % GrowthCard.COLUMNS * NxContent.STEPS + floori(i / float(GrowthCard.COLUMNS))])
+
+
 ## Every page of the overview is written, and a shape names a skill under “By an upgrade” only where a tree can lead there.
 func test_the_overview_shows_the_tree_and_no_upgrade_nobody_is_offered() -> void:
 	var pages := {}

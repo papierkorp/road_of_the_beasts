@@ -404,15 +404,34 @@ func _drawn_tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 					Growth.tree_take(g, entry, fits)
 					_done(g))
 				b.clip_text = true
+				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 				b.custom_minimum_size.y = 44
 				b.add_theme_font_size_override("font_size", UiTheme.SMALL)
 				b.disabled = not current or why != ""
 				if learned:
-					b.add_theme_stylebox_override("disabled", UiTheme.tile(UiTheme.JADE_DEEP, UiTheme.GOOD, 6.0))
-				b.add_theme_color_override("font_disabled_color", UiTheme.GOOD if learned else UiTheme.WARN if locked else UiTheme.DIM)
+					var box := UiTheme.tile(UiTheme.JADE_DEEP, UiTheme.GOOD, 6.0)
+					box.content_margin_left = b.get_theme_stylebox("normal").content_margin_left      # its name stands in line with the others
+					b.add_theme_stylebox_override("disabled", box)
+				var ink := UiTheme.GOOD if learned else UiTheme.WARN if locked else UiTheme.DIM
+				b.add_theme_color_override("font_disabled_color", ink)
+				_signs(b, entry, ink if b.disabled else UiTheme.ACCENT)
 				var detail := _tree_detail(entry, locked, why)
 				b.mouse_entered.connect(func() -> void: info.text = detail)
 				b.tooltip_text = detail
+
+
+## The signs of what an entry is for, at the right end of its button; the detail names them. A stat has none.
+func _signs(b: Button, entry: Dictionary, ink: Color) -> void:
+	var row := _row(b, 6)
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
+	for c in _categories_of(entry):
+		row.add_child(UiTheme.icon_rect(BattleTerms.category_icon(c), 24, ink))
+
+
+static func _categories_of(entry: Dictionary) -> Array[StringName]:
+	return [] if entry.node.is_empty() else NxCategory.of(entry.node)
 
 
 func _tree_detail(entry: Dictionary, locked: bool, why: String) -> String:
@@ -423,6 +442,8 @@ func _tree_detail(entry: Dictionary, locked: bool, why: String) -> String:
 		detail += " · Foreign"
 	if entry.get("on", &"") != &"":
 		detail += " · " + NxContent.skill(entry.on).display_name
+	if not _categories_of(entry).is_empty():
+		detail += " — " + ", ".join(_categories_of(entry).map(BattleTerms.category_text))
 	if not entry.node.is_empty():
 		detail += "\n" + NxContent.node_text(entry.node)
 	if why != "":

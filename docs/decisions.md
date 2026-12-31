@@ -356,6 +356,9 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-31 | Upgrades no monster is offered stay | The third upgrades of signature skills and those of shared skills stay in the data for now | deleting them | the user | T127 |
 | 2026-12-31 | Older saves of the inner world | The files and versions before the present one are no longer read | — | the user needs none of them | [godot/README.md](../godot/README.md) |
 | 2026-12-31 | Categories of the nodes settled | Nodes that fit no category well stay where they are; the gaps of the Kins and Elements are looked at with their themes | groups of their own; closing gaps by themselves | the user followed the recommendation of the outside view | [monsters.md §9](battle/monsters.md#9-categories), T127 |
+| 2026-12-31 | Talent is more to choose from | The direction: a better talent gives more entries at every skill knot (2, 3, 4); not built, until then monsters.md §7 holds | one to three ★ spread over chance knots | the user expected four entries of a Blessed monster; it is seen at a glance | T130 |
+| 2026-12-31 | Learned skills take upgrades too | The direction: an upgrade knot offers upgrades only for skills the tree has offered, following what was chosen; not built | upgrades for the Strike, the announced attack and the signature skill alone | the user | T130 |
+| 2026-12-31 | The tree shows the categories | Every entry of the learning tree carries the signs of its categories | the categories in the overview and on cards alone | the user | [monsters.md §9](battle/monsters.md#9-categories) |
 
 ## Overworld
 
