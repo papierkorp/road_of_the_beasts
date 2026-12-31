@@ -1,7 +1,7 @@
 # T130 · Pools, Talent and Feng Shui of the Tree
 
 **Decided:** the directions: talent gives more entries at every skill knot (2, 3, 4); learned skills take upgrades, offered by what was chosen ([decisions.md](../../../decisions.md)).
-**Built/Measured:** the signs of the categories in the learning tree; the prototypes of the qi vein and of radiance.
+**Built/Measured:** the signs of the categories in the learning tree; the prototype of the qi vein.
 **Prerequisites:** nothing is built before the tree is played (T127).
 **Sources:** T127, T91, [monsters.md §4](../../../battle/monsters.md#4-pools-and-shapes), [inner_world.md §3](../../../inner_world/inner_world.md#3-feng-shui).
 
@@ -19,7 +19,7 @@ The smallest first step without code: write the cards of the 16 of the test set 
    - **An own thing is no second Strike:** 7 of the 16 only deal damage at once. Draft: a Technique always does something besides damage, without a condition.
 2. **Where learned Techniques come from.** Draft, after the point above: those of the Kins from their five effects, those of an Element from its own and from what strengthens its Surge. By the main session's count about 11 of 40 would change.
 3. **What negative feng shui does.** Draft: neutral opens the ⌂ entries of ground and zone, positive all, negative none; what was learned stays. Others: it only takes away a like; it opens an entry of another kind, with a price; it weakens the monster.
-4. **What the puzzle of the inner world is.** The aim (the user): a small puzzle by which the inner world can be made better and better; it need not act on monsters, though that makes most sense; arrays for Elements and grounds for Kins may go. (a) radiance: things radiate an Element, homes and workshops add up what reaches them, opposites do harm; (b) a vein of qi from the Heart, led by things; (c) wish lists for monsters too (the user liked those of the buildings in play). (b) stands as a prototype (`godot/overworld/qi_vein/`): small set boards are real puzzles; on a free board it is one only while homes stay put, as moving them solves it; joining veins hardly pays (a rough search, no play). (a) stands as a prototype too (`godot/overworld/radiance/`): the same, and worse where homes move freely, for like is simply set with like; what helps is a limit on moving homes. Draft: decide after the user has played both; either can be joined with (c), as one of the wishes.
+4. **The puzzle of the inner world.** The aim (the user): a small puzzle by which the inner world can be made better and better; it need not act on monsters, though that makes most sense; arrays for Elements and grounds for Kins may go. Decided: the qi vein, which was fun to play, joined with wish lists; homes move freely. The vein alone stands as a prototype (`godot/overworld/qi_vein/`): with homes moved freely it nearly solves itself, the wishes are to change that. Open: whether the mixture does.
 5. **What the overworld gives a tree:** an entry found, a knot drawn anew, a choice made anew, stats. Draft: the first three.
 6. **An own entry at Foundation:** none now. Draft: the third upgrade of the signature skill at the damage knot (33 species have one).
 

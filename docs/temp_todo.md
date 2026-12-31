@@ -27,7 +27,7 @@ State of 2026-12-31 on `main`. Read T127 first, then T123 and T128, battle/battl
 - **World:** eight regions as landscapes with places, each with an ape, a group of one fate and an ensemble; working values. Seven apes, Emberscorpions and Dustcentipedes are in the data in place of nine others, with stand-in bodies and pictures; their prompts are written (T128).
 - **Concept art:** every entry that has a model is marked, 63 of 128; 14 entries of monsters_second.md bear another name than the species in the game (T128).
 - **Measured:** nothing since the rebuild. S086 to S089 do not compare with it.
-- **Godot 4.8 headless:** gdUnit 252 of 252, the three tools started once each. No screen was looked at in a window.
+- **Godot 4.8 headless:** gdUnit 248 of 248, the three tools started once each. No screen was looked at in a window.
 - **Reviews:** [battle from outside](analyses/2026-12-31-battle-outside-view.md), [Statue and Power](analyses/2026-12-30-statue-power-review.md), [reading test](analyses/2026-12-30-battle-reading-test.md).
 - **Next, in this order:**
   1. **User:** play about ten Random Battles, half at rank 3 and half at rank 12 (T123, T127).
@@ -43,7 +43,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
 | 1 | Monsters: play the 16 with the pools as they are, or complete the pools first? | play first, so that content does not come before the proof | T127 |
-| 2 | Skills and inner world, the large picture: a kit of parts for all skills with one own thing for each monster; pools by category; which puzzle the inner world is and what its negative does | the kit; pools by category; the puzzle after both prototypes are played, negative shuts the ⌂ entries | T130 |
+| 2 | Skills and inner world, the large picture: a kit of parts for all skills with one own thing for each monster; pools by category; which puzzle the inner world is and what its negative does | the kit; pools by category; the qi vein with wishes, negative shuts the ⌂ entries | T130 |
 | 3 | Battle skills: Wail and Mite Bite announce 1 damage instead of 2; Thrash moves nobody from the square ahead | keep 1 for Wail, look at Mite Bite; Thrash a line of 2 | T123 |
 | 4 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; the rest once the Training Ground has a use again | T96 |
 | 5 | Inner world: what a fitting home gives, time, yield and arrays of parts, the plain grounds, how breeding works, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
@@ -58,7 +58,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | Statues as ghosts, in every battle | Whether Statue and Copy on one square can be read; whether the Copy on its own Statue is a trap | T123 |
 | The screens of Random Battle | The short cards, skill marks, previews, help, arrows, Normal AI | T123 |
 | The city (Overworld → a look, the path to the east) | Whether it feels like a great city; whether one finds the way by the grid, the canal and the arches; its size, whether streets are too wide or too empty; walking over the bridges, through gate and arches, onto the arena; the size of the halls against the houses; whether the houses repeat too much; whether it runs smoothly | T74, T73 |
-| The prototypes of the inner world (Overworld → Qi Vein, Radiance) | Which is fun and a real puzzle, set boards and free board; whether moving homes spoils it; clear rules | T130 |
+| The prototypes of the qi vein (Overworld) | Whether the vein with wishes stays a puzzle while homes move freely; whether one keeps improving; clear rules | T130 |
 | The previews of the other rooms | Whether each feels of a wuxia world; whether the pictures stay straight | T74 |
 | The first new pictures in the inner world | Whether the look holds there too, whether a landmark of 2 × 2 fits a home | T101, T98, T104 |
 | The inner world, second build (Overworld → map, key I or pause menu) | What else is to change (the user has more, not yet named); laying land, painting grounds, arrays, homes with a monster | T86 |
