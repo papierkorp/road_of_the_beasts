@@ -260,10 +260,10 @@ static func _ending(b: NxBattle, me: int) -> Array:
 	if u.alive and not u.pending.is_empty():
 		kind = 1
 		for c in b.pending_area(u):
-			var t := b.unit_at(c)
-			if t != null and t.side != u.side:
-				holds.append(t.index)
-				kind = maxi(kind, 3 if t.statue else 2)
+			for t in b.units_at(c):
+				if t.side != u.side:
+					holds.append(t.index)
+					kind = maxi(kind, 3 if t.statue else 2)
 		holds.sort()
 	var key := [kind, u.alive, u.hp, u.pending.get("skill", -1), holds]
 	for o in b.units:
@@ -476,7 +476,7 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 	if card.kind == &"breakoff":
 		return b._waiting_in(u, card, dir) != null
 	if card.kind == &"shed":
-		return b.ground(squares[0]) != NxBattle.BLOCK and b.unit_at(squares[0]) == null
+		return b._open(squares[0])
 	if card.kind in [&"throw", &"drive", &"grip", &"shot"]:
 		return squares.any(func(c: Vector2i) -> bool:
 			var t := b.unit_at(c)
@@ -502,6 +502,15 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 			if o.alive and o.side != u.side and absi(o.pos.x - c.x) + absi(o.pos.y - c.y) <= 1:
 				return true
 	return false
+
+
+## Whether skill `i` of the active Copy, used at once this way, would change nothing on the board. What waits, what is for its
+## own Copy and what takes a square of its choice is not asked.
+static func idle(b: NxBattle, i: int, dir: int) -> bool:
+	var card: Dictionary = b.active().skills[i]
+	if b.aiming or card.kind in [&"surge", &"leap", &"usurp"] or card.kind in BattleTerms.SELF_KINDS or card.kind in BattleTerms.PICK_KINDS:
+		return false
+	return _key(b.preview(i, dir)) == _key(b)
 
 
 ## All that tells two positions of one turn apart but the AP and Movement left, compared by value: no two different ones
@@ -544,10 +553,11 @@ static func score(b: NxBattle, side: int) -> float:
 	var when := _turns(b)
 	var foes: Array[NxUnit] = []
 	var on := {}                                # who stands where
+	var ghosts := {}                            # and the Statues a Copy may stand on
 	var risk := {}                              # by Copy: what it stands to lose, for `_danger`
 	for u in b.units:
 		if u.alive:
-			on[u.pos] = u
+			(ghosts if b.ghosts and u.statue else on)[u.pos] = u
 			if not u.statue:
 				risk[u.index] = _risk(b, u, when)
 				if u.side != side:
@@ -590,8 +600,9 @@ static func score(b: NxBattle, side: int) -> float:
 			var card := b.pending_card(u)
 			var dmg := b.skill_damage(u, card)
 			for c in b.pending_area(u):
-				var t: NxUnit = on.get(c)
-				if t != null and t != u and not (card.also == &"pyre" and t.side == u.side):
+				for t: NxUnit in [on.get(c), ghosts.get(c)]:
+					if t == null or t == u or (card.also == &"pyre" and t.side == u.side):
+						continue
 					total += _held(b, t, dmg, side, u.index, when, risk, int(card.get("hits", 1))) * (1.0 if t.side != side else -1.0) * (0.5 if int(u.pending.get("wait", 0)) > 0 else 1.0)
 			for c in b.light_area(u, card, u.pending.dir):
 				var t: NxUnit = on.get(c)
@@ -767,7 +778,7 @@ static func _held(b: NxBattle, t: NxUnit, dmg: int, side: int, by: int, when: Di
 
 ## For every square the steps to the nearest enemy Statue of `side`, around Blocks and its own Statues.
 static func _way(b: NxBattle, side: int) -> PackedInt32Array:
-	var key := "%d|%d|%d" % [side, b.rings, hash(b.terrain)]
+	var key := "%d|%d|%d|%s" % [side, b.rings, hash(b.terrain), b.ghosts]
 	for u in b.units:
 		if u.alive and u.statue:
 			key += "|%d,%d" % [u.pos.x, u.pos.y]
@@ -782,7 +793,8 @@ static func _way(b: NxBattle, side: int) -> PackedInt32Array:
 	for u in b.units:
 		if u.alive and u.statue:
 			if u.side == side:
-				shut[u.pos] = true
+				if not b.ghosts:
+					shut[u.pos] = true
 			else:
 				d[u.pos.y * n + u.pos.x] = 0
 				open.append(u.pos.y * n + u.pos.x)
@@ -841,8 +853,8 @@ static func _choices_held(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, al
 	var statues: Array[Vector2i] = []
 	var copies: Array[Vector2i] = []
 	for c in all:
-		var foes := b.area(u, card.merged(b.settled(u, card, dir, c)), dir).map(func(o: Vector2i) -> NxUnit: return b.unit_at(o)).filter(func(t: NxUnit) -> bool: return t != null and t.side != u.side)
-		if foes.any(func(t: NxUnit) -> bool: return t.statue):
+		var foes := b.area(u, card.merged(b.settled(u, card, dir, c)), dir).map(func(o: Vector2i) -> Array[NxUnit]: return b.units_at(o).filter(func(t: NxUnit) -> bool: return t.side != u.side)).filter(func(on: Array) -> bool: return not on.is_empty())
+		if foes.any(func(on: Array) -> bool: return on[-1].statue):
 			statues.append(c)
 		elif not foes.is_empty():
 			copies.append(c)
@@ -856,7 +868,7 @@ static func _landings(b: NxBattle, u: NxUnit, all: Array[Vector2i]) -> Array[Vec
 		var t := b.unit_at(c)
 		if t != null and t.side != u.side and not t.statue:
 			out.append(c)
-		elif t == null and b.ground(c) != NxBattle.BLOCK:
+		elif b._open(c):
 			free.append(c)
 	var way := _way(b, u.side)
 	free.sort_custom(func(x: Vector2i, y: Vector2i) -> bool: return [way[x.y * NxBattle.SIZE + x.x], x.y, x.x] < [way[y.y * NxBattle.SIZE + y.x], y.y, y.x])

@@ -343,9 +343,13 @@ static func body_bonus(sp: NxMonster) -> String:
 	return ", ".join(words)
 
 
-## The species Random Battle draws from: those with ways to play them written down.
+## The test set: every Kin and every Element once, half of them beginning with the Strike, all with two presets.
+const TEST_SET: Array[StringName] = [&"emberfang", &"raincrane", &"duskviper", &"sparkflies", &"rootcrag", &"bellwarden", &"reedtoad", &"bladesoul"]
+
+
+## The species every random draw for a battle takes: the test set, until the battle stands.
 static func drawn_ids() -> Array[StringName]:
-	return tried_ids()
+	return TEST_SET.duplicate()
 
 
 ## The species that have ways to play them written down, the ones to try first.

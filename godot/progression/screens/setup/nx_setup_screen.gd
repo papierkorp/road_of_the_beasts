@@ -62,6 +62,12 @@ func _ready() -> void:
 	two.button_pressed = NxSession.hotseat
 	two.toggled.connect(func(on: bool): NxSession.hotseat = on)
 	bar.add_child(two)
+	var ghosts := CheckBox.new()
+	ghosts.text = "Statues are ghosts"
+	ghosts.tooltip_text = "A trial: a Copy may stand on a Statue, its own or an enemy's. Nothing is laid there, and what strikes the square strikes both. Random Battle goes by it too."
+	ghosts.button_pressed = NxSession.ghosts
+	ghosts.toggled.connect(func(on: bool): NxSession.ghosts = on)
+	bar.add_child(ghosts)
 	var start := _bar_button(bar, "Start the battle", func(): NxSession.start(get_tree()))
 	start.custom_minimum_size.x = 240
 

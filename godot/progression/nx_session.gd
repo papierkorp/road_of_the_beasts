@@ -15,6 +15,10 @@ static var team_size := 3
 static var foe_size := 3
 ## The rank of the team as the setup sets it, and of the monsters drawn for the other side (`Growth.stage`).
 static var monster_rank := Growth.max_rank()
+## The ranks a random battle draws from: one early, one late, as the tests of the battle ask.
+const TEST_RANKS: Array[int] = [3, 12]
+## A trial of the setup and of Random Battle: a Copy may stand on a Statue (`BattleSetup.ghosts`, T125).
+static var ghosts := true
 ## Both sides are played at this device.
 static var hotseat := false
 ## Whether the last battle against a wild monster was won.
@@ -32,7 +36,7 @@ static func _dice() -> RandomNumberGenerator:
 	return rng
 
 
-## Monsters at random for a battle, each another: of those whose ways to play are written down (`NxMonster.ways`).
+## Monsters at random for a battle, each another: of the test set (`NxContent.drawn_ids`).
 static func _drawn(count: int, rank: int, rng: RandomNumberGenerator) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var ids := NxContent.drawn_ids()
@@ -41,12 +45,12 @@ static func _drawn(count: int, rank: int, rng: RandomNumberGenerator) -> Array[D
 	return out
 
 
-## Draws everything of the player at random, at `rank` for the monsters and the same stage for the tamer (a rank at random with -1): three
+## Draws everything of the player at random, at `rank` for the monsters and the same stage for the tamer (one of `TEST_RANKS` with -1): three
 ## monsters, each going one of its ways, and a tamer with skills, upgrades and passives.
 static func randomize_all(rank := -1) -> void:
 	var rng := _dice()
 	if rank < 0:
-		rank = rng.randi_range(0, Growth.max_rank())
+		rank = TEST_RANKS[rng.randi_range(0, TEST_RANKS.size() - 1)]
 	monster_rank = rank
 	team = _drawn(MAX_TEAM, rank, rng)
 	tamer = Growth.random_tamer(Growth.tamer_rank(rank), rng, true)
@@ -98,6 +102,7 @@ static func start(tree: SceneTree, auto := false) -> void:
 		s.teams[1].append(NxBuild.monster(g))
 	s.tamers.assign([NxBuild.tamer(tamer), NxBuild.tamer(Growth.random_tamer(tamer.rank, rng))])
 	s.human.assign([not auto, hotseat and not auto])
+	s.ghosts = ghosts
 	if not auto:
 		s.way("Change the team", func(t: SceneTree, _r: Dictionary) -> void: t.change_scene_to_file(SETUP_SCENE), true, false)
 	s.way("Start again", func(t: SceneTree, _r: Dictionary) -> void: start(t, auto), true, false)

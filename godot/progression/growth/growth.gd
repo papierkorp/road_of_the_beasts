@@ -328,6 +328,7 @@ static func learn(g: Dictionary, branch: String, n: Dictionary, fits := {}, card
 		var on := cards_for(g, n)
 		card = card if on.has(card) else on[0]
 	g.nodes[n.id] = card
+	g.erase("preset")                         # chosen by hand from here on
 	if is_tamer(g):
 		_record_rise(g, n.id)
 	if not is_tamer(g) and is_passive(n) and g.has("passives") and g.passives.size() < passive_limit(g):
@@ -347,6 +348,7 @@ static func _remember(g: Dictionary, fits: Dictionary) -> void:
 ## Takes a node out of its slot again, or a point back, for nothing; upgrades of a skill that is forgotten go with it.
 static func forget(g: Dictionary, branch: String, id: String) -> void:
 	g.nodes.erase(id)
+	g.erase("preset")
 	trim(g)
 	if learned(g, branch) == 0:
 		g.bonds.erase(branch)
@@ -581,6 +583,7 @@ static func follow(g: Dictionary, k: int) -> Array[String]:
 		if known_skills(g).has(StringName(id)) and g.carried.size() < slots(g):
 			g.carried.append(StringName(id))
 	spend(g, rng)
+	g.preset = way.name
 	return []
 
 

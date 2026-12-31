@@ -342,16 +342,19 @@ func _draw_plate(n: Node2D, u: NxUnit) -> void:
 		var text := u.mould.name.to_upper() + (" !" if exposed else "")
 		var fs := int(_t * 0.15)
 		var tw := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var under := battle.ghosts and battle.stander_at(u.pos) != null
+		if under:                               # the Copy on it has the middle of the square: its Power goes to the side
+			text = "!" if exposed else ""
 		n.draw_string_outline(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 8, Color(UiTheme.PAPER_LIGHT, 0.95))
 		n.draw_string(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.SIDE[u.side].darkened(0.35))
 		var pip := _t * minf(0.11, 0.6 / u.hp)      # many of them still stand on its square
 		for k in u.hp:
-			var at := Vector2((k - (u.hp - 1) / 2.0) * pip * 1.5, y + pip * 0.9)
+			var at := Vector2(-_t * 0.42, top + pip * (1.2 + 2.1 * k)) if under else Vector2((k - (u.hp - 1) / 2.0) * pip * 1.5, y + pip * 0.9)
 			var rim := PackedVector2Array([at + Vector2(0, -pip), at + Vector2(pip * 0.7, 0), at + Vector2(0, pip), at + Vector2(-pip * 0.7, 0)])
 			n.draw_colored_polygon(rim, UiTheme.WARN if exposed else UiTheme.PAPER_LIGHT)
 			rim.append(rim[0])
 			n.draw_polyline(rim, UiTheme.INK, 2.0, true)
-		_draw_aim_mark(n, u, top - _t * 0.02)
+		_draw_aim_mark(n, u, top + _t * (0.2 if under else -0.02))
 		return
 	var tag := u.name.get_slice(" ", u.name.get_slice_count(" ") - 1)
 	if not tag.is_valid_int():
@@ -546,7 +549,10 @@ func refresh() -> void:
 				_place_block(_blocks[p])
 			if _blocks.has(p):
 				(_blocks[p] as Node2D).visible = is_block
-	for piece in _pieces:
+	for i in _pieces.size():
+		var piece := _pieces[i]
+		if battle.units[i].statue and battle.ghosts:      # a ghost, all but gone under who stands on it
+			(piece.get_node("Sprite") as Node2D).modulate.a = 0.55 if battle.stander_at(battle.units[i].pos) == null else 0.15
 		(piece.get_node("Base") as Node2D).queue_redraw()
 		(piece.get_node("Plate") as Node2D).queue_redraw()
 	queue_redraw()

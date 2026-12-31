@@ -94,6 +94,7 @@ func _new_battle() -> void:
 		_lay_showcase()
 	b.tamers.assign(_setup.tamers)
 	b.wild = _setup.wild
+	b.ghosts = _setup.ghosts
 	_show_board()
 	_set_next()
 
@@ -493,7 +494,7 @@ func _on_cell(c: Vector2i) -> void:
 			_refresh()
 		return
 	for dir in 4:
-		if c == b.step_square(dir) and b.unit_at(c) == null:
+		if c == b.step_square(dir) and b.stander_at(c) == null:
 			if b.step(dir):
 				_after()
 			return
@@ -581,6 +582,9 @@ func _square_text(c: Vector2i) -> String:
 	if c.x < 0:
 		return ""
 	var lines: Array[String] = []
+	var ghost := b.statue_at(c) if b.ghosts else null
+	if ghost != null:
+		lines.append("[color=#%s][b]%s[/b][/color] · Power %d/%d%s · a ghost: a Copy may stand here, nothing is laid here, a skill strikes both" % [UiTheme.SIDE_TEXT[ghost.side].to_html(false), ghost.name, ghost.hp, ghost.max_hp, " · [b]! Exposed[/b]" if b.round_no > 0 and b.exposed(ghost) else ""])
 	match b.ground(c):
 		NxBattle.BLOCK: lines.append("[b]Block[/b] · blocks steps and pushes · push or pull 1 square if free")
 		NxBattle.FLOW_N, NxBattle.FLOW_E, NxBattle.FLOW_S, NxBattle.FLOW_W:
@@ -1063,6 +1067,7 @@ func _refresh() -> void:
 			if not card.also in BattleTerms.PICK_ALSO or _aim_at.x >= 0:
 				_foresee(b.preview(_aim_skill, _aim_dir, _aim_at), aim)
 		_view.aim = aim
+	var warned := false
 	if b.over:
 		_hint.text = ""
 	elif _quick_open and _aim_tamer < 0:
@@ -1091,7 +1096,16 @@ func _refresh() -> void:
 		_hint.text = "%s: %s\n%s" % [BattleTerms.skill_name(picked), BattleTerms.card_text(picked, true), "Tap the side it shall face." if _aim_dir < 0 else "Tap one of the marked squares." if _aim_fixed and _aim_at.x < 0 else ("Tap the marked square or confirm." if _own_square(picked).x >= 0 else "Tap again or confirm.")]
 		if picked.kind in [&"surge", &"leap"] and not b.aiming and _aim_dir >= 0:
 			_hint.text += " Preview assumes no response."
+		if _aim_dir >= 0 and NxAi.idle(b, _aim_skill, _aim_dir):
+			_hint.text = "⚠ %s\n%s" % ["Hits nobody: its AP would be lost." if not _aim_meets(u, picked) else "Changes nothing: its AP would be lost.", _hint.text]
+			warned = true
+	_hint.add_theme_color_override("font_color", UiTheme.WARN if warned else UiTheme.DIM)
 	_view.refresh()
+
+
+## Whether anyone but `u` stands in the squares of the aimed skill.
+func _aim_meets(u: NxUnit, card: Dictionary) -> bool:
+	return b.area(u, card, _aim_dir).any(func(c: Vector2i) -> bool: return b.units_at(c).any(func(t: NxUnit) -> bool: return t != u))
 
 
 ## Fills `aim` with what the copy `p` of the battle shows: damage, falls and where monsters end up.
@@ -1186,7 +1200,7 @@ func _card_text(u: NxUnit) -> String:
 	if not u.skills.is_empty():
 		t += "\n"
 	for card in u.skills:
-		t += name % BattleTerms.skill_name(card) + " · " + BattleTerms.card_text(card, true)
+		t += name % BattleTerms.skill_name(card) + " · " + BattleTerms.card_text(card, true) + "\n"
 	return t
 
 

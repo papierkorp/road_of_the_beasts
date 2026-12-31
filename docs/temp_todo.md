@@ -26,11 +26,12 @@ State of 2026-12-31 on `main`. Read T123 and T91 first, then battle/battle.md §
 - **Independent review:** [analysis](analyses/2026-12-30-statue-power-review.md); its resting machinery goes with “what is learned stays”.
 - **Reading test:** [analysis](analyses/2026-12-30-battle-reading-test.md), T124 added skill symbols, HP and Power previews and help sections. Combat unchanged.
 - **Final since 2026-12-31:** announce and push, 3 vs 3 on 7 × 7, no healing, auras or traps, Movement per turn, loss with the last Statue. One Copy and Kin/Element stay open.
-- **Outside view:** [analysis](analyses/2026-12-31-battle-outside-view.md) with a test set of 8: Emberfang, Raincrane, Duskviper, Sparkflies, Rootcrag, Bellwarden, Reedtoad, Bladesoul; all have presets now.
+- **Outside view:** [analysis](analyses/2026-12-31-battle-outside-view.md) with a test set of 8: Emberfang, Raincrane, Duskviper, Sparkflies, Rootcrag, Bellwarden, Reedtoad, Bladesoul; Random Battle draws them, at rank 3 or 12.
 - **Cleared:** 51 effects no data used, the switch for two fallen Statues. Left of its list, not ordered: third upgrades, save mapping, the Plinth, merging T70, T114, T116 and T122.
-- **Checked:** gdUnit 241/242; `test_thinker` (four turns on Hard in 20 s) fails now and then, before the clearing too (5 of 9 runs, after it 4 of 15). Headless shader errors outside battle.
+- **On trial:** Statues as ghosts (T125), on in Random Battle. Aiming warns of a skill that does nothing.
+- **Checked:** gdUnit 255 of 255, no window seen; `test_thinker` (four turns on Hard in 20 s) fails now and then, before the clearing too (5 of 9 runs, after it 4 of 15). Headless shader errors outside battle.
 - **Next, in this order:**
-  1. **User:** play the test set, early (rank 3) and late (rank 12), Emberfang once with each preset; grow a monster at home and spar with it (T123, T91).
+  1. **User:** play Random Battle with ghosts and, by the setup, without them (T125); the test set early (rank 3) and late (rank 12), Emberfang once with each preset; grow a monster at home and spar with it (T123, T91).
   2. **Agent:** work on what play shows, one change at a time (T123).
   3. **Agent:** measure once the user orders it, on Hard.
   4. **User:** later T96, T113/T114, T111, T74/T73/T121.
@@ -44,20 +45,22 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Battle skills: Wail, Mite Bite and Leech Tide announce 1 damage instead of 2; Thrash moves nobody from the square ahead | keep 1 for Leech Tide and Wail, look at Mite Bite; Thrash a line of 2 | T123 |
-| 2 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
-| 3 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
-| 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 5 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
-| 6 | Frame: the 16 parts of the milestones; skills for the overworld | the examples in the task | T67 |
-| 7 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
-| 8 | What does each legacy piece give? | Tamer growth, occasional travel techniques | T84 |
+| 1 | Battle: one short form for the cards of skills | one line of facts in a fixed order, one short line for each thing besides; the full text in the overview | T126 |
+| 2 | Battle skills: Wail, Mite Bite and Leech Tide announce 1 damage instead of 2; Thrash moves nobody from the square ahead | keep 1 for Leech Tide and Wail, look at Mite Bite; Thrash a line of 2 | T123 |
+| 3 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
+| 4 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
+| 5 | Inner world: what a fitting home gives, time, yield and arrays of parts, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
+| 6 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
+| 7 | Frame: the 16 parts of the milestones; skills for the overworld | the examples in the task | T67 |
+| 8 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
+| 9 | What does each legacy piece give? | Tamer growth, occasional travel techniques | T84 |
 
 ## Waiting for the User
 
 | Event | What to watch | Tasks |
 |---|---|---|
 | Progression in battle, setup and at home | Whether you trade and one stat always wins; whether 1 Movement a turn reaches a Copy; whether the start can answer an attack; whether you follow up on the bare Statue; whether one aptitude is always best | T123 |
+| Random Battle with and without “Statues are ghosts” | Whether there is more room to move; whether Statue and Copy on one square can be read; whether the Copy on its own Statue is a trap | T125 |
 | Random Battle | Skill marks, previews, help, arrows, movement, immediate damage, Normal AI, both win paths, distinct presets, slots and feng shui, comebacks and length, lost with the last Statue | T122 |
 | The city (Overworld → a look, the path to the east) | Whether it feels like a great city; whether one finds the way by the grid, the canal and the arches; its size, whether streets are too wide or too empty; walking over the bridges, through gate and arches, onto the arena; the size of the halls against the houses; whether the houses repeat too much; whether it runs smoothly | T74, T73 |
 | The previews of the other rooms | Whether each feels of a wuxia world; whether the pictures stay straight | T74 |
@@ -84,6 +87,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | ID | Task | Status | Epic |
 |---|---|---|---|
 | T123 | [Natural Growth, Training and Hunting Copies](todo/to-clarify/battle/T123-training-and-copy-hunting.md) | to-clarify | battle |
+| T126 | [One Form for the Cards of Skills](todo/to-clarify/battle/T126-one-form-for-the-cards.md) | to-clarify | battle |
 | T90 | [Ground, Zone and Landmark: Who Does What](todo/to-clarify/inner_world/T90-grounds-and-feng-shui.md) | to-clarify | inner_world |
 | T92 | [Life in the Inner World](todo/to-clarify/inner_world/T92-life-in-the-inner-world.md) | to-clarify | inner_world |
 | T93 | [Arrays and Their Zones](todo/to-clarify/inner_world/T93-arrays.md) | to-clarify | inner_world |
@@ -96,6 +100,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T83 | [The Board of Each Region](todo/waiting/battle/T83-the-board-of-each-region.md) | waiting | battle |
 | T97 | [Catching With the Seal](todo/waiting/battle/T97-catching-with-the-seal.md) | waiting | battle |
 | T122 | [Points and Slots, a Trial](todo/waiting/battle/T122-points-and-slots.md) | waiting | battle |
+| T125 | [The Statue as a Ghost](todo/waiting/battle/T125-the-statue-as-a-ghost.md) | waiting | battle |
 | T86 | [The Inner World](todo/waiting/inner_world/T86-the-inner-world.md) | waiting | inner_world |
 | T87 | [Alchemy](todo/waiting/inner_world/T87-alchemy.md) | waiting | inner_world |
 | T88 | [Smithing](todo/waiting/inner_world/T88-smithing.md) | waiting | inner_world |

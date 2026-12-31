@@ -22,7 +22,7 @@ static func monster(g: Dictionary, all := false) -> NxUnit:
 	for c in u.skills:                    # the Speed that comes with an upgrade: as long as its skill is with it
 		u.speed += int(c.get("speed", 0))
 	u.speed = clampi(u.speed, 1, 100)
-	u.rank = Growth.rank_of(g)
+	u.rank = Growth.rank_of(g) + (" · %s" % g.preset if g.has("preset") else "")      # which way to play it goes
 	return u
 
 

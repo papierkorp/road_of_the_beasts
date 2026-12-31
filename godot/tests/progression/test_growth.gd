@@ -530,6 +530,31 @@ func test_the_presets_fill_their_rewards_and_differ() -> void:
 	assert_array([kins.size(), elements.size()]).is_equal([8, 8])
 
 
+func test_random_battle_draws_the_test_set_early_or_late_and_names_the_preset() -> void:
+	var kins := {}
+	var elements := {}
+	var ids := NxContent.drawn_ids()
+	for id in ids:
+		assert_array(NxContent.tried_ids()).contains([id])
+		kins[NxContent.species(id).kin] = true
+		elements[NxContent.species(id).element] = true
+	assert_array([ids.size(), kins.size(), elements.size()]).is_equal([8, 8, 8])
+	var before := [NxSession.team, NxSession.tamer, NxSession.monster_rank]
+	for i in 6:
+		NxSession.randomize_all()
+		assert_array(NxSession.TEST_RANKS).contains([NxSession.monster_rank])
+		for g in NxSession.team:
+			assert_array(ids).contains([g.species])
+			assert_str(NxBuild.monster(g).rank).ends_with(" · " + g.preset)
+	NxSession.team = before[0]
+	NxSession.tamer = before[1]
+	NxSession.monster_rank = before[2]
+	var one := _who(&"emberfang")
+	Growth.follow(one, 0)
+	Growth.forget(one, "own", one.nodes.keys()[0])                 # changed by hand: no preset any more
+	assert_bool(one.has("preset")).is_false()
+
+
 func test_a_monster_fights_with_four_skills_and_the_tamer_with_its_upgrades() -> void:
 	var g := _who(&"emberfang", ["learn_pounce", "learn_drive", "learn_maul"])
 	assert_int(NxBuild.monster(g, true).skills.size()).is_equal(5)
