@@ -14,9 +14,7 @@
 
 ## For the user to decide
 
-1. **What the home gives a tree besides the ⌂ entries.** With slots and trainings gone, the Training Ground, the Lotus Pool and very good feng shui give a monster nothing. Draft: decide it after the tree is played; then very good feng shui takes both ordinary upgrades once, at Core or Immortal.
-2. **The order of the next work.** Draft: play the 16 with the pools as they are, then complete the pools, so that content does not come before the proof.
-
+1. **What the Training Ground and the Lotus Pool give a tree.** With slots and trainings gone they give a monster nothing. Draft: decide it with feng shui (T130).
 Open: whether an entry can be drawn anew in the overworld; whether a start with both attacks is too much for a first battle.
 
 ## To confirm (chosen without the user)

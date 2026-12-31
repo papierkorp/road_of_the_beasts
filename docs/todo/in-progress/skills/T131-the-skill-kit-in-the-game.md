@@ -1,0 +1,22 @@
+# T131 · The Skill Kit in the Game
+
+**Decided:** kit, words, who has which effect, one own thing for each monster, few conditions, everyday and special monsters ([decisions.md](../../../decisions.md)).
+**Built/Measured:** S090 (effects on one Surge, in a copy; Rise and the own Speed not measured).
+**Prerequisites:** none.
+**Sources:** [kit and sorting](../../../analyses/2026-12-31-skill-kit.md), [the cards of the 16](../../../analyses/2026-12-31-skill-kit-cards.md); where they differ from the decision, the decision holds.
+
+## To do
+
+One step, one commit; each leaves a game that runs.
+
+1. **Elements and Kins:** the effect of each Surge, the 40 learnable Techniques and the upgrades use only what is theirs; the words Strike, Surge, Technique, Nature in every text; the overview; battle.md and monsters.md. Turn, Hold, AP, Call and the light mark leave the Kins and Elements.
+2. **The own things of the 16:** an own shape, an effect, a Technique or a Nature. A second announced attack becomes the Surge itself. Seven only deal damage at once and get something besides: Duskviper, Sparkflies, Reedtoad, Bladesoul, Razorgrass, Thornback, Thundereel.
+3. **The other 113 monsters,** in pairs, with their upgrades and masteries; the nine that do not fit the kit get another own thing, eight stay as exceptions.
+
+## To confirm (chosen without the user)
+
+- Step stands twice: Wind, and Winged and Swarm.
+- Rise of Fire does not add up and is lost when the Copy falls.
+- Kin passives and Statue traits stay as they are in step 1, even with an effect of others.
+
+**Done when:** all three steps are built and tested and the user has played with the new cards.

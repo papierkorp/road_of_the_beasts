@@ -16,24 +16,24 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-State of 2026-12-31 on `main`. Read T127 first, then T123 and T128, battle/battle.md §2, battle/monsters.md §6, overworld/overworld.md §3. The tag `fixpoint-2026-12-31` holds the state before the rebuild below.
+State of 2026-12-31 on `main`. Read T131 first, then T130 and T127, battle/battle.md §2, battle/monsters.md §3 to §6. The tag `fixpoint-2026-12-31` holds the state before the drawn tree.
 
 - **Goal:** tactical 3 vs 3 of 2–4 rounds, two ways to win, 128 distinct monsters and the Void, lasting growth with the inner world.
 - **Final:** announce and push, 3 vs 3 on 7 × 7, no healing, auras or traps, Movement per turn, loss with the last Statue, Statues as ghosts, growth never adds a rule to the battle. One Copy and Kin/Element stay open.
-- **Rebuilt today:** the drawn tree is the only growth, for all 129 species (T127); Statues are ghosts in every battle, the switch is gone (T123); the test set has 16 monsters.
-- **Trial, not played:** the tree itself, its numbers and pools. No other growth system before it is played.
-- **Without effect for now:** Training Ground, Lotus Pool and very good feng shui give a monster nothing (T127).
-- **Done since the rebuild:** two ways for each of the 16, `take=` and `ban=` in `sim.gd`, older saves of the inner world no longer read (T127).
-- **World:** eight regions as landscapes with places, each with an ape, a group of one fate and an ensemble; working values. Seven apes, Emberscorpions and Dustcentipedes are in the data in place of nine others, with stand-in bodies and pictures; their prompts are written (T128).
-- **Concept art:** every entry that has a model is marked, 63 of 128; 14 entries of monsters_second.md bear another name than the species in the game (T128).
-- **Measured:** S090, the effects of the kit on one Surge, in a copy. S086 to S089 do not compare with the present state.
-- **Godot 4.8 headless:** gdUnit 248 of 248, the three tools started once each. No screen was looked at in a window.
-- **Reviews:** [battle from outside](analyses/2026-12-31-battle-outside-view.md), [Statue and Power](analyses/2026-12-30-statue-power-review.md), [reading test](analyses/2026-12-30-battle-reading-test.md).
+- **Being built:** the skill kit, in three steps (T131); the user ordered it before the tree is played. Step 1 (Elements, Kins, Techniques, words) is with an agent; until its commit the files under `godot/progression/`, `godot/battle/`, battle.md and monsters.md can be half finished in the working tree.
+- **Also with agents, not committed yet:** the prototype Qi Garden (`godot/overworld/qi_garden/`, main menu, godot/README.md) and the screen Skill Kit (`godot/progression/screens/kit/`; the main session still has to add its entry to the main menu and a line to godot/README.md).
+- **If the session ended before they reported:** look at `git status`, run the tests on a copy, finish or drop each piece by itself, then commit it.
+- **Trial, not played:** the drawn tree, the only growth, for all 129 species; its numbers and pools (T127). The new rule for talent (2, 3, 4 entries) is decided and not built (T130).
+- **Without effect for now:** Training Ground, Lotus Pool and very good feng shui give a monster nothing (T127, T130).
+- **World:** eight regions as landscapes; seven apes, Emberscorpions and Dustcentipedes have stand-in bodies and pictures, their prompts are written (T128).
+- **Measured:** S090, the effects of the kit on one Surge, in a copy. Nothing earlier compares with the present state.
+- **Godot 4.8 headless:** gdUnit 248 of 248 before the kit.
 - **Next, in this order:**
-  1. **User:** play about ten Random Battles, half at rank 3 and half at rank 12 (T123, T127).
-  2. **User:** make the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
-  3. **Agent:** show the free step after an announcement in the hint of the battle; look at the entries without effect (T127).
-  4. **Agent:** complete the pools once the tree is played and the skill changes are settled; measure only on the user's order.
+  1. **Agent:** check and commit Qi Garden, Skill Kit and step 1 of the kit, each by itself (T130, T131).
+  2. **Agent:** step 2, the own things of the 16 (T131).
+  3. **User:** play about ten Random Battles with the new cards, half at rank 3 and half at rank 12 (T131, T127, T123).
+  4. **User:** make the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
+  5. **Agent:** step 3, the other 113 monsters, after the battles; show the free step after an announcement in the hint of the battle (T131, T127).
 - **Not looked through:** T74. T87 and T96 may still refer to older progression.
 
 ## Open Questions for the User
@@ -42,8 +42,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Monsters: play the 16 with the pools as they are, or complete the pools first? | play first, so that content does not come before the proof | T127 |
-| 2 | Skills and inner world, the large picture: a kit of parts for all skills with one own thing for each monster; pools by category; which puzzle the inner world is and what its negative does | the kit; pools by category; the qi vein with wishes, negative shuts the ⌂ entries | T130 |
+| 1 | What positive, neutral and negative feng shui give, and whether that belongs to the growth of monsters | choice, never strength: positive opens the ⌂ entries and a second build, negative only rests the home; all positive homes together make the Heart grow | T130 |
+| 2 | What the overworld gives a tree: an entry found, a knot drawn anew, a choice made anew, stats | the first three | T130 |
 | 3 | Battle skills: Wail and Mite Bite announce 1 damage instead of 2; Thrash moves nobody from the square ahead | keep 1 for Wail, look at Mite Bite; Thrash a line of 2 | T123 |
 | 4 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; the rest once the Training Ground has a use again | T96 |
 | 5 | Inner world: what a fitting home gives, time, yield and arrays of parts, the plain grounds, how breeding works, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
@@ -58,7 +58,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | Statues as ghosts, in every battle | Whether Statue and Copy on one square can be read; whether the Copy on its own Statue is a trap | T123 |
 | The screens of Random Battle | The short cards, skill marks, previews, help, arrows, Normal AI | T123 |
 | The city (Overworld → a look, the path to the east) | Whether it feels like a great city; whether one finds the way by the grid, the canal and the arches; its size, whether streets are too wide or too empty; walking over the bridges, through gate and arches, onto the arena; the size of the halls against the houses; whether the houses repeat too much; whether it runs smoothly | T74, T73 |
-| The prototypes of the qi vein (Overworld) | Whether the vein with wishes stays a puzzle while homes move freely; whether one keeps improving; clear rules | T130 |
+| The prototypes of the qi vein and the Qi Garden (Overworld) | Whether the vein with wishes stays a puzzle while homes move freely; whether one keeps improving; clear rules | T130 |
 | The previews of the other rooms | Whether each feels of a wuxia world; whether the pictures stay straight | T74 |
 | The first new pictures in the inner world | Whether the look holds there too, whether a landmark of 2 × 2 fits a home | T101, T98, T104 |
 | The inner world, second build (Overworld → map, key I or pause menu) | What else is to change (the user has more, not yet named); laying land, painting grounds, arrays, homes with a monster | T86 |
@@ -112,6 +112,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T63 | [The Look of the Screens and Figures](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
 | T72 | [The Rebuild in a New Repository](todo/waiting/project/T72-the-rebuild-in-a-new-repository.md) | waiting | project |
 | T89 | [Keys in the Settings](todo/waiting/project/T89-keys-in-the-settings.md) | waiting | project |
+| T131 | [The Skill Kit in the Game](todo/in-progress/skills/T131-the-skill-kit-in-the-game.md) | in-progress | skills |
 | T99 | [Things move in the world](todo/open/inner_world/T99-things-move-in-the-world.md) | open | inner_world |
 | T101 | [The style of the world next to the monsters](todo/open/inner_world/T101-the-style-of-the-world-next-to-the-monsters.md) | open | inner_world |
 | T104 | [Every picture in the pixel look](todo/open/inner_world/T104-every-picture-in-the-pixel-look.md) | open | inner_world |
