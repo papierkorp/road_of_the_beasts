@@ -364,6 +364,8 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-31 | Who may use which effect | The direction: the own thing of a monster may use every effect of the kit, Kins and Elements only those that are theirs; not built | every effect for everyone but the Surge (the Elements would lose their sense); an effect shut to the own things of monsters | the user | T130 |
 | 2026-12-31 | Everyday and special monsters | The effects need not be spread evenly over the monsters: many are plain, a few rare | an even share of each effect | the user | T130 |
 | 2026-12-31 | Few conditions | An own card shall not hang on a condition the player can hardly bring about | own cards that deal damage only under a condition | the user: tiresome in play | T130 |
+| 2026-12-31 | Effects of Kins and Elements are about equally strong | The direction: Kins and Elements get effects of like strength; the very strong ones, such as Turn, are kept for special monsters; not built | Turn as the effect of Shadow | the user: turning an attack felt very strong in play, as in S090 | T130 |
+| 2026-12-31 | Whom and how long are parts of the kit | The direction: beside kind, AP, damage, Power, shape, place, effect and trigger a card says whom its effect meets and how long it lasts; not built | both hidden in each effect | the user: with them the kit has enough parts | T130 |
 
 ## Overworld
 
