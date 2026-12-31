@@ -360,6 +360,10 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2026-12-31 | Learned skills take upgrades too | The direction: an upgrade knot offers upgrades only for skills the tree has offered, following what was chosen; not built | upgrades for the Strike, the announced attack and the signature skill alone | the user | T130 |
 | 2026-12-31 | The tree shows the categories | Every entry of the learning tree carries the signs of its categories | the categories in the overview and on cards alone | the user | [monsters.md §9](battle/monsters.md#9-categories) |
 | 2026-12-31 | A kit for skills | The direction, on paper: every skill is put together from the same parts; the Kin gives the Strike, the Element the effect of the announced attack, the monster one thing of its own (a shape, an effect, a card or a passive); 8 of 16 effects belong to the Elements, one each, the other 8 go to the monsters; not built | single skills written one by one; an own shape and a speciality for every monster | the user: parts on which a system can be built, in place of so many different skills | T130 |
+| 2026-12-31 | Strike, Surge, Technique | The names: the Strike of the Kin, the Surge (the announced attack), the Technique (every card that is no attack of these two) | Art, Secret, Gambit, Maneuver | the user | T130 |
+| 2026-12-31 | Who may use which effect | The direction: the own thing of a monster may use every effect of the kit, Kins and Elements only those that are theirs; not built | every effect for everyone but the Surge (the Elements would lose their sense); an effect shut to the own things of monsters | the user | T130 |
+| 2026-12-31 | Everyday and special monsters | The effects need not be spread evenly over the monsters: many are plain, a few rare | an even share of each effect | the user | T130 |
+| 2026-12-31 | Few conditions | An own card shall not hang on a condition the player can hardly bring about | own cards that deal damage only under a condition | the user: tiresome in play | T130 |
 
 ## Overworld
 
