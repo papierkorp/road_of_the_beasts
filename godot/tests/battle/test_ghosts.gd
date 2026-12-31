@@ -7,6 +7,7 @@ const SOUTH := 2
 
 const CARDS := {
 	&"gust": {kind = &"strike", cost = 1, damage = 0, push = 1, shape = &"far"},
+	&"hook": {kind = &"strike", cost = 1, damage = 0, push = -1, shape = &"far", also = &"flowunder"},
 	&"shove": {kind = &"strike", cost = 1, damage = 0, push = 1, shape = &"front"},
 	&"claw": {kind = &"strike", cost = 1, damage = 1, push = 0, shape = &"front", strike = true},
 	&"rush": {kind = &"dash", cost = 1, damage = 1, push = 0, shape = &"front", reach = 3, strike = true},
@@ -208,3 +209,15 @@ func test_the_screen_warns_of_a_skill_that_hits_nobody_and_keeps_skills_apart() 
 	assert_str(screen._card_text(screen.b.units[2])).contains(CardLines.text(screen.b.units[2].skills[0]) + "\n")
 	assert_str(screen._square_text(Vector2i(3, 1))).contains("a ghost")
 	screen.free()
+
+
+func test_rain_hook_lays_a_flow_the_way_it_pulled_and_none_on_a_ghost() -> void:
+	var x := _duel([&"hook"], Vector2i(3, 6), Vector2i(3, 4))              # pulled onto the ghost of A
+	x.use_skill(0, NORTH)
+	assert_that(x.units[3].pos).is_equal(Vector2i(3, 5))
+	assert_int(x.ground(Vector2i(3, 5))).is_equal(NxBattle.PLAIN)
+	x = _duel([&"hook"], Vector2i(5, 5), Vector2i(5, 3))                   # a Flow carries it round a corner
+	x.terrain[x._at(Vector2i(5, 4))] = NxBattle.FLOW_N + EAST
+	x.use_skill(0, NORTH)
+	assert_that(x.units[3].pos).is_equal(Vector2i(6, 4))
+	assert_int(x.ground(Vector2i(6, 4))).is_equal(NxBattle.FLOW_N + SOUTH)

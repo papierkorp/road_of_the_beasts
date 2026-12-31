@@ -13,6 +13,8 @@ Headless tools of the Godot project. Call them from the project folder:
 | `picture_intake.gd` | Takes in a generated picture of one thing on a plain coloured background: `-- <sent picture> <picture to write> [lift]` cuts the background out (also between branches), takes its colour off the rim, crops to the thing, so that its foot is the lower edge, and holds it to the rules of `picture_check.gd`; a ground and a wall are taken as they are and only checked; a joint along the edge of a ground is found as a seam: cut it to one line and shift the picture round first. `lift` brightens a picture that is only too dark up to the range. `WARN` says what is off. The folder and name of the picture to write say what it is. |
 | `picture_check.gd` | Prints the checks of `picture_rules.gd` (`PictureRules`, the one place of the rules and their ranges): the pictures of the map, the house and the inner world (a thing: margins, pixels a square, light (of a building only from the side: dark tiles over pale plaster say nothing of it), brightness, colour, nearly black; a ground: brightness, colour, calm, the seam between copies) and their prompts in `docs/concept_art/` (every prompt is complete, with the same view, light and style sentences and no gap to fill in) against [pixel_style.md](../../docs/concept_art/pixel_style.md) and rule 14 of [overworld.md](../../docs/concept_art/overworld.md#ground-rules). Changes nothing; `-- pictures` or `-- prompts` runs one half; exit code 1 on a missing sentence. The same rules run as the test `tests/content/test_picture_rules.gd`, without exceptions. A new class needs one `--import` before the tool finds it. A `GameSettings` error comes from `-s` mode and is harmless. |
 | `sim.gd` | Measuring: the AI (`NxAi`) sets the Statues and plays both sides of battles with monsters drawn at random. Runs only when the user asks for a series. |
+| `playstyle.gd` | Measures how a monster plays and whether every action keeps the rules ([How a monster plays](#how-a-monster-plays)). Runs only when the user asks for a series. |
+| `tree_trial.gd` | Draws trees of T127 for the test set out of the data, without battles: `-- [<trees a species> [<seed>]]`. Prints three trees of Emberfang and, for two layouts, how far trees and choices of one species lie apart. Changes nothing. |
 
 ## Task folder
 
@@ -35,6 +37,13 @@ Headless tools of the Godot project. Call them from the project folder:
 - **Only on request** of the user, and reported with the mean rounds and the number of battles under 3 and over 5 rounds ([CLAUDE.md](../../CLAUDE.md)); entries go to [docs/simulation_log.md](../../docs/simulation_log.md).
 - **What it cannot show:** the AI lays no terrain with tamer skills, sets no marker, keeps no Copy back as a guard and does not use Quick Hand. A thing it does not use reads as the cost of carrying it.
 - **Indications only:** no approval of a rule or a number.
+
+## How a monster plays
+
+- `playstyle.gd -- play <seconds> <seed> <rank> [ghosts] [level=steady] [style=a:b]` lets the AI play monsters with ways written down, three against three on 7 × 7. `steady` looks as deep as Normal, without its mistakes.
+- `playstyle.gd -- fuzz <seconds> <seed> [ghosts]` does random legal actions with monsters of every species, to test the skills.
+- **Lines:** `F` names the numbers, `I` is one monster in one battle (sums over its turns), `B` one battle, `S` a skill and its uses, `X` a broken rule with the skill that acted, `Z` a skill, its uses and those that changed nothing. The head of the file has the details.
+- For orders, reports and limits the same holds as for `sim.gd`.
 
 ## Models
 

@@ -1681,3 +1681,33 @@ Share of the Power taken by fallen Copies in the battles the hunter won, rank 3 
 - **D, the last Statue with Power as now:** the longest, 5.2 to 6.5 rounds, 37 to 68 of 100 over 5, many draws at rank 0 (454 of 1722); the hunter at 35 to 43.
 
 **Limits:** Normal with its mistakes; 278 to 2742 battles a row, a few points either way are chance. No tamers; nobody has played it. Indications only.
+
+## S089 · 2026-12-31 · How differently the monsters play, with and without ghosts
+
+**Asked for by the user:** 60 minutes at half the CPU with the monsters that have ways written down: is there still room for 128 distinct monsters, and do the skills keep the rules?
+
+**Setup:** `godot/tools/playstyle.gd` ([tools](../godot/tools/README.md#how-a-monster-plays)) on the working tree of commit 157b3b6, 2 processes on 4 cores at the lowest priority. 17 species with two ways each (34 builds), drawn at random, 3 against 3 on 7 × 7, no tamers, Movement per turn, lost with the last Statue. Both sides look as deep as Normal but without its mistakes. “Turns” are those of one monster; the numbers of a monster are its sums of a battle divided by its turns, then compared in standard deviations. The tool did not write down which way a monster went; the ways were drawn again afterwards from the same seeds, and all 6636 rows matched. It writes them now.
+
+| Row | Ghosts | Rank | Styles | Battles | Mean rounds | Under 3 | Over 5 | Draws | Taken squares | Squares in reach of a turn |
+|---|---|---|---|---|---|---|---|---|---|---|
+| g12a | yes | 12 | free | 164 | 4.07 | 12 | 27 | 5 | 8.7 | 31 (with g12b) |
+| g12b | yes | 12 | free | 145 | 4.08 | 8 | 23 | 0 | 8.5 | — |
+| n12 | no | 12 | free | 178 | 4.06 | 11 | 23 | 3 | 10.2 | 21 |
+| g3 | yes | 3 | free | 194 | 4.60 | 7 | 47 | 7 | 8.3 | 20 |
+| n3 | no | 3 | free | 281 | 4.37 | 21 | 64 | 7 | 10.0 | 14 |
+| hs | yes | 12 | hunter against Statue | 144 | 4.24 | 14 | 30 | 5 | 8.6 | 31 |
+
+**What the rows show:**
+
+- **Told apart:** half the battles of a build find its other half among 34 in 72 to 95 of 100 cases (chance: 3), the more the more battles a build has.
+- **In few ways:** the differences lie in about five independent directions: runs, leaps, moving enemies, terrain, and damage at once against announced; moving the own follows. Power by Strikes, distance to the enemy and to the own Statue hardly differ.
+- **Two ways of one species lie nearly as far apart as two species:** 2.4 against 2.8 (rank 12, ghosts), so the choice shapes the play about as much as the species.
+- **Close pairs across species (rank 12, ghosts with hs):** Emberspit Swooper and Sparkflies Thunderhead 0.5, Drownlily Flood and Raincrane Tide 0.6, Kilnguard Breaker and Reedtoad Snap 0.7.
+- **Kin and Element:** builds of one Kin lie 2.6 apart, of one Element 2.8, of neither 3.0 (81, 52 and 428 pairs, chance not taken out): both shape the play little, the Element least.
+- **Ghosts:** a monster reaches about 45 of 100 squares more in a turn; length and differences between the monsters stay as they are.
+- **Hunter against Statue:** 73 to 66 of 139 decided battles; both ways win.
+- **Far off at rank 12 with ghosts (hs included):** Bladesoul Blade Fence wins 68 of 100 (76 battles), Sparkflies Sting Cloud 67 (72); Galehound Gale 29 (68), Emberspit Artillery 39 (83).
+
+**Rules:** 547 battles of random legal actions (273 with ghosts) and those above. No healing, no Power taken at once, no figure off the board, no preview that differed from what came. Two faults, both in Rain Hook and repaired after the run: it laid a Block instead of a Flow under a Copy that a Flow had carried round a corner (with and without ghosts), and a Flow under a Copy that stood on a ghost. Passage and Walking Roots can still set a ghost on a Flow (T125).
+
+**Limits:** about 24 to 80 battles a build and row, so single wins of 100 are rough; which numbers were kept decides which differences are seen; a bot does not play for a plan of its own. 17 of 129 species: room for 128 is not shown by this. Announced attacks at random never aimed well, so uses that changed nothing say little. Nobody has played it. Indications only.

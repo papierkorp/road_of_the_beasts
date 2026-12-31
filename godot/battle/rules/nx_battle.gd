@@ -1966,8 +1966,9 @@ func _after_strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 			_pilfer(u, t)
 		if t.alive and card.also == &"slow":
 			_hasten(t, -10)
-		if t.alive and card.also == &"flowunder" and t.pos != stood and ground(t.pos) == PLAIN:
-			var way := DIRS.find((t.pos - stood).sign())
+		if t.alive and card.also == &"flowunder" and t.pos != stood and _layable(t.pos):
+			var pulled := (_from - stood).sign() if card.shape in BattleTerms.OUTWARD else -DIRS[dir]      # a Flow may have carried it round a corner
+			var way := DIRS.find(pulled)
 			terrain[_at(t.pos)] = FLOW_N + way
 			_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[FLOW_N + way]], 0, t.pos, t.pos)
 		if u.traits.has(&"fixedpoint"):

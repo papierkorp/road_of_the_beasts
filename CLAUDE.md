@@ -87,6 +87,10 @@ Der Ordner unter `docs/todo/` ist der Status und sagt, wer als Nächstes handeln
 
 ## Working style
 
+- **Orchestrator:** Die Hauptsitzung führt Arbeiten nicht selbst aus, sondern startet dafür Unteragenten im Hintergrund, damit der Nutzer jederzeit mit ihr weiterreden kann; das gilt als ständiger Auftrag, Agenten zu starten. Das betrifft Bauen, Testläufe, Auswertungen, längeres Suchen und größere Dokumentarbeit.
+  - Selbst macht sie nur Kurzes: Fragen beantworten, gezielt nachlesen, Entscheidungen festhalten, Aufgaben und `docs/temp_todo.md` pflegen, beauftragte Commits. Nie im Vordergrund auf einen langen Befehl warten.
+  - Jeder Auftrag nennt Ziel, betroffene Dateien, die geltenden Regeln dieser Datei, was nicht erlaubt ist (Commits, Messreihen ohne Auftrag) und was zu berichten ist. Zwei Agenten schreiben nie gleichzeitig an denselben Dateien.
+  - Sie sagt kurz, was gestartet wurde, prüft das Ergebnis und berichtet es; Entscheidungen des Nutzers bleiben im Chat.
 - **Sprache:** Chat Deutsch, knapp und verständlich; Dokumente unter `docs/` Englisch.
 - **Wiedereinstieg:** `docs/temp_todo.md` lesen, dann gezielt die zuständigen Abschnitte. `docs/decisions.md` ist keine Pflichtlektüre beim Einstieg (siehe Regel 4).
 - **Priorität:** aktuelle Nutzeranweisung vor älterer Übergabe.

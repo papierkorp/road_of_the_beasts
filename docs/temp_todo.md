@@ -16,28 +16,24 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-State of 2026-12-31 on `main`. Read T123 and T91 first, then battle/battle.md §2 and §4, battle/monsters.md §6 and inner_world/inner_world.md §5.
+State of 2026-12-31 on `main`. Read T127 first, then T125 and T123, battle/battle.md §2 and §4, battle/monsters.md §6.
 
-- **Goal:** tactical 3 vs 3 of 2–4 rounds, two ways to win, species playable in different ways, lasting growth with the inner world.
-- **Decided and built** (trials but for what is final below, [decisions.md](decisions.md)): a training is a step or two steps for one; at most 10 HP, 3 Movement, 5 AP, 4 Power; 1 Movement and 1 Power at the start; no natural Power at Foundation; the aptitude gives one step at Foundation; fixed places in a draw; the signature skill and the Statue trait take no passive place.
-- **Put off by the user:** what is learned stays, until battle and progression work (T123); the rule files still describe resting.
-- **Measured** (bots on Normal, indications only): S088, last Statue and a Power less: 3.8 to 4.7 rounds, the hunter at 38 to 46 of 100. Not measured with Movement per turn.
-- **Also built after the review:** offers stay drawn; both own masteries offered at Immortal, one taken; no Last Stand; a slip of Easy or Normal never costs its own side; leftovers deleted.
-- **Independent review:** [analysis](analyses/2026-12-30-statue-power-review.md); its resting machinery goes with “what is learned stays”.
-- **Reading test:** [analysis](analyses/2026-12-30-battle-reading-test.md), T124 added skill symbols, HP and Power previews and help sections. Combat unchanged.
-- **Final since 2026-12-31:** announce and push, 3 vs 3 on 7 × 7, no healing, auras or traps, Movement per turn, loss with the last Statue. One Copy and Kin/Element stay open.
-- **Outside view:** [analysis](analyses/2026-12-31-battle-outside-view.md) with a test set of 8: Emberfang, Raincrane, Duskviper, Sparkflies, Rootcrag, Bellwarden, Reedtoad, Bladesoul; Random Battle draws them, at rank 3 or 12.
-- **Cleared:** 51 effects no data used, the switch for two fallen Statues. Left of its list, not ordered: third upgrades, save mapping, the Plinth, merging T70, T114, T116 and T122.
-- **On trial:** Statues as ghosts (T125), on in Random Battle. Aiming warns of a skill that does nothing. Cards in one short form.
-- **Checked:** gdUnit 257 of 258, no window seen; `test_thinker` (four turns on Hard in 20 s) fails now and then, before the clearing too (5 of 9 runs, after it 4 of 15). Headless shader errors outside battle.
+- **Goal:** tactical 3 vs 3 of 2–4 rounds, two ways to win, room for 128 distinct monsters, lasting growth with the inner world.
+- **Under discussion:** how a monster learns (T127), the drawn tree in place of points, slots and trainings. Decided as a trial, nothing of it is built in the game.
+- **Final:** announce and push, 3 vs 3 on 7 × 7, no healing, auras or traps, Movement per turn, loss with the last Statue. One Copy and Kin/Element stay open.
+- **On trial, built:** Statues as ghosts (T125), on in Random Battle; a warning when aiming a skill that does nothing; cards in one short form; the test set of 8 in Random Battle at rank 3 or 12. The numbers of growth in monsters.md are trials too ([decisions.md](decisions.md)).
+- **Put off by the user:** what is learned stays, until battle and progression work (T123).
+- **Trees drawn on trial, no battles:** two of one species share about three quarters of their entries, since a species has only five skills to draw from (T127).
+- **Measured** (bots, indications only): S089, 34 builds: told apart well, in about five ways; two ways of one species differ nearly as much as two species; the Element shapes the play least; ghosts give about 45 % more squares in reach, mean rounds stay at about 4 (rank 12) and 4.5 (rank 3). Room for 128 is not shown by it.
+- **Repaired:** Rain Hook laid a Block for a Flow, or a Flow under a ghost.
+- **Reviews:** [battle from outside](analyses/2026-12-31-battle-outside-view.md), [Statue and Power](analyses/2026-12-30-statue-power-review.md), [reading test](analyses/2026-12-30-battle-reading-test.md).
+- **Checked on Godot 4.7.2:** gdUnit 258 of 259, no window seen; `test_thinker` (four turns on Hard in 20 s) fails now and then, as before.
 - **Next, in this order:**
-  1. **User:** play Random Battle with ghosts and, by the setup, without them (T125); the test set early (rank 3) and late (rank 12), Emberfang once with each preset; grow a monster at home and spar with it (T123, T91).
-  2. **Agent:** work on what play shows, one change at a time (T123).
-  3. **Agent:** measure once the user orders it, on Hard.
-  4. **User:** later T96, T113/T114, T111, T74/T73/T121.
+  1. **User:** talk over pools and themes (T127, question 1 below).
+  2. **Agent:** after it, check the themes against all skills, then build the drawn tree for the test set (T127).
+  3. **User:** play Random Battle with ghosts and, by the setup, without (T125), at rank 3 and 12.
+  4. **Agent:** measure once the user orders it.
 - **Not looked through:** T74. T87, T96, T107, T113, T114, T116 and T120 may still refer to older progression.
-- **Looks:** lacquer and bronze screens (`UiTheme`), muted pixel art at 60° (T101); a city on a grid with a canal east of the village (T74, T121).
-- **Models** (T63, T79): motion in Blender ([raw/README.md](../raw/README.md)); new from main and from the branch, judged from frames, not played; portraits still from code (`tools/portraits.gd -- models`).
 
 ## Open Questions for the User
 
@@ -45,14 +41,15 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Battle skills: Wail, Mite Bite and Leech Tide announce 1 damage instead of 2; Thrash moves nobody from the square ahead | keep 1 for Leech Tide and Wail, look at Mite Bite; Thrash a line of 2 | T123 |
-| 2 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
-| 3 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
-| 4 | Inner world: what a fitting home gives, time, yield and arrays of parts, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 5 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
-| 6 | Frame: the 16 parts of the milestones; skills for the overworld | the examples in the task | T67 |
-| 7 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
-| 8 | What does each legacy piece give? | Tamer growth, occasional travel techniques | T84 |
+| 1 | Monsters: larger pools for the drawn tree and a mixed draw; then the theme of each Kin and Element | mixed, four skills for each Kin and Element, filled from the foreign pool; the themes in the task | T127 |
+| 2 | Battle skills: Wail, Mite Bite and Leech Tide announce 1 damage instead of 2; Thrash moves nobody from the square ahead | keep 1 for Leech Tide and Wail, look at Mite Bite; Thrash a line of 2 | T123 |
+| 3 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
+| 4 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |
+| 5 | Inner world: what a fitting home gives, time, yield and arrays of parts, and the plain grounds (path, paving, gravel, garden grass), talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
+| 6 | Inner world: how breeding works | a Bonded array or the Kin's landmark; eggs in the pagoda | T92 |
+| 7 | Frame: the 16 parts of the milestones; skills for the overworld | the examples in the task | T67 |
+| 8 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
+| 9 | What does each legacy piece give? | Tamer growth, occasional travel techniques | T84 |
 
 ## Waiting for the User
 
@@ -90,6 +87,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T92 | [Life in the Inner World](todo/to-clarify/inner_world/T92-life-in-the-inner-world.md) | to-clarify | inner_world |
 | T93 | [Arrays and Their Zones](todo/to-clarify/inner_world/T93-arrays.md) | to-clarify | inner_world |
 | T100 | [Variants of decorations](todo/to-clarify/inner_world/T100-variants-of-decorations.md) | to-clarify | inner_world |
+| T127 | [How a Monster Learns](todo/to-clarify/monsters/T127-how-a-monster-learns.md) | to-clarify | monsters |
 | T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
 | T96 | [Progression and Economy](todo/to-clarify/project/T96-progression-and-economy.md) | to-clarify | project |
