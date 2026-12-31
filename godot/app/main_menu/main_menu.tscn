@@ -212,6 +212,13 @@ layout_mode = 2
 tooltip_text = "A prototype to try: leading the vein of the Heart past the homes of monsters, a puzzle of feng shui."
 text = "Qi Vein (prototype)"
 
+[node name="RadianceButton" type="Button" parent="Center/Col/WorldMenu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 68)
+layout_mode = 2
+tooltip_text = "A prototype to try: things that radiate an Element over the homes around them, a second puzzle of feng shui."
+text = "Radiance (prototype)"
+
 [node name="WorldBackButton" type="Button" parent="Center/Col/WorldMenu"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(420, 68)
