@@ -51,6 +51,8 @@ func test_every_monster_knows_its_attacks_from_the_start_and_every_choice_reache
 		var sp := NxContent.species(id)
 		var g := Growth.fresh(id, rng)
 		var start: Array = [] if NxContent.skill(sp.signature).kind == &"passive" else [sp.signature]      # what it is by itself is no card
+		if NxContent.attack(sp) in start:                              # it is its Surge
+			start.clear()
 		start += [NxContent.strike(sp), &"stasis"] if sp.element == &"" else [NxContent.attack(sp), NxContent.strike(sp)]
 		assert_array(NxBuild.monster(g).skills.map(func(c: Dictionary) -> StringName: return c.id)).override_failure_message(id).is_equal(start)
 		assert_array(Growth.tree_options(g)).is_empty()
@@ -96,7 +98,7 @@ func test_the_home_opens_its_entries_and_what_was_chosen_stays() -> void:
 				homes += 1
 		Growth.tree_take(g, chosen, Growth.HEART_FITS)
 	assert_array([homes, g.choices.size(), Growth.left(g)]).is_equal([4, 12, 0])
-	assert_int(NxBuild.monster(g).skills.size()).is_equal(5)
+	assert_int(NxBuild.monster(g).skills.size()).is_equal(4)
 	Growth.trim(g)
 	assert_int(g.choices.size()).is_equal(12)
 

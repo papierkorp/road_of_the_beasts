@@ -86,7 +86,7 @@ static func _pools(sp: NxMonster) -> Dictionary:
 			elif not n.has("pool"):
 				pool.passive.append(_entry(n, side))
 				pool.given.append(n.target)
-			elif NxContent.fits(n, NxContent.card(id)):
+			elif NxContent.fits(n, NxContent.own_card(sp) if id == sp.signature else NxContent.card(id)):
 				pool[knot_of(n)].append(_entry(n, side, id))
 	for n in own:
 		if n.get("mastery", false) or _traits(n).any(func(t: String) -> bool: return t in pool.given):

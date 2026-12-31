@@ -131,20 +131,6 @@ func test_attacks_set_on_a_chosen_square() -> void:
 	_has(x.pending_area(x.units[2]), [Vector2i(4, 3), Vector2i(4, 2), Vector2i(5, 3), Vector2i(4, 4), Vector2i(3, 3)])
 
 
-func test_an_attack_from_an_enemy_copy_goes_where_that_one_goes() -> void:
-	var x := _field({also = &"guise", shape = &"ring", reach = 3, twists = [&"nailed"] as Array[StringName]})
-	assert_bool(x.can_use(0)).is_false()                           # nobody within 3
-	var foe := _foe(x)
-	foe.pos = Vector2i(3, 1)
-	x.use_skill(0, NORTH, Vector2i(3, 1))
-	assert_int(foe.held).is_not_equal(0)
-	assert_bool(x.pending_area(x.units[2]).has(Vector2i(3, 0))).is_true()
-	x._enter(foe, Vector2i(5, 1), "push")
-	_has(x.pending_area(x.units[2]), [Vector2i(5, 0), Vector2i(6, 1), Vector2i(5, 2), Vector2i(4, 1)])
-	Shapes.blow(x, foe, 9)
-	assert_bool(x.units[2].pending.is_empty()).is_true()
-
-
 func test_attacks_that_move_their_copy_first() -> void:
 	var x := _field({also = &"stoop", shape = &"ring", reach = 2})
 	x.units[2].pos = Vector2i(3, 3)
@@ -165,15 +151,9 @@ func test_attacks_that_move_their_copy_first() -> void:
 	assert_int(x.winner).is_equal(0)
 
 
-func test_what_an_attack_costs_after_a_push_and_with_movement() -> void:
-	var x := _field({also = &"chased"})
+func test_an_attack_that_movement_pays_for() -> void:
+	var x := _field({also = &"strider", kind = &"leap", reach = 3})
 	var a := x.units[2]
-	_foe(x).pos = Vector2i(3, 3)
-	assert_int(x.cost_of(a, 0)).is_equal(2)
-	x.use_skill(1, NORTH)
-	assert_int(x.cost_of(a, 0)).is_equal(1)
-	x = _field({also = &"strider", kind = &"leap", reach = 3})
-	a = x.units[2]
 	a.pace = 1
 	a.ap = 1
 	assert_bool(x.can_use(0)).is_true()

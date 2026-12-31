@@ -25,7 +25,7 @@ func test_strike_and_announced_attack_grow_alike_by_upgrades_alone() -> void:
 			var card := func(choices: Array, stage: int) -> Dictionary:
 				return NxBuild.unit(sp, stage, choices).skills.filter(func(c: Dictionary) -> bool: return c.id == x[0])[0]
 			for stage in range(1, 5):                                  # no stage gives any
-				assert_int(card.call([], stage).damage).override_failure_message("%s %s" % [id, x[0]]).is_equal(x[2] if x[0] != &"wail" else 1)      # Wail turns attacks besides
+				assert_int(card.call([], stage).damage).override_failure_message("%s %s" % [id, x[0]]).is_equal(1 if x[1] == "elem" and sp.element == &"elem_shadow" else x[2])      # Shadow begins with 1
 			var its: Array = (pool.up + pool.strong).filter(func(e: Dictionary) -> bool: return e.side == x[1])
 			var damage := its.filter(func(e: Dictionary) -> bool: return e.node.effect == "damage")
 			assert_int(damage.size()).override_failure_message(id).is_equal(2)
@@ -103,7 +103,7 @@ func test_own_attacks_begin_like_the_strike_or_the_attack_of_an_element() -> voi
 			if c.has("own") and NxContent.hits_at_once(c) and not NxBattle.past_cap(c):
 				assert_int(c.damage).override_failure_message(id).is_equal(1)
 			elif c.has("own") and c.kind in [&"surge", &"leap"]:
-				assert_int(c.damage).override_failure_message(id).is_equal(2 if c.cost > 1 else 1)      # a cheap one less
+				assert_int(c.damage).override_failure_message(id).is_equal(1 if c.cost == 1 or c.has("elem") and NxContent.species(id).element == &"elem_shadow" else 2)      # a cheap one less, and that of Shadow
 	assert_int(NxContent.foreign_card(&"grassblades").damage).is_equal(1)
 
 

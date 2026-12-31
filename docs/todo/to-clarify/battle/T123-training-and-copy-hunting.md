@@ -8,7 +8,6 @@
 ## For the user to decide
 
 1. **Announced attacks of 1 damage.** Wail and Mite Bite announce 1 instead of 2, against the even start. Draft: keep it for Wail, which does more besides; look at Mite Bite.
-2. **Thrash** (Sweep, pulls 1) moves nobody from the square ahead, for its user stands there; only the two corners move, straight back. Draft: a line of 2, after a look at Claw Grip of Aquatic.
 
 ## Waiting for the user's battles, early and late
 

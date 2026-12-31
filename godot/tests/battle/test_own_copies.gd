@@ -69,10 +69,6 @@ func test_where_the_target_stands() -> void:
 		x.units[3].pos = Vector2i(3, far[1])
 		x.use_skill(0, 0)
 		assert_array(_lost(x)).is_equal([far[2], 0])
-	x = _duel([&"souledge"])                            # to the edge, through everyone
-	x.units[4].pos = Vector2i(3, 1)
-	x.use_skill(0, 0)
-	assert_array(_lost(x)).is_equal([1, 1])
 
 
 func test_what_has_happened_to_the_target() -> void:
@@ -98,11 +94,6 @@ func test_what_has_happened_to_the_target() -> void:
 	x.units[2].hp = 1
 	x.use_skill(0, 0)
 	assert_array(_lost(x)).is_equal([1, 0])
-	x = _duel([&"discharge"])                                      # who is faster is passed by
-	x.units[4].pos = Vector2i(3, 2)
-	x.units[4].speed = 50
-	x.use_skill(0, 0)
-	assert_array(_lost(x)).is_equal([1, 0])
 
 
 func test_what_the_user_has_done_or_pays() -> void:
@@ -120,6 +111,7 @@ func test_what_the_user_has_done_or_pays() -> void:
 	x.step(1)
 	assert_int(x.cost_of(x.units[2], 0)).is_equal(2)
 	x = _duel([&"grassblades"], &"", 2, [&"overgrowth", &"restless"])
+	x.units[2].skills[0].twists.append(&"spreads")                 # Wild Growth
 	x.use_skill(0, 0)
 	assert_int(x.area(x.units[2], x.units[2].skills[0], 0).size()).is_equal(8)      # Star
 	assert_bool(x.can_use(0)).is_true()                            # Restless
@@ -236,11 +228,11 @@ func test_four_strikes_at_once_do_something_besides_by_an_upgrade() -> void:
 	x.units[3].pending = {skill = 1, dir = 2}
 	x.use_skill(0, 0)
 	assert_int(int(x.units[3].pending.dir)).is_equal(0)
-	x = _duel([&"sparkdance"])                                     # on to another within 2 squares
+	x = _duel([&"torrentclaw"])                                    # on to another within 2 squares
 	x.units[2].skills[0].twists.append(&"chain")
 	x.units[4].pos = Vector2i(3, 1)
 	x.use_skill(0, 0)
-	assert_array(_lost(x)).is_equal([0, 1])                        # no own Copy beside the first
+	assert_array(_lost(x)).is_equal([0, 1])                        # the first was not moved before
 	x = _duel([&"thornstrike"])                                    # who is held is struck harder, then pushed
 	x.units[2].skills[0].push = 1
 	x.units[3].held = 1

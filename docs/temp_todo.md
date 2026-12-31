@@ -20,19 +20,18 @@ State of 2026-12-31 on `main`. Read T131 first, then T130 and T127, battle/battl
 
 - **Goal:** tactical 3 vs 3 of 2–4 rounds, two ways to win, 128 distinct monsters and the Void, lasting growth with the inner world.
 - **Final:** announce and push, 3 vs 3 on 7 × 7, no healing, auras or traps, Movement per turn, loss with the last Statue, Statues as ghosts, growth never adds a rule to the battle. One Copy and Kin/Element stay open.
-- **The skill kit** (T131), ordered by the user before the tree is played: step 1 is built (Elements, Kins, Techniques, words). Step 2, the own things of the 16, is with an agent in a copy (`/var/tmp/rotb_kit2/proj`); the working tree stays playable, and nothing of it is in the repository before it is checked.
+- **The skill kit** (T131), ordered by the user before the tree is played: built for the Elements, the Kins, their Techniques, the words and the own things of the 16 in Random Battle; the other 113 monsters keep their old own skills.
 - **Qi Garden** (Overworld) is built: the qi vein with wishes, homes moved freely (T130).
 - **Skill Kit** (main menu) is built: cards put together from the parts, nothing in the battle reads it.
 - **Trial, not played:** the drawn tree, the only growth, for all 129 species; its numbers and pools (T127). The new rule for talent (2, 3, 4 entries) is decided and not built (T130).
 - **Without effect for now:** Training Ground, Lotus Pool and very good feng shui give a monster nothing (T127, T130).
 - **World:** eight regions as landscapes; seven apes, Emberscorpions and Dustcentipedes have stand-in bodies and pictures, their prompts are written (T128).
 - **Measured:** S090, the effects of the kit on one Surge, in a copy. Nothing earlier compares with the present state.
-- **Godot 4.8 headless:** gdUnit 265 of 265.
+- **Godot 4.8 headless:** gdUnit 284 of 284.
 - **Next, in this order:**
   1. **User:** play about ten Random Battles with the new cards, half at rank 3 and half at rank 12; play the Qi Garden (T131, T127, T123, T130).
-  2. **Agent:** check and commit step 2 of the kit, the own things of the 16 (T131).
-  3. **User:** make the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
-  4. **Agent:** step 3, the other 113 monsters, after the battles; show the free step after an announcement in the hint of the battle, now that every Wind monster has one (T131, T127).
+  2. **User:** make the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
+  3. **Agent:** the other 113 monsters, after the battles; show the free step after an announcement in the hint of the battle, now that every Wind monster has one (T131, T127).
 - **Not looked through:** T74. T87 and T96 may still refer to older progression.
 
 ## Open Questions for the User
@@ -41,13 +40,14 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | What positive, neutral and negative feng shui give, and whether that belongs to the growth of monsters | choice, never strength: positive opens the ⌂ entries and a second build, negative only rests the home; all positive homes together make the Heart grow | T130 |
-| 2 | What the overworld gives a tree: an entry found, a knot drawn anew, a choice made anew, stats | the first three | T130 |
-| 3 | Battle skills: Wail and Mite Bite announce 1 damage instead of 2 | keep 1 for Wail, look at Mite Bite | T123 |
-| 4 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; the rest once the Training Ground has a use again | T96 |
-| 5 | Inner world: what a fitting home gives, time, yield and arrays of parts, the plain grounds, how breeding works, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 6 | Frame: the 16 parts of the milestones; skills for the overworld; what a piece of the legacy gives | the examples in the tasks | T67, T84 |
-| 7 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
+| 1 | Wood gives HP: a wounded Copy gets back what a heal would give, though nothing heals | keep it, each card works twice at most | T131 |
+| 2 | What positive, neutral and negative feng shui give, and whether that belongs to the growth of monsters | choice, never strength: positive opens the ⌂ entries and a second build, negative only rests the home; all positive homes together make the Heart grow | T130 |
+| 3 | What the overworld gives a tree: an entry found, a knot drawn anew, a choice made anew, stats | the first three | T130 |
+| 4 | Battle skills: Wail and Mite Bite announce 1 damage instead of 2 | keep 1 for Wail, look at Mite Bite | T123 |
+| 5 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; the rest once the Training Ground has a use again | T96 |
+| 6 | Inner world: what a fitting home gives, time, yield and arrays of parts, the plain grounds, how breeding works, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
+| 7 | Frame: the 16 parts of the milestones; skills for the overworld; what a piece of the legacy gives | the examples in the tasks | T67, T84 |
+| 8 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
 
 ## Waiting for the User
 
@@ -91,6 +91,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
 | T84 | [The Legacy of the First Beast Master](todo/to-clarify/overworld/T84-the-legacy-of-the-first-beast-master.md) | to-clarify | overworld |
 | T96 | [Progression and Economy](todo/to-clarify/project/T96-progression-and-economy.md) | to-clarify | project |
+| T131 | [The Skill Kit in the Game](todo/to-clarify/skills/T131-the-skill-kit-in-the-game.md) | to-clarify | skills |
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
 | T83 | [The Board of Each Region](todo/waiting/battle/T83-the-board-of-each-region.md) | waiting | battle |
 | T97 | [Catching With the Seal](todo/waiting/battle/T97-catching-with-the-seal.md) | waiting | battle |
@@ -111,7 +112,6 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T63 | [The Look of the Screens and Figures](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
 | T72 | [The Rebuild in a New Repository](todo/waiting/project/T72-the-rebuild-in-a-new-repository.md) | waiting | project |
 | T89 | [Keys in the Settings](todo/waiting/project/T89-keys-in-the-settings.md) | waiting | project |
-| T131 | [The Skill Kit in the Game](todo/in-progress/skills/T131-the-skill-kit-in-the-game.md) | in-progress | skills |
 | T99 | [Things move in the world](todo/open/inner_world/T99-things-move-in-the-world.md) | open | inner_world |
 | T101 | [The style of the world next to the monsters](todo/open/inner_world/T101-the-style-of-the-world-next-to-the-monsters.md) | open | inner_world |
 | T104 | [Every picture in the pixel look](todo/open/inner_world/T104-every-picture-in-the-pixel-look.md) | open | inner_world |

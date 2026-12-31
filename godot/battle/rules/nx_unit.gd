@@ -97,8 +97,6 @@ var rooted := false
 var flown := false
 ## Squares it has stepped in this turn.
 var walked := 0
-## In this turn: its skills have moved an enemy Copy (`chased`).
-var mauled := false
 ## A Copy that was swallowed: the index of who holds it and the round it comes back at the latest; -1: it is not.
 var inside := -1
 var out_at := 0
@@ -205,7 +203,6 @@ func copy_to(u: NxUnit) -> NxUnit:
 	u.rooted = rooted
 	u.flown = flown
 	u.walked = walked
-	u.mauled = mauled
 	u.inside = inside
 	u.out_at = out_at
 	if not (graves.is_empty() and u.graves.is_empty()):

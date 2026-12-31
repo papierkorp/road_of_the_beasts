@@ -246,7 +246,7 @@ func test_a_kept_monster_without_a_tree_gets_one_drawn() -> void:
 	_w._load(path)
 	var g: Dictionary = _w._homes[0].monsters[0].own
 	assert_array([g.rank, g.talent, g.heart, g.tree.size(), g.choices.size(), g.has("other"), Growth.left(g)]).is_equal([6, 3, true, 12, 0, false, 6])
-	assert_int(NxBuild.monster(g).skills.size()).is_equal(3)
+	assert_int(NxBuild.monster(g).skills.size()).is_equal(2)             # Surge and Strike
 	assert_array([_w._pasture.size(), _w._pasture[0].rank, _w._tamer.rank]).is_equal([1, 12, 7])
 	DirAccess.remove_absolute(path)
 

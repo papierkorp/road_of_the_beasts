@@ -6,8 +6,8 @@
 script = ExtResource("1")
 id = &"thornstrike"
 display_name = "Thorn Strike"
-kind = &"strike"
-category = Array[StringName]([&"attack/at_once"])
+kind = &"hold"
+category = Array[StringName]([&"hindering/hold", &"attack/at_once"])
 cost = 1
 damage = 0
 push = 0

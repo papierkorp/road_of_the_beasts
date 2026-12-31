@@ -467,11 +467,11 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 	var squares := b.area(u, card, dir)
 	if squares.is_empty():
 		return false
-	if dir > 0 and card.kind == &"surge" and card.push == 0 and card.shape in BattleTerms.OUTWARD and card.also in [&"", &"twin", &"shroud"]:
+	if dir > 0 and card.kind == &"surge" and card.push == 0 and card.shape in BattleTerms.OUTWARD and card.also in [&"", &"twin", &"shroud", &"turnround"]:
 		return false                            # the same squares whatever way it faces
 	if card.kind in BattleTerms.BOARD_KINDS or card.also in [&"cloud", &"cloud2", &"gate", &"gate2"]:      # around, or not aimed at all: once
 		return (dir == 0 or card.kind == &"rockburst") and squares.any(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c).side != u.side and not b.unit_at(c).statue)
-	if dir > 0 and card.kind == &"surge" and card.also in [&"cover", &"cover2"]:
+	if dir > 0 and card.kind == &"surge" and card.also in [&"cover", &"cover2"] and not NxBattle.does(card, &"stoop"):
 		return false                            # around it, whatever way it faces
 	if card.kind == &"breakoff":
 		return b._waiting_in(u, card, dir) != null
@@ -538,7 +538,7 @@ static func _key(b: NxBattle) -> Array:
 			used.sort()
 		key.append([x.index, x.alive, x.pos, x.hp, x.max_hp, x.max_ap, x.movement, x.speed, x.guard, x.still, x.boost, x.stride, x.held, x.haste, x.haste_next, x.pace_next,
 			x.grown, x.free_steps, x.chase, x.chases, x.gripped, x.gained if x.gained else null, x.stoked, x.risen, x.barbed, x.ebbing, x.bristling, x.via, x.bloomed, x.pending if x.pending else null,
-			x.delayed, x.shoved, x.ward, x.brace, x.flown, x.rooted, x.stepped, mini(x.walked, 2), x.fast, x.mauled, x.robbed,
+			x.delayed, x.shoved, x.ward, x.brace, x.flown, x.rooted, x.stepped, mini(x.walked, 2), x.fast, x.robbed,
 			x.sapped, x.cut, x.inside, x.spent if x.spent else null, x.graves if x.graves else null, x.next_copy, x.lost, x.ashes, x.sprout, used, 0 if x == u else x.ap, 0 if x == u else x.pace])
 	return key
 

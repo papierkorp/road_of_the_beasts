@@ -46,7 +46,7 @@ const KINDS := {
 	&"blast": "its Copy falls; hits own Copies too",
 	&"stand": "nothing moves it until its next turn",
 	&"split": "becomes two Copies with {d} HP and {r} Movement, from next round",
-	&"nourish": "its Copy falls; every other own Copy +{d} HP",
+	&"nourish": "every other own Copy +{d} HP, for good",
 	&"stoke": "next ◆ Surge {d} size larger",
 	&"barb": "next ◆ Surge while it waits: +{d} dmg to who comes into it",
 	&"ebb": "next ◆ Surge: {d} free step after announcing",
@@ -101,15 +101,15 @@ const ALSO := {
 	&"toward": "the Flow carries toward its Copy",
 	&"glide": "then +1 Movement",
 	&"moat": "around its Statue, not its Copy",
-	&"flank": "+1 dmg if another own Copy stands beside the target",
 	&"flowunder": "leaves a Flow under the target, the way it was pulled",
 	&"hold": "enemies hit are held",
 	&"block": "leaves Blocks on its free squares",
 	&"flow": "leaves Flows toward its Copy",
 	&"gather": "+2 AP in the turn it acts",
+	&"rouse": "+1 AP in the turn it acts",
 	&"flowon": "leaves Flows the way it faces",
 	&"embers": "+1 dmg once an own Copy has fallen",
-	&"held": "+1 dmg to who is held",
+	&"held": "+1 dmg to who is held already",
 	&"through": "runs through everyone, onto the last free square",
 	&"onward": "runs on over who falls",
 	&"back": "then runs back",
@@ -128,7 +128,7 @@ const ALSO := {
 	&"early": "−1 AP while it acts first in the round, 1 at least",
 	&"firm": "cannot be turned or broken off",
 	&"bigger": "+1 dmg to who has more HP than its Copy",
-	&"advance": "then its Copy goes to its furthest free square",
+	&"advance": "then its Copy goes to its furthest free square, straight ahead first",
 	&"home": "then its Copy returns beside its Statue",
 	&"reverse": "the target's waiting attack turns round",
 	&"hasten": "then +10 Speed next round",
@@ -145,16 +145,14 @@ const ALSO := {
 	&"lob": "on any square exactly {n} steps away",
 	&"lobany": "on any square 2 to {n} steps away",
 	&"geyser": "on a Flow within {n} steps",
-	&"guise": "from an enemy Copy within {n} steps, wherever it goes",
 	&"sail": "as it acts its Copy first sails ahead as far as free",
 	&"stoop": "as it acts its Copy first leaps up to {n} ahead, over everything",
 	&"steady": "1 size larger if its Copy has not stepped this turn",
-	&"chased": "−1 AP after its Copy has moved an enemy Copy this turn",
 	&"strider": "Movement pays for it before AP",
 	&"omen": "stays on its squares when its Copy moves",
 	&"reel": "on announcing: pulls enemy Copies in it 1 closer",
 	&"clutch": "on announcing: enemy Copies in it are held",
-	&"nailed": "on announcing: that enemy Copy is held",
+	&"turnround": "on announcing: waiting attacks of enemies in it turn round",
 	&"shake": "on announcing: pushes enemy Copies beside it 2 away",
 	&"afterstep": "after announcing: 1 free step",
 	&"splash": "light mark on the squares around it: 1 dmg",
@@ -162,7 +160,6 @@ const ALSO := {
 	&"breed": "fells an enemy Copy: its Statue calls a missing Copy",
 	&"breednow": "fells an enemy Copy: its Statue calls a missing one, which acts",
 	&"homeward": "then back beside its Statue; the next skill that hits it deals nothing",
-	&"ray": "up to the edge of the board",
 	&"spreads": "each use: 1 size larger for the battle",
 	&"rubble": "1 dmg to enemies on the 4 squares around too",
 	&"runs": "+1 dmg if it ran before it hit",
@@ -182,7 +179,6 @@ const ALSO := {
 	&"closed": "+1 dmg if another side of the target is blocked",
 	&"gate": "from its Statue",
 	&"gate2": "from its Statue and its Copy",
-	&"slower": "passes by who is faster than its Copy",
 	&"distant": "+1 dmg from 3 squares away on",
 }
 
@@ -246,8 +242,8 @@ const TRAITS := {
 	&"bloodup": "turn begins beside an enemy Copy: +2 AP",
 	&"pride": "Iron Mane takes off 2 and covers own Copies beside it",
 	&"onrush": "each hit on it: +2 Movement and +1 AP next turn",
-	&"bankedheat": "announced nothing: next ◆ Surge 1 size larger, 2 at most",
-	&"kilnwall": "announced nothing: −1 dmg taken until its next turn",
+	&"bankedheat": "on announcing: nothing moves it until its next turn",
+	&"kilnwall": "on announcing: −1 dmg taken until its next turn",
 	&"everhot": "the first ◆ Surge of each Copy is 2 sizes larger",
 	&"greatbear": "turn begins with 6 HP or more: another +2 AP",
 	&"longsleep": "a turn without steps and skills: +1 HP, 3 at most",
@@ -362,7 +358,7 @@ static func facts(c: Dictionary) -> String:
 			parts.append("%d Power" % maxi(NxBattle.HIT_POWER, int(c.get("hits", 1))))
 	if int(c.get("push", 0)) != 0:
 		parts.append(("push %d" if c.push > 0 else "pull %d") % absi(c.push))
-	if not c.kind in BattleTerms.NO_SHAPE and c.get("also", &"") != &"ray":
+	if not c.kind in BattleTerms.NO_SHAPE:
 		parts.append(SHAPES[c.shape])
 	return " · ".join(parts)
 

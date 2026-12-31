@@ -30,6 +30,11 @@ extends Resource
 @export var lesser := {}
 ## What it does besides (one of `BattleTerms.ALSO`); empty: nothing.
 @export var also: StringName = &""
+## What it does on top of that, more words of `BattleTerms.ALSO`; upgrades add theirs behind.
+@export var twists: Array[StringName] = []
+## An own announced attack that is the Surge of its monster: it stands in place of the attack of its Element, does what
+## that does besides too and takes its upgrades (`NxContent.own_card`). As a foreign entry it is a card of its own.
+@export var own_surge := false
 ## Tamer skills (docs/battle/tamer.md) have kinds of their own: terrain, nudge, rally, now, break, bolt, guard, trade,
 ## still; `damage` is then also what a Rally gives.
 ## The upgrades of an own skill, of the first skill of a Kin or of the attack of an Element, three at most: {name, effect,

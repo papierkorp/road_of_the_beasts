@@ -1,6 +1,6 @@
 # Monsters
 
-What a monster is and how it grows. The battle: [battle.md](battle.md).
+What a monster is, the mould of a [Statue and its Copies](battle.md#2-statue-and-copies), and how it grows.
 
 - **Status:** built; all of it working values that can change until played (T127).
 
@@ -14,17 +14,19 @@ What a monster is and how it grows. The battle: [battle.md](battle.md).
 | **Its tree and its talent** | what differs between two of one kind | drawn at spawn, seen when it is caught ([§6](#6-growth)) |
 | **The choices in its tree** | how it is played | made by the player |
 
-- **A monster is the mould of a Statue** whose Copies fight as it ([battle.md §2](battle.md#2-statue-and-copies)).
 - **129 monsters:** two for each pair of Kin and Element, and Voidgazer of the Void, which has no Element.
 - **Two attacks:** the Element gives the ◆ Surge, which can hit a guarded Statue; the Kin gives the ▲ Strike, which hurts Copies at once and takes 1 Power from an exposed Statue. Every monster knows both from the start.
 - **What belongs to whom:** a Kin has its own movement, an Element its own effect, and neither anything else. Turn, Hold, AP, Call and the light mark come with signature skills, passives and Statue traits alone.
-- **A signature skill is a ● Technique or, without a card, a ○ Nature.** It is of one of four kinds:** a hunter of Statues (one more announced attack, of an odd shape) · a hunter of Copies (damage at once, as much as a Strike, or 1 under a condition) · a body (more of a stat) · a trick (a rule of its own). The two monsters of a pair are of different kinds.
+- **A signature skill is one of three things:**
+  - **its own ◆ Surge,** with a shape, a place or an effect of its own. It stands for that of the Element and keeps its AP, damage, effect and upgrades;
+  - **a ● Technique,** for some a second announced attack;
+  - **a ○ Nature,** without a card.
 - **Every species begins alike:** 2 HP, 2 AP, 1 Movement, 1 Power. Its Speed, 1 to 100, is its own.
 - **One Statue, one Copy.** Only a few own masteries and the Split of the Swarm bring a second.
 
 ## 2. Kins
 
-The Kin says **who stands where:** a Strike, a passive and three Techniques that move in its own way, one of them no other Kin has. They deal no damage.
+The Kin says **who stands where:** a Strike, a passive and three Techniques that move in its own way, one of them unique, none with damage.
 
 **The Strike:** 2 AP, once a turn, at once, damage and exposure by [battle.md §5](battle.md#5-skills).
 
@@ -104,7 +106,7 @@ The pool of the Element holds one trait for the Statue ([§3](#3-elements)). It 
 
 **Every monster has a tree of its own,** drawn once, when it spawns, and seen whole from the start. A trial (T127).
 
-- **It starts with** its Strike, its Surge and its signature skill. Only these three take upgrades.
+- **It starts with** its Strike, its Surge and its signature skill, which may be that Surge. Only these take upgrades.
 - **Twelve ranks, one choice each,** in the order of the table. All that is chosen counts in battle: no storage, no slots.
 
 | Stage | Minor | Body | Major |
@@ -138,7 +140,7 @@ The pool of the Element holds one trait for the Statue ([§3](#3-elements)). It 
 | Gifted | 2 | 30 |
 | Blessed | 3 | 10 |
 
-**A foreign skill** is the signature skill of another monster in a weaker form: without its upgrades and mastery, a body with a smaller leap in its stat.
+**A foreign skill** is the signature skill of another monster in a weaker form: without its upgrades and mastery, an own Surge without the effect of an Element, a body with a smaller leap in its stat. An own Surge is one announced attack more for who takes it.
 
 ## 8. The Monsters
 

@@ -327,12 +327,12 @@ func test_what_grows_and_what_an_attack_leaves() -> void:
 	assert_int(x.units[2].hp).is_equal(4)
 	x = _duel([&"bankedheat", &"kilnwall"])
 	a = x.units[2]
-	x.end_turn()
-	assert_array([a.stoked, a.brace]).is_equal([1, true])
+	x.use_skill(3, 1)                                              # as it announces, until its next turn
+	assert_array([a.fast, a.brace]).is_equal([true, true])
 	_until_turn_of(x, a)
-	x.use_skill(3, 1)
-	assert_int(x.pending_area(a).size()).is_equal(2)
-	assert_int(a.stoked).is_equal(0)
+	assert_array([a.fast, a.brace]).is_equal([false, false])
+	x.end_turn()                                                   # nothing announced
+	assert_array([a.fast, a.brace]).is_equal([false, false])
 	x = _duel([&"uncoil", &"uncoilap", &"uncoilpush"])
 	a = x.units[2]
 	x.use_skill(3, 1)

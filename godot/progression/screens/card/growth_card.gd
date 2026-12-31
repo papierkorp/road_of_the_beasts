@@ -349,12 +349,15 @@ func _stats(parent: Control, g: Dictionary) -> void:
 	var u := NxBuild.monster(g)
 	parent.add_child(UiTheme.label("%d HP · %d AP · %d Power\n%d Movement · %d Speed" % [u.max_hp, u.max_ap, u.power, u.movement, u.speed], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
 	parent.add_child(UiTheme.title("In battle", 24))
-	for c in u.skills:
-		var skill := UiTheme.label(BattleTerms.skill_name(c), UiTheme.TEXT_SIZE, UiTheme.TEXT, true)
+	var own := NxContent.own_card(NxContent.species(g.species))
+	for c in ([own] if own.kind == &"passive" else []) + u.skills:      # a Nature is no card and stands here too
+		var skill := UiTheme.label(BattleTerms.skill_name(c) + (" · its own" if c.has("own") else ""), UiTheme.TEXT_SIZE, UiTheme.TEXT, true)
 		skill.mouse_filter = Control.MOUSE_FILTER_STOP
 		skill.tooltip_text = BattleTerms.card_text(c)
 		parent.add_child(skill)
 	for id in u.traits:
+		if own.gives.get("trait", "") == String(id):
+			continue
 		var trait_label := UiTheme.label(BattleTerms.TRAITS[id][0], UiTheme.SMALL, UiTheme.GOOD, true)
 		trait_label.mouse_filter = Control.MOUSE_FILTER_STOP
 		trait_label.tooltip_text = CardLines.trait_text(id)

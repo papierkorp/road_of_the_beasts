@@ -62,7 +62,7 @@ const SPECIAL_NEXT := {
 	&"spot": &"plus", &"broadside": &"longbroadside",
 }
 ## Announced attacks set on a square chosen on the board; they face nowhere.
-const PICK_ALSO: Array[StringName] = [&"lob", &"lobany", &"geyser", &"guise"]
+const PICK_ALSO: Array[StringName] = [&"lob", &"lobany", &"geyser"]
 ## Skills a Copy uses on itself: they face nowhere and take no square. What they give is in `damage`.
 const SELF_KINDS: Array[StringName] = [&"gather", &"grow", &"ward", &"tailwind", &"quicken",
 	&"stoke", &"barb", &"quills", &"ebb", &"stand", &"split", &"nourish"]
@@ -144,15 +144,15 @@ const ALSO := {
 	&"toward": "the Flow carries toward its Copy",
 	&"glide": "then its Copy has 1 Movement more",
 	&"moat": "around its Statue, not its Copy",
-	&"flank": "1 more damage if another own Copy stands beside the target",
 	&"flowunder": "leaves a Flow under who it pulled, the way it was pulled",
 	&"hold": "an enemy Copy it strikes cannot step in its next turn",
 	&"block": "leaves a Block on every free square it took",
 	&"flow": "leaves a Flow toward its Copy on the squares it took",
 	&"gather": "its Copy has 2 AP more in the turn it acts",
+	&"rouse": "its Copy has 1 AP more in the turn it acts",
 	&"flowon": "leaves a Flow the way it faces on the squares it took",
 	&"embers": "1 more damage once an own Copy has fallen in this battle",
-	&"held": "1 more damage to who is held",
+	&"held": "1 more damage to who is held already",
 	&"through": "strikes everyone in its way and stops on the last free square",
 	&"onward": "runs on over who falls",
 	&"back": "then runs back to where it began",
@@ -171,7 +171,7 @@ const ALSO := {
 	&"early": "costs 1 AP less while its Copy acts first in the round, never less than 1",
 	&"firm": "nothing turns it or breaks it off",
 	&"bigger": "1 more damage to who has more HP than its Copy",
-	&"advance": "then its Copy stands on the furthest free square of it",
+	&"advance": "then its Copy stands on the furthest free square of it, straight ahead if it can",
 	&"home": "then its Copy returns to the first free square beside its Statue",
 	&"reverse": "the waiting attack of who it strikes faces the other way",
 	&"hasten": "then its Copy has 10 Speed more in the next round",
@@ -188,16 +188,14 @@ const ALSO := {
 	&"lob": "on any square exactly {n} steps away",
 	&"lobany": "on any square 2 to {n} steps away",
 	&"geyser": "on a Flow you choose, {n} steps away at most",
-	&"guise": "goes out from an enemy Copy you choose, {n} steps away at most, wherever that one goes",
 	&"sail": "as it acts its Copy first sails between them, as far as the way is free",
 	&"stoop": "as it acts its Copy first leaps over everything onto the furthest free square within {n} ahead",
 	&"steady": "1 size larger if its Copy has not stepped in the turn it is announced",
-	&"chased": "costs 1 AP less after its Copy has moved an enemy Copy in this turn",
 	&"strider": "Movement pays for it before AP, as for a step",
 	&"omen": "stays on its squares, wherever its Copy goes",
 	&"reel": "as it is announced it pulls every enemy Copy in it 1 closer",
 	&"clutch": "as it is announced, enemy Copies in it cannot step in their next turn",
-	&"nailed": "as it is announced, that enemy Copy cannot step in its next turn",
+	&"turnround": "as it is announced, the waiting attack of every enemy Copy in it turns round",
 	&"shake": "as it is announced it pushes every enemy Copy beside its Copy 2 away",
 	&"afterstep": "after it is announced its Copy may take 1 free step, and the squares go with it",
 	&"splash": "a light mark on the 4 squares around: 1 damage to a Copy, no Power from a Statue",
@@ -205,7 +203,6 @@ const ALSO := {
 	&"breed": "if it fells an enemy Copy, its Statue calls a Copy it misses at once",
 	&"breednow": "if it fells an enemy Copy, its Statue calls a Copy it misses at once, and that one takes a turn at the end of the round, in which it announces nothing",
 	&"homeward": "then its Copy returns to the first free square beside its Statue, and the next skill that strikes it deals nothing",
-	&"ray": "everyone on the line ahead, up to the edge of the board",
 	&"spreads": "each time it is used it is 1 size larger for the rest of the battle",
 	&"rubble": "enemies on the 4 squares around the one it falls on take 1 damage too",
 	&"runs": "1 more damage if it ran before it struck",
@@ -225,7 +222,6 @@ const ALSO := {
 	&"closed": "1 more damage if another side of the target is closed by the edge, a Block or a Copy",
 	&"gate": "goes out from its Statue",
 	&"gate2": "goes out from its Statue and from its Copy",
-	&"slower": "passes by who is faster than its Copy",
 	&"distant": "1 more damage if the target is 3 squares away or more",
 }
 
@@ -329,8 +325,8 @@ const TRAITS := {
 	&"pride": ["Pride", "Iron Mane takes 2 off a blow, and works for the own Copies beside it too"],
 	&"ironskin": ["Iron Scales", "no blow takes more than 1 HP from it"],
 	&"onrush": ["Onrush", "has 2 Movement and 1 AP more in its next turn for each blow"],
-	&"bankedheat": ["Banked Heat", "after a turn in which it announces nothing its next Surge is 1 size larger, 2 at most"],
-	&"kilnwall": ["Kiln Wall", "after a turn in which it announces nothing it takes 1 less damage until its next turn"],
+	&"bankedheat": ["Heavy Hearth", "as it announces an attack, nothing moves it until its next turn"],
+	&"kilnwall": ["Kiln Wall", "as it announces an attack, it takes 1 less damage until its next turn"],
 	&"everhot": ["Furnace Heart", "the first Surge of each of its Copies is 2 sizes larger"],
 	&"strongback": ["Bear Strength", "has 1 AP more in a turn it begins with 3 HP or more"],
 	&"bearstand": ["Broad Back", "is not moved more than 1 square while it has 3 HP or more"],
@@ -558,6 +554,7 @@ static func _card_text(c: Dictionary, brief: bool) -> String:
 				parts.append("rushes up to %d squares straight through everyone in its way, onto the last free square" % c.reach)
 				if c.damage > 0:
 					parts.append("%d damage to each" % c.damage)
+				parts.append_array(also_texts(c.merged({also = &""}, true)))
 				return " · ".join(parts)
 			parts.append(("rush %d" % c.reach) if brief else "rushes %s straight; the first monster in the way is struck" % ("1 square" if int(c.reach) == 1 else "up to %d squares" % c.reach))
 		&"leap":
@@ -620,8 +617,7 @@ static func _card_text(c: Dictionary, brief: bool) -> String:
 				parts.append("%d damage" % c.damage)
 			if c.push > 0:
 				parts.append("pushes %d" % c.push)
-			if ALSO.has(c.get("also", &"")):
-				parts.append(ALSO[c.also])
+			parts.append_array(also_texts(c))
 			return " · ".join(parts)
 		&"tide":
 			parts.append("at once · %severy Flow on the board turns the way it faces" % ("lays a Flow on the square ahead, then " if int(c.reach) > 0 else ""))
@@ -688,7 +684,7 @@ static func _card_text(c: Dictionary, brief: bool) -> String:
 			parts.append("itself · needs more than %d Power · gives up its Copy for two with %d HP and %s, on its square and one beside it · they act from the next round on and do not split" % [NxBattle.FALL_POWER, c.damage, "no Movement" if int(c.reach) == 0 else "%d Movement" % c.reach])
 			return " · ".join(parts)
 		&"nourish":
-			parts.append("itself · gives up its Copy · every other own Copy gets %d HP" % c.damage)
+			parts.append("itself · every other own Copy gets %d HP and keeps it" % c.damage)
 			return " · ".join(parts)
 		&"stoke":
 			parts.append("itself · its next Surge is %s larger" % ("1 size" if c.damage == 1 else "%d sizes" % c.damage))
@@ -775,7 +771,7 @@ static func _card_text(c: Dictionary, brief: bool) -> String:
 		parts.append("pushes %d" % c.push)
 	elif c.push < 0:
 		parts.append("pulls %d" % -c.push)
-	if c.kind != &"dash" and c.kind != &"leap" and c.get("also", &"") != &"ray":
+	if c.kind != &"dash" and c.kind != &"leap":
 		parts.append(shape)
 	parts.append_array(also_texts(c))
 	return " · ".join(parts)

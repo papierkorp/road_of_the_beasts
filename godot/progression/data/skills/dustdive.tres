@@ -14,4 +14,5 @@ push = 0
 shape = &"ring"
 reach = 2
 also = &"stoop"
-upgrades = Array[Dictionary]([{"name": "Quick Dust Dive", "effect": "cost", "value": 1, "speed": 2}, {"name": "Long Dust Dive", "effect": "reach", "value": 1, "category": "movement/leaps"}, {"name": "Fierce Dust Dive", "effect": "damage", "value": 1}])
+own_surge = true
+upgrades = Array[Dictionary]([{"name": "Quick Dust Dive", "effect": "cost", "value": 1, "speed": 2}, {"name": "Long Dust Dive", "effect": "reach", "value": 1, "category": "movement/leaps"}])

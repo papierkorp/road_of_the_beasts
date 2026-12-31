@@ -2,17 +2,17 @@
 
 **Announce and push:** turn-based, deterministic, nothing hidden.
 
-- **Status:** [built](../../godot/README.md). Decided: announce and push (§1), Statues as ghosts (§2), three against three on 7 × 7 and the loss with the last Statue (§4), Movement new in every turn (§3), no healing, auras or traps (§5). All else are working values pending play (T123).
+- **Status:** [built](../../godot/README.md). Decided: announce and push (§1), Statues as ghosts (§2), three against three on 7 × 7, the loss with the last Statue (§4), Movement new in every turn (§3), no healing, auras or traps (§5). All else: working values (T123).
 
 ## 1. The Idea
 
-- **Each monster has a Statue with Power.** A side that loses its last Statue loses the battle (§4).
-- **Two ways to fell a Statue:** announce attacks on it, or fell its Copies and follow up with a Kin Strike. Both take its Power and they add up.
+- **Each monster has a Statue with Power.** Who loses the last one loses the battle (§4).
+- **Two ways to fell a Statue:** announce attacks on it, or fell its Copies and follow up with a Kin Strike. Both take its Power.
 - **A push or Strike acts at once.** An announced attack acts at the start of its Copy's next turn. Others can leave, push the attacker or push someone into its squares.
 
 ## 2. Statue and Copies
 
-A Statue has one Copy. Split and a few masteries allow a second. Split requires enough Power for the Statue to survive the loss of the original Copy.
+A Statue has one Copy. Split and a few masteries allow a second. For Split the Statue needs the Power to survive the loss of the first Copy.
 
 **The Statue:**
 
@@ -50,7 +50,7 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 
 - **A round:** each living Copy acts once, highest Speed first. Ties favour side one, then team order, then earlier Copy.
 - **Speed changes** of up to ±20 apply next round only.
-- **An extra turn** (by a trait) comes at the end of the round, after every Copy has had its own. **Nothing is announced in an extra turn:** its attack would act before anyone could answer it.
+- **An extra turn** (by a trait) comes at the end of the round, after every Copy has had its own. **Nothing is announced in it:** nobody could answer the attack.
 - **Round start:** the edge may fall, then due Copies come.
 - **The start of a turn, in this order:** a Flow under it carries it · its announced attack acts, from where it now stands · a Bolt of its tamer strikes ([tamer.md](tamer.md)) · it gets its AP and its Movement.
 - **In a turn,** in any order and as often as the AP allow:
@@ -67,9 +67,9 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 |---|---|
 | Plain | nothing |
 | Block | blocks steps and pushes; skills pass over it. **A push or a pull moves it,** always 1 square, if the square behind it is free. What lies under it stays, and a Flow carries it 1 square on. An announced attack breaks every Block in its squares, before anyone is moved |
-| Flow | has a direction. A Copy that enters is carried 1 square that way, at once; **a Flow carries a Copy once per action.** It carries the Copy alone: no row moves, and a square that is not free keeps the Copy where it is. A Copy still standing on it at the start of its own turn is carried again, before its announced attack acts. Flow Step prevents this only on voluntary steps. A Flow carries no Statue. Announced attacks clear uncovered Flows in their shape, not in light marks, before their effects |
+| Flow | has a direction. A Copy that enters is carried 1 square that way, at once, **once per action,** alone: no row moves, and a square that is not free keeps it where it is. A Copy still standing on it at the start of its own turn is carried again, before its announced attack acts. Flow Step prevents this only on voluntary steps. A Flow carries no Statue. Announced attacks clear uncovered Flows in their shape, not in light marks, before their effects |
 
-- **What lies on a board** (working values): 3 Blocks and 3 Flows on 7 × 7, 2 and 2 on 5 × 5, each on a square drawn for it alone, anywhere.
+- **What lies on a board** (working values): 3 Blocks and 3 Flows on 7 × 7, 2 and 2 on 5 × 5, each on a random square of its own.
 
 **The edge falls:** at the start of round 6 and of every third round after it the outermost ring of the board falls, with all that stands on it, Statues too, whatever guards it: 7 × 7 becomes 5 × 5, then 3 × 3, then one square; 5 × 5 becomes 3 × 3, then one square. The ring is marked in the round before.
 
@@ -80,9 +80,9 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 | Word | What it is |
 |---|---|
 | ▲ Strike | the attack at once of the Kin, a rush with some |
-| ◆ Surge | the announced attack of the Element |
-| ● Technique | every other card; one that is announced says so |
-| ○ Nature | a signature skill without a card: it always works |
+| ◆ Surge | the announced attack of the Element; some monsters have an own one, same effect |
+| ● Technique | every other card, or a second announced attack |
+| ○ Nature | a signature skill that always works, without a card |
 
 The [shapes](monsters.md#4-pools-and-shapes).
 
@@ -92,7 +92,7 @@ The [shapes](monsters.md#4-pools-and-shapes).
 | **Announced attack** | at the start of its Copy's next turn | damage and perhaps a push or pull; **announcing it ends the turn** |
 | **Rush** | at once | the Copy runs straight up to its range and enters every square on the way; it strikes the first in the way and stops |
 | **Announced rush** | at the start of its Copy's next turn | a rush that strikes hard; it first breaks the Blocks on its way; announcing it ends the turn |
-| **Terrain** | at once | Free Plain squares of its shape become a Block, or a Flow that carries the way the skill faces. Some lay a Flow under a Copy too |
+| **Terrain** | at once | free Plain squares of its shape become a Block, or a Flow the way the skill faces. Some lay a Flow under a Copy too |
 | **Moving another** | at once | Throw: the Copy ahead lands behind the user, if that is free · Drive: pushes it square by square and follows · Drag: it comes along on every step of this turn · Usher: the nearest other own Copy goes as far as the way is free |
 | **Changing place** | at once | Swap: with the first movable Copy in its shape, or an own Copy anywhere · Join: to a free square beside an own Copy or its Statue · Leap over: the furthest free square in range, over everything |
 | **Turn** | at once | the announced attack of every Copy in its shape now faces the way this skill faces |
@@ -129,7 +129,7 @@ The [shapes](monsters.md#4-pools-and-shapes).
 
 **The announced attack:**
 
-- Its squares are marked on the board with its damage until it acts; arrows show the Flows it will leave.
+- Its squares show its damage until it acts, arrows the Flows it will leave.
 - **It belongs to its Copy, not to the squares:** it keeps its direction, moves with the Copy, whoever moves that, and lapses when it falls.
 - Signature skills and the Void can turn it, even if its Copy cannot move, delay it, take it over or break it off.
 
@@ -138,7 +138,7 @@ The [shapes](monsters.md#4-pools-and-shapes).
 - A struck Copy moves away from the user, the way the skill faces; a skill that takes the squares around its user pushes outward, and who stands on a diagonal there is struck and not moved. A pull moves toward the user.
 - **A push moves a row one square at a time;** if anything stops it, nobody advances that step.
 - **A pull moves no row:** what stands between the pulled Copy and the user blocks.
-- **What holds a Copy against a push, a pull and a Flow:** for a turn Roots of the Kin Flora and the upgraded Guard of the tamer ([tamer.md](tamer.md)); a few passives and masteries.
+- **What holds a Copy against a push, a pull and a Flow:** for a turn Roots of the Kin Flora and the upgraded Guard of the tamer ([tamer.md](tamer.md)); a few Natures, passives and masteries.
 - **Who takes no damage can always be moved:** while a Copy takes none, from all skills or those of one kind, what holds it does not work, but for the upgraded Guard.
 - **Order inside a skill:** damage first, the fallen leave, then the others move, the one furthest along first.
 
@@ -152,4 +152,4 @@ See [tamer.md](tamer.md).
 
 ## 8. Opponents
 
-Settings → Battle AI changes planning from the next turn, with the same stats and rules. Easy uses one skill a turn and no tamer, Normal two with one by the tamer at most, Hard all; steps are free of these limits. **Easy and Normal overlook things,** Easy more often and by more, but always take a win. Hard overlooks nothing and thinks of the answer.
+Settings → Battle AI changes how it plans from the next turn, never stats or rules. A turn has one skill on Easy, without tamer, two on Normal, one by the tamer at most, all on Hard; steps are free. **Easy and Normal overlook things,** Easy more, but never a win in reach. Hard overlooks nothing and thinks of the answer.

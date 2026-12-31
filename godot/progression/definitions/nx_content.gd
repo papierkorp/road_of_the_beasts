@@ -167,9 +167,23 @@ static func strike(sp: NxMonster) -> StringName:
 	return tree(sp.kin).strike
 
 
-## The announced attack of its Element; empty for the Void.
+## The announced attack of its Element, or its own that takes the place of it; empty for the Void.
 static func attack(sp: NxMonster) -> StringName:
-	return tree(sp.element).skills[0] if sp.element != &"" else &""
+	if sp.element == &"":
+		return &""
+	return sp.signature if skill(sp.signature).own_surge else tree(sp.element).skills[0]
+
+
+## The own skill of a monster as it has it: one that is its Surge does what the attack of its Element does besides, and
+## what is its own on top.
+static func own_card(sp: NxMonster) -> Dictionary:
+	var c := card(sp.signature)
+	c.own = true
+	if attack(sp) == sp.signature:
+		c.elem = true
+		c.twists.push_front(c.also)
+		c.also = skill(tree(sp.element).skills[0]).also
+	return c
 
 
 ## The node that teaches a skill.
@@ -326,6 +340,11 @@ static func problems() -> Array[String]:
 				out.append("skill %s: the upgrade %s changes Speed by more than 3" % [id, up.name])
 			if up.effect in ["also", "twist"] and not BattleTerms.ALSO.has(StringName(up.value)):
 				out.append("skill %s: the upgrade %s does the unknown %s" % [id, up.name, up.value])
+		if s.own_surge and (s.kind != &"surge" or s.also == &"" and SHAPE_NEXT.has(s.shape)):
+			out.append("skill %s: is a Surge and brings nothing of its own" % id)
+		for word in s.twists:
+			if not BattleTerms.ALSO.has(word):
+				out.append("skill %s: %s on top is unknown" % [id, word])
 		if s.also != &"" and not (BattleTerms.AIDS if s.kind == &"aid" else BattleTerms.ALSO).has(s.also):
 			out.append("skill %s: %s besides is unknown" % [id, s.also])
 		for given: Dictionary in [s.gives, s.lesser]:
@@ -453,7 +472,7 @@ static func foreign_card(id: StringName) -> Dictionary:
 static func card(id: StringName) -> Dictionary:
 	var s := skill(id)
 	return {id = s.id, name = s.display_name, kind = s.kind, cost = s.cost, damage = NxBattle.BLOW if _blows.has(id) else s.damage, push = s.push,
-		category = s.category, shape = s.shape, reach = s.reach, lays = s.lays, hits = s.hits, also = s.also, uses = s.uses, gives = s.gives, twists = [] as Array[StringName]}
+		category = s.category, shape = s.shape, reach = s.reach, lays = s.lays, hits = s.hits, also = s.also, uses = s.uses, gives = s.gives, twists = s.twists.duplicate()}
 
 
 ## Whether everything a node names still exists: a monster keeps its tree, also when a skill or a word is gone since.

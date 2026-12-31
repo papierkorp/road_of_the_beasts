@@ -31,9 +31,10 @@ static func unit(sp: NxMonster, stage := 1, choices: Array = []) -> NxUnit:
 	if own.kind == &"passive":            # no card: what it is by itself
 		_give(u, own.gives, stage < 2)
 	else:
-		u.skills.append(NxContent.card(sp.signature))
-		u.skills[-1]["own"] = true
+		u.skills.append(NxContent.own_card(sp))
 	for id in NxContent.innate(sp):
+		if id == sp.signature:            # its own skill is its Surge
+			continue
 		u.skills.append(NxContent.card(id))
 		if id == NxContent.attack(sp):
 			u.skills[-1]["elem"] = true
@@ -47,7 +48,7 @@ static func unit(sp: NxMonster, stage := 1, choices: Array = []) -> NxUnit:
 			continue
 		if e.kind == "active":
 			u.skills.append((NxContent.foreign_card if e.side == "foreign" else NxContent.card).call(StringName(e.node.target)))
-		for part: Dictionary in [e.node.merged({target = String(e.on)}, true) if e.node.has("pool") else e.node] + e.node.get("more", []):      # a node may do a second thing
+		for part: Dictionary in [e.node.merged({target = String(NxContent.attack(sp) if e.node.pool == "elem" else NxContent.strike(sp))}, true) if e.node.has("pool") else e.node] + e.node.get("more", []):      # a node may do a second thing
 			_apply_node(u, part)
 	var taught := NxContent.tree(sp.kin).skills
 	for c in u.skills:                     # what the passives of its Kin work on

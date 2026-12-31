@@ -15,7 +15,7 @@ static func rules() -> Array:
 		["Your first battle", [
 			"Destroy the enemy's last [b]Statue[/b] to win. Your Statues call [b]Copies[/b] to fight for them.",
 			"Step with Movement, then AP. Spend AP on skills. End your turn when ready.",
-			"[b]◆ Surge[/b] · an announced attack: mark squares and end your turn. Hit Copies and Statues there at the start of your next turn.",
+			"[b]◆ Surge[/b] · an announced attack: mark squares and end your turn. Hit Copies and Statues there at the start of your next turn. Some species have a Surge of their own.",
 			"Step out of danger, push an enemy into the marks or push the attacker to move its attack. Allies can be hit too.",
 			"[b]▲ Strike[/b] · hit Copies immediately. Each fallen Copy normally costs its Statue %d Power." % NxBattle.FALL_POWER,
 			"[b]! Exposed[/b] · no living Copy protects this Statue. A Strike can now take %d Power directly. At zero Power the Statue falls." % NxBattle.EXPOSED_POWER,
@@ -38,7 +38,7 @@ static func rules() -> Array:
 			"Unused AP and Movement expire at turn end. Movement gained outside your turn counts next turn.",
 		]],
 		["Damage and protection", [
-			"▲ Strike: the attack at once of a Kin (body). ◆ Surge: the announced attack of an Element (power). ● Technique: every other card; one that is announced says so. A rush can be a Strike.",
+			"▲ Strike: the attack at once of a Kin (body). ◆ Surge: the announced attack of an Element (power); some species have an own one with the same effect. ● Technique: every other card; one that is announced says so. A rush can be a Strike.",
 			"Only ▲ can take Power directly at once. A swallowed Copy is still alive and protects its Statue.",
 			"A Copy protects against a simultaneous hit even if it falls. A rush that continues past it checks protection again when it reaches the Statue.",
 			"Split pays for the original Copy when it splits. Losing the resulting Copies costs no further Power.",

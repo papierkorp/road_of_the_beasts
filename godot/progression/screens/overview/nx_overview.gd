@@ -237,7 +237,7 @@ static func _species() -> String:
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		rows.append([picture(id, 64), "[b]%s[/b]" % sp.display_name, NxContent.tree_name(sp.kin), _element(sp), " + ".join(NxContent.innate(sp).map(func(a: StringName) -> String: return NxContent.skill(a).display_name)), sp.speed,
-			BattleTerms.skill_name(NxContent.card(sp.signature)), " or ".join(sp.masteries.map(func(m: Dictionary) -> String: return m.name)), " or ".join(sp.ways.map(func(w: Dictionary) -> String: return w.name))])
+			BattleTerms.skill_name(NxContent.own_card(sp)), " or ".join(sp.masteries.map(func(m: Dictionary) -> String: return m.name)), " or ".join(sp.ways.map(func(w: Dictionary) -> String: return w.name))])
 	t += _head("The monsters") + _table(["", "Monster", "Kin", "Element", "From the start", "Speed", "Signature skill", "Mastery (one of)", "Ways to play it"], rows)
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
@@ -247,7 +247,7 @@ static func _species() -> String:
 		var body := NxContent.body_bonus(sp)
 		if body != "":
 			t += "Body bonus from Foundation · " + body + "\n"
-		t += "Signature skill [b]%s[/b]: %s\n" % [BattleTerms.skill_name(NxContent.card(sp.signature)), BattleTerms.card_text(NxContent.card(sp.signature), true)]
+		t += "Signature skill%s [b]%s[/b]: %s\n" % [", its Surge" if NxContent.attack(sp) == sp.signature else "", BattleTerms.skill_name(NxContent.own_card(sp)), BattleTerms.card_text(NxContent.own_card(sp), true)]
 		for w: Dictionary in sp.ways:
 			t += "[b]%s[/b]: %s\n" % [w.name, w.text]
 		t += _nodes(NxContent.own_nodes(sp))
@@ -341,6 +341,9 @@ static func _skills() -> String:
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		where[sp.signature] = ["%s (signature skill)" % sp.display_name]
+		if NxContent.attack(sp) == sp.signature:
+			words[sp.signature] = &"surge"
+			where[sp.signature] = ["%s (signature skill, its Surge, with the effect of %s)" % [sp.display_name, _element(sp)]]
 	for id in NxContent.kin_ids() + NxContent.element_ids():
 		var tree: NxTree = NxContent._trees[id]
 		for k in tree.skills.size():
