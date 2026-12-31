@@ -1034,7 +1034,7 @@ func use_skill(i: int, dir: int, at := NOWHERE) -> bool:
 		return true
 	if card.kind == &"surge" or card.kind == &"leap":
 		u.pending = {skill = i, dir = dir}.merged(settled(u, card, dir, at))
-		var free := (u.ebbing if card.get("elem", false) else (1 if card.get("twists", []).has(&"afterstep") else 0)) + _body_announces(u)
+		var free := int(card.get("twists", []).has(&"afterstep")) + (u.ebbing if card.get("elem", false) else 0) + _body_announces(u)
 		if card.kind == &"surge":
 			u.via = -1
 		if card.get("elem", false):

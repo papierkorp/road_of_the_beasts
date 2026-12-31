@@ -1111,6 +1111,53 @@ func test_wind_begins_where_it_chooses_and_long_wind_a_square_further() -> void:
 	assert_array(x.picks(x.units[2], x.units[2].skills[0], 0)).is_equal([Vector2i(3, 1), Vector2i(3, 0)])
 
 
+## A monster as it grows, at Foundation, with the entries `ids` of its pools learned, against one that stands in the corner.
+func _grown(species: StringName, ids: Array) -> NxBattle:
+	var pools := NxDrawnTree._pools(NxContent.species(species))
+	var all: Array = pools.up + pools.strong + pools.passive + pools.mastery
+	var choices := ids.map(func(id: String) -> Dictionary: return all.filter(func(e: Dictionary) -> bool: return e.id == id)[0])
+	var a := NxBuild.monster({species = species, rank = 3, choices = choices})
+	a.speed = 100
+	var b := _monster("B", 1, [&"push"])
+	for m: NxUnit in [a, b]:
+		m.set_meta(&"at_start", 1)
+	var x := _battle(a, b)
+	x.units[2].pos = Vector2i(3, 4)
+	x.units[3].pos = Vector2i(0, 0)
+	return x
+
+
+func test_gliding_wind_gives_a_free_step_after_the_attack_of_the_element() -> void:
+	var elem := func(c: Dictionary) -> bool: return c.has("elem")
+	var x := _grown(&"galehound", [])                              # without it the turn ends with the announcement
+	x.use_skill(x.units[2].skills.find_custom(elem), 0)
+	assert_array([x.units[2].pending.is_empty(), x.units[2].free_steps, x.active().index]).is_equal([false, 0, 3])
+	x = _grown(&"galehound", ["elem_up1"])
+	var u := x.units[2]
+	var pace := u.pace
+	x.use_skill(u.skills.find_custom(elem), 0)
+	assert_array([x.active().index, u.free_steps, x.can_step(1)]).is_equal([2, 1, true])
+	x.step(1)                                                      # one, and the turn is over
+	assert_array([u.pos, u.pace, u.free_steps, x.active().index]).is_equal([Vector2i(4, 4), pace, 0, 3])
+	x = _grown(&"galehound", ["elem_up1"])                         # not taken it lapses
+	x.use_skill(x.units[2].skills.find_custom(elem), 0)
+	x.end_turn()
+	assert_array([x.units[2].pos, x.units[2].free_steps, x.active().index]).is_equal([Vector2i(3, 4), 0, 3])
+	x = _grown(&"kitespirit", ["elem_up1", "own_mastery"])         # with the step of Flutter two
+	x.use_skill(x.units[2].skills.find_custom(elem), 0)
+	assert_int(x.units[2].free_steps).is_equal(2)
+
+
+func test_ember_wings_gives_a_free_step_after_fire_spit_alone() -> void:
+	for own: bool in [true, false]:
+		var x := _grown(&"emberspit", ["own_mastery2"])
+		x.use_skill(x.units[2].skills.find_custom(func(c: Dictionary) -> bool: return c.has("own" if own else "elem")), 0)
+		assert_array([x.units[2].pending.is_empty(), x.units[2].free_steps, x.active().index]).is_equal([false, 1, 2] if own else [false, 0, 3])
+		if own:
+			x.step(1)                                              # one square: Long Stride adds none to it
+			assert_array([x.units[2].pos, x.active().index]).is_equal([Vector2i(4, 4), 3])
+
+
 func test_thunder_marks_a_second_square_and_shadow_turns_as_it_announces() -> void:
 	var x := _duel([&"thunderstrike"])
 	var a := x.units[2]

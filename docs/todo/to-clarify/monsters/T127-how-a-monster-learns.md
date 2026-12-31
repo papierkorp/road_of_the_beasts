@@ -50,7 +50,7 @@ About ten, half at rank 3 and half at rank 12: is the whole tree read at a glanc
 
 ## To do
 
-- **Gliding Wind does nothing:** `nx_battle.gd` counts only the free steps of Ebb for an attack of the Element and passes over `afterstep`. It touches every Wind monster (Galehound and Bellwarden in the test set).
+- **A free step after an announcement is not shown:** the hint of the battle names only AP and Movement (“0 AP · N Movement”), with Gliding Wind, Ebb and own skills alike.
 - **Entries without effect:** Wind-Sown of Seedspinner; Long Whip and Wide Roots of Flora both make the line 3 long, so the second is lost.
 - A step of a body knot can be lost to the most a stat can be, when the body or an upgrade gives it too: look at it once played.
 - Upgrades no monster is offered (76) and the shared skill Leech Tide, which no pool holds, stay in the data: use them when the pools are completed, else delete them.
