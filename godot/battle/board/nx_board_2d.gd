@@ -379,11 +379,13 @@ func _draw_plate(n: Node2D, u: NxUnit) -> void:
 
 ## What the aimed skill would do to a figure, above it.
 func _draw_aim_mark(n: Node2D, u: NxUnit, y: float) -> void:
-	var hits: Dictionary = aim.get("hits", {})
-	if hits.has(u.index):
-		var mark := ("−%d" % hits[u.index]) + (" ✕" if u.index in aim.get("falls", []) else "")
-		var ms := int(_t * 0.26)
+	var mark: String = aim.get("outcomes", {}).get(u.index, "")
+	if not mark.is_empty():
+		var ms := int(_t * 0.19)
 		var mw := _title.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, ms).x
+		if mw > _t * 0.96:
+			ms = maxi(1, int(ms * _t * 0.96 / mw))
+			mw = _title.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, ms).x
 		var at := Vector2(-mw / 2.0, y + _t * 0.3)
 		n.draw_string_outline(_title, at, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, ms, 10, UiTheme.PAPER_LIGHT)
 		n.draw_string(_title, at, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, ms, UiTheme.CINNABAR)

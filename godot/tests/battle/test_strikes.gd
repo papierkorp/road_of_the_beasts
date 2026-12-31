@@ -257,3 +257,50 @@ func test_an_announced_attack_takes_the_power_on_its_card() -> void:
 		y._strike(y.units[2], c, NORTH)
 		assert_int(y.units[1].hp).is_equal(3 - x[1])
 	assert_array([NxBattle.HIT_POWER, NxBattle.FALL_POWER, NxBattle.BLOW]).is_equal([1, 1, 1])
+
+
+func test_preview_distinguishes_simultaneous_and_sequential_power_loss() -> void:
+	for id in [&"thornwhip", &"teardown"]:
+		var x := _duel(id, [Vector2i(3, 1)])
+		x.units[2].pos = Vector2i(3, 2)
+		x.units[3].hp = 1
+		var card: Dictionary = x.units[2].skills[0]
+		if id == &"teardown":
+			card.reach = 2
+		assert_str(BattleTerms.skill_mark(card)).is_equal("▲")
+		var p := x.preview(0, NORTH)
+		assert_str(BattleTerms.aim_outcome(x.units[3], p.units[3])).is_equal("HP 1→0 ✕")
+		assert_str(BattleTerms.aim_outcome(x.units[1], p.units[1])).is_equal("Power 3→2" if id == &"thornwhip" else "Power 3→1")
+		assert_str(BattleTerms.aim_outcome(x.units[0], p.units[0])).is_empty()
+		x.use_skill(0, NORTH)
+		assert_int(p.units[1].hp).is_equal(x.units[1].hp)
+
+
+func test_preview_marks_statue_lost_with_its_copy() -> void:
+	var x := _duel(&"thornwhip", [Vector2i(3, 1)])
+	x.units[2].pos = Vector2i(3, 2)
+	x.units[1].hp = 1
+	x.units[3].hp = 1
+	var p := x.preview(0, NORTH)
+	assert_str(BattleTerms.aim_outcome(x.units[1], p.units[1])).is_equal("Power 1→0 ✕")
+	assert_str(BattleTerms.skill_mark({own = true, kind = &"surge"})).is_equal("◉")
+	assert_str(BattleTerms.skill_mark({elem = true})).is_equal("◆")
+	assert_str(BattleTerms.skill_mark({kind = &"strike"})).is_empty()
+	assert_str(BattleHelp.rules_text()).contains("! Exposed")
+
+
+func test_battle_help_opens_on_basics_and_can_show_each_section() -> void:
+	var screen = load("res://battle/screen/battle.tscn").instantiate()
+	add_child(screen)
+	screen._show_rules()
+	var layer: Node = screen.get_node("Rules")
+	var picker: OptionButton = layer.find_children("*", "OptionButton", true, false)[0]
+	var body: RichTextLabel = layer.find_children("*", "RichTextLabel", true, false)[0]
+	assert_str(body.text).is_equal(BattleHelp.rules_text(0))
+	var sections := BattleHelp.rules()
+	for i in sections.size():
+		picker.item_selected.emit(i)
+		assert_str(body.text).contains(sections[i][0])
+	picker.item_selected.emit(picker.item_count - 1)
+	assert_str(body.text).is_equal(BattleHelp.rules_text())
+	screen.free()

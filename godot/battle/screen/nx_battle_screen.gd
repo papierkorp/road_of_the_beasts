@@ -149,7 +149,7 @@ func _set_next() -> void:
 	var p: Dictionary = b.placing[0]
 	var what: String = "the Statue of %s" % p.mould.name
 	_view.steps = {}
-	_view.aim = {dirs = [b.place_squares()], cells = [], hits = {}, moves = {}, falls = []}
+	_view.aim = {dirs = [b.place_squares()], cells = [], moves = {}}
 	_hint.text = "%sSet %s: tap a marked square." % ["Side %d: " % (p.side + 1) if _human[1] else "", what]
 	if b.fallen_lose == 2 and _setup.teams[0].size() == 3 and _setup.teams[1].size() == 3:
 		_hint.text += " Fell two Statues to win."
@@ -336,15 +336,22 @@ func _skill_face(card: Dictionary, cost: int, faded: bool, picked := false, left
 	tag.add_theme_stylebox_override("panel", plate)
 	row.add_child(tag)
 	var name := Label.new()
-	name.text = "%s · %d AP" % [card.name, cost] + ("" if left < 0 else " ×%d" % left)
+	name.text = BattleTerms.skill_name(card)
 	name.clip_text = true
-	if name.text.length() > 15:               # a long name still fits half the panel
+	if name.text.length() > 9:               # a long name still fits half the panel
 		name.add_theme_font_size_override("font_size", 17)
 	if picked:                                # the button is bronze through: its name in lacquer
 		name.add_theme_color_override("font_color", UiTheme.LACQUER)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(name)
+	var price := Label.new()
+	price.text = "%d AP" % cost + ("" if left < 0 else " ×%d" % left)
+	price.add_theme_font_size_override("font_size", 17)
+	price.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if picked:
+		price.add_theme_color_override("font_color", UiTheme.LACQUER)
+	row.add_child(price)
 	return row
 
 
@@ -377,6 +384,11 @@ func _show_rules() -> void:
 	title.add_theme_font_size_override("font_size", 26)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(title)
+	var section := OptionButton.new()
+	for part: Array in BattleHelp.rules():
+		section.add_item(part[0])
+	section.add_item("All rules")
+	bar.add_child(section)
 	var close := Button.new()
 	close.text = "Close"
 	close.custom_minimum_size = Vector2(110, 48)
@@ -392,8 +404,12 @@ func _show_rules() -> void:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.add_theme_font_size_override("normal_font_size", 21)
 	text.add_theme_font_size_override("bold_font_size", 21)
-	text.text = BattleHelp.rules_text()
+	text.text = BattleHelp.rules_text(0)
 	scroll.add_child(text)
+	section.item_selected.connect(func(index: int) -> void:
+		text.text = BattleHelp.rules_text(-1 if index == section.item_count - 1 else index)
+		scroll.scroll_vertical = 0
+	)
 
 
 func _button(parent: Control, text: String, action: Callable) -> Button:
@@ -560,7 +576,7 @@ func _picked_text() -> String:
 	var card: Dictionary = u.skills[_aim_skill]
 	if not BattleTerms.SHAPE_TITLES.has(card.shape) or card.kind in BattleTerms.NO_SHAPE:
 		return ""
-	return "\n%s\n[b]%s · %s[/b]\n%s" % [UiTheme.parting(), card.name, BattleTerms.SHAPE_TITLES[card.shape], BattleHelp.shape_picture(card.shape)]
+	return "\n%s\n[b]%s · %s[/b]\n%s" % [UiTheme.parting(), BattleTerms.skill_name(card), BattleTerms.SHAPE_TITLES[card.shape], BattleHelp.shape_picture(card.shape)]
 
 
 ## What lies on a square: its terrain and the announced attacks that will take it.
@@ -569,7 +585,7 @@ func _square_text(c: Vector2i) -> String:
 		return ""
 	var lines: Array[String] = []
 	match b.ground(c):
-		NxBattle.BLOCK: lines.append("[b]Block[/b] · blocks steps and pushes · a push moves it 1 square")
+		NxBattle.BLOCK: lines.append("[b]Block[/b] · blocks steps and pushes · push or pull 1 square if free")
 		NxBattle.FLOW_N, NxBattle.FLOW_E, NxBattle.FLOW_S, NxBattle.FLOW_W:
 			lines.append("[b]Flow[/b] · carries 1 square %s, on entering and at the start of a turn" % NxBattle.DIR_NAMES[b.ground(c) - NxBattle.FLOW_N])
 	if b.edge_round() > 0 and b.on_edge(c):
@@ -588,6 +604,9 @@ func _square_text(c: Vector2i) -> String:
 			lines.append("[color=#%s][b]%s[/b] of %s[/color] · %s" % [col, card.name, u.name, what])
 		elif c in b.pending_light(u):
 			lines.append("[color=#%s][b]%s[/b] of %s[/color] · a light mark: 1 damage to a Copy, no Power from a Statue" % [col, b.pending_card(u).name, u.name])
+	for bolt in b.bolts:
+		if c in bolt.cells:
+			lines.append("[b]%s[/b] · %d damage to Copies at the start of %s’s next turn" % [bolt.name, bolt.damage, b.units[bolt.unit].name])
 	if lines.is_empty():
 		return ""
 	return "\n%s\n[color=#%s]This square[/color]\n%s" % [UiTheme.parting(), UiTheme.ACCENT.to_html(false), "\n".join(lines)]
@@ -942,7 +961,7 @@ func _refresh() -> void:
 		x.custom_minimum_size = Vector2(0, 60)
 		x.toggle_mode = true
 		x.button_pressed = i == _aim_skill
-		x.tooltip_text = BattleTerms.card_text(card)
+		x.tooltip_text = BattleTerms.skill_name(card) + " · " + BattleTerms.card_text(card)
 		x.disabled = not mine or not b.can_use(i)
 		x.pressed.connect(_pick_skill.bind(i))
 		_skills.add_child(x)
@@ -1004,9 +1023,9 @@ func _refresh() -> void:
 	_view.steps = {}
 	_view.aim = {}
 	if _aim_seal:
-		_view.aim = {dirs = [b.seal_targets()] if _aim_cells.is_empty() else [], cells = [] if _aim_cells.is_empty() else b.seal_area(_aim_cells[0]), hits = {}, moves = {}, falls = []}
+		_view.aim = {dirs = [b.seal_targets()] if _aim_cells.is_empty() else [], cells = [] if _aim_cells.is_empty() else b.seal_area(_aim_cells[0]), moves = {}}
 	if mine and _aim_tamer >= 0:
-		var aim := {dirs = [], cells = [], hits = {}, moves = {}, falls = []}
+		var aim := {dirs = [], cells = [], moves = {}}
 		if _aim_cells.is_empty():
 			aim.dirs = [b.tamer_targets(_aim_tamer)]
 		else:
@@ -1026,7 +1045,7 @@ func _refresh() -> void:
 				_view.steps[b.step_square(dir)] = {cost = b.step_cost(dir), movement = b.step_movement(dir)}
 	if mine and _aim_skill >= 0:
 		var card: Dictionary = u.skills[_aim_skill]
-		var aim := {dirs = [], cells = [], hits = {}, moves = {}, falls = []}
+		var aim := {dirs = [], cells = [], moves = {}}
 		var here := _own_square(card)
 		for dir in 4:
 			aim.dirs.append([here] if here.x >= 0 and dir == 0 else ([] if here.x >= 0 else b.area(u, card, dir)))
@@ -1064,24 +1083,33 @@ func _refresh() -> void:
 			_hint.text = "%s: tap one of the marked squares." % b.tamer().skills[_aim_tamer].name
 		else:
 			_hint.text = "Tap the second square."
+		if b.tamer().skills[_aim_tamer].kind == &"bolt":
+			var linked := b.bolt_owner(b.tamer_side())
+			if linked != null:
+				_hint.text += " Fires at the start of %s’s next turn." % linked.name
 	elif _aim_skill < 0:
 		_hint.text = "Endless AP and Movement" if _setup.showcase else "%d AP · %d Movement" % [u.ap, u.pace]
 	else:
 		var picked: Dictionary = u.skills[_aim_skill]
-		_hint.text = "%s: %s\n%s" % [picked.name, BattleTerms.card_text(picked, true), "Tap the side it shall face." if _aim_dir < 0 else "Tap one of the marked squares." if _aim_fixed and _aim_at.x < 0 else ("Tap the marked square or confirm." if _own_square(picked).x >= 0 else "Tap again or confirm.")]
+		_hint.text = "%s: %s\n%s" % [BattleTerms.skill_name(picked), BattleTerms.card_text(picked, true), "Tap the side it shall face." if _aim_dir < 0 else "Tap one of the marked squares." if _aim_fixed and _aim_at.x < 0 else ("Tap the marked square or confirm." if _own_square(picked).x >= 0 else "Tap again or confirm.")]
+		if picked.kind in [&"surge", &"leap"] and not b.aiming and _aim_dir >= 0:
+			_hint.text += " Preview assumes no response."
 	_view.refresh()
 
 
 ## Fills `aim` with what the copy `p` of the battle shows: damage, falls and where monsters end up.
 func _foresee(p: NxBattle, aim: Dictionary) -> void:
-	for e in p.events:
-		if e.type == "damage":
-			aim.hits[e.unit] = aim.hits.get(e.unit, 0) + int(e.amount)
-		elif e.type == "fall":
-			aim.falls.append(e.unit)
+	aim.outcomes = {}
 	for k in b.units.size():
-		if b.units[k].alive and p.units[k].pos != b.units[k].pos:
-			aim.moves[k] = p.units[k].pos
+		var before := b.units[k]
+		var after := p.units[k]
+		if not before.alive:
+			continue
+		if after.alive and after.pos != before.pos:
+			aim.moves[k] = after.pos
+		var mark := BattleTerms.aim_outcome(before, after)
+		if not mark.is_empty():
+			aim.outcomes[k] = mark
 
 
 func _card_text(u: NxUnit) -> String:
@@ -1090,15 +1118,14 @@ func _card_text(u: NxUnit) -> String:
 	if u.rank != "":
 		t += "[color=#%s]%s[/color]\n" % [UiTheme.ACCENT.to_html(false), u.rank]
 	if u.statue:
-		var left := "none is due"
-		if b.round_no > 0 and b.exposed(u):
-			t += "[b]! Exposed[/b] · a Kin Strike takes %d Power at once.\n" % NxBattle.EXPOSED_POWER
+		var count := b.copies_of(u)
+		t += "[b]Power %d/%d[/b] · Copies %d/%d\n" % [u.hp, u.max_hp, count, u.copies]
+		if b.round_no > 0:
+			t += "[b]! Exposed[/b] · ▲ Strike −%d Power\n" % NxBattle.EXPOSED_POWER if b.exposed(u) else "[b]Protected by living Copies[/b] · ▲ Strike cannot take Power directly\n"
 		if u.next_copy > 0:
-			left = "the next at the start of round %d" % maxi(u.next_copy, b.round_no + 1)
-		return t + "[b]Power[/b] %d/%d · an announced attack takes at least %d, a fallen Copy of it %d · %s
-Copies: %d of %d · %s (a missing one comes after %d rounds)
-At zero Power it falls. %s" % [u.hp, u.max_hp, NxBattle.HIT_POWER, NxBattle.FALL_POWER, _plinth_text(u.mould),
-			b.copies_of(u), u.copies, left, u.copy_rounds, "Its Copies vanish."] + _statue_traits(u)
+			t += "Next call: start of round %d if space permits.\n" % maxi(u.next_copy, b.round_no + 1)
+		t += "Announced hit: Power loss on card. Fallen Copy: −%d Power (except Split offspring). At zero, all its Copies vanish.\n" % NxBattle.FALL_POWER
+		return t + _plinth_text(u.mould) + _statue_traits(u)
 	if not b.units.has(u):                    # a monster before its Statue stands
 		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Movement[/b] %d · [b]Speed[/b] %d\nIts Statue: [b]Power[/b] %d · %d %s · a missing one comes after %d rounds\n" % [u.max_hp, u.max_ap, u.movement, u.speed, u.power, u.copies, "Copy" if u.copies == 1 else "Copies", u.copy_rounds]
 	else:
@@ -1146,7 +1173,7 @@ At zero Power it falls. %s" % [u.hp, u.max_hp, NxBattle.HIT_POWER, NxBattle.FALL
 		if u.bloomed > 0:
 			t += "The attack of its Element is %d larger\n" % u.bloomed
 		if u.grown > 0:
-			t += "Its own skill is %d wider\n" % u.grown
+			t += "Its signature skill is %d wider\n" % u.grown
 		if u.burning > 0:
 			t += "[color=#%s]Falls at the end of %s turn (Burn Out)[/color]\n" % [UiTheme.WARN.to_html(false), "its next" if u.burning == 2 else "this"]
 		if u.boost != 0:
@@ -1162,12 +1189,12 @@ At zero Power it falls. %s" % [u.hp, u.max_hp, NxBattle.HIT_POWER, NxBattle.FALL
 	if not u.skills.is_empty():
 		t += "\n"
 	for card in u.skills:
-		t += name % card.name + "%s · %s\n" % [" ◉" if card.get("own", false) else (" ◆" if card.get("elem", false) else (" ▲" if card.get("strike", false) else "")), BattleTerms.card_text(card, true)]
+		t += name % BattleTerms.skill_name(card) + " · " + BattleTerms.card_text(card, true)
 	return t
 
 
 ## How a Statue of this monster can be moved, as its hover says it.
 static func _plinth_text(m: NxUnit) -> String:
 	if not m.statue_moves:
-		return "is never moved"
-	return "its own side can push and pull it 1 square per action"
+		return "Immune to pushes, pulls and Flows."
+	return "Allies can push or pull it 1 square per action."

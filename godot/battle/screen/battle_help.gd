@@ -4,50 +4,44 @@ extends RefCounted
 ## battle, and pages of the overview.
 
 const TERRAIN := [
-	["Plain", "nothing"],
-	["Block", "blocks steps and pushes; skills pass over it; a push or a pull moves it 1 square; a Flow carries it; an announced attack breaks it"],
-	["Flow", "carries a Copy that enters 1 square its way, once per action, and again at the start of its turn, before its announced attack acts · the Copy alone: no row moves, and a square not free keeps it · announced attacks clear Flows"],
+	["Plain", "open ground"],
+	["Block", "an obstacle over Plain or Flow. It blocks steps and pushes. Skills reach past it. Moving it reveals the ground underneath. A Block moved onto a Flow slides one more square if free."],
+	["Flow", "carries an entering Copy one square along the arrow, once per action. It carries again at turn start, before attacks. A blocked exit stops it. Statues stay put."],
 ]
 
 
-## Every rule in short points: [title, lines] each.
 static func rules() -> Array:
 	return [
-		["The aim", [
-			"Every monster has a [b]Statue[/b] with [b]Power[/b] · a side has lost with its last Statue",
-			"Announce attacks on a Statue, or fell its Copies and follow up with a Strike",
-			"A Statue has no turn · it calls a [b]Copy[/b] of its monster, and the Copy fights",
-			"Nothing is rolled · nothing is hidden · the board shows what will happen",
+		["Your first battle", [
+			"Destroy the enemy's last [b]Statue[/b] to win. Your Statues call [b]Copies[/b] to fight for them.",
+			"Step with Movement, then AP. Spend AP on skills. End your turn when ready.",
+			"[b]◆ Announced attack[/b] · mark squares and end your turn. Hit Copies and Statues there at the start of your next turn.",
+			"Step out of danger, push an enemy into the marks or push the attacker to move its attack. Allies can be hit too.",
+			"[b]▲ Strike[/b] · hit Copies immediately. Each fallen Copy normally costs its Statue %d Power." % NxBattle.FALL_POWER,
+			"[b]! Exposed[/b] · no living Copy protects this Statue. A Strike can now take %d Power directly. At zero Power the Statue falls." % NxBattle.EXPOSED_POWER,
+			"[b]◉ Signature skill[/b] · unique to the species. Check its card for timing and effects.",
 		]],
-		["Statue and Copies", [
-			"[b]Power[/b] · an announced attack takes %d from the Statue, or as much as its card says · an own Copy that falls takes %d · at 0 the Statue falls and its Copies vanish" % [NxBattle.HIT_POWER, NxBattle.FALL_POWER],
-			"A Statue is never moved; only a Copy of a Spirit can change places with its own (Passage)",
-			"[b]The Element[/b] of a monster has something for its Statue",
-			"A Copy has [b]HP[/b], [b]AP[/b], [b]Movement[/b] and [b]Speed[/b], the skills its monster carries and its passives",
-			"A Statue has one Copy at a time · one that fell comes again after 2 rounds · a few monsters can learn to have two",
-			"Before round 1 the Statues are set by hand, on any free Plain square · the slowest monster's first, the fastest's last",
-			"A Copy comes at the start of a round, beside its Statue: north, west, south, east, the first free square · none while all four are taken",
-					]],
-		["Damage", [
-			"Skills and what they leave behind hurt · no push and no edge of a Block does",
-			"Damage comes from the [b]Strike[/b] of a Kin ▲, the announced attack of an Element ◆ and some own skills ◉ · the other skills of Kins and Elements deal none",
-			"[b]A Strike or an own attack at once[/b]: %d damage to a Copy, more by its upgrades · what else hurts at once deals %d" % [NxBattle.BLOW, NxBattle.AT_ONCE_MOST],
-			"[b]! Exposed[/b] · a Statue without a living Copy loses %d Power directly to a Kin Strike ▲ · other instant attacks cannot hit it · a Copy felled by the same Strike still protects it" % NxBattle.EXPOSED_POWER,
-			"[b]A light mark[/b] (Fire, Thunder): 1 damage to a Copy, no Power from a Statue",
-			"[b]An announced attack[/b]: its damage to Copies and [b]%d Power from a Statue[/b], more where its card says so · it acts at the start of its Copy's next turn: one turn to answer it" % NxBattle.HIT_POWER,
-			"A skill hits everyone in its squares, the own side too",
-			"A Copy at 0 HP falls · its Statue calls every Copy it misses when its rounds are over",
+		["Statues and Copies", [
+			"A new monster starts with 1 Power. Growth sets its starting Power for each battle. Statues take no turns.",
+			"Before round 1 place Statues on free Plain, slowest first. Passage swaps a Spirit Copy with its Statue. Wandering Pearl lets allies move their Statue one square per action.",
+			"A Copy at 0 HP falls. Normally a fall in round 3 means a return at the start of round 5. Check the Statue for the next attempt.",
+			"All missing Copies try to return together. Try north, west, south, east in order. If blocked, retry each round.",
+			"A fallen Statue takes its Copies and their attacks with it. Losing both sides' last Statues together is a draw.",
 		]],
 		["Round and turn", [
-			"A round: every Copy one turn, the highest Speed first · a tie: side one first; inside a side the earlier monster, then the earlier Copy",
-			"Start of a turn, in order: a Flow carries it → its announced attack acts → a Bolt strikes → it gets its AP and its Movement",
-			"In a turn, in any order: step · skill · end the turn",
-			"An extra turn (Last Call) comes at the end of the round · nothing is announced in it",
-			"Four directions, never diagonal",
+			"Round start: the edge falls if due, then missing Copies due back arrive.",
+			"Each Copy acts once, highest Speed first. Ties: side one, then team order, then earlier Copy. Last Call adds a turn at the end without announcements.",
+			"Turn start: Flow → announced attack → linked Bolt → AP and Movement.",
+			"Start with 2 HP, 2 AP and 1 Movement before growth. Step onto a free neighbour in four directions. Spend 1 Movement per step, then 1 AP per step.",
+			"Unused AP and Movement expire at turn end. Movement gained outside your turn counts next turn.",
 		]],
-		["Steps", [
-			"Onto a free neighbouring square",
-			"Costs 1 Movement while any is left, then 1 AP · Movement is new in every turn, and what is left of it is lost",
+		["Damage and protection", [
+			"▲ marks the instant attack of a Kin (body), ◆ the announced attack of an Element (power). A rush can be a Strike. Check the symbol.",
+			"Only ▲ can take Power directly at once. A swallowed Copy is still alive and protects its Statue.",
+			"A Copy protects against a simultaneous hit even if it falls. A rush that continues past it checks protection again when it reaches the Statue.",
+			"Split pays for the original Copy when it splits. Losing the resulting Copies costs no further Power.",
+			"An announced attack takes the Power on its card. A light mark deals 1 damage to Copies only. Pushes and ground alone deal no damage.",
+			"Aim to see HP and Power before → after. ✕ means the figure falls or vanishes. Announced attacks assume nobody intervenes.",
 		]],
 		["Skills", [
 			"Cost: the AP on the card · each skill once per turn · faces one of four directions",
@@ -59,46 +53,47 @@ static func rules() -> Array:
 			"[b]Throw[/b] · who is ahead lands behind the user, if that square is free",
 			"[b]Drive[/b] · pushes who is ahead square by square and follows",
 			"[b]Drag[/b] · takes hold of who is ahead: it comes along on every step of this turn",
-			"[b]Swap[/b] · changes places with the first Copy in its shape",
-			"[b]Leap over[/b] · lands on the furthest free square, over Copies and Blocks",
+			"[b]Swap[/b] · changes places with the first movable Copy in its shape",
+			"[b]Leap over[/b] · lands on the furthest free square, over all obstacles",
+			"[b]Join[/b] · move beside an allied Copy or your Statue",
 			"[b]Turn[/b] · announced attacks in its shape now face its way, an ally's too",
 			"[b]Hold[/b] · an enemy cannot step in its next turn · of three turns at most one is held",
-			"[b]Self[/b] · for its own Copy: AP, Movement, Speed, cover, or something for the next attack of its Element",
+			"[b]Self[/b] · for its own Copy: AP, Movement, Speed, cover, an immovable stance or something for the next attack of its Element",
 			"[b]Once a battle[/b] · counted for all Copies of a monster together",
 			"[b]Given up[/b] · a skill that gives up its Copy: it falls as any other, and its Statue calls the next one",
-			"Speed changed by a skill counts in the next round alone, 20 at most · every species has its own Speed · hastened, an announced attack may act before the other side has another turn",
-			"Stolen AP are missing in the next turn, 1 a turn at most · stolen Movement too",
+			"Speed changed by a skill counts in the next round alone, up or down by at most 20 · every species has its own Speed · hastened, an announced attack may act before the other side has another turn",
+			"Stolen AP and Movement are missing next turn. Only AP theft is capped at 1 per turn.",
 		]],
 		["The announced attack", [
 			"Its squares are marked with its damage until it acts",
 			"Hover over a Copy or marked square to highlight the attack and its source. Other marks: light marks as a broken frame, arrows where it will leave Flows",
-			"Every Element has its own, ◆ · its own skill ◉ may be one more",
+			"Delay postpones an enemy attack one turn. Break off cancels it. Take over makes it yours and ends your turn.",
 			"A Flow under its Copy carries it first: the marks show where the attack will act",
 			"Belongs to its Copy, not to the squares: moves with it, keeps its direction",
 			"Push its Copy and the attack moves",
-			"Breaks every Block in its squares, before anyone is moved",
+			"Before movement, clears uncovered Flows and breaks Blocks in its main area. Light marks do neither.",
 			"Lapses when its Copy falls",
 		]],
 		["Push and pull", [
 			"Push: away from the user · around the user: outward · pull: toward the user",
 			"[b]A push moves the whole row[/b]: what stands in the way is pushed on, and what stands behind it",
-			"The edge, a Block, a Statue and a Copy held by Guard end a row · nothing hurts",
+			"If the edge, a Block or an immovable figure stops the row, nobody advances that step. Stand and upgraded Guard can hold a Copy.",
 			"A pull moves no row: what stands between blocks",
-			"A Block in the squares of a push or pull moves too: always 1 square",
+			"A Block in the squares of a push or pull moves too: 1 square if free. Around the user, diagonal targets are hit but stay put.",
 			"Order inside a skill: damage → the fallen leave → the others move, the furthest first",
 		]],
 		["The board", [
 			"7 × 7 · one against one: 5 × 5 · no sides",
-			"A square: one terrain · at most one occupant: a Statue or a Copy",
+			"Plain or Flow underfoot. A square holds at most one Block, Statue or Copy.",
 		] + TERRAIN.map(func(r: Array) -> String: return "[b]%s[/b]: %s" % [r[0], r[1]])],
 		["The edge falls", [
 			"Start of round %d, then every %d rounds: the outermost ring falls with all on it, Statues too" % [NxBattle.EDGE_FIRST, NxBattle.EDGE_EVERY],
 			"The ring is marked the round before",
-			"7 × 7 → 5 × 5 → 3 × 3 → one square · no battle outlasts round %d" % (NxBattle.EDGE_FIRST + 2 * NxBattle.EDGE_EVERY),
+			"7 × 7 → 5 × 5 → 3 × 3 → one square. Duels start at 5 × 5 and shrink twice.",
 		]],
 		["The tamer", [
 			"A tamer skill: in the turn of an own Copy, from round 2 on · costs no AP · a few per battle, Stillness counts as two",
-			"Bolt: announced · strikes the Copies on its squares at the start of a turn · a Statue loses nothing",
+			"Bolt hits Copies only, once at the start of the linked Copy’s next turn. It lapses if that Copy falls.",
 			"Guard: a Copy takes no damage until its next turn · by its upgrade it is not pushed or pulled either · Bodyguard still lets it fall",
 			"Quick Hand: in an enemy's turn, after its start, before its first action",
 			"Against a wild monster: the Seal, once a battle · its Copy falls on it, or its Statue falls while its Copy stands on it: caught",
@@ -106,9 +101,10 @@ static func rules() -> Array:
 	]
 
 
-static func rules_text() -> String:
+static func rules_text(section := -1) -> String:
 	var t := ""
-	for part: Array in rules():
+	var parts := rules()
+	for part: Array in (parts if section < 0 else [parts[section]]):
 		t += "\n[font_size=26][color=#%s][b]%s[/b][/color][/font_size]\n" % [UiTheme.ACCENT.to_html(false), part[0]]
 		for line: String in part[1]:
 			t += "  •  %s\n" % line

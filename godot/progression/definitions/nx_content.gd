@@ -537,7 +537,7 @@ static func node_text(n: Dictionary) -> String:
 static func _upgrade_text(n: Dictionary) -> String:
 	var on: String = {elem = "an announced attack", kin = "a Strike or a skill that moves someone", strike = "its Strike"}[n.pool]
 	if n.pool == "strike" and n.effect == "damage":
-		on += " or its own attack at once"
+		on += " or its instant signature attack"
 	match n.effect:
 		"damage": return "%s: +%d damage to a Copy" % [on, n.value]
 		"push": return "%s: moves who it strikes %d further" % [on, n.value]

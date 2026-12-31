@@ -212,7 +212,7 @@ static func _nodes(nodes: Array, sp: NxMonster = null) -> String:
 
 
 static func _species() -> String:
-	var t := "A monster is a member of one Kin (its body) and one Element (its power). It has one Statue and one Copy at a time. It has its own skill ◉, always with it, and two attacks: the Strike of its Kin ▲, which hurts Copies at once, and the announced attack of its Element ◆, which hits Statues. A Strike takes 1 Power from an exposed Statue with no living Copy. Each species begins with one basic attack and must carry at least one. As it grows it fills slots from the pools of its Kin, its Element and its own.\n"
+	var t := "A monster is a member of one Kin (its body) and one Element (its power). It normally has one Statue and one Copy. It has its signature skill ◉, always with it, and two possible basic attacks: the Strike of its Kin ▲, which hurts Copies at once, and the announced attack of its Element ◆, which hits Statues. A Strike takes 1 Power from an exposed Statue with no living Copy. Each species begins with one basic attack and must carry at least one. As it grows it fills slots from the pools of its Kin, its Element and its own.\n"
 	# the grid: Kins down, Elements across
 	var grid: Array = []
 	var heads: Array = [""]
@@ -234,7 +234,7 @@ static func _species() -> String:
 		var sp := NxContent.species(id)
 		rows.append([picture(id, 64), "[b]%s[/b]" % sp.display_name, NxContent.tree_name(sp.kin), _element(sp), " + ".join(NxContent.attacks(sp).filter(func(a: StringName) -> bool: return NxContent.innate(sp).has(a)).map(func(a: StringName) -> String: return NxContent.skill(a).display_name)), sp.speed,
 			NxContent.skill(sp.signature).display_name, " or ".join(sp.masteries.map(func(m: Dictionary) -> String: return m.name)), " or ".join(sp.ways.map(func(w: Dictionary) -> String: return w.name))])
-	t += _head("The monsters") + _table(["", "Monster", "Kin", "Element", "First attack", "Speed", "Own skill ◉", "Mastery (one of)", "Ways to play it"], rows)
+	t += _head("The monsters") + _table(["", "Monster", "Kin", "Element", "First attack", "Speed", "Signature skill ◉", "Mastery (one of)", "Ways to play it"], rows)
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		t += _head("%s  ·  %s, %s" % [sp.display_name, NxContent.tree_name(sp.kin), _element(sp)])
@@ -269,7 +269,7 @@ static func _members(branch: StringName) -> String:
 
 
 static func _kins() -> String:
-	var t := "The Kin is the body: its Strike ▲ hurts at once (2 AP, %d damage to a Copy, nothing to a Statue), its other skills move itself and others and deal no damage. Its pool: three skills, two upgrades that go on a Strike or any skill of the monster that moves someone, three for the Strike (its damage may go on an own attack at once instead), and a passive.\n" % NxBattle.BLOW
+	var t := "The Kin is the body: its Strike ▲ hurts at once (2 AP, %d damage to a Copy, 1 Power to an exposed Statue), its other skills move itself and others and deal no damage. Its pool: three skills, two upgrades that go on a Strike or any skill of the monster that moves someone, three for the Strike (its damage may go on an instant signature attack instead), and a passive.\n" % NxBattle.BLOW
 	t += _special(NxContent.kin_ids(), "Kin")
 	for id in NxContent.kin_ids():
 		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)]) + "[i]%s[/i]\n" % NxContent.tree(id).special
@@ -297,12 +297,12 @@ static func _elements() -> String:
 
 
 static func _pool() -> String:
-	var t := "A monster can have one foreign entry in its slots. When it spawns it draws as many to choose from as its talent says (%s: 1 · %s: 2 · %s: 3), out of the own skills of other monsters. They are weaker here: without upgrades and masteries, with 1 damage at once, and with a smaller leap in a stat. A Lotus Pool at its home adds the two skills of the Element in whose zone it stands.\n\n" % NxContent.TALENT_NAMES
+	var t := "A monster can have one foreign entry in its slots. When it spawns it draws as many to choose from as its talent says (%s: 1 · %s: 2 · %s: 3), out of the signature skills of other monsters. They are weaker here: without upgrades and masteries, with 1 damage at once, and with a smaller leap in a stat. A Lotus Pool at its home adds the two skills of the Element in whose zone it stands.\n\n" % NxContent.TALENT_NAMES
 	var rows: Array = []
 	for n in NxContent.tree_nodes(NxContent.SPECIAL_POOL):
 		var whose := NxContent.species_ids().filter(func(id: StringName) -> bool: return NxContent.species(id).signature == StringName(n.target))
 		rows.append([NxContent.node_kind(n), "[b]%s[/b]" % n.name, _signs(NxCategory.of(n)), NxContent.node_text(n), ", ".join(whose.map(func(id: StringName) -> String: return NxContent.species(id).display_name))])
-	return t + _table(["Kind", "Entry", "Category", "What it does", "Own skill of"], rows)
+	return t + _table(["Kind", "Entry", "Category", "What it does", "Signature skill of"], rows)
 
 
 static func _growth() -> String:
@@ -327,12 +327,12 @@ static func _growth() -> String:
 		seen[n.name] = true
 		rows.append([n.name, n.text])
 	t += _head("Training") + "A training is one step on a stat, or two steps on one for one step of another; a step is %d HP, %d Movement, %d AP or %d Power. A trade is paid with natural stats and training alone, keeping at least %d HP, %d Movement, %d AP and %d Power. Nothing goes above %d HP, %d Movement, %d AP and %d Power, whatever gives it.\n" % (Training.STEP + Training.LEAST + Training.MOST) + _table(["Training", "Change"], rows)
-	t += _head("Battle slots") + "Start with 3 active and 1 passive. Its own skill always takes an active place, or none if it is no card; the others are chosen, a Strike or an announced attack among them. Breakthroughs add active, passive, active. Very good feng shui adds a flexible place. Store unused skills for later.\n"
+	t += _head("Battle slots") + "Start with 3 active and 1 passive. Its signature skill always takes an active place, or none if it is no card; the others are chosen, a Strike or an announced attack among them. Breakthroughs add active, passive, active. Very good feng shui adds a flexible place. Store unused skills for later.\n"
 	rows = []
 	var names := {own = "Its own", kin = "Kin", element = "Element", stats = "Stats"}
 	for branch: String in Growth.HELP:
 		rows.append(["[b]%s[/b]" % names[branch], Growth.HELP[branch][1]])
-	t += _head("At home") + "A Training Ground grants another training from Foundation, and a second with harmony from Core. It favours Kin offers on matching ground. A matching grade 2 zone favours Element, a landmark favours own skills and a Lotus Pool favours foreign skills. Two harmonious neighbours add a skill option and a flexible slot. Unsupported choices rest until their requirements return. The Heart gives one resident all basic pools and both training bonuses. A Pavilion grants one tamer rise, two with harmony. A second build needs %s and %s.\n" % [Growth.TWO_BUILDS[0][2], Growth.TWO_BUILDS[1][2]] + _table(["Pool", "Opens it"], rows)
+	t += _head("At home") + "A Training Ground grants another training from Foundation, and a second with harmony from Core. It favours Kin offers on matching ground. A matching grade 2 zone favours Element, a landmark favours signature skills and a Lotus Pool favours foreign skills. Two harmonious neighbours add a skill option and a flexible slot. Unsupported choices rest until their requirements return. The Heart gives one resident all basic pools and both training bonuses. A Pavilion grants one tamer rise, two with harmony. A second build needs %s and %s.\n" % [Growth.TWO_BUILDS[0][2], Growth.TWO_BUILDS[1][2]] + _table(["Pool", "Opens it"], rows)
 	rows = []
 	for k in 3:
 		rows.append(["[b]%s[/b]" % NxContent.TALENT_NAMES[k], k + 1, "%d of 100" % NxContent.TALENT_ODDS[k]])
@@ -381,7 +381,7 @@ static func _parts() -> Array:
 	return out
 
 
-## Every node there is by its category, and how the Kins, the Elements and the own skills spread over them.
+## Every node there is by its category, and how the Kins, the Elements and the signature skills spread over them.
 static func _categories() -> String:
 	var t := "Every skill and every node has a category: what it adds. “A push costs 1 AP less” adds AP and is Tempo. A second one stands beside it where a node does two things. The nodes of the monsters come first, those of the tamer stand by themselves at the end.\n"
 	var groups := BattleTerms.CATEGORIES.keys()
@@ -394,7 +394,7 @@ static func _categories() -> String:
 	for id in NxContent.kin_ids() + NxContent.element_ids():
 		var its := NxContent.species_ids().filter(func(s: StringName) -> bool: return NxContent.species(s).trees.has(id))
 		rows.append(["[b]%s[/b]" % NxContent.tree_name(id)] + _spread(its.map(func(s: StringName) -> Array: return NxContent.skill(NxContent.species(s).signature).category)))
-	t += _head("Own skills of their monsters") + _table(heads, rows)
+	t += _head("Signature skills of their monsters") + _table(heads, rows)
 	var by := {}
 	var tamer: Array = []
 	for row in NxCategory.everything():

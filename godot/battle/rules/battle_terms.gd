@@ -66,7 +66,7 @@ const PICK_ALSO: Array[StringName] = [&"lob", &"lobany", &"geyser", &"guise"]
 ## Skills a Copy uses on itself: they face nowhere and take no square. What they give is in `damage`.
 const SELF_KINDS: Array[StringName] = [&"gather", &"burnout", &"bloom", &"ward", &"tailwind", &"quicken",
 	&"stoke", &"barb", &"temper", &"ebb", &"farther", &"stand", &"split", &"nourish"]
-## Own skills that are tricks and have a card (`NxBattle._trick`), and those among them without a shape.
+## Signature skills that are tricks and have a card (`NxBattle._trick`), and those among them without a shape.
 const TRICK_BARE: Array[StringName] = [&"toll", &"slip", &"flight", &"wake"]
 const TRICK_KINDS: Array[StringName] = [&"toll", &"slip", &"flight", &"wake", &"whirl", &"gate", &"swallow", &"gnaw", &"pool", &"snuff", &"burrow", &"walk"]
 ## Skills that have no shape to show.
@@ -326,8 +326,8 @@ const TRAITS := {
 	&"hunt": ["Hunt", "when an enemy Copy falls by a skill at once of it, it has all its AP again and may use every skill again"],
 	&"firstblow": ["First Blow", "when it acts first in the round it has another turn at the end of it, in which it announces nothing"],
 	&"reserve": ["Reserve", "AP it has left at the end of its turn are there in its next one, 4 at most"],
-	&"restless": ["Restless", "may use its own skill twice in a turn"],
-	&"overgrowth": ["Wild Growth", "its own skill grows for all its Copies at once, those that come later too"],
+	&"restless": ["Restless", "may use its signature skill twice in a turn"],
+	&"overgrowth": ["Wild Growth", "its signature skill grows for all its Copies at once, those that come later too"],
 	&"flutter": ["Flutter", "after it has announced an attack it has 1 free step, and the squares go with it"],
 	&"flutter2": ["Long Flutter", "Flutter gives 2 free steps"],
 	&"petalveil": ["Petal Veil", "after it has announced an attack, nothing moves it until its next turn and the next skill that strikes it deals nothing"],
@@ -413,7 +413,7 @@ const TRAITS := {
 	&"glide": ["Kite Glide", "each AP it has left at the end of its turn becomes 1 Movement in its next turn"],
 	&"tailfeathers": ["Tailfeathers", "has 10 Speed more in a round after a turn in which it left Movement unused"],
 	&"paperkite": ["Paper Kite", "Movement it left unused in its turn stands in for HP: a blow takes 1 of it in place of each"],
-	# own skills that are tricks, their upgrades and masteries
+	# signature skills that are tricks, their upgrades and masteries
 	&"grasp": ["Abyssal Grasp", "as it announces an attack, every enemy Copy on 2 squares in all 4 directions is pulled 1 toward it"],
 	&"grasp3": ["Long Arms", "Abyssal Grasp reaches 3 squares in all 4 directions and pulls 2"],
 	&"graspap": ["Dark Feast", "if Abyssal Grasp pulls anyone, it has 1 AP more in its next turn"],
@@ -533,6 +533,27 @@ static func category_icon(category: StringName) -> String:
 	if category in [&"others/push", &"others/pull"]:
 		return "category_" + String(category).get_slice("/", 1)
 	return "category_%s" % String(category).get_slice("/", 0)
+
+
+## Include indirect Power loss and Copies lost with their Statue.
+static func aim_outcome(before: NxUnit, after: NxUnit) -> String:
+	if after.alive and before.hp == after.hp:
+		return ""
+	var stat := "Power" if before.statue else "HP"
+	return "%s %d→%d%s" % [stat, before.hp, after.hp if after.alive else 0, "" if after.alive else " ✕"]
+
+
+## Source and timing are independent: a signature skill can also be announced.
+static func skill_mark(card: Dictionary) -> String:
+	if card.get("own", false):
+		return "◉"
+	if card.get("elem", false):
+		return "◆"
+	return "▲" if card.get("strike", false) else ""
+
+
+static func skill_name(card: Dictionary) -> String:
+	return (skill_mark(card) + " " + card.name).strip_edges()
 
 
 ## One line that says everything a skill does.
@@ -788,7 +809,7 @@ const GIVES := {"hp": "%d HP more", "ap": "%d AP more", "movement": "%d Movement
 	"copy_rounds": "a missing Copy comes %d round sooner", "power": "its Statue has %d Power more"}
 
 
-## What an own skill that is always there gives: stats, passives and what its Statue has by it.
+## What a signature skill that is always there gives: stats, passives and what its Statue has by it.
 static func gives_text(c: Dictionary) -> String:
 	var parts: Array[String] = []
 	for key: String in c.get("gives", {}):
@@ -813,7 +834,7 @@ static func tamer_card_text(c: Dictionary) -> String:
 		&"rally": text = "The Copy whose turn it is gets %d AP." % c.damage
 		&"now": text = "%s at once%s, on Copies only: a Statue loses no Power." % ["Every announced attack of your Copies acts" if flags.has(&"all") else "The announced attack of an own Copy acts", (", with %d more damage" % c.damage) if c.damage > 0 else ""]
 		&"break": text = "Breaks off %s%s." % ["every announced attack of the enemies" if flags.has(&"all") else "the announced attack of an enemy", (" and deals %d damage to its Copy" % c.damage) if c.damage > 0 else ""]
-		&"bolt": text = "Announced: %d damage to every Copy on %s; a Statue loses no Power, at the start of the next turn of the Copy in whose turn it is called." % [c.damage, where]
+		&"bolt": text = "At the start of the linked Copy’s next turn, deal %d damage to Copies on %s. Bolt lapses if that Copy falls." % [c.damage, where]
 		&"guard": text = "%s no damage until its next turn begins." % ("An own Copy takes" if c.shape == &"single" else "An own Copy and the own ones around it take")
 		&"trade": text = "Two of your Copies change places."
 		&"still": text = "Takes two uses. An enemy Copy sits out its next turn."

@@ -47,7 +47,7 @@ The number after a name is the stage that opens the skill, the number after an u
 | Now! (3) | the announced attack of an own Copy acts at once, with its full damage, on Copies only: a Statue loses no Power | 1 more damage (1) · a second use (3) · every own announced attack (3) |
 | Break (3) | breaks off the announced attack of an enemy Copy | 1 damage to that Copy (1) · a second use (3) · every enemy's (3) |
 | Stillness (3) | takes two uses of the battle; an enemy Copy sits out its next turn; its announced attack still acts | its announced attack lapses too (3) · a second use (4) |
-| Bolt (4) | announced: 2 damage to every Copy on a square that is no Block, at the start of the next turn of the own Copy in whose turn it is called; it lapses when that Copy falls | 3 damage (1) · with the 4 around (2) · a second use (4) |
+| Bolt (4) | announced: 2 damage to every Copy on a square that is no Block, at the start of the linked Copy’s next turn. Link the active ally, otherwise the next ally in this round or the first living allied Copy. Bolt lapses if that Copy falls | 3 damage (1) · with the 4 around (2) · a second use (4) |
 
 ## 4. Passives
 

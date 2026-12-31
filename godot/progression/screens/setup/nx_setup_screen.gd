@@ -223,12 +223,12 @@ func _column(i: int) -> Control:
 	t += "[b]Statue[/b] · %d Power · a fallen Copy is back %s\n" % [u.power, "in the next round" if u.copy_rounds == 1 else "after %d rounds" % u.copy_rounds]
 	for id in u.traits:
 		t += "%s[b]Passive · %s[/b]: %s\n" % [_signs(NxCategory.of({effect = "trait", target = String(id)})), BattleTerms.TRAITS[id][0], BattleTerms.TRAITS[id][1]]
-	t += "[b]Skills · its own and %d of %d carried, an attack among them[/b] (it knows %d more)\n" % [carried.size(), slots, Growth.known_skills(m).size() - carried.size()]
+	t += "[b]Skills · signature and %d of %d carried, an attack among them[/b] (it knows %d more)\n" % [carried.size(), slots, Growth.known_skills(m).size() - carried.size()]
 	if NxContent.skill(sp.signature).kind == &"passive":
-		t += "%s[b]%s[/b] ◉ its own: %s\n" % [_signs(NxContent.skill(sp.signature).category), NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature))]
+		t += "%s[b]%s[/b] ◉ Signature skill: %s\n" % [_signs(NxContent.skill(sp.signature).category), NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature))]
 	for c in NxBuild.monster(m, true).skills:
 		var own: bool = c.has("own")
-		var line := "%s[b]%s[/b]%s: %s" % [_signs(c.category), c.name, " ◉ its own, always with it" if own else (" ◆ the attack of its Element" if c.has("elem") else (" ▲ the Strike of its Kin" if c.has("strike") else "")), BattleTerms.card_text(c)]
+		var line := "%s[b]%s[/b]%s: %s" % [_signs(c.category), c.name, " ◉ Signature skill" if own else (" ◆ Announced attack" if c.has("elem") else (" ▲ Strike" if c.has("strike") else "")), BattleTerms.card_text(c)]
 		t += ("● %s\n" % line) if own or carried.has(c.id) else "[color=#%s]○ %s[/color]\n" % [UiTheme.DIM.to_html(false), line]
 	card.text = t.strip_edges()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL

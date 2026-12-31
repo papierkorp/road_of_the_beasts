@@ -16,16 +16,16 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-State of 2026-12-30. Work goes on on `main`; `statue-power` is merged into it and deleted. Read T123 and T91 first, then battle/battle.md §2 and §4, battle/monsters.md §6 and inner_world/inner_world.md §5.
+State of 2026-12-31 on `main`. Read T123 and T91 first, then battle/battle.md §2 and §4, battle/monsters.md §6 and inner_world/inner_world.md §5.
 
 - **Goal:** tactical 3 vs 3 of 2–4 rounds, two ways to win, species playable in different ways, lasting growth with the inner world.
-- **Decided and built** (all trials, [decisions.md](decisions.md)): a training is a step or two steps for one; at most 10 HP, 3 Movement, 5 AP, 4 Power; Movement new in every turn, 1 at the start; 1 Power at the start; no natural Power at Foundation; a side loses with its last Statue, in Random Battle too (the switch for two fallen Statues stays in the setup as a trial, off); the aptitude gives one step at Foundation; fixed places in a draw; the own skill and the Statue trait take no passive place.
+- **Decided and built** (all trials, [decisions.md](decisions.md)): a training is a step or two steps for one; at most 10 HP, 3 Movement, 5 AP, 4 Power; Movement new in every turn, 1 at the start; 1 Power at the start; no natural Power at Foundation; a side loses with its last Statue, in Random Battle too (the switch for two fallen Statues stays in the setup as a trial, off); the aptitude gives one step at Foundation; fixed places in a draw; the signature skill and the Statue trait take no passive place.
 - **Put off by the user:** what is learned stays, until battle and progression work (T123); the rule files still describe resting.
 - **Measured** (bots on Normal, indications only): S086 and S087 with the Movement store; S088 compared Power and the win rule: with the last Statue and a Power less 3.8 to 4.7 rounds, the hunter at 38 to 46 of 100. Not measured with Movement per turn.
-- **Also built after the review:** offers stay drawn; both own masteries offered at Immortal, one taken; exposure in one sentence; no Last Stand; a slip of Easy or Normal never costs its own side; leftovers deleted.
+- **Also built after the review:** offers stay drawn; both own masteries offered at Immortal, one taken; no Last Stand; a slip of Easy or Normal never costs its own side; leftovers deleted.
 - **Independent review:** [analysis](analyses/2026-12-30-statue-power-review.md); its resting machinery goes with “what is learned stays”.
-- **Reading test:** [analysis](analyses/2026-12-30-battle-reading-test.md), 30 unclear points, no task yet.
-- **Checked:** 233 gdUnit tests pass headless.
+- **Reading test:** [analysis](analyses/2026-12-30-battle-reading-test.md), T124 added skill symbols, HP and Power previews and help sections. Combat unchanged.
+- **Checked:** gdUnit 241/241, focused 23/23. Headless shader errors outside battle.
 - **Next, in this order:**
   1. **User:** play Easy, then Normal, early (ranks 0 to 3) and late (12 to 15); grow a monster at home and spar with it (T123, T91).
   2. **Agent:** work on what play shows, one change at a time (T123).
@@ -54,8 +54,8 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| The new growth in Random Battle, setup and at home, early and late | Whether you trade and one stat always wins; whether 1 Movement a turn reaches a Copy; whether the start can answer an attack; whether you follow up on the bare Statue; whether one aptitude is always best | T123 |
-| Points and slots on statue-power (Random Battle) | Hover, arrows, movement, immediate damage, Normal AI, both win paths, distinct presets, slots and feng shui, comebacks and length, lost with the last Statue | T122 |
+| Progression in battle, setup and at home | Whether you trade and one stat always wins; whether 1 Movement a turn reaches a Copy; whether the start can answer an attack; whether you follow up on the bare Statue; whether one aptitude is always best | T123 |
+| Random Battle | Skill marks, previews, help, arrows, movement, immediate damage, Normal AI, both win paths, distinct presets, slots and feng shui, comebacks and length, lost with the last Statue | T122 |
 | The city (Overworld → a look, the path to the east) | Whether it feels like a great city; whether one finds the way by the grid, the canal and the arches; its size, whether streets are too wide or too empty; walking over the bridges, through gate and arches, onto the arena; the size of the halls against the houses; whether the houses repeat too much; whether it runs smoothly | T74, T73 |
 | The previews of the other rooms | Whether each feels of a wuxia world; whether the pictures stay straight | T74 |
 | The first new pictures in the inner world | Whether the look holds there too, whether a landmark of 2 × 2 fits a home | T101, T98, T104 |
@@ -118,5 +118,5 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T111 | [Pictures and Models of the 65 New Monsters](todo/open/monsters/T111-pictures-and-models-of-the-64-new-monsters.md) | open | monsters |
 | T121 | [The Shimmer Round the Arena](todo/open/overworld/T121-shimmer-round-the-arena.md) | open | overworld |
 
-Closed: T66, T68, T69, T71, T75–T78, T80–T82, T102, T103, T106, T108–T110, T112, T115, T117–T119 ([todo/done/](todo/done/)).
+Closed: T66, T68, T69, T71, T75–T78, T80–T82, T102, T103, T106, T108–T110, T112, T115, T117–T119, T124 ([todo/done/](todo/done/)).
 <!-- tasks:end -->

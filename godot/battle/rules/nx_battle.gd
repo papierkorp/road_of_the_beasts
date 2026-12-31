@@ -1395,7 +1395,7 @@ func tamer_targets(i: int) -> Array[Vector2i]:
 		if quick >= 0:
 			return out                         # it acts on the Copy whose turn it is: not in an enemy's turn
 		return [active().pos]
-	if card.kind == &"bolt" and _bolt_owner(side) == null:
+	if card.kind == &"bolt" and bolt_owner(side) == null:
 		return out
 	for y in SIZE:
 		for x in SIZE:
@@ -1495,7 +1495,7 @@ func use_tamer(i: int, c: Vector2i, c2 := Vector2i(-1, -1)) -> bool:
 					if int(card.damage) > 0:
 						_damage(m, int(card.damage), card.name, &"skill")
 		&"bolt":
-			var owner := _bolt_owner(side)
+			var owner := bolt_owner(side)
 			bolts.append({cells = squares, damage = int(card.damage), unit = owner.index, side = side, name = card.name})
 			_log("announce", null, "%s will strike at the start of the next turn of %s" % [card.name, owner.name], 0, c, c)
 		&"guard":
@@ -1523,7 +1523,7 @@ func use_tamer(i: int, c: Vector2i, c2 := Vector2i(-1, -1)) -> bool:
 
 ## The Copy of `side` at whose next turn a Bolt called now strikes: the one whose turn it is, or the next of its
 ## side in this round, or its first Copy. Null when the side has no Copy.
-func _bolt_owner(side: int) -> NxUnit:
+func bolt_owner(side: int) -> NxUnit:
 	if active() != null and active().alive and active().side == side:
 		return active()
 	for k in range(turn + 1, queue.size()):
