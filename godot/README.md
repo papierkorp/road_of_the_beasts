@@ -1,6 +1,6 @@
 # Road of the Beasts — Godot project
 
-The build holds the battle and a first look of the overworld: rules in [docs/battle/battle.md](../docs/battle/battle.md), [docs/battle/monsters.md](../docs/battle/monsters.md) and [docs/battle/tamer.md](../docs/battle/tamer.md), the frame of the game in [docs/vision.md](../docs/vision.md). Godot 4.7, GDScript.
+The build holds the battle and a first look of the overworld: rules in [docs/battle/battle.md](../docs/battle/battle.md), [docs/battle/monsters.md](../docs/battle/monsters.md) and [docs/battle/tamer.md](../docs/battle/tamer.md), the frame of the game in [docs/vision.md](../docs/vision.md). Godot 4.8, GDScript.
 
 **Who knows whom:** `app → overworld → progression → battle`, and `look`, on which all may build. The battle is told everything it uses (`BattleSetup`) and hands back only a result; what monsters, elements, trees and the tamer are and how they grow lies in `progression/`, used in battle and changed in the overworld. `tests/test_borders.gd` fails when a folder reaches over its border. The reasons: [docs/architecture.md §1](../docs/architecture.md#1-principles). Raw files (originals of models, Blender scripts) lie outside, in [raw/](../raw/README.md).
 
@@ -83,7 +83,7 @@ Everything under `progression/data/` is loaded by folder; a new file is picked u
 
 The nodes of a Kin, an Element and a monster are not written down: `NxContent.tree_nodes` and `own_nodes` make them from the fields above, as [docs/battle/monsters.md §4](../docs/battle/monsters.md#4-pools-and-shapes) says; the stats come from the table `NxContent.STATS`. Effects of a node: hp, ap, movement, power, speed, learn, damage, push, cost, reach, shape, wider, twist, trait, uses, gift.
 
-**Exported fields of a packed array type** (`PackedStringArray`, `PackedInt32Array`, …) never take an array literal as default (`= []`, `= ["x"]`): the export of Godot 4.7 then drops the value stored in the `.tres` or `.tscn`, and the exported game runs with the default, while the editor and the tests still read the right value. Declare such a field as a typed array (`Array[String] = []`), without a default, or with a constructor (`= PackedStringArray()`). `tests/content/test_export_fields.gd` fails on the lossy spelling.
+**Exported fields of a packed array type** (`PackedStringArray`, `PackedInt32Array`, …) never take an array literal as default (`= []`, `= ["x"]`): the export of Godot 4.8 then drops the value stored in the `.tres` or `.tscn`, and the exported game runs with the default, while the editor and the tests still read the right value. Declare such a field as a typed array (`Array[String] = []`), without a default, or with a constructor (`= PackedStringArray()`). `tests/content/test_export_fields.gd` fails on the lossy spelling.
 
 **Signs in texts:** only what the font has (`look/ui/fonts/SourceSans3.ttf`: ◆ ◉ ● ○ ▲ ✓ → and the like). A sign it lacks, as a star, is looked up in the fonts of the system each time, about 35 ms, and a long page then takes seconds.
 

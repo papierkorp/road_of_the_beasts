@@ -4,7 +4,7 @@ How the game is built anew in its own repository: modules, data, interfaces, fol
 
 - **This file owns** the structure of the code. The rules stand in [battle/battle.md](battle/battle.md), [battle/monsters.md](battle/monsters.md) and [battle/tamer.md](battle/tamer.md), the frame in [vision.md](vision.md); the code follows them and this file says where each rule lives.
 - **Status:** decided as the plan of the rebuild (T72); the rebuild begins once the overworld is designed and built in `godot/`.
-- **Engine:** Godot 4.7, GDScript, typed throughout. Offline, single player, PC first.
+- **Engine:** Godot 4.8, GDScript, typed throughout. Offline, single player, PC first.
 
 ---
 
