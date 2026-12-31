@@ -3,7 +3,7 @@ extends Control
 ## Start menu (`main_menu.tscn`, laid out in the editor): the main menu, with a submenu for the battles (the battle with
 ## its setup, one with everything drawn at random, one the AI plays alone, one on the show board) and one for the
 ## overworld (the map, the monster rooms, the inner world, the smithing,
-## alchemy, array and qi vein prototypes), the overview of the content, the skill kit to try, settings, quit. Only one menu is shown.
+## alchemy, array, qi vein and qi garden prototypes), the overview of the content, the skill kit to try, settings, quit. Only one menu is shown.
 
 const SETUP_SCENE := "res://progression/screens/setup/setup.tscn"
 const OVERVIEW_SCENE := "res://progression/screens/overview/overview.tscn"
@@ -15,6 +15,7 @@ const SMITHING_SCENE := "res://overworld/smithing/smithing.tscn"
 const ALCHEMY_SCENE := "res://overworld/alchemy/alchemy.tscn"
 const ARRAYS_SCENE := "res://overworld/arrays/arrays.tscn"
 const QI_VEIN_SCENE := "res://overworld/qi_vein/qi_vein.tscn"
+const QI_GARDEN_SCENE := "res://overworld/qi_garden/qi_garden.tscn"
 const MENU_SCENE := "res://app/main_menu/main_menu.tscn"
 
 ## The submenu that was open when the menu was left, so that coming back to it lands there: "battle", "world" or "".
@@ -64,6 +65,7 @@ func _ready() -> void:
 	%AlchemyButton.pressed.connect(func(): get_tree().change_scene_to_file(ALCHEMY_SCENE))
 	%ArraysButton.pressed.connect(func(): get_tree().change_scene_to_file(ARRAYS_SCENE))
 	%QiVeinButton.pressed.connect(func(): get_tree().change_scene_to_file(QI_VEIN_SCENE))
+	%QiGardenButton.pressed.connect(func(): get_tree().change_scene_to_file(QI_GARDEN_SCENE))
 	%WorldBackButton.pressed.connect(_show_menu.bind(_buttons))
 	_settings.back_pressed.connect(_show_menu.bind(_buttons))
 	_show_menu(_battle_menu if _open == "battle" else _world_menu if _open == "world" else _buttons)

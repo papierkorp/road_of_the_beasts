@@ -21,16 +21,16 @@ State of 2026-12-31 on `main`. Read T131 first, then T130 and T127, battle/battl
 - **Goal:** tactical 3 vs 3 of 2–4 rounds, two ways to win, 128 distinct monsters and the Void, lasting growth with the inner world.
 - **Final:** announce and push, 3 vs 3 on 7 × 7, no healing, auras or traps, Movement per turn, loss with the last Statue, Statues as ghosts, growth never adds a rule to the battle. One Copy and Kin/Element stay open.
 - **Being built:** the skill kit, in three steps (T131); the user ordered it before the tree is played. Step 1 (Elements, Kins, Techniques, words) is with an agent; until its commit the files under `godot/progression/`, `godot/battle/`, battle.md and monsters.md can be half finished in the working tree.
-- **Also with an agent, not committed yet:** the prototype Qi Garden (`godot/overworld/qi_garden/`, main menu, godot/README.md).
+- **Qi Garden** (Overworld) is built: the qi vein with wishes, homes moved freely (T130).
 - **Skill Kit** (main menu) is built: cards put together from the parts, nothing in the battle reads it.
 - **If the session ended before they reported:** look at `git status`, run the tests on a copy, finish or drop each piece by itself, then commit it.
 - **Trial, not played:** the drawn tree, the only growth, for all 129 species; its numbers and pools (T127). The new rule for talent (2, 3, 4 entries) is decided and not built (T130).
 - **Without effect for now:** Training Ground, Lotus Pool and very good feng shui give a monster nothing (T127, T130).
 - **World:** eight regions as landscapes; seven apes, Emberscorpions and Dustcentipedes have stand-in bodies and pictures, their prompts are written (T128).
 - **Measured:** S090, the effects of the kit on one Surge, in a copy. Nothing earlier compares with the present state.
-- **Godot 4.8 headless:** gdUnit 259 of 259 with Skill Kit and the unfinished Qi Garden, before step 1 of the kit.
+- **Godot 4.8 headless:** gdUnit 259 of 259 with Skill Kit and Qi Garden, before step 1 of the kit.
 - **Next, in this order:**
-  1. **Agent:** check and commit Qi Garden and step 1 of the kit, each by itself (T130, T131).
+  1. **Agent:** check and commit step 1 of the kit (T131).
   2. **Agent:** step 2, the own things of the 16 (T131).
   3. **User:** play about ten Random Battles with the new cards, half at rank 3 and half at rank 12 (T131, T127, T123).
   4. **User:** make the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).

@@ -1,7 +1,7 @@
 # T130 · Pools, Talent and Feng Shui of the Tree
 
 **Decided:** the directions: talent gives more entries at every skill knot (2, 3, 4); learned skills take upgrades, offered by what was chosen ([decisions.md](../../../decisions.md)).
-**Built/Measured:** the signs of the categories in the learning tree; the prototype of the qi vein.
+**Built/Measured:** the signs of the categories in the learning tree; the prototypes of the qi vein and the Qi Garden.
 **Prerequisites:** the kit itself is T131.
 **Sources:** T127, T91, [monsters.md §4](../../../battle/monsters.md#4-pools-and-shapes), [inner_world.md §3](../../../inner_world/inner_world.md#3-feng-shui).
 
@@ -23,7 +23,7 @@ The large picture first, numbers after it (the user).
    - One key for every ⌂ entry, the positive home, in place of ground and zone; one state to read. This replaces the keys of the ⌂ entries in monsters.md §6.
    - Rejected in the draft: a stat or a skill in battle (the inner world would become a duty, and a loss there a punishment); entries that work only while the home is positive (each change would break builds); growth without feng shui at all (then a home says nothing about its monster).
    - Open: whether a yield is worth enough while the economy is not defined (T90, T96).
-2. **The puzzle of the inner world.** The aim (the user): a small puzzle by which the inner world can be made better and better; it need not act on monsters, though that makes most sense; arrays for Elements and grounds for Kins may go. Decided: the qi vein, which was fun to play, joined with wish lists; homes move freely. The vein alone stands as a prototype (`godot/overworld/qi_vein/`): with homes moved freely it nearly solves itself, the wishes are to change that. Open: whether the mixture does.
+2. **The puzzle of the inner world.** The aim (the user): a small puzzle by which the inner world can be made better and better; it need not act on monsters, though that makes most sense; arrays for Elements and grounds for Kins may go. Decided: the qi vein, which was fun to play, joined with wish lists; homes move freely. Two prototypes: the vein alone (`godot/overworld/qi_vein/`), which nearly solves itself with homes moved freely, and the Qi Garden (`godot/overworld/qi_garden/`): each home wants the vein of its Element, one drawn like and not one drawn dislike. By a rough search, of 6 homes positive: 2.4 by adding, 4.1 by moving pieces, 4.9 by moving everything (of 10: 2.5, 5.2, 7.1; 14 boards, a lower bound). Open: whether it stays fun from about eight homes on, whether the first two or three are too easy.
 3. **What the overworld gives a tree:** an entry found, a knot drawn anew, a choice made anew, stats. Draft: the first three.
 4. **An own entry at Foundation:** none now. Draft: the third upgrade of the signature skill at the damage knot (33 species have one).
 
