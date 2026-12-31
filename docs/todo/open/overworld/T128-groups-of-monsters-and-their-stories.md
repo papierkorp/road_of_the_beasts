@@ -1,7 +1,7 @@
 # T128 · Groups of Monsters and Their Stories
 
 **Decided:** eight regions as landscapes with places in them, the eight apes, the groups, ensembles and two legends as working values ([overworld.md §3](../../../overworld/overworld.md#3-regions-and-their-monsters)); 128 monsters and the Void, two for each pair of Kin and Element; the seven new apes, Emberscorpions and Dustcentipedes replace the present monsters in the data at once; an ape can be caught once, after its test ([decisions.md](../../../decisions.md), Overworld). What a full group gives does not matter for now (the user).
-**Built/Measured:** the nine replacements are in the data, with a body made in code and no picture on the cards; the prompts for all nine stand in [monsters.md](../../../concept_art/monsters.md) and [monsters_second.md](../../../concept_art/monsters_second.md), untried.
+**Built/Measured:** the nine replacements are in the data, each with a stand-in body made in code and a working picture of it, none yet like an ape, a scorpion or a centipede; the prompts for all nine stand in [monsters.md](../../../concept_art/monsters.md) and [monsters_second.md](../../../concept_art/monsters_second.md), untried.
 **Prerequisites:** none.
 **Sources:** T84, T111, T129.
 
@@ -13,7 +13,6 @@
 
 ## To do
 
-- Working pictures of the nine with `portraits.gd`.
 - 14 entries of monsters_second.md bear another name than the species in the game.
 - The pictures and models the user makes, one by one.
 - Names, stories and places for the loners.

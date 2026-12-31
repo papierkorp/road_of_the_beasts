@@ -24,7 +24,7 @@ State of 2026-12-31 on `main`. Read T127 first, then T123 and T128, battle/battl
 - **Trial, not played:** the tree itself, its numbers and pools. No other growth system before it is played.
 - **Without effect for now:** Training Ground, Lotus Pool and very good feng shui give a monster nothing (T127).
 - **Done since the rebuild:** two ways for each of the 16, `take=` and `ban=` in `sim.gd`, older saves of the inner world no longer read (T127).
-- **World:** eight regions as landscapes with places, each with an ape, a group of one fate and an ensemble; working values. Seven apes, Emberscorpions and Dustcentipedes are in the data in place of nine others, without pictures; their prompts are written (T128).
+- **World:** eight regions as landscapes with places, each with an ape, a group of one fate and an ensemble; working values. Seven apes, Emberscorpions and Dustcentipedes are in the data in place of nine others, with stand-in bodies and pictures; their prompts are written (T128).
 - **Concept art:** every entry that has a model is marked, 63 of 128; 14 entries of monsters_second.md bear another name than the species in the game (T128).
 - **Measured:** nothing since the rebuild. S086 to S089 do not compare with it.
 - **Godot 4.8 headless:** gdUnit 239 of 239, the three tools started once each. No window was opened.
@@ -32,7 +32,7 @@ State of 2026-12-31 on `main`. Read T127 first, then T123 and T128, battle/battl
 - **Next, in this order:**
   1. **User:** play about ten Random Battles, half at rank 3 and half at rank 12 (T123, T127).
   2. **User:** make the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
-  3. **Agent:** repair Gliding Wind, make the working pictures of the nine new monsters (T127, T128).
+  3. **Agent:** repair Gliding Wind (T127).
   4. **Agent:** complete the pools once the tree is played and the skill changes are settled; measure only on the user's order.
 - **Not looked through:** T74. T87 and T96 may still refer to older progression.
 
