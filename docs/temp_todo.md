@@ -43,7 +43,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
 | 1 | Monsters: play the 16 with the pools as they are, or complete the pools first? | play first, so that content does not come before the proof | T127 |
-| 2 | Monsters: where learned skills come from (pools by category or by Kin and Element), and what feng shui does for a monster, the negative too | pools by category; negative shuts the ⌂ entries | T130 |
+| 2 | Skills and inner world, the large picture: a kit of parts for all skills with one own thing for each monster; pools by category; which puzzle the inner world is and what its negative does | the kit; pools by category; things radiate an Element, negative shuts the ⌂ entries | T130 |
 | 3 | Battle skills: Wail and Mite Bite announce 1 damage instead of 2; Thrash moves nobody from the square ahead | keep 1 for Wail, look at Mite Bite; Thrash a line of 2 | T123 |
 | 4 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; the rest once the Training Ground has a use again | T96 |
 | 5 | Inner world: what a fitting home gives, time, yield and arrays of parts, the plain grounds, how breeding works, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
