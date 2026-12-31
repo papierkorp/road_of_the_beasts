@@ -1263,6 +1263,7 @@ func _hatch_options(h: Dictionary) -> Dictionary:
 	var out := {}
 	if h.monsters.size() < 2:
 		return out
+	var has_aptitude: bool = h.monsters[0].own.species not in NxContent.TEST_SET or h.monsters[1].own.species not in NxContent.TEST_SET
 	for b in _buildings:
 		if b.id != "pagoda":
 			continue
@@ -1270,6 +1271,8 @@ func _hatch_options(h: Dictionary) -> Dictionary:
 		if not _touches(r, h):
 			continue
 		out[-1] = 0
+		if not has_aptitude:
+			continue
 		for c in InnerFengShui.ring(r):
 			var deco := _building_at(c)
 			var focus := HATCH_DECO.find(deco.get("id", ""))
@@ -1286,20 +1289,30 @@ func _hatch(h: Dictionary, focus: int) -> void:
 	_pasture.append(Growth.fresh(parent.species, _rng, 0, focus, options[focus]))
 
 
-## A fitting home brings its residents up to High of the preceding stage. The next breakthrough and
+## A fitting home brings its residents to the last step before their next breakthrough. The breakthrough and
 ## all the choices earned along the way are still the player's to make.
-func _catch_up_rank() -> int:
+func _catch_up_rank(g: Dictionary) -> int:
+	if Growth.drawn(g):
+		return maxi(0, (Growth.stage_of(_tamer) - 1) * 3 - 1)
 	return maxi(0, (Growth.stage_of(_tamer) - 1) * NxContent.STEPS - 2)
+
+
+func _catch_up_text(learners: Array[Dictionary]) -> String:
+	var targets: Array[String] = []
+	for g in learners:
+		var title := Growth.rank_of(g.merged({rank = _catch_up_rank(g)}, true))
+		if not targets.has(title):
+			targets.append(title)
+	return "Catch up to " + " / ".join(targets)
 
 
 func _learners(h: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var rank := _catch_up_rank()
 	var kin := _home_kin(h)
 	var zone := _home_zone(h)
 	for m: Dictionary in h.monsters:
 		var sp := NxContent.species(m.own.species)
-		if m.own.rank < rank and (sp.kin == kin or zone != "" and sp.element == _zone_def(zone).element):
+		if m.own.rank < _catch_up_rank(m.own) and (sp.kin == kin or zone != "" and sp.element == _zone_def(zone).element):
 			out.append(m.own)
 	return out
 
@@ -1323,21 +1336,22 @@ func _open_species(i: int) -> void:
 	var more := _larger(h).size()
 	if more > h.squares.size():
 		_species_menu.add_item("Make it larger: %d squares" % more, LARGER)
-	var count := _learners(h).size()
-	if count > 0:
-		_species_menu.add_item("Catch up to %s · %d eligible" % [Growth.rank_name(_catch_up_rank()), count], CATCH_UP)
+	var learners := _learners(h)
+	if not learners.is_empty():
+		_species_menu.add_item("%s · %d eligible" % [_catch_up_text(learners), learners.size()], CATCH_UP)
 	for k in h.monsters.size():
 		_species_menu.add_item("To the pasture: %s" % Growth.name_of(h.monsters[k].own), SEND_AWAY + k)
 	var hatch := _hatch_options(h)
 	for focus: int in hatch:
-		var label := "natural odds" if focus < 0 else "%s %d%%" % [Training.NAMES[focus], hatch[focus]]
+		var label := "natural odds" if focus < 0 else "%s %d%% (only if born with aptitude)" % [Training.NAMES[focus], hatch[focus]]
 		_species_menu.add_item("Hatch to pasture (test) · " + label, HATCH + focus + 1)
 	_species_menu.add_separator("From the pasture")
 	# a home for one swaps its monster; a full larger one first sends one away
 	var full: bool = room > 1 and h.monsters.size() >= room
 	for k in _pasture.size():
 		var g := _pasture[k]
-		_species_menu.add_item("%s  (%s, %s, %d choices left)" % [Growth.name_of(g), Training.NAMES[g.get("profile", 0)], Growth.rank_name(g.rank), maxi(0, Growth.left(g))], FROM_PASTURE + k)
+		var gift: String = NxContent.TALENT_NAMES[g.talent - 1] if Growth.drawn(g) else Training.NAMES[g.get("profile", 0)]
+		_species_menu.add_item("%s  (%s, %s, %d choices left)" % [Growth.name_of(g), gift, Growth.rank_of(g), maxi(0, Growth.left(g))], FROM_PASTURE + k)
 		_species_menu.set_item_disabled(_species_menu.item_count - 1, full)
 	var others := _elsewhere(i)
 	if not others.is_empty():
@@ -1367,7 +1381,7 @@ func _species_chosen(id: int) -> void:
 		_hatch(h, id - HATCH - 1)
 	elif id == CATCH_UP:
 		for g in _learners(h):
-			g.rank = _catch_up_rank()
+			g.rank = _catch_up_rank(g)
 	elif id == LARGER:
 		h.squares = _larger(h)
 		_overlay.queue_redraw()
@@ -2214,13 +2228,18 @@ func _info_at(c: Vector2i) -> String:
 	for m: Dictionary in h.monsters:
 		var sp := NxContent.species(m.own.species)
 		var fits := _fits_for(m.own)
+		if Growth.drawn(m.own):
+			text += "\n%s · Learning tree · %d choices left" % [sp.display_name, Growth.left(m.own, fits)]
+			text += "\n⌂ Kin ground %s · Element zone %s" % ["✓" if fits.get("kin", []).has("ground") else "✗", "✓" if fits.get("element", []).has("zone") else "✗"]
+			continue
 		text += "\n%s (%s, %s): Kin %s, Element %s\n%d slots by good feng shui; pools: %s" % [sp.display_name, _kin_name(sp.kin), _kin_name(sp.element),
 				"✓" if sp.kin == kin else "✗", "✓" if sp.element == element else "✗", fits.harmony,
 				", ".join(Growth.BRANCHES.map(func(x: String) -> String: return "%s %s" % [x, "closed" if Growth.closed(x, fits) else "open"]))]
 		var focus: Array = fits.focus.map(func(key: String) -> String: return Growth.branch_name(m.own, key))
 		text += "\nExtra training capacity +%d · Focus %s" % [fits.training_extra, ", ".join(focus) if not focus.is_empty() else "—"]
-	if not _learners(h).is_empty():
-		text += "\nCatch up to %s in the home menu" % Growth.rank_name(_catch_up_rank())
+	var learners := _learners(h)
+	if not learners.is_empty():
+		text += "\n%s in the home menu" % _catch_up_text(learners)
 	return text
 
 

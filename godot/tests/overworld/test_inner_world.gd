@@ -287,6 +287,22 @@ func test_catch_up_needs_a_matching_resident_and_leaves_the_breakthrough_open() 
 	assert_int(other.rank).is_equal(15)
 
 
+func test_catch_up_leaves_the_major_and_every_tree_choice_open() -> void:
+	var g := Growth.fresh(&"emberfang", _w._rng)
+	_w._add_monster(_w._homes[0], g)
+	_w._choosing = 0
+	for stage in 3:
+		_w._tamer.rank = (stage + 1) * NxContent.TAMER_STEPS - 1
+		var target := (stage + 1) * 3 - 1
+		var info := _w._info_at(Vector2i(3, 0))
+		assert_str(info).contains("Catch up to %s · %d" % [NxContent.STAGES[stage], target])
+		assert_str(info).not_contains("Extra training")
+		_w._species_chosen(InnerWorld.CATCH_UP)
+		assert_int(g.rank).is_equal(target)
+		assert_array(g.choices).is_empty()
+		assert_int(Growth.left(g)).is_equal(target)
+
+
 func test_a_lost_pavilion_rise_asks_before_trimming_the_tamer() -> void:
 	_w._place_building("pavilion", Vector2i(4, 0), true)
 	var b := _building("pavilion")
@@ -310,8 +326,8 @@ func test_a_lost_pavilion_rise_asks_before_trimming_the_tamer() -> void:
 func test_pagoda_hatch_uses_neighbour_and_keeps_parents() -> void:
 	var h: Dictionary = _w._homes[0]
 	h.squares.append_array([Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2), Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3)])
-	_live(0)
-	_live(0)
+	_live(0).species = &"ashtiger"
+	_live(0).species = &"ashtiger"
 	assert_bool(_w._hatch_options(h).is_empty()).is_true()
 	_w._place_building("pagoda", Vector2i(4, 0), true)
 	_w._place_building("dummy", Vector2i(6, 0), true)
@@ -324,6 +340,23 @@ func test_pagoda_hatch_uses_neighbour_and_keeps_parents() -> void:
 	var profile: int = _w._pasture[0].profile
 	_w._lay_state(_w._state())
 	assert_int(_w._pasture[0].profile).is_equal(profile)
+
+
+func test_hatched_emberfang_keeps_its_tree_and_has_no_aptitude() -> void:
+	var h: Dictionary = _w._homes[0]
+	h.squares.append_array([Vector2i(0, 2), Vector2i(1, 2), Vector2i(2, 2), Vector2i(3, 2), Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 3)])
+	for i in 2:
+		_w._add_monster(h, Growth.fresh(&"emberfang", _w._rng))
+	_w._place_building("pagoda", Vector2i(4, 0), true)
+	_w._place_building("dummy", Vector2i(6, 0), true)
+	assert_array(_w._hatch_options(h).keys()).is_equal([-1])
+	_w._hatch(h, -1)
+	var child := _w._pasture[0]
+	assert_bool(child.has("profile")).is_false()
+	assert_int(child.tree.size()).is_equal(12)
+	assert_array(child.choices).is_empty()
+	_w._lay_state(_w._state())
+	assert_array(_w._pasture[0].tree).is_equal(child.tree)
 
 
 ## A world kept when a stage had four steps keeps its ranks and gives back the old trainings.

@@ -19,18 +19,18 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 State of 2026-12-31 on `main`. Read T127 first, then T125 and T123, battle/battle.md §2 and §4, battle/monsters.md §6.
 
 - **Goal:** tactical 3 vs 3 of 2–4 rounds, two ways to win, room for 128 distinct monsters, lasting growth with the inner world.
-- **Under discussion:** how a monster learns (T127), the drawn tree in place of points, slots and trainings. Decided as a trial, nothing of it is built in the game.
+- **T127:** drawn trees for the eight test species with the existing pools. Pool expansion pending.
 - **Final:** announce and push, 3 vs 3 on 7 × 7, no healing, auras or traps, Movement per turn, loss with the last Statue. One Copy and Kin/Element stay open.
 - **On trial, built:** Statues as ghosts (T125), on in Random Battle; a warning when aiming a skill that does nothing; cards in one short form; the test set of 8 in Random Battle at rank 3 or 12. The numbers of growth in monsters.md are trials too ([decisions.md](decisions.md)).
 - **Put off by the user:** what is learned stays, until battle and progression work (T123).
-- **Trees drawn on trial, no battles:** two of one species share about three quarters of their entries, since a species has only five skills to draw from (T127).
+- **Earlier tree trial, no battles:** two of one species share about three quarters of their entries, since a species has only five skills to draw from (T127).
 - **Measured** (bots, indications only): S089, 34 builds: told apart well, in about five ways; two ways of one species differ nearly as much as two species; the Element shapes the play least; ghosts give about 45 % more squares in reach, mean rounds stay at about 4 (rank 12) and 4.5 (rank 3). Room for 128 is not shown by it.
 - **Repaired:** Rain Hook laid a Block for a Flow, or a Flow under a ghost.
 - **Reviews:** [battle from outside](analyses/2026-12-31-battle-outside-view.md), [Statue and Power](analyses/2026-12-30-statue-power-review.md), [reading test](analyses/2026-12-30-battle-reading-test.md).
-- **Checked on Godot 4.7.2:** gdUnit 258 of 259, no window seen; `test_thinker` (four turns on Hard in 20 s) fails now and then, as before.
+- **Godot 4.8 headless:** gdUnit 271 of 271. Inner World shaders report custom_samplers errors.
 - **Next, in this order:**
-  1. **User:** talk over pools and themes (T127, question 1 below).
-  2. **Agent:** after it, check the themes against all skills, then build the drawn tree for the test set (T127).
+  1. **User:** review the proposed skill changes in T127.
+  2. **Agent:** complete the pools once the skill changes are settled.
   3. **User:** play Random Battle with ghosts and, by the setup, without (T125), at rank 3 and 12.
   4. **Agent:** measure once the user orders it.
 - **Not looked through:** T74. T87, T96, T107, T113, T114, T116 and T120 may still refer to older progression.
@@ -41,7 +41,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Monsters: larger pools for the drawn tree and a mixed draw; then the theme of each Kin and Element | mixed, four skills for each Kin and Element, filled from the foreign pool; the themes in the task | T127 |
+| 1 | Monsters: which skills fit the chosen themes? | review pool changes in T127 | T127 |
 | 2 | Battle skills: Wail, Mite Bite and Leech Tide announce 1 damage instead of 2; Thrash moves nobody from the square ahead | keep 1 for Leech Tide and Wail, look at Mite Bite; Thrash a line of 2 | T123 |
 | 3 | Skills: where the nodes go that fit no category well, and whether gaps of the Kins and Elements are closed | they stay where they are; the gaps stay until played | T120 |
 | 4 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; 6 wood and 4 stone; the rest no draft yet | T96 |

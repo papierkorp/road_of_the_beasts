@@ -612,3 +612,140 @@ func test_a_monster_takes_one_of_its_two_masteries() -> void:
 	_learn(g, "own_mastery2")
 	assert_str(_why(g, "own_mastery")).is_equal("it has chosen Battle Cry")
 	assert_bool(NxBuild.monster(g).traits.has(&"eager")).is_true()
+
+
+func test_new_test_monsters_grow_one_choice_per_rank_and_keep_both_attacks() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 127
+	for id in NxContent.TEST_SET:
+		var g := Growth.fresh(id, rng)
+		var sp := NxContent.species(id)
+		var body := NxContent.skill(sp.signature).kind == &"passive"
+		assert_bool(Growth.drawn(g)).is_true()
+		assert_int(Growth.max_rank_of(g)).is_equal(12)
+		assert_array(Growth.tree_options(g)).is_empty()
+		assert_int(NxBuild.monster(g).skills.size()).is_equal(2 if body else 3)
+		var original: Array = g.tree.duplicate(true)
+		g.rank = 3
+		Growth.tree_take(g, g.tree[2].entries[0])
+		assert_array(g.choices).is_empty()
+		Growth.spend(g, rng)
+		assert_array([g.choices.size(), Growth.left(g), Growth.points_left(g)]).is_equal([3, 0, 0])
+		var first: Array = g.choices.duplicate(true)
+		Growth.change_build(g)
+		assert_array(g.choices).is_empty()
+		g.rank = 12
+		Growth.follow(g, 1)
+		var u := NxBuild.monster(g)
+		assert_int(g.choices.size()).is_equal(12)
+		assert_int(u.skills.size()).is_equal(4 if body else 5)
+		assert_array(u.skills.map(func(c: Dictionary) -> StringName: return c.id)).contains(NxContent.attacks(sp))
+		assert_int(Growth.passives_learned(g)).is_less_equal(3)
+		assert_array(NxBuild.monster(g, true).skills).is_equal(u.skills)
+		Growth.change_build(g)
+		assert_array(g.choices).is_equal(first)
+		assert_array(g.tree).is_equal(original)
+		g.rank = 1
+		Growth.trim(g)
+		assert_int(g.choices.size()).is_equal(1)
+		Growth.change_build(g)
+		assert_int(g.choices.size()).is_equal(1)
+		Growth.tree_undo(g)
+		assert_array(g.choices).is_empty()
+
+
+func test_home_choices_replace_an_entry_and_never_grant_a_sixth_skill() -> void:
+	var g := Growth.fresh(&"emberfang", RandomNumberGenerator.new(), 12)
+	var fits := Growth.all_helps()
+	Growth.at_home(g, fits)
+	var homes := 0
+	for knot: Dictionary in g.tree:
+		var chosen: Dictionary = knot.entries[0]
+		for e: Dictionary in knot.extra:
+			if e.has("home"):
+				assert_bool(Growth.tree_locked(e, {})).is_true()
+				assert_bool(Growth.tree_locked(e, fits)).is_false()
+				assert_str(Growth.tree_why(g, e)).is_not_empty()
+				chosen = e
+				homes += 1
+		Growth.tree_take(g, chosen, fits)
+	assert_array([homes, g.choices.size(), Growth.left(g, fits)]).is_equal([4, 12, 0])
+	assert_int(NxBuild.monster(g).skills.size()).is_equal(5)
+	assert_int(Growth.passives_learned(g)).is_less_equal(3)
+
+
+func test_signature_passives_and_masteries_reach_the_fighter_within_three_passives() -> void:
+	for id: StringName in [&"raincrane", &"rootcrag", &"bellwarden"]:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 127
+		var g := Growth.fresh(id, rng, 12)
+		var own := NxContent.own_nodes(NxContent.species(id))
+		var passive: Dictionary = own.filter(func(n: Dictionary) -> bool: return n.id.begins_with("own_up") and n.effect == "trait")[0]
+		var at := 8 if id == &"rootcrag" else 2
+		# Exercise the exact problematic pair independent of which alternatives were drawn.
+		g.tree[at].entries[0] = NxDrawnTree._entry(passive, "own")
+		for i in 12:
+			var e: Dictionary = g.tree[i].entries[0]
+			if i == 11 and e.kind != "passive":
+				e = g.tree[i].entries[1]
+			Growth.tree_take(g, e)
+		assert_int(Growth.passives_learned(g)).is_equal(3)
+		assert_bool(NxBuild.monster(g).traits.has(StringName(passive.target))).is_true()
+
+
+func test_drawn_tree_and_two_builds_survive_the_inner_world_save_format() -> void:
+	var g := Growth.fresh(&"raincrane", RandomNumberGenerator.new(), 12)
+	Growth.follow(g, 0)
+	var first := NxBuild.monster(g)
+	Growth.change_build(g)
+	Growth.follow(g, 1)
+	var second := NxBuild.monster(g)
+	var file := ConfigFile.new()
+	var path := "user://test_tree_%d.cfg" % Time.get_ticks_usec()
+	file.set_value("land", "monsters", [[g]])
+	assert_int(file.save(path)).is_equal(OK)
+	var saved := ConfigFile.new()
+	assert_int(saved.load(path)).is_equal(OK)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var loaded: Dictionary = saved.get_value("land", "monsters")[0][0]
+	Growth.trim(loaded)
+	assert_int(typeof(loaded.species)).is_equal(TYPE_STRING_NAME)
+	assert_array(loaded.tree).is_equal(g.tree)
+	assert_array(loaded.choices).is_equal(g.choices)
+	assert_array(NxBuild.monster(loaded).skills).is_equal(second.skills)
+	Growth.change_build(loaded)
+	assert_array(loaded.choices).is_equal(g.other.choices)
+	assert_array(NxBuild.monster(loaded).skills).is_equal(first.skills)
+	Growth.tree_undo(loaded)
+	Growth.tree_take(loaded, loaded.tree[11].entries[0])
+	assert_int(loaded.choices.size()).is_equal(12)
+
+
+func test_drawn_body_and_foreign_choices_work_without_training_or_equipment() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var g := Growth.fresh(&"emberfang", rng, 12)
+	g.talent = 3
+	g.tree = NxDrawnTree.draw(NxContent.species(g.species), rng, g.talent)
+	var stat := Training.base(-1, 4)
+	var stars := 0
+	for knot: Dictionary in g.tree:
+		var choice: Dictionary = knot.entries[0]
+		for e: Dictionary in knot.extra:
+			if e.side == "foreign":
+				if stars == 0:
+					choice = e
+				else:
+					assert_str(Growth.tree_why(g, e)).is_not_empty()
+				stars += 1
+		if choice.kind == "stat":
+			stat[Training.FIELDS.find(choice.id)] += choice.amount
+		if choice.node.get("effect") == "gift":
+			var gift := NxContent.gift(StringName(choice.node.target))
+			for i in Training.FIELDS.size():
+				stat[i] += int(gift.get(Training.FIELDS[i], 0))
+		Growth.tree_take(g, choice)
+	assert_int(stars).is_equal(3)
+	var u := NxBuild.monster(g)
+	assert_array([u.max_hp, u.movement, u.max_ap, u.power]).is_equal(stat)
+	assert_int(g.choices.size()).is_equal(12)

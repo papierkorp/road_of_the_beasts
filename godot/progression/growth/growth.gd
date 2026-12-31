@@ -1,8 +1,8 @@
 class_name Growth
 extends RefCounted
-## How a monster and the tamer grow, the only way there is (docs/battle/monsters.md, docs/battle/tamer.md §2): the steps of
-## a monster give Minors, training and Majors, those of the tamer rises; what a home opens, good
-## feng shui, the bond; and how a monster and a tamer are drawn at random. What fights is made from it by `NxBuild`.
+## Growth, home and random builds (docs/battle/drawn_tree.md, monsters.md, tamer.md §2).
+## New test monsters keep a shared tree and a list of choices per build. Other monsters use
+## Minors, training and Majors. The tamer earns rises. NxBuild makes the fighter.
 ##
 ## One who grows is a Dictionary: {species, talent, specials: the foreign entries it can choose from, rank: its steps from 0,
 ## nodes: id → the skill an upgrade goes on, "" for anything else, in the order learned, bonds: branch → the help that
@@ -40,8 +40,10 @@ static func stage(rank: int, steps := NxContent.STEPS) -> int:
 	return mini(4, (rank + 1) / steps + 1)
 
 
-## Both progressions have the same rhythm.
+## A drawn monster earns one choice per rank, breaking through after each third choice.
 static func stage_of(g: Dictionary) -> int:
+	if drawn(g):
+		return mini(4, 1 + int(g.rank) / 3)
 	return stage(g.rank, NxContent.TAMER_STEPS if is_tamer(g) else NxContent.STEPS)
 
 
@@ -52,6 +54,8 @@ static func rank_name(rank: int) -> String:
 
 
 static func rank_of(g: Dictionary) -> String:
+	if drawn(g):
+		return "Immortal Completion" if g.rank == max_rank_of(g) else "%s · %d" % [NxContent.STAGES[stage_of(g) - 1], g.rank]
 	if not is_tamer(g):
 		return rank_name(g.rank)
 	if g.rank == max_rank_of(g):
@@ -64,6 +68,8 @@ static func max_rank() -> int:
 
 
 static func max_rank_of(g: Dictionary) -> int:
+	if drawn(g):
+		return g.tree.size()
 	return NxContent.STAGES.size() * NxContent.TAMER_STEPS - 1 if is_tamer(g) else max_rank()
 
 
@@ -84,6 +90,8 @@ static func tamer_rank(rank: int) -> int:
 
 ## One training at each Middle. The Training Ground adds one at Foundation and a second at Core.
 static func points(g: Dictionary) -> int:
+	if drawn(g):
+		return 0
 	return (int(g.rank) + 3) / NxContent.STEPS + extra(g)
 
 
@@ -113,9 +121,15 @@ static func slots(g: Dictionary) -> int:
 
 # ---------------------------------------------------------------- one who grows
 
-## Talent, aptitude and the draw seed belong to the individual, across both builds.
+## Talent and draw seed belong to the individual, across both builds.
 static func fresh(species: StringName, rng: RandomNumberGenerator, rank := 0, focus := -1, chance := 0) -> Dictionary:
 	var talent := random_talent(rng)
+	if species in NxContent.TEST_SET:
+		var seed_rng := RandomNumberGenerator.new()
+		seed_rng.seed = rng.randi()
+		var tree := NxDrawnTree.draw(NxContent.species(species), seed_rng, talent)
+		return {species = species, draw_seed = seed_rng.seed, talent = talent, tree = tree, choices = [],
+				rank = clampi(rank, 0, tree.size()), nodes = {}, bonds = {}, carried = [], specials = []}
 	return {species = species, profile = Training.draw(NxContent.species(species), rng, focus, chance), draw_seed = rng.randi(), talent = talent, specials = random_specials(NxContent.species(species), rng, talent),
 			rank = rank, nodes = {}, bonds = {}, carried = []}
 
@@ -126,6 +140,51 @@ static func fresh_tamer(rank := 0) -> Dictionary:
 
 static func is_tamer(g: Dictionary) -> bool:
 	return g.get("tamer", false)
+
+
+## The tree belongs to the individual, its ordered choices belong to one build. Older saves
+## keep their existing progression, even for species in the test set.
+static func drawn(g: Dictionary) -> bool:
+	return g.has("tree")
+
+
+static func tree_locked(entry: Dictionary, fits: Dictionary) -> bool:
+	if not entry.has("home"):
+		return false
+	var branch := "kin" if entry.home == "kin" else "element"
+	return not fits.get(branch, []).has(HELP[branch][0])
+
+
+static func tree_why(g: Dictionary, entry: Dictionary, fits := {}) -> String:
+	if not drawn(g) or left(g) <= 0:
+		return "no choice left"
+	var knot: Dictionary = g.tree[g.choices.size()]
+	if not knot.entries.has(entry) and not knot.extra.has(entry):
+		return "choose at the next knot"
+	if tree_locked(entry, fits):
+		return "needs " + HELP["kin" if entry.home == "kin" else "element"][1]
+	if entry.side == "foreign" and g.choices.any(func(e: Dictionary) -> bool: return e.side == "foreign"):
+		return "it has its foreign entry"
+	return ""
+
+
+static func tree_options(g: Dictionary, fits := {}) -> Array:
+	if not drawn(g) or left(g) <= 0:
+		return []
+	var knot: Dictionary = g.tree[g.choices.size()]
+	return (knot.entries + knot.extra).filter(func(e: Dictionary) -> bool: return tree_why(g, e, fits) == "")
+
+
+static func tree_take(g: Dictionary, entry: Dictionary, fits := {}) -> void:
+	if tree_why(g, entry, fits) == "":
+		g.choices.append(entry)
+		g.erase("preset")
+
+
+static func tree_undo(g: Dictionary) -> void:
+	if drawn(g) and not g.choices.is_empty():
+		g.choices.pop_back()
+		g.erase("preset")
 
 
 static func branches(g: Dictionary) -> Array[String]:
@@ -173,6 +232,8 @@ static func all_nodes(g: Dictionary) -> Array[Dictionary]:
 
 ## Skill decisions earned, independent of the number of battle slots.
 static func total(g: Dictionary, fits := {}) -> int:
+	if drawn(g):
+		return clampi(g.rank, 0, max_rank_of(g))
 	var by_home := int(fits.get("harmony", g.get("harmony", 0)))
 	if is_tamer(g):
 		return TAMER_RISES * (g.rank + 1) + by_home
@@ -181,6 +242,8 @@ static func total(g: Dictionary, fits := {}) -> int:
 
 ## What it has spent: the slots taken; the nodes and the skills of the tamer.
 static func spent(g: Dictionary) -> int:
+	if drawn(g):
+		return g.choices.size()
 	return in_slots(g).size() + (g.skills.size() if is_tamer(g) else 0)
 
 
@@ -194,6 +257,12 @@ static func left(g: Dictionary, fits := {}) -> int:
 
 ## Resting nodes keep their paid choice. A skill's upgrades rest with it, even in a different branch.
 static func active(g: Dictionary) -> Dictionary:
+	if drawn(g):
+		var chosen := {}
+		for entry: Dictionary in g.choices:
+			if not entry.node.is_empty():
+				chosen[entry.node.id] = String(entry.on)
+		return chosen
 	var out: Dictionary = g.nodes.duplicate()
 	if is_tamer(g):
 		return out
@@ -240,6 +309,8 @@ static func all_helps() -> Dictionary:
 
 ## Refresh both builds. A moved home can restore every node, including ones on an inactive build.
 static func at_home(g: Dictionary, fits: Dictionary) -> void:
+	if drawn(g):
+		return
 	if fits.has("harmony"):
 		g.harmony = fits.harmony
 	if is_tamer(g):
@@ -276,6 +347,8 @@ static func cards_for(g: Dictionary, n: Dictionary, unit: NxUnit = null) -> Arra
 
 ## Why `n` of `branch` cannot be learned now, or "". `all`: the nodes of the branch, if they are at hand.
 static func why_not(g: Dictionary, branch: String, n: Dictionary, fits := {}, all: Array = [], unit: NxUnit = null) -> String:
+	if drawn(g):
+		return "choose at the next knot"
 	var tier := int(n.get("tier", 1))
 	if g.nodes.has(n.id):
 		return "learned"
@@ -397,6 +470,13 @@ static func open(g: Dictionary, fits := {}) -> Array:
 ## Takes back what a lower rank no longer gives, and what no longer holds: skills of the tamer, then the last nodes learned,
 ## until what is left fits its stage, its points and its slots. What good feng shui gave rests (`active`) and stays.
 static func trim(g: Dictionary) -> void:
+	if drawn(g):
+		g.rank = total(g)
+		for build: Dictionary in [g, g.other] if g.has("other") else [g]:
+			if build.choices.size() > g.rank:
+				build.choices.resize(g.rank)
+				build.erase("preset")
+		return
 	# Validate against everything learned. A temporary loss of a home must not erase a dependency.
 	var sleeping: Array = g.get("rest_branches", [])
 	if g.has("rest_branches"):
@@ -519,6 +599,14 @@ static func why_one_build(g: Dictionary, fits: Dictionary) -> String:
 static func change_build(g: Dictionary) -> void:
 	var other: Dictionary = g.get("other", {nodes = {}, bonds = {}, carried = []})
 	g.other = {nodes = g.nodes, bonds = g.bonds, carried = g.carried}
+	if drawn(g):
+		g.other.choices = g.choices
+		g.choices = other.get("choices", [])
+		if g.has("preset"):
+			g.other.preset = g.preset
+		g.erase("preset")
+		if other.has("preset"):
+			g.preset = other.preset
 	if g.has("passives"):
 		g.other.passives = g.passives
 	if g.has("rest_branches"):
@@ -562,6 +650,20 @@ static func _closed_bonds(g: Dictionary, fits: Dictionary) -> Array[String]:
 
 ## Lets `g` grow the way `k` its species has written down, as far as its rank goes; returns what of it could not be learned.
 static func follow(g: Dictionary, k: int) -> Array[String]:
+	if drawn(g):
+		var plan: Dictionary = NxContent.species(g.species).ways[k]
+		g.choices.clear()
+		while left(g) > 0:
+			var options := tree_options(g)
+			if options.is_empty():
+				return ["no entry at knot %d" % (g.choices.size() + 1)]
+			var best: Dictionary = options[0]
+			for e: Dictionary in options.slice(1):
+				if _tree_priority(e, plan, k) < _tree_priority(best, plan, k):
+					best = e
+			tree_take(g, best)
+		g.preset = plan.name
+		return []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(g.get("draw_seed", 0)) + k
 	g.nodes = {}
@@ -585,6 +687,18 @@ static func follow(g: Dictionary, k: int) -> Array[String]:
 	spend(g, rng)
 	g.preset = way.name
 	return []
+
+
+## A preset can only express preferences among this individual's actual offers.
+static func _tree_priority(e: Dictionary, plan: Dictionary, k: int) -> int:
+	if e.kind == "stat":
+		var i: int = plan.stats.find(e.id)
+		return i if i >= 0 else plan.stats.size()
+	for i in plan.slots.size():
+		if plan.slots[i].get_slice("@", 0) == e.node.id:
+			return i
+	var order := ["kin", "own", "elem", "foreign"] if k == 0 else ["elem", "own", "kin", "foreign"]
+	return plan.slots.size() + order.find(e.side)
 
 
 ## Takes the first training it can that raises `stat`, simple before trades.
@@ -644,7 +758,7 @@ static func random_specials(sp: NxMonster, rng: RandomNumberGenerator, talent :=
 	return out
 
 
-## A monster as a wild one is: drawn, its points and slots filled at random; one with ways written down goes one of them.
+## A wild monster follows one of its presets when available.
 static func random_monster(species: StringName, rank: int, rng: RandomNumberGenerator) -> Dictionary:
 	var g := fresh(species, rng, rank)
 	var ways := NxContent.species(species).ways.size()
@@ -658,6 +772,13 @@ static func random_monster(species: StringName, rank: int, rng: RandomNumberGene
 ## Fills available decisions, including upgrades for stored skills.
 ## `choose`, `func(open: Array) -> Array`, may narrow what it draws from ([branch, node, skill] each).
 static func spend(g: Dictionary, rng: RandomNumberGenerator, choose := Callable()) -> void:
+	if drawn(g):
+		while left(g) > 0:
+			var options := tree_options(g)
+			if options.is_empty():
+				break
+			tree_take(g, options[rng.randi_range(0, options.size() - 1)])
+		return
 	while left(g) > 0 or not is_tamer(g) and points_left(g) > 0:
 		var from := open(g)
 		if choose.is_valid():
@@ -683,6 +804,12 @@ static func last_attack(g: Dictionary, carried: Array, id: StringName) -> bool:
 
 ## The skills in storage beside its own one: those known from the start, its attacks first, then what it has learned.
 static func known_skills(g: Dictionary) -> Array[StringName]:
+	if drawn(g):
+		var skills := NxContent.attacks(NxContent.species(g.species))
+		for e: Dictionary in g.choices:
+			if e.kind == "active":
+				skills.append(StringName(e.node.target))
+		return skills
 	var out := NxContent.innate(NxContent.species(g.species))
 	var taken := active(g)
 	for n in all_nodes(g):
@@ -734,20 +861,35 @@ static func is_passive(n: Dictionary) -> bool:
 
 
 static func passive_limit(g: Dictionary) -> int:
+	if drawn(g):
+		return 3
 	return 1 + int(stage_of(g) >= 3) + int(g.get("harmony", 0) > 0 and g.get("flex_passive", false))
 
 
 ## How many passives it has learned that need a place; its own skill takes none.
 static func passives_learned(g: Dictionary) -> int:
+	if drawn(g):
+		return passives(g).size()
 	var taken := active(g)
 	return all_nodes(g).filter(func(n: Dictionary) -> bool: return is_passive(n) and taken.has(n.id)).size()
 
 
 static func active_limit(g: Dictionary) -> int:
+	if drawn(g):
+		return 5
 	return [3, 4, 4, 5][stage_of(g) - 1] + int(g.get("harmony", 0) > 0 and not g.get("flex_passive", false))
 
 
 static func passives(g: Dictionary) -> Array:
+	if drawn(g):
+		var ids := []
+		var signature := NxContent.species(g.species).signature
+		if NxContent.skill(signature).kind == &"passive":
+			ids.append(String(signature))
+		for e: Dictionary in g.choices:
+			if e.kind == "passive":
+				ids.append(e.node.id)
+		return ids
 	var learned_ids := []
 	var taken := active(g)
 	for n in all_nodes(g):

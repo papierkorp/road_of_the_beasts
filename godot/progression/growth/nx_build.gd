@@ -8,15 +8,17 @@ extends RefCounted
 static func monster(g: Dictionary, all := false) -> NxUnit:
 	var taken := Growth.active(g)
 	var sp := NxContent.species(g.species)
-	if not all:
+	var drawn := Growth.drawn(g)
+	if not all and not drawn:
 		var equipped := Growth.passives(g)
 		for n in Growth.all_nodes(g):
 			if Growth.is_passive(n) and not equipped.has(n.id):
 				taken.erase(n.id)
-	var u := unit(sp, taken, g.specials, Growth.lotus(g), Growth.stage_of(g), g.get("profile", 0))
-	Training.apply(u, taken)
+	var u := unit(sp, taken, g.specials, Growth.lotus(g), Growth.stage_of(g), g.get("profile", 0), g.get("choices"))
+	if not drawn:
+		Training.apply(u, taken)
 	Training.cap(u)
-	if not all:
+	if not all and not drawn:
 		var carried := loadout(g)
 		u.skills = u.skills.filter(func(c: Dictionary) -> bool: return c.has("own") or carried.has(c.id))
 	for c in u.skills:                    # the Speed that comes with an upgrade: as long as its skill is with it
@@ -31,6 +33,8 @@ static func monster(g: Dictionary, all := false) -> NxUnit:
 ## the first it knows comes in, for the last skill if there is no room.
 static func loadout(g: Dictionary) -> Array:
 	var known := Growth.known_skills(g)
+	if Growth.drawn(g):
+		return known
 	var out: Array = g.get("carried", []).filter(func(id: StringName) -> bool: return known.has(id))
 	if out.is_empty():
 		out = known
@@ -42,13 +46,13 @@ static func loadout(g: Dictionary) -> Array:
 
 
 ## A monster of a species with the nodes `taken` (id → the skill an upgrade goes on).
-static func unit(sp: NxMonster, taken: Dictionary, specials: Array = [], lotus: StringName = &"", stage := 1, profile := 0) -> NxUnit:
+static func unit(sp: NxMonster, taken: Dictionary, specials: Array = [], lotus: StringName = &"", stage := 1, profile := 0, choices: Variant = null) -> NxUnit:
 	var u := NxUnit.new()
 	u.species = sp.id
 	u.look = NxContent.look(sp.id)
 	u.name = sp.display_name
 	u.copies = 1
-	var base := Training.base(profile, stage)
+	var base := Training.base(-1 if choices != null else profile, stage)
 	u.max_hp = base[0]
 	u.movement = base[1]
 	u.max_ap = base[2]
@@ -60,9 +64,17 @@ static func unit(sp: NxMonster, taken: Dictionary, specials: Array = [], lotus: 
 	else:
 		u.skills.append(NxContent.card(sp.signature))
 		u.skills[-1]["own"] = true
-	for id in NxContent.innate(sp):
+	for id in NxContent.attacks(sp) if choices != null else NxContent.innate(sp):
 		u.skills.append(NxContent.card(id))
-	var nodes := NxContent.nodes(sp, specials) + NxContent.lotus_nodes(sp, lotus)
+	var nodes: Array[Dictionary] = []
+	if choices != null:
+		for entry: Dictionary in choices:
+			if entry.kind == "stat":
+				_apply_node(u, {effect = entry.id, value = entry.amount})
+			else:
+				nodes.append(entry.node)
+	else:
+		nodes = NxContent.nodes(sp, specials) + NxContent.lotus_nodes(sp, lotus)
 	for n in nodes:                       # new skills first, so that an upgrade may go on them
 		if taken.has(n.id) and n.effect == "learn" and not u.skills.any(func(c: Dictionary) -> bool: return c.id == StringName(n.target)):
 			u.skills.append(NxContent.foreign_card(StringName(n.target)) if String(n.id).begins_with("sp_") else NxContent.card(StringName(n.target)))

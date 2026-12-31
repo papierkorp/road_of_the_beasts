@@ -57,7 +57,7 @@ static func base(profile: int, stage: int) -> Array:
 	for step in range(stage - 1):
 		for i in FIELDS.size():
 			values[i] += GAINS[step][i]
-	if stage >= 2:
+	if stage >= 2 and profile >= 0:        # a drawn tree has no aptitude
 		var i: int = APTITUDE_STAT[clampi(profile, 0, 3)]
 		values[i] += STEP[i]
 	return values

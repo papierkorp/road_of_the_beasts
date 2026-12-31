@@ -102,6 +102,8 @@ The pool of the Element holds one trait for the Statue ([§3](#3-elements)). It 
 
 ## 6. Growth
 
+New monsters of the eight test species use the [drawn tree](drawn_tree.md) for attacks and learning. The learning rules below apply to monsters without a tree.
+
 Four stages of four steps. Lower and High give a Minor, Middle a training, the breakthrough a Major with the growth and the slot of the next stage; the last step, Immortal Completion, gives the fourth Major. In all 8 Minors, 4 trainings, 4 Majors.
 
 **A step** of a stat is 2 HP, 1 Movement, 1 AP or 1 Power. **At most** a monster has 10 HP, 3 Movement, 5 AP and 4 Power, whatever gives it; what goes beyond is lost.
