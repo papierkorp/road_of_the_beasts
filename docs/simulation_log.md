@@ -1711,3 +1711,95 @@ Share of the Power taken by fallen Copies in the battles the hunter won, rank 3 
 **Rules:** 547 battles of random legal actions (273 with ghosts) and those above. No healing, no Power taken at once, no figure off the board, no preview that differed from what came. Two faults, both in Rain Hook and repaired after the run: it laid a Block instead of a Flow under a Copy that a Flow had carried round a corner (with and without ghosts), and a Flow under a Copy that stood on a ghost. Passage and Walking Roots can still set a ghost on a Flow (T125).
 
 **Limits:** about 24 to 80 battles a build and row, so single wins of 100 are rough; which numbers were kept decides which differences are seen; a bot does not play for a plan of its own. 17 of 129 species: room for 128 is not shown by this. Announced attacks at random never aimed well, so uses that changed nothing say little. Nobody has played it. Indications only.
+
+## S090 · 2026-12-31 · What each effect is worth on the same Surge
+
+**Asked for by the user:** a small series to find how the effects of the [skill kit](analyses/2026-12-31-skill-kit.md) are best shared out: which are worth much on the announced attack (Surge), which do nothing, and what Thunder and Wind could take.
+
+**Setup:** a copy of the working tree on top of commit 15c26b84 outside the repository, with switches for the effects, not committed. `tools/sim.gd`, `3 7 <40 or 16> <seed> <3 or 12> drawn mirror swap detail both=surge:plain give=surge:<effect>`: three against three on 7 × 7, the 16 species of Random Battle, no tamers, AI free and Hard on both sides. **Every** monster's Element attack is replaced by one plain Surge (2 AP, 2 damage, 1 Power, Swath); one side's has one effect on top. Damage upgrades still count, shape upgrades and second effects of the Element do not. Both sides have the same monsters, every battle is fought twice with the seats changed, and the rows of a rank use the same seeds, shorter rows fewer of them. Without an effect a pair is the same battle twice, so exactly 50. Seeds 9101 to 9103 (rank 3) and 9201 to 9204 (rank 12). 4160 battles, 152 processes, at most 28 at a time, 34 minutes; no errors. Speed and AP “as it announces” were added after a first look, and the rows that were still open got more battles.
+
+**The effects.** Wins: of the side with the effect, in decided battles; ± is the 95 % range, taken over pairs. “Takes hold”: times in 100 announcements.
+
+| Effect | When | Rank | Battles | Mean rounds | Under 3 | Over 5 | Draws | Wins | Of 100 | Takes hold |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Turn | as it announces | 3 | 120 | 4.12 | 16 | 22 | 2 | 95 of 118 | 81 ± 7 | 37 |
+| Turn | as it announces | 12 | 48 | 3.50 | 13 | 3 | 1 | 32 of 47 | 68 ± 16 | 41 |
+| Hold | as it announces | 3 | 120 | 3.84 | 15 | 10 | 1 | 92 of 119 | 77 ± 8 | 65 |
+| Hold | as it announces | 12 | 48 | 3.04 | 22 | 3 | 0 | 38 of 48 | 79 ± 12 | 61 |
+| Speed −20 | as it announces | 3 | 120 | 3.80 | 15 | 11 | 2 | 87 of 118 | 74 ± 7 | 92 |
+| Speed −20 | as it announces | 12 | 64 | 3.53 | 11 | 3 | 0 | 44 of 64 | 69 ± 13 | 106 |
+| Speed −10 | as it announces | 3 | 80 | 3.79 | 10 | 9 | 0 | 59 of 80 | 74 ± 9 | 96 |
+| Speed −10 | as it announces | 12 | 32 | 3.31 | 9 | 1 | 0 | 23 of 32 | 72 ± 13 | 119 |
+| AP −1 | as it announces | 3 | 120 | 3.98 | 11 | 12 | 1 | 85 of 119 | 71 ± 8 | 75 |
+| AP −1 | as it announces | 12 | 64 | 3.69 | 10 | 4 | 1 | 38 of 63 | 60 ± 12 | 85 |
+| Thorns | while it waits | 3 | 120 | 4.21 | 7 | 18 | 0 | 72 of 120 | 60 ± 7 | 54 |
+| Thorns | while it waits | 12 | 48 | 3.38 | 14 | 2 | 0 | 34 of 48 | 71 ± 12 | 72 |
+| Step 1 | as it announces | 3 | 120 | 3.73 | 14 | 11 | 2 | 86 of 118 | 73 ± 7 | 65 |
+| Step 1 | as it announces | 12 | 64 | 3.64 | 17 | 9 | 0 | 35 of 64 | 55 ± 10 | 58 |
+| Block | as it announces | 3 | 120 | 4.05 | 6 | 12 | 2 | 67 of 118 | 57 ± 8 | 99 |
+| Block | as it announces | 12 | 64 | 3.62 | 13 | 2 | 0 | 37 of 64 | 58 ± 10 | 97 |
+| Cover | as it announces | 3 | 120 | 4.02 | 8 | 15 | 1 | 75 of 119 | 63 ± 7 | 33 |
+| Cover | as it announces | 12 | 64 | 3.97 | 13 | 8 | 1 | 33 of 63 | 52 ± 11 | 50 |
+| HP 1, 2 at most | as it announces | 3 | 120 | 4.17 | 9 | 19 | 3 | 65 of 117 | 56 ± 8 | 83 |
+| HP 1, 2 at most | as it announces | 12 | 64 | 3.77 | 10 | 6 | 0 | 33 of 64 | 52 ± 11 | 84 |
+| Flow | as it acts | 3 | 120 | 4.36 | 7 | 21 | 5 | 66 of 115 | 57 ± 7 | 82 |
+| Flow | as it acts | 12 | 64 | 3.69 | 12 | 7 | 0 | 31 of 64 | 48 ± 10 | 89 |
+| Light mark | as it acts | 3 | 120 | 4.16 | 7 | 17 | 2 | 56 of 118 | 47 ± 7 | 11 |
+| Light mark | as it acts | 12 | 64 | 3.58 | 15 | 4 | 0 | 33 of 64 | 52 ± 10 | 4 |
+| Cover | once it has acted | 3 | 80 | 4.25 | 2 | 10 | 2 | 42 of 78 | 54 ± 7 | 20 |
+| Cover | once it has acted | 12 | 32 | 3.38 | 10 | 1 | 0 | 18 of 32 | 56 ± 8 | 20 |
+| Push 1 | who it strikes | 3 | 120 | 4.21 | 8 | 19 | 4 | 58 of 116 | 50 ± 6 | 14 |
+| Push 1 | who it strikes | 12 | 48 | 3.56 | 11 | 5 | 0 | 22 of 48 | 46 ± 8 | 9 |
+| Hold | who it strikes | 3 | 80 | 4.14 | 2 | 11 | 0 | 40 of 80 | 50 ± 0 | 15 |
+| Hold | who it strikes | 12 | 32 | 3.31 | 10 | 2 | 0 | 17 of 32 | 53 ± 6 | 9 |
+| Speed −20 | who it strikes | 3 | 120 | 4.31 | 5 | 22 | 0 | 56 of 120 | 47 ± 5 | 15 |
+| Speed −20 | who it strikes | 12 | 48 | 3.52 | 11 | 2 | 0 | 26 of 48 | 54 ± 6 | 9 |
+| Speed −10 | who it strikes | 3 | 80 | 4.29 | 2 | 13 | 0 | 39 of 80 | 49 ± 2 | 14 |
+| Speed −10 | who it strikes | 12 | 32 | 3.31 | 10 | 1 | 0 | 17 of 32 | 53 ± 6 | 9 |
+| AP −1 | who it strikes | 3 | 120 | 4.45 | 4 | 23 | 5 | 53 of 115 | 46 ± 4 | 15 |
+| AP −1 | who it strikes | 12 | 48 | 3.50 | 12 | 2 | 0 | 23 of 48 | 48 ± 4 | 9 |
+
+What was counted: Turn, attacks turned · Hold, Speed and AP, enemy Copies affected (can be several an attack) · Thorns, times one ran into them · Step, steps taken · Block, Blocks laid, not whether they stopped anyone · Cover, skills absorbed · HP, HP gained · Flow, Copies carried by a square it had laid, either side's · Light mark, enemy Copies struck (own ones: 2 and 5) · Push, enemy Copies moved. Slowing by 10 as it announces changed the order against an enemy 21 and 26 times in 100 announcements (rank 3, rank 12), slowing by 20 changed it 32 and 25 times.
+
+**The Elements in their own shapes,** each against the same plain Swath, so shape and effect together:
+
+| Element | Attack | Rank | Battles | Mean rounds | Under 3 | Over 5 | Draws | Wins | Of 100 |
+|---|---|---|---|---|---|---|---|---|---|
+| Metal, today and draft | Swath, Thorns | 3 | 40 | 3.85 | 2 | 3 | 0 | 26 of 40 | 65 ± 13 |
+| Metal, today and draft | Swath, Thorns | 12 | 16 | 3.38 | 6 | 1 | 0 | 12 of 16 | 75 ± 19 |
+| Fire, today and draft | Swath, light mark | 3 | 40 | 4.00 | 3 | 6 | 1 | 21 of 39 | 54 ± 12 |
+| Fire, today and draft | Swath, light mark | 12 | 16 | 3.56 | 3 | 0 | 0 | 10 of 16 | 62 ± 16 |
+| Water, today and draft | Pike, Flow | 3 | 40 | 4.20 | 2 | 5 | 1 | 22 of 39 | 56 ± 15 |
+| Water, today and draft | Pike, Flow | 12 | 16 | 4.19 | 4 | 3 | 1 | 6 of 15 | 40 ± 27 |
+| Wood, today and draft | Lance, HP | 3 | 80 | 4.36 | 2 | 15 | 2 | 34 of 78 | 44 ± 11 |
+| Wood, today and draft | Lance, HP | 12 | 32 | 3.97 | 5 | 5 | 1 | 11 of 31 | 35 ± 16 |
+| Earth, today and draft | Star, Block | 3 | 40 | 3.70 | 4 | 2 | 0 | 13 of 40 | 32 ± 13 |
+| Earth, today and draft | Star, Block | 12 | 16 | 3.88 | 2 | 2 | 0 | 9 of 16 | 56 ± 22 |
+| Shadow today | Ring, Turn, 1 damage | 3 | 80 | 4.86 | 3 | 23 | 5 | 28 of 75 | 37 ± 11 |
+| Shadow today | Ring, Turn, 1 damage | 12 | 32 | 3.97 | 7 | 5 | 2 | 13 of 30 | 43 ± 21 |
+| Shadow draft | Ring, Turn, 2 damage | 3 | 80 | 4.85 | 6 | 26 | 3 | 26 of 77 | 34 ± 10 |
+| Shadow draft | Ring, Turn, 2 damage | 12 | 32 | 3.94 | 4 | 4 | 1 | 12 of 31 | 39 ± 18 |
+| Thunder today | Volley, light mark on a chosen square | 3 | 80 | 4.54 | 4 | 19 | 2 | 25 of 78 | 32 ± 10 |
+| Thunder today | Volley, light mark on a chosen square | 12 | 32 | 3.94 | 5 | 6 | 1 | 13 of 31 | 42 ± 21 |
+| Wind today | Volley, first square chosen | 3 | 80 | 4.10 | 6 | 10 | 2 | 39 of 78 | 50 ± 11 |
+| Wind today | Volley, first square chosen | 12 | 32 | 4.00 | 4 | 7 | 0 | 14 of 32 | 44 ± 18 |
+| Candidate | Volley, Speed −20 as it announces | 3 | 80 | 4.44 | 3 | 16 | 3 | 42 of 77 | 55 ± 12 |
+| Candidate | Volley, Speed −20 as it announces | 12 | 32 | 4.06 | 2 | 7 | 0 | 16 of 32 | 50 ± 20 |
+| Candidate | Volley, AP −1 as it announces | 3 | 80 | 4.41 | 4 | 16 | 3 | 39 of 77 | 51 ± 11 |
+| Candidate | Volley, AP −1 as it announces | 12 | 32 | 3.81 | 6 | 4 | 0 | 18 of 32 | 56 ± 18 |
+| Candidate | Volley, Cover as it announces | 3 | 80 | 4.19 | 7 | 17 | 0 | 39 of 80 | 49 ± 11 |
+| Candidate | Volley, Cover as it announces | 12 | 32 | 4.19 | 7 | 7 | 1 | 14 of 31 | 45 ± 19 |
+| Candidate | Volley, Step 1 as it announces | 3 | 80 | 4.26 | 6 | 14 | 2 | 41 of 78 | 53 ± 11 |
+| Candidate | Volley, Step 1 as it announces | 12 | 32 | 3.59 | 8 | 3 | 0 | 18 of 32 | 56 ± 20 |
+
+**What the rows show:**
+
+- **When an effect acts decides more than which one it is.** On who is struck, Hold, Speed, AP and Push stay at 46 to 54: in 100 announcements the attack strikes 16 to 28 enemy Copies, and only 9 to 16 survive to feel it. The same Hold, Speed and AP on whoever stands in the squares as it is announced win 60 to 79.
+- **Strongest:** Turn, Hold and Speed as it announces, at both ranks. The attack then also strikes more Copies (Hold 49, Speed 37 at rank 3, against 21 to 29 in the other rows).
+- **Middle:** AP as it announces and Thorns. Step is strong at rank 3 and not told from nothing at rank 12.
+- **Not told from nothing at rank 12:** Block, Cover, HP, Flow, light mark. At rank 3 Cover as it announces is worth something; HP, Flow and Block at most a little; the light mark nothing.
+- **Slowing by 20 is not seen to be better than by 10.**
+- **On Thunder's and Wind's Volley** the four candidates cannot be told apart (45 to 56): two squares hold fewer Copies than six. Thunder's present attack is below them at rank 3 (32 against 49 to 55), Wind's is not.
+- **Elements off:** Thunder and Shadow lie low at rank 3, Metal high. Shadow gains nothing by 2 damage in place of 1, and Turn is strong on a Swath, so its Ring is the likely cause. Wood lies low at rank 12. Earth is low at rank 3 alone, where it is announced half as often.
+
+**Limits:** 32 to 120 battles a row; with this many rows a few lie outside their range by chance, and the Elements with 16 battles say next to nothing. A Swath favours effects on whoever stands in its squares. The AI's valuation knows Hold (and that who is held is struck more often), the order of turns, a lost AP, Cover, HP, a turned attack and a light mark. It gives no value to a Flow or a Block as such or to the ground its own Thorns guard, and sees what happens as its attack acts only by playing on its six best turns; so Flow, Block, Thorns and all effects on who is struck may be worth more to a player. It also walks into Thorns often, where a player may stay out. For Block the copy lets the AI announce in all four directions, which the built AI does not try; it looks at two squares for the Block. A bot neither bluffs nor plans for a teammate's push. Nobody has played it. Indications only.

@@ -26,7 +26,7 @@ State of 2026-12-31 on `main`. Read T127 first, then T123 and T128, battle/battl
 - **Done since the rebuild:** two ways for each of the 16, `take=` and `ban=` in `sim.gd`, older saves of the inner world no longer read (T127).
 - **World:** eight regions as landscapes with places, each with an ape, a group of one fate and an ensemble; working values. Seven apes, Emberscorpions and Dustcentipedes are in the data in place of nine others, with stand-in bodies and pictures; their prompts are written (T128).
 - **Concept art:** every entry that has a model is marked, 63 of 128; 14 entries of monsters_second.md bear another name than the species in the game (T128).
-- **Measured:** nothing since the rebuild. S086 to S089 do not compare with it.
+- **Measured:** S090, the effects of the kit on one Surge, in a copy. S086 to S089 do not compare with the present state.
 - **Godot 4.8 headless:** gdUnit 248 of 248, the three tools started once each. No screen was looked at in a window.
 - **Reviews:** [battle from outside](analyses/2026-12-31-battle-outside-view.md), [Statue and Power](analyses/2026-12-30-statue-power-review.md), [reading test](analyses/2026-12-30-battle-reading-test.md).
 - **Next, in this order:**
