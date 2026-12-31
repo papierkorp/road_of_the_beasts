@@ -3,10 +3,11 @@ extends Control
 ## Start menu (`main_menu.tscn`, laid out in the editor): the main menu, with a submenu for the battles (the battle with
 ## its setup, one with everything drawn at random, one the AI plays alone, one on the show board) and one for the
 ## overworld (the map, the monster rooms, the inner world, the smithing,
-## alchemy, array and qi vein prototypes), the overview of the content, settings, quit. Only one menu is shown.
+## alchemy, array and qi vein prototypes), the overview of the content, the skill kit to try, settings, quit. Only one menu is shown.
 
 const SETUP_SCENE := "res://progression/screens/setup/setup.tscn"
 const OVERVIEW_SCENE := "res://progression/screens/overview/overview.tscn"
+const SKILL_KIT_SCENE := "res://progression/screens/kit/skill_kit.tscn"
 const WORLD_SCENE := "res://overworld/world/world_demo.tscn"
 const ROOM_SCENE := "res://overworld/monster_room/monster_room.tscn"
 const INNER_SCENE := "res://overworld/inner_world/inner_world.tscn"
@@ -32,6 +33,7 @@ func _ready() -> void:
 	%BattleButton.pressed.connect(_show_menu.bind(_battle_menu))
 	%OverworldButton.pressed.connect(_show_menu.bind(_world_menu))
 	%OverviewButton.pressed.connect(func(): get_tree().change_scene_to_file(OVERVIEW_SCENE))
+	%SkillKitButton.pressed.connect(func(): get_tree().change_scene_to_file(SKILL_KIT_SCENE))
 	%SettingsButton.pressed.connect(_show_settings)
 	%QuitButton.pressed.connect(func(): get_tree().quit())
 	%SetupButton.pressed.connect(func():

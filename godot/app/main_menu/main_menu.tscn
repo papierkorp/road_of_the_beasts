@@ -98,6 +98,12 @@ custom_minimum_size = Vector2(420, 68)
 layout_mode = 2
 text = "Overview"
 
+[node name="SkillKitButton" type="Button" parent="Center/Col/MainMenu"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 68)
+layout_mode = 2
+text = "Skill Kit (prototype)"
+
 [node name="SettingsButton" type="Button" parent="Center/Col/MainMenu"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(420, 68)
