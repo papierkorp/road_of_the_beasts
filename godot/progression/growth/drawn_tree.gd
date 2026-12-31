@@ -7,7 +7,7 @@ extends RefCounted
 
 const ORDER := ["skill", "stat", "passive", "skill", "stat", "strong",
 		"up", "stat", "passive", "up", "stat", "mastery"]
-const KNOTS := {skill = "Skill", stat = "Body", passive = "Passive", strong = "Damage", up = "Upgrade", mastery = "Mastery"}
+const KNOTS := {skill = "Technique", stat = "Body", passive = "Passive", strong = "Damage", up = "Upgrade", mastery = "Mastery"}
 
 
 static func draw(sp: NxMonster, rng: RandomNumberGenerator, talent: int) -> Array:
@@ -61,7 +61,7 @@ static func _entry(n: Dictionary, side: String, on: StringName = &"") -> Diction
 	var kind := "active" if n.effect == "learn" else "change" if _traits(n).is_empty() and n.effect != "gift" else "passive"
 	var suffix := ""
 	if n.has("pool"):
-		suffix = " (▲)" if side == "kin" else " (◆)"
+		suffix = " (%s)" % BattleTerms.WORDS[&"strike" if side == "kin" else &"surge"][0]
 	return {id = String(n.id), name = n.name + suffix, kind = kind, side = side, node = n, on = on,
 			cats = NxCategory.of(n).map(func(c: StringName) -> String: return String(NxCategory.group(c)))}
 

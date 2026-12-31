@@ -41,9 +41,7 @@ const LIGHT_DAMAGE := 1
 const SAP_MOST := 2
 ## The AP Reserve keeps for the next turn at most.
 const RESERVE_MOST := 4
-## The most squares Jostle pushes.
-const PACK_MOST := 3
-## How far the second square of Thunder lies from its shape at most.
+## How far a light mark on a square of choice (Blinding Flash, Ball Lightning) lies from the shape at most.
 const FORK_REACH := 2
 ## No square: a skill that takes none, or one not chosen yet.
 const NOWHERE := Vector2i(-1, -1)
@@ -596,6 +594,7 @@ func _begin_turn() -> void:
 	u.rooted = false
 	u.chases = 0
 	u.fast = false
+	u.bristling = false
 	u.via = -1
 	u.flown = false
 	u.robbed = false
@@ -700,10 +699,6 @@ func _advance() -> void:
 		done.boost += mini(RESERVE_MOST, done.ap)
 	if done != null and done.alive:
 		_body_ended(done)
-	if done != null and done.alive and done.burning > 0:      # Burn Out
-		done.burning -= 1
-		if done.burning == 0:
-			_damage(done, done.hp, "Burn Out", &"edge")
 	if turn < queue.size() and again == queue[turn] and units[again].alive and not units[again].pending.has("echo"):
 		again = -1                              # Again!: the same Copy takes another turn at once
 		_log("round", null, "%s acts again" % units[queue[turn]].name)
@@ -727,7 +722,7 @@ func end_turn() -> void:
 		return
 	if aiming:                                # it faces the way it was announced
 		_face(int(active().pending.dir))
-	elif not active().pending.is_empty() and not active().delayed:       # it has announced and leaves its step (Ebb)
+	elif not active().pending.is_empty() and not active().delayed:       # it has announced and leaves its step (Wind, Hover)
 		_announce_end(active())
 	else:
 		_advance()
@@ -772,7 +767,7 @@ func step_square(dir: int) -> Vector2i:
 func can_step(dir: int) -> bool:
 	var u := active()
 	var c := step_square(dir)
-	if aiming or (not u.pending.is_empty() and not u.delayed and u.free_steps <= 0):      # it has announced and has had its step (Ebb)
+	if aiming or (not u.pending.is_empty() and not u.delayed and u.free_steps <= 0):      # it has announced and has had its step
 		return false
 	return not over and u.held != 2 and u.ap >= step_cost(dir) and inside(c) and ((ground(c) != BLOCK and stander_at(c) == null) or _treads(u, c, DIRS[dir]))
 
@@ -869,7 +864,8 @@ func can_use(i: int) -> bool:
 	if (card.also in BattleTerms.PICK_ALSO or card.kind in [&"burrow", &"walk"]) and picks(u, card, 0).is_empty():
 		return false
 	match card.kind:
-		&"runner": return not picks(u, card, 0).is_empty()
+		&"runner", &"exchange": return not picks(u, card, 0).is_empty()
+		&"usher": return living(u.side).size() > 1
 		&"join": return not picks(u, card, 0).is_empty()
 		&"split":
 			var st := _statue_of(u)
@@ -942,21 +938,21 @@ func picks(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
 						var c := o.pos + d
 						if inside(c) and ground(c) != BLOCK and stander_at(c) == null and not out.has(c):
 							out.append(c)
+		&"exchange":
+			for o in living(u.side):
+				if o != u and not _stands(o):
+					out.append(o.pos)
 		&"surge":
+			if _forks(u, card):
+				var taken := area(u, card, dir)
+				var at := origin(u, card, dir)
+				for y in SIZE:
+					for x in SIZE:
+						var c := Vector2i(x, y)
+						if inside(c) and c != at and not taken.has(c) and taken.any(func(o: Vector2i) -> bool: return absi(o.x - x) + absi(o.y - y) <= FORK_REACH + (1 if u.traits.has(&"farfork") else 0)):
+							out.append(c)
+				return out
 			match card.also:
-				&"gap":
-					var from := origin(u, card, dir) + DIRS[dir] * (2 + u.further)
-					for k in 2:
-						if inside(from + DIRS[dir] * k):
-							out.append(from + DIRS[dir] * k)
-				&"fork":
-					var taken := area(u, card, dir)
-					var at := origin(u, card, dir)
-					for y in SIZE:
-						for x in SIZE:
-							var c := Vector2i(x, y)
-							if inside(c) and c != at and not taken.has(c) and taken.any(func(o: Vector2i) -> bool: return absi(o.x - x) + absi(o.y - y) <= FORK_REACH + (1 if u.traits.has(&"farfork") else 0)):
-								out.append(c)
 				&"cover", &"cover2":
 					for d in DIRS:
 						if _bare(u.pos + d):
@@ -965,24 +961,34 @@ func picks(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
 	return out
 
 
+## Whether a skill does `word` besides, by itself or by an upgrade.
+static func does(card: Dictionary, word: StringName) -> bool:
+	return card.get("also", &"") == word or card.get("twists", []).has(word)
+
+
+## Blinding Flash, Ball Lightning: its Surge has a light mark on a second square its side chooses. Not where the Surge asks
+## for a square already (Earth).
+func _forks(u: NxUnit, card: Dictionary) -> bool:
+	return card.get("elem", false) and (u.traits.has(&"blind") or u.traits.has(&"ball")) and not card.also in [&"cover", &"cover2"]
+
+
 func _bare(c: Vector2i) -> bool:
 	return inside(c) and ground(c) == PLAIN and unit_at(c) == null
 
 
 ## An announced attack as it would be settled now, facing `dir`, with the chosen square `at`: what its card has on top
 ## until it acts. `settled`: this has been done · `via`: from another own Copy or the Statue (Runner) · `pick`: the
-## chosen square as (forward, sideways) · `swell`, `barb`, `sure`: what its Copy has given it before.
+## chosen square as (forward, sideways) · `swell`, `rise`, `barb`: what its Copy has given it before.
 func settled(u: NxUnit, card: Dictionary, dir: int, at := NOWHERE) -> Dictionary:
 	var out := {settled = true, wider = 0}
 	if u.via >= 0 and card.kind == &"surge":
 		out.via = u.via
 	if card.get("elem", false):
 		out.swell = u.stoked
+		out.rise = u.risen
 		out.barb = u.barbed
-		if u.tempered:
-			out.sure = true
 	_own_settled(u, card, dir, at, out)
-	if card.also in [&"gap", &"fork", &"lob", &"lobany", &"geyser"]:
+	if card.also in [&"lob", &"lobany", &"geyser"] or _forks(u, card):
 		var chosen := picks(u, card, dir)
 		if not chosen.is_empty():
 			var c := at if chosen.has(at) else chosen[0]
@@ -1034,15 +1040,14 @@ func use_skill(i: int, dir: int, at := NOWHERE) -> bool:
 		return true
 	if card.kind == &"surge" or card.kind == &"leap":
 		u.pending = {skill = i, dir = dir}.merged(settled(u, card, dir, at))
-		var free := int(card.get("twists", []).has(&"afterstep")) + (u.ebbing if card.get("elem", false) else 0) + _body_announces(u)
+		var free := int(does(card, &"afterstep")) + (u.ebbing if card.get("elem", false) else 0) + _body_announces(u)
 		if card.kind == &"surge":
 			u.via = -1
 		if card.get("elem", false):
 			u.stoked = 0
+			u.risen = false
 			u.barbed = 0
-			u.tempered = false
 			u.ebbing = 0
-			u.further = 0
 		if again == u.index:                    # Again! gives no turn after an announcement: the attack would act unanswered
 			again = -1
 		_log("announce", u, "%s announces %s" % [u.name, card.name], 0, u.pos, u.pos + DIRS[dir])
@@ -1061,6 +1066,8 @@ func use_skill(i: int, dir: int, at := NOWHERE) -> bool:
 		if card.kind == &"runner":
 			u.via = unit_at(at).index
 			u.pace += int(card.reach)
+		elif card.kind == &"exchange":
+			_exchange(u, unit_at(at))
 		elif card.kind in BattleTerms.TRICK_KINDS:
 			_trick_at(u, card, at)
 		else:
@@ -1081,7 +1088,8 @@ func use_skill(i: int, dir: int, at := NOWHERE) -> bool:
 	return true
 
 
-## What an announced attack does the moment it is announced: the Blocks of Earth, the HP of Wood, the turn of Shadow.
+## What an announced attack does the moment it is announced: the Block of Earth, the HP of Wood, the Speed of
+## Thunder, the Cover of Shadow.
 func _as_announced(u: NxUnit, card: Dictionary, dir: int, at: Vector2i) -> void:
 	match card.also:
 		&"cover", &"cover2":
@@ -1090,24 +1098,37 @@ func _as_announced(u: NxUnit, card: Dictionary, dir: int, at: Vector2i) -> void:
 					terrain[_at(c)] = BLOCK
 					_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[BLOCK]], 0, c, c)
 		&"sap":
-			if u.sapped < SAP_MOST:
-				u.sapped += 1
-				u.max_hp += 1
-				u.hp += 1
-				_log("heal", u, "%s: +1 HP (%s)" % [u.name, card.name], 1, u.pos, u.pos)
-		&"divert":
-			for c in pending_area(u):
-				var t := unit_at(c)
-				if t != null and t.side != u.side and _turns(t):
-					_turn(t, (int(t.pending.dir) + 1) % 4)
-					break
+			for o in _given(u, card):
+				if o.sapped < SAP_MOST:
+					o.sapped += 1
+					_more_hp(o, 1, card.name)
+		&"quickens":
+			_hasten(u, 10)
+		&"shroud":
+			u.ward = true
 	_own_announced(u, card, dir, at)
-	_trick_announced(u, card, dir)
+	if not card.has("cells"):                 # once for the attack, not for each of its twists
+		_trick_announced(u, card, dir)
+
+
+## Who gets what a Surge gives its Copy: itself, and with `share` the own Copies beside it.
+func _given(u: NxUnit, card: Dictionary) -> Array[NxUnit]:
+	var out: Array[NxUnit] = [u]
+	if does(card, &"share"):
+		out.append_array(_own_beside(u))
+	return out
+
+
+## HP it did not have before, also when it is hurt: it is no healing.
+func _more_hp(u: NxUnit, by: int, why: String) -> void:
+	u.max_hp += by
+	u.hp += by
+	_log("heal", u, "%s: +%d HP (%s)" % [u.name, by, why], by, u.pos, u.pos)
 
 
 ## Whether something waits that can be turned.
 func _turns(t: NxUnit) -> bool:
-	return not t.pending.is_empty() and t.skills[t.pending.skill].also != &"firm" and not t.pending.has("sure")
+	return not t.pending.is_empty() and t.skills[t.pending.skill].also != &"firm"
 
 
 ## The waiting attack of `t` faces `dir` from now on.
@@ -1223,37 +1244,26 @@ func _usurp(u: NxUnit, t: NxUnit, dir: int) -> void:
 func _on_itself(u: NxUnit, card: Dictionary) -> void:
 	var by := int(card.damage)
 	match card.kind:
-		&"burnout":
-			u.ap += by
-			u.burning = 2      # the end of this turn is the first
-			_log("ap", u, "%s: +%d AP; it falls at the end of its next turn" % [u.name, by])
-		&"bloom":
-			u.bloomed += by
+		&"grow":
+			_more_hp(u, by, card.name)
 		&"stoke":
 			u.stoked += by
 		&"barb":
 			u.barbed += by
-		&"temper":
-			u.tempered = true
-			u.boost += by
+		&"quills":
+			u.bristling = true
+			_log("hold", u, "%s: an enemy that comes beside it is hurt until its next turn" % u.name)
 		&"ebb":
 			u.ebbing += by
-		&"farther":
-			u.further += by
-			u.pace += 1 if card.also == &"glide" else 0
 		&"stand":
-			u.fast = true
-			u.brace = u.brace or by > 0
-			_log("hold", u, "%s stands fast: nothing moves it until its next turn" % u.name)
+			_root(u)
 		&"split":
 			_split(u, card)
 		&"nourish":
 			_give_up(u, card.name)
 			for o in living(u.side):
 				if o != u:
-					o.max_hp += by
-					o.hp += by
-					_log("heal", o, "%s: +%d HP (%s)" % [o.name, by, card.name], by, o.pos, o.pos)
+					_more_hp(o, by, card.name)
 		&"ward":
 			u.ward = true
 			u.boost += by
@@ -1261,6 +1271,48 @@ func _on_itself(u: NxUnit, card: Dictionary) -> void:
 			_give_pace(u, by)
 		&"quicken":
 			_hasten(u, by)
+
+
+## What a skill gives the own Copy it is aimed at (`BattleTerms.AIDS`).
+func _aid(u: NxUnit, card: Dictionary, dir: int) -> void:
+	var by := int(card.damage)
+	for c in area(u, card, dir):
+		var t := unit_at(c)
+		if t == null or t == u or t.side != u.side:
+			continue
+		match card.also:
+			&"stoke": t.stoked += by
+			&"hp": _more_hp(t, by, card.name)
+			&"shield": t.ward = true
+			&"pace": _give_pace(t, by)
+			&"root": _root(t)
+
+
+## Nothing moves it until its next turn.
+func _root(t: NxUnit) -> void:
+	t.fast = true
+	_log("hold", t, "%s stands fast: nothing moves it until its next turn" % t.name)
+
+
+## The squares the nearest other own Copy goes over when `u` sends it `dir` (Usher).
+func _usher_way(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var t := _nearest_own(u)
+	if t == null or _stands(t):
+		return out
+	for k in range(1, int(card.reach) + 1):
+		var c := t.pos + DIRS[dir] * k
+		if not _open(c):
+			break
+		out.append(c)
+	return out
+
+
+## Two Copies change places by a skill that is no swap; a Flow carries both from their new squares.
+func _exchange(u: NxUnit, t: NxUnit) -> void:
+	_change_places(u, t)
+	_carry(u)
+	_carry(t)
 
 
 ## The own Copy that stands nearest to `u`; of two the earlier one. Null when it is alone.
@@ -1617,8 +1669,8 @@ func _catch(st: NxUnit) -> void:
 
 # ---------------------------------------------------------------- skills
 
-## A skill as it is now: the own one wider by what made it grow. A step wider: the
-## next shape of its ladder, a rush 1 further, and where there is no wider one 1 more damage.
+## A skill as it is now: the own one wider by what made it grow. One size larger: the next shape of its ladder, a rush 1
+## further, and where there is no larger one 1 more damage. Rise is one size of the shape alone, and before all others.
 func widened(u: NxUnit, card: Dictionary) -> Dictionary:
 	var steps := (u.grown if card.get("own", false) or card.also == &"spreads" else 0) + int(card.get("larger", 0))
 	if card.get("elem", false):
@@ -1626,11 +1678,14 @@ func widened(u: NxUnit, card: Dictionary) -> Dictionary:
 	if card.also == &"steady":                # as it was announced; before that as it would be
 		steps += int(card.wider) if card.has("wider") else int(u.walked == 0)
 	var rush: bool = u.traits.has(&"runup") and card.kind in [&"dash", &"leap"]
-	if (steps == 0 and not rush) or card.has("wide"):         # it is made wider once
+	var risen: bool = card.get("elem", false) and card.get("rise", u.risen) and BattleTerms.SHAPE_NEXT.has(card.shape)
+	if (steps == 0 and not rush and not risen) or card.has("wide"):         # it is made wider once
 		return card
 	var c := card.duplicate()
 	c.reach += 1 if rush else 0
 	c.wide = true
+	if risen:
+		c.shape = BattleTerms.SHAPE_NEXT[c.shape]
 	for k in steps:
 		if c.kind == &"dash" or c.kind == &"leap":
 			c.reach += 1
@@ -1697,9 +1752,8 @@ func _cells(at: Vector2i, card: Dictionary, dir: int) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	var f := DIRS[dir]
 	var s := Vector2i(-f.y, f.x)
-	var on := int(card.pick.x) - 2 if card.also == &"gap" and card.has("pick") else 0      # Wind: how far its first square is off
 	for o: Vector2i in BattleTerms.SHAPES[card.shape]:
-		var c := at + f * (o.x + on) + s * o.y
+		var c := at + f * o.x + s * o.y
 		if inside(c):
 			out.append(c)
 	return out
@@ -1720,6 +1774,8 @@ func area(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
 	if card.kind in BattleTerms.TRICK_BARE:
 		return _trick_area(u, card, dir)
 	card = widened(u, card)
+	if card.kind == &"usher":
+		return _usher_way(u, card, dir)
 	if card.also in OWN_AREAS:
 		return _own_area(u, card, dir)
 	if card.kind in BattleTerms.BOARD_KINDS or card.also in [&"ray", &"cloud", &"cloud2", &"gate2"]:
@@ -1765,19 +1821,11 @@ func area(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
 	return out
 
 
-## The squares of a light mark of an announced attack: 1 damage to a Copy, no hit to a Statue. Fire: the squares its next
-## larger shape would take on top; Thunder: the square chosen.
+## The squares of a light mark of an announced attack: 1 damage to a Copy, no hit to a Statue. It comes with signature
+## skills alone: the square chosen (`_forks`), the squares around (`splash`), the ring around its Statue.
 func light_area(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	if card.also == &"glow":
-		var wide := widened(u, card).duplicate()
-		if BattleTerms.SHAPE_NEXT.has(wide.shape):
-			var taken := area(u, card, dir)
-			wide.shape = BattleTerms.SHAPE_NEXT[wide.shape]
-			for c in _cells(origin(u, card, dir), wide, dir):
-				if not taken.has(c):
-					out.append(c)
-	elif card.also == &"fork" and card.has("pick"):
+	if _forks(u, card) and card.has("pick"):
 		var f := DIRS[dir]
 		var c := origin(u, card, dir) + f * int(card.pick.x) + Vector2i(-f.y, f.x) * int(card.pick.y)
 		if inside(c):
@@ -1788,10 +1836,34 @@ func light_area(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
 	return out
 
 
+## The squares the next larger shape of an announced attack would take on top of its own.
+func _larger_squares(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var wide := widened(u, card).duplicate()
+	if BattleTerms.SHAPE_NEXT.has(wide.shape):
+		var taken := area(u, card, dir)
+		wide.shape = BattleTerms.SHAPE_NEXT[wide.shape]
+		for c in _cells(origin(u, card, dir), wide, dir):
+			if not taken.has(c):
+				out.append(c)
+	return out
+
+
+## The squares an announced attack leaves Flows on: its own, with `flowfar` 1 square further too.
+func flow_cells(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
+	var out := area(u, card, dir).duplicate()
+	if does(card, &"flowfar"):
+		for c in area(u, card, dir):
+			var on := c + DIRS[dir]
+			if inside(on) and not out.has(on):
+				out.append(on)
+	return out
+
+
 ## The announced attack of a Copy as it will act: its card with what was settled when it was announced.
 func pending_card(u: NxUnit) -> Dictionary:
-	var card: Dictionary = u.skills[u.pending.skill].merged({settled = true, wider = 0, swell = 0, barb = 0})
-	for key: String in ["wider", "at", "via", "pick", "swell", "barb"]:
+	var card: Dictionary = u.skills[u.pending.skill].merged({settled = true, wider = 0, swell = 0, rise = false, barb = 0})
+	for key: String in ["wider", "at", "via", "pick", "swell", "rise", "barb"]:
 		if u.pending.has(key):
 			card[key] = u.pending[key]
 	return card
@@ -1830,6 +1902,8 @@ func preview(i: int, dir: int, at := NOWHERE) -> NxBattle:
 		if card.kind == &"join" and at != NOWHERE:
 			b._enter(u, at, "teleport")
 			b._push_around(u, b.skill_push(u, card))
+		elif card.kind == &"exchange" and at != NOWHERE:
+			b._exchange(u, b.unit_at(at))
 		elif card.kind in BattleTerms.TRICK_KINDS and at != NOWHERE:
 			b._trick_at(u, card, at)
 		return b
@@ -1864,7 +1938,7 @@ func skill_damage(u: NxUnit, card: Dictionary) -> int:
 
 
 ## The most a skill at once deals to a Copy: the Strike of a Kin and an own attack as much as their card says, every other
-## `AT_ONCE_MOST`. What would make it more in the fight (a step wider, how the target stands, a passive) stays below that.
+## `AT_ONCE_MOST`. What would make it more in the fight (a size larger, how the target stands, a passive) stays below that.
 static func most(card: Dictionary) -> int:
 	return maxi(AT_ONCE_MOST, int(card.get("base", card.damage))) if card.get("strike", false) or card.get("own", false) else AT_ONCE_MOST
 
@@ -1897,16 +1971,11 @@ func _damage_to(u: NxUnit, card: Dictionary, t: NxUnit) -> int:
 	return d
 
 
-## The squares a skill of `u` moves a Copy: Juggernaut adds 1, Jostle the own Copies beside it.
+## The squares a skill of `u` moves a Copy: Juggernaut adds 1.
 func skill_push(u: NxUnit, card: Dictionary) -> int:
 	var p := absi(int(card.push))
 	if p == 0:
 		return 0
-	if card.also == &"pack":
-		for o in living(u.side):
-			if o != u and _steps_apart(o, u) == 1:
-				p += 1
-		p = maxi(absi(int(card.push)), mini(p, PACK_MOST))
 	return p + (1 if u.traits.has(&"juggernaut") else 0)
 
 
@@ -2113,6 +2182,13 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 					_struck.append([t, c])
 					_log("hold", t, "%s takes hold of %s: it comes along on every step" % [u.name, t.name])
 					break
+		&"aid":
+			_aid(u, card, dir)
+		&"usher":
+			var t := _nearest_own(u)
+			for c in _usher_way(u, card, dir):
+				if t.alive and c - t.pos == DIRS[dir]:      # not carried off by a Flow
+					_enter(t, c, "dash")
 		&"castle":
 			var st := _statue_of(u)
 			_change_places(u, st)
@@ -2206,6 +2282,27 @@ func _also(u: NxUnit, card: Dictionary, dir: int) -> void:
 			u.ward = true
 		&"hasten":
 			_hasten(u, 10)
+		&"rise":
+			for o in _given(u, card):
+				o.risen = true
+		&"glide":
+			_give_pace(u, 1)
+		&"rootfast":
+			_root(u)
+		&"lead":
+			var next := _nearest_own(u)
+			if next != null:
+				_give_pace(next, 1)
+		&"tow":
+			for x: Array in _struck:
+				if x[0].alive and x[0].side != u.side and not _stands(x[0]):
+					u.gripped = x[0].index
+					_log("hold", x[0], "%s takes hold of %s: it comes along on every step" % [u.name, x[0].name])
+					break
+		&"trade":
+			var ahead := unit_at(u.pos + DIRS[dir])
+			if ahead != null and ahead.side != u.side and not _stands(ahead) and _struck.any(func(x: Array) -> bool: return x[0] == ahead):
+				_exchange(u, ahead)
 		&"triumph":
 			if _hit_statue:
 				u.boost += 2
@@ -2257,7 +2354,7 @@ func _also(u: NxUnit, card: Dictionary, dir: int) -> void:
 					break
 		&"flow", &"flowon":
 			var kind := FLOW_N + ((dir + 2) % 4 if card.also == &"flow" else dir)       # toward the Copy, or the way it faces
-			for c in area(u, card, dir):
+			for c in flow_cells(u, card, dir):
 				if _layable(c):
 					terrain[_at(c)] = kind
 					_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[kind]], 0, c, c)
@@ -2459,7 +2556,7 @@ func _dash(u: NxUnit, card: Dictionary, dir: int) -> void:
 					_blow(t, amount, u, card)
 				if t.alive and skill_push(u, card) > 0:
 					_push(t, DIRS[dir], skill_push(u, card))
-			if card.also != &"onward" or met.any(func(t: NxUnit) -> bool: return t.alive):      # Rampage runs on over who falls
+			if not does(card, &"onward") or met.any(func(t: NxUnit) -> bool: return t.alive):      # Rampage runs on over who falls
 				break
 		_enter(u, c, "dash")
 		if not u.alive:
@@ -2576,7 +2673,7 @@ func _enter(u: NxUnit, c: Vector2i, how := "move") -> void:
 
 
 ## A Copy has come onto a square, whoever moved it: who comes into the squares of a waiting attack of Metal (`riposte`)
-## takes 1 (more by Barbs), once a turn. Nothing lies under a Statue: where one comes to stand a Flow vanishes.
+## takes 1 (more by Barbs), who comes beside one with Quills takes 1, once a turn. Nothing lies under a Statue: where one comes to stand a Flow vanishes.
 func _arrive(u: NxUnit) -> void:
 	if u.statue and ground(u.pos) != PLAIN:
 		put_ground(u.pos, PLAIN)
@@ -2588,10 +2685,20 @@ func _arrive(u: NxUnit) -> void:
 		if o.alive and o.side != u.side and not o.pending.is_empty() and o.skills[o.pending.skill].also == &"riposte" and u.pos in pending_area(o):
 			u.cut = serial
 			_uncapped = true
-			_damage(u, 1 + int(o.pending.get("barb", 0)), "%s of %s" % [o.skills[o.pending.skill].name, o.name], &"skill")
+			_damage(u, _thorns(o), "%s of %s" % [o.skills[o.pending.skill].name, o.name], &"skill")
 			_uncapped = false
 			_after_cut(o, u)
 			return
+	for o in units:
+		if o.alive and o.bristling and o.side != u.side and _steps_apart(o, u) == 1:
+			u.cut = serial
+			_damage(u, 1, "Quills of %s" % o.name, &"skill")
+			return
+
+
+## What the waiting attack of Metal of `o` does to who comes into it.
+func _thorns(o: NxUnit) -> int:
+	return 1 + int(o.pending.get("barb", 0)) + int(does(o.skills[o.pending.skill], &"sharper"))
 
 
 ## A Flow moves the Copy on it one square its way, once per action. It carries the Copy alone: no row moves,
@@ -2633,7 +2740,7 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 			return
 		if t.ward:
 			t.ward = false
-			_log("damage", t, "%s: no damage (%s, Stone Skin)" % [t.name, cause], 0, t.pos, t.pos)
+			_log("damage", t, "%s: no damage (%s, Cover)" % [t.name, cause], 0, t.pos, t.pos)
 			_body_warded(t)
 			return
 	if t.statue and not sure and t.mould.traits.has(&"bodyguard"):      # Bodyguard: an own Copy on it or beside it falls for it
@@ -3841,7 +3948,7 @@ func _trick_announced(u: NxUnit, card: Dictionary, dir: int) -> void:
 	if u.traits.has(&"haze"):
 		var cells := area(u, as_it_acts, dir)
 		if u.traits.has(&"hazewide"):
-			cells.append_array(light_area(u, as_it_acts, dir))
+			cells.append_array(_larger_squares(u, as_it_acts, dir))
 		for c in cells:
 			var t: NxUnit = foe.call(c)
 			if t == null or t.robbed:
@@ -3916,7 +4023,7 @@ func _trick_acted(u: NxUnit, card: Dictionary, dir: int) -> void:
 				st.next_copy = 0
 			if not u.traits.has(&"sownall"):
 				break
-	if u.traits.has(&"ball") and card.also == &"fork":
+	if u.traits.has(&"ball") and _forks(u, card):
 		var light := light_area(u, card, dir)
 		if not light.is_empty() and _open(light[0]):
 			_carried[u.index] = true
@@ -4022,7 +4129,7 @@ func _cut_leaving(u: NxUnit, to: Vector2i) -> bool:
 			if u.pos in cells and not to in cells:
 				u.cut = serial
 				_uncapped = true
-				_damage(u, 1 + int(o.pending.get("barb", 0)), "%s of %s" % [o.skills[o.pending.skill].name, o.name], &"skill")
+				_damage(u, _thorns(o), "%s of %s" % [o.skills[o.pending.skill].name, o.name], &"skill")
 				_uncapped = false
 				_after_cut(o, u)
 				return not u.alive

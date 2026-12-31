@@ -2,7 +2,7 @@ class_name CardLines
 extends RefCounted
 ## The short form of a card, as the battle and the setup show it: one line of facts, always in the same order (AP, uses,
 ## when, damage, Power, push, squares), then one short line for each thing the skill does besides. The usual is left out:
-## a skill acts at once unless it says “announced”; ▲ takes 1 Power from an exposed Statue. “Held”: cannot step in its next
+## a skill acts at once unless it says “announced”; ▲ takes 1 Power from an exposed Statue; the signs are ▲ Strike, ◆ Surge, ● Technique, ○ Nature. “Held”: cannot step in its next
 ## turn. The full sentences stand in `BattleTerms` and are shown by the overview and the hover of a button.
 
 ## The most characters a short line has.
@@ -22,7 +22,7 @@ const SHAPES := {
 }
 
 ## Kinds whose `damage` is no damage but what they give or ask for.
-const GIVING: Array[StringName] = [&"gnaw", &"swallow"]
+const GIVING: Array[StringName] = [&"gnaw", &"swallow", &"aid"]
 
 ## What a kind of skill does, where the facts do not say it: `{d}` its damage, `{r}` its reach.
 const KINDS := {
@@ -47,13 +47,13 @@ const KINDS := {
 	&"stand": "nothing moves it until its next turn",
 	&"split": "becomes two Copies with {d} HP and {r} Movement, from next round",
 	&"nourish": "its Copy falls; every other own Copy +{d} HP",
-	&"stoke": "next ◆ attack {d} larger",
-	&"barb": "next ◆ attack: +{d} dmg to who comes into it",
-	&"temper": "next ◆ attack cannot be turned",
-	&"ebb": "next ◆ attack: {d} free step after announcing",
-	&"farther": "next ◆ attack begins {d} further ahead",
-	&"burnout": "+{d} AP now; its Copy falls at the end of its next turn",
-	&"bloom": "◆ attack {d} larger for the battle",
+	&"stoke": "next ◆ Surge {d} size larger",
+	&"barb": "next ◆ Surge while it waits: +{d} dmg to who comes into it",
+	&"ebb": "next ◆ Surge: {d} free step after announcing",
+	&"quills": "until its next turn: 1 dmg to enemies that come beside it, once a turn",
+	&"grow": "+{d} HP, for good",
+	&"usher": "the nearest other own Copy goes up to {r} the way it faces",
+	&"exchange": "changes places with an own Copy, wherever it stands",
 	&"ward": "the next skill that hits it deals nothing",
 	&"tailwind": "+{d} Movement",
 	&"quicken": "+{d} Speed next round",
@@ -72,20 +72,34 @@ const KINDS := {
 	&"walk": "its Statue goes to a free square within {r}",
 }
 
+## What an `aid` gives the own Copy it is aimed at (`BattleTerms.AIDS`).
+const AIDS := {
+	&"stoke": "an own Copy there: next ◆ Surge {d} size larger",
+	&"hp": "an own Copy there: +{d} HP, for good",
+	&"shield": "an own Copy there: the next skill that hits it deals nothing",
+	&"pace": "an own Copy there: +{d} Movement next turn",
+	&"root": "an own Copy there: nothing moves it until its next turn",
+}
+
 ## What a skill does besides (`BattleTerms.ALSO`); `{n}`: its reach.
 const ALSO := {
-	&"glow": "light mark on the next larger shape: 1 dmg",
+	&"rise": "once it has acted: next ◆ Surge 1 size larger, does not add up",
+	&"quickens": "on announcing: +10 Speed next round",
+	&"shroud": "on announcing: the next skill that hits its Copy deals nothing",
+	&"share": "own Copies beside its Copy get the same",
+	&"flowfar": "its Flows reach 1 square further",
+	&"sharper": "while it waits: +1 dmg to who comes into it",
+	&"rootfast": "then nothing moves its Copy until its next turn",
+	&"lead": "then the nearest other own Copy: +1 Movement next turn",
+	&"tow": "takes the enemy Copy it hits along on its steps this turn",
+	&"trade": "then changes places with the enemy Copy hit on the square ahead",
 	&"riposte": "while it waits: 1 dmg to enemies that come into it, once a turn",
 	&"sap": "on announcing: +1 HP, 2 at most",
-	&"gap": "begins at the 2nd or 3rd square, your choice",
-	&"fork": "light mark on a square you choose within 2 of it: 1 dmg",
 	&"cover": "on announcing: a Block beside its Copy, side of your choice",
 	&"cover2": "on announcing: Blocks on two opposite sides of its Copy",
-	&"divert": "on announcing: turns the first enemy attack in it to the right",
 	&"follow": "its Copy follows",
-	&"pack": "push +1 for each own Copy beside it, 3 at most",
 	&"toward": "the Flow carries toward its Copy",
-	&"glide": "+1 Movement",
+	&"glide": "then +1 Movement",
 	&"moat": "around its Statue, not its Copy",
 	&"flank": "+1 dmg if another own Copy stands beside the target",
 	&"flowunder": "leaves a Flow under the target, the way it was pulled",
@@ -134,7 +148,7 @@ const ALSO := {
 	&"guise": "from an enemy Copy within {n} steps, wherever it goes",
 	&"sail": "as it acts its Copy first sails ahead as far as free",
 	&"stoop": "as it acts its Copy first leaps up to {n} ahead, over everything",
-	&"steady": "one step larger if its Copy has not stepped this turn",
+	&"steady": "1 size larger if its Copy has not stepped this turn",
 	&"chased": "−1 AP after its Copy has moved an enemy Copy this turn",
 	&"strider": "Movement pays for it before AP",
 	&"omen": "stays on its squares when its Copy moves",
@@ -149,7 +163,7 @@ const ALSO := {
 	&"breednow": "fells an enemy Copy: its Statue calls a missing one, which acts",
 	&"homeward": "then back beside its Statue; the next skill that hits it deals nothing",
 	&"ray": "up to the edge of the board",
-	&"spreads": "each use: one step larger for the battle",
+	&"spreads": "each use: 1 size larger for the battle",
 	&"rubble": "1 dmg to enemies on the 4 squares around too",
 	&"runs": "+1 dmg if it ran before it hit",
 	&"unseen": "+1 dmg to who has an attack waiting that does not hold its Copy",
@@ -232,9 +246,9 @@ const TRAITS := {
 	&"bloodup": "turn begins beside an enemy Copy: +2 AP",
 	&"pride": "Iron Mane takes off 2 and covers own Copies beside it",
 	&"onrush": "each hit on it: +2 Movement and +1 AP next turn",
-	&"bankedheat": "announced nothing: next ◆ attack 1 step larger, 2 at most",
+	&"bankedheat": "announced nothing: next ◆ Surge 1 size larger, 2 at most",
 	&"kilnwall": "announced nothing: −1 dmg taken until its next turn",
-	&"everhot": "the first ◆ attack of each Copy is 2 steps larger",
+	&"everhot": "the first ◆ Surge of each Copy is 2 sizes larger",
 	&"greatbear": "turn begins with 6 HP or more: another +2 AP",
 	&"longsleep": "a turn without steps and skills: +1 HP, 3 at most",
 	&"overgrown": "+1 HP each round after it came, 3 at most",
@@ -246,7 +260,7 @@ const TRAITS := {
 	&"uncoilap": "its announced attack has acted: +2 AP next turn",
 	&"prowl": "steps are free with no enemy Copy within 3 squares",
 	&"ambush": "turn begins with no enemy Copy within 2 squares: +2 AP",
-	&"emberlarge": "with 1 HP: ◆ attack 2 steps larger",
+	&"emberlarge": "with 1 HP: ◆ Surge 2 sizes larger",
 	&"undying": "the first blow that would fell it leaves 1 HP, once a Copy",
 	&"riverborn": "carried by a Flow: +2 AP next turn, once a turn",
 	&"slickfur": "carried by a Flow: no damage until its next turn",
@@ -254,7 +268,7 @@ const TRAITS := {
 	&"trample": "steps push a Copy or Block in the way 1 on",
 	&"strucktree": "each hit that takes HP: +1 AP every turn, 2 at most",
 	&"struckspeed": "Struck Tree gives +10 Speed next round too",
-	&"strucklarge": "Struck Tree makes its ◆ attack 1 step larger for the battle too",
+	&"strucklarge": "Struck Tree makes its ◆ Surge 1 size larger for the battle too",
 	&"stillmind": "a turn without a step: +10 Speed next round",
 	&"stillguard": "a turn without a step: the next skill that hits it deals nothing",
 	&"insight": "a turn without a step: +2 AP next turn",
@@ -287,7 +301,7 @@ const TRAITS := {
 	&"haze": "on announcing: enemy Copies in it −1 AP next turn, 1 at most",
 	&"hazegain": "it gets the AP Heat Haze takes, 3 at most",
 	&"pyre": "felled by an enemy's skill: its waiting attack acts at once",
-	&"blind": "on announcing: an enemy Copy on its light mark is held",
+	&"blind": "◆ Surge: light mark 2 off, your choice; on announcing holds who is there",
 	&"blindslow": "who Blinding Flash holds: −10 Speed next round",
 	&"farfork": "its light mark may lie 3 squares from its shape",
 	&"sown": "its attack has acted: a missing Copy comes on a free square of it",
@@ -308,7 +322,7 @@ const TRAITS := {
 	&"impale": "its waiting attack: 1 dmg to enemies that step out, once a turn",
 	&"impalehold": "who its waiting attack cuts is held",
 	&"larder": "each enemy Copy its attack fells: +2 AP next turn",
-	&"ball": "its attack has acted: its Copy goes to its light mark, if free",
+	&"ball": "◆ Surge: light mark 2 off, your choice; then its Copy goes there",
 	&"ballpush": "Ball Lightning pushes all around where it lands 1",
 	&"ballward": "after Ball Lightning: no damage until its next turn",
 	&"shock": "on announcing: all beside it pushed 1",
@@ -361,7 +375,9 @@ static func extras(c: Dictionary) -> Array[String]:
 			out.append(trait_text(StringName(c.gives[key])) if key == "trait" else GIVES[key] % c.gives[key])
 		return out
 	if KINDS.has(c.kind):
-		out.append(String(KINDS[c.kind]).replace("{d}", str(int(c.damage))).replace("{r}", str(int(c.reach))))
+		out.append(_filled(KINDS[c.kind], c))
+	elif c.kind == &"aid":
+		out.append(_filled(AIDS[c.also], c))
 	match c.kind:
 		&"terrain":
 			out.append("lays Blocks" if c.get("lays", &"block") == &"block" else ("lays Flows" if c.get("also", &"") == &"toward" else ("lays Flows toward the square between them" if c.shape == &"cup" else "lays Flows the way it faces")))
@@ -378,7 +394,7 @@ static func extras(c: Dictionary) -> Array[String]:
 			if int(c.damage) > 0:
 				out.append("−1 dmg taken until then")
 		&"split": out.append("needs more than %d Power" % NxBattle.FALL_POWER)
-		&"temper", &"ward":
+		&"ward":
 			if int(c.damage) > 0:
 				out.append("%+d AP next turn" % c.damage)
 	for word: StringName in [c.get("also", &"")] + c.get("twists", []):
@@ -387,6 +403,10 @@ static func extras(c: Dictionary) -> Array[String]:
 	if int(c.get("speed", 0)) != 0:
 		out.append(("%+d Speed" % c.speed).replace("-", "−"))
 	return out
+
+
+static func _filled(text: String, c: Dictionary) -> String:
+	return text.replace("{d} size", "{d} size" if int(c.damage) == 1 else "{d} sizes").replace("{d}", str(int(c.damage))).replace("{r}", str(int(c.reach)))
 
 
 ## The whole card: the facts, and under them what it does besides.

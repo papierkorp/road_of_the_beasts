@@ -43,6 +43,8 @@ static func unit(sp: NxMonster, stage := 1, choices: Array = []) -> NxUnit:
 		if e.kind == "stat":
 			_apply_node(u, {effect = e.id, value = e.amount})
 			continue
+		if not NxContent.known(e.node):       # from an older save: what is gone since gives nothing
+			continue
 		if e.kind == "active":
 			u.skills.append((NxContent.foreign_card if e.side == "foreign" else NxContent.card).call(StringName(e.node.target)))
 		for part: Dictionary in [e.node.merged({target = String(e.on)}, true) if e.node.has("pool") else e.node] + e.node.get("more", []):      # a node may do a second thing
@@ -85,7 +87,7 @@ static func _apply_node(u: NxUnit, n: Dictionary) -> void:
 					"hits": c.hits = int(c.get("hits", 1)) + int(n.value)
 					"uses": c.uses += int(n.value)
 					"larger": c.larger = int(c.get("larger", 0)) + int(n.value)
-					"wider":              # of a pool: a step larger, or further where the skill has a reach
+					"wider":              # of a pool: one size larger, or further where the skill has a reach
 						if c.kind in NxContent.REACH_KINDS:
 							c.reach += int(n.value)
 						else:

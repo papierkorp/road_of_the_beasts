@@ -4,7 +4,7 @@ extends Control
 ## passives and terrain, and the tamer.
 
 ## What the filter can be set to with one tap, beside typing.
-const KINDS: Array[String] = ["NEW SKILL", "UPGRADE", "PASSIVE", "MASTERY", "STAT", "STATUE NODE"]
+const KINDS: Array[String] = ["TECHNIQUE", "UPGRADE", "PASSIVE", "MASTERY", "STAT", "STATUE NODE"]
 
 ## A page is written only when it is opened: all of them at once take seconds. `_written`: the filter each was written with.
 var _texts: Array[RichTextLabel] = []
@@ -207,8 +207,16 @@ static func _nodes(nodes: Array) -> String:
 	return _table(["Knot", "Kind", "Node", "Category", "What it does"], rows.map(func(row: Array) -> Array: return [NxDrawnTree.KNOTS[row[0]]] + row.slice(1)))
 
 
+## The four words for what a monster can do, with their signs.
+static func _words() -> String:
+	var what := {&"strike": "the attack at once of its Kin", &"surge": "the announced attack of its Element: it acts at the start of the next turn of its Copy",
+		&"technique": "every other card: those of Kin and Element, and a signature skill with a card; one that is announced says so",
+		&"nature": "a signature skill without a card: it always works"}
+	return _table(["Word", "What it is"], what.keys().map(func(w: StringName) -> Array: return ["[b]%s[/b]" % BattleTerms.marked(w), what[w]]))
+
+
 static func _species() -> String:
-	var t := "A monster is a member of one Kin (its body) and one Element (its power). It normally has one Statue and one Copy. It has its signature skill ◉, always with it, and two attacks from the start: the Strike of its Kin ▲, which hurts Copies at once, and the announced attack of its Element ◆, which hits Statues. A Strike takes 1 Power from an exposed Statue with no living Copy. Everything else it chooses in a tree of its own (page “Growth”); below stands what that tree can hold.\n"
+	var t := _words() + "A monster is a member of one Kin (its body) and one Element (its power). It normally has one Statue and one Copy. From the start it has the ▲ Strike of its Kin, which hurts Copies at once, the ◆ Surge of its Element, which is announced and hits Statues, and its signature skill, a ● Technique or a ○ Nature. A Strike takes 1 Power from an exposed Statue with no living Copy. Everything else it chooses in a tree of its own (page “Growth”); below stands what that tree can hold.\n"
 	# the grid: Kins down, Elements across
 	var grid: Array = []
 	var heads: Array = [""]
@@ -229,8 +237,8 @@ static func _species() -> String:
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		rows.append([picture(id, 64), "[b]%s[/b]" % sp.display_name, NxContent.tree_name(sp.kin), _element(sp), " + ".join(NxContent.innate(sp).map(func(a: StringName) -> String: return NxContent.skill(a).display_name)), sp.speed,
-			NxContent.skill(sp.signature).display_name, " or ".join(sp.masteries.map(func(m: Dictionary) -> String: return m.name)), " or ".join(sp.ways.map(func(w: Dictionary) -> String: return w.name))])
-	t += _head("The monsters") + _table(["", "Monster", "Kin", "Element", "From the start", "Speed", "Signature skill ◉", "Mastery (one of)", "Ways to play it"], rows)
+			BattleTerms.skill_name(NxContent.card(sp.signature)), " or ".join(sp.masteries.map(func(m: Dictionary) -> String: return m.name)), " or ".join(sp.ways.map(func(w: Dictionary) -> String: return w.name))])
+	t += _head("The monsters") + _table(["", "Monster", "Kin", "Element", "From the start", "Speed", "Signature skill", "Mastery (one of)", "Ways to play it"], rows)
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		t += _head("%s  ·  %s, %s" % [sp.display_name, NxContent.tree_name(sp.kin), _element(sp)])
@@ -239,7 +247,7 @@ static func _species() -> String:
 		var body := NxContent.body_bonus(sp)
 		if body != "":
 			t += "Body bonus from Foundation · " + body + "\n"
-		t += "%s ◉: %s\n" % [NxContent.skill(sp.signature).display_name, BattleTerms.card_text(NxContent.card(sp.signature), true)]
+		t += "Signature skill [b]%s[/b]: %s\n" % [BattleTerms.skill_name(NxContent.card(sp.signature)), BattleTerms.card_text(NxContent.card(sp.signature), true)]
 		for w: Dictionary in sp.ways:
 			t += "[b]%s[/b]: %s\n" % [w.name, w.text]
 		t += _nodes(NxContent.own_nodes(sp))
@@ -265,12 +273,12 @@ static func _members(branch: StringName) -> String:
 
 
 static func _kins() -> String:
-	var t := "The Kin is the body: its Strike ▲ hurts at once (2 AP, %d damage to a Copy, 1 Power to an exposed Statue), its other skills move itself and others and deal no damage. Its pool also offers upgrades of the Strike and a passive.\n" % NxBattle.BLOW
+	var t := "The Kin is the body: its ▲ Strike hurts at once (2 AP, %d damage to a Copy, 1 Power to an exposed Statue), its ● Techniques move, each Kin in its own way, and deal no damage. Its pool also offers upgrades of the Strike and a passive.\n" % NxBattle.BLOW
 	t += _special(NxContent.kin_ids(), "Kin")
 	for id in NxContent.kin_ids():
 		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)]) + "[i]%s[/i]\n" % NxContent.tree(id).special
 		if _needle == "" or _holds(_title):
-			t += "Strike ▲ [b]%s[/b]: %s\n" % [NxContent.skill(NxContent.tree(id).strike).display_name, BattleTerms.card_text(NxContent.card(NxContent.tree(id).strike), true)]
+			t += "▲ Strike [b]%s[/b]: %s\n" % [NxContent.skill(NxContent.tree(id).strike).display_name, BattleTerms.card_text(NxContent.card(NxContent.tree(id).strike), true)]
 		t += _nodes(NxContent.tree_nodes(id))
 	return t
 
@@ -284,10 +292,12 @@ static func _special(ids: Array, what: String) -> String:
 
 
 static func _elements() -> String:
-	var t := "The Element is the power. Its announced attack ◆ hits any Statue; a Strike only an exposed one. Its pool offers skills, upgrades of that attack and a trait for its Statue.\n"
+	var t := "The Element is the power. Its ◆ Surge is announced and hits any Statue; a Strike only an exposed one. Each Element has one effect of its own: its Surge brings it, and its two ● Techniques bring more of it. Its pool also offers upgrades of the Surge and a trait for its Statue.\n"
 	t += _special(NxContent.element_ids(), "Element")
 	for id in NxContent.element_ids():
 		t += _head("%s  ·  %s" % [NxContent.tree_name(id), _members(id)]) + "[i]%s[/i]\n" % NxContent.tree(id).special
+		if _needle == "" or _holds(_title):
+			t += "◆ Surge [b]%s[/b]: %s\n" % [NxContent.skill(NxContent.tree(id).skills[0]).display_name, BattleTerms.card_text(NxContent.card(NxContent.tree(id).skills[0]), true)]
 		t += _nodes(NxContent.tree_nodes(id))
 	return t
 
@@ -302,7 +312,7 @@ static func _pool() -> String:
 
 
 static func _growth() -> String:
-	var t := _head("The tree of a monster") + "Every monster has a tree of its own, drawn once when it spawns and seen whole from the start. It begins with its Strike ▲, its announced attack ◆ and its signature skill ◉ (the Void has Stasis in place of an announced attack). Only these take upgrades. Each of its %d ranks is one choice, knot by knot; everything chosen counts in battle.\n" % Growth.MAX_RANK
+	var t := _head("The tree of a monster") + "Every monster has a tree of its own, drawn once when it spawns and seen whole from the start. It begins with its ▲ Strike, its ◆ Surge and its signature skill (the Void has Stasis in place of a Surge). Only these take upgrades. Each of its %d ranks is one choice, knot by knot; everything chosen counts in battle.\n" % Growth.MAX_RANK
 	var rows: Array = []
 	for s in 4:
 		rows.append([NxContent.STAGES[s]] + NxDrawnTree.ORDER.slice(s * NxContent.STEPS, (s + 1) * NxContent.STEPS).map(func(kind: String) -> String: return NxDrawnTree.KNOTS[kind]))
@@ -327,24 +337,28 @@ static func _growth() -> String:
 
 static func _skills() -> String:
 	var where := {}
+	var words := {}
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		where[sp.signature] = ["%s ◉" % sp.display_name]
+		where[sp.signature] = ["%s (signature skill)" % sp.display_name]
 	for id in NxContent.kin_ids() + NxContent.element_ids():
 		var tree: NxTree = NxContent._trees[id]
 		for k in tree.skills.size():
 			var attack := k == 0 and String(id).begins_with("elem_")
-			where[tree.skills[k]] = where.get(tree.skills[k], []) + ["%s (%s)" % [tree.display_name, "its attack ◆" if attack else ("from the start" if k == 0 and tree.apart else "learned")]]
+			if attack:
+				words[tree.skills[k]] = &"surge"
+			where[tree.skills[k]] = where.get(tree.skills[k], []) + ["%s (%s)" % [tree.display_name, "its Surge" if attack else ("from the start" if k == 0 and tree.apart else "learned")]]
 		if tree.strike != &"":
-			where[tree.strike] = ["%s (its Strike ▲)" % tree.display_name]
+			words[tree.strike] = &"strike"
+			where[tree.strike] = ["%s (its Strike)" % tree.display_name]
 	for n in NxContent.tree_nodes(NxContent.SPECIAL_POOL):
 		if n.effect in ["learn", "gift"]:
 			where[StringName(n.target)] = where.get(StringName(n.target), []) + ["Foreign entries"]
 	var rows: Array = []
 	for id in NxContent.skill_ids():
 		var c := NxContent.card(id)
-		rows.append(["[b]%s[/b]" % c.name, _signs(c.category), BattleTerms.card_text(c, true), ", ".join(where.get(id, ["—"]))])
-	return _table(["Skill", "Category", "Card", "Who has it"], rows)
+		rows.append(["[b]%s[/b]" % c.name, BattleTerms.marked(words.get(id, BattleTerms.skill_word(c))), _signs(c.category), BattleTerms.card_text(c, true), ", ".join(where.get(id, ["—"]))])
+	return _table(["Skill", "Word", "Category", "Card", "Who has it"], rows)
 
 
 ## The categories of a node with their signs, the group in capitals so that the filter finds it and not the word.

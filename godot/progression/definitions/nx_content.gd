@@ -252,7 +252,13 @@ static func fits(n: Dictionary, card: Dictionary) -> bool:
 
 ## What of the pool a monster can draw: everything but its own skill.
 static func special_pool(sp: NxMonster) -> Array[Dictionary]:
-	return tree_nodes(SPECIAL_POOL).filter(func(n: Dictionary) -> bool: return StringName(n.target) != sp.signature)
+	return tree_nodes(SPECIAL_POOL).filter(func(n: Dictionary) -> bool: return StringName(n.target) != sp.signature and not (_marks_a_square(StringName(n.target)) and sp.element in [&"", &"elem_earth"]))
+
+
+## A signature skill that gives the Surge a light mark on a square of choice: nothing for who has no Surge, and that of
+## Earth asks for a square already.
+static func _marks_a_square(id: StringName) -> bool:
+	return String(gift(id).get("trait", "")) in ["blind", "ball"]
 
 
 ## What a skill that is no card gives another monster as a foreign entry.
@@ -320,17 +326,17 @@ static func problems() -> Array[String]:
 				out.append("skill %s: the upgrade %s changes Speed by more than 3" % [id, up.name])
 			if up.effect in ["also", "twist"] and not BattleTerms.ALSO.has(StringName(up.value)):
 				out.append("skill %s: the upgrade %s does the unknown %s" % [id, up.name, up.value])
-		if s.also != &"" and not BattleTerms.ALSO.has(s.also):
+		if s.also != &"" and not (BattleTerms.AIDS if s.kind == &"aid" else BattleTerms.ALSO).has(s.also):
 			out.append("skill %s: %s besides is unknown" % [id, s.also])
 		for given: Dictionary in [s.gives, s.lesser]:
 			for key: String in given:
 				if not (key == "trait" and BattleTerms.TRAITS.has(StringName(given[key]))) and not key in ["hp", "ap", "movement", "speed", "copies", "copy_rounds", "power"]:
 					out.append("skill %s: gives the unknown %s" % [id, key])
-		if not s.kind in [&"surge", &"leap", &"passive"] + BattleTerms.SELF_KINDS + BattleTerms.TRICK_KINDS and (s.damage > 1 or s.damage > 0 and s.upgrades.any(func(up: Dictionary) -> bool: return up.effect == "damage")):
+		if not s.kind in [&"surge", &"leap", &"passive"] + BattleTerms.SELF_KINDS + BattleTerms.TRICK_KINDS + ([&"aid"] as Array[StringName]) and (s.damage > 1 or s.damage > 0 and s.upgrades.any(func(up: Dictionary) -> bool: return up.effect == "damage")):
 			out.append("skill %s: more than 1 as damage at once (`BLOW` sets what that is)" % id)
 		if s.kind == &"passive" and s.gives.is_empty():
 			out.append("skill %s: is no card and gives nothing" % id)
-		if not s.kind in [&"strike", &"surge", &"dash", &"leap", &"terrain", &"swap", &"turn", &"hold", &"jump", &"tide", &"delay", &"usurp", &"shot", &"throw", &"drive", &"shed", &"grip", &"castle", &"join", &"runner", &"breakoff", &"blast", &"passive"] + BattleTerms.SELF_KINDS + BattleTerms.BOARD_KINDS + BattleTerms.TRICK_KINDS:
+		if not s.kind in [&"strike", &"surge", &"dash", &"leap", &"terrain", &"swap", &"turn", &"hold", &"jump", &"tide", &"delay", &"usurp", &"shot", &"throw", &"drive", &"shed", &"grip", &"castle", &"join", &"runner", &"exchange", &"usher", &"aid", &"breakoff", &"blast", &"passive"] + BattleTerms.SELF_KINDS + BattleTerms.BOARD_KINDS + BattleTerms.TRICK_KINDS:
 			out.append("skill %s: unknown kind %s" % [id, s.kind])
 	for n in tamer_nodes():
 		if n.effect == "passive" and not BattleTerms.TAMER_PASSIVES.has(StringName(n.value)):
@@ -357,7 +363,7 @@ static func problems() -> Array[String]:
 			out.append("Element %s: its first skill %s is no announced attack" % [id, t.skills[0]])
 		if (kin and not t.apart) or String(id).begins_with("elem_"):
 			for sk in t.skills:                   # damage at once belongs to the own skills
-				if _skills.has(sk) and not (_skills[sk] as NxSkill).kind in [&"surge"] + BattleTerms.SELF_KINDS and ((_skills[sk] as NxSkill).damage > 0 or (_skills[sk] as NxSkill).upgrades.any(func(up: Dictionary) -> bool: return up.effect == "damage")):
+				if _skills.has(sk) and not (_skills[sk] as NxSkill).kind in [&"surge", &"aid"] + BattleTerms.SELF_KINDS and ((_skills[sk] as NxSkill).damage > 0 or (_skills[sk] as NxSkill).upgrades.any(func(up: Dictionary) -> bool: return up.effect == "damage")):
 					out.append("branch %s: its skill %s deals damage at once" % [id, sk])
 		if kin:
 			if not _skills.has(t.strike) or not hits_at_once(card(t.strike)) or card(t.strike).cost != 2:
@@ -450,6 +456,22 @@ static func card(id: StringName) -> Dictionary:
 		category = s.category, shape = s.shape, reach = s.reach, lays = s.lays, hits = s.hits, also = s.also, uses = s.uses, gives = s.gives, twists = [] as Array[StringName]}
 
 
+## Whether everything a node names still exists: a monster keeps its tree, also when a skill or a word is gone since.
+static func known(n: Dictionary) -> bool:
+	for part: Dictionary in [n] + n.get("more", []):
+		match part.get("effect", ""):
+			"learn", "gift":
+				if skill(StringName(part.target)) == null:
+					return false
+			"trait":
+				if not BattleTerms.TRAITS.has(StringName(part.target)):
+					return false
+			"also", "twist":
+				if not BattleTerms.ALSO.has(StringName(part.value)):
+					return false
+	return true
+
+
 ## What kind of thing a node of a monster's pools is, as its button says first.
 static func node_kind(n: Dictionary) -> String:
 	if n.get("mastery", false):
@@ -459,7 +481,7 @@ static func node_kind(n: Dictionary) -> String:
 	if n.has("pool"):
 		return "UPGRADE"
 	match n.effect:
-		"learn": return "NEW SKILL"
+		"learn": return "TECHNIQUE"
 		"trait", "gift": return "PASSIVE"
 		"hp", "ap", "movement", "speed", "power": return "STAT"
 	return "UPGRADE"
@@ -467,6 +489,8 @@ static func node_kind(n: Dictionary) -> String:
 
 ## What a node does; a node with a second thing says both.
 static func node_text(n: Dictionary) -> String:
+	if not known(n):
+		return "This is no longer in the game: it gives nothing"
 	var text := _node_text(n)
 	for more: Dictionary in n.get("more", []):      # a skill named before is not named again
 		text += " · " + _node_text(more)
@@ -475,11 +499,11 @@ static func node_text(n: Dictionary) -> String:
 
 ## What an upgrade of a pool does.
 static func _upgrade_text(n: Dictionary) -> String:
-	var on: String = "its announced attack" if n.pool == "elem" else "its Strike"
+	var on: String = "its Surge" if n.pool == "elem" else "its Strike"
 	match n.effect:
 		"damage": return "%s: +%d damage to a Copy" % [on, n.value]
 		"push": return "%s: moves who it strikes %d further" % [on, n.value]
-		"wider": return "%s: a step larger, or 1 square further" % on
+		"wider": return "%s: 1 size larger, or 1 square further" % on
 	return "%s: %s" % [on, BattleTerms.also_text(StringName(n.value))]
 
 
@@ -507,12 +531,10 @@ static func _node_text(n: Dictionary) -> String:
 				&"terrain" when sk.damage == 0: return "%s: %d damage to an enemy standing on what it lays" % [target, n.value]
 				&"swap": return "%s: %d damage to an enemy it changes with" % [target, n.value]
 				&"ward": return "%s: %d AP more in its next turn" % [target, n.value]
-				&"burnout": return "%s: %d AP more" % [target, n.value]
-				&"bloom", &"stoke": return "%s: one more step larger" % target
+				&"stoke": return "%s: 1 more size larger" % target
+				&"grow": return "%s: %d HP more" % [target, n.value]
 				&"barb": return "%s: %d more damage to who runs into it" % [target, n.value]
-				&"temper": return "%s: %d AP more in its next turn" % [target, n.value]
 				&"ebb": return "%s: %d more free step" % [target, n.value]
-				&"farther": return "%s: %d square further" % [target, n.value]
 				&"stand": return "%s: 1 less damage until its next turn" % target
 				&"split": return "%s: the new Copies have %d HP more" % [target, n.value]
 				&"nourish": return "%s: %d HP more" % [target, n.value]
@@ -532,7 +554,7 @@ static func _node_text(n: Dictionary) -> String:
 				&"wake": return "%s: then pushes who stands ahead %d" % [target, n.value]
 			return ("%s: pushes %d" if sk.push == 0 else "%s: moves %d further") % [target, n.value]
 		"cost": return "%s: costs %d AP less" % [target, n.value]
-		"larger": return "%s: a step larger" % target
+		"larger": return "%s: 1 size larger" % target
 		"hits": return "%s: takes %d more Power from a Statue" % [target, n.value]
 		"also", "twist": return "%s: %s" % [target, BattleTerms.also_text(StringName(n.value), sk.reach)]
 		"reach":

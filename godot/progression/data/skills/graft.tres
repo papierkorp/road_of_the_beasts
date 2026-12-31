@@ -4,12 +4,14 @@
 
 [resource]
 script = ExtResource("1")
-id = &"bloom"
-display_name = "Bloom"
-kind = &"bloom"
-category = Array[StringName]([&"attack/larger"])
+id = &"graft"
+display_name = "Graft"
+kind = &"aid"
+category = Array[StringName]([&"protection/hp"])
 cost = 1
 damage = 1
 push = 0
 shape = &"front"
 reach = 0
+also = &"hp"
+uses = 2

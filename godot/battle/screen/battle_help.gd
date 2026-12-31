@@ -15,11 +15,11 @@ static func rules() -> Array:
 		["Your first battle", [
 			"Destroy the enemy's last [b]Statue[/b] to win. Your Statues call [b]Copies[/b] to fight for them.",
 			"Step with Movement, then AP. Spend AP on skills. End your turn when ready.",
-			"[b]◆ Announced attack[/b] · mark squares and end your turn. Hit Copies and Statues there at the start of your next turn.",
+			"[b]◆ Surge[/b] · an announced attack: mark squares and end your turn. Hit Copies and Statues there at the start of your next turn.",
 			"Step out of danger, push an enemy into the marks or push the attacker to move its attack. Allies can be hit too.",
 			"[b]▲ Strike[/b] · hit Copies immediately. Each fallen Copy normally costs its Statue %d Power." % NxBattle.FALL_POWER,
 			"[b]! Exposed[/b] · no living Copy protects this Statue. A Strike can now take %d Power directly. At zero Power the Statue falls." % NxBattle.EXPOSED_POWER,
-			"[b]◉ Signature skill[/b] · unique to the species. Check its card for timing and effects.",
+			"[b]● Technique[/b] · every other card, the signature skill of the species too. [b]○ Nature[/b] · a signature skill without a card: it always works.",
 		]],
 		["Statues and Copies", [
 			"A new monster starts with 1 Power. Growth sets its starting Power for each battle. Statues take no turns.",
@@ -38,7 +38,7 @@ static func rules() -> Array:
 			"Unused AP and Movement expire at turn end. Movement gained outside your turn counts next turn.",
 		]],
 		["Damage and protection", [
-			"▲ marks the instant attack of a Kin (body), ◆ the announced attack of an Element (power). A rush can be a Strike. Check the symbol.",
+			"▲ Strike: the attack at once of a Kin (body). ◆ Surge: the announced attack of an Element (power). ● Technique: every other card; one that is announced says so. A rush can be a Strike.",
 			"Only ▲ can take Power directly at once. A swallowed Copy is still alive and protects its Statue.",
 			"A Copy protects against a simultaneous hit even if it falls. A rush that continues past it checks protection again when it reaches the Statue.",
 			"Split pays for the original Copy when it splits. Losing the resulting Copies costs no further Power.",
@@ -46,9 +46,11 @@ static func rules() -> Array:
 			"Aim to see HP and Power before → after. ✕ means the figure falls or vanishes. Announced attacks assume nobody intervenes.",
 		]],
 		["Skills", [
+			"Each Element has one effect. Fire: Rise, the next Surge is 1 size larger. Water: Flows. Wood: HP. Earth: Blocks. Metal: Thorns, who comes into the waiting Surge is hurt. Wind: a free step. Thunder: Speed. Shadow: Cover, the next skill that strikes deals nothing.",
+			"Each Kin moves in its own way. Beast pushes and follows. Winged steps. Scaled runs. Swarm moves an own Copy. Flora roots. Stone pushes. Aquatic pulls. Spirit changes places.",
 			"Cost: the AP on the card · each skill once per turn · faces one of four directions",
 			"[b]At once[/b] · damage, a push or a pull on everyone in its shape",
-			"[b]Announced attack[/b] · start of its Copy's next turn · announcing ends the turn",
+			"[b]Announced[/b] · acts at the start of its Copy's next turn · announcing ends the turn",
 			"[b]Rush[/b] · at once · runs straight, enters every square · strikes and pushes the first in its way, then stops",
 			"[b]Announced rush[/b] · a rush that strikes hard, a turn later · breaks the Blocks on its way",
 			"[b]Terrain[/b] · at once · Plain squares become a Block or a Flow",
@@ -61,7 +63,8 @@ static func rules() -> Array:
 			"[b]Turn[/b] · announced attacks in its shape now face its way, an ally's too",
 			"[b]Reading a card[/b] · first the facts: AP, when, dmg, Power, push, squares · under them what it does besides · without “announced” it acts at once · held: cannot step in its next turn · a bare “−2 Speed”: while its monster carries the skill · the full sentences: the pointer on its button, or the overview",
 			"[b]Hold[/b] · an enemy cannot step in its next turn · of three turns at most one is held",
-			"[b]Self[/b] · for its own Copy: AP, Movement, Speed, cover, an immovable stance or something for the next attack of its Element",
+			"[b]Self[/b] · for its own Copy: AP, Movement, Speed, cover, an immovable stance or something for its next Surge",
+			"[b]For an own Copy[/b] · the one on the square it is aimed at gets it",
 			"[b]Once a battle[/b] · counted for all Copies of a monster together",
 			"[b]Given up[/b] · a skill that gives up its Copy: it falls as any other, and its Statue calls the next one",
 			"Speed changed by a skill counts in the next round alone, up or down by at most 20 · every species has its own Speed · hastened, an announced attack may act before the other side has another turn",
@@ -69,7 +72,7 @@ static func rules() -> Array:
 		]],
 		["The announced attack", [
 			"Its squares are marked with its damage until it acts",
-			"Hover over a Copy or marked square to highlight the attack and its source. Other marks: light marks as a broken frame, arrows where it will leave Flows",
+			"Hover over a Copy or marked square to highlight the attack and its source. Other marks: arrows where it will leave Flows, light marks of some signature skills as a broken frame",
 			"Delay postpones an enemy attack one turn. Break off cancels it. Take over makes it yours and ends your turn.",
 			"A Flow under its Copy carries it first: the marks show where the attack will act",
 			"Belongs to its Copy, not to the squares: moves with it, keeps its direction",
@@ -80,7 +83,7 @@ static func rules() -> Array:
 		["Push and pull", [
 			"Push: away from the user · around the user: outward · pull: toward the user",
 			"[b]A push moves the whole row[/b]: what stands in the way is pushed on, and what stands behind it",
-			"If the edge, a Block or an immovable figure stops the row, nobody advances that step. Stand and upgraded Guard can hold a Copy.",
+			"If the edge, a Block or an immovable figure stops the row, nobody advances that step. Roots and upgraded Guard can hold a Copy.",
 			"A pull moves no row: what stands between blocks",
 			"A Block in the squares of a push or pull moves too: 1 square if free. Around the user, diagonal targets are hit but stay put.",
 			"Order inside a skill: damage → the fallen leave → the others move, the furthest first",

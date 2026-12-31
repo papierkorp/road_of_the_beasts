@@ -283,9 +283,10 @@ func test_preview_marks_statue_lost_with_its_copy() -> void:
 	x.units[3].hp = 1
 	var p := x.preview(0, NORTH)
 	assert_str(BattleTerms.aim_outcome(x.units[1], p.units[1])).is_equal("Power 1→0 ✕")
-	assert_str(BattleTerms.skill_mark({own = true, kind = &"surge"})).is_equal("◉")
+	assert_str(BattleTerms.skill_mark({own = true, kind = &"surge"})).is_equal("●")
 	assert_str(BattleTerms.skill_mark({elem = true})).is_equal("◆")
-	assert_str(BattleTerms.skill_mark({kind = &"strike"})).is_empty()
+	assert_str(BattleTerms.skill_mark({kind = &"strike"})).is_equal("●")
+	assert_str(BattleTerms.skill_mark(NxContent.card(&"bankedheat"))).is_equal("○")
 	assert_str(BattleHelp.rules_text()).contains("! Exposed")
 
 

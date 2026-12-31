@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"elem_water"
 display_name = "Water"
-special = "Ahead, and it leaves Flows the way it goes. Turns every Flow of the board, or takes a step after it has announced."
-skills = Array[StringName]([&"wave", &"hightide", &"ebb"])
+special = "Ahead, and it leaves Flows the way it goes. Its Techniques lay Flows and turn them all."
+skills = Array[StringName]([&"wave", &"hightide", &"rivulet"])
 statue_trait = &"wrath"
-upgrades = Array[Dictionary]([{"name": "Riding the Wave", "effect": "twist", "value": "advance", "speed": 2}, {"name": "Lasting Undertow", "effect": "twist", "value": "undertow"}, {"name": "Fierce Water", "effect": "damage", "value": 1, "speed": -2}, {"name": "Strong Water", "effect": "damage", "value": 1, "tier": 2}])
+upgrades = Array[Dictionary]([{"name": "Long Current", "effect": "twist", "value": "flowfar", "speed": 2}, {"name": "Lasting Undertow", "effect": "twist", "value": "undertow"}, {"name": "Fierce Water", "effect": "damage", "value": 1, "speed": -2}, {"name": "Strong Water", "effect": "damage", "value": 1, "tier": 2}])

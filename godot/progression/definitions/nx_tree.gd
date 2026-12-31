@@ -24,7 +24,7 @@ extends Resource
 ## the knots. Special pool: the own skills it holds.
 @export var skills: Array[StringName] = []
 ## Kin and Element: {name, effect, value} each. Those of an Element go on its announced attack, those of a Kin on its Strike
-## (`NxContent.fits`). `effect`: `damage` · `push` · `wider`: a step larger or a square further · `twist`: what the skill does besides ·
+## (`NxContent.fits`). `effect`: `damage` · `push` · `wider`: one size larger or a square further · `twist`: what the skill does besides ·
 ## `speed`: the Speed it adds or takes, 3 at most · `tier` 2: for the damage knot.
 @export var upgrades: Array[Dictionary] = []
 ## The tamer: {id, name, needs, effect, target, value, tier}: `tier` is the stage that opens the node.

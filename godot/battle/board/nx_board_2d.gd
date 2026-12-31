@@ -635,7 +635,8 @@ func _draw() -> void:
 				text += "»" if int(card.push) > 0 else "«"
 			for c in battle.pending_area(u):
 				threats[u.side][c] = (threats[u.side][c] + "+" + text) if threats[u.side].has(c) else text
-				if card.also in [&"flowon", &"flow"]:
+			if card.also in [&"flowon", &"flow"]:
+				for c in battle.flow_cells(u, card, int(u.pending.dir)):
 					arrows[c] = [Vector2(NxBattle.DIRS[int(u.pending.dir) if card.also == &"flowon" else (int(u.pending.dir) + 2) % 4]), UiTheme.SIDE[u.side]]
 			for c in battle.pending_light(u):
 				lights[u.side][c] = maxi(lights[u.side].get(c, 0), NxBattle.LIGHT_DAMAGE)

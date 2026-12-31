@@ -350,8 +350,7 @@ func _stats(parent: Control, g: Dictionary) -> void:
 	parent.add_child(UiTheme.label("%d HP · %d AP · %d Power\n%d Movement · %d Speed" % [u.max_hp, u.max_ap, u.power, u.movement, u.speed], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
 	parent.add_child(UiTheme.title("In battle", 24))
 	for c in u.skills:
-		var sign := "◉ " if c.has("own") else "▲ " if c.has("strike") else "◆ " if c.has("elem") else "• "
-		var skill := UiTheme.label(sign + c.name, UiTheme.TEXT_SIZE, UiTheme.TEXT, true)
+		var skill := UiTheme.label(BattleTerms.skill_name(c), UiTheme.TEXT_SIZE, UiTheme.TEXT, true)
 		skill.mouse_filter = Control.MOUSE_FILTER_STOP
 		skill.tooltip_text = BattleTerms.card_text(c)
 		parent.add_child(skill)

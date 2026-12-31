@@ -4,13 +4,13 @@
 
 [resource]
 script = ExtResource("1")
-id = &"mistway"
-display_name = "Mist Way"
-kind = &"terrain"
-category = Array[StringName]([&"terrain/flow"])
+id = &"heartwood"
+display_name = "Heartwood"
+kind = &"grow"
+category = Array[StringName]([&"protection/hp"])
 cost = 1
-damage = 0
+damage = 1
 push = 0
 shape = &"front"
 reach = 0
-lays = &"flow"
+uses = 2

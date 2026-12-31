@@ -4,13 +4,12 @@
 
 [resource]
 script = ExtResource("1")
-id = &"stand"
-display_name = "Stand"
-kind = &"stand"
-category = Array[StringName]([&"protection/unmoved"])
+id = &"menhir"
+display_name = "Menhir"
+kind = &"terrain"
+category = Array[StringName]([&"terrain/block"])
 cost = 1
 damage = 0
 push = 0
-shape = &"front"
+shape = &"far"
 reach = 0
-uses = 1

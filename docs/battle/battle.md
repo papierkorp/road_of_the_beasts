@@ -9,7 +9,6 @@
 - **Each monster has a Statue with Power.** A side that loses its last Statue loses the battle (§4).
 - **Two ways to fell a Statue:** announce attacks on it, or fell its Copies and follow up with a Kin Strike. Both take its Power and they add up.
 - **A push or Strike acts at once.** An announced attack acts at the start of its Copy's next turn. Others can leave, push the attacker or push someone into its squares.
-- **Timing:** round start · turn start · immediate actions.
 
 ## 2. Statue and Copies
 
@@ -45,7 +44,7 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 - **A Copy comes on its Statue,** if a Copy stands there on the first free square north, west, south, east of it. If all are taken, try again at each round start.
 - When a replacement is due the Statue calls all its missing Copies together.
 
-**Placement:** before round 1, set Statues one at a time on free Plain squares, including the edge. Lowest Speed first, ties side two first, then later slot first. After placement each Statue calls its Copies.
+**Placement:** before round 1, set Statues one at a time on free Plain squares, including the edge. Lowest Speed first, ties side two first, then later slot first. Then each Statue calls its Copies.
 
 ## 3. Round and Turn
 
@@ -68,7 +67,7 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 |---|---|
 | Plain | nothing |
 | Block | blocks steps and pushes; skills pass over it. **A push or a pull moves it,** always 1 square, if the square behind it is free. What lies under it stays, and a Flow carries it 1 square on. An announced attack breaks every Block in its squares, before anyone is moved |
-| Flow | has a direction. A Copy that enters is carried 1 square that way, at once; **a Flow carries a Copy once per action.** It carries the Copy alone: no row moves, and a square that is not free keeps the Copy where it is. A Copy still standing on it at the start of its own turn is carried again, before its announced attack acts. Flow Step prevents this only on voluntary steps. A Flow carries no Statue. Announced attacks clear uncovered Flows in their shape, excluding light marks before applying their effects |
+| Flow | has a direction. A Copy that enters is carried 1 square that way, at once; **a Flow carries a Copy once per action.** It carries the Copy alone: no row moves, and a square that is not free keeps the Copy where it is. A Copy still standing on it at the start of its own turn is carried again, before its announced attack acts. Flow Step prevents this only on voluntary steps. A Flow carries no Statue. Announced attacks clear uncovered Flows in their shape, not in light marks, before their effects |
 
 - **What lies on a board** (working values): 3 Blocks and 3 Flows on 7 × 7, 2 and 2 on 5 × 5, each on a square drawn for it alone, anywhere.
 
@@ -78,58 +77,69 @@ A Statue has one Copy. Split and a few masteries allow a second. Split requires 
 
 ## 5. Skills
 
-**▲ Strike** is the Kin’s instant attack, including some rushes. **◆** marks the Element’s announced attack. **◉** marks the species’ signature skill, which may also announce. Skills face four ways ([shapes](monsters.md#4-pools-and-shapes)).
+| Word | What it is |
+|---|---|
+| ▲ Strike | the attack at once of the Kin, a rush with some |
+| ◆ Surge | the announced attack of the Element |
+| ● Technique | every other card; one that is announced says so |
+| ○ Nature | a signature skill without a card: it always works |
+
+The [shapes](monsters.md#4-pools-and-shapes).
 
 | Kind | When it acts | What it does |
 |---|---|---|
-| **At once** | at once | a push or a pull on everyone in its shape, or damage, or both |
+| **At once** | at once | a push, a pull or damage on everyone in its shape |
 | **Announced attack** | at the start of its Copy's next turn | damage and perhaps a push or pull; **announcing it ends the turn** |
-| **Rush** | at once | the Copy runs straight up to its range and enters every square on the way; the first in the way is struck and pushed, and the rush stops |
-| **Announced rush** | at the start of its Copy's next turn | a rush that strikes hard; as every announced attack it first breaks the Blocks on its way; announcing it ends the turn |
+| **Rush** | at once | the Copy runs straight up to its range and enters every square on the way; it strikes the first in the way and stops |
+| **Announced rush** | at the start of its Copy's next turn | a rush that strikes hard; it first breaks the Blocks on its way; announcing it ends the turn |
 | **Terrain** | at once | Free Plain squares of its shape become a Block, or a Flow that carries the way the skill faces. Some lay a Flow under a Copy too |
-| **Throw** | at once | the Copy ahead lands on the square behind the user, if that is free |
-| **Drive** | at once | pushes the Copy ahead square by square and follows it |
-| **Drag** | at once | takes hold of the Copy ahead: it comes along on every step of this turn |
-| **Join** | at once | the Copy goes to a free square beside another own Copy or its own Statue |
-| **Swap** | at once | changes places with the first movable Copy in its shape |
-| **Leap over** | at once | the Copy lands on the furthest free square within its range, over everything |
+| **Moving another** | at once | Throw: the Copy ahead lands behind the user, if that is free · Drive: pushes it square by square and follows · Drag: it comes along on every step of this turn · Usher: the nearest other own Copy goes as far as the way is free |
+| **Changing place** | at once | Swap: with the first movable Copy in its shape, or an own Copy anywhere · Join: to a free square beside an own Copy or its Statue · Leap over: the furthest free square in range, over everything |
 | **Turn** | at once | the announced attack of every Copy in its shape now faces the way this skill faces |
-| **Delay** | at once | the announced attack of every enemy in its shape acts a turn later, once; its Copy has its turn meanwhile, but announces nothing more |
-| **Take over** | at once | the announced attack of the first enemy in its shape is now that of the user, announced the way this skill faces; ends the turn |
-| **Hold** | at once | an enemy Copy in its shape cannot step in its next turn; it can still be pushed, pulled and use skills. After that turn nothing can hold it again until its turn after has begun: of three turns at most one is held |
+| **Delay** | at once | the announced attack of every enemy in its shape acts a turn later, once; its Copy has a turn meanwhile, but announces nothing |
+| **Take over** | at once | the announced attack of the first enemy in its shape is now the user's, facing the way of this skill; ends the turn |
+| **Hold** | at once | an enemy Copy in its shape cannot step in its next turn; it can still be moved and use skills. Of three turns at most one is held |
 | **Break off** | at once | the announced attack of the first enemy in its shape is gone |
-| **Self** | at once | for its own Copy alone: AP, Movement or Speed, cover against the next blow, a stand nothing moves, or something for the next attack of its Element |
+| **Self** | at once | for its own Copy alone, or for the own Copy ahead: Movement, Speed, HP, Cover, Roots, or something for its next Surge |
 | **Giving up** | at once | its own Copy falls for an effect; its Statue replaces it as any other |
+
+**The effects of the Elements:**
+
+- **Rise:** once a Surge with it has acted, the next Surge of its Copy is one size larger than its basic shape. It does not add up, stops at the largest size and is lost when the Copy falls.
+- **Thorns:** an enemy Copy that runs or is moved into the squares of the waiting Surge, or beside a Copy with Quills, takes 1 damage, once a turn.
+- **Cover:** the next skill that strikes the Copy deals nothing.
+- **HP** given to a Copy raise what it has and its most.
+- **A free step** after announcing takes the squares along.
+
+**Roots,** of the Kin Flora: nothing moves the Copy until its next turn.
 
 **Damage:**
 
 - **A Strike and an instant signature attack** deal 1 to every Copy they strike. Only their upgrades add to it. Pincer deals half the remaining HP, rounded up, before bonuses. Only a Kin Strike can take Power at once (§2).
-- **All else that hurts at once** deals 1; the other skills of Kins and Elements deal none ([monsters.md §2](monsters.md#2-kins)).
-- **An announced attack** deals its damage, usually 2 before upgrades, to every Copy in its squares and takes Power from every Statue in them. Many do one thing besides.
-- **A light mark** is a part of an announced attack that deals 1 damage to a Copy and takes no Power.
+- **All else that hurts at once** deals 1; the Techniques of Kins and Elements deal none ([monsters.md §2](monsters.md#2-kins)).
+- **An announced attack** deals its damage, usually 2 before upgrades, to every Copy in its squares and takes Power from every Statue in them.
+- **A light mark,** with some signature skills, is a part of an announced attack that deals 1 damage to a Copy and takes no Power.
 - **A skill hits everyone in its squares, the own side too.**
-- **Nothing heals,** and there are no auras and no traps. A few effects give a Copy more HP.
+- **Nothing heals,** and there are no auras and no traps.
 - **Nothing else hurts,** no push and no ground, but by a few passives and masteries.
 - **Stealing:** AP and Movement are missing in the next turn of who was struck, AP 1 a turn at most.
-- **From elsewhere:** a few skills go out from the own Statue or another own Copy; an announced one follows that body and lapses when that body or the announcing Copy falls.
+- **From elsewhere:** a few skills go out from the own Statue or another own Copy; an announced one follows that body and lapses when either falls.
 - **Once a battle** counts for all Copies of a monster together.
-- **One step wider** is the next shape of the ladder, for a rush 1 square, and where there is no wider shape 1 more damage.
+- **One size larger** is the next shape of the ladder, for a rush 1 square, and where there is no larger shape 1 more damage (not by Rise).
 
 **The announced attack:**
 
-- Its squares are marked on the board with its damage until it acts, where it will act once a Flow has carried its Copy; arrows show the Flows it will leave.
-- **It belongs to its Copy, not to the squares:** it keeps its direction and moves with the Copy. Whoever pushes the Copy moves the attack.
-- It lapses when its Copy falls.
-- It can be turned or broken off; the Void ([monsters.md §2](monsters.md#2-kins)) has ways of its own.
+- Its squares are marked on the board with its damage until it acts; arrows show the Flows it will leave.
+- **It belongs to its Copy, not to the squares:** it keeps its direction, moves with the Copy, whoever moves that, and lapses when it falls.
+- Signature skills and the Void can turn it, even if its Copy cannot move, delay it, take it over or break it off.
 
 **Push and pull:**
 
 - A struck Copy moves away from the user, the way the skill faces; a skill that takes the squares around its user pushes outward, and who stands on a diagonal there is struck and not moved. A pull moves toward the user.
-- **A push moves a row one square at a time.** If the edge, a Block or an immovable figure stops it, nobody advances that step.
+- **A push moves a row one square at a time;** if anything stops it, nobody advances that step.
 - **A pull moves no row:** what stands between the pulled Copy and the user blocks.
-- **What holds a Copy against a push, a pull and a Flow:** for a turn Stand of the Kin Stone and the upgraded Guard of the tamer ([tamer.md](tamer.md)); a few passives and masteries.
-- **Who takes no damage can always be moved:** while a Copy takes none, from all skills or from those of one kind, what holds it does not work. The upgraded Guard of the tamer is the exception.
-- A waiting attack can be turned even if its Copy cannot move.
+- **What holds a Copy against a push, a pull and a Flow:** for a turn Roots of the Kin Flora and the upgraded Guard of the tamer ([tamer.md](tamer.md)); a few passives and masteries.
+- **Who takes no damage can always be moved:** while a Copy takes none, from all skills or those of one kind, what holds it does not work, but for the upgraded Guard.
 - **Order inside a skill:** damage first, the fallen leave, then the others move, the one furthest along first.
 
 ## 6. What Makes a Monster Its Own
@@ -142,4 +152,4 @@ See [tamer.md](tamer.md).
 
 ## 8. Opponents
 
-Settings → Battle AI changes planning from the next turn, with the same stats and rules. Easy uses one skill a turn and no tamer, Normal two with one by the tamer at most, Hard all; steps are free of these limits. **Easy and Normal overlook things:** they often play a turn worth less than the best they found, Easy more often and by more; a win they always take. Hard overlooks nothing and thinks of the answer.
+Settings → Battle AI changes planning from the next turn, with the same stats and rules. Easy uses one skill a turn and no tamer, Normal two with one by the tamer at most, Hard all; steps are free of these limits. **Easy and Normal overlook things,** Easy more often and by more, but always take a win. Hard overlooks nothing and thinks of the answer.

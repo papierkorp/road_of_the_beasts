@@ -4,12 +4,12 @@
 
 [resource]
 script = ExtResource("1")
-id = &"longwind"
-display_name = "Long Wind"
-kind = &"farther"
-category = Array[StringName]([&"attack/larger"])
+id = &"eddy"
+display_name = "Eddy"
+kind = &"strike"
+category = Array[StringName]([&"others/pull"])
 cost = 1
-damage = 1
-push = 0
-shape = &"front"
+damage = 0
+push = -1
+shape = &"ring2"
 reach = 0

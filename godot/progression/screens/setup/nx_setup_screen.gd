@@ -192,9 +192,9 @@ func _column(i: int) -> Control:
 		t += "%s[b]Passive · %s[/b]: %s\n" % [_signs(NxCategory.of({effect = "trait", target = String(id)})), BattleTerms.TRAITS[id][0], CardLines.trait_text(id)]
 	t += "[b]Active skills · %d[/b]\n" % u.skills.size()
 	if NxContent.skill(sp.signature).kind == &"passive":
-		t += "%s[b]%s[/b] ◉ Signature skill: %s\n" % [_signs(NxContent.skill(sp.signature).category), NxContent.skill(sp.signature).display_name, CardLines.text(NxContent.card(sp.signature))]
+		t += "%s[b]%s[/b] · signature skill: %s\n" % [_signs(NxContent.skill(sp.signature).category), BattleTerms.skill_name(NxContent.card(sp.signature)), CardLines.text(NxContent.card(sp.signature))]
 	for c in u.skills:
-		t += "● %s[b]%s[/b]%s: %s\n" % [_signs(c.category), c.name, " ◉ Signature skill" if c.has("own") else (" ◆ Announced attack" if c.has("elem") else (" ▲ Strike" if c.has("strike") else "")), CardLines.text(c)]
+		t += "%s[b]%s[/b]%s: %s\n" % [_signs(c.category), BattleTerms.skill_name(c), " · signature skill" if c.has("own") else (" · Surge" if c.has("elem") else (" · Strike" if c.has("strike") else "")), CardLines.text(c)]
 	card.text = t.strip_edges()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list_box(col).add_child(card)

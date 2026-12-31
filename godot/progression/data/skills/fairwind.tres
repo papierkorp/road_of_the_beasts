@@ -4,12 +4,13 @@
 
 [resource]
 script = ExtResource("1")
-id = &"coil"
-display_name = "Coil"
-kind = &"hold"
-category = Array[StringName]([&"hindering/hold"])
-cost = 2
-damage = 0
+id = &"fairwind"
+display_name = "Fair Wind"
+kind = &"aid"
+category = Array[StringName]([&"movement/steps"])
+cost = 1
+damage = 2
 push = 0
 shape = &"front"
 reach = 0
+also = &"pace"

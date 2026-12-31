@@ -617,6 +617,10 @@ func _dir_for(c: Vector2i) -> int:
 	var here := _own_square(u.skills[_aim_skill])
 	if here.x >= 0:
 		return 0 if c == here else -1
+	if u.skills[_aim_skill].kind == &"usher":      # its squares lie ahead of another Copy
+		for dir in 4:
+			if c in b.area(u, u.skills[_aim_skill], dir):
+				return dir
 	var d := c - u.pos
 	if d == Vector2i.ZERO:
 		return -1
@@ -630,7 +634,7 @@ func _dir_for(c: Vector2i) -> int:
 	return 1 if d.x > 0 else 3
 
 
-## The one square a skill that faces nowhere is tapped on: the monster's own square for a skill on itself (Gather,
+## The one square a skill that faces nowhere is tapped on: the monster's own square for a skill on itself (Stoke,
 ## Quicken), that of its Statue for Passage; (-1, -1) for a skill that is aimed to a side.
 func _own_square(card: Dictionary) -> Vector2i:
 	if card.kind in BattleTerms.SELF_KINDS:
@@ -1056,7 +1060,7 @@ func _refresh() -> void:
 			if card.kind == &"surge" and not b.aiming:
 				card = card.merged(b.settled(u, card, _aim_dir, _aim_at))
 			aim.cells = [here] if here.x >= 0 else ([] if card.also in BattleTerms.PICK_ALSO and _aim_at.x < 0 else b.area(u, card, _aim_dir))
-			aim.light = b.light_area(u, card, _aim_dir) if not _aim_fixed or _aim_at.x >= 0 or (card.also != &"fork" and not card.also in BattleTerms.PICK_ALSO) else []
+			aim.light = b.light_area(u, card, _aim_dir) if not _aim_fixed or _aim_at.x >= 0 or not (card.also in BattleTerms.PICK_ALSO or b._forks(u, card)) else []
 			if _aim_fixed:
 				aim.dirs = [_choices()]
 				if _aim_at.x >= 0 and card.also in [&"cover", &"cover2"]:
@@ -1165,25 +1169,23 @@ func _card_text(u: NxUnit) -> String:
 			t += "Has hold of %s: it comes along on every step\n" % b.units[u.gripped].name
 		if u.sprout:
 			t += "Came of a Split: it does not split again\n"
-		var next: Array[String] = []            # what its next attack of its Element has besides
+		if u.bristling:
+			t += "An enemy that comes beside it takes 1 damage, until its next turn\n"
+		var next: Array[String] = []            # what its next Surge has besides
+		if u.risen:
+			next.append("1 size larger (Rise)")
 		if u.stoked > 0:
 			next.append("%d larger" % u.stoked)
 		if u.barbed > 0:
 			next.append("%d more damage to who runs into it" % u.barbed)
-		if u.tempered:
-			next.append("cannot be turned")
 		if u.ebbing > 0:
 			next.append("%d free step after it is announced" % u.ebbing)
-		if u.further > 0:
-			next.append("begins %d further" % u.further)
 		if not next.is_empty():
-			t += "The next attack of its Element: %s\n" % ", ".join(next)
+			t += "Its next Surge: %s\n" % ", ".join(next)
 		if u.bloomed > 0:
-			t += "The attack of its Element is %d larger\n" % u.bloomed
+			t += "Its Surge is %d larger\n" % u.bloomed
 		if u.grown > 0:
 			t += "Its signature skill is %d wider\n" % u.grown
-		if u.burning > 0:
-			t += "[color=#%s]Falls at the end of %s turn (Burn Out)[/color]\n" % [UiTheme.WARN.to_html(false), "its next" if u.burning == 2 else "this"]
 		if u.boost != 0:
 			t += "%+d AP in its next turn\n" % u.boost
 	if not u.pending.is_empty():

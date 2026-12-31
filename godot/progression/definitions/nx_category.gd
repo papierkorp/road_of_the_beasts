@@ -65,9 +65,9 @@ const TRAITS := {
 }
 ## What a skill does besides (`BattleTerms.ALSO`) → its categories; empty: more of what the skill itself is.
 const ALSO := {
-	&"glow": "attack/larger", &"riposte": "attack/damage", &"sap": "protection/hp", &"gap": "attack/larger",
-	&"fork": "attack/larger", &"cover": "terrain/block", &"cover2": "terrain/block", &"divert": "hindering/attacks",
-	&"follow": "movement/steps", &"pack": "others/push", &"toward": "terrain/flow",
+	&"rise": "attack/larger", &"quickens": "tempo/speed", &"shroud": "protection/immune", &"share": "", &"flowfar": "terrain/flow",
+	&"sharper": "attack/damage", &"rootfast": "protection/unmoved", &"lead": "movement/steps", &"tow": "others/pull", &"trade": "others/places",
+	&"riposte": "attack/damage", &"sap": "protection/hp", &"cover": "terrain/block", &"cover2": "terrain/block", &"follow": "movement/steps", &"toward": "terrain/flow",
 	&"glide": "movement/steps",
 	&"moat": "terrain/flow", &"flank": "attack/damage",
 	&"flowunder": "terrain/flow", &"hold": "hindering/hold", &"block": "terrain/block", &"flow": "terrain/flow",
@@ -110,7 +110,7 @@ const EFFECTS := {
 	"copies": "statue/copies", "copy_rounds": "statue/sooner", "power": "statue/guard", "statue_moves": "statue/guard",
 }
 ## Skills whose `damage` is no damage but how much of their own thing they give.
-const NO_DAMAGE: Array[StringName] = BattleTerms.SELF_KINDS + ([&"gnaw", &"swallow", &"rally"] as Array[StringName])
+const NO_DAMAGE: Array[StringName] = BattleTerms.SELF_KINDS + ([&"gnaw", &"swallow", &"aid", &"rally"] as Array[StringName])
 
 
 ## The categories of a node of a monster's or the tamer's tree, one or two; empty only when something is not sorted.
@@ -139,7 +139,7 @@ static func _part(n: Dictionary) -> Array[StringName]:
 		match n.effect:
 			"damage": return _list("attack/damage")
 			"push": return _list("others/push")
-			"wider": return _list("others/push" if n.pool == "kin" else "attack/larger")
+			"wider": return _list("attack/larger")
 		return _list(ALSO.get(StringName(n.value), ""))
 	var id := StringName(n.get("target", ""))
 	var sk := NxContent.skill(id) if NxContent.skill(id) != null else NxContent.tamer_skill(id)

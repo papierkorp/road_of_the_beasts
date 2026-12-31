@@ -75,6 +75,10 @@ func test_the_passives_that_act_as_it_announces() -> void:
 	x.units[4].pos = Vector2i(2, 6)                                # beside the Statue of A
 	x.use_skill(0, 0)
 	assert_array([x.units[3].pos, x.units[4].pos]).is_equal([Vector2i(3, 2), Vector2i(1, 6)])
+	x = _duel([&"thunderstrike"], [&"shock"])                      # once for the attack, not again for its upgrade
+	x.units[2].skills[0].twists = [&"hasten"] as Array[StringName]
+	x.use_skill(0, 0)
+	assert_that(x.units[3].pos).is_equal(Vector2i(3, 2))
 
 
 func test_the_leap_before_the_attack_is_marked_and_a_body_in_the_way_stops_it() -> void:
@@ -99,11 +103,10 @@ func test_the_leap_before_the_attack_is_marked_and_a_body_in_the_way_stops_it() 
 func test_what_follows_once_the_attack_has_acted() -> void:
 	var x := _duel([&"windblade"], [&"sown", &"sownap"])
 	x.units[3].pos = Vector2i(6, 6)
-	x.use_skill(0, 0, Vector2i(3, 1))
-	while x.active().index != 2:
-		x.end_turn()
+	x.use_skill(0, 0)
+	_turn_of(x, x.units[2])                                        # it leaves its free step
 	var new_one := x.units[-1]
-	assert_array([new_one.pos, new_one.copy_of, new_one.boost]).is_equal([Vector2i(3, 1), 0, 1])
+	assert_array([new_one.pos, new_one.copy_of, new_one.boost]).is_equal([Vector2i(3, 2), 0, 1])
 	assert_int(x.units[0].next_copy).is_equal(0)
 	x = _duel([&"thunderstrike"], [&"ball", &"ballpush"])
 	x.units[3].pos = Vector2i(5, 3)
@@ -203,7 +206,7 @@ func test_flows_of_the_moat_and_the_pool() -> void:
 	assert_that(x._acts_at(x.units[3], x.pending_card(x.units[3]))).is_equal(Vector2i(5, 3))      # Rapids: 2 squares, and the marks know it
 	x.end_turn()
 	assert_that(x.units[3].pos).is_equal(Vector2i(5, 3))
-	x = _duel([&"mistway"], [&"drown"])
+	x = _duel([&"rivulet"], [&"drown"])
 	x.use_skill(0, 0)
 	x.end_turn()
 	assert_int(x.units[3].held).is_equal(1)

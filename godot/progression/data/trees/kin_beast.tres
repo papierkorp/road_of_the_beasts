@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"kin_beast"
 display_name = "Beast"
-special = "Stays on its prey: it pushes and follows, jumps into a crowd, and drives one before it across the board."
+special = "Pushes and follows: it stays on its prey, jumps into a crowd, and drives one before it across the board."
 passive = &"pursuit"
 strike = &"teardown"
 strike_upgrades = Array[Dictionary]([{"name": "Long Spring", "effect": "wider", "value": 1}, {"name": "Savage Claws", "effect": "damage", "value": 1, "speed": -2}, {"name": "Honed Claws", "effect": "damage", "value": 1, "tier": 2}])

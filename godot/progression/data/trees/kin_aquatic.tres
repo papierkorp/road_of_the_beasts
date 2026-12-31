@@ -6,9 +6,9 @@
 script = ExtResource("1")
 id = &"kin_aquatic"
 display_name = "Aquatic"
-special = "Draws others in and lets nobody go: it pulls, lays Flows toward itself, and takes who it holds along."
+special = "Pulls: one from afar, all around it at once, and it takes who it holds along."
 passive = &"suction"
 strike = &"dragbite"
 strike_upgrades = Array[Dictionary]([{"name": "Long Jaws", "effect": "wider", "value": 1}, {"name": "Deep Bite", "effect": "damage", "value": 1, "speed": -2}, {"name": "Firm Bite", "effect": "damage", "value": 1, "tier": 2}])
-skills = Array[StringName]([&"clawgrip", &"current", &"drag"])
-upgrades = Array[Dictionary]([{"name": "Strong Pull", "effect": "push", "value": 1}, {"name": "Wet Trail", "effect": "twist", "value": "undertow"}])
+skills = Array[StringName]([&"clawgrip", &"eddy", &"drag"])
+upgrades = Array[Dictionary]([{"name": "Strong Pull", "effect": "push", "value": 1}, {"name": "Dragging Jaws", "effect": "twist", "value": "tow"}])

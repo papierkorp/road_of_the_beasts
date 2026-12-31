@@ -36,12 +36,6 @@ Open: whether an entry can be drawn anew in the overworld; whether a start with 
 
 Trial defaults: the last choice can be undone for testing. A home key is independent of the source of the alternative. Losing the home leaves learned choices in place. Presets prefer fitting entries from the individual draw. Nine species have no ⌂ entry in Qi Gathering, for want of entries. Monster ranks 3, 6, 9, 12 match tamer ranks 3, 7, 11, 15. Decorations no longer steer hatching. The setup sets neither talent nor foreign entries.
 
-Pool review (draft, before implementation). The foreign pool consists of signatures. Borrow ideas from Slip Past, Moth Flight, Whirlpool, Lily Moat, Gate Slam and Hush while keeping the originals distinct.
-
-- Move Pounce to Winged, Ram to Beast, Gust to Stone, Snare to Scaled, Mist Way to Water, Shed to Earth and Bloom to Fire. Make Swoop leap and Thrash act from the Statue. Keep Jostle and Regroup, replace Split in the pool and review Brood.
-- Give Lash spatial protection and Thunderstrike a next-round Speed effect. Adapt Stand and Stone Skin for allies (Wood, see Shared Plate). Tie Temper to entry, Ebb to Flow and Tailwind to distance. Replace Burn Out, Gather and Pilfer.
-- Rework upgrades by theme. Review Wet Trail for Water, Heavy Paws and Pressing Swarm for Stone, Clinging Roots for Scaled, Turning Gaze for Shadow, Walling Stone for Earth, Tailwind Feathers and Numbing Scales for Thunder. Check the target attack before moving any upgrade.
-
 ## Waiting for the user's battles
 
 About ten, half at rank 3 and half at rank 12: is the whole tree read at a glance; is each choice a decision; do two trees, and the two ways, of one species play differently?
@@ -49,7 +43,7 @@ About ten, half at rank 3 and half at rank 12: is the whole tree read at a glanc
 ## To do
 
 - **A free step after an announcement is not shown:** the hint of the battle names only AP and Movement (“0 AP · N Movement”), with Gliding Wind, Ebb and own skills alike.
-- **Entries without effect:** Wind-Sown of Seedspinner; Long Whip and Wide Roots of Flora both make the line 3 long, so the second is lost.
+- **Entries without effect:** Wind-Sown of Seedspinner.
 - A step of a body knot can be lost to the most a stat can be, when the body or an upgrade gives it too: look at it once played.
 - Upgrades no monster is offered (76) and the shared skill Leech Tide, which no pool holds, stay in the data: use them when the pools are completed, else delete them.
 - Gaps to look at with the themes: Statue and Copies only in Swarm and Void; Protection in none of Aquatic, Beast, Flora, Winged, Water, Wind; Tempo in none of Shadow, Water, Wind; Terrain only in Aquatic, Spirit, Earth, Water.

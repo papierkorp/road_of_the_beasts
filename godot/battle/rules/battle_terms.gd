@@ -64,20 +64,26 @@ const SPECIAL_NEXT := {
 ## Announced attacks set on a square chosen on the board; they face nowhere.
 const PICK_ALSO: Array[StringName] = [&"lob", &"lobany", &"geyser", &"guise"]
 ## Skills a Copy uses on itself: they face nowhere and take no square. What they give is in `damage`.
-const SELF_KINDS: Array[StringName] = [&"gather", &"burnout", &"bloom", &"ward", &"tailwind", &"quicken",
-	&"stoke", &"barb", &"temper", &"ebb", &"farther", &"stand", &"split", &"nourish"]
+const SELF_KINDS: Array[StringName] = [&"gather", &"grow", &"ward", &"tailwind", &"quicken",
+	&"stoke", &"barb", &"quills", &"ebb", &"stand", &"split", &"nourish"]
+## What a skill of the kind `aid` gives the own Copy it is aimed at (`also`); {d}: its `damage`.
+const AIDS := {
+	&"stoke": "its next Surge is {d} size larger", &"hp": "it gets {d} HP and keeps it",
+	&"shield": "the next skill that strikes it deals nothing", &"pace": "it has {d} Movement more in its next turn",
+	&"root": "nothing moves it until its next turn",
+}
 ## Signature skills that are tricks and have a card (`NxBattle._trick`), and those among them without a shape.
 const TRICK_BARE: Array[StringName] = [&"toll", &"slip", &"flight", &"wake"]
 const TRICK_KINDS: Array[StringName] = [&"toll", &"slip", &"flight", &"wake", &"whirl", &"gate", &"swallow", &"gnaw", &"pool", &"snuff", &"burrow", &"walk"]
 ## Skills that have no shape to show.
-const NO_SHAPE: Array[StringName] = [&"dash", &"leap", &"jump", &"tide", &"throw", &"drive", &"shed", &"castle", &"join", &"runner", &"passive", &"burrow", &"walk"] + TRICK_BARE + SELF_KINDS + BOARD_KINDS
+const NO_SHAPE: Array[StringName] = [&"dash", &"leap", &"jump", &"tide", &"throw", &"drive", &"shed", &"castle", &"join", &"runner", &"exchange", &"usher", &"passive", &"burrow", &"walk"] + TRICK_BARE + SELF_KINDS + BOARD_KINDS
 ## Damage at once that takes its squares from what stands or lies on the board: the line between its Copy and its own
 ## others, every Flow, around the first Block ahead.
 const BOARD_KINDS: Array[StringName] = [&"cord", &"flood", &"rockburst"]
 ## Skills that always go out from the Copy itself, whatever another skill (Runner) or passive (Roots) says.
-const FROM_BODY: Array[StringName] = [&"dash", &"leap", &"jump", &"tide", &"throw", &"drive", &"shed", &"grip", &"blast", &"castle", &"join", &"runner", &"burrow", &"walk", &"swallow", &"gnaw", &"pool", &"snuff"] + TRICK_BARE + SELF_KINDS + BOARD_KINDS
+const FROM_BODY: Array[StringName] = [&"dash", &"leap", &"jump", &"tide", &"throw", &"drive", &"shed", &"grip", &"blast", &"castle", &"join", &"runner", &"exchange", &"usher", &"burrow", &"walk", &"swallow", &"gnaw", &"pool", &"snuff"] + TRICK_BARE + SELF_KINDS + BOARD_KINDS
 ## Skills that take a square chosen on the board in place of a direction.
-const PICK_KINDS: Array[StringName] = [&"join", &"runner", &"burrow", &"walk"]
+const PICK_KINDS: Array[StringName] = [&"join", &"runner", &"exchange", &"burrow", &"walk"]
 ## Tamer skills that act on an own Copy.
 const TAMER_OWN: Array[StringName] = [&"nudge", &"rally", &"guard", &"trade", &"now"]
 ## The square a cup stands around: a Flow laid in a cup carries toward it.
@@ -120,18 +126,23 @@ const OUTWARD: Array[StringName] = [&"ring", &"ring2", &"burst", &"circle", &"cl
 
 ## What a skill may do besides: name → what the card says.
 const ALSO := {
-	&"glow": "a light mark on the squares its next larger shape would take: 1 damage to a Copy, no Power from a Statue",
+	&"rise": "once it has acted, the next Surge of its Copy is 1 size larger; this does not add up",
+	&"quickens": "as it is announced its Copy gets 10 Speed for the next round",
+	&"shroud": "as it is announced its Copy is covered: the next skill that strikes it deals nothing",
+	&"share": "what it gives its Copy, the own Copies beside it get too",
+	&"flowfar": "its Flows reach 1 square further than its shape",
+	&"sharper": "who runs or is moved into it while it waits takes 1 more damage",
+	&"rootfast": "then nothing moves its Copy until its next turn",
+	&"lead": "then the nearest other own Copy has 1 Movement more in its next turn",
+	&"tow": "takes hold of the first enemy Copy it strikes: it comes along on every step of this turn",
+	&"trade": "then its Copy changes places with the enemy Copy it struck on the square ahead",
 	&"riposte": "while it waits, an enemy Copy that runs or is moved into its squares takes 1 damage, once a turn",
 	&"sap": "as it is announced its Copy gets 1 HP and keeps it, 2 at most",
-	&"gap": "begins at the second or the third square ahead, as you choose",
-	&"fork": "a light mark on a second square you choose, 2 squares from its shape at most: 1 damage to a Copy, no Power from a Statue",
 	&"cover": "as it is announced it lays a Block on a side of its Copy you choose",
 	&"cover2": "as it is announced it lays a Block on a side of its Copy you choose, and one on the side across",
-	&"divert": "as it is announced the first waiting attack of an enemy in its squares makes a quarter turn to the right",
 	&"follow": "its Copy follows",
-	&"pack": "1 further for each own Copy beside its Copy, 3 at most",
 	&"toward": "the Flow carries toward its Copy",
-	&"glide": "its Copy has 1 Movement more",
+	&"glide": "then its Copy has 1 Movement more",
 	&"moat": "around its Statue, not its Copy",
 	&"flank": "1 more damage if another own Copy stands beside the target",
 	&"flowunder": "leaves a Flow under who it pulled, the way it was pulled",
@@ -180,7 +191,7 @@ const ALSO := {
 	&"guise": "goes out from an enemy Copy you choose, {n} steps away at most, wherever that one goes",
 	&"sail": "as it acts its Copy first sails between them, as far as the way is free",
 	&"stoop": "as it acts its Copy first leaps over everything onto the furthest free square within {n} ahead",
-	&"steady": "one step wider if its Copy has not stepped in the turn it is announced",
+	&"steady": "1 size larger if its Copy has not stepped in the turn it is announced",
 	&"chased": "costs 1 AP less after its Copy has moved an enemy Copy in this turn",
 	&"strider": "Movement pays for it before AP, as for a step",
 	&"omen": "stays on its squares, wherever its Copy goes",
@@ -188,14 +199,14 @@ const ALSO := {
 	&"clutch": "as it is announced, enemy Copies in it cannot step in their next turn",
 	&"nailed": "as it is announced, that enemy Copy cannot step in its next turn",
 	&"shake": "as it is announced it pushes every enemy Copy beside its Copy 2 away",
-	&"afterstep": "after it is announced its Copy may take a free step",
+	&"afterstep": "after it is announced its Copy may take 1 free step, and the squares go with it",
 	&"splash": "a light mark on the 4 squares around: 1 damage to a Copy, no Power from a Statue",
 	&"pincer": "takes 1 Power more from a Statue that another own Copy stands on or beside",
 	&"breed": "if it fells an enemy Copy, its Statue calls a Copy it misses at once",
 	&"breednow": "if it fells an enemy Copy, its Statue calls a Copy it misses at once, and that one takes a turn at the end of the round, in which it announces nothing",
 	&"homeward": "then its Copy returns to the first free square beside its Statue, and the next skill that strikes it deals nothing",
 	&"ray": "everyone on the line ahead, up to the edge of the board",
-	&"spreads": "each time it is used it is one step wider for the rest of the battle",
+	&"spreads": "each time it is used it is 1 size larger for the rest of the battle",
 	&"rubble": "enemies on the 4 squares around the one it falls on take 1 damage too",
 	&"runs": "1 more damage if it ran before it struck",
 	&"unseen": "1 more damage to who has an attack waiting that does not hold its Copy",
@@ -318,9 +329,9 @@ const TRAITS := {
 	&"pride": ["Pride", "Iron Mane takes 2 off a blow, and works for the own Copies beside it too"],
 	&"ironskin": ["Iron Scales", "no blow takes more than 1 HP from it"],
 	&"onrush": ["Onrush", "has 2 Movement and 1 AP more in its next turn for each blow"],
-	&"bankedheat": ["Banked Heat", "after a turn in which it announces nothing the next attack of its Element is a step larger, 2 steps at most"],
+	&"bankedheat": ["Banked Heat", "after a turn in which it announces nothing its next Surge is 1 size larger, 2 at most"],
 	&"kilnwall": ["Kiln Wall", "after a turn in which it announces nothing it takes 1 less damage until its next turn"],
-	&"everhot": ["Furnace Heart", "the first attack of its Element of each of its Copies is two steps larger"],
+	&"everhot": ["Furnace Heart", "the first Surge of each of its Copies is 2 sizes larger"],
 	&"strongback": ["Bear Strength", "has 1 AP more in a turn it begins with 3 HP or more"],
 	&"bearstand": ["Broad Back", "is not moved more than 1 square while it has 3 HP or more"],
 	&"greatbear": ["Great Bear", "has another 2 AP in a turn it begins with 6 HP or more"],
@@ -337,7 +348,7 @@ const TRAITS := {
 	&"ambush": ["Ambush", "has 2 AP more in a turn that begins with no enemy Copy within 2 squares"],
 	&"lastember": ["Last Ember", "has 2 Movement more in a turn it begins with 1 HP"],
 	&"emberspeed": ["Flaring Ember", "has 10 Speed more in a round it begins with 1 HP"],
-	&"emberlarge": ["Funeral Fire", "the attack of its Element is two steps larger while it has 1 HP"],
+	&"emberlarge": ["Funeral Fire", "its Surge is 2 sizes larger while it has 1 HP"],
 	&"undying": ["Undying Coals", "the first blow that would fell it leaves it 1 HP, once for each Copy"],
 	&"slide": ["Water Slide", "has 1 Movement more each time a Flow carries it"],
 	&"longslide": ["Long Slide", "a Flow carries it 2 squares"],
@@ -348,7 +359,7 @@ const TRAITS := {
 	&"seedflight": ["Seed Flight", "a Copy called after the start comes with 2 Movement more"],
 	&"strucktree": ["Struck Tree", "has 1 AP more in every turn for each blow that took HP from it, 2 at most"],
 	&"struckspeed": ["Live Wood", "a blow that gives it AP gives it 10 Speed in the next round too"],
-	&"strucklarge": ["Forked Crown", "a blow that gives it AP makes the attack of its Element a step larger for the battle too"],
+	&"strucklarge": ["Forked Crown", "a blow that gives it AP makes its Surge 1 size larger for the battle too"],
 	&"stillmind": ["Still Mind", "has 10 Speed more in the round after a turn without a step"],
 	&"stillguard": ["Empty Mind", "after a turn without a step the next skill that strikes it deals nothing"],
 	&"insight": ["Sudden Insight", "has 2 AP more in the turn after one without a step"],
@@ -385,19 +396,19 @@ const TRAITS := {
 	&"sandward": ["Sand Coat", "after Sand Dive the next skill that strikes its Copy deals nothing"],
 	&"quicksand": ["Quicksand", "enemy Copies on the 4 squares around where Sand Dive comes up cannot step in their next turn"],
 	&"echo": ["Echo", "once its attack has acted it waits a second time, while its Copy has its turn, and acts again at the start of the next one"],
-	&"echowide": ["Rising Echo", "the echo is one step larger"],
+	&"echowide": ["Rising Echo", "the echo is 1 size larger"],
 	&"echo2": ["Twice Echoed", "its attack echoes twice"],
 	&"flightpush": ["Beating Wings", "Moth Flight pushes the enemies in the way on"],
 	&"flighthaste": ["Swift Dusk", "who Moth Flight moves has 20 Speed more in the next round"],
 	&"haze": ["Heat Haze", "as it announces an attack, every enemy Copy in its squares has 1 AP less in its next turn, 1 a turn at most"],
-	&"hazewide": ["Wide Haze", "Heat Haze takes the squares of the light mark too"],
+	&"hazewide": ["Wide Haze", "Heat Haze takes the squares of the next larger shape too"],
 	&"hazegain": ["Drinking Flame", "what Heat Haze takes, its Copy has more in its next turn, 3 AP at most"],
 	&"pyre": ["Ember Pyre", "when an enemy’s skill fells it while its attack waits, that attack acts at once"],
-	&"pyrewide": ["Bright Pyre", "an attack that acts by Ember Pyre is one step larger"],
-	&"blind": ["Blinding Flash", "as it announces an attack, an enemy Copy on its light mark cannot step in its next turn"],
+	&"pyrewide": ["Bright Pyre", "an attack that acts by Ember Pyre is 1 size larger"],
+	&"blind": ["Blinding Flash", "its Surge has a light mark on a second square you choose, 2 squares from its shape at most: 1 damage to a Copy; as it announces, an enemy Copy there cannot step in its next turn"],
 	&"blindslow": ["Dazed", "who Blinding Flash holds has 10 Speed less in the next round"],
-	&"blindall": ["White Sky", "Blinding Flash works in all squares of its attack"],
-	&"farfork": ["Far Fork", "the light mark of its attack may lie 3 squares from its shape"],
+	&"blindall": ["White Sky", "Blinding Flash works in all squares of its Surge"],
+	&"farfork": ["Far Fork", "the light mark of its Surge may lie 3 squares from its shape"],
 	&"sown": ["Wind Sown", "once its attack has acted, its Statue calls a missing Copy onto a free square the attack took"],
 	&"sownap": ["Strong Seed", "a Copy called by Wind Sown has 1 AP more in its first turn"],
 	&"sownall": ["Many Seeds", "Wind Sown calls every missing Copy"],
@@ -421,7 +432,7 @@ const TRAITS := {
 	&"impale": ["Impale", "an enemy Copy that steps out of the squares of its waiting attack is cut like one that runs in: 1 damage, once a turn"],
 	&"impalehold": ["Barbed Thorns", "who is cut by its waiting attack cannot step in its next turn"],
 	&"larder": ["Butcher Bird", "for each enemy Copy its attack fells it has 2 AP more in its next turn"],
-	&"ball": ["Ball Lightning", "once its attack has acted, its Copy stands on the square of its light mark, if that is free"],
+	&"ball": ["Ball Lightning", "its Surge has a light mark on a second square you choose, 2 squares from its shape at most: 1 damage to a Copy; once it has acted, its Copy stands there, if that is free"],
 	&"ballpush": ["Thunderclap", "where Ball Lightning lands, everything on the 4 squares around is pushed 1 outward"],
 	&"ballward": ["Bright Core", "after Ball Lightning its Copy takes no damage until its next turn"],
 	&"gnawap": ["Hungry Jaws", "a Block it eats gives 1 AP in this turn too"],
@@ -492,17 +503,30 @@ static func aim_outcome(before: NxUnit, after: NxUnit) -> String:
 	return "%s %d→%d%s" % [stat, before.hp, after.hp if after.alive else 0, "" if after.alive else " ✕"]
 
 
-## Source and timing are independent: a signature skill can also be announced.
-static func skill_mark(card: Dictionary) -> String:
-	if card.get("own", false):
-		return "◉"
+## The four words for a skill and their signs. A Surge is the announced attack of an Element alone; a Technique can be
+## announced too, and says so.
+const WORDS := {&"strike": ["▲", "Strike"], &"surge": ["◆", "Surge"], &"technique": ["●", "Technique"], &"nature": ["○", "Nature"]}
+
+
+static func skill_word(card: Dictionary) -> StringName:
+	if card.get("strike", false):
+		return &"strike"
 	if card.get("elem", false):
-		return "◆"
-	return "▲" if card.get("strike", false) else ""
+		return &"surge"
+	return &"nature" if card.get("kind", &"") == &"passive" else &"technique"
+
+
+static func skill_mark(card: Dictionary) -> String:
+	return WORDS[skill_word(card)][0]
+
+
+## Sign and word: “◆ Surge”.
+static func marked(word: StringName) -> String:
+	return " ".join(WORDS[word])
 
 
 static func skill_name(card: Dictionary) -> String:
-	return (skill_mark(card) + " " + card.name).strip_edges()
+	return skill_mark(card) + " " + card.name
 
 
 ## One line that says everything a skill does.
@@ -532,7 +556,8 @@ static func _card_text(c: Dictionary, brief: bool) -> String:
 		&"dash":
 			if c.get("also", &"") == &"through":
 				parts.append("rushes up to %d squares straight through everyone in its way, onto the last free square" % c.reach)
-				parts.append("%d damage to each" % c.damage)
+				if c.damage > 0:
+					parts.append("%d damage to each" % c.damage)
 				return " · ".join(parts)
 			parts.append(("rush %d" % c.reach) if brief else "rushes %s straight; the first monster in the way is struck" % ("1 square" if int(c.reach) == 1 else "up to %d squares" % c.reach))
 		&"leap":
@@ -628,6 +653,15 @@ static func _card_text(c: Dictionary, brief: bool) -> String:
 			if c.reach > 0:
 				parts.append("%d Movement more in this turn" % c.reach)
 			return " · ".join(parts)
+		&"aid":
+			parts.append("at once · an own Copy on %s: %s" % [shape, aid_text(c)])
+			return " · ".join(parts)
+		&"usher":
+			parts.append("at once · the nearest other own Copy goes up to %d squares the way it faces" % c.reach)
+			return " · ".join(parts)
+		&"exchange":
+			parts.append("at once · changes places with an own Copy, wherever it stands")
+			return " · ".join(parts)
 		&"castle":
 			parts.append("at once · its Copy and its Statue change places, %s" % "%d squares apart at most" % c.reach)
 			return " · ".join(parts)
@@ -657,25 +691,19 @@ static func _card_text(c: Dictionary, brief: bool) -> String:
 			parts.append("itself · gives up its Copy · every other own Copy gets %d HP" % c.damage)
 			return " · ".join(parts)
 		&"stoke":
-			parts.append("itself · the next attack of its Element is %s larger" % ("a step" if c.damage == 1 else "%d steps" % c.damage))
+			parts.append("itself · its next Surge is %s larger" % ("1 size" if c.damage == 1 else "%d sizes" % c.damage))
 			return " · ".join(parts)
 		&"barb":
-			parts.append("itself · who runs or is moved into the next attack of its Element takes %d more damage" % c.damage)
+			parts.append("itself · who runs or is moved into its next Surge while it waits takes %d more damage" % c.damage)
 			return " · ".join(parts)
-		&"temper":
-			parts.append("itself · the next attack of its Element cannot be turned" + (" · its Copy has %d AP more in its next turn" % c.damage if c.damage > 0 else ""))
+		&"quills":
+			parts.append("itself · until its next turn an enemy Copy that runs or is moved onto one of the 4 squares around it takes 1 damage, once a turn")
 			return " · ".join(parts)
 		&"ebb":
-			parts.append("itself · after the next attack of its Element is announced its Copy may take %d free step%s, and the squares go with it" % [c.damage, "" if c.damage == 1 else "s"])
+			parts.append("itself · after its next Surge is announced it may take %d free step%s, and the squares go with it" % [c.damage, "" if c.damage == 1 else "s"])
 			return " · ".join(parts)
-		&"farther":
-			parts.append("itself · the next attack of its Element begins %d square%s further ahead" % [c.damage, "" if c.damage == 1 else "s"])
-			return " · ".join(parts)
-		&"burnout":
-			parts.append("itself · %d AP more now; its Copy falls at the end of its next turn" % c.damage)
-			return " · ".join(parts)
-		&"bloom":
-			parts.append("itself · the attack of its Element is %s larger for the rest of the battle (where there is no larger shape 1 more damage)" % ("a step" if c.damage == 1 else "%d steps" % c.damage))
+		&"grow":
+			parts.append("itself · it gets %d HP and keeps it" % c.damage)
 			return " · ".join(parts)
 		&"ward":
 			parts.append("itself · the next skill that strikes it deals nothing%s" % (" · %d AP more in its next turn" % c.damage if c.damage > 0 else ""))
@@ -751,6 +779,11 @@ static func _card_text(c: Dictionary, brief: bool) -> String:
 		parts.append(shape)
 	parts.append_array(also_texts(c))
 	return " · ".join(parts)
+
+
+## What a skill of the kind `aid` gives, in words.
+static func aid_text(c: Dictionary) -> String:
+	return String(AIDS[c.also]).replace("{d}", str(int(c.damage))).replace("size ", "size " if int(c.damage) == 1 else "sizes ")
 
 
 ## What a stat or something for its Statue is called on the card of a body.

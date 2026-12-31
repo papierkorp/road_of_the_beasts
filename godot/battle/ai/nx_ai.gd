@@ -439,9 +439,9 @@ static func _choices(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> Arra
 		return [NxBattle.NOWHERE]
 	if card.also in BattleTerms.PICK_ALSO:    # where the attack would hold an enemy
 		return _choices_held(b, u, card, dir, all)
-	if card.also == &"fork" and u.traits.has(&"ball"):      # it will stand there: near an enemy Statue
+	if b._forks(u, card) and u.traits.has(&"ball"):      # it will stand there: near an enemy Statue
 		return _landings(b, u, all)
-	if card.also == &"fork":                  # where an enemy Copy stands
+	if b._forks(u, card):                     # where an enemy Copy stands
 		var held := all.filter(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c).side != u.side and not b.unit_at(c).statue)
 		return held if not held.is_empty() else all.slice(0, 1)
 	if all.size() > 2 and card.kind != &"runner":      # Blocks and a new place: nearest to an enemy
@@ -467,7 +467,7 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 	var squares := b.area(u, card, dir)
 	if squares.is_empty():
 		return false
-	if dir > 0 and card.kind == &"surge" and card.push == 0 and card.shape in BattleTerms.OUTWARD and card.also in [&"", &"twin"]:
+	if dir > 0 and card.kind == &"surge" and card.push == 0 and card.shape in BattleTerms.OUTWARD and card.also in [&"", &"twin", &"shroud"]:
 		return false                            # the same squares whatever way it faces
 	if card.kind in BattleTerms.BOARD_KINDS or card.also in [&"cloud", &"cloud2", &"gate", &"gate2"]:      # around, or not aimed at all: once
 		return (dir == 0 or card.kind == &"rockburst") and squares.any(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c).side != u.side and not b.unit_at(c).statue)
@@ -477,6 +477,10 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 		return b._waiting_in(u, card, dir) != null
 	if card.kind == &"shed":
 		return b._open(squares[0])
+	if card.kind == &"aid":                   # an own Copy stands there
+		return squares.any(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c) != u and b.unit_at(c).side == u.side)
+	if card.kind == &"usher":
+		return true
 	if card.kind in [&"throw", &"drive", &"grip", &"shot"]:
 		return squares.any(func(c: Vector2i) -> bool:
 			var t := b.unit_at(c)
@@ -533,8 +537,8 @@ static func _key(b: NxBattle) -> Array:
 			used = x.used.duplicate()
 			used.sort()
 		key.append([x.index, x.alive, x.pos, x.hp, x.max_hp, x.max_ap, x.movement, x.speed, x.guard, x.still, x.boost, x.stride, x.held, x.haste, x.haste_next, x.pace_next,
-			x.grown, x.burning, x.free_steps, x.chase, x.chases, x.gripped, x.gained if x.gained else null, x.stoked, x.barbed, x.ebbing, x.further, x.via, x.bloomed, x.pending if x.pending else null,
-			x.delayed, x.shoved, x.ward, x.brace, x.flown, x.rooted, x.stepped, mini(x.walked, 2), x.fast, x.tempered, x.mauled, x.robbed,
+			x.grown, x.free_steps, x.chase, x.chases, x.gripped, x.gained if x.gained else null, x.stoked, x.risen, x.barbed, x.ebbing, x.bristling, x.via, x.bloomed, x.pending if x.pending else null,
+			x.delayed, x.shoved, x.ward, x.brace, x.flown, x.rooted, x.stepped, mini(x.walked, 2), x.fast, x.mauled, x.robbed,
 			x.sapped, x.cut, x.inside, x.spent if x.spent else null, x.graves if x.graves else null, x.next_copy, x.lost, x.ashes, x.sprout, used, 0 if x == u else x.ap, 0 if x == u else x.pace])
 	return key
 
@@ -582,8 +586,8 @@ static func score(b: NxBattle, side: int) -> float:
 			continue
 		total += (BODY + HEALTH * u.hp + 0.5 * u.pace_next + 1.2 * u.boost) * sign
 		total -= _danger(risk[u.index], u.hp, _blows[1 - u.side]) * _keen(b, u, side) * sign
-		total += (0.08 * u.haste_next + 1.5 * u.grown + (2.0 if u.ward else 0.0) + (1.0 if u.brace else 0.0) - (5.0 if u.burning > 0 else 0.0)) * sign
-		total += (1.5 * u.bloomed + 1.2 * u.stoked + 0.8 * u.barbed + 0.6 * u.ebbing + 0.8 * u.further + (0.8 if u.tempered else 0.0) + (0.8 if u.fast else 0.0)) * sign
+		total += (0.08 * u.haste_next + 1.5 * u.grown + (2.0 if u.ward else 0.0) + (1.0 if u.brace else 0.0)) * sign
+		total += (1.5 * u.bloomed + 1.2 * u.stoked + (0.8 if u.risen else 0.0) + 0.8 * u.barbed + 0.6 * u.ebbing + (0.6 if u.bristling else 0.0) + (0.8 if u.fast else 0.0)) * sign
 		if not u.traits.is_empty():                 # what its body will give it here, and what it gave for good
 			total += (0.8 * b.place_ap(u) + 1.5 * int(u.gained.get(&"strucktree", 0))) * sign
 		if edge_near and b.on_edge(u.pos):

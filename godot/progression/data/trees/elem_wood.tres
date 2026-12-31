@@ -6,7 +6,7 @@
 script = ExtResource("1")
 id = &"elem_wood"
 display_name = "Wood"
-special = "Ahead, and it grows: 1 HP each time it announces. Its attack stays larger for the battle, or it saves AP."
-skills = Array[StringName]([&"lash", &"bloom", &"gather"])
+special = "Ahead, and it grows: 1 HP as its Surge is announced, 2 at most. Its Techniques give HP to itself or to an own Copy beside it."
+skills = Array[StringName]([&"lash", &"heartwood", &"graft"])
 statue_trait = &"bodyguard"
-upgrades = Array[Dictionary]([{"name": "Rooting Wood", "effect": "twist", "value": "hold"}, {"name": "Vast Wood", "effect": "wider", "value": 1, "speed": -1}, {"name": "Fierce Wood", "effect": "damage", "value": 1, "speed": -2}, {"name": "Strong Wood", "effect": "damage", "value": 1, "tier": 2}])
+upgrades = Array[Dictionary]([{"name": "Sheltering Wood", "effect": "twist", "value": "share", "category": "protection/hp"}, {"name": "Vast Wood", "effect": "wider", "value": 1, "speed": -1}, {"name": "Fierce Wood", "effect": "damage", "value": 1, "speed": -2}, {"name": "Strong Wood", "effect": "damage", "value": 1, "tier": 2}])

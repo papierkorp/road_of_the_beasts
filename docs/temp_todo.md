@@ -20,21 +20,19 @@ State of 2026-12-31 on `main`. Read T131 first, then T130 and T127, battle/battl
 
 - **Goal:** tactical 3 vs 3 of 2–4 rounds, two ways to win, 128 distinct monsters and the Void, lasting growth with the inner world.
 - **Final:** announce and push, 3 vs 3 on 7 × 7, no healing, auras or traps, Movement per turn, loss with the last Statue, Statues as ghosts, growth never adds a rule to the battle. One Copy and Kin/Element stay open.
-- **Being built:** the skill kit, in three steps (T131); the user ordered it before the tree is played. Step 1 (Elements, Kins, Techniques, words) is with an agent; until its commit the files under `godot/progression/`, `godot/battle/`, battle.md and monsters.md can be half finished in the working tree.
+- **The skill kit** (T131), ordered by the user before the tree is played: step 1 is built (Elements, Kins, Techniques, words). Step 2, the own things of the 16, is with an agent in a copy (`/var/tmp/rotb_kit2/proj`); the working tree stays playable, and nothing of it is in the repository before it is checked.
 - **Qi Garden** (Overworld) is built: the qi vein with wishes, homes moved freely (T130).
 - **Skill Kit** (main menu) is built: cards put together from the parts, nothing in the battle reads it.
-- **If the session ended before they reported:** look at `git status`, run the tests on a copy, finish or drop each piece by itself, then commit it.
 - **Trial, not played:** the drawn tree, the only growth, for all 129 species; its numbers and pools (T127). The new rule for talent (2, 3, 4 entries) is decided and not built (T130).
 - **Without effect for now:** Training Ground, Lotus Pool and very good feng shui give a monster nothing (T127, T130).
 - **World:** eight regions as landscapes; seven apes, Emberscorpions and Dustcentipedes have stand-in bodies and pictures, their prompts are written (T128).
 - **Measured:** S090, the effects of the kit on one Surge, in a copy. Nothing earlier compares with the present state.
-- **Godot 4.8 headless:** gdUnit 259 of 259 with Skill Kit and Qi Garden, before step 1 of the kit.
+- **Godot 4.8 headless:** gdUnit 265 of 265.
 - **Next, in this order:**
-  1. **Agent:** check and commit step 1 of the kit (T131).
-  2. **Agent:** step 2, the own things of the 16 (T131).
-  3. **User:** play about ten Random Battles with the new cards, half at rank 3 and half at rank 12 (T131, T127, T123).
-  4. **User:** make the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
-  5. **Agent:** step 3, the other 113 monsters, after the battles; show the free step after an announcement in the hint of the battle (T131, T127).
+  1. **User:** play about ten Random Battles with the new cards, half at rank 3 and half at rank 12; play the Qi Garden (T131, T127, T123, T130).
+  2. **Agent:** check and commit step 2 of the kit, the own things of the 16 (T131).
+  3. **User:** make the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
+  4. **Agent:** step 3, the other 113 monsters, after the battles; show the free step after an announcement in the hint of the battle, now that every Wind monster has one (T131, T127).
 - **Not looked through:** T74. T87 and T96 may still refer to older progression.
 
 ## Open Questions for the User
@@ -45,7 +43,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 |---|---|---|---|
 | 1 | What positive, neutral and negative feng shui give, and whether that belongs to the growth of monsters | choice, never strength: positive opens the ⌂ entries and a second build, negative only rests the home; all positive homes together make the Heart grow | T130 |
 | 2 | What the overworld gives a tree: an entry found, a knot drawn anew, a choice made anew, stats | the first three | T130 |
-| 3 | Battle skills: Wail and Mite Bite announce 1 damage instead of 2; Thrash moves nobody from the square ahead | keep 1 for Wail, look at Mite Bite; Thrash a line of 2 | T123 |
+| 3 | Battle skills: Wail and Mite Bite announce 1 damage instead of 2 | keep 1 for Wail, look at Mite Bite | T123 |
 | 4 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; the rest once the Training Ground has a use again | T96 |
 | 5 | Inner world: what a fitting home gives, time, yield and arrays of parts, the plain grounds, how breeding works, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
 | 6 | Frame: the 16 parts of the milestones; skills for the overworld; what a piece of the legacy gives | the examples in the tasks | T67, T84 |

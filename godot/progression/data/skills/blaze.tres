@@ -13,5 +13,5 @@ damage = 2
 push = 0
 shape = &"wide"
 reach = 0
-also = &"glow"
-upgrades = Array[Dictionary]([{"name": "Leaping Blaze", "effect": "twist", "value": "flarefall"}, {"name": "Vast Blaze", "effect": "shape", "value": "block"}, {"name": "Fierce Blaze", "effect": "damage", "value": 1}])
+also = &"rise"
+upgrades = Array[Dictionary]([{"name": "Spreading Blaze", "effect": "twist", "value": "share"}, {"name": "Vast Blaze", "effect": "shape", "value": "block"}, {"name": "Fierce Blaze", "effect": "damage", "value": 1}])

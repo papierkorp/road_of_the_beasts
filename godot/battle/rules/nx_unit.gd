@@ -25,7 +25,7 @@ var speed := 1
 ## stolen from it).
 var pace := 0
 var pace_next := 0
-## AP it gets on top at the start of its next turn (Gather); below 0: stolen from it.
+## AP it gets on top at the start of its next turn; below 0: stolen from it.
 var boost := 0
 ## Long Stride, Aloft: so many more squares the step it has paid for carries.
 var stride := 0
@@ -62,18 +62,19 @@ var haste := 0
 var haste_next := 0
 ## Steps its own skill is wider for the rest of the battle (`grows`).
 var grown := 0
-## Steps the attack of its Element is larger for the rest of the battle (Bloom), and what its next one has besides: steps
-## larger (Stoke), damage to who runs into it (Barbs), not to be turned (Temper), free steps after it is announced (Ebb),
-## squares further ahead (Long Wind).
+## Sizes its Surge is larger for the rest of the battle (Forked Crown), and what its next one has besides: sizes larger
+## (Stoke), one size larger than its basic shape because one has acted (Rise), damage to who runs into it (Barbs), free
+## steps after it is announced (Hover).
 var bloomed := 0
 var stoked := 0
+var risen := false
 var barbed := 0
-var tempered := false
 var ebbing := 0
-var further := 0
+## Until its next turn an enemy Copy that comes onto a square beside it takes 1 damage (Quills).
+var bristling := false
 ## HP it has got by announcing the attack of Wood.
 var sapped := 0
-## Nothing moves it until its next turn begins (Stand).
+## Nothing moves it until its next turn begins (Root).
 var fast := false
 ## Where its next skill goes out from (Runner): the index of an own Copy or its Statue; -1: from itself.
 var via := -1
@@ -81,12 +82,10 @@ var via := -1
 var sprout := false
 ## The round it was called in.
 var born := 0
-## The next skill that strikes it deals nothing (Stone Skin).
+## The next skill that strikes it deals nothing (Cover).
 var ward := false
-## Takes 1 less damage until its next turn begins (Stand, Monolith).
+## Takes 1 less damage until its next turn begins (Monolith, Kiln Wall).
 var brace := false
-## Burn Out: it falls when so many of its turns have ended; 0: it does not burn.
-var burning := 0
 ## AP were stolen from it since its last turn began: no more than 1 a turn.
 var robbed := false
 ## In this turn: the direction steps are free in (Pursuit; -1: none) and how many · who comes along on its steps (Drag;
@@ -188,10 +187,10 @@ func copy_to(u: NxUnit) -> NxUnit:
 	u.grown = grown
 	u.bloomed = bloomed
 	u.stoked = stoked
+	u.risen = risen
 	u.barbed = barbed
-	u.tempered = tempered
 	u.ebbing = ebbing
-	u.further = further
+	u.bristling = bristling
 	u.sapped = sapped
 	u.fast = fast
 	u.via = via
@@ -199,7 +198,6 @@ func copy_to(u: NxUnit) -> NxUnit:
 	u.born = born
 	u.ward = ward
 	u.brace = brace
-	u.burning = burning
 	u.robbed = robbed
 	u.chase = chase
 	u.chases = chases
