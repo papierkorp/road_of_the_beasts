@@ -7,7 +7,7 @@ Seven grounds of a Kin and two plain ones; each is a complete code block to copy
 ## 1. Forest Floor (Beast) · `inner_forest.png`
 
 ```text
-a seamless tileable ground texture of a forest floor, muted umber brown earth with a thin layer of small fallen leaves in dull rust and olive, mid-value like an overcast day, very low contrast, a few tiny twigs and small patches of olive moss, all details tiny, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
+a seamless tileable ground texture of a forest floor, muted mid-brown earth with a thin layer of small fallen leaves in dull rust and olive, mid-value like an overcast day, very low contrast, a few tiny twigs and small patches of olive moss, all details tiny, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```
 
 ## 2. Flower Soil (Flora) · `inner_soil.png`
