@@ -20,7 +20,7 @@ signal back_pressed
 
 
 func _ready() -> void:
-	_fullscreen.text = "Fullscreen (%s)" % UiTheme.key_text(&"toggle_fullscreen")
+	_fullscreen.text = "Fullscreen (%s)" % ", ".join(InputMap.action_get_events(&"toggle_fullscreen").map(UiTheme.event_text))
 	_fullscreen.toggled.connect(func(on: bool): GameSettings.set_fullscreen(on))
 	_fullscreen.visible = not UiTheme.handheld()
 	_size_row.visible = not UiTheme.handheld()

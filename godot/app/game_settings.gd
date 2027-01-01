@@ -12,8 +12,8 @@ var difficulty := 1
 var fullscreen := false
 var size_index := 1
 var volume := 0.8          # 0..1, master bus
-## The keys and mouse buttons of every action the player changed, by action: each ["key", physical keycode] or
-## ["mouse", button index]. The other actions keep those of the Input Map (`project.godot`).
+## The keys and mouse buttons of every action the player changed, by action: each ["key", physical keycode with its
+## modifiers such as Alt] or ["mouse", button index]. The other actions keep those of the Input Map (`project.godot`).
 var keys := {}
 ## What `actions` returns, read once: the project settings do not change while the game runs.
 var _actions: Array[StringName] = []
@@ -86,7 +86,7 @@ func set_keys(action: StringName, events: Array[InputEvent]) -> void:
 	var list := []
 	for e in events:
 		if e is InputEventKey:
-			list.append(["key", int((e as InputEventKey).physical_keycode)])
+			list.append(["key", int((e as InputEventKey).get_physical_keycode_with_modifiers())])
 		elif e is InputEventMouseButton:
 			list.append(["mouse", int((e as InputEventMouseButton).button_index)])
 	keys[action] = list
@@ -115,7 +115,12 @@ func _bind(action: StringName, list: Array) -> void:
 			continue
 		if item[0] == "key":
 			var k := InputEventKey.new()
-			k.physical_keycode = int(item[1]) as Key
+			var code := int(item[1])
+			k.physical_keycode = (code & KEY_CODE_MASK) as Key
+			k.alt_pressed = code & KEY_MASK_ALT != 0
+			k.shift_pressed = code & KEY_MASK_SHIFT != 0
+			k.ctrl_pressed = code & KEY_MASK_CTRL != 0
+			k.meta_pressed = code & KEY_MASK_META != 0
 			events.append(k)
 		elif item[0] == "mouse":
 			var m := InputEventMouseButton.new()
@@ -126,8 +131,10 @@ func _bind(action: StringName, list: Array) -> void:
 		InputMap.action_add_event(action, e)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"toggle_fullscreen"):
+## Before every button and scene: Alt+Enter must not press what has the focus or confirm in the battle.
+func _input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"toggle_fullscreen") and not UiTheme.handheld():
+		get_viewport().set_input_as_handled()
 		set_fullscreen(not fullscreen)
 
 
