@@ -37,13 +37,13 @@ const HASTE_MOST := 20
 const LIGHT_DAMAGE := 1
 ## No square: a skill that takes none, or one not chosen yet.
 const NOWHERE := Vector2i(-1, -1)
-## Default Power taken by an announced attack, fixed Power taken by a Kin Strike and the cost of a fallen Copy.
+## Default Power taken by an announced attack, fixed Power taken by a Strike from an exposed Statue and the cost of a fallen Copy.
 const HIT_POWER := 1
 const EXPOSED_POWER := 1
 static var FALL_POWER := 1
 ## The most damage one blow at once deals.
 const AT_ONCE_MOST := 1
-## The damage of every Strike and every own attack at once before any upgrade; changed by `tools/sim.gd` alone.
+## The damage of a bare Strike; changed by `tools/sim.gd` alone.
 static var BLOW := 1
 ## The first round tamer skills may be used in; Opening Hand allows those on own Copies before it.
 const TAMER_FROM := 2
@@ -123,8 +123,6 @@ var _struck: Array = []
 ## Who has fallen in this action and does something to who felled it (`NxUnit.felled`): [who fell, who felled it], settled once the skill
 ## has ended (`_settle_falls`).
 var _falls: Array = []
-## Whether the attack that acts has hit a Statue (`triumph`).
-var _hit_statue := false
 ## A pull is moving Copies: it moves no row.
 var _pulling := false
 ## The hits the attack that acts now deals to a Statue: each after the first takes 1 Power more.
@@ -349,7 +347,6 @@ func _forget_action() -> void:
 	_by_card = &""
 	_from = Vector2i.ZERO
 	_struck = []
-	_hit_statue = false
 	_pulling = false
 	_hits = 1
 	_uncapped = false
@@ -469,7 +466,7 @@ func units_at(c: Vector2i) -> Array[NxUnit]:
 ## Whom a rush or a shot of `u` meets on a square. It passes over a Statue that it cannot strike.
 func _met(u: NxUnit, card: Dictionary, c: Vector2i) -> Array[NxUnit]:
 	return units_at(c).filter(func(t: NxUnit) -> bool:
-		return t != u and (not t.statue or card.kind == &"surge" or (card.get("strike", false) and exposed(t))))
+		return t != u and (not t.statue or card.kind == &"surge" or (card.basic == &"strike" and exposed(t))))
 
 
 ## Plain ground on which a Flow can be laid: not under a Statue.
@@ -593,7 +590,7 @@ func _begin_turn() -> void:
 	_settle_falls()
 	if _check_over():
 		return
-	if not u.alive:                           # carried into an attack of Metal
+	if not u.alive:                           # carried into Thorns or a barbed attack
 		_advance()
 		return
 	if not u.pending.is_empty() and not u.delayed:
@@ -638,6 +635,8 @@ func _begin_turn() -> void:
 	if round_no == 1 and tamers[u.side].passives.has(&"head"):
 		u.ap += 1
 		_log("ap", u, "%s: +1 AP (Head Start)" % u.name)
+	if u.traits.has(&"firstspark") and NxMarks.once_a_round(self, u, "firstspark"):
+		u.stoked = maxi(1, u.stoked)
 
 
 func _advance() -> void:
@@ -661,7 +660,7 @@ func _advance() -> void:
 func end_turn() -> void:
 	if over:
 		return
-	if not active().pending.is_empty() and not active().delayed:       # it has announced and leaves its step (a step by a mark, Afterstep)
+	if not active().pending.is_empty() and not active().delayed:       # it has announced and leaves its step
 		_announce_end(active())
 	else:
 		_advance()
@@ -695,7 +694,7 @@ func _step_price() -> int:
 
 
 ## The passives with which a step goes over who stands in the way.
-const OVER: Array[StringName] = [&"bodiless", &"ghostwalk", &"opensky"]
+const OVER: Array[StringName] = [&"ghostwalk", &"opensky"]
 
 
 ## The square a step of the active Copy leads to: the next one, or the one behind who stands there (`OVER`; Smooth: an own Copy; Open Sky: a Block too).
@@ -761,34 +760,18 @@ func _announce_end(u: NxUnit) -> void:
 		_advance()
 
 
-## The AP skill `i` of `u` costs now: nothing the second time in a turn with `twice`.
-func cost_of(u: NxUnit, i: int) -> int:
-	return 0 if does(u.skills[i], &"twice") and u.used.count(i) == 1 else int(u.skills[i].cost)
-
-
 func can_use(i: int) -> bool:
 	var u := active()
-	if over or i < 0 or i >= u.skills.size() or (not u.pending.is_empty() and not u.delayed) or u.ap < cost_of(u, i):
+	if over or i < 0 or i >= u.skills.size() or (not u.pending.is_empty() and not u.delayed) or u.ap < int(u.skills[i].cost):
 		return false
 	var card: Dictionary = u.skills[i]
-	if card.kind in [&"surge", &"usurp"] and (u.delayed and not u.pending.is_empty() or extra_turn()):
+	if card.kind == &"surge" and (u.delayed and not u.pending.is_empty() or extra_turn()):
 		return false                            # one attack waits already, or it would act before anyone could answer it
-	var twice: bool = u.traits.has(&"relentless") or does(card, &"twice") or (u.traits.has(&"restless") and card.get("own", false))
-	if u.used.count(i) >= maxi(2 if twice else 1, NxMarks.times(card)) or uses_left(u, card) == 0:
+	if u.used.count(i) >= maxi(2 if u.traits.has(&"relentless") else 1, NxMarks.times(card)) or uses_left(u, card) == 0:
 		return false
-	if card.get("price", false) and not can_pay(u):
+	if NxMarks.price_why(self, u, card) != "":
 		return false
-	match card.kind:
-		&"exchange", &"burrow": return not picks(u, card).is_empty()
-		&"split": return not u.sprout and _split_square(u).x >= 0
-		&"nourish": return living(u.side).size() > 1
-		&"stand": return not u.fast
-	return true
-
-
-## Whether the own Copy can be given up for a skill: its fall must not take the last Power of its Statue.
-func can_pay(u: NxUnit) -> bool:
-	return u.copy_of < 0 or u.sprout or _statue_of(u) != null and _statue_of(u).hp > FALL_POWER
+	return card.kind != &"split" or not u.sprout and _split_square(u).x >= 0
 
 
 ## The uses a skill with so many a battle has left for all Copies of its monster; -1: as often as it wants.
@@ -803,7 +786,7 @@ func _statue_of(u: NxUnit) -> NxUnit:
 	return units[u.copy_of] if u.copy_of >= 0 and units[u.copy_of].alive else null
 
 
-## Nothing moves it now: a Statue, a guarded Copy by the upgrade of Guard, one that stands fast. Who takes no damage can
+## Nothing moves it now: a Statue, a guarded Copy by the upgrade of Guard, one that is rooted. Who takes no damage can
 ## always be moved, but for that Guard.
 func _stands(t: NxUnit) -> bool:
 	return t.statue or t.guard == 2 or (_rooted(t) and not takes_none(t))
@@ -816,7 +799,7 @@ func _rooted(t: NxUnit) -> bool:
 
 ## Whether skills, all or those of one kind, deal this Copy no damage at the moment. Cover against a single blow is none.
 func takes_none(t: NxUnit) -> bool:
-	return t.guard > 0 or t.traits.has(&"steadfast") or t.traits.has(&"evasive")
+	return t.guard > 0 or t.traits.has(&"evasive")
 
 
 ## Whether it can be moved only because it takes no damage.
@@ -826,29 +809,7 @@ func unrooted(t: NxUnit) -> bool:
 
 ## The squares of which a skill of `u` takes one, as its side chooses; empty: it has no such choice. The first is taken when nobody chooses.
 func picks(u: NxUnit, card: Dictionary) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	if card.has("way"):
-		return NxMarks.picks(self, u, card)
-	match card.kind:
-		&"burrow":                              # every Block of the board
-			for at in terrain.size():
-				if terrain[at] == BLOCK:
-					out.append(Vector2i(at % SIZE, at / SIZE))
-		&"exchange":
-			for o in living(u.side):
-				if o != u and not _stands(o):
-					out.append(o.pos)
-	return out
-
-
-## Whether a skill does `word` besides, by itself or by an upgrade.
-static func does(card: Dictionary, word: StringName) -> bool:
-	return card.get("also", &"") == word or card.get("twists", []).has(word)
-
-
-## Everything a skill does besides, word by word.
-static func besides(card: Dictionary) -> Array:
-	return ([card.also] if card.get("also", &"") != &"" else []) + card.get("twists", [])
+	return NxMarks.picks(self, u, card)
 
 
 func _bare(c: Vector2i) -> bool:
@@ -856,13 +817,11 @@ func _bare(c: Vector2i) -> bool:
 
 
 ## An announced attack as it would be settled now: what its card has on top until it acts. `settled`: this has been done · `via`: from
-## another own body (Take Root) · `swell`: what its Copy has given it before.
+## another own body · `swell`: what its Copy has given it before.
 func settled(u: NxUnit, card: Dictionary) -> Dictionary:
-	var out := {settled = true}
+	var out := {settled = true, swell = u.stoked}
 	if u.via >= 0 and card.kind == &"surge":
 		out.via = u.via
-	if card.get("elem", false):
-		out.swell = u.stoked
 	return out
 
 
@@ -878,40 +837,38 @@ func use_skill(i: int, dir: int, at := NOWHERE) -> bool:
 		return false
 	var u := active()
 	var card: Dictionary = u.skills[i]
-	if card.kind == &"usurp" and _waiting_in(u, card, dir) == null:
-		return false
 	var chosen := picks(u, card)
 	if not chosen.is_empty() and not chosen.has(at):
 		at = chosen[0]
-	u.ap -= cost_of(u, i)
+	u.ap -= int(card.cost)
 	u.used.append(i)
-	if int(card.get("uses", 0)) > 0 and u.copy_of >= 0:
+	if int(card.uses) > 0 and u.copy_of >= 0:
 		units[u.copy_of].spent.append(card.id)
 	_new_action()
-	if card.has("marks"):
-		card = NxMarks.begin(self, u, card, dir, at)
-		if not u.alive:                         # it ran into Thorns
-			_after_action()
-			return true
+	card = NxMarks.begin(self, u, card, dir, at)
+	dir = card.get("faces", dir)
+	if not u.alive:                             # it ran into Thorns
+		_after_action()
+		return true
 	if card.kind in BattleTerms.SELF_KINDS:
 		_log("use", u, "%s uses %s" % [u.name, card.name], 0, u.pos, u.pos)
 		events[-1].kind = card.kind
-		_on_itself(u, card)
+		_on_itself(u, card, dir)
 		_after_action()
 		return true
 	if card.kind == &"surge":
 		u.pending = {skill = i, dir = dir}.merged(settled(u, card))
+		if NxMarks.has(card, "wait") > 0:
+			u.pending.wait = NxMarks.has(card, "wait")
 		var free := NxMarks.has(card, "step") + _body_announces(u)
 		u.via = -1
-		if card.get("elem", false):
-			u.stoked = 0
+		u.stoked = 0
 		if again == u.index:                    # Again! gives no turn after an announcement: the attack would act unanswered
 			again = -1
 		_log("announce", u, "%s announces %s" % [u.name, card.name], 0, u.pos, u.pos + DIRS[dir])
 		events[-1].kind = card.kind
 		_as_announced(u, card, dir)
-		if card.has("marks"):
-			NxMarks.announced(self, u, card, dir)
+		NxMarks.announced(self, u, card, dir)
 		_settle_falls()
 		if free > 0 and u.alive:
 			u.free_steps = free
@@ -920,30 +877,21 @@ func use_skill(i: int, dir: int, at := NOWHERE) -> bool:
 				return true
 		_announce_end(u)
 		return true
-	if card.kind in BattleTerms.PICK_KINDS:
-		_log("use", u, "%s uses %s" % [u.name, card.name], 0, u.pos, at)
-		events[-1].kind = card.kind
-		if card.kind == &"exchange":
-			_exchange(u, unit_at(at))
-		else:
-			_burrow(u, card, at)
-		_after_action()
-		return true
 	_log("use", u, "%s uses %s" % [u.name, card.name], 0, u.pos, u.pos + DIRS[dir])
 	events[-1].kind = card.kind
-	if card.kind == &"usurp":
-		_usurp(u, _waiting_in(u, card, dir), dir)
-		return true
 	_apply(u, card, dir)
 	if not card.kind in BattleTerms.FROM_BODY:
 		u.via = -1
+	if u.alive and not u.pending.is_empty() and not u.delayed:      # it has taken an attack over: that is announced now
+		_announce_end(u)
+		return true
 	_after_action()
 	return true
 
 
-## What an announced attack does the moment it is announced (`NxSkill.announces`): by itself and by what its Copy has for all its attacks.
+## What an announced attack does the moment it is announced (`announces`): by its marks and by what its Copy has for all its attacks.
 func _as_announced(u: NxUnit, card: Dictionary, dir: int) -> void:
-	for what: Dictionary in [card.get("announces", {}), u.announces]:
+	for what: Dictionary in [card.announces, u.announces]:
 		if not what.is_empty():
 			_announce(u, pending_card(u) if not u.pending.is_empty() else card, dir, what)
 
@@ -1014,18 +962,9 @@ func _turn(t: NxUnit, dir: int) -> void:
 	events[-1].kind = &"turned"
 
 
-## The own Copy falls as the price of a skill; Burst Out, Relight.
+## The own Copy falls as the price of a skill; Relight.
 func _give_up(u: NxUnit, cause: String) -> void:
 	_damage(u, u.hp, cause, &"edge")
-	if u.traits.has(&"burstout"):
-		for d in DIRS:
-			var t := unit_at(u.pos + d)
-			if t != null:
-				if t.side != u.side:
-					_damage(t, 1, "%s of %s" % [BattleTerms.TRAITS[&"burstout"][0], u.name], &"skill")
-				_push(t, d, 2)
-			else:
-				_move_block(u.pos + d, d)
 	var st := _statue_of(u)
 	if u.traits.has(&"relight") and st != null and copies_of(st) < st.copies:
 		st.next_copy = round_no + 1
@@ -1072,19 +1011,9 @@ func _split(u: NxUnit, card: Dictionary) -> void:
 		st.next_copy = 0
 
 
-## The first enemy Copy in the squares of the skill whose attack waits and can be touched.
-func _waiting_in(u: NxUnit, card: Dictionary, dir: int) -> NxUnit:
-	for c in area(u, card, dir):
-		var t := unit_at(c)
-		if t != null and t.side != u.side and not t.pending.is_empty():
-			return t
-	return null
-
-
-## `u` takes the waiting attack of `t` over: `t` has none any more, `u` has announced it, facing `dir`, and its turn ends.
-func _usurp(u: NxUnit, t: NxUnit, dir: int) -> void:
+## `u` takes the waiting attack of `t` over: `t` has none any more, `u` has announced it, facing `dir`.
+func _take_over(u: NxUnit, t: NxUnit, dir: int) -> void:
 	var card := t.skills[t.pending.skill].duplicate()
-	card.own = false
 	card.taken = true
 	t.pending = {}
 	u.skills = u.skills + ([card] as Array[Dictionary])
@@ -1095,13 +1024,26 @@ func _usurp(u: NxUnit, t: NxUnit, dir: int) -> void:
 	events[-1].kind = &"lapse"
 	_log("announce", u, "%s announces %s" % [u.name, card.name], 0, u.pos, u.pos + DIRS[dir])
 	events[-1].kind = card.kind
-	_announce_end(u)
+
+
+## The waiting attack of `t` acts a turn later, once.
+func _delay(t: NxUnit) -> void:
+	if t.pending.is_empty() or t.pending.has("held_up"):
+		return
+	t.pending.wait = int(t.pending.get("wait", 0)) + 1
+	t.pending.held_up = true
+	_log("hold", t, "%s: %s will act a turn later" % [t.name, t.skills[t.pending.skill].name])
+
+
+## In so many turns of its Copy its waiting attack acts: 1, its next one.
+func turns_left(u: NxUnit) -> int:
+	return 0 if u.pending.is_empty() else 1 + int(u.pending.get("wait", 0))
 
 
 ## What a skill does that its Copy uses on itself.
-func _on_itself(u: NxUnit, card: Dictionary) -> void:
+func _on_itself(u: NxUnit, card: Dictionary, dir: int) -> void:
 	var by := int(card.damage)
-	if card.get("price", false):
+	if card.price:
 		_give_up(u, card.name)
 	match card.kind:
 		&"grow":
@@ -1111,16 +1053,15 @@ func _on_itself(u: NxUnit, card: Dictionary) -> void:
 			_log("hold", u, "%s: an enemy that comes beside it is hurt until its next turn" % u.name)
 		&"stand":
 			_root(u)
+			if _statue_of(u) != null:
+				u.via = u.copy_of
 		&"split":
 			_split(u, card)
-		&"nourish":
-			for o in living(u.side):
-				if o != u:
-					_more_hp(o, by, card.name)
 		&"tailwind":
 			_give_pace(u, by)
-	for word: StringName in besides(card):
-		_besides(u, card, word, 0)
+	_struck = []
+	_from = u.pos
+	NxMarks.struck(self, u, card, dir, [] as Array[Vector2i], 0)
 
 
 ## Nothing moves it until its next turn.
@@ -1477,58 +1418,50 @@ func _catch(st: NxUnit) -> void:
 
 # ---------------------------------------------------------------- skills
 
-## A skill as it is now: wider by what made it grow. One size larger: the next shape of its ladder, a rush 1
-## further, and where there is no larger one 1 more damage.
+## A skill as it is now: larger by what made it grow, a size each in the one direction it grows in, a rush 1 further; what goes beyond the
+## largest shape is lost.
 func widened(u: NxUnit, card: Dictionary) -> Dictionary:
-	var steps := (u.grown if does(card, &"spreads") else 0) + int(card.get("larger", 0))
-	if card.has("way") and card.get("strike", false):
+	var steps := u.grown if NxMarks.has(card, "spreads") > 0 else 0
+	if card.basic == &"strike":
 		steps += u.stoked
-	if card.get("elem", false):
+	elif card.kind == &"surge":
 		steps += int(card.get("swell", u.stoked))
-	if steps == 0 or card.has("wide"):         # it is made wider once
+	if steps == 0 or card.has("wide"):         # it is made larger once
 		return card
 	var c := card.duplicate()
 	c.wide = true
 	for k in steps:
-		if c.has("way"):                        # what goes beyond the largest shape is lost
-			c.shape = BattleTerms.grown(c.shape, c.way)
-		elif c.kind == &"dash":
+		if c.kind == &"dash":
 			c.reach += 1
-		elif BattleTerms.SHAPE_NEXT.has(c.shape):
-			c.shape = BattleTerms.SHAPE_NEXT[c.shape]
 		else:
-			c.base = c.get("base", c.damage)
-			c.damage += 1
+			c.shape = BattleTerms.grown(c.shape, c.way)
 	return c
 
 
-## The square a skill of `u` is counted from: its own, or that of its Statue by a word, a mark or another skill.
+## The square a skill of `u` is counted from: its own, or that of its Statue by a mark or another skill.
 ## While the skill acts it stays what it was at first.
 func origin(u: NxUnit, card: Dictionary, dir: int) -> Vector2i:
 	if _by == u and _by_card == card.id:
 		return _from
 	if card.has("at"):                          # held to its squares (`_fix`)
 		return card.at
-	if card.has("marks"):
-		var from := NxMarks.origin(self, u, card, dir)
-		if from != NOWHERE:
-			return from
-	if does(card, &"atstatue") and _statue_of(u) != null:
+	var from := NxMarks.origin(self, u, card, dir)
+	if from != NOWHERE:
+		return from
+	if NxMarks.has(card, "atstatue") > 0 and _statue_of(u) != null:
 		return _statue_of(u).pos
-	if not card.kind in BattleTerms.FROM_BODY:        # Take Root
+	if not card.kind in BattleTerms.FROM_BODY:        # Strengthen of Flora
 		var via := int(card.get("via", -1 if card.has("settled") else u.via))
 		if via >= 0 and units[via].alive:
 			return units[via].pos
 	var here := _acts_at(u, card)
-	return _landing(here, dir, int(card.reach)) if does(card, &"stoop") else here
+	return _landing(here, dir, int(card.reach)) if NxMarks.has(card, "stoop") > 0 else here
 
 
-## Every square a skill goes out from at once: that of `origin`, and by a word its Statue (`atboth`) or every own Copy (`atcopies`).
+## Every square a skill goes out from at once: that of `origin`, and by a mark every own Copy (`atcopies`).
 func _origins(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
 	var out: Array[Vector2i] = [origin(u, card, dir)]
-	if does(card, &"atboth") and _statue_of(u) != null and not out.has(_statue_of(u).pos):
-		out.append(_statue_of(u).pos)
-	if does(card, &"atcopies"):
+	if NxMarks.has(card, "atcopies") > 0:
 		for o in living(u.side):
 			if o != u:
 				out.append(o.pos)
@@ -1578,7 +1511,7 @@ func _flows(u: NxUnit, waits := {}) -> bool:
 		return false
 	if waits.is_empty():                      # Deep Soil has no part in it: no Flow lies under a Statue
 		return u.guard != 2 and (not u.fast or takes_none(u))
-	return NxMarks.has(waits, "anchor") == 0 or u.traits.has(&"steadfast") or u.traits.has(&"evasive")
+	return NxMarks.has(waits, "anchor") == 0 or u.traits.has(&"evasive")
 
 
 ## The squares of a shape from `at`, on the board.
@@ -1600,37 +1533,38 @@ func area(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
 		return card.cells
 	match card.kind:
 		&"move": return NxMarks.path(self, u, card, dir)
-		&"burrow", &"exchange": return picks(u, card)
-		&"tide", &"flood":                      # every Flow of the board
+		&"flood":                      # every Flow of the board
 			for at in terrain.size():
 				if terrain[at] >= FLOW_N and terrain[at] <= FLOW_W:
 					out.append(Vector2i(at % SIZE, at / SIZE))
 			return out
 		&"toll", &"flight":                     # the Copies it moves, wherever they stand
 			for o in units:
-				if o.alive and not o.statue and (o.side == u.side if card.kind == &"flight" else (o != u and not (o.side == u.side and u.traits.has(&"tollspare")))):
+				if o.alive and not o.statue and (o.side == u.side if card.kind == &"flight" else (o != u and not _spares(u, card, o))):
 					out.append(o.pos)
 			return out
 		&"line":                                # between its Copy and its Statue or another own Copy
 			for o in units:
 				if o.alive and o != u and o.side == u.side and (not o.statue or o.index == u.copy_of):
 					var way := o.pos - u.pos
-					if way.x == 0 or way.y == 0 or (does(card, &"crossed") and absi(way.x) == absi(way.y)):
+					if way.x == 0 or way.y == 0 or (NxMarks.has(card, "crossed") > 0 and absi(way.x) == absi(way.y)):
 						for k in range(1, maxi(absi(way.x), absi(way.y))):
 							if not out.has(u.pos + way.sign() * k):
 								out.append(u.pos + way.sign() * k)
 			return out
 	if card.kind in BattleTerms.SELF_KINDS:
 		return [u.pos]
+	var back := NxMarks.behind(self, u, card, dir)
+	if back != NOWHERE:                       # from behind it strikes the other way
+		card = card.merged({at = back, ran = true})
+		dir = (dir + 2) % 4
 	card = widened(u, card)
-	if card.kind == &"dash":
+	if card.kind == &"dash":                  # through everyone in its way
 		for k in range(1, int(card.reach) + 1):
 			var c := u.pos + DIRS[dir] * k
 			if not inside(c) or ground(c) == BLOCK:
 				break
 			out.append(c)
-			if not does(card, &"through") and not _met(u, card, c).is_empty():
-				break
 		return out
 	for at in _origins(u, card, dir):
 		for c in _cells(at, card, dir):
@@ -1646,7 +1580,7 @@ func area(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
 ## The squares of a light mark of an announced attack, those around it (`splash`): 1 damage to a Copy, no hit to a Statue.
 func light_area(u: NxUnit, card: Dictionary, dir: int) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	if does(card, &"splash"):
+	if NxMarks.has(card, "splash") > 0:
 		var cells := area(u, card, dir)
 		for c in cells:
 			for d in DIRS:
@@ -1681,39 +1615,26 @@ func preview(i: int, dir: int, at := NOWHERE) -> NxBattle:
 	var u := b.active()
 	var card: Dictionary = u.skills[i]
 	b._new_action()
-	if card.kind in BattleTerms.SELF_KINDS:
-		b._on_itself(u, card)
-		return b
-	if card.kind in BattleTerms.PICK_KINDS:
-		if card.kind == &"exchange" and at != NOWHERE:
-			b._exchange(u, b.unit_at(at))
-		elif card.kind == &"burrow" and at != NOWHERE:
-			b._burrow(u, card, at)
-		b._settle_falls()
-		return b
 	b._announced = card.kind == &"surge"
-	if card.has("marks"):
-		var squares := b.picks(u, card)
-		if not squares.is_empty() and not squares.has(at):
-			at = squares[0]
-		u.used.append(i)
-		card = NxMarks.begin(b, u, card, dir, at)
-		if not u.alive:
-			b._announced = false
-			b._settle_falls()
-			return b
-	if b._announced:
-		card = card.merged(b.settled(u, card))
-		b._as_announced(u, card, dir)
-		if card.has("marks"):
+	var squares := b.picks(u, card)
+	if not squares.is_empty() and not squares.has(at):
+		at = squares[0]
+	u.used.append(i)
+	u.ap -= int(card.cost)
+	card = NxMarks.begin(b, u, card, dir, at)
+	dir = card.get("faces", dir)
+	if u.alive and card.kind in BattleTerms.SELF_KINDS:
+		b._on_itself(u, card, dir)
+	elif u.alive:
+		if b._announced:
+			card = card.merged(b.settled(u, card))
+			b._as_announced(u, card, dir)
 			NxMarks.announced(b, u, card, dir)
-		b._new_action()
-		b._carry(u)
-		b._new_action()
-	card = card.merged({acts = true})
-	u.ap -= cost_of(units[u.index], i)
-	if u.alive:
-		b._apply(u, card, dir)
+			b._new_action()
+			b._carry(u)
+			b._new_action()
+		if u.alive:
+			b._apply(u, card.merged({acts = true}), dir)
 	b._announced = false
 	b._settle_falls()
 	return b
@@ -1725,10 +1646,10 @@ func skill_damage(u: NxUnit, card: Dictionary) -> int:
 	return int(widened(u, card).damage)
 
 
-## The most a skill at once deals to a Copy: the Strike of a Kin and an own attack as much as their card says, every other
-## `AT_ONCE_MOST`. What would make it more in the fight (a size larger, how the target stands, a passive) stays below that.
+## The most a skill at once deals to a Copy: a Strike as much as its card says, every other `AT_ONCE_MOST`. What would make it more in the
+## fight (how the target stands, a passive) stays below that.
 static func most(card: Dictionary) -> int:
-	return maxi(AT_ONCE_MOST, int(card.get("base", card.damage))) if card.get("strike", false) or card.get("own", false) else AT_ONCE_MOST
+	return maxi(AT_ONCE_MOST, int(card.damage)) if card.basic == &"strike" else AT_ONCE_MOST
 
 
 ## What a skill at once is good for by its card alone, wherever it stands: its damage as far as the cap lets it.
@@ -1738,7 +1659,7 @@ static func blow(card: Dictionary) -> int:
 
 ## The blow of a skill itself, held to what a skill at once may deal (`most`); what comes of it besides is not.
 func _blow(t: NxUnit, amount: int, u: NxUnit, card: Dictionary) -> void:
-	if t.statue and card.get("strike", false):
+	if t.statue and card.basic == &"strike":
 		if exposed(t):
 			_damage(t, EXPOSED_POWER, "Exposed, " + _cause(u, card), &"exposed")
 		return
@@ -1752,22 +1673,19 @@ func _cause(u: NxUnit, card: Dictionary) -> String:
 
 func _apply(u: NxUnit, card: Dictionary, dir: int) -> void:
 	_struck = []
-	_hit_statue = false
 	var stoked := u.stoked
 	var cells: Array[Vector2i] = []
-	if card.has("marks"):
-		card = NxMarks.rushes(self, u, card, dir)
-		if NxMarks.has(card, "flow") > 0 and card.kind == &"surge":
-			cells = area(u, card, dir)
+	card = NxMarks.rushes(self, u, card, dir)
+	if NxMarks.has(card, "block") + NxMarks.has(card, "advance") + NxMarks.has(card, "flow") > 0:
+		cells = area(u, card, dir)
 	_from = origin(u, card, dir)
 	_by = u
 	_by_card = card.id
 	_apply_skill(u, card, dir)
-	if card.has("marks"):
-		NxMarks.struck(self, u, card, dir, cells, stoked)
+	NxMarks.struck(self, u, card, dir, cells, stoked)
 	if card.kind != &"surge":
 		_after_strike(u, card)
-	if card.get("price", false) and u.alive:
+	if card.price and u.alive:
 		_give_up(u, card.name)
 	_by = null
 	_by_card = &""
@@ -1782,8 +1700,7 @@ func _after_strike(u: NxUnit, card: Dictionary) -> void:
 		return
 	for x: Array in foes:
 		var t: NxUnit = x[0]
-		var moved: bool = t.pos != x[1]
-		if (int(card.push) != 0 or card.kind == &"move") and moved and not u.chased and u.traits.has(&"pursuit"):
+		if t.pos != x[1] and not u.chased and u.traits.has(&"pursuit"):
 			u.chased = true
 			u.free_steps += 1
 	if u.alive and u.traits.has(&"hunt") and foes.any(func(x: Array) -> bool: return not x[0].alive):
@@ -1813,7 +1730,7 @@ func _fix(t: NxUnit, stood: Vector2i) -> void:
 	if not t.alive or t.pending.is_empty() or t.pending.has("at"):
 		return
 	var card := pending_card(t)
-	if card.kind != &"surge" or does(card, &"atcopies") or does(card, &"stoop"):
+	if card.kind != &"surge" or NxMarks.has(card, "atcopies") + NxMarks.has(card, "stoop") > 0:
 		return
 	var now := t.pos
 	t.pos = stood
@@ -1826,7 +1743,7 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 	card = widened(u, card)
 	if card.kind == &"surge":                 # its squares are settled before a Block breaks or its Copy moves
 		card = card.merged({cells = area(u, card, dir)})
-		if does(card, &"stoop") and _from != u.pos and int(card.get("via", -1)) < 0:
+		if NxMarks.has(card, "stoop") > 0 and _from != u.pos and int(card.get("via", -1)) < 0:
 			_carried[u.index] = true              # no Flow takes it off the square the attack goes out from
 			_enter(u, _from, "teleport")
 			if not u.alive:
@@ -1848,54 +1765,23 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 		&"dash":
 			_dash(u, card, dir)
 		&"terrain":
-			var block: bool = card.get("lays", &"block") == &"block"
+			var block: bool = card.lays == &"block"
 			var kind: int = BLOCK if block else FLOW_N + dir
 			for c in area(u, card, dir):
 				if _layable(c) and (not block or unit_at(c) == null):
 					terrain[_at(c)] = kind
 					_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[kind]], 0, c, c)
-		&"delay":
-			for c in area(u, card, dir):      # an announced attack of an enemy in its squares acts a turn later, once
-				var t := unit_at(c)
-				if t != null and t.side != u.side and not t.pending.is_empty() and not t.pending.has("held_up"):
-					t.pending.wait = 1
-					t.pending.held_up = true
-					_log("hold", t, "%s: %s will act a turn later" % [t.name, t.skills[t.pending.skill].name])
-			_strike(u, card, dir)
-		&"turn":
-			for c in area(u, card, dir):      # an announced attack in its squares now faces the way this skill faces
-				var t := unit_at(c)
-				if t != null and t != u and _turns(t):
-					_turn(t, dir)
-			_strike(u, card, dir)
-		&"breakoff":
-			for c in area(u, card, dir):      # every enemy attack that waits there
-				var t := unit_at(c)
-				if t != null and t.side != u.side and not t.pending.is_empty():
-					_log("hold", t, "%s: %s is broken off" % [t.name, t.skills[t.pending.skill].name])
-					events[-1].kind = &"lapse"
-					t.pending = {}
-		&"tide":
-			var ahead := u.pos + DIRS[dir]
-			if int(card.reach) > 0 and inside(ahead) and _layable(ahead):
-				terrain[_at(ahead)] = FLOW_N + dir
-			for c in area(u, card, dir):
-				terrain[_at(c)] = FLOW_N + dir
-				_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[FLOW_N + dir]], 0, c, c)
 		&"toll":
 			_toll(u, card, dir)
 		&"flight":
 			_flight(u, card, dir)
-		&"gate":
-			_gate(u, card, dir)
 		_:
-			_strike(u, card, dir)
+			if card.get("goes", true):            # a Swap that has gone elsewhere moves nobody here
+				_strike(u, card, dir)
 	for c in light_area(u, card, dir) if card.kind == &"surge" else []:      # the light mark, once the heavy one has struck
 		var t := stander_at(c)
 		if t != null and t != u:
 			_damage(t, LIGHT_DAMAGE, _cause(u, card), &"skill")
-	for word: StringName in besides(card):
-		_besides(u, card, word, dir)
 
 
 func _hold_one(t: NxUnit) -> void:
@@ -1908,79 +1794,18 @@ func _hold_one(t: NxUnit) -> void:
 		_log("hold", t, "%s cannot be held again so soon" % t.name)
 
 
-## What a skill does besides, once it has struck: one `word` of `BattleTerms.ALSO`, at once or announced. Words that change its squares,
-## its damage or its cost are read where those are made.
-func _besides(u: NxUnit, card: Dictionary, word: StringName, dir: int) -> void:
-	if not u.alive:
-		return
-	match word:
-		&"fromstatue":
-			if _statue_of(u) != null:
-				u.via = u.copy_of
-		&"rouse":
-			u.boost += 1
-		&"triumph":
-			if _hit_statue:
-				u.boost += 2
-		&"glide":
-			_give_pace(u, 1)
-		&"lead":
-			var next := _nearest_own(u)
-			if next != null:
-				_give_pace(next, 1)
-		&"ward":
-			u.ward = true
-		&"hold":
-			for x: Array in _foes_struck(u):
-				_hold_one(x[0])
-		&"holdround":
-			for t in _foes_beside(u):
-				_hold_one(t)
-		&"pilfer":
-			for x: Array in _foes_struck(u):
-				if x[0].alive:
-					_pilfer(u, x[0])
-		&"carries":
-			for x: Array in _foes_struck(u):
-				_carry(x[0])
-		&"flarefall":
-			for x: Array in _foes_struck(u):
-				if not x[0].alive:
-					for d in DIRS:
-						var o := stander_at(x[1] + d)
-						if o != null and o.side != u.side:
-							_damage(o, 1, _cause(u, card), &"skill")
-		&"block":
-			for c in area(u, card, dir):
-				if _bare(c):
-					terrain[_at(c)] = BLOCK
-					_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[BLOCK]], 0, c, c)
-		&"advance":
-			var best := u.pos
-			for c in area(u, card, dir):
-				if _open(c) and [_along(c, DIRS[dir]), -_aside(c, u.pos, dir)] > [_along(best, DIRS[dir]), -_aside(best, u.pos, dir)]:
-					best = c                        # of the furthest the one straight ahead
-			if best != u.pos:
-				_enter(u, best, "teleport")
-		&"spreads":                             # Wild Growth: for all its Copies
-			for o in units:
-				if o == u or (u.traits.has(&"overgrowth") and u.copy_of >= 0 and (o.index == u.copy_of or o.copy_of == u.copy_of)):
-					o.grown += 1
-
-
 ## Damage first, then the fallen are gone, then the others are moved: the one furthest along goes first.
 func _strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 	var targets: Array[NxUnit] = []
 	for c in area(u, card, dir):
 		for t in units_at(c):
 			# Check cover before any Copy in the same shape can fall, regardless of square order.
-			if t.statue and card.get("strike", false) and not exposed(t):
+			if t.statue and card.basic == &"strike" and not exposed(t):
 				continue
 			if t != u and not _spares(u, card, t):
 				targets.append(t)
-				if not _struck.any(func(x: Array) -> bool: return x[0] == t):      # a skill that holds has it already
-					_struck.append([t, t.pos])
-	_hits = maxi(1, int(card.get("hits", 1)))
+				_struck.append([t, t.pos])
+	_hits = maxi(1, int(card.hits))
 	for t in targets:
 		if t.side == u.side and t.traits.has(&"bodiless"):      # Bodiless: the own side's Copies do not hurt it
 			continue
@@ -1994,7 +1819,7 @@ func _strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 	var moves: Array = []                     # [a Copy or the square of a Block, the way it goes, its square]
 	for c in area(u, card, dir):
 		var t := unit_at(c)
-		if (t == null or t == u or not t.alive) and (not inside(c) or ground(c) != BLOCK):
+		if (t == null or t == u or not t.alive) and (not inside(c) or ground(c) != BLOCK) or t != null and _spares(u, card, t):
 			continue
 		var d := _way_out(u, card, dir, c)
 		if d == Vector2i.ZERO:                  # on a diagonal: struck, not moved
@@ -2022,42 +1847,23 @@ func _aside(c: Vector2i, from: Vector2i, dir: int) -> int:
 	return absi(_along(c - from, DIRS[(dir + 1) % 4]))
 
 
+## A rush: through everyone in its way, onto the last free square.
 func _dash(u: NxUnit, card: Dictionary, dir: int) -> void:
-	_hits = maxi(1, int(card.get("hits", 1)))
-	if does(card, &"through"):                # over everyone in its way, onto the last free square
-		var last := u.pos
-		for c in area(u, card, dir):
-			for t in _met(u, card, c):
-				_struck.append([t, c])
-				_blow(t, skill_damage(u, card), u, card)
-			if stander_at(c) == null:
-				last = c
-		if last != u.pos and u.alive:
-			_enter(u, last, "dash")
-		_hits = 1
-		return
-	for k in int(card.reach):
-		var c := u.pos + DIRS[dir]
-		if not inside(c) or ground(c) == BLOCK:
-			break
-		var met := _met(u, card, c)
-		for t in met:
+	var last := u.pos
+	for c in area(u, card, dir):
+		for t in _met(u, card, c):
 			_struck.append([t, c])
 			_blow(t, skill_damage(u, card), u, card)
-			if t.alive and int(card.push) != 0:
-				_push(t, DIRS[dir], absi(int(card.push)))
-		if not met.is_empty():
-			break
-		_enter(u, c, "dash")
-		if not u.alive or u.pos != c:            # a Flow has carried it off
-			break
-	_hits = 1
+		if stander_at(c) == null:
+			last = c
+	if last != u.pos and u.alive:
+		_enter(u, last, "dash")
 
 
 # ---------------------------------------------------------------- moving and damage
 
 ## Moves a Copy square by square, as far as the way is free; nothing hurts on the way. What stands in the way of
-## a push is pushed on (`_shove_on`): the whole row moves. A Statue stands, and a guarded Copy (Steadfast) too.
+## a push is pushed on (`_shove_on`): the whole row moves. A Statue stands, and a guarded Copy too.
 func _push(t: NxUnit, d: Vector2i, squares: int) -> void:
 	if d == Vector2i.ZERO:                    # no way to go
 		return
@@ -2151,7 +1957,7 @@ func _enter(u: NxUnit, c: Vector2i, how := "move") -> void:
 	_carry(u)
 
 
-## A Copy has come onto a square, whoever moved it: who comes into the squares of a waiting attack of Metal (`barbs`) or beside one with
+## A Copy has come onto a square, whoever moved it: who comes into the squares of a waiting barbed attack (`barbs`) or beside one with
 ## Thorns is hurt, once a turn. Nothing lies under a Statue: where one comes to stand a Flow vanishes.
 func _arrive(u: NxUnit) -> void:
 	if u.statue and ground(u.pos) != PLAIN:
@@ -2230,7 +2036,6 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"", by :
 	else:
 		_log("damage", t, "%s: %s (%s)" % [t.name, ("−%d HP" % loss) if loss > 0 else "no damage", cause], loss, t.pos, t.pos)
 	if t.statue and loss > 0 and kind != &"power" and kind != &"exposed":
-		_hit_statue = _hit_statue or (_by != null and _by.side != t.side)
 		if tamers[t.side].passives.has(&"bond") and not sure:      # Bond: a hit by an announced attack gives one use more
 			tamers[t.side].spent -= 1
 			_log("tamer", null, "Bond: the tamer of side %d may use one more skill" % (t.side + 1))
@@ -2312,7 +2117,7 @@ func _vanish_copies(st: NxUnit) -> void:
 		_lapse_via(u)
 
 
-## An attack that goes out from `t` (Take Root) lapses with it.
+## An attack that goes out from `t` lapses with it.
 func _lapse_via(t: NxUnit) -> void:
 	for o in units:
 		if o.alive and int(o.pending.get("via", -1)) == t.index:
@@ -2329,9 +2134,9 @@ func _give_pace(u: NxUnit, by: int) -> void:
 		u.pace_next += by
 
 
-## Whether a blow does nothing to it: Steadfast against announced attacks, Evasive against skills at once.
+## Whether a blow does nothing to it: Unblinking against skills at once.
 func _unhurt(t: NxUnit) -> bool:
-	return t.traits.has(&"steadfast" if _announced else &"evasive")
+	return not _announced and t.traits.has(&"evasive")
 
 
 ## A side has lost whose last Statue fell.
@@ -2462,19 +2267,25 @@ func _body_called(u: NxUnit) -> void:
 		u.boost += 1
 	u.pace_next += int(u.traits.has(&"breeze"))
 	var first: bool = u.copy_of < 0 or units[u.copy_of].called <= 1
-	if u.traits.has(&"firstspark") and first:
-		u.stoked += 1
+	if u.copy_of >= 0 and units[u.copy_of].seeds > 0:
+		_raise_hp(u, units[u.copy_of].seeds)
+		units[u.copy_of].seeds = 0
 	if u.traits.has(&"sapling") and not first:
 		_raise_hp(u, 1)
 	if u.traits.has(&"dusk") and not first:
 		NxMarks.cover(self, u)
 	if u.traits.has(&"cairn") and u.copy_of >= 0:
-		for d in BESIDE:
-			var c := units[u.copy_of].pos + DIRS[d]
-			if _bare(c) and c != u.pos:
-				terrain[_at(c)] = BLOCK
-				_log("terrain", null, "%s: %s" % [BattleTerms.TRAITS[&"cairn"][0], TERRAIN_NAMES[BLOCK]], 0, c, c)
-				break
+		_pile(units[u.copy_of], BattleTerms.TRAITS[&"cairn"][0], u.pos)
+
+
+## A Block comes on the first free square beside the Statue `st`, `but` one.
+func _pile(st: NxUnit, why: String, but := NOWHERE) -> void:
+	for d in BESIDE:
+		var c := st.pos + DIRS[d]
+		if _bare(c) and c != but:
+			terrain[_at(c)] = BLOCK
+			_log("terrain", null, "%s: %s" % [why, TERRAIN_NAMES[BLOCK]], 0, c, c)
+			return
 
 
 ## What its passives add to the Speed a Copy acts by, as the round begins.
@@ -2484,12 +2295,9 @@ func _body_speed(u: NxUnit) -> int:
 
 ## It announces an attack: the free steps it may take after it.
 func _body_announces(u: NxUnit) -> int:
-	if u.traits.has(&"bankedheat"):
-		_root(u)
-	u.brace = u.brace or u.traits.has(&"kilnwall")
-	if u.traits.has(&"burrs") and NxMarks.once(self, u, "burrs"):
+	if u.traits.has(&"burrs") and NxMarks.once_a_round(self, u, "burrs"):
 		u.bristling = maxi(1, u.bristling)
-	return int(u.traits.has(&"updraft") and NxMarks.once(self, u, "updraft"))
+	return int(u.traits.has(&"updraft") and NxMarks.once_a_round(self, u, "updraft"))
 
 
 ## Whether a step onto the taken square `c` pushes on what is there.
@@ -2539,16 +2347,17 @@ func _burrow(u: NxUnit, card: Dictionary, at: Vector2i) -> void:
 		if its_look != null:
 			block_look[_at(left)] = its_look
 		_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[BLOCK]], 0, left, left)
-	if u.alive and int(card.push) > 0:        # everything on the 4 squares around goes outward
-		for d in DIRS:
-			var t := unit_at(u.pos + d)
-			if t != null:
-				_push(t, d, int(card.push))
-			else:
-				_move_block(u.pos + d, d)
-	for word: StringName in besides(card):
-		_besides(u, card, word, 0)
 	_by = null
+
+
+## Everything on the 4 squares around `u` goes `n` outward.
+func _burst(u: NxUnit, n: int) -> void:
+	for d in DIRS:
+		var t := unit_at(u.pos + d)
+		if t != null:
+			_push(t, d, n)
+		else:
+			_move_block(u.pos + d, d)
 
 
 func _foes_beside(u: NxUnit) -> Array[NxUnit]:
@@ -2572,8 +2381,6 @@ func _toll(u: NxUnit, card: Dictionary, dir: int) -> void:
 		var left := mini(int(card.push), int(card.push) - _along(t.pos - x[1], f))
 		if t.alive and left > 0:
 			_push(t, f, left)
-		if u.traits.has(&"tollpin") and t.alive and t.side != u.side:
-			_hold_one(t)
 
 
 ## Every own Copy flies the way it faces.
@@ -2584,25 +2391,6 @@ func _flight(u: NxUnit, card: Dictionary, dir: int) -> void:
 	for o in own:
 		for k in int(card.reach):
 			var c := o.pos + f
-			if u.traits.has(&"flightpush") and inside(c) and stander_at(c) != null and stander_at(c).side != u.side:
-				_shove_on(stander_at(c), f)
 			if not o.alive or not _open(c):
 				break
 			_enter(o, c, "dash")
-		if o.alive and u.traits.has(&"flighthaste"):
-			_hasten(o, HASTE_MOST)
-
-
-## Pushes who stands in its squares, the furthest first, and lays a Block where it is free then.
-func _gate(u: NxUnit, card: Dictionary, dir: int) -> void:
-	var cells := area(u, card, dir)
-	cells.reverse()
-	for c in cells:
-		var t := unit_at(c)
-		if t != null:
-			_struck.append([t, c])
-			_push(t, DIRS[dir], int(card.push))
-	for c in cells:
-		if _bare(c):
-			terrain[_at(c)] = BLOCK
-			_log("terrain", null, "%s: %s" % [card.name, TERRAIN_NAMES[BLOCK]], 0, c, c)

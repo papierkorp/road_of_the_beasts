@@ -13,4 +13,3 @@ kin = &"kin_flora"
 element = &"elem_shadow"
 speed = 58
 first = &"strike"
-first_mark = &"kin"

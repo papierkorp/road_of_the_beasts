@@ -13,4 +13,3 @@ kin = &"kin_swarm"
 element = &"elem_fire"
 speed = 79
 first = &"strike"
-first_mark = &"kin"

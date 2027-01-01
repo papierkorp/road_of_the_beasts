@@ -4,13 +4,13 @@
 
 [resource]
 script = ExtResource("1")
-id = &"takeroot"
-display_name = "Take Root"
-kind = &"stand"
-category = Array[StringName]([&"protection/unmoved"])
+id = &"place_flow"
+display_name = "Place"
+kind = &"terrain"
+category = Array[StringName]([&"terrain/flow"])
 cost = 1
 damage = 0
 push = 0
-shape = &"front"
+shape = &"line2"
 reach = 0
-also = &"fromstatue"
+lays = &"flow"

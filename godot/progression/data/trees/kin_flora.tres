@@ -6,10 +6,8 @@
 script = ExtResource("1")
 id = &"kin_flora"
 display_name = "Flora"
-special = "It acts from where its Statue is planted."
-mark = {"name": "Rooted", "on": {"strike": {"rooted": 1}, "push": {"rooted": 1}, "pull": {"rooted": 1}, "move": {"rooted": 1}, "surge": {"anchor": 1}}}
-second = {"name": "Rooted II", "on": {"strike": {"rooted": 1}, "push": {"rooted": 1}, "pull": {"rooted": 1}, "move": {"reach": 1}}}
-extras = Array[Dictionary]([{"name": "Whip", "on": {"strike": {"shape": "long"}}, "speed": -1}, {"name": "Thicket", "on": {"surge": {"brace": 1}}}, {"name": "Bramble", "on": {"push": {"shape": "wide"}}, "speed": -1}, {"name": "Long Root", "on": {"pull": {"shape": "long"}}, "speed": -1}, {"name": "Settle", "on": {"move": {"root": 1}}}])
-cards = Array[StringName]([&"takeroot"])
+special = "It acts from where its Statue is planted, and it stands fast."
+basics = Array[StringName]([&"strengthen_root"])
+marks = Array[Dictionary]([{"name": "Rooted", "on": {"strike": {"rooted": 1}, "push": {"rooted": 1}, "pull": {"rooted": 1}, "move": {"rooted": 1}}}, {"name": "Steady", "on": {"strike": {"root": 1}, "push": {"root": 1}, "pull": {"root": 1}, "move": {"root": 1}, "surge": {"anchor": 1}}}, {"name": "Homing", "on": {"strike": {"homeward": 1}, "surge": {"homeward": 1}, "push": {"homeward": 1}, "pull": {"homeward": 1}}, "speed": 3}, {"name": "Entwining", "on": {"strike": {"rootshare": 1}, "surge": {"rootshare": 1}, "push": {"rootshare": 1}, "pull": {"rootshare": 1}, "move": {"rootshare": 1}, "swap": {"rootshare": 1}, "place": {"rootshare": 1}, "strengthen": {"rootshare": 1}}}])
 passives = Array[StringName]([&"deepsoil"])
 masteries = Array[Dictionary]([{"name": "One Root", "text": "every skill but the Surge may go out from its Statue", "on": {"strike": {"least_rooted": 1}, "push": {"least_rooted": 1}, "pull": {"least_rooted": 1}, "move": {"least_rooted": 1}}}, {"name": "Evergreen", "text": "a fallen Copy is back 1 round sooner", "effect": "copy_rounds", "value": 1}])

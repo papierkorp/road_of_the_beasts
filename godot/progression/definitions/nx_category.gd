@@ -2,8 +2,7 @@ class_name NxCategory
 extends RefCounted
 ## Which category a skill or a node belongs to, by what it adds (docs/battle/monsters.md §9): “group/part”, one of
 ## `BattleTerms.CATEGORIES`, the main one first, at most a second of another group. A skill names its own in its file
-## (`NxSkill.category`), an upgrade only where it gives something else than its effect says (`category` in the upgrade);
-## passives and what a skill does besides stand here.
+## (`NxSkill.category`), the words of a mark have theirs in `NxBasics.CATEGORY`; passives and the rest stand here.
 
 ## A passive (`BattleTerms.TRAITS`) → its categories.
 const TRAITS := {
@@ -14,41 +13,18 @@ const TRAITS := {
 	&"shareddark": "protection/immune", &"rubbled": "attack/damage",
 	&"statuepush": "statue/guard", &"statuepull": "statue/guard",
 	&"brood": "statue/sooner", &"pursuit": "movement/steps", &"suction": "hindering/hold",
-	&"burstout": "attack/damage others/push",
 	&"lastcall": "statue/sooner tempo/uses",
 	&"bodiless": "protection/immune",
-	&"evasive": "protection/immune", &"steadfast": "protection/immune", &"relentless": "tempo/uses",
+	&"evasive": "protection/immune", &"relentless": "tempo/uses",
 	&"flowstep": "movement/steps",
 	&"sure": "protection/unmoved", &"eager": "tempo/ap",
 	&"hunt": "tempo/uses",
-	&"restless": "tempo/uses", &"overgrowth": "attack/larger",
-	&"bankedheat": "protection/unmoved",
-	&"kilnwall": "protection/less", &"everhot": "attack/larger",
+	 &"overgrowth": "attack/larger",
+	 &"everhot": "attack/larger",
 	&"trample": "others/push", &"seedflight": "movement/steps",
 	&"wellspring": "tempo/ap",
-	&"tollspare": "others/push", &"tollpin": "hindering/hold",
-	&"flightpush": "others/push", &"flighthaste": "tempo/speed",
+
 	&"relight": "statue/sooner",
-}
-## What a skill does besides (`BattleTerms.ALSO`) → its categories; empty: more of what the skill itself is.
-const ALSO := {
-	&"fromstatue": "statue/guard",
-	&"lead": "movement/steps",
-	&"glide": "movement/steps",
-	&"hold": "hindering/hold", &"block": "terrain/block",
-	&"rouse": "tempo/ap",
-	&"through": "attack/larger",
-	&"ward": "protection/immune",
-	&"atstatue": "statue/guard", &"atboth": "attack/larger", &"atcopies": "attack/larger", &"holdround": "hindering/hold",
-	&"twice": "tempo/uses",
-	&"pilfer": "hindering/steal", &"flarefall": "attack/damage",
-	&"advance": "movement/leaps",
-	&"triumph": "tempo/ap",
-	&"stoop": "movement/leaps",
-	&"splash": "attack/larger",
-	&"spreads": "attack/larger",
-	&"crossed": "attack/larger",
-	&"carries": "others/push",
 }
 ## The upgrades of the Seal have none: kinds of Seal take their place (T97).
 const TAMER_PASSIVES := {
@@ -63,37 +39,22 @@ const EFFECTS := {
 	"cost": "tempo/cheaper", "uses": "tempo/uses", "hits": "attack/damage",
 	"copies": "statue/copies", "copy_rounds": "statue/sooner", "power": "statue/guard",
 }
-## What an attack does as it is announced (`NxSkill.announces`), and what a Copy does to who fells it (`NxUnit.felled`).
+## What an attack does as it is announced, and what a Copy does to who fells it (`NxUnit.felled`).
 const ANNOUNCES := {"pull": "others/pull", "push": "others/push", "hold": "hindering/hold", "slow": "hindering/slow", "turn": "hindering/attacks", "statue": "statue/guard"}
 const FELLED := {"damage": "attack/damage", "home": "others/places", "onto": "others/places"}
 ## Skills whose `damage` is no damage but how much of their own thing they give.
-const NO_DAMAGE: Array[StringName] = BattleTerms.SELF_KINDS + ([&"rally"] as Array[StringName])
+const NO_DAMAGE: Array[StringName] = [&"rally"]
 
 
 ## The categories of a node of a monster's or the tamer's tree, one or two, each with another sign; empty only when something is not
-## sorted. An upgrade of an own skill has the sign of that skill first, as those of the basic skills have.
+## sorted.
 static func of(n: Dictionary) -> Array[StringName]:
-	var out: Array[StringName] = []
-	var on := NxContent.skill(StringName(n.get("on", n.get("target", "")))) if not n.get("effect", "") in ["learn", "trait"] or n.has("on") else null
-	if on != null and on.kind != &"passive" and not on.category.is_empty():
-		out.append(on.category[0])
-	for part: Dictionary in [n] + n.get("more", []).filter(func(m: Dictionary) -> bool: return not (m.get("value") is int and m.value < 0)):      # what it costs is no category
-		out = BattleTerms.joined(out, _part(part))
-	return out
-
-
-static func group(category: StringName) -> StringName:
-	return StringName(String(category).get_slice("/", 0))
-
-
-static func _part(n: Dictionary) -> Array[StringName]:
-	if n.has("category"):
-		return _list(n.category)
 	if n.has("pool"):
 		return NxBasics.category(n)
 	if EFFECTS.has(n.effect):
-		return _list(EFFECTS[n.effect])
+		return _list(EFFECTS[n.effect]) if not (n.value is int and n.value < 0) else [] as Array[StringName]      # what it costs is no category
 	match n.effect:
+		"learn": return NxContent.skill(StringName(n.target)).category if NxContent.skill(StringName(n.target)) != null else NxContent.tamer_skill(StringName(n.target)).category
 		"trait": return _list(TRAITS.get(StringName(n.target), ""))
 		"passive": return _list(TAMER_PASSIVES.get(StringName(n.value), ""))
 		"announce", "felled":
@@ -101,25 +62,22 @@ static func _part(n: Dictionary) -> Array[StringName]:
 			for key: String in n.value:
 				if words.has(key):
 					return _list(words[key])
-	var id := StringName(n.get("target", ""))
-	var sk := NxContent.skill(id) if NxContent.skill(id) != null else NxContent.tamer_skill(id)
-	if sk == null or sk.category.is_empty():
-		return []
+	var sk := NxContent.tamer_skill(StringName(n.get("target", "")))      # an upgrade of a tamer skill: the sign of that first
+	return [] as Array[StringName] if sk == null or sk.category.is_empty() else BattleTerms.joined([sk.category[0]], _changed(sk, n))
+
+
+static func group(category: StringName) -> StringName:
+	return StringName(String(category).get_slice("/", 0))
+
+
+static func _changed(sk: NxSkill, n: Dictionary) -> Array[StringName]:
 	var own: Array[StringName] = [sk.category[0]]
 	match n.effect:
-		"learn": return sk.category
-		"push": return _list("others/pull" if sk.push < 0 else "others/push")
+		"push": return _list("others/push")
 		"damage": return own if sk.kind in NO_DAMAGE else _list("attack/damage")
-		"also", "twist", "flag":
-			var words: Dictionary = TAMER_FLAGS if n.effect == "flag" else ALSO
-			if not words.has(StringName(n.value)):
-				return []
-			return own if words[StringName(n.value)] == "" else _list(words[StringName(n.value)])
-		"shape", "larger", "reach":
-			if group(own[0]) == &"attack":
-				return _list("attack/larger")
-			return _list("movement/runs") if n.effect == "reach" and sk.kind == &"dash" else own
-	return []
+		"flag": return own if TAMER_FLAGS.get(StringName(n.value), "") == "" else _list(TAMER_FLAGS[StringName(n.value)])
+		"shape": return _list("attack/larger") if group(own[0]) == &"attack" else own
+	return own
 
 
 static func _list(words: String) -> Array[StringName]:
@@ -132,21 +90,15 @@ static func _list(words: String) -> Array[StringName]:
 ## Every node there is, once: [the node, who has it, whether the tamer has it], those of the tamer last; the upgrades of the Seal are left out.
 static func everything() -> Array[Array]:
 	var out: Array[Array] = []
-	var whose := {}                           # a skill → who has it
-	for id in NxContent.species_ids():
-		if NxContent.species(id).signature != &"":
-			whose[NxContent.species(id).signature] = NxContent.species(id).display_name
-	for id in NxContent.kin_ids() + NxContent.element_ids():
-		for n in NxBasics.nodes(id):
-			out.append([n, NxContent.tree_name(id), false])
-			if n.effect == "learn":
-				whose.erase(StringName(n.target))
-	for id: StringName in whose:
-		out.append([NxContent.learn_node(id), whose[id], false])
+	for id in NxBasics.all_basics():
+		out.append([NxContent.learn_node(id), "Basic skills", false])
+	for id in NxContent.pool_ids():
+		for n in NxContent.pool_nodes(id):
+			out.append([n, NxBasics.pool_name(id), false])
 	for e in NxStats.BODY:                     # sorted by the stat it is for
 		out.append([{name = NxStats.body_text(e), effect = e.favours, value = e.gives[e.favours]}, "Body", false])
 	for id in NxContent.species_ids():
-		for n in NxContent.own_nodes(NxContent.species(id)):
+		for n in NxContent.pool_nodes(id):
 			out.append([n, NxContent.species(id).display_name, false])
 	for id in NxContent.tamer_skill_ids():
 		out.append([{id = "learn_%s" % id, name = NxContent.tamer_skill(id).display_name, needs = "", effect = "learn", target = String(id), value = 0}, "Tamer", true])

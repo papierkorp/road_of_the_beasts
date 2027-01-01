@@ -6,9 +6,7 @@
 script = ExtResource("1")
 id = &"kin_winged"
 display_name = "Winged"
-special = "It strikes and is gone."
-mark = {"name": "Flitting", "on": {"strike": {"step": 1}, "surge": {"step": 1}, "push": {"step": 1}, "pull": {"step": 1}, "move": {"step": 1}}, "speed": 1}
-second = {"name": "Flitting II", "on": {"strike": {"step": 1}, "surge": {"step": 1}, "push": {"step": 1}, "pull": {"step": 1}, "move": {"step": 1}}, "speed": 1}
-extras = Array[Dictionary]([{"name": "Dive", "on": {"strike": {"run": 2, "over": 1}}, "speed": 1}, {"name": "Stoop", "on": {"surge": {"damage": 1}}, "speed": -2}, {"name": "Gust", "on": {"push": {"shape": "long"}}, "speed": -1}, {"name": "Vault", "on": {"move": {"vault": 1}}, "speed": 3}])
+special = "It strikes and is gone, and it flies over others."
+marks = Array[Dictionary]([{"name": "Flitting", "on": {"strike": {"step": 1}, "surge": {"step": 1}, "push": {"step": 1}, "pull": {"step": 1}, "move": {"step": 1}, "swap": {"step": 1}, "place": {"step": 1}, "strengthen": {"step": 1}}, "speed": 1}, {"name": "Swooping", "on": {"strike": {"fly": 2}, "surge": {"fly": 2}, "push": {"fly": 2}, "pull": {"fly": 2}}, "speed": 1}, {"name": "Soaring", "on": {"move": {"vault": 1}}, "speed": 3}, {"name": "Circling", "on": {"surge": {"stepafter": 1}}, "speed": 1}])
 passives = Array[StringName]([&"updraft"])
-masteries = Array[Dictionary]([{"name": "Sky Dance", "text": "every free step a card gives is 1 more", "on": {"strike": {"more_step": 1}, "surge": {"more_step": 1}, "push": {"more_step": 1}, "pull": {"more_step": 1}, "move": {"more_step": 1}}}, {"name": "Open Sky", "text": "its steps and every Move go over others and Blocks", "effect": "trait", "value": "opensky", "on": {"move": {"vault": 1}}}])
+masteries = Array[Dictionary]([{"name": "Sky Dance", "text": "every card gives 1 free step, or 1 more", "on": {"strike": {"step": 1}, "surge": {"step": 1}, "push": {"step": 1}, "pull": {"step": 1}, "move": {"step": 1}, "swap": {"step": 1}, "place": {"step": 1}, "strengthen": {"step": 1}}}, {"name": "Open Sky", "text": "its steps and every Move go over others and Blocks", "on": {"move": {"vault": 1}}, "effect": "trait", "value": "opensky"}])

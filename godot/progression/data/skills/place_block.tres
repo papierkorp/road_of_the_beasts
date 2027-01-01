@@ -4,13 +4,13 @@
 
 [resource]
 script = ExtResource("1")
-id = &"rivulet"
-display_name = "Rivulet"
+id = &"place_block"
+display_name = "Place"
 kind = &"terrain"
-category = Array[StringName]([&"terrain/flow"])
+category = Array[StringName]([&"terrain/block"])
 cost = 1
 damage = 0
 push = 0
 shape = &"line2"
 reach = 0
-lays = &"flow"
+lays = &"block"

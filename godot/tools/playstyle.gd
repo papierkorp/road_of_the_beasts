@@ -296,8 +296,8 @@ func _fuzz(until: int, seed: int) -> void:
 					_check(b, before, &"(step)")
 	print("N|%d" % n)
 	for id in NxContent.species_ids():
-		if NxContent.species(id).signature != &"":
-			idle.get_or_add(NxContent.species(id).signature, [0, 0])
+		for m in NxBasics.marks_of(id):
+			idle.get_or_add(StringName(m.name), [0, 0])
 	for k in idle:
 		print("Z|%s|%d|%d" % [k, idle[k][0], idle[k][1]])
 

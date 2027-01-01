@@ -4,13 +4,13 @@
 
 [resource]
 script = ExtResource("1")
-id = &"hightide"
-display_name = "High Tide"
-kind = &"tide"
-category = Array[StringName]([&"terrain/flow"])
+id = &"strengthen_hp"
+display_name = "Strengthen"
+kind = &"grow"
+category = Array[StringName]([&"protection/hp"])
 cost = 1
-damage = 0
+damage = 2
 push = 0
 shape = &"front"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Rising High Tide", "effect": "reach", "value": 1}])
+uses = 1

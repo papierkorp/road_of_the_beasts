@@ -1,202 +1,283 @@
 class_name NxBasics
 extends RefCounted
-## The cards of the basic skills (docs/battle/monsters.md §2, §3): a bare one of `NxMarks.BASIC`, the mark of a Kin or an Element on it, and the
-## upgrades of both. What the words of a mark do in a battle stands in `NxMarks`, what they say in `BattleTerms.MARKS`.
+## The cards of the basic skills and the marks on them (docs/battle/monsters.md §2, §3). A mark comes from a pool: a Kin, an Element, `general` or
+## the own one of a species, and is named by the id of that pool and its own name. What its words do in a battle stands in `NxMarks`, what they
+## say in `BattleTerms.MARKS`.
 ##
-## Such a card has besides what every card has: basic, marks, way (see `NxMarks`) · bears: the pools whose mark is on it · got: the words
-## its special upgrades gave · ups: the names of its upgrades · sources: where all of it comes from, for the details.
+## A card has beside what the battle reads: base (the basic skill it is made from, like `strengthen_hp`), marked: its marks in the order they
+## came, {name, pool, text, cats, speed} each.
+
+## The pool of everybody.
+const GENERAL := &"general"
+## So many marks a card bears at most, a trial.
+const MAX_MARKS := 3
+## The five basic skills everybody has.
+const FOR_ALL: Array[StringName] = [&"strike", &"surge", &"push", &"pull", &"move"]
+## What no first mark does: it costs more than AP, or has no use before the first Copy has fallen.
+const NOT_AT_START: Array[String] = ["payhp", "payap", "wait", "heavy", "seed"]
 
 
-static func bare(basic: StringName) -> Dictionary:
-	var c := NxContent.card(basic)
-	c.merge({basic = basic, way = &"", marks = {}, bears = [], got = [], ups = [], sources = []})
-	c["strike"] = basic == &"strike"
-	c["elem"] = basic == &"surge"
+static func basic_of(id: StringName) -> StringName:
+	var basic := StringName(String(id).get_slice("_", 0))
+	return basic if NxMarks.BASIC.has(basic) else &""
+
+
+## The basic skills a species can have.
+static func basics_of(sp: NxMonster) -> Array[StringName]:
+	var out := FOR_ALL.duplicate()
+	for id in sp.trees.map(func(pool: StringName) -> Array: return NxContent.tree(pool).basics) + [sp.basics]:
+		out.append_array(id.filter(func(b: StringName) -> bool: return not out.has(b)))
+	return out
+
+
+## Every basic skill there is.
+static func all_basics() -> Array[StringName]:
+	return NxContent.skill_ids().filter(func(id: StringName) -> bool: return basic_of(id) != &"")
+
+
+# ---------------------------------------------------------------- pools
+
+## Whose marks a monster can get: its own pool, its Kin, its Element, everybody's.
+static func pools_of(sp: NxMonster) -> Array[StringName]:
+	return ([sp.id] if not sp.marks.is_empty() else [] as Array[StringName]) + sp.trees + ([GENERAL] as Array[StringName])
+
+
+static func pool_name(pool: StringName) -> String:
+	return NxContent.species(pool).display_name if NxContent.species(pool) != null else NxContent.tree_name(pool)
+
+
+## The marks of a pool that go on a card.
+static func marks_of(pool: StringName) -> Array[Dictionary]:
+	var all: Array[Dictionary] = NxContent.species(pool).marks if NxContent.species(pool) != null else NxContent.tree(pool).marks
+	return all.filter(func(m: Dictionary) -> bool: return m.has("on"))
+
+
+## A mark of a pool by its name; {} where it is gone.
+static func mark(pool: StringName, name: String) -> Dictionary:
+	if NxContent.species(pool) == null and NxContent.tree(pool) == null:
+		return {}
+	return named(marks_of(pool), name)
+
+
+static func named(all: Array, name: String) -> Dictionary:
+	var found := all.filter(func(x: Dictionary) -> bool: return x.name == name)
+	return {} if found.is_empty() else found[0]
+
+
+## The masteries of a pool.
+static func masteries_of(pool: StringName) -> Array[Dictionary]:
+	var sp := NxContent.species(pool)
+	if sp == null:
+		return NxContent.tree(pool).masteries
+	return [] as Array[Dictionary] if sp.mastery.is_empty() else [sp.mastery] as Array[Dictionary]
+
+
+## What a mark does on the basic skill `base`; {} where it does not go on it.
+static func words(m: Dictionary, base: StringName) -> Dictionary:
+	return m.on.get(String(base), m.on.get(String(basic_of(base)), {}))
+
+
+## The Speed a mark gives the monster, −3 to +3: what makes an attack heavy, stronger or wider slows, what moves somebody further or gives
+## something for the next turn quickens (docs/battle/monsters.md §4).
+static func speed(m: Dictionary) -> int:
+	return int(m.get("speed", 0))
+
+
+# ---------------------------------------------------------------- a card and its marks
+
+static func id_of(base: StringName, m: Dictionary) -> StringName:
+	return StringName("%s/%s" % [base, m.name])
+
+
+## A basic skill as it is learned: with its first mark.
+static func card(base: StringName, pool: StringName, name: String) -> Dictionary:
+	var c := NxContent.card(base)
+	var m := mark(pool, name)
+	take(c, pool, m)
+	c.id = id_of(base, m)
 	return c
 
 
-## An own Surge can take upgrades too: those that ask for nothing but an attack that is announced.
-static func own_surge(c: Dictionary) -> Dictionary:
-	c.merge({basic = &"surge", elem = true, marks = {}, bears = [], got = [], ups = [], sources = []})
-	return c
-
-
-static func id_of(basic: StringName, pool: StringName) -> StringName:
-	return StringName("%s_%s" % [basic, String(pool).get_slice("_", 1)])
-
-
-## A basic skill as it is learned: with the mark of `pool`, in a few words like “Charging Strike”.
-static func card(basic: StringName, pool: StringName) -> Dictionary:
-	var c := bare(basic)
-	var mark: Dictionary = NxContent.tree(pool).mark
-	c.id = id_of(basic, pool)
-	c.name = "%s %s" % [mark.name, c.name]
-	take(c, pool, mark)
-	c.speed = 0                                # its mark belongs to it: it brings Speed only as an upgrade of another card
-	c.sources = [c.sources[0].get_slice(" · " + BattleTerms.speed_text(speed(mark)), 0)] if speed(mark) != 0 else c.sources
-	return c
-
-
-## The basic skills the mark of a pool goes on.
-static func offered(pool: StringName) -> Array[StringName]:
-	return NxMarks.BASIC.filter(func(b: StringName) -> bool: return NxContent.tree(pool).mark.on.has(String(b)))
-
-
-## The Speed an upgrade of a pool gives the monster, −3 to +3: what makes an attack heavy, stronger or wider slows, what moves somebody
-## further or gives something for the next turn quickens (docs/battle/monsters.md §4).
-static func speed(up: Dictionary) -> int:
-	return int(up.get("speed", 0))
-
-
-## Every upgrade of a pool for basic skills: its mark, the second step of it, the others. {name, on, speed}.
-static func upgrades_of(pool: StringName) -> Array[Dictionary]:
-	var t := NxContent.tree(pool)
-	return [t.mark, t.second] + t.extras
-
-
-## Puts an upgrade of a pool on a card.
-static func take(c: Dictionary, pool: StringName, up: Dictionary) -> void:
-	var t := NxContent.tree(pool)
-	var fx: Dictionary = up.on.get(String(c.basic), {})
+## Puts a mark on a card.
+static func take(c: Dictionary, pool: StringName, m: Dictionary) -> void:
+	var fx := words(m, c.base)
 	NxMarks.put(c, fx)
-	c.ups.append(up.name)
-	c.speed = int(c.get("speed", 0)) + speed(up)
-	c.category = BattleTerms.joined(c.category, categories(fx))
-	c.sources.append("%s (%s): %s" % [up.name, t.display_name, upgrade_text(t, String(c.basic), up)])
-	if up.name == t.mark.name:
-		c.bears.append(pool)
-	elif up.name != t.second.name:
-		c.got.append_array(fx.keys())
+	c.speed += speed(m)
+	var cats := categories(fx)
+	c.category = BattleTerms.joined(c.category, cats)
+	c.marked.append({name = m.name, pool = pool, text = BattleTerms.fx_text(String(c.basic), fx), cats = cats, speed = speed(m)})
+	c.name = " ".join(c.marked.slice(0, 2).map(func(its: Dictionary) -> String: return its.name) + [NxContent.skill(c.base).display_name])
 
 
-## Whether an upgrade of a pool goes on a card. The mark of the other side once; its second step where that mark is; any other once, and
-## nothing twice.
-static func fits(c: Dictionary, pool: StringName, up: Dictionary) -> bool:
-	if not c.has("basic") or not up.on.has(String(c.basic)) or up.name in c.ups:
-		return false
-	var t := NxContent.tree(pool)
-	if up.name == t.mark.name or up.name == t.second.name:
-		return c.bears.has(pool) == (up.name == t.second.name) and NxMarks.fits(c, up.on[String(c.basic)], true)
-	return NxMarks.fits(c, up.on[String(c.basic)])
+## Why a mark does not go on a card, or "".
+static func why(c: Dictionary, m: Dictionary) -> String:
+	if words(m, c.base).is_empty():
+		return "not for this skill"
+	if c.marked.any(func(its: Dictionary) -> bool: return its.name == m.name):
+		return "it has that already"
+	if c.marked.size() >= MAX_MARKS:
+		return "it has %d marks" % MAX_MARKS
+	return NxMarks.why(c, words(m, c.base))
 
 
-## The node of an upgrade for the card `c`.
-static func node(c: Dictionary, pool: StringName, up: Dictionary) -> Dictionary:
-	return {id = "%s/%s" % [c.id, up.name], name = up.name, effect = "fx", pool = String(pool), basic = String(c.basic), target = String(c.id)}
+## Whether a mark can be the first one of a skill a monster begins with.
+static func begins(m: Dictionary, base: StringName) -> bool:
+	var fx := words(m, base)
+	return not fx.is_empty() and not fx.keys().any(func(key: String) -> bool: return key in NOT_AT_START) and why(NxContent.card(base), m) == ""
 
 
-## The node that teaches a marked basic skill.
-static func card_node(basic: StringName, pool: StringName) -> Dictionary:
-	return {id = String(id_of(basic, pool)), name = card(basic, pool).name, effect = "card", pool = String(pool), basic = String(basic), target = String(id_of(basic, pool))}
+# ---------------------------------------------------------------- nodes
+
+## The node that puts a mark on the card `id`, made from `base`.
+static func mark_node(id: StringName, base: StringName, pool: StringName, m: Dictionary) -> Dictionary:
+	return {id = "%s/%s" % [id, m.name], name = m.name, effect = "mark", pool = String(pool), base = String(base), target = String(id)}
+
+
+## The node that teaches a basic skill with its first mark.
+static func card_node(base: StringName, pool: StringName, m: Dictionary) -> Dictionary:
+	return {id = String(id_of(base, m)), name = "%s %s" % [m.name, NxContent.skill(base).display_name], effect = "card", pool = String(pool), base = String(base), mark = m.name, target = String(id_of(base, m))}
 
 
 static func mastery_node(pool: StringName, m: Dictionary) -> Dictionary:
 	return {id = "%s/%s" % [pool, m.name], name = m.name, effect = "mastery", pool = String(pool), target = "", mastery = true}
 
 
-## The upgrade or the mastery of a pool by its name; {} where it is gone.
-static func named(all: Array, name: String) -> Dictionary:
-	var found := all.filter(func(x: Dictionary) -> bool: return x.name == name)
-	return {} if found.is_empty() else found[0]
+## What `n` puts on a card, its mark.
+static func mark_of(n: Dictionary) -> Dictionary:
+	return mark(StringName(n.pool), n.mark if n.effect == "card" else n.name)
 
 
-## Every node of a pool, for the overview and the categories.
-static func nodes(pool: StringName) -> Array[Dictionary]:
-	var t := NxContent.tree(pool)
-	var out: Array[Dictionary] = []
-	for b in offered(pool):
-		out.append(card_node(b, pool))
-	for id in t.cards:
-		out.append(NxContent.learn_node(id))
-	for id in t.passives:
-		out.append(NxContent.trait_node(id))
-	for up in upgrades_of(pool).slice(1):
-		for b: String in up.on:
-			out.append({id = "%s/%s/%s" % [pool, b, up.name], name = up.name, effect = "fx", pool = String(pool), basic = b, target = ""})
-	for m in t.masteries:
-		out.append(mastery_node(pool, m))
-	return out
-
-
-## What `node` says: a card as it is, an upgrade or a mastery by what it changes.
-static func text(n: Dictionary) -> String:
-	match n.effect:
-		"card": return BattleTerms.card_text(card(StringName(n.basic), StringName(n.pool)))
-		"fx":
-			var t := NxContent.tree(StringName(n.pool))
-			return upgrade_text(t, n.basic, named(upgrades_of(t.id), n.name))
-	return named(NxContent.tree(StringName(n.pool)).masteries, n.name).text
-
-
-## What an upgrade of the pool `t` does for a basic skill, its Speed last.
-static func upgrade_text(t: NxTree, basic: String, up: Dictionary) -> String:
-	var text := BattleTerms.fx_text(basic, up.on[basic], t.mark.on.get(basic, {}) if up.name == t.second.name else {})
-	return text if speed(up) == 0 else "%s · %s" % [text, BattleTerms.speed_text(speed(up))]
+static func mastery_of(n: Dictionary) -> Dictionary:
+	return named(masteries_of(StringName(n.pool)), n.name)
 
 
 ## Whether what `n` names is still in the game.
 static func known(n: Dictionary) -> bool:
-	if NxContent.tree(StringName(n.pool)) == null:
+	if NxContent.tree(StringName(n.pool)) == null and NxContent.species(StringName(n.pool)) == null:
 		return false
+	if n.effect == "mastery":
+		return not mastery_of(n).is_empty()
+	return NxContent.skill(StringName(n.base)) != null and not mark_of(n).is_empty() and not words(mark_of(n), StringName(n.base)).is_empty()
+
+
+## What `n` says: a card as it is, a mark by what it does and its Speed, a mastery by its sentence.
+static func text(n: Dictionary) -> String:
 	match n.effect:
-		"card": return offered(StringName(n.pool)).has(StringName(n.basic))
-		"fx": return named(upgrades_of(StringName(n.pool)), n.name).get("on", {}).has(n.basic)
-	return not named(NxContent.tree(StringName(n.pool)).masteries, n.name).is_empty()
+		"card": return BattleTerms.card_text(card(StringName(n.base), StringName(n.pool), n.mark))
+		"mark": return mark_text(mark_of(n), StringName(n.base))
+	return mastery_of(n).text
 
 
-## What the words of an upgrade are for (`BattleTerms.CATEGORIES`).
-const CATEGORY := {
-	"damage": "attack/damage", "heavy": "attack/damage", "shape": "attack/larger", "bigger": "attack/larger", "further": "attack/larger", "push": "others/push", "pull": "others/pull", "reach": "movement/runs",
-	"follow": "movement/steps", "back": "others/pull", "barge": "others/push", "ram": "others/push", "step": "movement/steps", "stepafter": "movement/steps", "run": "movement/runs",
-	"over": "movement/runs", "rush": "movement/runs", "rooted": "statue/guard", "passage": "movement/leaps", "join": "movement/leaps", "castle": "others/places", "trade": "others/places",
-	"through": "movement/runs", "vault": "movement/leaps", "tow": "others/pull", "shed": "terrain/block", "first": "", "throw": "others/push", "behind": "others/pull",
-	"flow": "terrain/flow", "nail": "hindering/attacks", "gather": "movement/steps", "wall": "terrain/block", "thorns": "attack/damage", "barbs": "attack/damage", "hp": "protection/hp",
-	"hpshare": "protection/hp", "cover": "protection/immune", "coverfree": "protection/immune", "cover_uses": "protection/immune", "stoke": "attack/larger", "haste": "tempo/speed", "hasteshare": "tempo/speed",
-	"gain": "tempo/ap", "root": "protection/unmoved", "anchor": "protection/unmoved", "brace": "protection/less", "spare": "protection/immune", "send": "movement/steps", "sendall": "movement/steps",
-	"again": "tempo/uses", "along": "movement/steps",
-}
+static func mark_text(m: Dictionary, base: StringName) -> String:
+	var out := BattleTerms.fx_text(String(basic_of(base)), words(m, base))
+	return out if speed(m) == 0 else "%s · %s" % [out, BattleTerms.speed_text(speed(m))]
 
 
-## The categories of what `fx` changes.
-static func categories(fx: Dictionary) -> Array[StringName]:
-	var out: Array[StringName] = []
-	for key: String in fx:
-		var c := StringName(CATEGORY.get(key.trim_prefix("more_").trim_prefix("least_").trim_prefix("if_hp_"), ""))
-		if c != &"" and not out.has(c):
-			out.append(c)
+## What a mark does on the basic skills it goes on, a line for all that it does the same on: [[basic skills], text].
+static func mark_lines(m: Dictionary) -> Array[Array]:
+	var out: Array[Array] = []
+	for key: String in m.on:
+		var line := mark_text(m, StringName(key))
+		var its := out.filter(func(x: Array) -> bool: return x[1] == line)
+		if its.is_empty():
+			out.append([[key], line])
+		else:
+			its[0][0].append(key)
 	return out
 
 
-## Of a node: an upgrade has the sign of the basic skill it is for first, then what it adds.
+# ---------------------------------------------------------------- what it is for
+
+## What the words of a mark are for (`BattleTerms.CATEGORIES`).
+const CATEGORY := {
+	"damage": "attack/damage", "heavy": "attack/damage", "hits": "attack/damage", "shape": "attack/larger", "bigger": "attack/larger", "further": "attack/larger", "push": "others/push", "pull": "others/pull",
+	"reach": "movement/runs", "cost": "tempo/cheaper", "uses": "tempo/uses", "wait": "attack/damage", "again": "tempo/uses", "spreads": "attack/larger",
+	"follow": "movement/steps", "back": "others/pull", "barge": "others/push", "pack": "movement/steps", "ram": "others/push", "step": "movement/steps", "stepafter": "movement/steps", "run": "movement/runs", "fly": "movement/runs",
+	"over": "movement/runs", "rush": "movement/runs", "stoop": "movement/leaps", "stalk": "movement/leaps", "rooted": "statue/guard", "atstatue": "statue/guard", "atcopies": "attack/larger", "join": "movement/leaps",
+	"castle": "others/places", "trade": "others/places", "mirror": "others/places", "shift": "others/places", "burrow": "terrain/block", "homeward": "movement/leaps", "advance": "movement/leaps",
+	"through": "movement/runs", "vault": "movement/leaps", "tow": "others/pull", "shed": "terrain/block", "throw": "others/push", "behind": "others/pull", "eddy": "others/pull", "blast": "others/push",
+	"flow": "terrain/flow", "wake": "terrain/flow", "moat": "terrain/flow", "steer": "terrain/flow", "carries": "terrain/flow", "block": "terrain/block", "wall": "terrain/block", "heap": "terrain/block", "pen": "terrain/block",
+	"nail": "hindering/attacks", "delay": "hindering/attacks", "usurp": "hindering/attacks", "turn": "hindering/attacks", "breakoff": "hindering/attacks", "hold": "hindering/hold", "holdround": "hindering/hold",
+	"slow": "hindering/slow", "becalm": "hindering/slow", "pilfer": "hindering/steal", "flarefall": "attack/damage", "splash": "attack/larger", "crossed": "attack/larger",
+	"gather": "movement/steps", "send": "movement/steps", "sendall": "movement/steps", "thorns": "attack/damage", "barbs": "attack/damage", "thornshare": "attack/damage",
+	"hp": "protection/hp", "nurse": "protection/hp", "feed": "protection/hp", "seed": "protection/hp", "cover": "protection/immune", "coverfree": "protection/immune", "ward": "protection/immune", "veil": "protection/immune",
+	"spare": "protection/immune", "stoke": "attack/larger", "fan": "attack/larger", "haste": "tempo/speed", "spur": "tempo/speed", "howl": "tempo/speed", "gain": "tempo/ap",
+	"root": "protection/unmoved", "rootshare": "protection/unmoved", "anchor": "protection/unmoved", "brace": "protection/less", "fleet": "movement/steps", "lead": "movement/steps", "along": "movement/steps",
+}
+## A mark that makes a skill of another kind of a basic one.
+const KINDS := {"dash": "movement/runs", "line": "statue/guard", "flood": "terrain/flow", "toll": "others/push", "flight": "movement/steps"}
+
+
+## The categories of what `fx` changes. What it costs is none of them.
+static func categories(fx: Dictionary) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for key: String in fx:
+		var all: Array = [CATEGORY.get(key.trim_prefix("more_").trim_prefix("least_"), "")]
+		match key:
+			"kind": all = [KINDS[fx.kind]]
+			"announces": all = fx.announces.keys().map(func(k: String) -> String: return NxCategory.ANNOUNCES.get(k, ""))
+			"cost", "damage":
+				if (int(fx[key]) > 0) == (key == "cost"):
+					continue
+		for c: String in all:
+			if c != "" and not out.has(StringName(c)):
+				out.append(StringName(c))
+	return out
+
+
+## Of a node: a mark has the sign of the basic skill it is for first, then what it adds.
 static func category(n: Dictionary) -> Array[StringName]:
 	match n.effect:
-		"card": return card(StringName(n.basic), StringName(n.pool)).category
-		"fx": return BattleTerms.joined(bare(StringName(n.basic)).category, categories(named(upgrades_of(StringName(n.pool)), n.name).on[n.basic]))
-	var m := named(NxContent.tree(StringName(n.pool)).masteries, n.name)
-	if m.has("effect"):
-		return NxCategory.of({effect = m.effect, target = str(m.value), value = m.value})
+		"card": return card(StringName(n.base), StringName(n.pool), n.mark).category
+		"mark": return BattleTerms.joined(NxContent.skill(StringName(n.base)).category, categories(words(mark_of(n), StringName(n.base))))
+	var m := mastery_of(n)
 	var all: Array[StringName] = []
-	for fx: Dictionary in m.on.values():
+	for fx: Dictionary in m.get("on", {}).values():
 		all.append_array(categories(fx))
+	for part: Dictionary in parts(m):
+		all.append_array(NxCategory.of(part))
 	return BattleTerms.joined([], all)
+
+
+## What a mastery, or a mark that changes the whole monster, does beside the cards, a node each: {effect, target, value}.
+static func parts(m: Dictionary) -> Array:
+	return (([m] if m.has("effect") else []) + m.get("more", [])).map(func(x: Dictionary) -> Dictionary:
+		return {effect = x.effect, target = String(x.value) if x.effect in ["trait", "learn"] else "", value = x.value})
 
 
 # ---------------------------------------------------------------- the start
 
-## The side of its first attack and the other one. The Void has one side.
-static func sides(sp: NxMonster) -> Array[StringName]:
-	if sp.element == &"":
-		return [sp.kin, sp.kin]
-	var out: Array[StringName] = [sp.kin, sp.element]
-	if sp.first_mark == &"elem":
-		out.reverse()
-	return out
-
-
-## What a monster of a species begins with besides its own thing: its first attack, and one other basic skill with the mark of the other
-## side, by chance (without `rng` the first there is). [{basic, pool}, {basic, pool}].
+## What a monster of a species begins with: its first attack and one more basic skill by chance, a mark on each (without `rng` the first there
+## is). The first mark of its own pool comes on the first attack, or on the other skill where it does not go on that; the other card has one
+## of its Kin or its Element. Without an own pool one card has a mark of its Kin and the other of its Element. [{base, pool, mark}, …].
 static func start(sp: NxMonster, rng: RandomNumberGenerator = null) -> Array[Dictionary]:
-	var pools := sides(sp)
-	var others := offered(pools[1]).filter(func(b: StringName) -> bool: return b != sp.first)
-	var second: StringName = others[rng.randi_range(0, others.size() - 1) if rng != null else 0]
-	return [{basic = sp.first, pool = pools[0]}, {basic = second, pool = pools[1]}]
+	var pick := func(items: Array) -> Variant: return items[rng.randi_range(0, items.size() - 1) if rng != null else 0]
+	var bases := basics_of(sp).filter(func(b: StringName) -> bool: return b != sp.first)
+	var own := marks_of(sp.id)
+	var first := {}
+	var second := {}
+	var sides := sp.trees.duplicate()
+	if not own.is_empty() and begins(own[0], sp.first):
+		first = {base = sp.first, pool = sp.id, mark = own[0].name}
+	elif not own.is_empty():
+		second = {base = pick.call(bases.filter(func(b: StringName) -> bool: return begins(own[0], b))), pool = sp.id, mark = own[0].name}
+	if first.is_empty():
+		var options := _begins(sides, [sp.first])
+		first = pick.call(options)
+		if sides.size() > 1:
+			sides.erase(first.pool)
+	if second.is_empty():
+		var options := _begins(sides, bases).filter(func(s: Dictionary) -> bool: return s.mark != first.mark)
+		var base: StringName = pick.call(bases.filter(func(b: StringName) -> bool: return options.any(func(s: Dictionary) -> bool: return s.base == b)))
+		second = pick.call(options.filter(func(s: Dictionary) -> bool: return s.base == base))
+	return [first, second]
+
+
+static func _begins(pools: Array, bases: Array) -> Array:
+	var out := []
+	for pool: StringName in pools:
+		for m in marks_of(pool):
+			for b: StringName in bases:
+				if begins(m, b):
+					out.append({base = b, pool = pool, mark = m.name})
+	return out

@@ -44,12 +44,12 @@ var traits: Array[StringName] = []
 var skills: Array[Dictionary] = []
 ## Indices of the skills used in this turn.
 var used: Array[int] = []
-## The announced attack: {skill, dir} and what was settled as it was announced (`NxBattle.settled`), or empty; `wait` turns longer (Stasis; `held_up`: it was once), `at` the square
+## The announced attack: {skill, dir} and what was settled as it was announced (`NxBattle.settled`), or empty; `wait`: so many turns longer (`held_up`: somebody has held it back once), `at` the square
 ## it is counted from although its Copy moves (`NxBattle._fix`).
 var pending := {}
 ## Its announced attack waits a turn longer: this turn is one as any other, but it can announce nothing.
 var delayed := false
-## The turn (`NxBattle.serial`) in which it last ran into a waiting attack of Metal.
+## The turn (`NxBattle.serial`) in which it last ran into Thorns or a barbed attack.
 var cut := 0
 ## Guarded by the tamer until its next turn begins: 1 takes no damage, 2 is not moved either.
 var guard := 0
@@ -58,19 +58,19 @@ var still := 0
 ## What a change of Speed adds in this round and in the next (haste by a mark, a slow).
 var haste := 0
 var haste_next := 0
-## Steps its own skill is wider for the rest of the battle (`grows`).
+## Sizes its skills that grow with every use are larger for the rest of the battle (`spreads`).
 var grown := 0
 ## Sizes its next attack is larger by a mark.
 var stoked := 0
-## What it does to enemy Copies as it announces an attack, whichever (`NxSkill.announces`).
+## What it does to enemy Copies as it announces an attack, whichever (`BattleTerms.announce_text`).
 var announces := {}
 ## What it does to who fells it as it falls: {damage: so much · home: 1, back to its Statue · onto: 1, onto the square of the fallen}.
 var felled := {}
-## Until its next turn an enemy Copy that comes onto a square beside it takes so much damage (Thorns, Quills).
+## Until its next turn an enemy Copy that comes onto a square beside it takes so much damage (Thorns).
 var bristling := 0
 ## Nothing moves it until its next turn begins (Root).
 var fast := false
-## Where its next skill goes out from (Take Root): the index of an own Copy or its Statue; -1: from itself.
+## Where its next skill goes out from (Strengthen of Flora): the index of an own Copy or its Statue; -1: from itself.
 var via := -1
 ## It came of a Split and does not split again.
 var sprout := false
@@ -78,9 +78,9 @@ var sprout := false
 var born := 0
 ## The next skill that strikes it deals nothing (Cover).
 var ward := false
-## Takes 1 less damage until its next turn begins (Kiln Wall).
+## Takes 1 less damage until its next turn begins.
 var brace := false
-## AP were stolen from it since its last turn began: no more than 1 a turn.
+## An AP of its next turn is gone since its last turn began, stolen or paid: no more than 1 a turn.
 var robbed := false
 ## In this turn: the free step of Pursuit was given.
 var chased := false
@@ -88,6 +88,8 @@ var chased := false
 ## skills its Copies may use no more in this battle.
 var graves: Array[Vector2i] = []
 var lost := 0
+## A Statue: the HP its next Copy has more.
+var seeds := 0
 var spent: Array[StringName] = []
 ## The masteries of its monster, for the texts alone: {name, text, traits: the passives it has by them}.
 var masteries: Array[Dictionary] = []
@@ -172,6 +174,7 @@ func copy_to(u: NxUnit) -> NxUnit:
 	if not (graves.is_empty() and u.graves.is_empty()):
 		u.graves = graves.duplicate()
 	u.lost = lost
+	u.seeds = seeds
 	if not (spent.is_empty() and u.spent.is_empty()):
 		u.spent = spent.duplicate()
 	return u

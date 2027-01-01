@@ -13,4 +13,3 @@ kin = &"kin_scaled"
 element = &"elem_wind"
 speed = 50
 first = &"strike"
-first_mark = &"kin"

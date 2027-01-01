@@ -1,6 +1,6 @@
 class_name SkillSigns
 extends RefCounted
-## The signs of a skill, an upgrade or a passive (`BattleTerms.SIGNS`) as every screen shows them: in the battle, the tree, the setup, the
+## The signs of a skill, a mark or a passive (`BattleTerms.SIGNS`) as every screen shows them: in the battle, the tree, the setup, the
 ## Skill Kit and the overview. First the basic skill, then what it does besides; the one of an announced attack is red. Each says in its
 ## tooltip what it stands for.
 
@@ -11,6 +11,23 @@ const STATES := {
 	&"rooted": ["Rooted", "nothing moves it"],
 	&"held": ["Held", "cannot step in its next turn, or in this one"],
 }
+
+## The colour of the pool a mark comes from: a Kin, an Element, everybody's, the own one of a species.
+const SOURCES := {"kin": UiTheme.GOOD, "elem": Color(0.78, 0.69, 0.91), "general": UiTheme.TEXT, "own": UiTheme.ACCENT}
+
+
+static func source_color(pool: StringName) -> Color:
+	return SOURCES.get(String(pool).get_slice("_", 0), SOURCES.own)
+
+
+## A card as `CardLines` has it, in BBCode: every mark with its sign, its name in the colour of its pool.
+static func card_text(c: Dictionary) -> String:
+	var lines: Array = [CardLines.facts(c)] + CardLines.base(c)
+	for its: Dictionary in c.get("marked", []):
+		lines.append("%s[color=#%s]%s[/color]: %s" % [text(its.cats.slice(0, 1), 18), source_color(its.pool).to_html(false), its.name, its.text])
+	if int(c.get("speed", 0)) != 0:
+		lines.append(BattleTerms.speed_text(c.speed))
+	return "\n   + ".join(lines)
 
 
 ## Those of `STATES` that are in force on `u`.

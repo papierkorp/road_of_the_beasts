@@ -6,10 +6,8 @@
 script = ExtResource("1")
 id = &"elem_wind"
 display_name = "Wind"
-special = "Further."
-mark = {"name": "Reaching", "on": {"strike": {"shape": "long"}, "surge": {"shape": "long"}, "push": {"shape": "long"}, "pull": {"shape": "long"}, "move": {"reach": 1}}}
-second = {"name": "Reaching II", "on": {"strike": {"shape": "long"}, "surge": {"shape": "long"}, "push": {"shape": "long"}, "pull": {"shape": "long"}, "move": {"reach": 1}}}
-extras = Array[Dictionary]([{"name": "Slipstream", "on": {"surge": {"step": 1}}, "speed": 1}, {"name": "Gale", "on": {"push": {"push": 1}}, "speed": 1}, {"name": "Draught", "on": {"pull": {"pull": 1}}, "speed": 1}, {"name": "Veer", "on": {"move": {"step": 1}}, "speed": 1}])
-cards = Array[StringName]([&"tailwind"])
+special = "Movement, for itself and for all its own."
+basics = Array[StringName]([&"strengthen_movement"])
+marks = Array[Dictionary]([{"name": "Fleet", "on": {"strike": {"fleet": 1}, "surge": {"fleet": 1}, "push": {"fleet": 1}, "pull": {"fleet": 1}, "move": {"fleet": 1}, "swap": {"fleet": 1}, "place": {"fleet": 1}}, "speed": 1}, {"name": "Lifting", "on": {"strike": {"lead": 1}, "surge": {"lead": 1}, "push": {"lead": 1}, "pull": {"lead": 1}, "move": {"lead": 1}, "swap": {"lead": 1}, "place": {"lead": 1}, "strengthen": {"lead": 1}}, "speed": 1}, {"name": "Sweeping", "on": {"strike": {"sendall": 1}, "surge": {"sendall": 1}, "push": {"sendall": 1}, "move": {"sendall": 1}}, "speed": 1}, {"name": "Becalming", "on": {"strike": {"becalm": 1}, "surge": {"becalm": 1}, "push": {"becalm": 1}, "pull": {"becalm": 1}}, "speed": 1}])
 passives = Array[StringName]([&"breeze"])
-masteries = Array[Dictionary]([{"name": "Storm", "text": "every push and pull moves 1 further", "on": {"strike": {"more_push": 1, "more_pull": 1, "more_ram": 1}, "surge": {"more_push": 1, "more_pull": 1, "more_ram": 1}, "push": {"more_push": 1, "more_pull": 1, "more_ram": 1}, "pull": {"more_push": 1, "more_pull": 1, "more_ram": 1}, "move": {"more_push": 1, "more_pull": 1, "more_ram": 1}}}, {"name": "Horizon", "text": "every Strike and every Surge reaches 1 square further", "on": {"strike": {"further": 1}, "surge": {"further": 1}}}])
+masteries = Array[Dictionary]([{"name": "Tempest", "text": "every card sends each other own Copy 1 square the way it faces", "on": {"strike": {"least_sendall": 1}, "surge": {"least_sendall": 1}, "push": {"least_sendall": 1}, "pull": {"least_sendall": 1}, "move": {"least_sendall": 1}, "swap": {"least_sendall": 1}, "place": {"least_sendall": 1}}}, {"name": "Horizon", "text": "every Strike and every Surge reaches 1 square further", "on": {"strike": {"further": 1}, "surge": {"further": 1}}}])

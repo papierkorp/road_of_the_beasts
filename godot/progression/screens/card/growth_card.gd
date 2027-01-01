@@ -357,11 +357,11 @@ func _stats(parent: Control, g: Dictionary) -> void:
 	var u := NxBuild.monster(g)
 	parent.add_child(UiTheme.label("%d HP · %d AP · %d Power\n%d Movement · %d Speed" % [u.max_hp, u.max_ap, u.power, u.movement, u.speed], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
 	parent.add_child(UiTheme.title("In battle", 24))
-	var own := NxContent.own_card(NxContent.species(g.species))
-	for c in ([own] if own.get("kind", &"") == &"passive" else []) + u.skills:      # an own thing that is no card stands here too
-		var skill := UiTheme.label(BattleTerms.skill_name(c) + (" · its own" if c.has("own") else ""), UiTheme.TEXT_SIZE, UiTheme.TEXT, true)
+	var own := NxContent.species(g.species).passive
+	for c in ([NxContent.card(own)] if own != &"" else []) + u.skills:      # its own passive stands here too
+		var skill := UiTheme.label(BattleTerms.skill_name(c) + (" · its own" if c.id == own else ""), UiTheme.TEXT_SIZE, UiTheme.TEXT, true)
 		skill.mouse_filter = Control.MOUSE_FILTER_STOP
-		skill.tooltip_text = "\n".join([CardLines.text(c)] + c.get("sources", []))
+		skill.tooltip_text = "\n".join([CardLines.text(c)] + c.marked.map(func(its: Dictionary) -> String: return "%s: a mark of %s" % [its.name, NxBasics.pool_name(its.pool)]))
 		parent.add_child(skill)
 	for its in u.masteries:
 		var mastery := UiTheme.label("Mastery · " + its.name, UiTheme.SMALL, UiTheme.GOOD, true)
@@ -369,7 +369,7 @@ func _stats(parent: Control, g: Dictionary) -> void:
 		mastery.tooltip_text = its.text
 		parent.add_child(mastery)
 	for id in CardLines.free_traits(u):
-		if own.get("gives", {}).get("trait", "") == String(id):
+		if NxContent.gives_of(NxContent.species(g.species)).get("trait", "") == String(id):
 			continue
 		var trait_label := UiTheme.label(BattleTerms.TRAITS[id][0], UiTheme.SMALL, UiTheme.GOOD, true)
 		trait_label.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -384,7 +384,7 @@ func _drawn_tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	var under := _row(parent, 24)
 	under.custom_minimum_size.y = 126
 	var info := UiTheme.label("Point to an entry to see its effect.", UiTheme.SMALL, UiTheme.TEXT, true)
-	var then := UiTheme.label("", UiTheme.SMALL, UiTheme.TEXT, true)      # the card an upgrade makes, beside what it does
+	var then := UiTheme.label("", UiTheme.SMALL, UiTheme.TEXT, true)      # the card a mark makes, beside what it does
 	for l: Label in [info, then]:
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -443,6 +443,8 @@ func _drawn_tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 					b.add_theme_stylebox_override("disabled", box)
 				var ink := UiTheme.GOOD if learned else UiTheme.WARN if locked else UiTheme.DIM
 				b.add_theme_color_override("font_disabled_color", ink)
+				if entry.node.has("pool") and not b.disabled:      # where it comes from
+					b.add_theme_color_override("font_color", SkillSigns.source_color(StringName(entry.node.pool)))
 				if entry.has("gives"):
 					_sides(b, entry, 0.4 if shut != "" else 0.8 if b.disabled and not learned else 1.0)
 				else:
@@ -519,20 +521,16 @@ static func _categories_of(entry: Dictionary) -> Array[StringName]:
 
 ## The card an entry changes as it would be then; {} where the monster has not got it.
 static func _changed(g: Dictionary, entry: Dictionary) -> Dictionary:
-	if entry.kind != "change" or entry.on == &"":
+	if entry.kind != "mark":
 		return {}
 	var with: Array = g.choices if g.choices.has(entry) else g.choices + [entry]
 	var found := NxBuild.monster(g.merged({choices = with}, true)).skills.filter(func(c: Dictionary) -> bool: return c.id == entry.on)
 	return {} if found.is_empty() else found[0]
 
 
-## What an entry is called on its button: an upgrade with the card it is for.
+## What an entry is called on its button: a mark with the card it goes on.
 static func _entry_name(entry: Dictionary) -> String:
-	if entry.kind != "change" or entry.on == &"" or entry.name.contains(NxDrawnTree.card_name(entry)):
-		return entry.name
-	if entry.name.ends_with(" II"):               # the second step of the mark the card is named after
-		return NxDrawnTree.card_name(entry) + " II"
-	return entry.name + " · " + NxDrawnTree.card_name(entry)
+	return entry.name + " · " + NxDrawnTree.card_name(entry) if entry.kind == "mark" else entry.name
 
 
 func _tree_detail(g: Dictionary, entry: Dictionary, locked: bool, why: String) -> String:
@@ -543,10 +541,12 @@ func _tree_detail(g: Dictionary, entry: Dictionary, locked: bool, why: String) -
 		detail += " · Talent"
 	if not _categories_of(entry).is_empty():
 		detail += " — " + ", ".join(_categories_of(entry).map(BattleTerms.category_text))
+	if entry.node.has("pool"):
+		detail += " · of " + NxBasics.pool_name(StringName(entry.node.pool))
 	if not entry.node.is_empty():
 		detail += "\n" + NxContent.node_text(entry.node)
 		if g.tree.any(func(k: Dictionary) -> bool: return entry.id in k.get("without", [])):
-			detail += "\nNo ● upgrade later: its knot is full"
+			detail += "\nNo ● mark for it later: its knot is full"
 	elif entry.has("gives"):
 		detail += "\n" + NxStats.KIND_TEXT[entry.gain] + ("" if entry.get("most", {}).is_empty() else ", for good")
 	if why != "":
@@ -575,17 +575,13 @@ func _tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	_tree_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
 	_nodes.clear()
 	rows.add_theme_constant_override("separation", 14)
-	# the chains: what hangs on one another, and the two of an either-or, share a row; single nodes share the first
+	# the chains: what hangs on one another shares a row; single nodes share the first
 	var chains := {"": []}
 	var root_of := {}
 	for n: Dictionary in plain:
 		var key := ""
 		if root_of.has(n.needs):
 			key = root_of[n.needs]
-		elif root_of.has(n.get("either", "")):
-			key = root_of[n.either]
-		elif n.has("either"):
-			key = n.id
 		elif plain.any(func(o: Dictionary) -> bool: return o.needs == n.id):
 			key = n.id
 		root_of[n.id] = key
@@ -641,7 +637,7 @@ func _node(parent: Control, g: Dictionary, n: Dictionary, fits: Dictionary) -> v
 	var name := UiTheme.label(n.name, UiTheme.TEXT_SIZE, UiTheme.TEXT if has or why == "" else UiTheme.DIM, true)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(name)
-	var tag := UiTheme.label("✓" if has else "either-or" if n.has("either") else "", UiTheme.TEXT_SIZE, UiTheme.GOOD if has else UiTheme.ACCENT if why == "" else UiTheme.DIM)
+	var tag := UiTheme.label("✓" if has else "", UiTheme.TEXT_SIZE, UiTheme.GOOD if has else UiTheme.ACCENT if why == "" else UiTheme.DIM)
 	tag.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	head.add_child(tag)
 	_categories(col, NxCategory.of(n))

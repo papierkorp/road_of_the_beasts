@@ -13,4 +13,3 @@ kin = &"kin_swarm"
 element = &"elem_earth"
 speed = 72
 first = &"strike"
-first_mark = &"elem"

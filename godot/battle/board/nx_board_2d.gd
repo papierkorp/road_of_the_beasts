@@ -456,8 +456,8 @@ func _draw_plate(n: Node2D, u: NxUnit) -> void:
 	var tag := u.name.get_slice(" ", u.name.get_slice_count(" ") - 1)
 	if not tag.is_valid_int():
 		tag = ""
-	if not u.pending.is_empty():
-		tag += "⚡"
+	if not u.pending.is_empty():              # with the turns it still waits, where that is more than one
+		tag += "⚡" if battle.turns_left(u) == 1 else " ⚡%d" % battle.turns_left(u)
 	var bar := Rect2(-w / 2.0, y, w, _t * 0.1)
 	if _acts(u):                              # who acts: its HP in gold
 		n.draw_rect(bar.grow(5), UiTheme.INK)

@@ -615,10 +615,10 @@ func _square_text(c: Vector2i) -> String:
 		var col: String = UiTheme.SIDE_TEXT[u.side].to_html(false)
 		if not u.pending.is_empty() and c in b.pending_area(u):
 			var card := b.pending_card(u)
-			var what := "%d dmg to a Copy, %d Power from a Statue" % [b.skill_damage(u, card), maxi(b.HIT_POWER, int(card.get("hits", 1)))] if int(card.damage) > 0 else "no damage"
+			var what := "%d dmg to a Copy, %d Power from a Statue" % [b.skill_damage(u, card), maxi(b.HIT_POWER, int(card.hits))] if int(card.damage) > 0 else "no damage"
 			if int(card.push) != 0:
 				what += ", %s %d" % ["pushes" if int(card.push) > 0 else "pulls", absi(int(card.push))]
-			lines.append("[color=#%s][b]%s[/b] of %s[/color] · %s" % [col, card.name, u.name, what])
+			lines.append("[color=#%s][b]%s[/b] of %s[/color] · %s · acts %s" % [col, card.name, u.name, what, _when(u)])
 		elif c in b.pending_light(u):
 			lines.append("[color=#%s][b]%s[/b] of %s[/color] · light mark: 1 dmg to a Copy" % [col, b.pending_card(u).name, u.name])
 	for bolt in b.bolts:
@@ -629,6 +629,11 @@ func _square_text(c: Vector2i) -> String:
 	return "\n%s\n[color=#%s]This square[/color]\n%s" % [UiTheme.parting(), UiTheme.ACCENT.to_html(false), "\n".join(lines)]
 
 
+## When the attack that waits acts.
+func _when(u: NxUnit) -> String:
+	return "in its next turn" if b.turns_left(u) == 1 else "in %d turns of it" % b.turns_left(u)
+
+
 ## The direction a tapped square stands for: the side of the monster it lies on; on a diagonal, the direction
 ## whose squares hold it.
 func _dir_for(c: Vector2i) -> int:
@@ -637,7 +642,7 @@ func _dir_for(c: Vector2i) -> int:
 	if here.x >= 0:
 		return 0 if c == here else -1
 	var card: Dictionary = u.skills[_aim_skill]
-	if card.has("marks"):          # its squares lie round its Statue or another own Copy
+	if NxMarks.has(card, "rooted") > 0:          # its squares lie round its Statue or another own Copy
 		for dir in 4:
 			if NxMarks.source(b, u, card, dir) >= 0 and c in b.area(u, card, dir):
 				return dir
@@ -666,17 +671,17 @@ func _choices() -> Array[Vector2i]:
 	return [] as Array[Vector2i] if _aim_skill < 0 or _aim_dir < 0 else b.picks(b.active(), b.active().skills[_aim_skill])
 
 
-## Every square a Move can end on, if it may begin elsewhere than at its Copy, each with one way there: from its Copy if that reaches it.
+## Every square a Move or a Swap can end on, if it may go elsewhere than ahead, each with one way there: from its Copy if that reaches it.
 func _find_ways(i: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var u := b.active()
 	var card: Dictionary = u.skills[i]
-	if card.kind != &"move" or not card.has("marks"):
+	if not NxMarks.places(card) or b.picks(u, card).is_empty():
 		return out
 	var st: NxUnit = b.units[u.copy_of] if u.copy_of >= 0 else null
 	for start in b.picks(u, card):
-		var goes := start == u.pos or st != null and start == st.pos
-		for dir in 4 if goes else 1:                # beside another own Copy it only comes to stand
+		var goes: bool = start == u.pos or card.kind == &"move" and st != null and start == st.pos
+		for dir in 4 if goes else 1:                # elsewhere it only comes to stand
 			var p := b.preview(i, dir, start)
 			var end := p.units[u.index].pos
 			if not p.units[u.index].alive or end == u.pos or out.any(func(w: Dictionary) -> bool: return w.end == end):
@@ -722,9 +727,9 @@ func _pick_skill(i: int) -> void:
 	_aim_seal = false
 	_aim_tamer = -1
 	_aim_skill = i
-	_aim_fixed = b.active().skills[i].kind in BattleTerms.PICK_KINDS      # a square alone, no direction
+	_aim_fixed = false
 	_aim_at = NxBattle.NOWHERE
-	_aim_dir = 0 if _aim_fixed or _own_square(b.active().skills[i]).x >= 0 else -1          # it faces nowhere
+	_aim_dir = 0 if _own_square(b.active().skills[i]).x >= 0 else -1          # it faces nowhere
 	_ways = _find_ways(i)
 	_refresh()
 
@@ -998,7 +1003,7 @@ func _refresh() -> void:
 		if q.held == 1 or q.held == 2:
 			l.text += "  held"
 		if not q.pending.is_empty():
-			l.text += "  ⚡ %s" % q.skills[q.pending.skill].name
+			l.text += "  ⚡%s %s" % ["" if b.turns_left(q) == 1 else str(b.turns_left(q)), q.skills[q.pending.skill].name]
 		l.clip_text = true
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		l.mouse_filter = Control.MOUSE_FILTER_STOP          # the pointer on a line shows that monster
@@ -1016,7 +1021,7 @@ func _refresh() -> void:
 	for i in u.skills.size():
 		var card: Dictionary = u.skills[i]
 		var x := Button.new()
-		x.add_child(_skill_face(card, b.cost_of(u, i), not mine or not b.can_use(i), i == _aim_skill, b.uses_left(u, card), "" if b.can_pay(u) or not card.get("price", false) else BattleTerms.PRICE_SHUT))
+		x.add_child(_skill_face(card, card.cost, not mine or not b.can_use(i), i == _aim_skill, b.uses_left(u, card), NxMarks.price_why(b, u, card)))
 		x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		x.custom_minimum_size = Vector2(0, 60)
 		x.toggle_mode = true
@@ -1119,11 +1124,6 @@ func _refresh() -> void:
 				if taken:
 					aim.cells = w.path + [w.end]
 					_foresee(b.preview(_aim_skill, _aim_dir, _aim_at), aim)
-		elif card.kind in BattleTerms.PICK_KINDS:
-			aim.dirs = [_choices()]
-			if _aim_at.x >= 0:
-				aim.cells = [_aim_at]
-				_foresee(b.preview(_aim_skill, 0, _aim_at), aim)
 		elif _aim_dir >= 0:
 			if card.kind == &"surge":
 				card = card.merged(b.settled(u, card))
@@ -1138,7 +1138,7 @@ func _refresh() -> void:
 				var way := b.area(u, card, dir)
 				if not way.is_empty():
 					aim.drifts.append([way[-1]] + b.drift(u, way[-1]))
-		if card.has("marks") and card.kind != &"move":      # it goes out from its Statue or another own Copy
+		if card.kind != &"move":      # it goes out from its Statue or another own Copy
 			aim.ways = []
 			for dir in [_aim_dir] if _aim_dir >= 0 else range(4):
 				var from := NxMarks.source(b, u, card, dir)
@@ -1247,12 +1247,11 @@ func _card_text(u: NxUnit) -> String:
 		if u.stoked > 0:
 			t += "Its next attack: %d larger\n" % u.stoked
 		if u.grown > 0:
-			t += "Its own skill is %d wider\n" % u.grown
+			t += "What grows by being used is %d larger\n" % u.grown
 		if u.boost != 0:
 			t += "%+d AP in its next turn\n" % u.boost
 	if not u.pending.is_empty():
-		t += "[color=#%s]Announced: %s, %s%s%s[/color]\n" % [col, u.skills[u.pending.skill].name, "facing " + NxBattle.DIR_NAMES[u.pending.dir],
-				" · acts a turn later" if int(u.pending.get("wait", 0)) > 0 else "", " · stays on its squares" if u.pending.has("at") else ""]
+		t += "[color=#%s]Announced: %s, facing %s · acts %s%s[/color]\n" % [col, u.skills[u.pending.skill].name, NxBattle.DIR_NAMES[u.pending.dir], _when(u), " · stays on its squares" if u.pending.has("at") else ""]
 	var name := "[color=#%s][b]%%s[/b][/color]" % UiTheme.ACCENT.to_html(false)      # the names stand out from what they do
 	var free := CardLines.free_traits(u)
 	if not u.masteries.is_empty() or not free.is_empty() or not u.announces.is_empty():
@@ -1265,7 +1264,7 @@ func _card_text(u: NxUnit) -> String:
 	if not u.skills.is_empty():
 		t += "\n"
 	for card in u.skills:
-		t += name % BattleTerms.skill_name(card) + "  " + CardLines.text(card) + "\n"
+		t += name % BattleTerms.skill_name(card) + "  " + SkillSigns.card_text(card) + "\n"
 	return t
 
 

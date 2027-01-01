@@ -20,12 +20,12 @@ extends SceneTree
 #   kin=a element=a   draws only monsters of that Kin or Element (`stone`, `water`)
 #   talent=n          the talent, 1 to 3
 #   plan=a[:b]        how a side chooses in its trees: `any` (one of the two ways of `Growth.WAYS`), `way1`, `way2`, `random`
-#   take=id+id[:…]    entries every monster of a side takes, by the ids of the lines `TALLY entry` of `detail`: a skill `learn_pounce`, an entry
-#                     of the body `body_ap2` (`NxStats.BODY`), an upgrade (the card and the upgrade), `own_mastery`. Each mention is one knot.
+#   take=id+id[:…]    entries every monster of a side takes, by the ids of the lines `TALLY entry` of `detail`: a skill with its first mark `strike/Charging`, an entry
+#                     of the body `body_ap2` (`NxStats.BODY`), a mark on a card `strike/Charging/Fierce`, a mastery (its pool and its name) `emberfang/Terrible Roar`. Each mention is one knot.
 #                     All other knots go by the plan. Where the tree did not offer them all, up to its rank, it is drawn anew
 #                     (same species and talent) until it does, so the monster is always one the rules allow.
 #                     A species that cannot have an entry at this rank plays without it; `TAKEN` counts who has it.
-#   ban=id+id[:…]     entries no monster of a side takes; an id that ends in `*` bans all that begin so (`strike_*`). A tree with
+#   ban=id+id[:…]     entries no monster of a side takes; an id that ends in `*` bans all that begin so (`strike/*`). A tree with
 #                     nothing else at a knot is drawn anew.
 #                     ⌂ entries stay shut here, as nobody has a home; the same entries are ordinary ones in other trees.
 #                     An error, before the first battle: an id no tree has, an entry to take that no species drawn can have at
@@ -41,7 +41,7 @@ extends SceneTree
 #   Another base value for both sides, to try it; without them the rules as they stand:
 #   hp=n power=n      the HP and the Power a monster starts with (2, 1), 1 at least; its tree is drawn for that start
 #   fall=n            the Power a fallen Copy takes from its Statue (1)
-#   strike=n          the damage of every Strike and every own attack at once before its upgrades (1)
+#   strike=n          the damage of every Strike before its marks (1)
 #   replace=n         the rounds until the next Copy comes (2)
 #   trace             prints what happens in every battle, line by line
 # Lines besides `ROW`: `TEAM <side or team> <style> <level> | battles | wins | Copies it felled | Power it took by announcements | by

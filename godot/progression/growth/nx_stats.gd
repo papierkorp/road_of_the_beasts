@@ -4,7 +4,7 @@ extends RefCounted
 
 const FIELDS := ["hp", "movement", "ap", "power"]
 const LABELS := ["HP", "Movement", "AP", "Power"]
-## The start: 2 HP and 1 Power; the whole start is changed here (`tools/sim.gd` tries others), 1 HP and 1 Power at least. Then the most a stat can be, whatever gives it, and the least a
+## The start of a species whose data says nothing else (`NxMonster.start`): 2 HP and 1 Power; the whole start is changed here (`tools/sim.gd` tries others), 1 HP and 1 Power at least. Then the most a stat can be, whatever gives it, and the least a
 ## body knot leaves of it.
 static var LEAST: Array = [2, 1, 2, 1]
 const MOST := [10, 3, 5, 4]
@@ -24,8 +24,8 @@ const BODY: Array[Dictionary] = [
 	{id = "body_ap1_move1", kind = "trade", favours = "ap", gives = {ap = 1, movement = 1, hp = -2}},
 	{id = "body_ap2_limit", kind = "limit", favours = "ap", gives = {ap = 2}, most = {hp = 5}},
 ]
-## How often each kind stands at a body knot, before the weights of the species. A limit stands apart: in so many of 100 trees, at the
-## last body knot.
+## How often each kind stands at a body knot, before the weights of the species. A limit stands apart: in so many of 100 trees as a third
+## entry of the last body knot, where it can take something from somebody.
 const KINDS := {single = 1.0, double = 1.0, trade = 2.0, limit = 1.0}
 const LIMIT_TREES := 25
 const KIND_TEXT := {single = "One stat", double = "Two stats at once", trade = "A trade: more of one, less of another", limit = "More of one and a limit for another"}
@@ -36,9 +36,9 @@ const COPY_AP := -1
 const GAINS := [[1, 0, 0, 0], [1, 0, 1, 0], [1, 0, 0, 0]]
 
 
-## The stats of a monster at `stage` (1 to 4) before its choices and its body.
-static func natural(stage: int) -> Array:
-	var out := LEAST.duplicate()
+## The stats of a monster of the species `sp` at `stage` (1 to 4) (without one: of most of them) before its choices and its own passive.
+static func natural(stage: int, sp: NxMonster = null) -> Array:
+	var out := FIELDS.map(func(key: String) -> int: return (sp.start if sp != null else {}).get(key, LEAST[FIELDS.find(key)]))
 	for gain: Array in GAINS.slice(0, stage - 1):
 		for i in FIELDS.size():
 			out[i] += gain[i]

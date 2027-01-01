@@ -4,12 +4,13 @@
 
 [resource]
 script = ExtResource("1")
-id = &"mirrorwalk"
-display_name = "Mirror Walk"
-kind = &"exchange"
+id = &"swap"
+display_name = "Swap"
+kind = &"strike"
 category = Array[StringName]([&"others/places"])
 cost = 1
 damage = 0
 push = 0
-shape = &"front"
+shape = &"line2"
 reach = 0
+words = {"first": 1, "trade": 1}

@@ -435,7 +435,7 @@ static func _choices(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> Arra
 	var all := b.picks(u, card)
 	if all.is_empty():
 		return [NxBattle.NOWHERE]
-	if card.kind == &"move":                  # from where it stands; from its Statue; beside another own Copy, whatever way it faces
+	if NxMarks.places(card):                  # from where it stands; from its Statue; somewhere else, whatever way it faces
 		var st := b._statue_of(u)
 		var out: Array[Vector2i] = all.filter(func(c: Vector2i) -> bool: return c == u.pos or st != null and c == st.pos)
 		return out + _nearest(b, u, all.filter(func(c: Vector2i) -> bool: return not out.has(c))).slice(0, 2 if dir == 0 else 0)
@@ -455,34 +455,32 @@ static func _nearest(b: NxBattle, u: NxUnit, all: Array[Vector2i]) -> Array[Vect
 	return all
 
 
-## Marks that do something though the card hits nobody: whatever way it faces, and the way it faces.
-const GIVE: Array[String] = ["hp", "cover", "thorns", "stoke", "haste", "gain", "root", "step", "wall"]
-const GIVE_AHEAD: Array[String] = ["run", "send", "sendall", "gather"]
+## Words that do something though the card hits nobody: whatever way it faces, and the way it faces.
+const GIVE: Array[String] = ["hp", "nurse", "feed", "seed", "cover", "ward", "veil", "thorns", "thornshare", "stoke", "fan", "haste", "spur", "howl", "gain", "root", "rootshare", "brace", "step", "fleet", "lead",
+		"wall", "heap", "moat", "blast", "eddy", "holdround", "shift", "homeward"]
+const GIVE_AHEAD: Array[String] = ["run", "fly", "stalk", "send", "sendall", "pack", "gather", "wake", "steer", "block", "advance"]
 
 
 ## Skips what can do nothing: a strike with nobody in it, an announcement or terrain nobody stands near.
 static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
-	if card.kind in BattleTerms.SELF_KINDS or card.kind in BattleTerms.PICK_KINDS:
+	if card.kind in BattleTerms.SELF_KINDS:
 		return dir == 0                       # they face nowhere
 	if card.kind == &"move":
 		return not NxMarks.path(b, u, card, dir).is_empty() or not b.picks(u, card).is_empty()
 	var squares := b.area(u, card, dir)
 	if squares.is_empty():
 		return false
-	if card.kind in [&"dash", &"tide", &"flight"]:
+	if card.kind in [&"dash", &"flight"]:
 		return true
-	if card.kind == &"strike" and card.has("marks") \
-			and (GIVE_AHEAD.any(func(word: String) -> bool: return NxMarks.has(card, word) > 0) or dir == 0 and GIVE.any(func(word: String) -> bool: return NxMarks.has(card, word) > 0)):
+	if card.kind != &"surge" \
+			and (dir == 0 and NxMarks.places(card) and not b.picks(u, card).is_empty() or GIVE_AHEAD.any(func(word: String) -> bool: return NxMarks.has(card, word) > 0) or dir == 0 and GIVE.any(func(word: String) -> bool: return NxMarks.has(card, word) > 0)):
 		return true
 	if dir > 0 and _faces_nowhere(card):
 		return false
 	var others := squares.filter(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c) != u)
 	match card.kind:
 		&"line", &"flood": return others.any(func(c: Vector2i) -> bool: return b.unit_at(c).side != u.side and not b.unit_at(c).statue)
-		&"toll", &"gate": return others.any(func(c: Vector2i) -> bool: return not b.unit_at(c).statue)
-		&"breakoff": return others.any(func(c: Vector2i) -> bool: return b.unit_at(c).side != u.side and not b.unit_at(c).pending.is_empty())
-		&"usurp": return b._waiting_in(u, card, dir) != null
-		&"turn", &"delay": return others.any(func(c: Vector2i) -> bool: return not b.unit_at(c).pending.is_empty())      # only where an announced attack stands
+		&"toll": return others.any(func(c: Vector2i) -> bool: return not b.unit_at(c).statue)
 		&"strike":
 			if not others.is_empty():
 				return true
@@ -499,17 +497,19 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 static func _faces_nowhere(card: Dictionary) -> bool:
 	if card.kind in BattleTerms.BOARD_KINDS:
 		return true
-	return card.kind in [&"surge", &"strike", &"breakoff"] and card.shape in BattleTerms.OUTWARD and not NxBattle.does(card, &"stoop") and not NxBattle.does(card, &"advance") \
-			and not ["run", "rush", "send", "sendall", "gather", "flow", "follow", "back", "trade", "throw", "behind", "rooted"].any(func(word: String) -> bool: return NxMarks.has(card, word) > 0)
+	return card.kind in [&"surge", &"strike"] and card.shape in BattleTerms.OUTWARD \
+			and not (GIVE_AHEAD + ["rush", "stoop", "flow", "follow", "back", "trade", "throw", "behind", "rooted", "turn", "usurp"]).any(func(word: String) -> bool: return NxMarks.has(card, word) > 0)
 
 
 ## Whether skill `i` of the active Copy, used at once this way, would change nothing on the board. What waits, what is for its
 ## own Copy and what takes a square of its choice is not asked.
 static func idle(b: NxBattle, i: int, dir: int) -> bool:
 	var card: Dictionary = b.active().skills[i]
-	if card.kind in [&"surge", &"usurp"] or card.kind in BattleTerms.SELF_KINDS or card.kind in BattleTerms.PICK_KINDS:
+	if card.kind == &"surge" or card.kind in BattleTerms.SELF_KINDS or NxMarks.places(card) and not b.picks(b.active(), card).is_empty():
 		return false
-	return _key(b.preview(i, dir)) == _key(b)
+	var after := b.preview(i, dir)
+	after.active().used = b.active().used      # that it was used is no change
+	return _key(after) == _key(b)
 
 
 ## All that tells two positions of one turn apart but the AP and Movement left, compared by value: no two different ones
@@ -525,7 +525,7 @@ static func _key(b: NxBattle) -> Array:
 			continue
 		if x.statue:                            # it has no turn: what only a turn uses says nothing about it
 			key.append([x.index, x.alive, x.pos, x.hp, x.max_hp, x.guard, x.still, x.held, x.shoved, x.ward, x.brace, x.grown, x.graves if x.graves else null,
-				x.spent if x.spent else null, x.pending if x.pending else null, x.next_copy, x.lost, x.called, x.copies, x.copy_rounds, x.power])
+				x.spent if x.spent else null, x.pending if x.pending else null, x.next_copy, x.lost, x.called, x.copies, x.copy_rounds, x.power, x.seeds])
 			continue
 		var used: Variant = null
 		if x.used.size() > 0:
@@ -575,7 +575,7 @@ static func score(b: NxBattle, side: int) -> float:
 		var mine := u.side == side
 		var sign := 1.0 if mine else -1.0
 		if u.statue:
-			total += (STATUE + POWER * u.hp) * sign
+			total += (STATUE + POWER * u.hp + 0.5 * HEALTH * u.seeds) * sign
 			if edge_near and b.on_edge(u.pos):
 				total -= 50.0 * sign
 			continue
@@ -600,7 +600,7 @@ static func score(b: NxBattle, side: int) -> float:
 				for t: NxUnit in [on.get(c), ghosts.get(c)]:
 					if t == null or t == u:
 						continue
-					total += _held(b, t, dmg, side, u.index, when, risk, int(card.get("hits", 1))) * (1.0 if t.side != side else -1.0) * (0.5 if int(u.pending.get("wait", 0)) > 0 else 1.0)
+					total += _held(b, t, dmg, side, u.index, when, risk, int(card.hits)) * (1.0 if t.side != side else -1.0) * (0.5 if int(u.pending.get("wait", 0)) > 0 else 1.0)
 			for c in b.light_area(u, card, u.pending.dir):
 				var t: NxUnit = on.get(c)
 				if t != null and t != u and not t.statue:
@@ -725,7 +725,7 @@ static func _strikes(u: NxUnit) -> Array[int]:
 		if c.kind != &"dash":
 			for o: Vector2i in BattleTerms.SHAPES.get(c.shape, []):
 				reach = maxi(reach, absi(o.x) + absi(o.y))
-		reach += NxMarks.has(c, "run")
+		reach += NxMarks.has(c, "run") + NxMarks.has(c, "fly") + NxMarks.has(c, "stalk")
 		out[0] = maxi(out[0], blow)
 		out[1] = maxi(out[1], u.movement + u.max_ap - int(c.cost) + maxi(1, reach))
 	_biting[key] = out

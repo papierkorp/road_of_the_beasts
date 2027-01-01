@@ -13,4 +13,3 @@ kin = &"kin_beast"
 element = &"elem_shadow"
 speed = 53
 first = &"strike"
-first_mark = &"elem"

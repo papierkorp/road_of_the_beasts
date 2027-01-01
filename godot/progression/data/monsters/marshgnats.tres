@@ -13,4 +13,3 @@ kin = &"kin_swarm"
 element = &"elem_water"
 speed = 79
 first = &"surge"
-first_mark = &"kin"

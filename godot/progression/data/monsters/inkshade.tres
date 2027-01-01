@@ -13,4 +13,3 @@ kin = &"kin_aquatic"
 element = &"elem_shadow"
 speed = 49
 first = &"strike"
-first_mark = &"kin"

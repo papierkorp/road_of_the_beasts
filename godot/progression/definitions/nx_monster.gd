@@ -1,8 +1,7 @@
 class_name NxMonster
 extends Resource
-## A monster of the battle (docs/battle/monsters.md): a member of one Kin and of one Element, often
-## with a thing of its own: an attack, a trick or something it always has. Its tree (`NxDrawnTree`) is drawn from the pools of its
-## Kin and its Element and its own small one.
+## A monster of the battle (docs/battle/monsters.md): a member of one Kin and of one Element, some with a small pool of its own. Its tree
+## (`NxDrawnTree`) is drawn from all of these and from what anybody can have.
 
 @export var id: StringName
 @export var display_name := ""
@@ -13,19 +12,20 @@ extends Resource
 ## Its Kin and its Element, empty for the Void (`data/trees/kin_*`, `elem_*`).
 @export var kin: StringName
 @export var element: StringName
-## Its own thing, which no other monster has: it knows it from the start and always carries it. Empty: it has none.
-@export var signature: StringName
 ## Its Speed, 1 to 100: its own, and nothing but a skill or a mastery changes it.
 @export var speed := 45
-## The attack every one of its kind begins with, `strike` or `surge`, and whose mark is on it: `kin` or `elem`.
+## The attack every one of its kind begins with: `strike` or `surge`.
 @export var first: StringName = &"strike"
-@export var first_mark: StringName = &"kin"
+## Where it begins with another body than the rest (`NxStats.LEAST`): {hp, movement, ap, power}, what is missing as for everybody.
+@export var start := {}
 ## How often its body knots offer each stat (in the order of `NxStats.FIELDS`); empty: by its Kin and Speed (`NxStats.weights`).
 @export var stat_weights: Array[int] = []
-## The masteries it alone has, for who has an own thing: the first always stands at its last knot: {name, effect, value} each. `trait`: a passive (value: one of
-## `BattleTerms.TRAITS`) · any other effect: a change to its own skill, to a stat or to its Statue · `more`: what it does
-## besides, {effect, value} each.
-@export var masteries: Array[Dictionary] = []
+## Its own pool, which no other monster has. `passive`: a skill that is no card, always there · `basics`: basic skills it has beside those of
+## its pools · `marks`: as in `NxTree`, or {name, effect, value}, what changes the whole monster · `mastery`: as in `NxTree`.
+@export var passive: StringName
+@export var basics: Array[StringName] = []
+@export var marks: Array[Dictionary] = []
+@export var mastery := {}
 
 ## Its Kin and its Element.
 var trees: Array[StringName]:

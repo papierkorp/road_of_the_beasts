@@ -13,4 +13,3 @@ kin = &"kin_spirit"
 element = &"elem_wood"
 speed = 43
 first = &"surge"
-first_mark = &"elem"

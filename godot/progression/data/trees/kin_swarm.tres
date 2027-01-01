@@ -6,9 +6,7 @@
 script = ExtResource("1")
 id = &"kin_swarm"
 display_name = "Swarm"
-special = "It is at it again and again."
-mark = {"name": "Swarming", "on": {"strike": {"again": 1}, "push": {"again": 1}, "pull": {"again": 1}, "move": {"again": 1}, "surge": {"send": 1}}}
-second = {"name": "Swarming II", "on": {"strike": {"again": 1}, "push": {"again": 1}, "pull": {"again": 1}, "move": {"again": 1}, "surge": {"send": 1}}}
-extras = Array[Dictionary]([{"name": "Sending", "on": {"strike": {"send": 1}, "push": {"send": 1}, "pull": {"send": 1}, "move": {"send": 1}}, "speed": 1}, {"name": "Stings", "on": {"strike": {"shape": "around"}}, "speed": -1}, {"name": "Our Own", "on": {"surge": {"spare": 1}}}, {"name": "Crowd", "on": {"push": {"shape": "wide"}}, "speed": -1}, {"name": "Gather", "on": {"pull": {"gather": 1}}, "speed": 1}, {"name": "Join", "on": {"move": {"join": 1}}, "speed": 3}])
+special = "It is at it again and again, and it moves its others."
+marks = Array[Dictionary]([{"name": "Swarming", "on": {"strike": {"again": 1}, "push": {"again": 1}, "pull": {"again": 1}, "move": {"again": 1}, "swap": {"again": 1}}}, {"name": "Sending", "on": {"strike": {"send": 1}, "surge": {"send": 1}, "push": {"send": 1}, "pull": {"send": 1}, "move": {"send": 1}}, "speed": 1}, {"name": "Gathering", "on": {"strike": {"gather": 1}, "push": {"gather": 1}, "pull": {"gather": 1}}, "speed": 1}, {"name": "Joining", "on": {"move": {"join": 1}}, "speed": 3}])
 passives = Array[StringName]([&"brood"])
-masteries = Array[Dictionary]([{"name": "Split", "text": "teaches Split: two Copies in place of one", "effect": "learn", "value": "split"}, {"name": "One Mind", "text": "every card sends each other own Copy 1 square", "on": {"strike": {"least_send": 1, "sendall": 1}, "surge": {"least_send": 1, "sendall": 1}, "push": {"least_send": 1, "sendall": 1}, "pull": {"least_send": 1, "sendall": 1}, "move": {"least_send": 1, "sendall": 1}}}])
+masteries = Array[Dictionary]([{"name": "Split", "text": "teaches Split: two Copies in place of one", "effect": "learn", "value": "split"}, {"name": "One Mind", "text": "every skill that faces somewhere sends the nearest other own Copy 1 square", "on": {"strike": {"least_send": 1}, "surge": {"least_send": 1}, "push": {"least_send": 1}, "pull": {"least_send": 1}, "move": {"least_send": 1}, "swap": {"least_send": 1}, "place": {"least_send": 1}}}])

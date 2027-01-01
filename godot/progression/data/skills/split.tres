@@ -14,4 +14,3 @@ push = 0
 shape = &"front"
 reach = 0
 price = true
-upgrades = Array[Dictionary]([{"name": "Lively Split", "effect": "reach", "value": 1, "category": "movement/steps", "speed": 1}])

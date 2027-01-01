@@ -1,25 +1,24 @@
 extends SceneTree
-## A trial of the drawn tree (T127): draws trees for the test set out of the data of today and shows how far monsters of one
-## species come apart. Changes nothing. See tools/README.md.
-# -- [<trees a species> [<seed>]]
+## Counts what the drawn trees (docs/battle/monsters.md §6) offer: draws trees for every species and every talent out of the data of today.
+## Changes nothing. See tools/README.md.
+# -- [<trees a species and talent> [<seed>]]
 
-const STATS := NxStats.FIELDS
-const INTENTS: Array[String] = ["copies", "statues", "chance"]
+## One with a pool of its own and one without, shown whole.
+const SHOWN: Array[StringName] = [&"emberfang", &"cinderape"]
 
 var rng := RandomNumberGenerator.new()
 
 
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
-	var count := maxi(2, int(a[0])) if a.size() > 0 else 100
+	var count := maxi(2, int(a[0])) if a.size() > 0 else 20
 	rng.seed = int(a[1]) if a.size() > 1 else 1
+	for id in SHOWN:
+		_show(NxContent.species(id))
+	_pairs()
 	for talent in range(1, 4):
-		_show(_drawn(NxContent.species(&"emberfang"), talent), talent)
-	print("ROW | species | entries alike in two trees | knots chosen otherwise: copies, statues, chance | copies against statues in one tree | builds in %d by chance | stats differ by | category groups differ by | passives mean, most | actives mean, most" % count)
-	var all := []
-	for id in NxContent.TEST_SET:
-		all.append(_measure(NxContent.species(id), count))
-	print("MEAN ", range(all[0].size()).map(func(k: int) -> String: return "%.2f" % (all.reduce(func(s: float, r: Array) -> float: return s + r[k], 0.0) / all.size())))
+		_count(talent, count)
+	_alike(count)
 	quit()
 
 
@@ -27,103 +26,98 @@ func _drawn(sp: NxMonster, talent: int) -> Array:
 	return NxDrawnTree.draw(sp, rng, talent, NxBasics.start(sp, rng))
 
 
-## Which entry a player takes who hunts Copies, who hunts Statues, or who takes any.
-func _choose(knot: Dictionary, intent: String) -> Dictionary:
-	if intent == "chance":
-		return knot.entries[rng.randi_range(0, knot.entries.size() - 1)]
-	var order: Array = {copies = ["movement", "ap", "hp", "power", "kin", "own", "elem"], statues = ["power", "hp", "ap", "movement", "elem", "own", "kin"]}[intent]
-	var best: Dictionary = knot.entries[0]
-	for e: Dictionary in knot.entries:
-		if order.find(e.get("favours", e.side)) < order.find(best.get("favours", best.side)):
-			best = e
-	return best
+func _mean(l: Array) -> float:
+	return l.reduce(func(s: float, v: float) -> float: return s + v, 0.0) / maxi(1, l.size())
 
 
-func _build(tree: Array, intent: String) -> Array:
-	return tree.map(func(k: Dictionary) -> Dictionary: return _choose(k, intent))
+## How many pairs of a basic skill and a first mark a monster could be offered.
+func _pairs() -> void:
+	var of_sides := {"own": [], "Kin": [], "Element": [], "everybody": [], "all but its own": []}
+	for id in NxContent.species_ids():
+		var sp := NxContent.species(id)
+		var n := func(pool: StringName) -> int:
+			return NxBasics.marks_of(pool).reduce(func(sum: int, m: Dictionary) -> int: return sum + NxBasics.basics_of(sp).filter(func(b: StringName) -> bool: return NxBasics.why(NxContent.card(b), m) == "").size(), 0) if pool != &"" else 0
+		if not sp.marks.is_empty():
+			of_sides.own.append(n.call(id))
+		of_sides.Kin.append(n.call(sp.kin))
+		of_sides.Element.append(n.call(sp.element))
+		of_sides.everybody.append(n.call(NxBasics.GENERAL))
+		of_sides["all but its own"].append(of_sides.Kin[-1] + of_sides.Element[-1] + of_sides.everybody[-1])
+	for side: String in of_sides:
+		print("PAIRS %s | mean %.1f | %d to %d" % [side, _mean(of_sides[side]), of_sides[side].min(), of_sides[side].max()])
 
 
-## In how many of the 12 entries one build has what the other has not (stats by how often).
-func _apart(a: Array, b: Array) -> int:
-	var left: Array = b.map(func(e: Dictionary) -> String: return e.id)
-	var n := 0
-	for e: Dictionary in a:
-		if e.id in left:
-			left.erase(e.id)
-		else:
-			n += 1
-	return n
+func _count(talent: int, count: int) -> void:
+	var entries := {}                          # of a skill knot: how many without and with ⌂ → how often
+	var open := {}                             # of an upgrade knot: open to all → how often
+	var later := {}                            # and with ●
+	var without := 0
+	var masteries := {}
+	var body := {}
+	var doubled := 0                           # skill knots with a basic skill twice
+	var knots := 0
+	for id in NxContent.species_ids():
+		for k in count:
+			var bodies := []
+			for knot: Dictionary in _drawn(NxContent.species(id), talent):
+				var home: int = knot.extra.filter(func(e: Dictionary) -> bool: return e.mark == "⌂").size()
+				var all: int = knot.entries.size() + knot.extra.size()
+				match knot.kind:
+					"skill":
+						knots += 1
+						var key := "%d, with ⌂ %d" % [all - home, all]
+						entries[key] = entries.get(key, 0) + 1
+						var bases := {}
+						for e: Dictionary in knot.entries + knot.extra:
+							bases[e.node.base] = true
+						doubled += int(bases.size() < all)
+					"up":
+						open[knot.entries.size()] = open.get(knot.entries.size(), 0) + 1
+						later[all] = later.get(all, 0) + 1
+						without += knot.get("without", []).size()
+					"mastery":
+						masteries[all] = masteries.get(all, 0) + 1
+					"stat":
+						bodies.append(knot.entries)
+						var names: Array = knot.entries.map(func(e: Dictionary) -> String: return e.name)
+						names.sort()
+						body[names] = body.get(names, 0) + 1
+			if not (bodies[0] + bodies[1]).any(func(e: Dictionary) -> bool: return int(e.gives.get("power", 0)) > 0):
+				print("FAULT %s: no Power at the first two body knots" % id)
+	print("TALENT %d | entries of a skill knot %s | the same basic skill twice in %d of %d | upgrade knots by open entries %s, by all %s, ● left out %d | entries of the mastery %s | different body knots %d" % [
+			talent, entries, doubled, knots, open, later, without, masteries, body.size()])
 
 
-func _stats(a: Array) -> Dictionary:
-	var out := {}
-	for s in STATS:
-		out[s] = a.filter(func(e: Dictionary) -> bool: return e.get("favours", "") == s).size()
-	return out
+func _ids(tree: Array) -> Array:
+	return tree.filter(func(k: Dictionary) -> bool: return k.kind != "stat").reduce(func(l: Array, k: Dictionary) -> Array: return l + (k.entries + k.extra).map(func(e: Dictionary) -> String: return e.id), [])
 
 
-func _groups(a: Array) -> Dictionary:
-	var out := {}
-	for e: Dictionary in a:
-		for c: String in e.cats:
-			out[c] = int(out.get(c, 0)) + 1
-	return out
+func _share(one: Array, two: Array) -> float:
+	return 100.0 * one.filter(func(id: String) -> bool: return id in two).size() / one.size()
 
 
-## Half the sum of the differences: so many steps or entries lie elsewhere.
-func _shift(a: Dictionary, b: Dictionary) -> float:
-	var n := 0.0
-	for k in a.merged(b):
-		n += absf(float(a.get(k, 0)) - float(b.get(k, 0)))
-	return n / 2.0
+## Of 100 entries of a tree, the body apart, how many stand in another one of the same species, of the same Kin and Element, of any.
+func _alike(count: int) -> void:
+	var trees := {}
+	for id in NxContent.species_ids():
+		trees[id] = range(mini(count, 10)).map(func(_k: int) -> Array: return _ids(_drawn(NxContent.species(id), 1)))
+	var same := []
+	var pair := []
+	var any := []
+	for a: StringName in trees:
+		for x in trees[a].size():
+			for y in range(x + 1, trees[a].size()):
+				same.append(_share(trees[a][x], trees[a][y]))
+		for b: StringName in trees:
+			if a != b:
+				(pair if NxContent.species(a).trees == NxContent.species(b).trees else any).append(_share(trees[a][0], trees[b][0]))
+	print("ALIKE of 100 entries, talent 1 | two of one species %.0f | two species of one Kin and Element %.0f (%d pairs) | any two %.0f" % [_mean(same), _mean(pair), pair.size() / 2, _mean(any)])
 
 
-func _measure(sp: NxMonster, count: int) -> Array:
-	var trees := range(count).map(func(_k: int) -> Array: return _drawn(sp, 1))
-	var builds := {}
-	for i in INTENTS:
-		builds[i] = trees.map(func(t: Array) -> Array: return _build(t, i))
-	var same := 0.0
-	var apart := {copies = 0.0, statues = 0.0, chance = 0.0}
-	var stats := 0.0
-	var groups := 0.0
-	var pairs := 0
-	for x in count:
-		for y in range(x + 1, count):
-			pairs += 1
-			var ids := func(t: Array) -> Array: return t.filter(func(k: Dictionary) -> bool: return k.kind != "stat").reduce(func(l: Array, k: Dictionary) -> Array: return l + k.entries.map(func(e: Dictionary) -> String: return e.id), [])
-			var one: Array = ids.call(trees[x])
-			var two: Array = ids.call(trees[y])
-			same += one.filter(func(id: String) -> bool: return id in two).size() / float(one.size())
-			for i in INTENTS:
-				apart[i] += _apart(builds[i][x], builds[i][y])
-			stats += _shift(_stats(builds.chance[x]), _stats(builds.chance[y]))
-			groups += _shift(_groups(builds.chance[x]), _groups(builds.chance[y]))
-	var within := 0.0
-	var kinds := {}
-	var number := {active = [], passive = []}
-	for k in count:
-		within += _apart(builds.copies[k], builds.statues[k])
-		var ids: Array = builds.chance[k].map(func(e: Dictionary) -> String: return e.id)
-		ids.sort()
-		kinds[ids] = true
-		for kind: String in number:
-			number[kind].append(builds.chance[k].filter(func(e: Dictionary) -> bool: return e.kind == kind).size())
-	var sig: bool = NxContent.own_card(sp).get("kind", &"") == &"passive"
-	var start := NxBuild.unit(sp).skills.size()
-	var mean := func(l: Array) -> float: return l.reduce(func(s: float, v: int) -> float: return s + v, 0.0) / l.size()
-	var row := [same / pairs * 100, apart.copies / pairs, apart.statues / pairs, apart.chance / pairs, within / count, float(kinds.size()), stats / pairs, groups / pairs,
-			mean.call(number.passive) + int(sig), float(number.passive.max() + int(sig)), mean.call(number.active) + start, float(number.active.max() + start)]
-	print("ROW | %s%s | %s" % [sp.display_name, " (body)" if sig else "", " | ".join(row.map(func(v: float) -> String: return "%.1f" % v))])
-	return row
-
-
-func _show(t: Array, talent: int) -> void:
-	print("TREE Emberfang, talent %d" % talent)
-	for k: Dictionary in t:
-		var words: Array = k.entries.map(func(e: Dictionary) -> String: return e.name)
-		words.append_array(k.extra.map(func(e: Dictionary) -> String: return "%s %s" % [e.mark, e.get("name", "—")]))
+func _show(sp: NxMonster) -> void:
+	var start := NxBasics.start(sp, rng)
+	print("TREE %s, %s; begins with %s" % [sp.display_name, NxContent.TALENT_NAMES[2], ", ".join(start.map(func(s: Dictionary) -> String: return "%s %s" % [s.mark, s.base]))])
+	for k: Dictionary in NxDrawnTree.draw(sp, rng, 3, start):
+		var words: Array = (k.entries + k.extra).map(func(e: Dictionary) -> String:
+			return ("%s %s" % [e.get("mark", ""), e.name + (" · " + NxDrawnTree.card_name(e) if e.kind == "mark" else "")]).strip_edges())
 		print("  %-12s %-8s %s" % [NxContent.STAGES[k.stage], k.kind, "  |  ".join(words)])
-	for i in ["copies", "statues"]:
-		var b := _build(t, i)
-		print("  → %s: %s · stats %s · groups %s" % [i, ", ".join(b.filter(func(e: Dictionary) -> bool: return e.kind != "stat").map(func(e: Dictionary) -> String: return e.name)), _stats(b), _groups(b)])

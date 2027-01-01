@@ -6,9 +6,7 @@
 script = ExtResource("1")
 id = &"elem_fire"
 display_name = "Fire"
-special = "Wider."
-mark = {"name": "Wide", "on": {"strike": {"shape": "wide"}, "surge": {"shape": "wide"}, "push": {"shape": "wide"}, "pull": {"shape": "wide"}, "move": {"stoke": 1}}}
-second = {"name": "Wide II", "on": {"strike": {"shape": "wide"}, "surge": {"shape": "wide"}, "push": {"shape": "wide"}, "pull": {"shape": "wide"}, "move": {"stoke": 1}}}
-extras = Array[Dictionary]([{"name": "Heat", "on": {"strike": {"stoke": 1}, "surge": {"stoke": 1}, "push": {"stoke": 1}, "pull": {"stoke": 1}}, "speed": 2}, {"name": "Sear", "on": {"strike": {"damage": 1}}, "speed": -2}, {"name": "Heavy Blaze", "on": {"surge": {"heavy": 1}}, "speed": -3}, {"name": "Blast", "on": {"push": {"shape": "around"}}, "speed": -1}, {"name": "Firewalk", "on": {"move": {"reach": 1}}, "speed": 1}])
+special = "Heat for its next attack, and all round."
+marks = Array[Dictionary]([{"name": "Blazing", "on": {"strike": {"shape": "around"}, "surge": {"shape": "around"}, "push": {"shape": "around"}}, "speed": -1}, {"name": "Heated", "on": {"strike": {"stoke": 1}, "surge": {"stoke": 1}, "push": {"stoke": 1}, "pull": {"stoke": 1}, "move": {"stoke": 1}, "swap": {"stoke": 1}, "place": {"stoke": 1}, "strengthen": {"stoke": 1}}, "speed": 2}, {"name": "Fanning", "on": {"strike": {"fan": 1}, "surge": {"fan": 1}, "push": {"fan": 1}, "pull": {"fan": 1}, "move": {"fan": 1}}, "speed": 2}, {"name": "Bursting", "on": {"strike": {"blast": 1}, "move": {"blast": 1}, "swap": {"blast": 1}}, "speed": 1}, {"name": "Burning", "on": {"strike": {"payhp": 1, "damage": 1, "bigger": 1}, "surge": {"payhp": 1, "damage": 1, "bigger": 1}}, "speed": -2}])
 passives = Array[StringName]([&"firstspark"])
 masteries = Array[Dictionary]([{"name": "Wildfire", "text": "every Strike and every Surge is one size larger", "on": {"strike": {"bigger": 1}, "surge": {"bigger": 1}}}, {"name": "Furnace", "text": "every Surge deals 1 damage more", "on": {"surge": {"damage": 1}}}])

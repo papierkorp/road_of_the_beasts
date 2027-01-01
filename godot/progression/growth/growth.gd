@@ -21,13 +21,13 @@ const TAMER_RISES := 1
 ## Skills a tamer carries into a battle and skills it may use in one, by stage.
 const TAMER_SLOTS: Array[int] = [1, 2, 2, 3]
 const TAMER_ACTIONS: Array[int] = [1, 1, 2, 2]
-## Passives a monster can choose, its own things apart.
+## Passives a monster can choose.
 const PASSIVES := 3
-## The two ways to play a monster written down: what one wants most, by the basic skill an entry is or changes, by `own` (its own thing),
-## `card` (another skill) or `passive`; `stats` likewise for its body.
+## The two ways to play a monster written down: what one wants most, by the basic skill an entry is or changes, by `own` (its own pool) or
+## `passive`; `stats` likewise for its body.
 const WAYS: Array[Dictionary] = [
-	{name = "Hunter", text = "Goes after Copies: Strikes, and what brings it to them.", stats = ["ap", "movement", "hp", "power"], wants = ["strike", "pull", "push", "move", "own", "card", "passive", "surge"]},
-	{name = "Besieger", text = "Announces at Statues and lasts while it waits.", stats = ["hp", "power", "ap", "movement"], wants = ["surge", "own", "card", "push", "passive", "pull", "strike", "move"]},
+	{name = "Hunter", text = "Goes after Copies: Strikes, and what brings it to them.", stats = ["ap", "movement", "hp", "power"], wants = ["own", "strike", "pull", "push", "move", "swap", "passive", "strengthen", "place", "surge"]},
+	{name = "Besieger", text = "Announces at Statues and lasts while it waits.", stats = ["hp", "power", "ap", "movement"], wants = ["own", "surge", "strengthen", "push", "passive", "place", "pull", "swap", "strike", "move"]},
 ]
 ## Passives of the tamer only a player can use.
 const FOR_PLAYERS: Array[String] = ["quick", "slot"]
@@ -107,7 +107,7 @@ static func known(g: Dictionary) -> bool:
 	if is_tamer(g):
 		var nodes := NxContent.tamer_nodes().map(func(n: Dictionary) -> String: return n.id)
 		return g.skills.all(func(id: StringName) -> bool: return NxContent.tamer_skill(id) != null) and g.nodes.keys().all(func(id: String) -> bool: return nodes.has(id))
-	return NxContent.species(g.species) != null and g.start.all(func(s: Dictionary) -> bool: return NxBasics.known(s.merged({effect = "card"}))) \
+	return NxContent.species(g.species) != null and g.start.all(func(s: Dictionary) -> bool: return s.has("base") and NxBasics.known(s.merged({effect = "card"}))) \
 			and g.tree.all(func(k: Dictionary) -> bool: return (k.entries + k.extra).all(func(e: Dictionary) -> bool: return e.node.is_empty() or NxContent.known(e.node)))
 
 
@@ -153,9 +153,24 @@ static func tree_why(g: Dictionary, entry: Dictionary, fits := {}) -> String:
 		return "needs " + tree_needs(g, entry)
 	if body_shuts(g, entry, g.choices.size()) != "":
 		return body_shuts(g, entry, g.choices.size())
-	if entry.kind == "passive" and knot.kind == "skill" and g.choices.filter(func(e: Dictionary) -> bool: return e.kind == "passive").size() >= PASSIVES:
+	if entry.kind == "mark":
+		var why := NxBasics.why(card_of(g, entry.on), NxBasics.mark_of(entry.node))
+		if why != "":
+			return why
+	if entry.kind == "passive" and g.choices.filter(func(e: Dictionary) -> bool: return e.kind == "passive").size() >= PASSIVES:
 		return "it has %d passives" % PASSIVES
 	return ""
+
+
+## The card `id` of a monster with the marks it has chosen for it so far.
+static func card_of(g: Dictionary, id: StringName) -> Dictionary:
+	var learned: Array = g.start + g.choices.filter(func(e: Dictionary) -> bool: return e.kind == "active").map(func(e: Dictionary) -> Dictionary: return e.node)
+	var its: Dictionary = learned.filter(func(s: Dictionary) -> bool: return NxBasics.id_of(s.base, {name = s.mark}) == id)[0]
+	var c := NxBasics.card(StringName(its.base), StringName(its.pool), its.mark)
+	for e: Dictionary in g.choices:
+		if e.kind == "mark" and e.on == id:
+			NxBasics.take(c, StringName(e.node.pool), NxBasics.mark_of(e.node))
+	return c
 
 
 static func tree_options(g: Dictionary, fits := {}) -> Array:
@@ -207,7 +222,9 @@ static func follow(g: Dictionary, k: int) -> void:
 static func _wanted(e: Dictionary, way: Dictionary) -> int:
 	if e.kind == "stat":
 		return way.stats.find(e.favours)
-	return way.wants.find("own" if e.side == "own" and e.kind != "passive" else e.kind if e.kind == "passive" else e.node.get("basic", "card"))
+	if e.side == "own" or e.kind == "passive":
+		return way.wants.find("own" if e.side == "own" else "passive")
+	return way.wants.find(String(NxBasics.basic_of(StringName(e.node.base)))) if e.node.has("base") else 0
 
 
 ## Makes the choices left at random.
@@ -265,8 +282,6 @@ static func why_not(t: Dictionary, n: Dictionary, fits := {}) -> String:
 		return "from %s" % NxContent.STAGES[int(n.tier) - 1]
 	if n.effect != "passive" and not t.skills.has(StringName(n.target)):
 		return "learn the skill first"
-	if t.nodes.has(n.get("either", "")):
-		return "it has chosen %s" % _named(n.either)
 	if n.needs != "" and not t.nodes.has(n.needs):
 		return "needs %s" % _named(n.needs)
 	return "no rise left" if left(t, fits) < 1 else ""
@@ -341,9 +356,9 @@ static func _trim_tamer(t: Dictionary) -> void:
 	t.carried = t.carried.slice(0, slots(t))
 
 
-## Whether a node learned before still holds: its stage, its skill, what it needs and shuts out.
+## Whether a node learned before still holds: its stage, its skill, what it needs.
 static func _holds(t: Dictionary, n: Dictionary) -> bool:
-	return int(n.tier) <= stage_of(t) and not t.nodes.has(n.get("either", "")) and (n.needs == "" or t.nodes.has(n.needs)) \
+	return int(n.tier) <= stage_of(t) and (n.needs == "" or t.nodes.has(n.needs)) \
 			and (n.effect == "passive" or t.skills.has(StringName(n.target)))
 
 

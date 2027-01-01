@@ -1,11 +1,11 @@
 # T133 · Everything That Changes a Skill Is a Mark
 
 **Decided:** marks as the only thing that changes a skill, three pots, eight basic skills, start stats by species, body knots with a choice, two new prices, a Surge that waits longer ([decisions.md](../../../decisions.md)).
-**Built/Measured:** unfinished and uncommitted in the working tree (`godot/` only): rules, data, growth, AI, screens and tools are written and load; 13 test files do not compile; suite, battles and screens never run since. Last playable commit: `3de260f3`.
+**Built/Measured:** unfinished, committed as it is (`godot/` only): rules, data, growth, AI, screens and tools are written and load; 13 test files do not compile; suite, battles and screens never run since. Last playable commit: `3de260f3`.
 **Prerequisites:** none.
 **Sources:** [handover of the rebuild](../../../analyses/2027-01-01-marks-rebuild-handover.md) (read it whole first: order, files, faults, all pools, how to run checks), [review of the progression](../../../analyses/2027-01-01-progression-review.md).
 
-Never reset, stash, check out or discard the changes in `godot/`. A backup lies in `/var/tmp/rotb_marks_backup/` (whole `godot/` folder and `changes.patch`); the working tree is what counts.
+The rebuild is the difference in `godot/` from `3de260f3` to its commit “Unfinished: the rebuild on marks”; where the handover says “uncommitted”, this commit is meant.
 
 ## To do
 

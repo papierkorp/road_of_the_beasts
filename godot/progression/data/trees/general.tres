@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="NxTree" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://progression/definitions/nx_tree.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"general"
+display_name = "General"
+special = "For everybody."
+marks = Array[Dictionary]([{"name": "Fierce", "on": {"strike": {"damage": 1}, "surge": {"damage": 1}}, "speed": -2}, {"name": "Wide", "on": {"strike": {"shape": "wide"}, "surge": {"shape": "wide"}, "push": {"shape": "wide"}}, "speed": -1}, {"name": "Long", "on": {"strike": {"shape": "long"}, "surge": {"shape": "long"}, "push": {"shape": "long"}, "pull": {"shape": "long"}, "swap": {"shape": "long"}, "place": {"shape": "long"}}, "speed": -1}, {"name": "Far", "on": {"push": {"push": 1}, "pull": {"pull": 1}, "move": {"reach": 1}}, "speed": 1}, {"name": "Heavy", "on": {"surge": {"heavy": 1}}, "speed": -3}])
+passives = Array[StringName]([&"flowstep"])

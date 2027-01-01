@@ -20,7 +20,7 @@ extends Control
 
 const SAVE := "user://inner_world_garden.cfg"
 ## The version of what is kept; a file of another one is not read. Raise it whenever what is kept changes its form.
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 const PERSON_MODEL := "res://overworld/player/tamer.glb"
 ## Pixels of a square of the tiles in `inner_tiles.tres` and of the positions in the scene `Map`.
 const TILE := 64.0

@@ -1,6 +1,7 @@
 extends Control
-## The Skill Kit (`SkillKit`): on the left a basic skill and what every Kin and every Element can put on it, or an own thing and its parts; on the
-## right the finished card with its text, its squares and where all of it comes from. It reads the data of the game, changes and keeps nothing.
+## The Skill Kit (`SkillKit`): on the left a basic skill and the marks that go on it, out of the pool of everybody, of the Kins, the Elements and
+## single monsters; on the right the finished card with its text, its squares and who can have it. It reads the data of the game, changes and
+## keeps nothing.
 
 const LEFT := 1180.0
 const PLATE_HEIGHT := 300.0
@@ -11,7 +12,7 @@ var state := {}
 var _rows: VBoxContainer
 var _name: Label
 var _signs: HBoxContainer
-var _text: Label
+var _text: RichTextLabel
 var _whole: Label
 var _plate: Control
 var _legend: HFlowContainer
@@ -35,12 +36,12 @@ func _ready() -> void:
 	page.add_child(bar)
 	_button(bar, "Back", func() -> void: PauseMenu.to_main_menu(get_tree()))
 	bar.add_child(UiTheme.title("Skill Kit"))
-	var note := UiTheme.label("The cards of the game to try out: nothing here is kept. A number behind an upgrade is its Speed.", 20, UiTheme.DIM)
+	var note := UiTheme.label("The cards of the game to try out: nothing here is kept. %d marks at most; a number behind one is its Speed." % NxBasics.MAX_MARKS, 20, UiTheme.DIM)
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bar.add_child(note)
 	_button(bar, "Draw a random card", func() -> void: show_state(SkillKit.random(_rng)))
-	_button(bar, "Start over", func() -> void: show_state(SkillKit.start(state.basic)))
+	_button(bar, "Start over", func() -> void: show_state(state.merged({marks = []}, true)))
 
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 24)
@@ -54,7 +55,7 @@ func _ready() -> void:
 	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_make_card(columns)
 	_rng.randomize()
-	show_state(SkillKit.turn(SkillKit.start(), &"kin_beast", NxContent.tree(&"kin_beast").mark.name))
+	show_state(SkillKit.turn(SkillKit.start(), &"kin_beast", NxBasics.marks_of(&"kin_beast")[0].name))
 
 
 func show_state(s: Dictionary) -> void:
@@ -66,10 +67,10 @@ func show_state(s: Dictionary) -> void:
 		_signs.remove_child(old)
 		old.queue_free()
 	_signs.add_child(SkillSigns.row(c.category, 30))
-	_text.text = CardLines.text(c)
+	_text.text = SkillSigns.card_text(c)
 	_whole.text = BattleTerms.card_text(c)
-	var sources: Array = c.get("sources", []) + SkillKit.own_nodes(state).filter(func(n: Dictionary) -> bool: return n.id in state.own).map(NxContent.node_text)
-	_sources.text = "\n".join(sources.map(func(line: String) -> String: return "• " + line)) if not sources.is_empty() else "Nothing is on it yet: no monster has it like this." if state.basic != SkillKit.OWN else "As it is from the start."
+	var who := SkillKit.who(state).map(func(id: StringName) -> String: return NxContent.species(id).display_name)
+	_sources.text = "No monster has it bare." if state.marks.is_empty() else "No monster: these pools do not meet in one." if who.is_empty() else "%d monsters: %s" % [who.size(), ", ".join(who)] if who.size() > 1 else who[0]
 	_fill_legend(c)
 	_plate.queue_redraw()
 
@@ -81,77 +82,28 @@ func _fill_rows() -> void:
 		_rows.remove_child(old)
 		old.queue_free()                                   # one of them may be the button that was just pressed
 	var row := _row("Skill")
-	for b: StringName in NxMarks.BASIC + [SkillKit.OWN]:
-		_tile(row, "An own thing" if b == SkillKit.OWN else BattleTerms.skill_name(NxBasics.bare(b)), state.basic == b, "", "", func() -> void: show_state(SkillKit.start(b)))
-	if state.basic == SkillKit.OWN:
-		_fill_own()
-	var offers := SkillKit.offers(state)
-	if offers.is_empty():
-		return
-	var head := _row("")
-	for words: Array in [["Mark", 2], ["Other upgrades", 1]]:
-		var l := UiTheme.label(words[0], 20, UiTheme.DIM)
-		l.custom_minimum_size.x = 210.0 * words[1]
-		head.add_child(l)
-	for pool in offers:
-		row = _row(NxContent.tree_name(pool.pool))
-		for place in 2:                                    # the mark and its second step stand in columns
-			var its: Array = pool.ups.filter(func(up: Dictionary) -> bool: return up.mark)
-			if place < its.size():
-				_upgrade(row, pool.pool, its[place]).custom_minimum_size.x = 202
-			else:
-				var gap := Control.new()
-				gap.custom_minimum_size.x = 202
-				row.add_child(gap)
-		for up: Dictionary in pool.ups:
-			if not up.mark:
-				_upgrade(row, pool.pool, up)
+	for b: StringName in NxBasics.all_basics():
+		_tile(row, _base_name(b), state.base == b, "", CardLines.text(NxContent.card(b)), func() -> void: show_state(SkillKit.on_basic(state, b)))
+	row = _row("Pools")
+	_filter(row, "Kins", NxContent.kin_ids(), state.kin, func(id: StringName) -> void: show_state(state.merged({kin = id}, true)))
+	_filter(row, "Elements", NxContent.element_ids(), state.elem, func(id: StringName) -> void: show_state(state.merged({elem = id}, true)))
+	_filter(row, "monsters", SkillKit.owners(), state.species, func(id: StringName) -> void: show_state(SkillKit.of_monster(state, id)))
+	for pool in SkillKit.offers(state):
+		row = _row("Everybody" if pool.pool == NxBasics.GENERAL else NxBasics.pool_name(pool.pool), SkillSigns.source_color(pool.pool))
+		for its: Dictionary in pool.marks:
+			_tile(row, its.name + ("" if its.speed == 0 else "  %+d" % its.speed), its.on, its.why, its.text, func() -> void: show_state(SkillKit.turn(state, pool.pool, its.name)))
 
 
-func _upgrade(row: Control, pool: StringName, up: Dictionary) -> Button:
-	return _tile(row, up.name + ("" if up.speed == 0 else "  " + BattleTerms.speed_text(up.speed).trim_suffix(" Speed")), up.on, up.why, up.text, func() -> void: show_state(SkillKit.turn(state, pool, up.name)))
+## A basic skill that differs by pool says what it lays or gives.
+static func _base_name(b: StringName) -> String:
+	var title := NxContent.skill(b).display_name
+	return title if NxBasics.basic_of(b) == b else "%s %s" % [title, {&"root": "unmoved", &"hp": "HP"}.get(StringName(String(b).get_slice("_", 1)), String(b).get_slice("_", 1).capitalize())]
 
 
-## An own thing: whose it is, its own upgrades, and every part of it to set by hand.
-func _fill_own() -> void:
-	var ids: Array[StringName] = [&""]
-	ids.append_array(NxContent.shown_ids().filter(func(id: StringName) -> bool: return NxContent.species(id).signature != &""))
-	var row := _row("Begin with")
-	_list(row, ids.map(func(id: StringName) -> String: return "a blank card" if id == &"" else "%s · %s" % [NxContent.own_skill(NxContent.species(id)).display_name, NxContent.species(id).display_name]),
-			ids.find(state.species), func(k: int) -> void: show_state(SkillKit.start(SkillKit.OWN).merged({species = ids[k]}, true)))
-	var nodes := SkillKit.own_nodes(state)
-	if not nodes.is_empty():
-		row = _row("Its own")
-		for n in nodes:
-			_tile(row, n.name, n.id in state.own, "", NxContent.node_text(n), func() -> void:
-				var own: Array = state.own.duplicate()
-				if n.id in own:
-					own.erase(n.id)
-				else:
-					own.append(n.id)
-				show_state(state.merged({own = own}, true)))
-	var c := SkillKit.card(state)
-	for part: Array in SkillKit.parts(c):
-		row = _row(part[1])
-		for v: Variant in part[2]:
-			var text := str(v)
-			match part[0]:
-				"kind": text = SkillKit.KINDS[v]
-				"uses": text = ["as often as you want", "once", "twice"][v]
-				"push": text = "nothing" if v == 0 else "%s %d" % ["push" if v > 0 else "pull", absi(v)]
-			_tile(row, text, c[part[0]] == v, "", "", _set_part.bind(part[0], v))
-	if SkillKit.KINDS.has(c.kind) and c.kind != &"dash":
-		row = _row("Shape")
-		var shapes := BattleTerms.SHAPE_TITLES.keys()
-		_list(row, shapes.map(func(s: StringName) -> String: return BattleTerms.shape_text(s)), shapes.find(c.shape), func(k: int) -> void: _set_part("shape", shapes[k]))
-	if SkillKit.KINDS.has(c.kind):
-		row = _row("Besides")
-		var words: Array = [&""] + SkillKit.effects(c.kind)
-		_list(row, words.map(func(w: StringName) -> String: return "nothing" if w == &"" else CardLines.ALSO[w].replace("{n}", str(c.reach))), words.find(c.also), func(k: int) -> void: _set_part("also", words[k]))
-
-
-func _set_part(key: String, value: Variant) -> void:
-	show_state(state.merged({parts = state.parts.merged({key: value}, true)}, true))
+## A list of pools: all, none or one.
+func _filter(row: Control, what: String, ids: Array, chosen: StringName, action: Callable) -> void:
+	var all: Array = [SkillKit.ALL, SkillKit.NONE] + ids
+	_list(row, ["All " + what, "No " + what] + ids.map(func(id: StringName) -> String: return NxBasics.pool_name(id)), all.find(chosen), func(k: int) -> void: action.call(all[k]))
 
 
 # --- the card --------------------------------------------------------------------------------------------------------
@@ -169,7 +121,10 @@ func _make_card(columns: Control) -> void:
 	_signs = HBoxContainer.new()
 	head.add_child(_signs)
 	col.add_child(head)
-	_text = UiTheme.label("", 23, UiTheme.TEXT, true)
+	_text = RichTextLabel.new()
+	_text.bbcode_enabled = true
+	_text.fit_content = true
+	_text.add_theme_font_size_override("normal_font_size", 23)
 	_text.custom_minimum_size.y = 190
 	col.add_child(_text)
 	_plate = Control.new()
@@ -184,7 +139,7 @@ func _make_card(columns: Control) -> void:
 	col.add_child(UiTheme.label("In full", 20, UiTheme.ACCENT))
 	_whole = UiTheme.label("", 19, UiTheme.DIM, true)
 	col.add_child(_whole)
-	col.add_child(UiTheme.label("Where it comes from", 20, UiTheme.ACCENT))
+	col.add_child(UiTheme.label("Who can have it", 20, UiTheme.ACCENT))
 	_sources = UiTheme.label("", 19, UiTheme.DIM, true)
 	col.add_child(_sources)
 
@@ -227,7 +182,7 @@ func _fill_legend(c: Dictionary) -> void:
 	if SkillKit.squares(c).is_empty():
 		_legend.add_child(UiTheme.label("no squares", 19, UiTheme.DIM))
 		return
-	_mark(UiTheme.JADE_DEEP if c.kind == &"move" else HIT, "its way" if c.kind in [&"move", &"dash"] else "its squares")
+	_mark(UiTheme.JADE_DEEP if c.kind == &"move" else HIT, "its way" if c.kind in [&"move", &"dash", &"flight"] else "its squares")
 	if not SkillKit.further(c).is_empty():
 		_mark(EXTRA, "as far as it runs")
 
@@ -246,12 +201,13 @@ func _mark(color: Color, text: String) -> void:
 
 # --- small things ----------------------------------------------------------------------------------------------------
 
-func _row(title: String) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+func _row(title: String, color := UiTheme.ACCENT) -> HFlowContainer:
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 6)
 	_rows.add_child(row)
-	var l := UiTheme.label(title, 21, UiTheme.ACCENT)
-	l.custom_minimum_size = Vector2(130, 30 if title == "" else 42)
+	var l := UiTheme.label(title, 21, color)
+	l.custom_minimum_size = Vector2(150, 42)
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(l)
 	return row

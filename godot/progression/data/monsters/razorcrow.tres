@@ -13,4 +13,3 @@ kin = &"kin_winged"
 element = &"elem_metal"
 speed = 84
 first = &"surge"
-first_mark = &"kin"

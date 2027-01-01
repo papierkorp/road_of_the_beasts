@@ -13,4 +13,3 @@ kin = &"kin_spirit"
 element = &"elem_metal"
 speed = 43
 first = &"strike"
-first_mark = &"kin"

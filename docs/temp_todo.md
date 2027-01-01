@@ -16,9 +16,9 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-State of 2027-01-01 on `main`, nothing pushed. **A rebuild lies unfinished and uncommitted in `godot/`: never reset, stash or discard it.** Read T133 first and its [handover](analyses/2027-01-01-marks-rebuild-handover.md), then T131, T130 and T127, battle/battle.md §2, battle/monsters.md §3 to §6, inner_world/inner_world.md. The tag `fixpoint-2026-12-31` holds the state before the drawn tree.
+State of 2027-01-01 on `main`, pushed. **An unfinished rebuild is committed in `godot/` on order of the user.** Read T133 first and its [handover](analyses/2027-01-01-marks-rebuild-handover.md), then T131, T130 and T127, battle/battle.md §2, battle/monsters.md §3 to §6, inner_world/inner_world.md. The tag `fixpoint-2026-12-31` holds the state before the drawn tree.
 
-- **The rebuild (T133):** everything that changes a skill is a mark; code and data are written and load, 13 test files do not compile, nothing has been run, the rule files still describe the model before it. The game in the working tree may not run; the last playable commit is `3de260f3`. The points below describe that commit.
+- **The rebuild (T133):** everything that changes a skill is a mark; code and data are written and load, 13 test files do not compile, nothing has been run, the rule files still describe the model before it. The game on `main` may not run; the last playable commit is `3de260f3`. The points below describe that commit.
 - **Goal:** tactical 3 vs 3 (2–4 rounds are no longer a must), two ways to win, 128 distinct monsters and the Void, lasting growth with the inner world.
 - **Battle:** announce and push, 3 vs 3 on 7 × 7, no healing, auras or traps, Movement per turn, loss with the last Statue, Statues as ghosts, growth never adds a rule to the battle. One Copy and Kin/Element stay open.
 - **Basic skills and upgrades** (T130) are built for all 129 species, not played: five basic skills, 16 pools and the Void's, the draw of the tree, start with 2 HP and 1 Power.

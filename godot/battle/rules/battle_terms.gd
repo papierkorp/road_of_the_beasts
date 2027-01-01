@@ -4,8 +4,8 @@ extends RefCounted
 ## how a card is read. Whoever sends a fighter into a battle builds it with these words; which monster has which skill
 ## and passive is none of the battle's business.
 ##
-## A card is a Dictionary {id, name, kind, cost, damage, push, shape, reach, lays, hits, also, twists, announces, price}, `own` on the skill
-## only this monster has; a tamer card has {uses, flags} in place of the last two.
+## A card is a Dictionary {id, name, kind, basic, cost, damage, push, shape, way, reach, lays, hits, uses, marks, marked, announces, price}: what the
+## marks on it do in `marks` (`NxMarks`), which ones they are in `marked`; a tamer card has {uses, flags} in place of the last ones.
 
 ## Squares of a shape as (forward, sideways) from the user.
 const SHAPES := {
@@ -17,7 +17,6 @@ const SHAPES := {
 	&"reach234": [Vector2i(2, 0), Vector2i(3, 0), Vector2i(4, 0)],
 	&"arc": [Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1)],
 	&"wide": [Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1), Vector2i(2, -1), Vector2i(2, 0), Vector2i(2, 1)],
-	&"cross": [Vector2i(2, 0), Vector2i(1, 0), Vector2i(3, 0), Vector2i(2, -1), Vector2i(2, 1)],
 	&"block": [Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1), Vector2i(2, -1), Vector2i(2, 0), Vector2i(2, 1),
 		Vector2i(3, -1), Vector2i(3, 0), Vector2i(3, 1)],
 	&"ring": [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)],
@@ -26,16 +25,9 @@ const SHAPES := {
 	&"burst": [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 		Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2),
 		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)],
-	# of a basic skill that grows past its ladder
 	&"row": [Vector2i(2, -1), Vector2i(2, 0), Vector2i(2, 1)],
 	&"rows": [Vector2i(2, -1), Vector2i(2, 0), Vector2i(2, 1), Vector2i(3, -1), Vector2i(3, 0), Vector2i(3, 1)],
 	&"halo": [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)],
-}
-## The ladder of the shapes: the next wider shape of each, the same for every skill; a shape upgrade of a skill is one
-## step on it. Every step holds the squares of the one before. Shapes without an entry are the widest.
-const SHAPE_NEXT := {
-	&"front": &"line2", &"line2": &"line3", &"arc": &"wide", &"wide": &"block",
-	&"far": &"reach23", &"reach23": &"cross", &"ring": &"ring2", &"ring2": &"burst",
 }
 ## How the shape of a basic skill grows in the one direction it has: every step holds the squares of the one before.
 const GROWS := {
@@ -45,29 +37,27 @@ const GROWS := {
 }
 
 
-## The next size of a shape in direction `way` (a basic skill without one grows wide); the largest stays as it is. `ladder`: by its ladder.
+## The next size of a shape in direction `way` (one that has none yet grows wide); the largest stays as it is.
 static func grown(shape: StringName, way: StringName) -> StringName:
-	return SHAPE_NEXT.get(shape, shape) if way == &"ladder" else GROWS[way if way != &"" else &"wide"].get(shape, shape)
+	return GROWS[way if way != &"" else &"wide"].get(shape, shape)
 
 
 ## Skills a Copy uses on itself: they face nowhere and take no square. What they give is in `damage`.
-const SELF_KINDS: Array[StringName] = [&"grow", &"tailwind", &"quills", &"stand", &"split", &"nourish"]
+const SELF_KINDS: Array[StringName] = [&"grow", &"tailwind", &"quills", &"stand", &"split"]
 ## Skills that have no shape to show.
-const NO_SHAPE: Array[StringName] = [&"move", &"dash", &"tide", &"toll", &"flight", &"exchange", &"burrow", &"passive"] + SELF_KINDS + BOARD_KINDS
+const NO_SHAPE: Array[StringName] = [&"move", &"dash", &"toll", &"flight", &"passive"] + SELF_KINDS + BOARD_KINDS
 ## Damage at once to enemies alone that takes its squares from what stands or lies on the board: the lines between its Copy and its own
 ## others, every Flow.
 const BOARD_KINDS: Array[StringName] = [&"line", &"flood"]
-## Skills that always go out from the Copy itself, whatever another skill (Take Root) says.
-const FROM_BODY: Array[StringName] = [&"move", &"dash", &"tide", &"toll", &"flight", &"exchange", &"burrow"] + SELF_KINDS + BOARD_KINDS
-## Skills that take a square chosen on the board in place of a direction.
-const PICK_KINDS: Array[StringName] = [&"exchange", &"burrow"]
+## Skills that always go out from the Copy itself, whatever another skill (Strengthen of Flora) says.
+const FROM_BODY: Array[StringName] = [&"move", &"dash", &"toll", &"flight"] + SELF_KINDS + BOARD_KINDS
 ## Tamer skills that act on an own Copy.
 const TAMER_OWN: Array[StringName] = [&"nudge", &"rally", &"guard", &"trade", &"now"]
 ## What a shape takes, in words.
 const SHAPE_NAMES := {
 	&"front": "the square ahead", &"line2": "a line of 2", &"line3": "a line of 3", &"far": "the second square ahead",
 	&"reach23": "the second and third square ahead", &"reach234": "the second to fourth square ahead", &"arc": "the 3 squares ahead", &"wide": "a block of 3 × 2 ahead",
-	&"cross": "a cross, two squares ahead", &"block": "a block of 3 × 3 ahead",
+	&"block": "a block of 3 × 3 ahead",
 	&"ring": "the 4 squares around", &"ring2": "2 squares in all 4 directions", &"burst": "every square within 2 steps",
 	&"row": "the 3 squares of the second row ahead", &"rows": "the 3 squares of the second row ahead and those of the third",
 	&"halo": "the second square in all 4 directions",
@@ -75,7 +65,7 @@ const SHAPE_NAMES := {
 ## The short name of a shape, shown with its picture.
 const SHAPE_TITLES := {
 	&"front": "Jab", &"line2": "Lance", &"line3": "Pike", &"arc": "Sweep", &"wide": "Swath", &"block": "Flood",
-	&"far": "Shot", &"reach23": "Volley", &"reach234": "Long Volley", &"cross": "Cross", &"ring": "Ring", &"ring2": "Star", &"burst": "Burst",
+	&"far": "Shot", &"reach23": "Volley", &"reach234": "Long Volley", &"ring": "Ring", &"ring2": "Star", &"burst": "Burst",
 	&"row": "Fence", &"rows": "Deep Fence",
 	&"halo": "Halo",
 }
@@ -90,48 +80,7 @@ static func shape_text(shape: StringName) -> String:
 ## a diagonal has no such direction: who stands there is struck and not moved.
 const OUTWARD: Array[StringName] = [&"ring", &"ring2", &"burst", &"halo"]
 
-## What a skill may do besides: name → what the card says.
-const ALSO := {
-	&"fromstatue": "its next skill in this turn goes out from its Statue",
-	&"lead": "then the nearest other own Copy has 1 Movement more in its next turn",
-	&"glide": "then its Copy has 1 Movement more",
-	&"hold": "an enemy Copy it strikes cannot step in its next turn",
-	&"block": "leaves a Block on every free square it took",
-	&"rouse": "its Copy has 1 AP more in the turn it acts",
-	&"through": "strikes everyone in its way and stops on the last free square",
-	&"ward": "then the next skill that strikes its Copy deals nothing",
-	&"atstatue": "goes out from its Statue",
-	&"atboth": "goes out from its Statue and from its Copy",
-	&"atcopies": "goes out from every own Copy at once",
-	&"holdround": "enemy Copies on the 4 squares around its Copy cannot step in their next turn",
-	&"twice": "may be used twice in a turn, the second time for 0 AP",
-	&"pilfer": "steals 1 AP of the next turn of who it strikes, 1 a turn at most",
-	&"flarefall": "who falls by it hurts the enemies on the 4 squares around for 1",
-	&"advance": "then its Copy stands on the furthest free square of it, straight ahead if it can",
-	&"triumph": "if it takes Power from a Statue, its Copy has 2 AP more in the turn it acts",
-	&"stoop": "as it acts its Copy first leaps over everything onto the furthest free square within {n} ahead",
-	&"splash": "a light mark on the 4 squares around: 1 damage to a Copy, no Power from a Statue",
-	&"spreads": "each time it is used it is 1 size larger for the rest of the battle",
-	&"crossed": "on the diagonals too",
-	&"carries": "then the Flows carry who it struck",
-}
-
-## What a skill does besides in words; `n`: its reach, where the words name it.
-static func also_text(word: StringName, n := 0) -> String:
-	return String(ALSO[word]).replace("{n}", str(n))
-
-
-## Everything a card does besides: by itself and by what its upgrades have added (`twists`).
-static func also_texts(c: Dictionary) -> Array[String]:
-	var out: Array[String] = []
-	for word: StringName in [c.get("also", &"")] + c.get("twists", []):
-		if ALSO.has(word):
-			var text := also_text(word, int(c.reach))
-			out.append(text.replace("1 more damage", "1 damage") if int(c.damage) == 0 else text)      # without that it deals none
-	return out
-
-
-## What an attack does to enemy Copies as it is announced (`NxSkill.announces`). `always`: whichever attack its Copy announces · `brief`: in the
+## What an attack does to enemy Copies as it is announced. `always`: whichever attack its Copy announces · `brief`: in the
 ## words of the short cards.
 static func announce_text(what: Dictionary, always := false, brief := false) -> String:
 	var far := int(what.get("far", 0))
@@ -166,27 +115,18 @@ static func felled_sign(what: Dictionary) -> StringName:
 	return &"strike" if what.has("damage") else &"places"
 
 
-## On a card whose price the Statue cannot bear now.
-const PRICE_SHUT := "Statue needs more Power"
-
-
-## The price of a skill: the own Copy.
-static func price_text(brief := false) -> String:
-	return "its Copy falls for it; needs more than %d Power" % NxBattle.FALL_POWER if brief else "its own Copy falls for it; its Statue needs more than %d Power" % NxBattle.FALL_POWER
-
-
-## Passives of a monster: name → [shown name, what it does]. The first of a Kin, its masteries, and some of the pool.
+## Passives of a monster: name → [shown name, what it does].
 const TRAITS := {
-	&"updraft": ["Updraft", "once a battle, after it has announced an attack, it has 1 free step"],
-	&"runfirst": ["Run-up", "its first run in a battle goes up to 2 squares further"],
+	&"updraft": ["Updraft", "once a round, after it has announced an attack, it has 1 free step"],
+	&"runfirst": ["Run-up", "its first run in a round goes up to 2 squares further"],
 	&"smooth": ["Smooth", "its steps go over an own Copy in the way"],
 	&"deepsoil": ["Deep Soil", "nothing moves it while it stands on its Statue"],
-	&"firstspark": ["First Spark", "the first Strike or Surge of its first Copy is 1 size larger"],
+	&"firstspark": ["First Spark", "its first Strike or Surge in a round is 1 size larger"],
 	&"breeze": ["Breeze", "each of its Copies has 1 Movement more in its first turn"],
 	&"wetfeet": ["Wet Feet", "has 1 Movement more in a turn it begins on a Flow"],
 	&"cairn": ["Cairn", "with every new Copy a Block comes on a free square beside its Statue"],
 	&"sapling": ["Sapling", "every Copy of it after the first comes with 1 HP more"],
-	&"burrs": ["Burrs", "once a battle, as it announces an attack: until its next turn an enemy that comes onto a square beside it takes 1 damage"],
+	&"burrs": ["Burrs", "once a round, as it announces an attack: until its next turn an enemy that comes onto a square beside it takes 1 damage"],
 	&"warmup": ["Static", "has 10 Speed more"],
 	&"dusk": ["Dusk", "every Copy of it after the first comes with Cover: the next skill that strikes it deals nothing"],
 	&"opensky": ["Open Sky", "its steps go over who or what stands in the way, Blocks too"],
@@ -199,42 +139,42 @@ const TRAITS := {
 	&"statuepush": ["Moving Mountain", "its pushes move own Statues too, 1 square per action"],
 	&"statuepull": ["Drifting Anchor", "its pulls move own Statues too, 1 square per action"],
 	&"brood": ["Brood", "a new Copy comes on the square where one of them fell, if that is free"],
-	&"pursuit": ["Pursuit", "the first time in a turn that a skill at once of it moves an enemy Copy it has 1 free step"],
+	&"pursuit": ["Pursuit", "the first time in a turn that a skill at once of it moves an enemy Copy it hits it has 1 free step"],
 	&"suction": ["Suction", "an enemy Copy on the 4 squares around it pays 1 more for a step"],
-	&"burstout": ["Burst Out", "when a Copy of it is given up, enemy Copies on the 4 squares around take 1 damage and everything there is pushed 2 outward"],
 	&"lastcall": ["Last Call", "its Statue: when an enemy announces an attack on it, it calls a Copy it misses at once, and that Copy takes a turn at the end of the round, in which it announces nothing"],
 	&"bodiless": ["Bodiless", "takes no damage from the skills of the Copies of its own side"],
 	&"evasive": ["Evasive", "skills that act at once deal it no damage"],
-	&"steadfast": ["Steadfast", "announced attacks deal it no damage"],
 	&"relentless": ["Relentless", "may use each of its skills twice in a turn"],
 	&"sure": ["Surefooted", "a Flow does not carry it"],
 	&"eager": ["Eager", "each of its Copies has 2 AP more in its first turn"],
 	&"hunt": ["Hunt", "when an enemy Copy falls by a skill at once of it, it has all its AP again and may use every skill again"],
-	&"restless": ["Restless", "may use its own card twice in a turn"],
-	&"overgrowth": ["Wild Growth", "its own card grows for all its Copies at once, those that come later too"],
-	&"bankedheat": ["Heavy Hearth", "as it announces an attack, nothing moves it until its next turn"],
-	&"kilnwall": ["Kiln Wall", "as it announces an attack, it takes 1 less damage until its next turn"],
+	&"overgrowth": ["Wild Growth", "what its skills grow by being used, they grow for all its Copies, those that come later too"],
 	&"everhot": ["Furnace Heart", "the first Surge of each of its Copies is 2 sizes larger"],
 	&"trample": ["Walking Crag", "a step against a Copy or a Block pushes it on 1 square"],
 	&"seedflight": ["Seed Flight", "a Copy called after the start comes with 2 Movement more"],
 	&"wellspring": ["Wellspring", "has 1 AP more in the first turn of each of its Copies"],
-	# signature skills that are tricks, their upgrades and masteries
-	&"tollspare": ["Known Bell", "Toll does not move its own side"],
-	&"tollpin": ["Stunning Toll", "an enemy Copy that Toll strikes cannot step in its next turn"],
-	&"flightpush": ["Shoving Pack Run", "Pack Run pushes the enemies in the way on"],
-	&"flighthaste": ["Howling Pack Run", "who Pack Run moves has 20 Speed more in the next round"],
 	&"relight": ["Relight", "when a Copy of it is given up, every Copy its Statue misses comes at the start of the next round"],
 }
-## What the marks of a basic skill say on its card (`NxMarks`), in this order: a word → its line for any skill, or for one: `strike`, `surge`,
-## `push`, `pull`, `move`. {n}: how much · {s}: an s for more than one · {times}: so often a battle. A line has 72 characters at most.
+## What the words of a mark say (`NxMarks`): a word → its line for any skill, or for one of the basic ones, "" for the rest. {n}: how much · {s}: an s for
+## more than one · {times}: so often a battle. With the name of its mark before it a line has `CardLines.MOST` characters at most.
 const MARKS := {
+	"heavy": "+{n} AP cost, +{n} dmg, +{n} Power",
+	"price": "its own Copy falls for it",
+	"payhp": "costs {n} HP",
+	"payap": "costs {n} AP of its next turn",
+	"wait": "waits {n} turn{s} longer",
 	"again": "{often} a turn, each time for its AP",
 	"run": "first runs up to {n} straight, until it reaches an enemy",
-	"over": "runs over who stands in its way",
+	"fly": "first flies up to {n} straight over others, until it reaches an enemy",
+	"stalk": "from behind the first enemy within 2 ahead",
+	"stoop": "as it acts it first leaps up to 2 ahead, over everything",
+	"rush": "as it acts it first runs up to {n} straight, until it reaches someone",
 	"rooted": {"move": "may jump to its Statue first and go on from there", "": "with no enemy in reach: from its Statue"},
-	"rooted2": "with no enemy in reach: from its Statue or an own Copy",
-	"passage": "once a battle: may jump to its Statue first and go on from there",
+	"atstatue": "from its Statue",
+	"atcopies": "from every own Copy at once",
 	"join": "or goes beside another own Copy",
+	"mirror": "or changes places with any other own Copy",
+	"burrow": "or changes places with any Block on the board",
 	"barge": "pushes who stands in its way 1 and goes on",
 	"castle": "who stands in its way goes to where it began",
 	"through": "goes through others",
@@ -243,108 +183,111 @@ const MARKS := {
 	"ram": "pushes who stands ahead at the end {n}",
 	"shed": "leaves a Block where it began",
 	"first": "the first one only",
-	"rush": "as it acts it first runs up to {n} straight, until it reaches someone",
-	"throw": "throws it behind itself",
-	"behind": "the pulled one lands behind it",
+	"throw": {"push": "throws it over others instead, {n} further", "": "throws who it hits up to {n} far, over others"},
+	"behind": "who it pulls lands behind it",
 	"trade": {"pull": "then changes places with it", "": "changes places with who it hits"},
 	"follow": {"surge": "goes after who it pushed, or 1 ahead if nobody is there", "": "goes after who it pushed"},
-	"back": "goes {n} back and takes the pulled one along",
+	"back": {"pull": "goes {n} back and takes it along", "": "goes {n} back and takes who it hit ahead along"},
+	"shift": "then changes places with its nearest own Copy",
+	"homeward": "then it is back on its Statue, if that is free",
+	"advance": "then it goes to its furthest free square, straight ahead first",
 	"flow": {"move": "leaves {n} Flow{s} from where it began", "surge": "once it has acted: Flows on its squares", "pull": "leaves {n} Flow{s} under who it pulled, toward itself", "": "leaves {n} Flow{s} under who it hit, the way it faces"},
-	"nail": "a waiting attack of who it hits stays on its squares",
-	"gather": "the first own Copy ahead comes up to it",
+	"wake": "leaves a Flow under itself, the way it faces",
+	"moat": {"surge": "on announcing: Flows lead away from it on all 4 sides", "": "then Flows lead away from it on all 4 sides"},
+	"steer": "every Flow in the line ahead turns its way",
+	"carries": "then the Flows carry who it hits",
+	"block": "leaves Blocks on its free squares",
 	"wall": {"surge": "on announcing: {n} Block{s} beside its Copy", "": "leaves {n} Block{s} beside the square it stood on"},
+	"heap": {"surge": "on announcing: a Block beside its Statue", "": "then a Block beside its Statue"},
+	"pen": "a Block right behind who it hits",
+	"blast": "then everything beside it is pushed {n} outward",
+	"eddy": "then enemies 2 away in all 4 directions are pulled {n}",
+	"nail": "a waiting attack of who it hits stays on its squares",
+	"delay": "a waiting attack of who it hits acts a turn later, once",
+	"usurp": "takes over a waiting attack of who it hits; ends the turn",
+	"turn": "waiting attacks of who it hits face its way",
+	"breakoff": "breaks off waiting attacks of who it hits",
+	"hold": "who it hits is held",
+	"holdround": "then enemies beside it are held",
+	"slow": "who it hits: −{n} Speed next round",
+	"becalm": "who it hits: −1 Movement next turn",
+	"pilfer": "steals 1 AP of the next turn of who it hits, 1 a turn at most",
+	"flarefall": "who falls by it: 1 dmg to enemies on the 4 squares around",
+	"splash": "light mark on the squares around it: 1 dmg",
+	"crossed": "on the diagonals too",
+	"spare": "does nothing to its own side",
+	"gather": "the first own Copy ahead comes up to it",
+	"send": "the nearest other own Copy goes {n} the way it faces",
+	"sendall": "every other own Copy goes {n} the way it faces",
+	"pack": {"move": "own Copies beside it come along", "": "own Copies beside it go 1 the way it faces"},
 	"thorns": "until its next turn: {n} dmg to enemies that come beside it",
 	"barbs": "1 dmg to enemies that come into its squares while it waits",
-	"hp": "{times}: +{n} HP for its Copy",
-	"hpshare": "own Copies beside it get that HP too",
+	"thornshare": "own Copies beside it have Thorns {n} until their next turn",
+	"hp": "{times}: +{n} HP",
+	"nurse": "{times}: +{n} HP for own Copies beside it",
+	"feed": "{times}: +{n} HP for every other own Copy",
+	"seed": "{times}: its next Copy comes with +{n} HP",
 	"cover": "{times}: the next skill that hits it deals nothing",
+	"ward": "the next skill that hits it deals nothing",
+	"veil": "{times}: Cover for own Copies beside it",
 	"stoke": "its next Strike or Surge: {n} size{s} larger",
+	"fan": "next Strike or Surge of own Copies beside it: {n} size{s} larger",
 	"haste": "+{n} Speed next round",
-	"hasteshare": "own Copies beside it get that Speed too",
+	"spur": "own Copies beside it: +{n} Speed next round",
+	"howl": "all own Copies: +{n} Speed next round",
 	"gain": {"surge": "+{n} AP in the turn it acts", "": "{times}: +{n} AP next turn"},
 	"root": "nothing moves it until its next turn",
 	"anchor": "nothing moves its Copy while it waits",
-	"brace": "−1 dmg taken while it waits",
-	"spare": "does not hurt its own side",
-	"send": "the nearest other own Copy goes {n} the way it faces",
-	"sendall": "every other own Copy goes {n} the way it faces",
+	"rootshare": "nothing moves own Copies beside it until their next turn",
+	"brace": "until its next turn: −1 dmg taken",
 	"step": {"surge": "on announcing: {n} free step{s}", "": "then {n} free step{s}"},
 	"stepafter": "once it has acted: {n} free step{s}",
+	"fleet": "+{n} Movement next turn",
+	"lead": "nearest other own Copy: +{n} Movement next turn",
+	"spreads": "every use: 1 size larger for the battle",
 }
+## What a mark says that makes a skill of another kind of a basic one; {r}: how far it goes.
+const KIND_MARKS := {"dash": "rushes up to {r} straight through everyone, to the last free square", "line": "hits enemies between it and its Statue or an own Copy", "flood": "hits every enemy Copy on a Flow",
+	"toll": "pushes every other Copy on the board", "flight": "every own Copy flies 2 the way it faces"}
 
 
-## The lines the marks of a card have, one each.
-static func mark_texts(c: Dictionary) -> Array[String]:
+## What `fx`, the words of a mark, does on a basic skill, in a few words.
+static func fx_text(basic: String, fx: Dictionary) -> String:
 	var out: Array[String] = []
-	var marks: Dictionary = c.get("marks", {})
-	for word: String in MARKS:
-		var n := int(marks.get(word, 0))
-		var key := word
-		match word:
-			"rooted2": n = 0                    # the second step of `rooted`
-			"rooted":
-				if n > 1 and c.basic != &"move":
-					key = "rooted2"
-			"over": n = mini(n, int(marks.get("run", 0)))
-			"hpshare": n = mini(n, int(marks.get("hp", 0)))
-			"hasteshare": n = mini(n, int(marks.get("haste", 0)))
-			"send": n = 0 if marks.has("sendall") else n
-			"sendall": n = int(marks.get("send", 0)) if n > 0 else 0
-		if n <= 0:
-			continue
-		var line: Variant = MARKS[key]
-		if line is Dictionary:
-			line = line.get(String(c.get("basic", "")), line[""])
-		if word == "flow" and c.basic == &"surge" and n > 1:
-			line += " and %d further" % (n - 1)
-		var times := 0 if marks.has("coverfree") and word == "cover" else int(marks.get(word + "_uses", 0))
-		line = line.replace("{times}: ", "" if times == 0 else "once a battle: " if times == 1 else "%d× a battle: " % times)
-		line = line.replace("{often}", "twice" if n == 1 else "%d times" % (n + 1))
-		out.append(line.replace("leaves 1 Flow", "leaves a Flow").replace("{n} Block{s}", "a Block" if n == 1 else "{n} Blocks").replace("{n} Flow{s}", "a Flow" if n == 1 else "{n} Flows").replace("{n}", str(n)).replace("{s}", "" if n == 1 else "s"))
-	return out
-
-
-## What the second step of a mark says where it is more of the same.
-const MORE := {"again": "once more a turn", "run": "runs {n} further", "step": "{n} free step more", "send": "{n} square further", "thorns": "{n} dmg more", "flow": "{n} Flow more, on the next square", "wall": "{n} Block more",
-	"stoke": "{n} size more", "ram": "pushes {n} further", "rooted": "or from another own Copy", "back": "goes {n} further back"}
-
-
-## What `fx` changes on a basic skill (`NxMarks.put`), in words; `had`: what the card has of the same mark.
-static func fx_text(basic: String, fx: Dictionary, had := {}) -> String:
-	var out: Array[String] = []
-	var words := {}
 	for key: String in fx:
-		var n := int(fx[key]) if key != "shape" else 0
+		var n := int(fx[key]) if fx[key] is int else 0
 		match key:
-			"damage": out.append("%d damage more" % n)
-			"heavy": out.append("%d AP and %d damage more, and takes %d Power more" % [n, n, n])
-			"push":
-				if n > 0:
-					out.append("pushes %d further" % n if basic == "push" or had.has("push") else "pushes %d" % n)
-			"pull": out.append("pulls %d further" % n if basic == "pull" or had.has("pull") else "pulls %d" % n)
-			"reach": out.append("%d square further" % n)
-			"shape": out.append({"long": "1 square further", "wide": "also the squares left and right", "around": "on all 4 sides"}[fx[key]])
-			"cover_uses":
-				if not fx.has("cover"):
-					out.append("its Cover once more a battle")
-			"hp_uses", "gain_uses": pass
-			_:
-				if had.has(key) and MORE.has(key):
-					out.append(MORE[key].replace("{n}", str(n)))
+			"damage": out.append(("%+d dmg" % n).replace("-", "−"))
+			"hits": out.append("%+d Power" % n)
+			"cost": out.append("costs %d AP %s" % [absi(n), "less" if n < 0 else "more"])
+			"uses":
+				if fx.has("kind"):
+					out.append("once a battle" if n == 1 else "%d times a battle" % n)
 				else:
-					words[key] = n
-	if words.has("cover"):
-		words.cover_uses = fx.get("cover_uses", 0)
-	if words.has("hp"):
-		words.hp_uses = fx.get("hp_uses", 0)
-	if words.has("gain"):
-		words.gain_uses = fx.get("gain_uses", 0)
-	for word: String in {"hpshare": "hp", "hasteshare": "haste", "over": "run"}:
-		if words.has(word) and not words.has({"hpshare": "hp", "hasteshare": "haste", "over": "run"}[word]):
-			out.append(MARKS[word])
-			words.erase(word)
-	out.append_array(mark_texts({basic = StringName(basic), marks = words}))
-	return " · ".join(out.filter(func(line: String) -> bool: return line != ""))
+					out.append("once more a battle" if n == 1 else "%d times more a battle" % n)
+			"push": out.append("pushes %d%s" % [n, " further" if basic == "push" else ""])
+			"pull": out.append("pulls %d%s" % [n, " further" if basic == "pull" else ""])
+			"reach":
+				if not fx.has("kind") and not fx.has("stoop"):
+					out.append("%d further" % n)
+			"shape": out.append({"long": "1 square longer", "wide": "also left and right", "around": "on all 4 sides"}[fx[key]])
+			"bigger": out.append("%d size%s larger" % [n, "" if n == 1 else "s"])
+			"further": out.append("reaches %d further" % n)
+			"kind": out.append(KIND_MARKS[fx[key]].replace("{r}", str(int(fx.get("reach", 0)))))
+			"announces": out.append(announce_text(fx[key], false, true))
+			_:
+				if MARKS.has(key):
+					out.append(_line(key, basic, n, int(fx.get(key + "_uses", 0))))
+	return " · ".join(out)
+
+
+static func _line(word: String, basic: String, n: int, times: int) -> String:
+	var line: Variant = MARKS[word]
+	if line is Dictionary:
+		line = line.get(basic, line[""])
+	line = line.replace("{times}: ", "" if times == 0 else "once a battle: " if times == 1 else "%d× a battle: " % times)
+	line = line.replace("{often}", "twice" if n == 1 else "%d times" % (n + 1))
+	return line.replace("{n} Block{s}", "a Block" if n == 1 else "{n} Blocks").replace("{n} Flow{s}", "a Flow" if n == 1 else "{n} Flows").replace("{n}", str(n)).replace("{s}", "" if n == 1 else "s")
 
 
 ## What a tamer skill takes, in words.
@@ -453,15 +396,14 @@ static func aim_outcome(before: NxUnit, after: NxUnit) -> String:
 	return "%s %d→%d%s" % [stat, before.hp, after.hp if after.alive else 0, "" if after.alive else " ✕"]
 
 
-## The four words for a skill and their signs: the two basic attacks, every other card, and what is no card. A signature skill can be
-## announced too without being a Surge, and says so.
+## The four words for a skill and their signs: the two attacks, every other card, and what is no card.
 const WORDS := {&"strike": ["▲", "Strike"], &"surge": ["◆", "Surge"], &"skill": ["●", "Skill"], &"passive": ["○", "Passive"]}
 
 
 static func skill_word(card: Dictionary) -> StringName:
-	if card.get("strike", false):
+	if card.get("basic", &"") == &"strike":
 		return &"strike"
-	if card.get("elem", false):
+	if card.get("kind", &"") == &"surge":
 		return &"surge"
 	return &"passive" if card.get("kind", &"") == &"passive" else &"skill"
 
@@ -484,13 +426,11 @@ static func card_text(c: Dictionary, brief := false) -> String:
 	if c.kind == &"passive":
 		return "always, no card: " + gives_text(c)
 	var parts := _card_parts(c, brief)
-	parts.append_array(also_texts(c))
-	if not c.get("announces", {}).is_empty():
-		parts.append(announce_text(c.announces))
-	parts.append_array(mark_texts(c))
-	if c.get("price", false):
-		parts.append(price_text())
-	if c.get("strike", false):
+	for its: Dictionary in c.marked:
+		parts.append("%s: %s" % [its.name, its.text])
+	if c.price:
+		parts.append("its Statue needs more than %d Power for it" % NxBattle.FALL_POWER)
+	if c.basic == &"strike":
 		parts.append("−%d Power on a Statue without a Copy" % NxBattle.EXPOSED_POWER)
 	if int(c.get("speed", 0)) != 0:
 		parts.append("%s for its monster" % speed_text(c.speed))
@@ -506,50 +446,32 @@ static func _card_parts(c: Dictionary, brief: bool) -> Array[String]:
 	var hurts := true                          # its damage and its push are said at the end, with its shape
 	match c.kind:
 		&"surge":
-			parts.append("announced" if brief else "announced: acts at the start of its next turn, ends the turn")
-		&"dash":
-			if NxBattle.does(c, &"through"):
-				parts.append("rushes up to %d squares straight" % c.reach)
-			else:
-				parts.append(("rush %d" % c.reach) if brief else "rushes %s straight; the first monster in the way is struck" % ("1 square" if int(c.reach) == 1 else "up to %d squares" % c.reach))
+			var turns := 1 + NxMarks.has(c, "wait")
+			parts.append("announced" if brief else "announced: acts at the start of %s, ends the turn" % ("its next turn" if turns == 1 else "the turn after its next one"))
+		&"dash": parts.append("at once · %d squares" % c.reach)
 		&"move":
 			hurts = false
 			parts.append("at once · its own Copy goes up to %d squares straight" % c.reach)
 		&"terrain":
 			hurts = false
-			var block: bool = c.get("lays", &"block") == &"block"
+			var block: bool = c.lays == &"block"
 			parts.append("lays %s on %s%s" % ["a Block" if block else "a Flow the way it faces", shape, "" if block else ", under a monster too"])
-		&"line": parts.append("at once · enemy Copies in a straight line between its Copy and its Statue or another own Copy")
-		&"flood": parts.append("at once · every enemy Copy that stands on a Flow, wherever it is")
-		&"turn": parts.append("at once · an announced attack of a monster there now faces the way this skill faces")
-		&"delay": parts.append("at once · an announced attack of an enemy there acts a turn later, once")
-		&"usurp": parts.append("takes over the announced attack of the first enemy there: it is its own now, announced the way this skill faces; ends the turn")
-		&"breakoff": parts.append("at once · breaks off the waiting attack of every enemy there")
-		&"gate": parts.append("at once · then lays a Block there where it is free")
-		&"tide": parts.append("at once · %severy Flow on the board turns the way it faces" % ("lays a Flow on the square ahead, then " if int(c.reach) > 0 else ""))
-		&"exchange": parts.append("at once · changes places with an own Copy, wherever it stands")
 		&"toll":
 			hurts = false
-			parts.append("at once · pushes every other Copy on the board %d the way it faces" % c.push)
-		&"flight": parts.append("at once · every own Copy flies %s the way it faces" % ("1 square" if c.reach == 1 else "up to %d squares" % c.reach))
-		&"burrow":
-			hurts = false
-			parts.append("at once · changes places with any Block on the board")
-			if c.push > 0:
-				parts.append("pushes %d all around where it comes up" % c.push)
-		&"stand": parts.append("itself · nothing moves it until its next turn")
+			parts.append("at once · everywhere · pushes %d the way it faces" % c.push)
+		&"flight": parts.append("at once · up to %d squares" % c.reach)
+		&"stand": parts.append("itself · nothing moves it until its next turn, and its next skill in this turn goes out from its Statue")
 		&"split": parts.append("itself · two Copies with %d HP and %s come in its place, on its square and one beside it · they act from the next round on and do not split" % [c.damage, "no Movement" if int(c.reach) == 0 else "%d Movement" % c.reach])
-		&"nourish": parts.append("itself · every other own Copy gets %d HP and keeps it" % c.damage)
 		&"quills": parts.append("itself · until its next turn an enemy Copy that runs or is moved onto one of the 4 squares around it takes %d damage, once a turn" % maxi(1, c.damage))
 		&"grow": parts.append("itself · it gets %d HP and keeps it" % c.damage)
 		&"tailwind": parts.append("itself · %d Movement more" % c.damage)
-		_: parts.append("at once")
+		_: parts.append("at once · changes places with the first other Copy there" if c.basic == &"swap" else "at once")
 	if not hurts or c.kind in SELF_KINDS:
 		return parts
 	if c.damage > 0:
 		parts.append(("%d damage to Copies" if c.kind == &"surge" else "%d damage") % c.damage)
 		if c.kind == &"surge":
-			parts.append("takes %d Power from a Statue" % maxi(NxBattle.HIT_POWER, int(c.get("hits", 1))))
+			parts.append("takes %d Power from a Statue" % maxi(NxBattle.HIT_POWER, int(c.hits)))
 	if c.push != 0:
 		parts.append(("pushes %d" if c.push > 0 else "pulls %d") % absi(int(c.push)))
 	if not c.kind in NO_SHAPE:
@@ -562,16 +484,11 @@ const GIVES := {"hp": "%d HP more", "ap": "%d AP more", "movement": "%d Movement
 	"copy_rounds": "a missing Copy comes %d round sooner", "power": "its Statue has %d Power more"}
 
 
-## What a signature skill that is always there gives: stats, passives and what its Statue has by it.
+## What a skill that is no card gives: stats, passives and what its Statue has by it.
 static func gives_text(c: Dictionary) -> String:
 	var parts: Array[String] = []
-	for key: String in c.get("gives", {}):
-		if key == "trait":
-			parts.append(TRAITS[StringName(c.gives[key])][1])
-		else:
-			parts.append(GIVES[key] % c.gives[key])
-	if not c.get("announces", {}).is_empty():
-		parts.append(announce_text(c.announces, true))
+	for key: String in c.gives:
+		parts.append(TRAITS[StringName(c.gives[key])][1] if key == "trait" else GIVES[key] % c.gives[key])
 	return " · ".join(parts)
 
 

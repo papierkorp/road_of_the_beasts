@@ -13,4 +13,3 @@ kin = &"kin_flora"
 element = &"elem_thunder"
 speed = 46
 first = &"surge"
-first_mark = &"kin"

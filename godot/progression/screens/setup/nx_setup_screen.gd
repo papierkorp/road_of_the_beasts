@@ -80,6 +80,13 @@ func _ready() -> void:
 	_rebuild()
 
 
+## Back to the main menu by the same action as in the menus.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		PauseMenu.to_main_menu(get_tree())
+
+
 ## What holds a long list of a column: it scrolls on its own, but not on a handheld, where the screen scrolls as a
 ## whole and a list in it shows all it has.
 func _list_box(col: Control) -> Control:
@@ -191,11 +198,11 @@ func _column(i: int) -> Control:
 	for id in CardLines.free_traits(u):
 		t += "%s[b]Passive · %s[/b]: %s\n" % [SkillSigns.text(NxCategory.of({effect = "trait", target = String(id)})), BattleTerms.TRAITS[id][0], CardLines.trait_text(id)]
 	t += "[b]Cards · %d[/b]\n" % u.skills.size()
-	var own := NxContent.own_card(sp)
-	if own.get("kind", &"") == &"passive":
+	if sp.passive != &"":
+		var own := NxContent.card(sp.passive)
 		t += "%s[b]%s[/b] · its own: %s\n" % [SkillSigns.text(own.category), BattleTerms.skill_name(own), CardLines.text(own)]
 	for c in u.skills:
-		t += "%s[b]%s[/b]%s: %s\n" % [SkillSigns.text(c.category), BattleTerms.skill_name(c), " · its own" if c.has("own") else "", CardLines.text(c)]
+		t += "%s[b]%s[/b]: %s\n" % [SkillSigns.text(c.category), BattleTerms.skill_name(c), SkillSigns.card_text(c)]
 	card.text = t.strip_edges()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list_box(col).add_child(card)
