@@ -2,6 +2,7 @@
 
 **Decided:** what is final in the battle, Statues as ghosts, natural growth the same for all, exposed in one sentence, HP gained is no healing, a slip never costs its own side ([decisions.md](../../../decisions.md)).
 **Built/Measured:** all of it; bot runs S086 to S089 are of the growth before the drawn tree and of battles partly without ghosts. The user has played parts of it.
+**Waiting for:** about ten Random Battles of the user, at rank 3 and at rank 12.
 **Prerequisites:** none.
 **Sources:** T127, T113, [battle](../../../battle/battle.md), [growth](../../../battle/monsters.md#6-growth).
 
