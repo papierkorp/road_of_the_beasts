@@ -1803,3 +1803,106 @@ What was counted: Turn, attacks turned · Hold, Speed and AP, enemy Copies affec
 - **Elements off:** Thunder and Shadow lie low at rank 3, Metal high. Shadow gains nothing by 2 damage in place of 1, and Turn is strong on a Swath, so its Ring is the likely cause. Wood lies low at rank 12. Earth is low at rank 3 alone, where it is announced half as often.
 
 **Limits:** 32 to 120 battles a row; with this many rows a few lie outside their range by chance, and the Elements with 16 battles say next to nothing. A Swath favours effects on whoever stands in its squares. The AI's valuation knows Hold (and that who is held is struck more often), the order of turns, a lost AP, Cover, HP, a turned attack and a light mark. It gives no value to a Flow or a Block as such or to the ground its own Thorns guard, and sees what happens as its attack acts only by playing on its six best turns; so Flow, Block, Thorns and all effects on who is struck may be worth more to a player. It also walks into Thorns often, where a player may stay out. For Block the copy lets the AI announce in all four directions, which the built AI does not try; it looks at two squares for the Block. A bot neither bluffs nor plans for a teammate's push. Nobody has played it. Indications only.
+
+## S091 · 2027-01-01 · Basic skills and upgrades: where the battle stands
+
+**Asked for by the user:** where we stand after the change to basic skills and 16 pools: length at several ranks, how the marks are spread and used, what needs changing.
+
+**Setup:** commit 51234852 in a copy outside the repository; `tools/sim.gd` with lines for each monster and battle added, no rule or number changed. Three against three on 7 × 7, all 129 species, tamers drawn at random, AI free and Hard on both sides, lost with the last Statue, start 2 HP and 2 Power. No ⌂ entries. Rank rows: choices by the two ways, as in Random Battle. Mark rows: choices at random, so that who took an entry can be set against who was offered it and did not. ± is twice the standard error, a draw counts half; the three monsters of a side share one result, so the true noise of rows by monster is somewhat larger. About 75 minutes, 24 processes. Shortened for time: ranks 6 and 9, all rows after the marks; a row on Speed was dropped.
+
+**By rank:**
+
+| Rank | Battles | Mean rounds | Under 3 | Over 5 | Draws | Ended by the edge | Power taken: announced / fallen Copies / Strike on an exposed Statue / edge (of 100) |
+|---|---|---|---|---|---|---|---|
+| 0 | 240 | 7.11 ± 0.20 | 0 | 204 | 52 | 60 | 45 / 33 / 7 / 14 |
+| 3 | 240 | 7.04 ± 0.20 | 0 | 195 | 39 | 61 | 57 / 23 / 8 / 13 |
+| 6 | 228 | 6.41 ± 0.23 | 0 | 152 | 32 | 40 | 53 / 24 / 14 / 8 |
+| 9 | 120 | 6.49 ± 0.32 | 1 | 89 | 19 | 23 | 58 / 20 / 13 / 10 |
+| 12 | 240 | 5.75 ± 0.25 | 11 | 137 | 25 | 29 | 59 / 22 / 13 / 5 |
+| 3, the 16 of Random Battle | 72 | 6.22 ± 0.42 | 0 | 44 | 8 | 10 | 62 / 24 / 6 / 8 |
+| 12, the 16 of Random Battle | 72 | 6.32 ± 0.45 | 0 | 49 | 12 | 15 | 64 / 20 / 9 / 8 |
+| 3, choices at random | 540 | 6.93 ± 0.14 | 0 | 424 | 98 | 135 | 57 / 22 / 7 / 14 |
+| 12, choices at random | 540 | 6.34 ± 0.16 | 5 | 361 | 82 | 94 | 57 / 21 / 15 / 7 |
+
+Of the 1,068 battles of the first five rows 128 ended in 2 to 4 rounds.
+
+**What changes the length** (the rows with another start fight with the seeds of the rank rows):
+
+| Change for both sides | Rank | Battles | Mean rounds | Under 3 | Over 5 | Draws | Battles in which a Copy came back |
+|---|---|---|---|---|---|---|---|
+| none | 0 | 240 | 7.11 ± 0.20 | 0 | 204 | 52 | 127 |
+| 1 Power less (2 HP, 1 Power) | 0 | 120 | 5.07 ± 0.30 | 6 | 43 | 6 | 0 |
+| 1 HP less (1 HP, 2 Power) | 0 | 120 | 6.54 ± 0.35 | 1 | 83 | 25 | 98 |
+| none | 3 | 240 | 7.04 ± 0.20 | 0 | 195 | 39 | 94 |
+| 1 Power less | 3 | 120 | 5.26 ± 0.35 | 6 | 43 | 11 | 11 |
+| 1 HP less | 3 | 120 | 6.86 ± 0.31 | 0 | 90 | 14 | 75 |
+| a fallen Copy costs 2 Power | 3 | 72 | 6.62 ± 0.41 | 0 | 49 | 14 | — |
+| 1 AP more | 3 | 72 | 6.53 ± 0.41 | 0 | 50 | 12 | — |
+| 1 damage more on announced attacks | 3 | 72 | 6.54 ± 0.39 | 0 | 49 | 11 | — |
+| none | 12 | 240 | 5.75 ± 0.25 | 11 | 137 | 25 | 74 |
+| 1 Power less | 12 | 120 | 4.35 ± 0.32 | 18 | 30 | 4 | 7 |
+| a fallen Copy costs 2 Power | 12 | 72 | 5.07 ± 0.43 | 6 | 32 | 4 | — |
+| 1 AP more | 12 | 72 | 5.38 ± 0.45 | 1 | 31 | 6 | — |
+| 1 damage more on announced attacks | 12 | 72 | 5.68 ± 0.46 | 1 | 39 | 7 | — |
+
+**Why battles are long:** of 100 announced attacks that acted, 35 to 46 struck an enemy Statue and 8 to 15 an enemy Copy; so about half struck no enemy. 10 to 16 attacks were announced a battle, for 12 Power on the board. Two to three Copies fell a battle. S088 had the same picture: 2 Power and the last Statue 6.3 to 6.5 rounds at ranks 0 and 3, 1 Power 4.6 to 4.7.
+
+**Marks,** choices at random, 540 battles a rank. “Unused”: cards of 100 that were not used once in a battle. “Score”: of the monsters that have the mark on a card (all of its Kin or Element), with draws as half.
+
+| Mark | Offered / taken at rank 3 | Unused, 3 | Uses a card, 3 | Score, 3 | Offered / taken at rank 12 | Unused, 12 | Uses a card, 12 | Score, 12 |
+|---|---|---|---|---|---|---|---|---|
+| Beast, Charging | 345 / 143 | 28 | 1.6 | 49 ± 5 | 1279 / 526 | 32 | 1.5 | 53 ± 5 |
+| Winged, Flitting | 329 / 136 | 23 | 1.8 | 45 ± 5 | 1172 / 507 | 29 | 1.6 | 46 ± 5 |
+| Scaled, Running | 260 / 109 | 19 | 2.0 | 51 ± 5 | 1205 / 465 | 29 | 1.7 | 49 ± 5 |
+| Stone, Shoving | 293 / 135 | 29 | 1.5 | 48 ± 5 | 1029 / 463 | 36 | 1.4 | 53 ± 5 |
+| Flora, Rooted | 307 / 135 | 28 | 1.7 | 53 ± 5 | 1252 / 489 | 31 | 1.6 | 52 ± 5 |
+| Spirit, Trading | 371 / 154 | 25 | 1.8 | 56 ± 5 | 1333 / 576 | 34 | 1.5 | 50 ± 5 |
+| Swarm, Sending | 338 / 149 | 19 | 2.0 | 49 ± 5 | 1369 / 586 | 27 | 1.7 | 49 ± 5 |
+| Aquatic, Dragging | 269 / 111 | 16 | 2.1 | 49 ± 5 | 1056 / 463 | 28 | 1.6 | 48 ± 5 |
+| Fire, Wide | 365 / 143 | 19 | 1.9 | 54 ± 5 | 1293 / 548 | 24 | 1.8 | 56 ± 5 |
+| Wind, Reaching | 344 / 151 | 22 | 1.8 | 48 ± 5 | 1383 / 585 | 29 | 1.6 | 50 ± 5 |
+| Water, Flowing | 341 / 144 | 28 | 1.5 | 48 ± 5 | 1216 / 523 | 34 | 1.4 | 48 ± 5 |
+| Earth, Walling | 367 / 153 | 33 | 1.4 | 49 ± 5 | 1222 / 529 | 42 | 1.1 | 45 ± 5 |
+| Wood, Growing | 307 / 116 | 14 | 2.1 | 52 ± 5 | 1236 / 522 | 15 | 2.1 | 51 ± 5 |
+| Metal, Thorned | 326 / 128 | 20 | 2.0 | 51 ± 5 | 1231 / 532 | 30 | 1.6 | 52 ± 5 |
+| Thunder, Quick | 350 / 148 | 24 | 1.9 | 48 ± 5 | 1500 / 661 | 30 | 1.7 | 47 ± 5 |
+| Shadow, Covered | 335 / 141 | 14 | 1.9 | 50 ± 5 | 1386 / 620 | 22 | 1.8 | 52 ± 5 |
+
+**Kins and Elements over all rows without a changed rule** (2,148 battles, about 1,600 monsters each, ± 2 to 3): Fire 54, Metal, Shadow, Spirit and Flora 52, Swarm 51, Stone, Scaled, Beast, Aquatic, Wood and Wind 50, Thunder and Water 48, Earth and Winged 47. First attack: Strike 50, Surge 50; mark of the Kin 50, of the Element 50 (± 1).
+
+**Basic skills,** choices at random (rank 3 / 12):
+
+| | Uses a card | Unused | Who took one against who was offered it and did not |
+|---|---|---|---|
+| Strike | 1.3 / 1.6 | 35 / 31 | −2 ± 7 / +1 ± 4 |
+| Surge | 2.0 / 1.7 | 21 / 30 | −4 ± 7 / 0 ± 4 |
+| Push | 2.0 / 1.4 | 18 / 34 | +3 ± 6 / −1 ± 4 |
+| Pull | 1.8 / 1.4 | 19 / 31 | +6 ± 6 / +3 ± 4 |
+| Move | 2.2 / 1.8 | 12 / 21 | −1 ± 6 / +2 ± 4 |
+
+- **Hardly used** (not once in so many of 100 battles, rank 3 / 12): Surge with Shoving 60 / 70, Surge with Trading 56 / 64, Strike with Walling 49 / 43, with Rooted 53 / 44, with Thorned 55 / 40, with Quick 51 / 42; at rank 12 Pull with Walling 49, Push with Flowing 46, Push with Walling 45, Push with Charging 44.
+- **Used most:** everything with Growing, Move with Wide, Trading, Thorned and Covered.
+
+**Masteries and a second Copy:** the own mastery taken against not, rank 12: 52 ± 3 to 49 ± 2. For six species the one own mastery offered is a second Copy: taken 83 ± 12 (42 monsters), not taken 58 ± 10 (96). One second Copy for every monster of one side in pairs of equals: won 90 of 96 (score 94 ± 5), 4.11 ± 0.29 rounds, 13 under 3, 12 over 5, no draw. Split, taken 39 ± 11, not taken 51.
+
+**What a stat is worth:** every monster of one side gets one step more, the same monsters on both sides, 96 battles a row.
+
+| Step | Score, 3 | Score, 12 | Mean rounds 3 / 12 | Under 3 | Over 5 | Draws |
+|---|---|---|---|---|---|---|
+| 1 AP | 82 ± 7 | 61 ± 9 | 6.27 / 5.68 | 0 / 9 | 63 / 49 | 14 / 15 |
+| 1 Movement | 71 ± 8 | 57 ± 9 | 6.82 / 6.05 | 0 / 9 | 76 / 59 | 24 / 19 |
+| 1 Power | 70 ± 7 | 64 ± 9 | 7.30 / 6.45 | 0 / 3 | 79 / 68 | 40 / 19 |
+| 2 HP | 68 ± 8 | 60 ± 9 | 7.03 / 6.36 | 0 / 1 | 75 / 66 | 29 / 19 |
+
+Chosen in a tree at rank 12 (taken against offered and not): Power 53 to 46, AP 51 to 48, HP 51 to 49, Movement 48 to 54 (each ± 2 to 3).
+
+**What the rows show:**
+
+- **Battles are too long at every rank,** 5.8 to 7.1 rounds against a target of 2 to 4, and a quarter of those at the start are ended by the edge. By far the strongest lever tried is the Power: 1 less takes 1.4 to 2 rounds off. 1 HP less, 1 AP more, 1 damage more and a dearer fall do 0 to 0.7.
+- **2 Power buys the return of Copies:** with 1 Power at rank 0 none ever comes back.
+- **A second Copy is far stronger than any other single thing.**
+- **Marks are close to each other in wins.** Fire lies above, Earth and Winged below the middle, by 3 to 4 points. Their use differs more than their wins.
+- **At rank 3 AP is worth more than the other steps, at rank 12 the four cannot be told apart.**
+- **Strike or Surge at the start, and whose mark is on it, makes no difference in wins.**
+
+**Limits:** with about 200 comparisons some lie outside their range by chance; single upgrades and masteries have 30 to 100 monsters and are not reported but for the two above. The AI values no Flow or Block as such, so Flowing and Walling may be worth more to a player, and it does not plan with its partners (Sending, Relay). Nobody has played it. Indications only.
