@@ -34,7 +34,7 @@ State of 2027-01-01 on `main`, nothing pushed. Read T132 first, then T131, T130 
 - **Next, in this order:**
   1. **User:** about ten Random Battles, half at rank 3 and half at rank 12, several with the same team (T131, T127, T123); the inner world with the vein (T132).
   2. **User:** the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
-  3. **Agent:** after the battles 16 more monsters for the test; the tamer for the new system, with the user; the free step after an announcement in the hint of the battle (T131, T127).
+  3. **Agent:** after the battles 16 more monsters for the test; the tamer for the new system, with the user, with a skill that moves the own Statue 1 square once a battle; the free step after an announcement in the hint of the battle (T131, T127).
 - **Not looked through:** T74. T86, T90, T91, T93 and T107 still speak of arrays, zones and homes of 8 squares; T87 and T96 may refer to older progression.
 
 ## Open Questions for the User
