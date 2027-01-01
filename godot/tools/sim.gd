@@ -449,9 +449,8 @@ func _offers(id: StringName, rank: int) -> Dictionary:
 	var pools := NxDrawnTree._pools(sp)
 	pools.skill = pools.kin + pools.elem
 	pools.stat = NxStats.FIELDS.map(func(f: String) -> Dictionary: return {id = f})
-	for n in NxContent.special_pool(sp):        # as `NxDrawnTree._talent`
-		if n.effect == "learn" or not String(NxContent.gift(StringName(n.target)).get("trait", "")) in pools.given:
-			pools[NxDrawnTree.knot_of(n)].append({id = String(n.id)})
+	pools.up += pools.skill.reduce(func(all: Array, e: Dictionary) -> Array: return all + NxContent.technique_upgrade(StringName(e.node.target)), [])
+	pools.skill += NxContent.foreign_skills(sp)
 	var out := {}
 	for knot: Dictionary in NxDrawnTree.draw(sp, RandomNumberGenerator.new(), 1).slice(0, rank):
 		for e: Dictionary in pools[knot.kind]:

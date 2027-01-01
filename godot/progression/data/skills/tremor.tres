@@ -13,3 +13,4 @@ damage = 0
 push = 1
 shape = &"ring"
 reach = 0
+upgrades = Array[Dictionary]([{"name": "Wide Tremor", "effect": "shape", "value": "ring2"}])

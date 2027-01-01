@@ -14,3 +14,4 @@ push = 0
 shape = &"far"
 reach = 0
 lays = &"block"
+upgrades = Array[Dictionary]([{"name": "Long Usurp", "effect": "shape", "value": "reach23"}])

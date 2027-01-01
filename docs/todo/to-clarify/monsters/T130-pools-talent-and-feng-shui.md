@@ -1,7 +1,7 @@
 # T130 · Pools, Talent and Feng Shui of the Tree
 
 **Decided:** the directions: talent gives more entries at every skill knot (2, 3, 4); learned skills take upgrades, offered by what was chosen; every knot a real choice; growth stays tied to the home ([decisions.md](../../../decisions.md)).
-**Built/Measured:** the signs of the categories in the learning tree; the prototypes of the qi vein and the Qi Garden.
+**Built/Measured:** the signs of the categories; no effect twice in a knot, late upgrades of different skills, upgrades of learned Techniques (●), talent as 2, 3 or 4 entries ([monsters.md §6, §7](../../../battle/monsters.md#6-growth)). Counted over 7,740 trees: same effect twice 0 (before 1,268), both late entries for one skill 0 (before 4,856). Two trees of one species still share 79 % of their entries (before 81 %). Not played.
 **Prerequisites:** the kit itself is T131, the puzzle of the inner world T132.
 **Sources:** T127, T91, [monsters.md §4](../../../battle/monsters.md#4-pools-and-shapes), [inner_world.md §3](../../../inner_world/inner_world.md#3-feng-shui).
 
@@ -11,8 +11,14 @@ The large picture first, numbers after it (the user).
 
 ## To do
 
-- Knots without the same effect twice, late upgrades against each other, upgrades for learned skills, and talent as 2, 3 or 4 entries: being built in a copy, `/var/tmp/rotb_knots/proj`.
+- **Trees of one species stay alike:** the pools are too small; the damage and the mastery knot and both Techniques of the Element are the same in every tree. Proposed to the user: no damage knot, damage as one upgrade among others; a third upgrade in place of the fourth body knot; an upgrade Heavy Surge (1 AP more, 1 damage more, 2 Power); one Technique of the Kin against one of the Element in both Technique knots.
 - Every tree offers 8 of the same 9 stat steps, so stats hardly make individuals ([review](../../../analyses/2027-01-01-independent-design-review.md#problem-3-the-draw-hardly-makes-individuals)): propose something once the trees are played.
+
+## To confirm (chosen without the user)
+
+- The 32 new upgrades of Techniques, one each; none for Eddy, Mirror Walk, Quills, Shroud and Regroup, where no known effect fits.
+- One ● a late upgrade knot, for one of the two Techniques of its earlier knot; it stays shut when the other was chosen. Techniques taken as ★ or ⌂ have none.
+- Entries beyond two are foreign (★); Common has none any more. Foreign Natures are no longer drawn; old trees keep theirs.
 
 ## For the user to decide
 

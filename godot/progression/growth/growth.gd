@@ -104,6 +104,14 @@ static func tree_locked(entry: Dictionary, fits: Dictionary) -> bool:
 	return entry.has("home") and not fits.get("home", false)
 
 
+## The Technique an upgrade waits for, by name, or "": nobody takes one for what it has not chosen.
+static func tree_needs(g: Dictionary, entry: Dictionary) -> String:
+	var id: String = entry.node.get("needs", "")
+	if id == "" or g.choices.any(func(e: Dictionary) -> bool: return e.id == id):
+		return ""
+	return g.tree.reduce(func(all: Array, k: Dictionary) -> Array: return all + k.entries, []).filter(func(e: Dictionary) -> bool: return e.id == id)[0].name
+
+
 ## Why `entry` cannot be taken now, or "".
 static func tree_why(g: Dictionary, entry: Dictionary, fits := {}) -> String:
 	if left(g) <= 0:
@@ -113,6 +121,8 @@ static func tree_why(g: Dictionary, entry: Dictionary, fits := {}) -> String:
 		return "choose at the next knot"
 	if tree_locked(entry, fits):
 		return "needs " + HOME
+	if tree_needs(g, entry) != "":
+		return "needs " + tree_needs(g, entry)
 	if entry.side == "foreign" and g.choices.any(func(e: Dictionary) -> bool: return e.side == "foreign"):
 		return "it has its foreign entry"
 	return ""
@@ -167,11 +177,13 @@ static func follow(g: Dictionary, k: int) -> void:
 	g.preset = way.name
 
 
-## The place of an entry among the wishes of a way, the lowest first; what is not named goes by its pool.
+## The place of an entry among the wishes of a way, the lowest first; what is not named goes by its pool, the upgrade of a Technique last.
 static func _wanted(e: Dictionary, way: Dictionary, k: int) -> int:
 	var named: Array = way.stats if e.kind == "stat" else way.wants
 	if named.has(e.id):
 		return named.find(e.id)
+	if e.node.get("needs", "") != "":
+		return named.size() + 5
 	return named.size() + 1 + (["kin", "own", "elem", "foreign"] if k == 0 else ["elem", "own", "kin", "foreign"]).find(e.side)
 
 

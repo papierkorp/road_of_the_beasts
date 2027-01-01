@@ -14,3 +14,4 @@ push = 0
 shape = &"front"
 reach = 0
 also = &"pace"
+upgrades = Array[Dictionary]([{"name": "Long Fair Wind", "effect": "shape", "value": "line2"}])

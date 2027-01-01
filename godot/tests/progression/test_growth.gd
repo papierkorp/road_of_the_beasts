@@ -170,9 +170,9 @@ func test_the_body_and_one_foreign_entry_reach_the_fighter() -> void:
 		var choice: Dictionary = knot.entries[0]
 		for e: Dictionary in knot.extra:
 			if e.side == "foreign":
-				if stars == 0:
+				if choice == knot.entries[0] and not g.choices.any(func(o: Dictionary) -> bool: return o.side == "foreign"):
 					choice = e
-				else:
+				elif choice == knot.entries[0]:
 					assert_str(Growth.tree_why(g, e)).is_equal("it has its foreign entry")
 				stars += 1
 		if choice.kind == "stat":
@@ -182,11 +182,51 @@ func test_the_body_and_one_foreign_entry_reach_the_fighter() -> void:
 			for i in NxStats.FIELDS.size():
 				stat[i] += int(gift.get(NxStats.FIELDS[i], 0))
 		Growth.tree_take(g, choice)
-	assert_int(stars).is_equal(3)
+	assert_int(stars).is_equal(4)
 	for i in 4:
 		stat[i] = mini(stat[i], NxStats.MOST[i])
 	assert_array(_stats(NxBuild.monster(g))).is_equal(stat)
 	assert_int(g.choices.size()).is_equal(12)
+
+
+func test_an_upgrade_of_a_technique_waits_for_it() -> void:
+	var rng := _dice()
+	var seen := 0
+	for i in 20:
+		var g := Growth.fresh(&"thornback", rng, 12)
+		for at: int in NxDrawnTree.UPGRADED:
+			for up: Dictionary in g.tree[NxDrawnTree.UPGRADED[at]].extra.filter(func(e: Dictionary) -> bool: return e.mark == "●"):
+				seen += 1
+				for e: Dictionary in g.tree[at].entries:
+					g.choices.clear()
+					for k in NxDrawnTree.UPGRADED[at]:
+						Growth.tree_take(g, e if k == at else g.tree[k].entries[0])
+					var its: bool = e.id == up.node.needs
+					assert_str(Growth.tree_why(g, up)).is_equal("" if its else "needs " + Growth.tree_needs(g, up))
+					assert_int(Growth.tree_options(g).size()).is_equal(3 if its else 2)
+					if its:
+						var before := NxBuild.monster(g).skills.filter(func(c: Dictionary) -> bool: return c.id == up.on)
+						Growth.tree_take(g, up)
+						assert_bool(NxBuild.monster(g).skills.filter(func(c: Dictionary) -> bool: return c.id == up.on) == before).is_false()
+	assert_int(seen).is_greater(20)
+
+
+## A tree of before: two entries that do the same, a foreign Nature at a passive knot, no upgrade of a Technique.
+func test_an_old_tree_is_kept_as_it_was_drawn() -> void:
+	var g := Growth.fresh(&"thornback", _dice(), 12)
+	var ups: Array = NxDrawnTree._pools(NxContent.species(&"thornback")).up
+	g.tree[9].entries = ups.filter(func(e: Dictionary) -> bool: return e.id in ["strike_up1", "kin_up1"])
+	for at: int in NxDrawnTree.UPGRADED.values():
+		g.tree[at].extra.clear()
+	var nature: Dictionary = NxContent.special_pool(NxContent.species(&"thornback")).filter(func(n: Dictionary) -> bool: return n.effect == "gift")[0]
+	g.tree[2].extra = [NxDrawnTree._entry(nature, "foreign").merged({mark = "★"})]
+	var tree: Array = g.tree.duplicate(true)
+	Growth.trim(g)
+	for knot: Dictionary in g.tree:
+		Growth.tree_take(g, knot.extra[0] if knot == g.tree[2] else knot.entries[0])
+	assert_int(g.choices.size()).is_equal(12)
+	assert_array(g.tree).is_equal(tree)
+	assert_int(NxBuild.monster(g).skills.size()).is_greater(3)
 
 
 # ---------------------------------------------------------------- the ways written down

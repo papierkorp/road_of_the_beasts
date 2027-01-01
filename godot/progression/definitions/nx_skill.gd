@@ -37,7 +37,7 @@ extends Resource
 @export var own_surge := false
 ## Tamer skills (docs/battle/tamer.md) have kinds of their own: terrain, nudge, rally, now, break, bolt, guard, trade,
 ## still; `damage` is then also what a Rally gives.
-## The upgrades of an own skill, of the first skill of a Kin or of the attack of an Element, three at most: {name, effect,
+## The upgrades of an own skill or of a Technique of a Kin or an Element (its tree offers the first), three at most: {name, effect,
 ## value}; `category` only where it gives something else than its effect says. The last two are an either-or: a monster
 ## has one of them (`NxContent.skill_nodes`). Other skills have none.
 @export var upgrades: Array[Dictionary] = []

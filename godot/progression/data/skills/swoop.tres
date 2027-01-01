@@ -14,3 +14,4 @@ push = 1
 shape = &"front"
 reach = 2
 also = &"back"
+upgrades = Array[Dictionary]([{"name": "Long Swoop", "effect": "reach", "value": 1}])

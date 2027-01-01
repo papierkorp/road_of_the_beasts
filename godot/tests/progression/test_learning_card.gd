@@ -72,9 +72,10 @@ func test_the_overview_shows_the_tree_and_no_upgrade_nobody_is_offered() -> void
 	for part in pages["Shapes"].split("[b]By an upgrade:[/b] ").slice(1):
 		later += ", " + part.get_slice("[/cell]", 0).strip_edges() + ","
 	assert_str(later).contains(", Thorn Whip,")
-	for id in NxContent.kin_ids():                                 # the skills of a Kin take none
-		for sk in NxContent.tree(id).skills:
-			assert_str(later).not_contains(", %s," % NxContent.skill(sk).display_name)
+	for id in NxContent.kin_ids():
+		for sk in NxContent.tree(id).skills.slice(1 if id == &"kin_void" else 0):
+			var shape := NxContent.technique_upgrade(sk).any(func(n: Dictionary) -> bool: return n.effect == "shape")
+			assert_bool(later.contains(", %s," % NxContent.skill(sk).display_name)).override_failure_message(sk).is_equal(shape)
 
 
 func test_the_setup_shows_the_tree_of_every_monster() -> void:

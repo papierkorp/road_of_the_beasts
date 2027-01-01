@@ -81,7 +81,7 @@ The tree of a monster is drawn from four pools ([Growth](#6-growth)).
 | **Its own** | up to 8 | two upgrades of its signature skill · its two masteries, of which it takes one (Immortal) |
 | **Kin** | 9 | three Techniques · five upgrades of its Strike · its passive |
 | **Element** | 7 | two Techniques · four upgrades of its Surge · a trait for its Statue ([§5](#5-the-statue)) |
-| **Foreign** | 1 to 3 | signature skills of other monsters ([§7](#7-talent-and-foreign-skills)); one at most is taken |
+| **Foreign** | 0, 2 or 4 | signature skills of other monsters ([§7](#7-talent-and-foreign-skills)); one at most is taken |
 
 - **The upgrades of a Strike:** one size larger or 1 square further, two of damage ([§6](#6-growth)), and two of the movement of its Kin or a second size.
 - **The upgrades of a Surge:** one more of its own effect, one size larger (Water: a Flow under who it strikes), two of damage. The card names them.
@@ -106,8 +106,8 @@ The pool of the Element holds one trait for the Statue ([§3](#3-elements)). It 
 
 **Every monster has a tree of its own,** drawn once, when it spawns, and seen whole from the start. A trial (T127).
 
-- **It starts with** its Strike, its Surge and its signature skill, which may be that Surge. Only these take upgrades.
-- **Twelve ranks, one choice each,** in the order of the table. All that is chosen counts in battle: no storage, no slots.
+- **It starts with** its Strike, its Surge and its signature skill, which may be that Surge. These and its Techniques take upgrades.
+- **Twelve ranks, one choice each,** in the order of the table. All that is chosen counts in battle.
 
 | Stage | Minor | Body | Major |
 |---|---|---|---|
@@ -117,7 +117,8 @@ The pool of the Element holds one trait for the Statue ([§3](#3-elements)). It 
 | Immortal | upgrade | stat | mastery |
 
 - **Growth never adds a rule to the battle:** it chooses only among what the battle knows.
-- **Each knot offers two entries,** and what the talent (★) or the home (⌂) adds.
+- **Each knot offers two entries** that never do the same, and what the talent (★) or the home (⌂) adds.
+- **Upgrade knots** set the Strike against the Surge or the signature skill. Ranks 7 and 10 add one (●) of a Technique of rank 1 or 4, open if that was chosen.
 - **Techniques:** two different ones of the Kin and two of the Element, paired by chance over the two knots. At most five active skills in all.
 - **Passives:** of the Kin, those open to every monster (Eager, Reserve, Long Stride, Flow Step), the Statue trait of the Element, and upgrades of the signature skill that are passives of their own; only at passive knots. A passive signature skill turns the first passive knot into an upgrade. At most three passives, signature skill and mastery included.
 - **Body:** two different stats, weighted by species. A step is 2 HP, 1 AP, 1 Movement or 1 Power.
@@ -128,19 +129,19 @@ The pool of the Element holds one trait for the Statue ([§3](#3-elements)). It 
 
 **Voidgazer** has no Element: it starts with Void Gaze, Rift and Stasis, its two skill knots and its damage knot offer one entry each, and it has no ⌂ entries.
 
-**Two builds:** a monster whose home is positive ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)), or that is bound to the Heart, keeps two sets of choices in its one tree and changes between them.
+**Two builds:** a monster whose home is positive, or that is bound to the Heart, keeps two sets of choices in its one tree and changes between them.
 
 ## 7. Talent and Foreign Skills
 
-**Talent** is drawn when a monster spawns and seen when it is caught. It says at how many skill or passive knots a foreign entry (★) stands, never the stats; a monster takes **one** foreign entry at most.
+**Talent** is drawn when a monster spawns and seen when it is caught. It says how many entries a Technique knot offers; those beyond two are foreign (★), and a monster takes **one** at most.
 
-| Talent | Foreign entries | Of 100 monsters |
+| Talent | Entries | Of 100 monsters |
 |---|---|---|
-| Common | 1 | 60 |
-| Gifted | 2 | 30 |
-| Blessed | 3 | 10 |
+| Common | 2 | 60 |
+| Gifted | 3 | 30 |
+| Blessed | 4 | 10 |
 
-**A foreign skill** is the signature skill of another monster in a weaker form: without its upgrades and mastery, an own Surge without the effect of an Element, a body with a smaller leap in its stat. An own Surge is one announced attack more for who takes it.
+**A foreign skill** is the signature skill of another monster, never a Nature, in a weaker form: without upgrades, mastery and, for an own Surge, the effect of an Element.
 
 ## 8. The Monsters
 

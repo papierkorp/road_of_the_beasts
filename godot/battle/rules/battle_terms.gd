@@ -668,6 +668,8 @@ static func _card_text(c: Dictionary, brief: bool) -> String:
 			return " · ".join(parts)
 		&"runner":
 			parts.append("at once · its next skill in this turn goes out from its Statue or another own Copy; no rush, leap or throw")
+			if c.reach > 0:
+				parts.append("%d Movement more in this turn" % c.reach)
 			return " · ".join(parts)
 		&"breakoff":
 			parts.append("at once · breaks off the waiting attack of the first enemy on %s" % shape)

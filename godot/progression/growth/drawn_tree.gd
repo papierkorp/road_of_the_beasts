@@ -2,16 +2,31 @@ class_name NxDrawnTree
 extends RefCounted
 ## Draws the tree of a monster (docs/battle/monsters.md §6): twelve knots {stage, kind, entries, extra}, a choice for each
 ## rank. An entry: {id, name, kind: `active`, `passive`, `change` or `stat`, side: the pool it comes from, node, on: the
-## skill an upgrade changes, cats}; a stat has its `amount`. `extra` holds what the talent and the home add, with a `mark`: ★, or
-## ⌂ with `home` (`kin` or `elem`), what opens it. A tree is kept with its monster, so what is written here stays readable.
+## skill an upgrade changes, cats}; a stat has its `amount`. `extra` holds what stands beside the two, with a `mark`: ● an upgrade of a
+## Technique, open to who has chosen that (`node.needs`), ★ what the talent adds, ⌂ with `home` (`kin` or `elem`), what opens it. A tree is kept with its monster, so what is written here stays readable.
 
 const ORDER := ["skill", "stat", "passive", "skill", "stat", "strong",
 		"up", "stat", "passive", "up", "stat", "mastery"]
 const KNOTS := {skill = "Technique", stat = "Body", passive = "Passive", strong = "Damage", up = "Upgrade", mastery = "Mastery"}
+## The skill knots, and the upgrade knot that offers an upgrade for one of the Techniques of each.
+const UPGRADED := {0: 6, 3: 9}
+## How often a tree is drawn anew when what is left for a home does the same as what its knot offers.
+const TRIES := 50
 
 
 static func draw(sp: NxMonster, rng: RandomNumberGenerator, talent: int) -> Array:
-	var pool := _pools(sp)
+	var knots := []
+	for i in TRIES:
+		var pool := _pools(sp)
+		knots = _knots(sp, pool, rng)
+		if sp.element == &"" or _home(knots, sp, pool, rng):      # the Void has no entry of a home
+			break
+	_talent(knots, sp, rng, talent)
+	return knots
+
+
+## The twelve knots without what talent and home add.
+static func _knots(sp: NxMonster, pool: Dictionary, rng: RandomNumberGenerator) -> Array:
 	var order := ORDER.duplicate()
 	if NxContent.skill(sp.signature).kind == &"passive":
 		order[2] = "up"
@@ -26,19 +41,56 @@ static func draw(sp: NxMonster, rng: RandomNumberGenerator, talent: int) -> Arra
 		var entries := []
 		if kind == "stat":
 			entries = stats.pop_front()
+		elif kind == "up":                    # an upgrade of the Strike against one of another skill
+			for strike: bool in [true, false]:
+				entries.append(_take(pool.up.filter(func(e: Dictionary) -> bool: return (e.on == NxContent.strike(sp)) == strike), rng))
+				pool.up.erase(entries[-1])
 		else:                                 # two; where the pool is too small (the Void) its entries are spread over the knots
 			for i in mini(2, ceili(float(pool[kind].size()) / order.slice(at).count(kind))):
-				entries.append(_take(pool[kind], rng))
+				entries.append_array(_take_other(pool[kind], entries, sp, rng))
 		knots.append({stage = floori(at / float(NxContent.STEPS)), kind = kind, entries = entries, extra = []})
 	pool.skill = pool.kin + pool.elem
-	if sp.element != &"":                     # the Void has no entry of a home
-		_home(knots, pool, rng)
-	_talent(knots, sp, pool.given, rng, talent)
+	for at: int in UPGRADED:
+		var ups := []
+		for e: Dictionary in knots[at].entries:
+			for n in NxContent.technique_upgrade(StringName(e.node.target)):
+				ups.append(_entry(n, e.side, StringName(n.target)).merged({mark = "●"}))
+		if not ups.is_empty():
+			knots[UPGRADED[at]].extra.append(_take(ups, rng))
 	return knots
 
 
 static func _take(items: Array, rng: RandomNumberGenerator) -> Variant:
 	return items.pop_at(rng.randi_range(0, items.size() - 1))
+
+
+## Takes an entry that does something else than each of `beside`, in an array; empty if there is none.
+static func _take_other(items: Array, beside: Array, sp: NxMonster, rng: RandomNumberGenerator) -> Array:
+	var done := beside.map(does.bind(sp))
+	var open := items.duplicate()
+	while not open.is_empty():
+		var e: Dictionary = _take(open, rng)
+		if not does(e, sp) in done:
+			items.erase(e)
+			return [e]
+	return []
+
+
+## What an entry makes of a monster of its species, whatever its name and the Speed that comes with it: two entries that do the
+## same are no choice.
+static func does(e: Dictionary, sp: NxMonster) -> Array:
+	var u := NxBuild.unit(sp, NxContent.STAGES.size(), [e])
+	for c in u.skills:
+		for i in int(c.get("larger", 0)):     # one size larger, as `NxBattle.widened` has it
+			if c.kind in [&"dash", &"leap"]:
+				c.reach += 1
+			elif NxContent.SHAPE_NEXT.has(c.shape):
+				c.shape = NxContent.SHAPE_NEXT[c.shape]
+			else:
+				c.damage += 1
+		for key: String in ["id", "name", "category", "speed", "kin", "larger"]:
+			c.erase(key)
+	return [u.max_hp, u.movement, u.max_ap, u.power, u.speed, u.copies, u.copy_rounds, u.statue_moves, u.traits, u.skills]
 
 
 ## The kind of knot that offers a node.
@@ -81,6 +133,8 @@ static func _pools(sp: NxMonster) -> Dictionary:
 	for side in ["kin", "elem"]:
 		var id := NxContent.strike(sp) if side == "kin" else NxContent.attack(sp)
 		for n in NxContent.tree_nodes(sp.kin if side == "kin" else sp.element):
+			if n.has("needs"):                # comes with its Technique
+				continue
 			if n.effect == "learn":
 				pool[side].append(_entry(n, side))
 			elif not n.has("pool"):
@@ -132,26 +186,28 @@ static func _stats(sp: NxMonster, rng: RandomNumberGenerator) -> Array:
 
 ## Serve the stages with the fewest options first. The key (Kin or Element) says
 ## which side the alternative counts for, not which pool supplied it; a positive home opens both.
-static func _home(knots: Array, pool: Dictionary, rng: RandomNumberGenerator) -> void:
+## False when a stage goes without only because all that is left does what its knots offer already.
+static func _home(knots: Array, sp: NxMonster, pool: Dictionary, rng: RandomNumberGenerator) -> bool:
 	var keys := ["kin", "kin", "elem", "elem"]
 	for stage in [1, 3, 0, 2]:
-		var options := []
-		for at in [stage * 3, stage * 3 + 2]:
-			if not pool[knots[at].kind].is_empty():
-				options.append(at)
+		var options := [stage * 3, stage * 3 + 2].filter(func(at: int) -> bool: return not pool[knots[at].kind].is_empty())
 		if options.is_empty():                # a passive signature with one upgrade less than the others: Qi Gathering goes without
 			continue
-		var knot: Dictionary = knots[_take(options, rng)]
-		var e: Dictionary = _take(pool[knot.kind], rng)
-		knot.extra.append(e.merged({mark = "⌂", home = _take(keys, rng)}))
+		var found := []
+		while found.is_empty() and not options.is_empty():
+			var knot: Dictionary = knots[_take(options, rng)]
+			found = _take_other(pool[knot.kind], knot.entries, sp, rng)
+			for e: Dictionary in found:
+				knot.extra.append(e.merged({mark = "⌂", home = _take(keys, rng)}))
+		if found.is_empty():
+			return false
+	return true
 
 
-static func _talent(knots: Array, sp: NxMonster, given: Array, rng: RandomNumberGenerator, talent: int) -> void:
-	var open := knots.filter(func(k: Dictionary) -> bool: return k.kind in ["skill", "passive"])
-	var foreign := {skill = [], passive = []}
-	for n in NxContent.special_pool(sp):
-		if n.effect == "learn" or not String(NxContent.gift(StringName(n.target)).get("trait", "")) in given:
-			foreign[knot_of(n)].append(n)
-	for i in mini(talent, open.size()):
-		var knot: Dictionary = _take(open, rng)
-		knot.extra.append(_entry(_take(foreign[knot.kind], rng), "foreign").merged({mark = "★"}))
+## Every skill knot has a foreign Technique more for each step of the talent above the first.
+static func _talent(knots: Array, sp: NxMonster, rng: RandomNumberGenerator, talent: int) -> void:
+	var foreign := [] if talent < 2 else NxContent.foreign_skills(sp).map(_entry.bind("foreign"))
+	for at: int in UPGRADED:
+		for i in talent - 1:
+			for e: Dictionary in _take_other(foreign, knots[at].entries + knots[at].extra, sp, rng):
+				knots[at].extra.append(e.merged({mark = "★"}))

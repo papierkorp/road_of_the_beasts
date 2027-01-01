@@ -41,7 +41,7 @@ static func shape_reaches(from: StringName, to: StringName) -> bool:
 
 
 ## The pool the foreign entries of a monster are drawn from (one of `TREE_DIR`): own skills of other monsters, weaker: no
-## upgrades, no mastery, a smaller leap in a stat. Its talent (1 to 3) says at how many knots one stands.
+## upgrades, no mastery. Its talent (1 to 3) says how many stand at each skill knot (`NxDrawnTree`).
 const SPECIAL_POOL := &"special_pool"
 ## The effects of a node that raise what a monster gives its Statue.
 const STATUE_EFFECTS: Array[String] = ["copies", "copy_rounds", "power", "statue_moves"]
@@ -228,7 +228,16 @@ static func own_change(sp: NxMonster, m: Dictionary) -> Dictionary:
 	return {effect = m.effect, target = "" if BODY_STATS.has(m.effect) or m.effect in STATUE_EFFECTS else String(sp.signature), value = m.value}
 
 
-## The nodes of a pool. A Kin: its skills, its upgrades, those of its Strike, its passive. An Element: its two skills, its upgrades and what
+## The upgrade the tree of a monster offers for a Technique of its Kin or its Element, in an array: the first in the file of
+## the skill; empty where it has none.
+static func technique_upgrade(id: StringName) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for up: Dictionary in skill(id).upgrades.slice(0, 1):
+		out.append({id = "%s_up" % id, target = String(id), needs = "learn_%s" % id}.merged(up))
+	return out
+
+
+## The nodes of a pool. A Kin: its skills with their upgrades, its upgrades, those of its Strike, its passive. An Element: its two skills, its upgrades and what
 ## it does for the Statue. The special pool: the skills it holds, weaker (`gift`: what is no card).
 static func tree_nodes(id: StringName) -> Array[Dictionary]:
 	_ensure()
@@ -240,6 +249,7 @@ static func tree_nodes(id: StringName) -> Array[Dictionary]:
 		var part := String(id).get_slice("_", 0)
 		for k in range(0 if part == "kin" and id != &"kin_void" else 1, t.skills.size()):
 			out.append(learn_node(t.skills[k]))
+			out.append_array(technique_upgrade(t.skills[k]))
 		for k in t.upgrades.size():
 			out.append({id = "%s_up%d" % [part, k + 1], target = "", pool = part}.merged(t.upgrades[k], true))
 		for k in t.strike_upgrades.size():
@@ -267,6 +277,11 @@ static func fits(n: Dictionary, card: Dictionary) -> bool:
 ## What of the pool a monster can draw: everything but its own skill.
 static func special_pool(sp: NxMonster) -> Array[Dictionary]:
 	return tree_nodes(SPECIAL_POOL).filter(func(n: Dictionary) -> bool: return StringName(n.target) != sp.signature and not (_marks_a_square(StringName(n.target)) and sp.element in [&"", &"elem_earth"]))
+
+
+## What of it the tree of a monster can offer: the skills with a card, which stand at skill knots.
+static func foreign_skills(sp: NxMonster) -> Array[Dictionary]:
+	return special_pool(sp).filter(func(n: Dictionary) -> bool: return n.effect == "learn")
 
 
 ## A signature skill that gives the Surge a light mark on a square of choice: nothing for who has no Surge, and that of
@@ -561,6 +576,7 @@ static func _node_text(n: Dictionary) -> String:
 				&"quicken": return "%s: %d Speed more" % [target, n.value]
 				&"gnaw": return "%s: %d HP more" % [target, n.value]
 				&"swallow": return "%s: a Copy with %d HP more" % [target, n.value]
+				&"aid": return "%s: %s" % [target, BattleTerms.aid_text(card(sk.id).merged({damage = sk.damage + int(n.value)}, true))]
 			return "%s: +%d damage" % [target, n.value]
 		"push":
 			match kind:
@@ -586,7 +602,7 @@ static func _node_text(n: Dictionary) -> String:
 			if kind == &"split":
 				return "%s: the new Copies have %d Movement" % [target, n.value]
 			return "%s: +%d squares" % [target, n.value]
-		"shape": return ("%s: on %s" if kind in [&"terrain", &"swap", &"whirl", &"gate", &"swallow", &"gnaw", &"snuff"] else "%s: hits %s") % [target, BattleTerms.shape_text(StringName(n.value))]
+		"shape": return ("%s: on %s" if kind in [&"aid", &"terrain", &"swap", &"whirl", &"gate", &"swallow", &"gnaw", &"snuff"] else "%s: hits %s") % [target, BattleTerms.shape_text(StringName(n.value))]
 		"trait": return BattleTerms.TRAITS[StringName(n.target)][1]
 	return String(n.effect)
 

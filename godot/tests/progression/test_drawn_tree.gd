@@ -31,7 +31,8 @@ func test_every_species_draws_a_sound_tree_with_every_talent() -> void:
 			var seen := []
 			var sides := []
 			var homes := []
-			var stars := 0
+			var stars := {}
+			var waiting := []
 			for i in tree.size():
 				var knot: Dictionary = tree[i]
 				var where := "%s, talent %d, knot %d" % [id, talent, i + 1]
@@ -57,17 +58,29 @@ func test_every_species_draws_a_sound_tree_with_every_talent() -> void:
 						assert_bool(t in traits).override_failure_message("%s: %s given" % [where, t]).is_false()
 					if e.side != "foreign":                            # one of these at most is taken
 						traits += gives
+					if e.has("mark") and e.mark == "●":
+						continue
 					if e.node.has("pool"):
 						assert_that(e.on).is_equal(NxContent.strike(sp) if e.side == "kin" else NxContent.attack(sp))
 				for e: Dictionary in knot.extra:
-					if e.mark == "⌂":
-						homes.append([knot.stage, e.home])
-					else:
-						assert_array([e.mark, e.side]).is_equal(["★", "foreign"])
-						assert_bool(knot.kind in ["skill", "passive"]).is_true()
-						stars += 1
+					match e.mark:
+						"⌂": homes.append([knot.stage, e.home])
+						"●": waiting.append([i, e.node.needs])
+						_:
+							assert_array([e.mark, e.side, e.kind, knot.kind]).is_equal(["★", "foreign", "active", "skill"])
+							stars[i] = stars.get(i, 0) + 1
+				var does: Array = (knot.entries + knot.extra).filter(func(e: Dictionary) -> bool: return e.get("mark", "") != "●").map(NxDrawnTree.does.bind(sp))
+				for k in does.size():
+					assert_int(does.find(does[k])).override_failure_message("%s: the same twice" % where).is_equal(k)
+				if knot.kind == "up":                                  # the Strike against another skill
+					assert_array(knot.entries.map(func(e: Dictionary) -> bool: return e.on == NxContent.strike(sp))).override_failure_message(where).is_equal([true, false])
 			assert_array([sides.count("kin"), sides.count("elem")]).is_equal([2, 0 if void_one else 2])
-			assert_int(stars).is_equal(talent)
+			assert_that(stars).is_equal({} if talent == 1 else {0: talent - 1, 3: talent - 1})
+			for at: int in NxDrawnTree.UPGRADED:                       # one upgrade for a Technique of each skill knot, if one has any
+				var its: Array = waiting.filter(func(w: Array) -> bool: return w[0] == NxDrawnTree.UPGRADED[at])
+				var can: Array = tree[at].entries.filter(func(e: Dictionary) -> bool: return not NxContent.technique_upgrade(StringName(e.node.target)).is_empty())
+				assert_int(its.size()).override_failure_message(id).is_equal(mini(1, can.size()))
+				assert_bool(its.all(func(w: Array) -> bool: return can.any(func(e: Dictionary) -> bool: return e.id == w[1]))).is_true()
 			var stages: Array = [] if void_one else [1, 2, 3] if id in THREE_HOMES else [0, 1, 2, 3]
 			assert_array(homes.map(func(h: Array) -> int: return h[0])).override_failure_message(id).is_equal(stages)
 			if stages.size() == 4:
@@ -93,6 +106,33 @@ func test_no_choices_lead_beyond_the_limits() -> void:
 			assert_int(u.speed).is_between(1, 100)
 			assert_int(u.skills.size()).override_failure_message(id).is_less_equal(5)
 			assert_int(int(_is_body(sp)) + g.choices.filter(func(e: Dictionary) -> bool: return e.kind == "passive").size()).override_failure_message(id).is_less_equal(3)
+
+
+## Judged by the data, not by the name.
+func test_two_names_for_one_effect_are_found() -> void:
+	for x: Array in [[&"thornback", "strike_up1", "kin_up1"], [&"hollowmask", "strike_up1", "kin_up1"]]:
+		var sp := NxContent.species(x[0])
+		var up: Array = NxDrawnTree._pools(sp).up
+		var its := x.slice(1).map(func(id: String) -> Dictionary: return up.filter(func(e: Dictionary) -> bool: return e.id == id)[0])
+		assert_str(its[0].name).is_not_equal(its[1].name)
+		assert_bool(NxDrawnTree.does(its[0], sp) == NxDrawnTree.does(its[1], sp)).is_true()
+		for i in 200:
+			for knot: Dictionary in NxDrawnTree.draw(sp, _dice(i), 1):
+				assert_int((knot.entries + knot.extra).filter(func(e: Dictionary) -> bool: return e.id in x).size()).is_less(2)
+
+
+## The upgrade of every Technique changes its card and nothing else.
+func test_every_upgrade_of_a_technique_does_something() -> void:
+	for id in NxContent.kin_ids() + NxContent.element_ids():
+		var sp := NxContent.species(NxContent.species_ids().filter(func(s: StringName) -> bool: return NxContent.species(s).trees.has(id))[0])
+		for n in NxContent.tree_nodes(id).filter(func(x: Dictionary) -> bool: return x.has("needs")):
+			var learn := NxDrawnTree._entry(NxContent.learn_node(StringName(n.target)), "kin")
+			var plain := NxBuild.unit(sp, 4, [learn])
+			var u := NxBuild.unit(sp, 4, [learn, NxDrawnTree._entry(n, "kin", StringName(n.target))])
+			assert_bool(u.skills[-1] == plain.skills[-1]).override_failure_message(n.name).is_false()
+			assert_bool(u.skills.slice(0, -1) == plain.skills.slice(0, -1)).override_failure_message(n.name).is_true()
+			assert_str(BattleTerms.card_text(u.skills[-1])).override_failure_message(n.name).is_not_equal(BattleTerms.card_text(plain.skills[-1]))
+			assert_str(NxContent.node_text(n)).contains(NxContent.skill(StringName(n.target)).display_name)
 
 
 func test_upgrades_that_are_passives_stand_at_passive_knots() -> void:

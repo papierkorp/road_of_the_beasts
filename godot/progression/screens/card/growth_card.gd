@@ -366,7 +366,7 @@ func _stats(parent: Control, g: Dictionary) -> void:
 
 ## One column per stage. Keep the whole draw in view while inspecting an entry.
 func _drawn_tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
-	var tip := UiTheme.label("Choose one entry at each knot.  ★ Talent    ⌂ Home    ✓ Learned", UiTheme.SMALL, UiTheme.DIM, true)
+	var tip := UiTheme.label("Choose one entry at each knot.  ● Upgrade of a Technique it has chosen    ★ Talent    ⌂ Home    ✓ Learned", UiTheme.SMALL, UiTheme.DIM, true)
 	parent.add_child(tip)
 	var rows := _scroll(parent)
 	_tree_scroll = rows.get_parent()
@@ -397,7 +397,8 @@ func _drawn_tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 			col.add_child(UiTheme.label("%02d   %s%s" % [index + 1, NxDrawnTree.KNOTS[knot.kind], " · Choose" if current else ""], UiTheme.SMALL, edge if current or taken else UiTheme.DIM))
 			for entry: Dictionary in knot.entries + knot.extra:
 				var learned: bool = taken and g.choices[index].id == entry.id
-				var locked := Growth.tree_locked(entry, fits)
+				var needs := Growth.tree_needs(g, entry)
+				var locked := Growth.tree_locked(entry, fits) or needs != ""
 				var why := Growth.tree_why(g, entry, fits) if current else ""
 				var prefix := "✓ " if learned else ""
 				if entry.has("mark"):
@@ -417,7 +418,7 @@ func _drawn_tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 				var ink := UiTheme.GOOD if learned else UiTheme.WARN if locked else UiTheme.DIM
 				b.add_theme_color_override("font_disabled_color", ink)
 				_signs(b, entry, ink if b.disabled else UiTheme.ACCENT)
-				var detail := _tree_detail(entry, locked, why)
+				var detail := _tree_detail(entry, locked, why if why != "" or needs == "" else "needs " + needs)
 				b.mouse_entered.connect(func() -> void: info.text = detail)
 				b.tooltip_text = detail
 
@@ -442,7 +443,7 @@ func _tree_detail(entry: Dictionary, locked: bool, why: String) -> String:
 		detail += " · Positive home" + (" (locked)" if locked else " (open)")
 	elif entry.get("mark", "") == "★":
 		detail += " · Foreign"
-	if entry.get("on", &"") != &"":
+	if NxContent.skill(entry.get("on", &"")) != null:
 		detail += " · " + NxContent.skill(entry.on).display_name
 	if not _categories_of(entry).is_empty():
 		detail += " — " + ", ".join(_categories_of(entry).map(BattleTerms.category_text))
