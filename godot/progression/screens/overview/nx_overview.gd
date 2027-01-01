@@ -389,11 +389,17 @@ static func _growth() -> String:
 	t += _table(["Stage", "First knot", "Second knot", "Third knot"], rows)
 	t += _table(["Knot", "What stands there"], [
 		["[b]Skill[/b]", "two entries, more by talent (★): basic skills with the mark of its Kin or its Element, their other cards, their passives. Never the same basic skill twice, never two passives; of the passives at most %d are taken" % Growth.PASSIVES],
-		["[b]Body[/b]", "two different stats"],
-		["[b]Upgrade[/b]", "two for the cards it begins with, open to all; and of one earlier skill knot one for each entry (●), open to who has chosen that entry"],
+		["[b]Body[/b]", "two entries that favour different stats"],
+		["[b]Upgrade[/b]", "two for the cards it begins with, open to all; and of one earlier skill knot one for each entry (●), open to who has chosen that entry. Five at most: where the knot is full, an entry of the talent goes without and says so"],
 		["[b]Mastery[/b]", "its own one and one of its Kin or its Element, more by talent"]])
 	t += "The upgrades of a card: the second step of its mark, the mark of the other side, and the other upgrades of both. None does what the card has already. Those that are heavy (1 AP more) come from Core on. The Void has no Element and so fewer entries, and none for a home.\n"
-	t += _head("The body") + "A body knot offers two different stats. A step is %s, %s, %s or %s. Nothing goes above %d HP, %d Movement, %d AP and %d Power, whatever gives it.\n" % (range(4).map(NxStats.step_text) + NxStats.MOST)
+	t += _head("The body") + "A body knot offers two entries that favour different stats, mostly trades. Nothing goes above %d HP, %d Movement, %d AP and %d Power, whatever gives it, and no entry leaves less than %d HP, %d Movement, %d AP or %d Power. A choice before can shut one of the two (×), never both: what would not give or take all it says cannot be taken. The numbers are drafts.\n" % (NxStats.MOST + NxStats.FLOOR)
+	rows = []
+	for kind: String in NxStats.KIND_TEXT:
+		rows.append(["[b]%s[/b]" % NxStats.KIND_TEXT[kind], "\n".join(NxStats.BODY.filter(func(e: Dictionary) -> bool: return e.kind == kind).map(func(e: Dictionary) -> String:
+			var two := NxStats.body_texts(e)
+			return "[color=#%s]%s[/color]" % [UiTheme.GOOD.to_html(false), two[0]] + ("" if two[1] == "" else "  [color=#%s]%s[/color]" % [UiTheme.WARN.to_html(false), two[1]])))])
+	t += _table(["How it gives", "Entries"], rows) + "A limit stands in about %d of 100 trees, at the last body knot, once at most.\n" % NxStats.LIMIT_TREES
 	rows = []
 	for s in 4:
 		var v := NxStats.natural(s + 1)

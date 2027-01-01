@@ -1196,7 +1196,7 @@ func _card_text(u: NxUnit) -> String:
 		if u.next_copy > 0:
 			t += "Next call: start of round %d if space permits.\n" % maxi(u.next_copy, b.round_no + 1)
 		t += "Announced hit: Power loss on card. Fallen Copy: −%d Power (except Split offspring). At zero, all its Copies vanish.\n" % NxBattle.FALL_POWER
-		return t + _plinth_text(u.mould) + "\n" + CardLines.masteries_text(u.mould, UiTheme.GOOD).strip_edges() + _statue_traits(u)
+		return t + _plinth_text(u) + "\n" + CardLines.masteries_text(u.mould, UiTheme.GOOD).strip_edges() + _statue_traits(u)
 	if not b.units.has(u):                    # a monster before its Statue stands
 		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Movement[/b] %d · [b]Speed[/b] %d\nIts Statue: [b]Power[/b] %d · %d %s · a missing one comes after %d rounds\n" % [u.max_hp, u.max_ap, u.movement, u.speed, u.power, u.copies, "Copy" if u.copies == 1 else "Copies", u.copy_rounds]
 	else:
@@ -1254,7 +1254,12 @@ func _card_text(u: NxUnit) -> String:
 
 
 ## How a Statue of this monster can be moved, as its hover says it.
-static func _plinth_text(m: NxUnit) -> String:
-	if not m.statue_moves:
-		return "Immune to pushes, pulls and Flows."
-	return "Allies can push or pull it 1 square per action."
+func _plinth_text(st: NxUnit) -> String:
+	if st.mould.statue_moves:
+		return "Allies can push or pull it 1 square per action."
+	var by: Array[String] = []
+	for word: Array in [[&"statuepush", "pushes"], [&"statuepull", "pulls"]]:
+		for o in b.units:
+			if o.alive and not o.statue and o.side == st.side and o.traits.has(word[0]):
+				by.append("the %s of %s" % [word[1], o.name])
+	return "Immune to pushes, pulls and Flows." if by.is_empty() else "Only %s move it, 1 square per action." % " and ".join(by)

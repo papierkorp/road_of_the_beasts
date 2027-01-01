@@ -165,7 +165,7 @@ func test_a_positive_home_opens_every_home_entry_and_the_second_build() -> void:
 func _choose_all(g: Dictionary) -> void:
 	for knot: Dictionary in g.tree:
 		var at_home: Array = knot.extra.filter(func(e: Dictionary) -> bool: return e.has("home"))
-		Growth.tree_take(g, at_home[0] if not at_home.is_empty() else knot.entries[0], Growth.HEART_FITS)
+		Growth.tree_take(g, at_home[0] if not at_home.is_empty() else Growth.tree_options(g, Growth.HEART_FITS)[0], Growth.HEART_FITS)
 
 
 ## A positive home above the vein, whose monster has chosen all twelve there; it counts.

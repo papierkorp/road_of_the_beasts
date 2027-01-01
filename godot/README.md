@@ -16,7 +16,7 @@ progression/    monsters, their pools and the tamer; nx_session.gd (NxSession: t
                 one who sends them into a battle)
   data/         all content as Resource files, one folder per kind: monsters/ skills/ trees/ tamer_skills/
   definitions/  their classes (NxMonster, NxSkill, NxTree) and NxContent, which reads data/ and makes the nodes
-  growth/       NxDrawnTree (draws the tree of a monster), Growth (one who grows, monster or tamer: rank, choices, builds,
+  growth/       NxDrawnTree (draws the tree of a monster), NxStats (the start, the most, the entries of the body), Growth (one who grows, monster or tamer: rank, choices, builds,
                 presets), NxStats (the steps of the stats), NxBuild (from one who grows to the fighter a battle takes)
   screens/      card/ (GrowthCard: where nodes are learned, in the setup and in the inner world), setup/ (setup.tscn),
                 overview/ (overview.tscn)
@@ -79,6 +79,7 @@ Everything under `progression/data/` is loaded by folder; a new file is picked u
 | **Monster** | an `NxMonster` in `progression/data/monsters/`: `kin` and `element` (a `kin_*` and an `elem_*` pool), `signature` (its own thing), `first` (`strike` or `surge`) and `first_mark` (`kin` or `elem`): the attack it begins with and whose mark that bears; `masteries` of `{name, effect, value}` (offered at the last knot: `trait` with a passive, or a change to its own skill or Statue; `more` is a list of further `{effect, value}` it gives as well), its `speed`, its look (`look_kin`, `look_body`, `look_color`); the ways to play one are the same for all (`Growth.WAYS`, `Growth.follow`) |
 | **Basic skill** | an `NxSkill` named `strike`, `surge`, `push`, `pull`, `move`; what a mark or an upgrade can do to one is a key of `BattleTerms.MARKS`, its rule in `battle/rules/nx_marks.gd` (`NxMarks`) |
 | **Kin, Element** | an `NxTree` in `progression/data/trees/` named `kin_*`, `elem_*`: its `mark`, the `second` step of it and its other upgrades (`extras`), each `{name, on, speed}` with what it does on each basic skill (`on`: basic skill → keys of `BattleTerms.MARKS`; a basic skill that is missing never bears it); its `cards`, `passives` and `masteries`. `NxBasics` puts a card together from them |
+| **A word of the battle** | every word a mark, an upgrade, a passive, a mastery or an own thing uses stands in `NxKit` (`progression/definitions/nx_kit.gd`) as a line “what, on whom, when, how long”. `tests/progression/test_kit.gd` fails for a word that is not there and for one nobody uses; what fits no line is in `EXCEPTIONS`, whose number may only fall. A new building block is a new rule of the battle: the user decides |
 | **Tamer skill** | an `NxSkill` in `progression/data/tamer_skills/` (`tier`: the stage from which it is learned); its upgrades are nodes of `progression/data/trees/tamer.tres` with the skill as `target`, a passive of the tamer has the effect `passive` |
 | **A new kind of skill, effect or passive** | needs code: the rule in `nx_battle.gd`, its text in `nx_content.gd`, its category in `nx_category.gd` |
 | **A sign** | a white SVG `look/ui/icons/category_<sign>.svg`, its name and meaning in `BattleTerms.SIGNS`, the categories it stands for in `BattleTerms.SIGN_OF`; the legend, the overview and every card take it from there |

@@ -39,9 +39,9 @@ A mark is the same word on every card, and its second step (II) is more of the s
 | Beast | goes along with whoever it moves | Charging | Strike and Push push 1 and follow; Pull goes back a square and takes it along | as the Strike, as it acts | pushes who is in the way 1 |
 | Winged | strikes and is gone | Flitting | then 1 free step | a free step after announcing | then 1 free step |
 | Scaled | comes from afar, in a line | Running | first runs up to 2 | first runs up to 2 | through others |
-| Stone | stays, shoves others off | Shoving | pushes 1, a Push 2; not on Pull | pushes 1 | pushes who is ahead at the end 1 |
+| Stone | stays, shoves others off | Shoving | pushes 1, a Push 2; not on Pull | no mark | pushes who is ahead at the end 1 |
 | Flora | acts from its Statue | Rooted | from its Statue, if it reaches no enemy from its own square | nothing moves its Copy while it waits | may jump to its Statue first and go on from there |
-| Spirit | trades places | Trading | changes places with who it hits, a Push in place of pushing | the same as it acts | who stands where it ends goes to where it began |
+| Spirit | trades places | Trading | changes places with who it hits, a Push in place of pushing | no mark | who stands where it ends goes to where it began |
 | Swarm | again and again | Swarming | twice a turn, each time for its AP; II: three times | the nearest other own Copy goes 1 as it announces | twice a turn; II: three times |
 | Aquatic | draws others in | Dragging | 1 square further, pulls 1 more; not on Push | 1 further, pulls 1 | who stands behind it comes along |
 | Void | nails a waiting attack | Nailing | a waiting attack of who it hits stays on its squares | the same | through others |
@@ -65,7 +65,7 @@ The effects: [battle.md §5](battle.md#5-skills).
 
 ## 4. Pools and Shapes
 
-**Growth never adds a rule to the battle.** Every mark, upgrade, passive, mastery and own thing is put together from what the battle knows, and can be said as one line: **what** (an effect of [battle.md §5](battle.md#5-skills)) · **on whom** · **when** · **how long or how often**. What needs more than that is dropped, or argued first as a change of the battle.
+**Growth never adds a rule to the battle.** Every mark, upgrade, passive, mastery and own thing is put together from what the battle knows, and can be said as one line: **what** (an effect of [battle.md §5](battle.md#5-skills)) · **on whom** · **when** · **how long or how often**. What needs more than that is dropped, or argued first as a change of the battle. Every word of the data is sorted so in `progression/definitions/nx_kit.gd`.
 
 **A pool** is what one Kin or one Element holds. The tree of a monster is drawn from the two of its own, and from its own thing; **never from those it does not have.**
 
@@ -98,6 +98,9 @@ The effects: [battle.md §5](battle.md#5-skills).
 
 A few masteries give the Statue more Power, safety beside it, a second Copy, or Copies sooner.
 
+- **A second Copy has a price:** the Copies of a monster with such a mastery have at most 3 HP and 1 AP less (draft).
+- **Moving own Statues,** 1 square per action: with Moving Mountain (Stone) the pushes of its monster do it, with Drifting Anchor (Aquatic) its pulls; with Wandering Pearl (Boulderclam) every push and pull of its own side moves the Statue of that monster.
+
 ## 6. Growth
 
 **Every monster has a tree of its own,** drawn once, when it spawns, and seen whole from the start.
@@ -113,13 +116,24 @@ A few masteries give the Statue more Power, safety beside it, a second Copy, or 
 | Immortal | skill | upgrade | mastery |
 
 - **Skill:** basic skills with a mark of its Kin or Element, the cards and passives of both, and Flow Step. Never the same basic skill with the same mark twice in a tree; never the same basic skill twice or two passives in one knot. At most three passives are taken.
-- **Upgrade:** two for two of the three things it starts with, always open; and one (●) for each entry of one earlier skill knot, open if that was chosen. Where that one takes none, one more for a thing of the start.
+- **Upgrade:** two for two of the three things it starts with, always open; and one (●) for each entry of one earlier skill knot, open if that was chosen. Where that one takes none, one more for a thing of the start. A knot has five entries at most: where it is full, an entry added by the talent goes without its ●, and says so.
 - **Mastery:** its own one, always, and some of the four of its Kin and Element ([§7](#7-talent)).
-- **Body:** two different stats, weighted by species. A step is 2 HP, 1 AP, 1 Movement or 1 Power.
+- **Body:** two entries that favour different stats, weighted by species ([below](#body-entries)).
 - **Nothing empty:** an upgrade that changes nothing on its card, or what needs a Surge without one, is never offered.
 - **Natural growth,** the same for all: Foundation 1 HP, Core 1 HP and 1 AP, Immortal 1 HP. Stat bonuses of an own passive start at Foundation.
 - **At most** 10 HP, 3 Movement, 5 AP, 4 Power; 7 cards: two basic skills, four learned ones and its own thing.
 - **The home** opens the ⌂ entries, one a stage, when it is positive. Who holds one and loses its positive home or the Heart loses all its choices ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)).
+
+<a id="body-entries"></a>**What a body knot offers** (drafts):
+
+| How | Entries |
+|---|---|
+| One stat | +3 HP · +1 AP |
+| Two stats | +1 Movement and +1 HP · +1 Power and +1 HP |
+| Trade, the usual kind | +2 AP for 1 Movement and 1 HP · +5 HP for 1 Movement · +2 Movement for 1 HP · +2 Power for 1 HP · +1 AP and +1 Movement for 2 HP |
+| Limit, in a quarter of the trees, at the last body knot | +2 AP, and from then on at most 4 HP, whatever else would raise them |
+
+- **In full or not at all:** an entry that would pass the most of a stat, leave less than 1 HP, 0 Movement, 2 AP or 1 Power, or whose limit would take nothing, is shut and says why. A choice before can shut one of the two, never both; at the first body knot both are open.
 
 **Voidgazer** draws from the one pool of the Void and has no ⌂ entries.
 

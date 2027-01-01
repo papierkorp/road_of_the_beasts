@@ -23,7 +23,7 @@ const FOR_OWN: Array[String] = ["damage", "heavy", "push", "step", "haste", "has
 		"cover", "cover_uses", "send", "anchor", "brace", "stoke", "gain"]
 
 
-## Changes `card` by `fx`, a word → how much. Words that are no mark: damage, cost, hits, push, pull, reach · heavy: 1 AP, damage and
+## Changes `card` by `fx`, a word → how much. Words that are no mark: damage, push, pull, reach · heavy: 1 AP, damage and
 ## Power more · shape: the direction it grows in (`long`, `wide`, `around`), one size · bigger, further: one size in its own direction, or
 ## in this one · more_x: so much more of x where it has any · least_x: x at least · along: goes along with who it pushes or pulls.
 static func put(card: Dictionary, fx: Dictionary) -> void:
@@ -33,7 +33,7 @@ static func put(card: Dictionary, fx: Dictionary) -> void:
 	for key: String in fx:
 		var v: Variant = fx[key]
 		match key:
-			"damage", "cost", "hits", "push", "reach": card[key] += int(v)
+			"damage", "push", "reach": card[key] += int(v)
 			"pull": card.push -= int(v)
 			"heavy":
 				for stat in ["cost", "damage", "hits"]:
@@ -315,6 +315,10 @@ static func move(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> void:
 	if u.pos == start:
 		b._log("fail", u, "%s: no room ahead" % card.name)
 		return
+	b._pulling = true
+	if behind != null and behind.statue and b._statue_goes(behind):      # an own Statue, 1 square
+		b._push(behind, d, 1)
+	b._pulling = false
 	if behind != null and not b._stands(behind):
 		for k in NxBattle._squares_from(u.pos, start):
 			if not behind.alive or not b._open(behind.pos + d):

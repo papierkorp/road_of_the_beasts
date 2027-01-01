@@ -23,7 +23,7 @@ static func rules() -> Array:
 		]],
 		["Statues and Copies", [
 			"A new monster starts with 2 Power; growing gives it more. Statues take no turns.",
-			"Before round 1 place Statues on free Plain, slowest first. Nothing moves a Statue; only the mastery Wandering Pearl lets allies move their Statue one square per action.",
+			"Before round 1 place Statues on free Plain, slowest first. Nothing moves a Statue; only masteries do, one square per action and for the own side alone: Wandering Pearl, Moving Mountain, Drifting Anchor.",
 			"A Copy at 0 HP falls. Normally a fall in round 3 means a return at the start of round 5. Check the Statue for the next attempt.",
 			"All missing Copies try to return together. A Copy comes on its Statue. If a Copy stands there, try beside it: north, west, south, east in order. If blocked, retry each round.",
 			"[b]A Copy may stand on a Statue[/b], its own or the enemy's. An attack on that square hits both; a Strike takes Power only from an exposed Statue. A push moves the Copy alone.",
@@ -78,7 +78,7 @@ static func rules() -> Array:
 		["Push and pull", [
 			"Push: away from the user · around the user: outward · pull: toward the user",
 			"[b]A push moves the whole row[/b]: what stands in the way is pushed on, and what stands behind it",
-			"If the edge, a Block or an immovable figure stops the row, nobody advances that step. Roots and upgraded Guard can hold a Copy.",
+			"If the edge, a Block or an immovable figure stops the row, nobody advances that step. Some skills and upgraded Guard can hold a Copy.",
 			"A pull moves no row: what stands between blocks",
 			"A Block in the squares of a push or pull moves too: 1 square if free. Around the user, diagonal targets are hit but stay put.",
 			"Order inside a skill: damage → the fallen leave → the others move, the furthest first",

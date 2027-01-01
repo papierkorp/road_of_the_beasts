@@ -12,18 +12,19 @@ const TRAITS := {
 	&"sapling": "protection/hp", &"burrs": "attack/damage", &"warmup": "tempo/speed", &"dusk": "protection/immune",
 	&"opensky": "movement/steps", &"ghostwalk": "movement/steps", &"irongarden": "attack/damage", &"stormspeed": "tempo/speed",
 	&"shareddark": "protection/immune", &"rubbled": "attack/damage",
+	&"statuepush": "statue/guard", &"statuepull": "statue/guard",
 	&"heavy": "protection/unmoved", &"braced": "protection/immune", &"aloft": "movement/steps protection/unmoved",
-	&"runup": "movement/runs", &"flyby": "movement/steps", &"planted": "tempo/ap", &"roots": "attack/larger",
+	&"planted": "tempo/ap",
 	&"brood": "statue/sooner", &"pursuit": "movement/steps", &"suction": "hindering/hold",
 	&"burstout": "attack/damage others/push",
 	&"veil": "protection/immune",
-	&"veilcall": "protection/immune", &"ashes": "tempo/ap", &"retaliation": "tempo/ap", &"bodyguard": "statue/guard",
-	&"splinter": "others/push", &"farcall": "statue/sooner", &"lastcall": "statue/sooner tempo/uses", &"freshcall": "tempo/ap",
-	&"wrath": "attack/damage", &"bodiless": "protection/immune", &"bloodscent": "attack/damage",
+	&"veilcall": "protection/immune", &"ashes": "tempo/ap",
+	&"lastcall": "statue/sooner tempo/uses",
+	&"bodiless": "protection/immune", &"bloodscent": "attack/damage",
 	&"grip": "attack/damage", &"juggernaut": "others/push attack/damage", &"stubborn": "tempo/ap", &"raptor": "tempo/ap",
 	&"evasive": "protection/immune", &"steadfast": "protection/immune", &"relentless": "tempo/uses",
 	&"flowstep": "movement/steps",
-	&"stride": "movement/steps", &"sure": "protection/unmoved", &"eager": "tempo/ap", &"fixedpoint": "hindering/attacks",
+	&"stride": "movement/steps", &"sure": "protection/unmoved", &"eager": "tempo/ap",
 	&"monolith": "protection/less", &"sting": "attack/damage", &"hunt": "tempo/uses", &"firstblow": "tempo/uses",
 	&"reserve": "tempo/ap", &"restless": "tempo/uses", &"overgrowth": "attack/larger", &"flutter": "movement/steps",
 	&"flutter2": "movement/steps", &"petalveil": "protection/immune", &"chorus": "tempo/speed", &"choir": "tempo/ap",
@@ -184,8 +185,8 @@ static func everything() -> Array[Array]:
 				whose.erase(StringName(n.target))
 	for id: StringName in whose:
 		out.append([NxContent.learn_node(id), whose[id], false])
-	for i in NxStats.FIELDS.size():
-		out.append([{name = NxStats.step_text(i), effect = NxStats.FIELDS[i], value = NxStats.STEP[i]}, "Body", false])
+	for e in NxStats.BODY:                     # sorted by the stat it is for
+		out.append([{name = NxStats.body_text(e), effect = e.favours, value = e.gives[e.favours]}, "Body", false])
 	for id in NxContent.species_ids():
 		for n in NxContent.own_nodes(NxContent.species(id)):
 			out.append([n, NxContent.species(id).display_name, false])

@@ -27,7 +27,7 @@ func test_every_species_draws_a_sound_tree_with_every_talent() -> void:
 				assert_int(knot.stage).is_equal(floori(i / 3.0))
 				if knot.kind == "stat":
 					assert_int(knot.entries.size()).is_equal(2)
-					assert_str(knot.entries[0].id).is_not_equal(knot.entries[1].id)
+					assert_str(knot.entries[0].favours).is_not_equal(knot.entries[1].favours)
 					assert_array(knot.extra).is_empty()
 					continue
 				for e: Dictionary in all:
@@ -72,6 +72,38 @@ func test_every_species_draws_a_sound_tree_with_every_talent() -> void:
 			assert_bool(sp.element == &"" and not stages.is_empty()).is_false()
 
 
+## So many entries as the talent says: 2, 3, 4 at a skill knot and the mastery, fewer at a skill knot only where the pool runs dry; a ⌂
+## entry comes on top, and no knot has more than five.
+func test_a_talent_gives_one_entry_more_and_no_knot_has_more_than_five() -> void:
+	var rng := _dice()
+	for id in NxContent.species_ids():
+		var sp := NxContent.species(id)
+		for talent in [1, 2, 3]:
+			for i in 4:
+				var start := NxBasics.start(sp, rng)
+				var tree := NxDrawnTree.draw(sp, rng, talent, start)
+				var offered: Array = tree.filter(func(k: Dictionary) -> bool: return k.kind == "skill").reduce(func(l: Array, k: Dictionary) -> Array: return l + k.entries + k.extra, [])
+				for k in tree.size():
+					var knot: Dictionary = tree[k]
+					var all: Array = knot.entries + knot.extra
+					var plain := all.filter(func(e: Dictionary) -> bool: return not e.has("home"))
+					var where := "%s, talent %d, knot %d" % [id, talent, k + 1]
+					assert_int(all.size()).override_failure_message(where).is_less_equal(NxDrawnTree.MOST)
+					assert_int(all.size() - plain.size()).override_failure_message(where).is_less_equal(1)
+					match knot.kind:
+						"stat": assert_int(all.size()).override_failure_message(where).is_equal(2)
+						"mastery": assert_int(plain.size()).override_failure_message(where).is_equal(mini(1 + talent, 1 + NxDrawnTree._masteries(sp, start).size()))
+						"skill":
+							assert_int(plain.size()).override_failure_message(where).is_less_equal(1 + talent)
+							assert_bool(talent == 1 and sp.element != &"" and plain.size() != 2).override_failure_message(where).is_false()
+							if plain.size() < 1 + talent and k == NxDrawnTree.ORDER.rfind("skill"):      # nothing is left that would go with the others
+								for e: Dictionary in NxDrawnTree._skills(sp, start):
+									assert_bool(offered.any(func(o: Dictionary) -> bool: return o.id == e.id) or all.any(NxDrawnTree._alike.bind(e))).override_failure_message("%s: %s is left" % [where, e.name]).is_true()
+						"up":
+							for e: String in knot.get("without", []):      # of the talent, and never one of the first two
+								assert_str(offered.filter(func(o: Dictionary) -> bool: return o.id == e)[0].get("mark", "")).override_failure_message(where).is_equal("★")
+
+
 ## Nothing that does something only with a Surge for who has none.
 func test_what_needs_a_surge_goes_to_who_has_one() -> void:
 	for id in NxContent.species_ids():
@@ -82,7 +114,7 @@ func test_what_needs_a_surge_goes_to_who_has_one() -> void:
 			if not NxDrawnTree._has_surge(sp, start):
 				assert_array(out).is_empty()
 				for m: Dictionary in NxDrawnTree._masteries(sp, start):
-					assert_bool(m.name in ["Mountain", "Long Night", "Flood", "Furnace", "Charged Storm"]).override_failure_message(m.name).is_false()
+					assert_bool(m.name in ["Long Night", "Flood", "Furnace", "Charged Storm"]).override_failure_message(m.name).is_false()
 
 
 ## Every upgrade a tree offers changes the card it is for, and no other.
@@ -153,41 +185,119 @@ func test_no_choices_lead_beyond_the_limits() -> void:
 			var g := Growth.fresh(id, rng, 12, 3)
 			while Growth.left(g) > 0:
 				var options := Growth.tree_options(g, Growth.HEART_FITS)
-				var best := options.filter(func(e: Dictionary) -> bool: return wish in [e.id, e.kind])
+				var best := options.filter(func(e: Dictionary) -> bool: return wish in [e.get("favours", ""), e.kind])
 				var from: Array = options if best.is_empty() else best
 				Growth.tree_take(g, from[rng.randi_range(0, from.size() - 1)], Growth.HEART_FITS)
 			var u := NxBuild.monster(g)
 			var has := [u.max_hp, u.movement, u.max_ap, u.power]
 			for i in 4:
-				assert_int(has[i]).override_failure_message("%s: %s" % [id, NxStats.LABELS[i]]).is_between(NxStats.LEAST[i], NxStats.MOST[i])
+				assert_int(has[i]).override_failure_message("%s: %s" % [id, NxStats.LABELS[i]]).is_between(NxStats.FLOOR[i], NxStats.MOST[i])
 			assert_int(u.speed).is_between(1, 100)
 			assert_int(u.skills.size()).override_failure_message(id).is_less_equal(8)      # two to begin with, its own, four learned and what a mastery teaches
 			assert_int(g.choices.filter(func(e: Dictionary) -> bool: return e.kind == "passive" and not e.node.get("mastery", false)).size()).override_failure_message(id).is_less_equal(Growth.PASSIVES)
 
 
-## Two different stats a knot, six of the nine steps there are, by the weights of the species and never past the most.
+## At the body knots two entries for different stats, from any start: at each at least one is open whatever was chosen before, at the first
+## both; what is open gives and takes all it says, at once and in the end. The weights of the species still show.
 func test_the_body_knots_differ_and_follow_the_weights() -> void:
 	var rng := _dice()
+	var was: Array = NxStats.LEAST.duplicate()
+	for start: Array in [[1, 1], [1, 2], [2, 1], [2, 2]]:
+		NxStats.LEAST = [start[0], was[1], was[2], start[1]]
+		var kinds := {}
+		var trees := 0
+		for id in NxContent.species_ids():
+			var sp := NxContent.species(id)
+			var weights := NxStats.weights(sp)
+			var gives := NxContent.skill(sp.signature).gives
+			var sum := [0, 0, 0, 0]
+			for i in 12:
+				var pairs := NxDrawnTree._stats(sp, rng)
+				assert_int(pairs.size()).override_failure_message(id).is_equal(3)
+				trees += 1
+				for k in 3:
+					assert_str(pairs[k][0].favours).is_not_equal(pairs[k][1].favours)
+					for e: Dictionary in pairs[k]:
+						sum[NxStats.FIELDS.find(e.favours)] += 1
+						kinds[e.gain] = kinds.get(e.gain, 0) + 1
+						assert_bool(e.gain == "limit" and k < 2).is_false()
+				assert_bool(pairs[2].all(func(e: Dictionary) -> bool: return e.gain == "limit")).is_false()
+				_walk(sp, pairs, 0, {}, gives)
+			if NxContent.skill(sp.signature).kind != &"passive":       # a body may leave less room for what it favours
+				assert_float(sum[weights.find(weights.max())] / 12.0).override_failure_message("%s %s %s" % [id, weights, sum]).is_greater(1.0)
+		assert_int(kinds.trade).is_greater(maxi(kinds.single, kinds.double))
+		assert_float(kinds.limit / float(trees)).is_between(0.18, 0.32)
+	NxStats.LEAST = was
+
+
+func _walk(sp: NxMonster, pairs: Array, k: int, had: Dictionary, gives: Dictionary) -> void:
+	if k == 3:
+		return
+	var open: Array = pairs[k].filter(func(e: Dictionary) -> bool: return NxDrawnTree.body_why(sp, e, 3 * k + 1, had) == "")
+	assert_int(open.size()).override_failure_message(sp.id).is_greater_equal(2 if k == 0 else 1)
+	for e: Dictionary in open:
+		var now := NxDrawnTree.with_body(had, e)
+		for s in 4:
+			var key: String = NxStats.FIELDS[s]
+			var by := int(e.gives.get(key, 0))
+			var end: int = NxStats.natural(4)[s] + int(gives.get(key, 0)) + int(now.get(key, 0))
+			if by < 0:
+				assert_int(NxStats.natural(k + 1)[s] + int(now[key])).override_failure_message("%s: %s" % [sp.id, e.name]).is_greater_equal(NxStats.FLOOR[s])
+			if by > 0:
+				assert_int(end).override_failure_message("%s: %s" % [sp.id, e.name]).is_less_equal(NxStats.MOST[s])
+			if e.get("most", {}).has(key):
+				assert_int(end).is_greater(e.most[key])
+		_walk(sp, pairs, k + 1, now, gives)
+
+
+## A shut entry cannot be taken, says why, and is open again once the choice before is taken back.
+func test_a_choice_of_the_body_can_shut_a_later_one() -> void:
+	var g := Growth.fresh(&"emberfang", _dice(), 12)
+	var entry := func(id: String) -> Dictionary: return NxStats.BODY.filter(func(e: Dictionary) -> bool: return e.id == id)[0].merged({kind = "stat", node = {}}, true)
+	g.tree[1].entries = [entry.call("body_ap2"), entry.call("body_hp3")]
+	g.tree[4].entries = [entry.call("body_ap1"), entry.call("body_hp5")]
+	for k in 2:
+		g.choices.clear()
+		Growth.tree_take(g, g.tree[0].entries[0])
+		Growth.tree_take(g, g.tree[1].entries[k])
+		for i in [2, 3]:
+			Growth.tree_take(g, Growth.tree_options(g)[0])
+		assert_str(Growth.tree_why(g, g.tree[4].entries[k])).is_equal(["it would go past the most of 5 AP", "it would go past the most of 10 HP"][k])
+		assert_array(Growth.tree_options(g)).is_equal([g.tree[4].entries[1 - k]] if k == 1 else [])      # with 0 Movement it has none to give
+
+
+## A chosen limit holds against growth, upgrades and passives, in the battle too; one a monster was kept with before still counts.
+func test_a_limit_and_an_entry_of_before_count() -> void:
+	var sp := NxContent.species(&"emberfang")
+	var entry := func(id: String) -> Dictionary: return NxStats.BODY.filter(func(e: Dictionary) -> bool: return e.id == id)[0].merged({kind = "stat", node = {}}, true)
+	var u := NxBuild.unit(sp, 4, [entry.call("body_hp3"), entry.call("body_ap2_limit")])
+	assert_array([u.max_hp, u.hp, u.max_ap]).is_equal([4, 4, 5])
+	var x := NxBattle.create([u] as Array[NxUnit], [NxBuild.unit(sp, 4)] as Array[NxUnit], 3)
+	while not x.placing.is_empty():
+		x.place(NxAi.place(x))
+	x.start()
+	var copy := x.living(0)[0]
+	x._more_hp(copy, 2, "test")
+	assert_int(copy.max_hp).is_equal(4)
+	u = NxBuild.unit(sp, 4, [{id = "hp", name = "+2 HP", amount = 2, kind = "stat", side = "stat", cats = [], node = {}, on = &""}])
+	assert_int(u.max_hp).is_equal(7)
+	u = NxBuild.unit(sp, 4, [entry.call("body_ap2")])
+	assert_array([u.max_hp, u.movement, u.max_ap]).is_equal([4, 0, 5])
+
+
+## The price of a second Copy, by every mastery that gives one, and it says so.
+func test_a_second_copy_costs_hp_and_ap() -> void:
+	var seen := 0
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		var weights := NxStats.weights(sp)
-		var gives := NxContent.skill(sp.signature).gives
-		var sum := [0, 0, 0, 0]
-		var kinds := {}
-		for i in 60:
-			var offers := [0, 0, 0, 0]
-			for pair: Array in NxDrawnTree._stats(sp, rng):
-				assert_str(pair[0].id).is_not_equal(pair[1].id)
-				for e: Dictionary in pair:
-					offers[NxStats.FIELDS.find(e.id)] += 1
-			for k in 4:
-				sum[k] += offers[k]
-				assert_int(NxStats.natural(4)[k] + int(gives.get(NxStats.FIELDS[k], 0)) + offers[k] * NxStats.STEP[k]).override_failure_message(id).is_less_equal(NxStats.MOST[k])
-			assert_int(offers.reduce(func(a: int, b: int) -> int: return a + b)).is_equal(6)
-			kinds[offers] = true
-		assert_int(kinds.size()).override_failure_message(id).is_greater(2)
-		if NxContent.skill(sp.signature).kind != &"passive":           # a body may leave less room for what it favours
-			assert_float(sum[weights.find(weights.max())] / 60.0).override_failure_message("%s %s %s %s" % [id, weights, sum, gives]).is_greater(1.0)
+		for n in NxContent.own_nodes(sp):
+			if n.get("mastery", false) and n.effect == "copies":
+				seen += 1
+				var bare := NxBuild.unit(sp, 4)
+				var u := NxBuild.unit(sp, 4, [{id = n.id, name = n.name, kind = "change", side = "own", node = n, on = &"", cats = []}])
+				assert_array([u.copies, u.max_hp, u.max_ap]).override_failure_message(id).is_equal([2, NxStats.COPY_HP, bare.max_ap - 1])
+				assert_str(u.masteries[0].text).contains("at most 3 HP and 1 AP less")
+	assert_int(seen).is_greater(25)
 
 
 ## Every species in a battle of three against three, begun, at Foundation and complete: the first six turns.

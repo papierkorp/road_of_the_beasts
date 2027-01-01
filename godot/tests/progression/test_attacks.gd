@@ -24,7 +24,7 @@ func test_every_pool_has_a_mark_its_second_step_upgrades_passives_and_two_master
 		assert_bool(names.has(t.mark.name)).override_failure_message(t.mark.name).is_false()
 		names[t.mark.name] = true
 		var none: Array = NxMarks.BASIC.filter(func(b: StringName) -> bool: return not NxBasics.offered(id).has(b))
-		assert_array(none).override_failure_message(id).is_equal({&"kin_aquatic": [&"push"], &"kin_stone": [&"pull"]}.get(id, []))
+		assert_array(none).override_failure_message(id).is_equal({&"kin_aquatic": [&"push"], &"kin_stone": [&"surge", &"pull"], &"kin_spirit": [&"surge"]}.get(id, []))
 		for b in NxBasics.offered(id):
 			assert_bool(t.second.on.has(String(b))).override_failure_message("%s %s" % [id, b]).is_equal(not [id, b] in [[&"kin_beast", &"push"], [&"kin_flora", &"surge"]])
 		assert_int(t.passives.size()).override_failure_message(id).is_greater(0)

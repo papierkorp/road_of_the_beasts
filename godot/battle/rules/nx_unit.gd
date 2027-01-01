@@ -15,6 +15,8 @@ var rank := ""
 ## A Copy: its HP. A Statue: its Power, which an announced attack and every fallen Copy of it take.
 var hp := 1
 var max_hp := 1
+## The most HP it can have, whatever raises them: a limit it has chosen.
+var hp_most := 99
 var ap := 0
 var max_ap := 1
 ## Steps it need not pay with AP, in every turn.
@@ -34,7 +36,7 @@ var alive := true
 ## Held: 1 from the moment a skill holds it, 2 during its next turn, in which it cannot step, 3 from then until
 ## its turn after that has begun: nothing can hold it again so soon.
 var held := 0
-## Steps of this turn that cost nothing yet (Fly-by).
+## Steps of this turn that cost nothing yet.
 var free_steps := 0
 ## Moved by a push, a pull or a Flow since its last turn began.
 var shoved := false
@@ -45,7 +47,7 @@ var skills: Array[Dictionary] = []
 ## Indices of the skills used in this turn.
 var used: Array[int] = []
 ## The announced attack: {skill, dir} and what was settled as it was announced (`NxBattle.settled`), or empty; `wait` turns longer (Stasis; `held_up`: it was once), `at` the square
-## it is counted from although its Copy moves (Fixed Point).
+## it is counted from although its Copy moves (`NxBattle._fix`).
 var pending := {}
 ## Its announced attack waits a turn longer: this turn is one as any other, but it can announce nothing.
 var delayed := false
@@ -84,10 +86,8 @@ var ward := false
 var brace := false
 ## AP were stolen from it since its last turn began: no more than 1 a turn.
 var robbed := false
-## In this turn: the free step of Pursuit was given · a Kin skill went out from its Statue (Roots) · the free step of Fly-by was given.
+## In this turn: the free step of Pursuit was given.
 var chased := false
-var rooted := false
-var flown := false
 ## Squares it has stepped in this turn.
 var walked := 0
 ## A Copy that was swallowed: the index of who holds it and the round it comes back at the latest; -1: it is not.
@@ -114,8 +114,6 @@ var copy_of := -1
 var mould: NxUnit = null
 var called := 0
 var next_copy := 0
-## A Copy with Fresh Call that has not had a turn yet: 1 AP more in it.
-var fresh := false
 ## What a monster gives its Statue: the Copies it has at one time, all of them from the start, after how many rounds a
 ## missing one comes, and its Power.
 var copies := 1
@@ -141,6 +139,7 @@ func copy_to(u: NxUnit) -> NxUnit:
 	u.rank = rank
 	u.hp = hp
 	u.max_hp = max_hp
+	u.hp_most = hp_most
 	u.ap = ap
 	u.max_ap = max_ap
 	u.movement = movement
@@ -171,7 +170,6 @@ func copy_to(u: NxUnit) -> NxUnit:
 	u.mould = mould              # never changed during a battle
 	u.called = called
 	u.next_copy = next_copy
-	u.fresh = fresh
 	u.copies = copies
 	u.copy_rounds = copy_rounds
 	u.power = power
@@ -191,8 +189,6 @@ func copy_to(u: NxUnit) -> NxUnit:
 	u.brace = brace
 	u.robbed = robbed
 	u.chased = chased
-	u.rooted = rooted
-	u.flown = flown
 	u.walked = walked
 	u.inside = inside
 	u.out_at = out_at

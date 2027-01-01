@@ -23,6 +23,7 @@ State of 2027-01-01 on `main`, nothing pushed. Read T132 first, then T131, T130 
 - **Basic skills and upgrades** (T130) are built for all 129 species, not played: five basic skills, 16 pools and the Void's, the draw of the tree, start with 2 HP and 2 Power as a trial. The old Techniques lie unused in the data.
 - **The drawn tree** is the only growth, for all 129 species, a trial (T127). Not played.
 - **The Qi Garden** is the feng shui of the inner world (T132), built, not played. “Find (trial)” stands for the overworld.
+- **Body knots of four kinds,** masteries that move the own Statue, a price for a second Copy and the guard of the kit (`nx_kit.gd`, 31 exceptions that may only get fewer) are built (T130, T131), not played.
 - **Skill Kit** (main menu) puts a card of the game together from the same data.
 - **An [independent review](analyses/2027-01-01-independent-design-review.md)** is answered: growth stays tied to the home, 32 species to test, 128 the goal ([decisions.md](decisions.md)).
 - **Who loses its home loses its choices** is built (T132), not played.
@@ -30,9 +31,9 @@ State of 2027-01-01 on `main`, nothing pushed. Read T132 first, then T131, T130 
 - **Without effect for now:** Training Ground, Lotus Pool and very good feng shui give a monster nothing (T127, T130).
 - **World:** eight regions as landscapes; seven apes, Emberscorpions and Dustcentipedes have stand-in bodies and pictures, their prompts are written (T128).
 - **Measured:** S091, ranks 0 to 12: 7.1 to 5.8 rounds; 1 Power at the start takes about 1.5 to 2 off; marks are even (47 to 54); a second Copy is far too strong. Measured before the Swarm, Thunder and the Speed of upgrades changed.
-- **Godot 4.8 headless:** gdUnit 318 of 318, the board's new tests included.
+- **Godot 4.8 headless:** gdUnit 335 of 335.
 - **Next, in this order:**
-  0. **Agent:** body steps of four kinds, Statue masteries and the guard of the kit; then the series the user ordered: start with 1 Power, with 1 HP, with both, Strikes of 2 damage, and why Surges miss (T130).
+  0. **Agent:** the series the user ordered: start with 1 Power, with 1 HP and 1 Power, Strikes of 2 damage, the body entries, and why Surges miss (T130).
   1. **User:** about ten Random Battles, half at rank 3 and half at rank 12, several with the same team (T131, T127, T123); the inner world with the vein (T132).
   2. **User:** the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
   3. **Agent:** after the battles 16 more monsters for the test; the tamer for the new system, with the user, with a skill that moves the own Statue 1 square once a battle; the free step after an announcement in the hint of the battle (T131, T127).

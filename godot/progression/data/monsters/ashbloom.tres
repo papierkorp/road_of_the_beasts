@@ -15,4 +15,4 @@ signature = &"ashburst"
 speed = 39
 first = &"surge"
 first_mark = &"kin"
-masteries = Array[Dictionary]([{"name": "Ember Seeds", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "mourning"}]}, {"name": "Rekindle", "effect": "copy_rounds", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])
+masteries = Array[Dictionary]([{"name": "Ember Seeds", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "seedflight"}]}, {"name": "Rekindle", "effect": "copy_rounds", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])

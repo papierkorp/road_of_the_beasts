@@ -37,7 +37,10 @@ static func unit(sp: NxMonster, stage := 1, choices: Array = [], start: Array = 
 		u.skills.append(NxBasics.card(card.basic, card.pool))
 	for e: Dictionary in choices:
 		if e.kind == "stat":
-			_apply_node(u, {effect = e.id, value = e.amount})
+			var by := NxDrawnTree.with_body({}, e)
+			for key: String in by:
+				_apply_node(u, {effect = key, value = by[key]})
+			u.hp_most = mini(u.hp_most, int(e.get("most", {}).get("hp", 99)))
 			continue
 		if not NxContent.known(e.node):       # from an older save: what is gone since gives nothing
 			continue
@@ -88,7 +91,10 @@ static func _apply_node(u: NxUnit, n: Dictionary) -> void:
 		"ap": u.max_ap += int(n.value)
 		"movement": u.movement += int(n.value)
 		"speed": u.speed += int(n.value)
-		"copies": u.copies += int(n.value)
+		"copies":
+			u.copies += int(n.value)
+			u.hp_most = mini(u.hp_most, NxStats.COPY_HP)
+			u.max_ap += NxStats.COPY_AP
 		"copy_rounds": u.copy_rounds = maxi(1, u.copy_rounds - int(n.value))
 		"power": u.power += int(n.value)
 		"statue_moves": u.statue_moves = true

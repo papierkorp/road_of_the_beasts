@@ -291,7 +291,7 @@ static func problems() -> Array[String]:
 				if not NxMarks.BASIC.has(StringName(basic)):
 					out.append("pool %s: %s is for the unknown %s" % [id, up.name, basic])
 				for key: String in up.on[basic]:
-					if not BattleTerms.MARKS.has(key) and not NxBasics.CATEGORY.has(key) and not key in ["cost", "hits", "hp_uses", "gain_uses"] and not key.begins_with("more_") and not key.begins_with("least_") and key != "if_hp_hpshare":
+					if not BattleTerms.MARKS.has(key) and not NxBasics.CATEGORY.has(key) and not key in ["hp_uses", "gain_uses"] and not key.begins_with("more_") and not key.begins_with("least_") and key != "if_hp_hpshare":
 						out.append("pool %s: %s does the unknown %s" % [id, up.name, key])
 		for up: Dictionary in ups + t.masteries:
 			if (ups + t.masteries).filter(func(o: Dictionary) -> bool: return o.name == up.name).size() > 1:
@@ -456,7 +456,7 @@ static func _node_text(n: Dictionary) -> String:
 		"ap": return "+%d AP" % n.value
 		"movement": return "+%d Movement" % n.value
 		"speed": return "+%d Speed" % n.value
-		"copies": return "its Statue has %d more Copy at one time" % n.value
+		"copies": return "its Statue has %d more Copy at one time; its Copies have at most %d HP and %d AP less" % [n.value, NxStats.COPY_HP, -NxStats.COPY_AP]
 		"copy_rounds": return "a missing Copy comes %d round sooner" % n.value
 		"power": return "+%d Power for its Statue" % n.value
 		"statue_moves": return "its own side can push and pull its Statue, 1 square per action"

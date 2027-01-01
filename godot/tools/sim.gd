@@ -20,8 +20,8 @@ extends SceneTree
 #   kin=a element=a   draws only monsters of that Kin or Element (`stone`, `water`)
 #   talent=n          the talent, 1 to 3
 #   plan=a[:b]        how a side chooses in its trees: `any` (one of the two ways of `Growth.WAYS`), `way1`, `way2`, `random`
-#   take=id+id[:…]    entries every monster of a side takes, by the ids of the lines `TALLY entry` of `detail`: a skill `learn_pounce`, a stat
-#                     `power`, an upgrade (the card and the upgrade), `own_mastery`. Each mention is one knot: `power+power` takes two steps.
+#   take=id+id[:…]    entries every monster of a side takes, by the ids of the lines `TALLY entry` of `detail`: a skill `learn_pounce`, an entry
+#                     of the body `body_ap2` (`NxStats.BODY`), an upgrade (the card and the upgrade), `own_mastery`. Each mention is one knot.
 #                     All other knots go by the plan. Where the tree did not offer them all, up to its rank, it is drawn anew
 #                     (same species and talent) until it does, so the monster is always one the rules allow.
 #                     A species that cannot have an entry at this rank plays without it; `TAKEN` counts who has it.
@@ -39,7 +39,7 @@ extends SceneTree
 #                     `instant:1`, `announced:2` (damage of all such skills)
 #   both=what+what    the same gifts, to both sides in every battle: a way to try another base value
 #   Another base value for both sides, to try it; without them the rules as they stand:
-#   power=n           the Power a Statue begins with (1)
+#   hp=n power=n      the HP and the Power a monster starts with (2, 2), 1 at least; its tree is drawn for that start
 #   fall=n            the Power a fallen Copy takes from its Statue (1)
 #   strike=n          the damage of every Strike and every own attack at once before its upgrades (1)
 #   replace=n         the rounds until the next Copy comes (2)
@@ -54,7 +54,7 @@ extends SceneTree
 
 const LEVEL_NAMES: Array[String] = ["easy", "normal", "hard"]
 const OPTIONS: Array[String] = ["style", "level", "swap", "time", "mirror", "species", "tried", "drawn", "kin", "element", "talent", "plan",
-		"take", "ban", "give", "both", "power", "fall", "strike", "replace", "trace", "detail"]
+		"take", "ban", "give", "both", "power", "hp", "fall", "strike", "replace", "trace", "detail"]
 ## Trees drawn for one monster before `take` and `ban` count as impossible.
 const TRIES := 5000
 ## Trees looked through for what a species can be offered.
@@ -101,7 +101,9 @@ func _initialize() -> void:
 			return
 	NxBattle.FALL_POWER = int(opt.get("fall", str(NxBattle.FALL_POWER)))
 	NxBattle.BLOW = int(opt.get("strike", str(NxBattle.BLOW)))
-	var base := {power = int(opt.get("power", str(NxStats.LEAST[3]))) - NxStats.LEAST[3], copy_rounds = int(opt.get("replace", str(NxUnit.new().copy_rounds))) - NxUnit.new().copy_rounds}
+	for i in [0, 3]:                          # before any tree is drawn: the body knots go by it
+		NxStats.LEAST[i] = maxi(1, int(opt.get(NxStats.FIELDS[i], str(NxStats.LEAST[i]))))
+	var base := {copy_rounds = int(opt.get("replace", str(NxUnit.new().copy_rounds))) - NxUnit.new().copy_rounds}
 	var mirror := opt.has("mirror")
 	var detail := opt.has("detail")
 	var gives: Array = Array(String(opt.get("give", "")).split("+", false))
@@ -175,7 +177,6 @@ func _initialize() -> void:
 						twins.append(drew[1])
 				made[side].append(m)
 				var u := NxBuild.monster(m)
-				u.power = maxi(1, u.power + base.power)
 				u.copy_rounds = maxi(1, u.copy_rounds + base.copy_rounds)
 				for g: String in boths:
 					_give(u, g)

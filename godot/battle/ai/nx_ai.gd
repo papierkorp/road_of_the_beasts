@@ -548,7 +548,7 @@ static func _key(b: NxBattle) -> Array:
 			used.sort()
 		key.append([x.index, x.alive, x.pos, x.hp, x.max_hp, x.max_ap, x.movement, x.speed, x.guard, x.still, x.boost, x.stride, x.held, x.haste, x.haste_next, x.pace_next,
 			x.grown, x.free_steps, x.chased, x.gained if x.gained else null, x.stoked, x.bristling, x.via, x.bloomed, x.pending if x.pending else null,
-			x.delayed, x.shoved, x.ward, x.brace, x.flown, x.rooted, x.stepped, mini(x.walked, 2), x.fast, x.robbed,
+			x.delayed, x.shoved, x.ward, x.brace, x.stepped, mini(x.walked, 2), x.fast, x.robbed,
 			x.sapped, x.cut, x.inside, x.spent if x.spent else null, x.graves if x.graves else null, x.next_copy, x.lost, x.ashes, x.sprout, used, 0 if x == u else x.ap, 0 if x == u else x.pace])
 	return key
 

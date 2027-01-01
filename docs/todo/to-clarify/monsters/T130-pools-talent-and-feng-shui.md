@@ -12,13 +12,13 @@ The large picture first, numbers after it (the user).
 ## To do
 
 - **Basic skills and upgrades are built** ([monsters.md](../../../battle/monsters.md)), not played. To look at in the battles: whether Swarm is still weak with two uses a turn, Thunder's stored AP, Shadow's Cover, whether 7 cards can be overlooked.
-- **The pools are short for high talent:** of 15,480 skill knots each, 2,406 of Gifted have 2 entries in place of 3, and only 578 of Blessed have 4, mostly 3. Drafts: cards that bear both own marks, or a second mark for each pool.
+- **The pools are short for high talent:** of 15,480 skill knots each, 2,406 of Gifted have 2 entries in place of 3, and only 578 of Blessed had 4, mostly 3 (now 4 of 100 Blessed knots). Drafts: cards that bear both own marks, or a second mark for each pool.
 
-- **Masteries that move Statues** (decided): the own one for Stone (push) and Aquatic (pull), each in place of one of the two there are, chosen after the measurement; an enemy one by 1 square for few species as their own. Wandering Pearl of Boulderclam, which no tree offers any more, comes back. Draft: “every Move may go to its own Statue”. The tamer skill for the own Statue comes with the rework of the tamer.
-- **Body knots of four kinds** (decided): a larger step, two stats, a trade (the usual kind), a limit (rare). Draft: +3 HP · +1 AP and +1 HP, +2 HP and +1 Movement · +2 AP and −2 HP, +4 HP and −1 Movement · +2 AP, at most 4 HP. Numbers after the measurement, then build.
+- **An enemy Statue** stays put until all monsters are built; the tamer skill for the own one comes with the rework of the tamer.
 
 ## To confirm (chosen without the user)
 
+- **Body entries** and their numbers, the limit in a quarter of the trees ([monsters.md §6](../../../battle/monsters.md#body-entries)); Moving Mountain in place of Mountain, Drifting Anchor in place of Long Jaws; a second Copy for at most 3 HP and 1 AP less; no Surge with the marks of Stone and Spirit, “Fade” for the Spirit; at most five entries a knot.
 - New own things: Raincrane **Crane Dance** (1 AP, turns waiting attacks on the 3 squares ahead), Galehound **Pack Run** (2 AP, all own Copies run up to 2).
 - The first attack of each species and whose mark it bears: all four pairs are spread evenly, within a Kin the faster ones bear its mark.
 - Only the first own mastery of a species is offered. Own Surges no longer carry an effect of their Element. The Statue passives of the Elements are out of the trees, and Eager, Reserve and Long Stride too.

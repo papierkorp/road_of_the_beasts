@@ -91,7 +91,7 @@ const NO_SHAPE: Array[StringName] = [&"move", &"dash", &"leap", &"jump", &"tide"
 ## Damage at once that takes its squares from what stands or lies on the board: the line between its Copy and its own
 ## others, every Flow, around the first Block ahead.
 const BOARD_KINDS: Array[StringName] = [&"cord", &"flood", &"rockburst"]
-## Skills that always go out from the Copy itself, whatever another skill (Take Root) or passive (Roots) says.
+## Skills that always go out from the Copy itself, whatever another skill (Take Root) says.
 const FROM_BODY: Array[StringName] = [&"dash", &"leap", &"jump", &"tide", &"blast", &"exchange", &"burrow", &"walk", &"swallow", &"gnaw", &"pool", &"snuff", &"move"] + TRICK_BARE + SELF_KINDS + BOARD_KINDS
 ## Skills that take a square chosen on the board in place of a direction.
 const PICK_KINDS: Array[StringName] = [&"exchange", &"burrow", &"walk"]
@@ -254,12 +254,11 @@ const TRAITS := {
 	&"rubbled": ["Rubble", "a Block its attack breaks deals 1 damage to who stands on the 4 squares around it, itself apart"],
 	&"flowstep": ["Flow Step", "a normal step ignores Flows, but they still carry it at the start of its turn or when pushed"],
 	&"heavy": ["Heavy", "nothing moves it: no push, no pull, no Flow"],
+	&"statuepush": ["Moving Mountain", "its pushes move own Statues too, 1 square per action"],
+	&"statuepull": ["Drifting Anchor", "its pulls move own Statues too, 1 square per action"],
 	&"braced": ["Braced", "while its own announced attack waits, nothing deals it damage"],
 	&"aloft": ["Aloft", "cannot be held, a Flow does not carry it, a step it pays for carries one square further, if it wants, and its steps go over who stands in the way"],
-	&"runup": ["Run-up", "its rushes go 1 square further, those at once and the announced ones"],
-	&"flyby": ["Fly-by", "after its first skill at once on an enemy Copy in a turn it has 1 free step"],
 	&"planted": ["Rooted Weight", "after a turn in which it has stepped 1 square at most it has 1 AP more in its next turn"],
-	&"roots": ["Roots", "once a turn a Kin skill with no enemy in reach goes out from its Statue if it reaches an enemy Copy or, with a Strike, an exposed Statue"],
 	&"brood": ["Brood", "a new Copy comes on the square where one of them fell, if that is free"],
 	&"pursuit": ["Pursuit", "the first time in a turn that a skill at once of it moves an enemy Copy it has 1 free step"],
 	&"suction": ["Suction", "an enemy Copy on the 4 squares around it pays 1 more for a step"],
@@ -267,13 +266,7 @@ const TRAITS := {
 	&"veil": ["Veil", "its Copies take no damage in round 1; they can be moved"],
 	&"veilcall": ["Late Veil", "a Copy of it takes no damage in the round it is called in"],
 	&"ashes": ["Ashes", "its Statue: when its Copy falls, every other own Copy has 1 AP more in its next turn; without another the next it calls has it"],
-	&"retaliation": ["Retaliation", "its Statue: when an enemy announces an attack on it, its Copies have 1 AP more in their next turn, however many attacks it is"],
-	&"bodyguard": ["Bodyguard", "its Statue: an own Copy on it or beside it falls in place of the Power an announced attack would take"],
-	&"splinter": ["Splinter", "its Statue: when an enemy announces an attack on it, everything on the 4 squares around it is pushed 1 outward"],
-	&"farcall": ["Far Call", "its Statue: a Copy comes on the free square within 2 steps that lies nearest to an enemy Statue"],
 	&"lastcall": ["Last Call", "its Statue: when an enemy announces an attack on it, it calls a Copy it misses at once, and that Copy takes a turn at the end of the round, in which it announces nothing"],
-	&"freshcall": ["Fresh Call", "its Statue: a new Copy has 1 AP more in its first turn"],
-	&"wrath": ["Wrath", "its Statue: while an enemy's announced attack holds it, its Copies deal 2 more damage"],
 	&"bodiless": ["Bodiless", "takes no damage from the skills of the Copies of its own side"],
 	&"bloodscent": ["Blood Scent", "its skills deal double damage to a Copy that has already lost HP"],
 	&"grip": ["Barbed Grip", "an enemy Copy that a skill at once of it pulls takes 1 damage"],
@@ -286,7 +279,6 @@ const TRAITS := {
 	&"stride": ["Long Stride", "a step it pays for carries up to two squares further, if it wants"],
 	&"sure": ["Surefooted", "a Flow does not carry it"],
 	&"eager": ["Eager", "each of its Copies has 2 AP more in its first turn"],
-	&"fixedpoint": ["Fixed Point", "who its skills at once strike: its waiting attack stays on the squares it holds, wherever its Copy goes; a rush is not held"],
 	&"monolith": ["Monolith", "after a turn in which it has stepped 1 square at most it takes 2 less damage until its next turn"],
 	&"sting": ["Last Sting", "an enemy Copy whose skill fells it falls with it"],
 	&"hunt": ["Hunt", "when an enemy Copy falls by a skill at once of it, it has all its AP again and may use every skill again"],
@@ -473,7 +465,7 @@ const MARKS := {
 	"rush": "as it acts it first runs up to {n} straight, until it reaches someone",
 	"throw": "throws it behind itself",
 	"behind": "the pulled one lands behind it",
-	"trade": {"pull": "then changes places with it", "surge": "changes places with the first it hits", "": "changes places with who it hits"},
+	"trade": {"pull": "then changes places with it", "": "changes places with who it hits"},
 	"follow": {"surge": "goes after who it pushed, or 1 ahead if nobody is there", "": "goes after who it pushed"},
 	"back": "goes {n} back and takes the pulled one along",
 	"flow": {"move": "leaves {n} Flow{s} from where it began", "surge": "once it has acted: Flows on its squares", "pull": "leaves {n} Flow{s} under who it pulled, toward itself", "": "leaves {n} Flow{s} under who it hit, the way it faces"},

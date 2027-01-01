@@ -27,7 +27,7 @@ func test_choose_and_undo_on_the_same_tree() -> void:
 	assert_bool(_button(card, name_before).disabled).is_false()
 
 
-## Every entry shows the signs of its categories beside its whole name and names them in its detail; a stat has none.
+## Every entry shows the signs of its categories beside its whole name and names them in its detail; one of the body shows its two sides instead.
 func test_the_entries_show_their_categories() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -43,6 +43,11 @@ func test_the_entries_show_their_categories() -> void:
 			for e: Dictionary in knot.entries + knot.extra:
 				var b: Button = buttons[at]
 				at += 1
+				if e.has("gives"):                         # what it gives and what it takes, each in its colour
+					var sides := b.find_children("*", "Label", true, false)
+					assert_array(sides.map(func(l: Label) -> String: return l.text.strip_edges())).is_equal(NxStats.body_texts(e).filter(func(t: String) -> bool: return t != ""))
+					assert_bool(sides.size() == 1 or sides[0].get_theme_color("font_color") != sides[1].get_theme_color("font_color")).is_true()
+					continue
 				assert_str(b.text).contains(GrowthCard._entry_name(e))
 				assert_str(GrowthCard._entry_name(e)).contains(String(e.name).trim_suffix(" II"))
 				var signs := b.find_children("*", "TextureRect", true, false)

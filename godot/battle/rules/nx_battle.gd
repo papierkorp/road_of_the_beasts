@@ -253,32 +253,17 @@ func exposed(st: NxUnit) -> bool:
 
 
 ## A Statue calls a Copy of its monster onto its own square, or onto the first free one beside it, north, west, south, east,
-## when a Copy stands there. False while none of the five is free: then no Copy comes. Far Call: onto the free square within 2 steps that lies
-## nearest to an enemy Statue. Brood: onto the square where one of its Copies fell, if it is free. `now`: the Copy takes a turn at the end of the round that is running (Last Call).
+## when a Copy stands there. False while none of the five is free: then no Copy comes.
+## Brood: onto the square where one of its Copies fell, if it is free. `now`: the Copy takes a turn at the end of the round that is running (Last Call).
 func _call_copy(st: NxUnit, now := false, at := NOWHERE) -> bool:
 	var best := Vector2i(-1, -1)
 	var where: Array[Vector2i] = [Vector2i.ZERO]
 	for dir in BESIDE:
 		where.append(DIRS[dir])
-	var far: bool = st.mould.traits.has(&"farcall")
-	if far:
-		where.append_array([Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)])
-		for dir in BESIDE:
-			where.append(DIRS[dir] * 2)
-	var least := 999
 	for o in where:
 		var c := st.pos + o
-		if not inside(c) or ground(c) == BLOCK or stander_at(c) != null:
-			continue
-		var d := 0                              # without Far Call the first free square is taken
-		if far:
-			d = 99
-			for foe in statues_of(1 - st.side):
-				d = mini(d, absi(foe.pos.x - c.x) + absi(foe.pos.y - c.y))
-		if d < least:
-			least = d
+		if inside(c) and ground(c) != BLOCK and stander_at(c) == null:
 			best = c
-		if not far:
 			break
 	if st.mould.traits.has(&"brood"):
 		while not st.graves.is_empty():
@@ -301,7 +286,6 @@ func _call_copy(st: NxUnit, now := false, at := NOWHERE) -> bool:
 	u.hp = u.max_hp
 	u.ap = 0
 	u.pace = 0
-	u.fresh = u.traits.has(&"freshcall")
 	u.grown = st.grown                        # Overgrowth
 	u.born = maxi(1, round_no)
 	_body_called(u)
@@ -590,12 +574,10 @@ func _begin_turn() -> void:
 	u.held = [0, 2, 3, 0][u.held]             # held for this turn; after it one turn in which nothing can hold it
 	u.free_steps = 0
 	u.chased = false
-	u.rooted = false
 	u.fast = not u.pending.is_empty() and NxMarks.has(u.skills[u.pending.skill], "anchor") > 0      # until it has acted
 	if not u.traits.has(&"irongarden"):
 		u.bristling = 0
 	u.via = -1
-	u.flown = false
 	u.robbed = false
 	u.brace = false
 	for what: StringName in BODY_TURN:
@@ -678,10 +660,6 @@ func _go_on() -> void:
 		_log("ap", u, "%s: %+d AP (%s)" % [u.name, u.boost, "gathered" if u.boost > 0 else "stolen"])
 		u.boost = 0
 	_digest(u)
-	if u.fresh:
-		u.fresh = false
-		u.ap += 1
-		_log("ap", u, "%s: +1 AP (Fresh Call)" % u.name)
 	if round_no == 1 and tamers[u.side].passives.has(&"head"):
 		u.ap += 1
 		_log("ap", u, "%s: +1 AP (Head Start)" % u.name)
@@ -1066,9 +1044,17 @@ func _as_announced(u: NxUnit, card: Dictionary, dir: int, at: Vector2i) -> void:
 
 ## HP it did not have before, also when it is hurt: it is no healing.
 func _more_hp(u: NxUnit, by: int, why: String) -> void:
+	by = _raise_hp(u, by)
+	if by > 0:
+		_log("heal", u, "%s: +%d HP (%s)" % [u.name, by, why], by, u.pos, u.pos)
+
+
+## Raises HP as far as the limit of its monster lets it; returns by how much.
+func _raise_hp(u: NxUnit, by: int) -> int:
+	by = clampi(u.hp_most - u.max_hp, 0, by)
 	u.max_hp += by
 	u.hp += by
-	_log("heal", u, "%s: +%d HP (%s)" % [u.name, by, why], by, u.pos, u.pos)
+	return by
 
 
 ## Whether something waits that can be turned.
@@ -1171,7 +1157,6 @@ func _waiting_in(u: NxUnit, card: Dictionary, dir: int) -> NxUnit:
 func _usurp(u: NxUnit, t: NxUnit, dir: int) -> void:
 	var card := t.skills[t.pending.skill].duplicate()
 	card.own = false
-	card.kin = false
 	card.taken = true
 	t.pending = {}
 	u.skills = u.skills + ([card] as Array[Dictionary])
@@ -1243,8 +1228,7 @@ static func _steps_apart(a: NxUnit, b: NxUnit) -> int:
 
 
 ## A Statue answers a threat: `by` has just announced an attack that holds an enemy Statue. What the Statue does
-## is the trait its Element gave it. Retaliation: its Copies have 1 AP more in their next turn. Splinter: everything on the 4 squares around it is pushed 1 outward.
-## Last Call: it calls a Copy it misses at once, and that Copy takes a turn at the end of this round.
+## is the trait its Element gave it. Last Call: it calls a Copy it misses at once, and that Copy takes a turn at the end of this round.
 func _threat(by: NxUnit) -> void:
 	for c in pending_area(by):
 		var st := statue_at(c)
@@ -1254,24 +1238,6 @@ func _threat(by: NxUnit) -> void:
 		if has.has(&"lastcall") and copies_of(st) < st.copies and _call_copy(st, true):
 			if copies_of(st) >= st.copies:
 				st.next_copy = 0
-		if has.has(&"splinter"):
-			for dir in 4:
-				var m := unit_at(st.pos + DIRS[dir])
-				if m != null and m.alive:
-					_push(m, DIRS[dir], 1)
-		if has.has(&"retaliation"):
-			for o in units:
-				if o.alive and o.copy_of == st.index and o.boost < 1:      # 1 at most, however many threaten it
-					o.boost += 1
-					_log("ap", o, "%s: 1 AP more in its next turn (Retaliation)" % o.name)
-
-
-## Whether an announced attack of an enemy holds this Statue now.
-func threatened(st: NxUnit) -> bool:
-	for o in units:
-		if o.alive and o.side != st.side and not o.pending.is_empty() and st.pos in pending_area(o):
-			return true
-	return false
 
 
 # ---------------------------------------------------------------- the tamer
@@ -1593,11 +1559,9 @@ func widened(u: NxUnit, card: Dictionary) -> Dictionary:
 		steps += u.bloomed + int(card.get("swell", u.stoked)) + (2 if u.hp == 1 and u.traits.has(&"emberlarge") else 0)
 	if card.also == &"steady":                # as it was announced; before that as it would be
 		steps += int(card.wider) if card.has("wider") else int(u.walked == 0)
-	var rush: bool = u.traits.has(&"runup") and card.kind in [&"dash", &"leap"]
-	if (steps == 0 and not rush) or card.has("wide"):         # it is made wider once
+	if steps == 0 or card.has("wide"):         # it is made wider once
 		return card
 	var c := card.duplicate()
-	c.reach += 1 if rush else 0
 	c.wide = true
 	if card.has("way"):                      # what goes beyond the largest shape is lost
 		for k in steps:
@@ -1614,12 +1578,12 @@ func widened(u: NxUnit, card: Dictionary) -> Dictionary:
 	return c
 
 
-## The square a skill of `u` is counted from: its own, or that of its Statue (with Roots a skill of its Kin
-## that would strike nobody from its own square, once a turn). While the skill acts it stays what it was at first.
+## The square a skill of `u` is counted from: its own, or that of its Statue by a mark or another skill.
+## While the skill acts it stays what it was at first.
 func origin(u: NxUnit, card: Dictionary, dir: int) -> Vector2i:
 	if _by == u and _by_card == card.id:
 		return _from
-	if card.has("at"):                          # held to its squares (Fixed Point)
+	if card.has("at"):                          # held to its squares (`_fix`)
 		return card.at
 	if card.has("marks"):
 		var from := NxMarks.origin(self, u, card, dir)
@@ -1641,12 +1605,6 @@ func origin(u: NxUnit, card: Dictionary, dir: int) -> Vector2i:
 		return _leap_square(u, here, dir)
 	if does(card, &"stoop"):
 		return _landing(here, dir, int(card.reach))
-	if u.traits.has(&"roots") and not u.rooted and card.get("kin", false):
-		var foe := func(c: Vector2i) -> bool:
-			var t := unit_at(c)
-			return t != null and t.side != u.side and (not t.statue or card.get("strike", false) and exposed(t))
-		if not card.kind in BattleTerms.FROM_BODY and not _cells(u.pos, card, dir).any(foe) and _cells(st, card, dir).any(foe):
-			return st
 	return here
 
 
@@ -1841,8 +1799,6 @@ func skill_damage(u: NxUnit, card: Dictionary) -> int:
 	var d := int(card.damage)
 	if d <= 0:
 		return d
-	if u.traits.has(&"wrath") and u.copy_of >= 0 and units[u.copy_of].alive and threatened(units[u.copy_of]):      # Wrath: its Statue is in an enemy's attack
-		d += 2
 	if card.also == &"embers" and u.copy_of >= 0:
 		d += mini(1, units[u.copy_of].lost)
 	return d
@@ -1916,9 +1872,6 @@ func _apply(u: NxUnit, card: Dictionary, dir: int) -> void:
 	_from = origin(u, card, dir)
 	_by = u
 	_by_card = card.id
-	if card.get("kin", false) and _from != u.pos and u.via < 0 and not card.has("at"):
-		u.rooted = true
-		_log("hold", u, "%s: %s goes out from its Statue (Roots)" % [u.name, card.name], 0, _from, _from)
 	_apply_skill(u, card, dir)
 	if card.has("marks"):
 		NxMarks.struck(self, u, card, dir, cells, stoked)
@@ -1945,8 +1898,6 @@ func _after_strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 			_pilfer(u, t)
 		if t.alive and card.also == &"slow":
 			_hasten(t, -10)
-		if u.traits.has(&"fixedpoint"):
-			_fix(t, stood)
 		if (int(card.push) != 0 or card.kind == &"move") and t.pos != stood and not u.chased and u.traits.has(&"pursuit"):
 			u.chased = true
 			u.free_steps += 1
@@ -1958,9 +1909,6 @@ func _after_strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 		u.ap = maxi(u.ap, u.max_ap)
 		u.used.clear()
 		_log("ap", u, "%s has all its AP and skills again (Hunt)" % u.name)
-	if u.traits.has(&"flyby") and not u.flown:
-		u.flown = true
-		u.free_steps += 1
 	_trick_struck(u, card, foes)
 
 
@@ -1982,7 +1930,7 @@ func _fix(t: NxUnit, stood: Vector2i) -> void:
 	if card.kind != &"surge" or card.also in [&"host", &"sail"] or does(card, &"stoop"):
 		return
 	t.pending.at = origin(t, card, t.pending.dir) + stood - t.pos
-	_log("hold", t, "%s: %s stays on its squares (Fixed Point)" % [t.name, card.name])
+	_log("hold", t, "%s: %s stays on its squares" % [t.name, card.name])
 
 
 func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
@@ -2429,11 +2377,12 @@ func _shove_on(o: NxUnit, d: Vector2i) -> bool:
 	return o.pos != c - d
 
 
-## Whether a Statue can be moved now: with the Plinth of its monster, by its own side alone, 1 square per action.
+## Whether a Statue can be moved now: by its own side alone, 1 square per action; with Wandering Pearl of its own monster, or as the Copy
+## that acts moves own Statues by its pushes or by its pulls.
 func _statue_goes(st: NxUnit) -> bool:
-	if st.mould == null or not st.mould.statue_moves or _acting_side() != st.side:
+	if _acting_side() != st.side or _carried.has(st.index):
 		return false
-	return not _carried.has(st.index)
+	return st.mould != null and st.mould.statue_moves or _by != null and _by.traits.has(&"statuepull" if _pulling else &"statuepush")
 
 
 ## The side that moves things now: that of the Copy whose skill acts, else that of the Copy whose turn it is.
@@ -2556,13 +2505,6 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"") -> v
 			_log("damage", t, "%s: no damage (%s, Cover)" % [t.name, cause], 0, t.pos, t.pos)
 			_body_warded(t)
 			return
-	if t.statue and not sure and t.mould.traits.has(&"bodyguard"):      # Bodyguard: an own Copy on it or beside it falls for it
-		for at: Vector2i in [t.pos] + BESIDE.map(func(dir: int) -> Vector2i: return t.pos + DIRS[dir]):
-			var g := unit_at(at)
-			if g != null and g.alive and not g.statue and g.side == t.side:
-				_log("hold", t, "%s: %s takes the hit (Bodyguard)" % [t.name, g.name])
-				_damage(g, g.hp, "Bodyguard", &"edge")
-				return
 	var loss := t.hp if kind == &"edge" else amount
 	if t.statue and not sure:
 		loss = maxi(HIT_POWER, _hits)
@@ -3122,9 +3064,7 @@ func _gain(u: NxUnit, what: StringName, most: int) -> bool:
 
 
 func _body_hp(u: NxUnit, by: int, why: StringName) -> void:
-	u.max_hp += by
-	u.hp += by
-	_log("heal", u, "%s: +%d HP (%s)" % [u.name, by, BattleTerms.TRAITS[why][0]], by, u.pos, u.pos)
+	_more_hp(u, by, BattleTerms.TRAITS[why][0])
 
 
 func _body_boost(u: NxUnit, by: int, why: StringName) -> void:
@@ -3172,8 +3112,7 @@ func _body_called(u: NxUnit) -> void:
 	if u.traits.has(&"oldmoss"):
 		u.gained[&"overgrown"] = clampi(round_no - 1, 0, GROWN_MOST)
 		more += u.gained[&"overgrown"]
-	u.max_hp += more
-	u.hp += more
+	_raise_hp(u, more)
 	if u.traits.has(&"everhot"):
 		u.stoked += 2
 	if u.traits.has(&"eager"):
@@ -3187,8 +3126,7 @@ func _body_called(u: NxUnit) -> void:
 	if u.traits.has(&"firstspark") and first:
 		u.stoked += 1
 	if u.traits.has(&"sapling") and not first:
-		u.max_hp += 1
-		u.hp += 1
+		_raise_hp(u, 1)
 	if u.traits.has(&"dusk") and not first:
 		NxMarks.cover(self, u)
 	if u.traits.has(&"cairn") and u.copy_of >= 0:
@@ -3629,10 +3567,8 @@ func _trick(u: NxUnit, card: Dictionary, dir: int) -> void:
 				if ground(c) != BLOCK:
 					continue
 				_lift_block(c)
-				u.max_hp += int(card.damage)
-				u.hp += int(card.damage)
 				_log("terrain", null, "%s eats a Block" % u.name, 0, c, c)
-				_log("heal", u, "%s: +%d HP (%s)" % [u.name, int(card.damage), card.name], int(card.damage), u.pos, u.pos)
+				_more_hp(u, int(card.damage), card.name)
 				if u.traits.has(&"gnawap"):
 					u.ap += 1
 				var st := _statue_of(u)

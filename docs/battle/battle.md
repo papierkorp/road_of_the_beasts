@@ -17,7 +17,7 @@ A Statue has one Copy. Split and a few masteries allow a second. For Split the S
 **The Statue:**
 
 - **It is a ghost:** one Copy at a time, own or enemy, may stand on it. An announced attack strikes both. Steps, pushes, pulls, Flows and leaps go onto and over it. A rush or shot at once passes over a Statue it cannot strike; an announced rush stops at any. No Block or Flow is laid under a Statue, and a Flow vanishes where one comes to stand.
-- It has no turn. Wandering Pearl lets its side push or pull it one square per action.
+- It has no turn. Only masteries let its own side push or pull it, one square per action ([monsters.md §5](monsters.md#5-the-statue)).
 - **It has Power,** and at 0 it falls:
 
 | What happens | Power it loses |

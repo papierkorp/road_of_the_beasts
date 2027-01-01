@@ -11,7 +11,7 @@ One step, one commit; each leaves a game that runs.
 
 1. **16 more monsters first,** so that 32 can be tested, chosen from the groups of one fate; then the other 97. In pairs, with their upgrades and masteries; the nine that do not fit the kit get another own thing, eight stay as exceptions.
 
-2. **A guard for the kit:** one closed list of what the battle knows (effects, whom, when, how long); a test reports every word in the data that is not on it, so that a new one cannot slip in. What stands outside today (many passives and side effects of the older own things) goes onto a list of exceptions that may only get shorter.
+2. **The 31 exceptions of the kit** (`progression/definitions/nx_kit.gd`, guarded by a test): put right or replaced as their species are worked on; worst are Aloft, Split, Swallow, Usurp, Echo, Silk Thread, Paper Kite, Ball Lightning, Blinding Flash, Fairy Ring.
 
 ## For the user to decide
 

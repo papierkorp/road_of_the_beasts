@@ -2,8 +2,9 @@ class_name NxDrawnTree
 extends RefCounted
 ## Draws the tree of a monster (docs/battle/monsters.md §6): twelve knots {stage, kind, entries, extra}, a choice for each
 ## rank. An entry: {id, name, kind: `active`, `passive`, `change` or `stat`, side: the pool it comes from, node, on: the id of the
-## card an upgrade changes, cats}; a stat has its `amount`. `extra` holds what stands beside the two, with a `mark`: ● an upgrade for who has
-## chosen an entry of an earlier knot (`node.needs`), ★ what the talent adds, ⌂ with `home` (`kin` or `elem`), what opens it. A tree is
+## card an upgrade changes, cats}; one of the body has what it `gives`, its `most`, the stat it `favours` (`NxStats.BODY`) and how it
+## gives (`gain`: `NxStats.KINDS`). `extra` holds what stands beside the two, with a `mark`: ● an upgrade for who has chosen an entry of an
+## earlier knot (`node.needs`), ★ what the talent adds, ⌂ with `home` (`kin` or `elem`), what opens it. A tree is
 ## kept with its monster, so what is written here stays readable.
 
 const ORDER := ["skill", "stat", "up", "skill", "stat", "up",
@@ -12,6 +13,8 @@ const ORDER := ["skill", "stat", "up", "skill", "stat", "up",
 const KNOTS := {skill = "Skill", stat = "Body", up = "Upgrade", mastery = "Mastery"}
 ## The first knot of Core: from here on every monster has the 3 AP a heavy Surge costs.
 const CORE := 6
+## So many entries a knot has at most, whatever talent and home add.
+const MOST := 5
 ## The passive anybody can have.
 const FOR_ALL: Array[StringName] = [&"flowstep"]
 ## Passives that are nothing without a Surge.
@@ -47,7 +50,7 @@ static func draw(sp: NxMonster, rng: RandomNumberGenerator, talent: int, start: 
 			"up": knot.asks = chances.duplicate()
 			"mastery":
 				knot.entries.append(_entry(NxContent.own_nodes(sp).filter(func(n: Dictionary) -> bool: return n.id == NxContent.MASTERY_IDS[0])[0], "own"))
-				_fill(knot, masteries, 1 + talent + 1, rng)
+				_fill(knot, masteries, 1 + talent, rng)
 		knots.append(knot)
 	for at in ORDER.size():                    # what is open to all comes first, so that no knot goes without
 		if ORDER[at] == "up":
@@ -194,13 +197,17 @@ static func _open(knot: Dictionary, firsts: Array, cards: Dictionary, sp: NxMons
 
 
 ## Of one skill knot before it an upgrade for each entry, shut unless that was chosen. In the place of what takes none stands one more for a
-## card of the start.
+## card of the start. Where the knot is full (`MOST`) the entries the talent has added go without, the last first: their ids stand in
+## `without`, and the tree says so at the entry.
 static func _bound(knot: Dictionary, firsts: Array, cards: Dictionary, sp: NxMonster, at: int, rng: RandomNumberGenerator) -> void:
 	var order := _shuffled(firsts, rng)
 	var asked: Dictionary = _take(knot.asks, rng)
 	knot.erase("asks")
 	for e: Dictionary in asked.entries + asked.extra:
 		if e.get("mark", "") == "⌂":
+			continue
+		if knot.entries.size() + knot.extra.size() >= MOST:
+			knot.get_or_add("without", []).append(e.id)
 			continue
 		for id: StringName in ([e.on] if e.node.effect == "card" else []) + order:
 			var found := _upgrade(id, knot, cards, sp, at, rng)
@@ -216,39 +223,84 @@ static func _entry(n: Dictionary, side: String, on: StringName = &"") -> Diction
 			cats = NxCategory.of(n).map(func(c: StringName) -> String: return String(BattleTerms.sign_of(c)))}
 
 
-## Offer two different stats each time, by the weights of the species and none so often that natural growth, its body and the steps
-## offered pass its most. Keep enough different choices for the last knots.
+## Two entries for each body knot (`NxStats.BODY`), never for the same stat, by the weights of the species. What was chosen at the knots
+## before can shut one of them (`body_why`), never both; what is open gives all it says and takes all it says.
 static func _stats(sp: NxMonster, rng: RandomNumberGenerator) -> Array:
+	var pairs := _body_pairs(sp, rng, rng.randi_range(1, 100) <= NxStats.LIMIT_TREES)
+	if pairs.is_empty():                       # no room for a limit
+		pairs = _body_pairs(sp, rng, false)
+	return pairs.map(func(pair: Array) -> Array: return pair.map(func(e: Dictionary) -> Dictionary:
+		return e.merged({name = NxStats.body_text(e), gain = e.kind, kind = "stat", side = "stat", cats = [], node = {}, on = &""}, true)))
+
+
+## Pairs for the body knots from `at` on, drawn so that the later ones find theirs; [] where there are none. `paths`: what the choices
+## before can have changed, `had`: what was offered.
+static func _body_pairs(sp: NxMonster, rng: RandomNumberGenerator, limit: bool, at := ORDER.find("stat"), paths: Array = [{}], had: Array = []) -> Array:
 	var odds := NxStats.weights(sp)
-	var last := NxStats.natural(4)
-	var gives := NxContent.skill(sp.signature).gives
-	var room := []
-	for i in 4:
-		room.append((NxStats.MOST[i] - last[i] - int(gives.get(NxStats.FIELDS[i], 0))) / NxStats.STEP[i])
-	var pairs := []
-	for later in range(ORDER.count("stat") - 1, -1, -1):
-		var options := []
-		var weights := PackedFloat32Array()
-		for a in 4:
-			for b in range(a + 1, 4):
-				if room[a] <= 0 or room[b] <= 0:
-					continue
-				var left := 0
-				for i in 4:
-					left += mini(room[i] - int(i == a or i == b), later)
-				if left >= later * 2:
-					options.append([a, b])
-					weights.append(odds[a] * odds[b])
-		var pair := []
-		var selected: Array = options[rng.rand_weighted(weights)]
+	var last: bool = at == ORDER.rfind("stat")
+	var open := []                             # [an entry, the paths it is open on]
+	for e in NxStats.BODY:
+		var its := range(paths.size()).filter(func(k: int) -> bool: return body_why(sp, e, at, paths[k]) == "")
+		if not its.is_empty() and (e.kind != "limit" or limit and last):
+			open.append([e, its])
+	var options := []
+	var weights := PackedFloat32Array()
+	for a in open.size():
+		for c in range(a + 1, open.size()):
+			var two := [open[a], open[c]]
+			if two[0][0].favours == two[1][0].favours or limit and last and two[1][0].kind != "limit":      # it stands last in `NxStats.BODY`
+				continue
+			if not range(paths.size()).all(func(k: int) -> bool: return k in two[0][1] or k in two[1][1]):
+				continue
+			options.append(two)
+			weights.append(two.reduce(func(w: float, x: Array) -> float:
+				return w * NxStats.KINDS[x[0].kind] * odds[NxStats.FIELDS.find(x[0].favours)] * x[1].size() / paths.size() * (0.1 if x[0].id in had else 1.0), 1.0))      # the same again is the last resort
+	while not options.is_empty():
+		var k := rng.rand_weighted(weights)
+		var two: Array = options.pop_at(k)
+		weights.remove_at(k)
 		if rng.randi_range(0, 1):
-			selected.reverse()
-		for i: int in selected:
-			room[i] -= 1
-			pair.append({id = NxStats.FIELDS[i], name = NxStats.step_text(i), amount = NxStats.STEP[i],
-					kind = "stat", side = "stat", cats = [], node = {}, on = &""})
-		pairs.append(pair)
-	return pairs
+			two.reverse()
+		var pair := two.map(func(x: Array) -> Dictionary: return x[0])
+		if last:
+			return [pair]
+		var next := []
+		for x: Array in two:
+			for p: int in x[1]:
+				var sum := with_body(paths[p], x[0])
+				if not next.has(sum):
+					next.append(sum)
+		var rest := _body_pairs(sp, rng, limit, ORDER.find("stat", at + 1), next, had + pair.map(func(e: Dictionary) -> String: return e.id))
+		if not rest.is_empty():
+			return [pair] + rest
+	return []
+
+
+## What the body has changed by, and by the entry `e` too.
+static func with_body(had: Dictionary, e: Dictionary) -> Dictionary:
+	var sum := had.duplicate()
+	var gives: Dictionary = e.gives if e.has("gives") else {e.id: e.get("amount", 0)}      # one of an older save has a single stat
+	for key: String in gives:
+		sum[key] = int(sum.get(key, 0)) + int(gives[key])
+	return sum
+
+
+## Why the entry `e` of the knot `at` is shut for who has changed by `had` at the body knots before, or "": what it raises has to stay within
+## the most to the end, what it lowers above the least at once, and a limit has to take something in the end.
+static func body_why(sp: NxMonster, e: Dictionary, at: int, had: Dictionary) -> String:
+	var given := NxContent.skill(sp.signature).gives
+	var stage := 1 + (at + 1) / NxContent.STEPS      # as it has chosen
+	for i in NxStats.FIELDS.size():
+		var key: String = NxStats.FIELDS[i]
+		var by := int(e.gives.get(key, 0))
+		var end: int = NxStats.natural(4)[i] + int(given.get(key, 0)) + int(had.get(key, 0))
+		if by > 0 and end + by > NxStats.MOST[i]:
+			return "it would go past the most of %d %s" % [NxStats.MOST[i], NxStats.LABELS[i]]
+		if by < 0 and NxStats.natural(stage)[i] + int(had.get(key, 0)) + by < NxStats.FLOOR[i]:
+			return "it has too little %s to give" % NxStats.LABELS[i]
+		if e.get("most", {}).has(key) and end <= e.most[key]:
+			return "it would end with %d %s: the limit would take nothing" % [end, NxStats.LABELS[i]]
+	return ""
 
 
 ## One entry more a stage for who has a positive home, of what is left: a skill or a mastery, else an upgrade for a card of the start, at last for

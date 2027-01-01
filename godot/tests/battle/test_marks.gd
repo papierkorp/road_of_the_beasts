@@ -187,10 +187,10 @@ func test_stone() -> void:
 	var x := _board([_card(&"strike", &"kin_stone")])
 	_use(x)
 	_same([_b(x).hp, _b(x).pos, _a(x).pos], [5, Vector2i(3, 2), Vector2i(3, 4)], "Shoving Strike")
-	x = _board([_card(&"surge", &"kin_stone", {&"kin_stone": ["Landslide"]})])
+	x = _board([_card(&"surge", &"elem_wind", {&"kin_stone": ["Landslide"]})])
 	_use(x)
 	_act(x)
-	_same([_b(x).hp, _b(x).pos], [3, Vector2i(3, 2)], "Shoving Surge, Landslide")
+	_same(_b(x).hp, 3, "Landslide")
 	x = _board([_card(&"push", &"kin_stone")])
 	_use(x)
 	_same(_b(x).pos, Vector2i(3, 1), "Shoving Push")
@@ -200,7 +200,7 @@ func test_stone() -> void:
 	x = _board([_card(&"move", &"kin_stone")], Vector2i(3, 2))
 	_use(x)
 	_same([_a(x).pos, _b(x).pos], [Vector2i(3, 3), Vector2i(3, 1)], "Shoving Move")
-	assert_bool(NxBasics.offered(&"kin_stone").has(&"pull")).is_false()
+	assert_bool(NxBasics.offered(&"kin_stone").has(&"pull") or NxBasics.offered(&"kin_stone").has(&"surge")).is_false()
 
 
 func test_flora() -> void:
@@ -234,10 +234,11 @@ func test_spirit() -> void:
 	var x := _board([_card(&"strike", &"kin_spirit")])
 	_use(x)
 	_same([_b(x).hp, _b(x).pos, _a(x).pos], [5, Vector2i(3, 4), Vector2i(3, 3)], "Trading Strike")
-	x = _board([_card(&"surge", &"kin_spirit", {&"kin_spirit": ["Trading II"]})])
+	x = _board([_card(&"surge", &"elem_fire", {&"kin_spirit": ["Fade"]})])
 	_use(x)
 	_act(x)
-	_same([_b(x).hp, _b(x).pos, _a(x).pos, _a(x).free_steps], [4, Vector2i(3, 4), Vector2i(3, 3), 1], "Trading Surge")
+	_same([_b(x).hp, _a(x).free_steps], [4, 1], "Fade")
+	assert_bool(NxBasics.offered(&"kin_spirit").has(&"surge")).is_false()
 	x = _board([_card(&"push", &"kin_spirit")])
 	_use(x)
 	_same([_b(x).pos, _a(x).pos], [Vector2i(3, 4), Vector2i(3, 3)], "Trading Push")
@@ -573,3 +574,87 @@ func test_impale_and_bewitch_go_with_the_marks() -> void:
 		x = _board([_card(basic, &"kin_spirit")], Vector2i(3, 3), Vector2i(-1, -1), [&"bewitch", &"witchstep", &"witchsteal"])
 		_use(x)
 		_same([_a(x).pos, _b(x).pos, _b(x).held, _b(x).boost, _a(x).free_steps], [Vector2i(3, 3), Vector2i(3, 4), 1, -1, 1], "Bewitch, %s" % basic)
+
+
+# ---------------------------------------------------------------- own Statues moved by a mastery
+
+## The pushes of who has Moving Mountain and the pulls of who has Drifting Anchor move an own Statue, 1 square an action, whatever the card says.
+func test_a_mastery_moves_own_statues_by_its_pushes_or_its_pulls() -> void:
+	for case: Array in [[&"push", &"kin_stone", &"statuepush", Vector2i(3, 3), Vector2i(3, 2)], [&"pull", &"kin_aquatic", &"statuepull", Vector2i(3, 2), Vector2i(3, 3)],
+			[&"strike", &"kin_stone", &"statuepush", Vector2i(3, 3), Vector2i(3, 2)], [&"strike", &"kin_aquatic", &"statuepull", Vector2i(3, 2), Vector2i(3, 3)]]:
+		for word: StringName in [&"", &"statuepush", &"statuepull"]:
+			var x := _board([_card(case[0], case[1])], Vector2i(6, 0), Vector2i(-1, -1), [word])
+			var st: NxUnit = x.units[0]
+			st.pos = case[3]
+			var hp := st.hp
+			_use(x)
+			_same([st.pos, st.hp], [case[4] if word == case[2] else case[3], hp], "%s %s with %s" % [case[1], case[0], word])
+			x = _board([_card(case[0], case[1])], Vector2i(6, 0), Vector2i(-1, -1), [word])
+			x.units[1].pos = case[3]                                # the enemy's stands
+			_use(x)
+			_same(x.units[1].pos, case[3], "the enemy's Statue, %s" % word)
+
+
+## Not another own Copy, not the enemy's, and not by way of the mastery of somebody else.
+func test_a_mastery_that_moves_statues_is_that_of_its_monster_alone() -> void:
+	var x := _board([_card(&"push", &"kin_stone")], Vector2i(6, 0), Vector2i(0, 3), [&"statuepush"])
+	x.units[0].pos = Vector2i(0, 2)
+	x._apply(_c(x), _card(&"push", &"kin_stone"), N)
+	_same(x.units[0].pos, Vector2i(0, 2), "pushed by C, who has it not")
+	x.units[2].pos = Vector2i(3, 3)                                # the Statue of C, pushed by A
+	_use(x)
+	_same(x.units[2].pos, Vector2i(3, 2), "any own Statue")
+
+
+func test_moves_take_an_own_statue_along_or_push_it() -> void:
+	var x := _board([_card(&"move", &"kin_aquatic")], Vector2i(6, 0), Vector2i(-1, -1), [&"statuepull"])
+	x.units[0].pos = Vector2i(3, 5)
+	_use(x)
+	_same(x.units[0].pos, Vector2i(3, 4), "Dragging Move")
+	x = _board([_card(&"move", &"kin_stone")], Vector2i(6, 0), Vector2i(-1, -1), [&"statuepush"])
+	x.units[1].pos = Vector2i(6, 6)
+	x.units[0].pos = _a(x).pos + NxBattle.DIRS[N] * (int(_a(x).skills[0].reach) + 1)
+	var was := x.units[0].pos
+	_use(x)
+	_same(x.units[0].pos, was + NxBattle.DIRS[N], "Shoving Move")
+
+
+## Wandering Pearl: pushed and pulled by every own skill, by none of the enemy's.
+func test_wandering_pearl_is_moved_by_its_own_side_alone() -> void:
+	assert_str(NxContent.species(&"boulderclam").masteries[0].name).is_equal("Wandering Pearl")
+	for side in 2:
+		for card: Dictionary in [_card(&"push", &"kin_stone"), _card(&"pull", &"kin_aquatic"), _card(&"strike", &"kin_stone"), _card(&"move", &"kin_stone")]:
+			var x := _board([card], Vector2i(6, 0))
+			x.units[1].pos = Vector2i(6, 6)
+			var st: NxUnit = x.units[side]
+			st.mould.statue_moves = true
+			var at := Vector2i(3, 2) if card.basic == &"pull" else Vector2i(3, 3 - (int(card.reach) if card.basic == &"move" else 0))
+			st.pos = at
+			_use(x)
+			_same(st.pos != at, side == 0, "%s, side %d" % [card.name, side])
+
+
+func test_the_ai_saves_its_statue_by_such_a_mastery() -> void:
+	for level in 3:
+		var x := _board([_card(&"push", &"kin_stone")], Vector2i(4, 3), Vector2i(-1, -1), [&"statuepush"])      # from a waiting attack
+		x.end_turn()
+		x.units[0].pos = Vector2i(3, 3)
+		x.units[0].hp = 1
+		assert_bool(x.use_skill(0, W)).is_true()
+		_a(x).pace = 0
+		for a in NxAi._search(x, NxAi.LEVELS[level], NxAi.FREE).plan:
+			NxAi.act(x, a)
+		_act_b(x)
+		assert_bool(x.units[0].alive).override_failure_message("waiting attack, level %d" % level).is_true()
+		x = _board([_card(&"pull", &"kin_aquatic")], Vector2i(0, 1), Vector2i(-1, -1), [&"statuepull"])      # from the edge that falls
+		x.round_no = NxBattle.EDGE_FIRST - 1
+		for a in NxAi._search(x, NxAi.LEVELS[level], NxAi.FREE).plan:
+			NxAi.act(x, a)
+		assert_bool(x.on_edge(x.units[0].pos)).override_failure_message("edge, level %d" % level).is_false()
+
+
+func _act_b(x: NxBattle) -> void:
+	for k in 12:
+		if x.over or _b(x).pending.is_empty():
+			return
+		x.end_turn()

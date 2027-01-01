@@ -103,10 +103,11 @@ static func fresh(species: StringName, rng: RandomNumberGenerator, rank := 0, ta
 			rank = clampi(rank, 0, MAX_RANK), choices = []}
 
 
-## A monster as it was kept: one from before the basic skills has neither its start nor a tree of today and gets both drawn. Its rank (12 at
-## most), its talent and its bond to the Heart stay, its choices are open.
+## A monster as it was kept: one whose start or tree names what is no longer there (or that has none, from before the basic skills) gets both
+## drawn. Its rank (12 at most), its talent and its bond to the Heart stay, its choices are open.
 static func kept(g: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
-	if g.has("start"):
+	if g.has("start") and g.start.all(func(s: Dictionary) -> bool: return NxBasics.offered(s.pool).has(StringName(s.basic))) \
+			and g.tree.all(func(k: Dictionary) -> bool: return (k.entries + k.extra).all(func(e: Dictionary) -> bool: return e.node.is_empty() or NxContent.known(e.node))):
 		return g
 	var out := fresh(g.species, rng, g.get("rank", 0), g.get("talent", 0))
 	if g.get("heart", false):
@@ -129,6 +130,17 @@ static func tree_needs(g: Dictionary, entry: Dictionary) -> String:
 	return "" if id == "" or g.choices.any(func(e: Dictionary) -> bool: return e.id == id) else entry.node.asks
 
 
+## Why what it chose at the body knots before shuts the entry of the knot `at`, or "".
+static func body_shuts(g: Dictionary, entry: Dictionary, at: int) -> String:
+	if not entry.has("gives"):
+		return ""
+	var had := {}
+	for e: Dictionary in g.choices.slice(0, at):
+		if e.kind == "stat":
+			had = NxDrawnTree.with_body(had, e)
+	return NxDrawnTree.body_why(NxContent.species(g.species), entry, at, had)
+
+
 ## Why `entry` cannot be taken now, or "".
 static func tree_why(g: Dictionary, entry: Dictionary, fits := {}) -> String:
 	if left(g) <= 0:
@@ -140,6 +152,8 @@ static func tree_why(g: Dictionary, entry: Dictionary, fits := {}) -> String:
 		return "needs " + HOME
 	if tree_needs(g, entry) != "":
 		return "needs " + tree_needs(g, entry)
+	if body_shuts(g, entry, g.choices.size()) != "":
+		return body_shuts(g, entry, g.choices.size())
 	if entry.kind == "passive" and knot.kind == "skill" and g.choices.filter(func(e: Dictionary) -> bool: return e.kind == "passive").size() >= PASSIVES:
 		return "it has %d passives" % PASSIVES
 	return ""
@@ -195,7 +209,7 @@ static func follow(g: Dictionary, k: int) -> void:
 ## The place of an entry among the wishes of a way, the lowest first.
 static func _wanted(e: Dictionary, way: Dictionary) -> int:
 	if e.kind == "stat":
-		return way.stats.find(e.id)
+		return way.stats.find(e.get("favours", e.id))      # one of an older save is called by its stat
 	return way.wants.find("own" if e.side == "own" and e.kind != "passive" else e.kind if e.kind == "passive" else e.node.get("basic", "card"))
 
 

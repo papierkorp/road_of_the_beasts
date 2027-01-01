@@ -183,7 +183,7 @@ func test_the_home_opens_its_entries_and_without_it_all_choices_go() -> void:
 	var g := Growth.fresh(&"emberfang", _dice(), 12)
 	var homes := 0
 	for knot: Dictionary in g.tree:
-		var chosen: Dictionary = knot.entries[0]
+		var chosen: Dictionary = Growth.tree_options(g)[0]
 		for e: Dictionary in knot.extra:
 			if e.has("home"):
 				assert_str(Growth.tree_why(g, e, {home = false})).is_equal("needs a positive home")
@@ -263,13 +263,18 @@ func test_drawn_tree_and_two_builds_survive_the_inner_world_save_format() -> voi
 func test_the_body_reaches_the_fighter() -> void:
 	var g := Growth.fresh(&"emberfang", _dice(7), 12, 3)
 	var stat := NxStats.natural(4)
+	var most := 10
 	for knot: Dictionary in g.tree:
-		var choice: Dictionary = knot.entries[0]
+		var choice: Dictionary = Growth.tree_options(g)[0]
 		if choice.kind == "stat":
-			stat[NxStats.FIELDS.find(choice.id)] += choice.amount
+			for key: String in choice.gives:
+				stat[NxStats.FIELDS.find(key)] += choice.gives[key]
+			if choice.has("most"):
+				most = choice.most.hp
 		Growth.tree_take(g, choice)
 	for i in 4:
 		stat[i] = mini(stat[i], NxStats.MOST[i])
+	stat[0] = mini(stat[0], most)
 	assert_array(_stats(NxBuild.monster(g))).is_equal(stat)
 	assert_int(g.choices.size()).is_equal(12)
 
@@ -318,7 +323,7 @@ func test_a_way_takes_what_it_wants_most_of_what_was_offered() -> void:
 			for i in 12:
 				if g.tree[i].kind == "stat":
 					var wants: Array = Growth.WAYS[k].stats
-					assert_int(wants.find(g.choices[i].id)).is_equal(g.tree[i].entries.map(func(e: Dictionary) -> int: return wants.find(e.id)).min())
+					assert_int(wants.find(g.choices[i].favours)).is_equal(g.tree[i].entries.filter(func(e: Dictionary) -> bool: return Growth.body_shuts(g, e, i) == "").map(func(e: Dictionary) -> int: return wants.find(e.favours)).min())
 			strikes[k] += g.choices.filter(func(e: Dictionary) -> bool: return e.node.get("basic", "") == "strike").size()
 			both.append(g.choices.duplicate(true))
 			g.rank = 4

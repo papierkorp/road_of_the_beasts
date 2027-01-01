@@ -319,10 +319,10 @@ func test_the_passives_of_scaled_winged_flora_and_spirit() -> void:
 	assert_int(ally.hp).is_equal(2)
 
 
-func test_the_statue_traits_of_the_elements_answer_an_attack_announced_on_the_statue() -> void:
+func test_last_call_answers_an_attack_announced_on_the_statue() -> void:
 	var m := _monster("B", 1, [&"ram", &"rend"], 3, 1)
 	m.power = 6
-	m.traits.assign([&"lastcall", &"splinter", &"retaliation"])
+	m.traits.assign([&"lastcall"])
 	var x := _battle(_monster("A", 3, [&"rend", &"ram"]), m)
 	var a := x.units[2]
 	var st := x.units[1]
@@ -332,25 +332,9 @@ func test_the_statue_traits_of_the_elements_answer_an_attack_announced_on_the_st
 	assert_int(st.hp).is_equal(6)                                  # nothing has hit it yet
 	assert_int(x.copies_of(st)).is_equal(2)                        # Last Call: a Copy comes at once
 	assert_bool(x.queue.has(x.units[-1].index)).is_true()          # and has its turn this round
-	assert_that(a.pos).is_equal(Vector2i(3, 2))                    # Splinter: what stands beside is pushed away
-	assert_int(a.hp).is_equal(3)
-	assert_int(guard.ap).is_equal(4)                               # Retaliation: 1 AP more for its Copies
-	m = _monster("B", 1, [&"ram", &"rend"], 3, 1)
-	m.traits.assign([&"wrath", &"freshcall", &"farcall"])
-	x = _battle(_monster("A", 3, [&"rend", &"ram"]), m)
-	a = x.units[2]
-	st = x.units[1]
-	guard = x.units[3]
-	assert_that(guard.pos).is_equal(Vector2i(3, 2))                # Far Call: within 2 steps, nearest to the enemy Statue
-	assert_bool(guard.fresh).is_true()                             # Fresh Call
-	assert_int(x.skill_damage(guard, guard.skills[0])).is_equal(1) # Wrath: nothing while no attack holds the Statue
-	a.pos = Vector2i(3, 1)
-	x.use_skill(0, 0)
-	assert_bool(x.threatened(st)).is_true()
-	assert_int(x.skill_damage(guard, guard.skills[0])).is_equal(3) # Wrath: 2 more while one does
 
 
-func test_an_attack_takes_the_power_its_card_says_and_a_bodyguard_takes_it_all() -> void:
+func test_an_attack_takes_the_power_its_card_says() -> void:
 	assert_int(_card(&"maw").hits).is_equal(2)
 	var m := _monster("B", 1, [&"ram", &"rend"])
 	m.power = 6
@@ -362,11 +346,6 @@ func test_an_attack_takes_the_power_its_card_says_and_a_bodyguard_takes_it_all()
 	x._announced = true
 	x._strike(a, a.skills[0], 0)                                   # Maw north: the Statue at (3, 0)
 	assert_int(st.hp).is_equal(4)
-	m.traits.append(&"bodyguard")
-	x.units[3].pos = Vector2i(4, 0)
-	x._strike(a, a.skills[0], 0)                                   # the Copy beside it falls for all of it
-	assert_bool(x.units[3].alive).is_false()
-	assert_int(st.hp).is_equal(3)                                  # and is a fallen Copy
 	x._announced = false
 
 
@@ -815,7 +794,7 @@ func test_every_skill_can_be_used_every_way_and_leaves_a_sound_board() -> void:
 		if NxContent.skill(id).kind == &"passive":
 			continue
 		for dir in 4:
-			var x := _duel([id], [&"roots", &"brood", &"suction", &"pursuit", &"flyby", &"runup", &"ashes", &"fixedpoint", &"burstout", &"veilcall", &"monolith", &"sting", &"hunt", &"firstblow", &"reserve"], 2)
+			var x := _duel([id], [&"brood", &"suction", &"pursuit", &"ashes", &"burstout", &"veilcall", &"monolith", &"sting", &"hunt", &"firstblow", &"reserve"], 2)
 			x.units[5].pending = {skill = 1, dir = 2}
 			x.units[3].pos = Vector2i(2, 4)
 			x.units[4].pos = Vector2i(3, 3)
@@ -940,11 +919,6 @@ func test_the_void_holds_a_waiting_attack_back_nails_it_down_and_takes_it_over()
 	assert_int(int(foe.pending.wait)).is_equal(0)
 	x.end_turn()
 	assert_bool(x.units[2].hp < 3 or not x.units[2].alive).is_true()
-	x = waiting.call([&"shove"], [&"fixedpoint"])                  # pushed away, the attack stays where it was
-	x.units[1].pos = Vector2i(6, 0)
-	x.use_skill(0, 0)
-	assert_that(x.units[3].pos).is_not_equal(Vector2i(3, 3))
-	assert_array(x.pending_area(x.units[3])).is_equal([Vector2i(3, 4)])
 	x = waiting.call([&"usurp"], [])
 	x.units[3].pos = Vector2i(3, 2)
 	assert_bool(x.use_skill(0, 1)).is_false()                      # nothing waits there
@@ -1070,12 +1044,7 @@ func test_no_skill_of_a_kin_hurts() -> void:
 
 
 func test_scaled_and_winged() -> void:
-	var x := _duel([&"charge"], [&"runup"])                           # Run-up: 3 squares in place of 2
-	x.units[2].pos = Vector2i(2, 5)
-	x.units[3].pos = Vector2i(2, 2)
-	x.use_skill(0, 0)
-	assert_array([x.units[2].pos, x.units[3].pos]).is_equal([Vector2i(2, 3), Vector2i(2, 1)])
-	x = _duel([&"dash_through"])                                        # straight through who stands ahead
+	var x := _duel([&"dash_through"])                                        # straight through who stands ahead
 	x.use_skill(0, 0)
 	assert_array([x.units[2].pos, x.units[3].pos, x.units[3].hp]).is_equal([Vector2i(3, 2), Vector2i(3, 3), 3])
 	x = _duel([&"hop"])
@@ -1262,12 +1231,6 @@ func test_masteries_that_lengthen_what_a_kin_does() -> void:
 	x.units[3].hp = 1
 	x.use_skill(0, 0)
 	assert_bool(x.units[2].alive).is_false()                          # Last Sting
-	x = _duel([&"pull_around", &"pull_around"], [&"roots"])                      # Roots: from the Statue at (3, 6)
-	x.units[2].pos = Vector2i(0, 5)
-	x.units[3].pos = Vector2i(3, 4)
-	x.use_skill(0, 0)
-	assert_that(x.units[3].pos).is_equal(Vector2i(3, 5))
-	assert_bool(x.units[2].rooted).is_true()
 	x = _duel([&"shove"], [&"ghostwalk"])
 	x.step(0)
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 2))

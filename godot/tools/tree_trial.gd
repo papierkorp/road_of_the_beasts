@@ -34,7 +34,7 @@ func _choose(knot: Dictionary, intent: String) -> Dictionary:
 	var order: Array = {copies = ["movement", "ap", "hp", "power", "kin", "own", "elem"], statues = ["power", "hp", "ap", "movement", "elem", "own", "kin"]}[intent]
 	var best: Dictionary = knot.entries[0]
 	for e: Dictionary in knot.entries:
-		if order.find(e.id if e.kind == "stat" else e.side) < order.find(best.id if best.kind == "stat" else best.side):
+		if order.find(e.get("favours", e.side)) < order.find(best.get("favours", best.side)):
 			best = e
 	return best
 
@@ -58,7 +58,7 @@ func _apart(a: Array, b: Array) -> int:
 func _stats(a: Array) -> Dictionary:
 	var out := {}
 	for s in STATS:
-		out[s] = a.filter(func(e: Dictionary) -> bool: return e.id == s).size()
+		out[s] = a.filter(func(e: Dictionary) -> bool: return e.get("favours", "") == s).size()
 	return out
 
 

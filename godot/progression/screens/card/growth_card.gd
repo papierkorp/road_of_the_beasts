@@ -26,7 +26,9 @@ const PICTURES := "res://look/figures/monsters/%s.png"
 const NODE_HIGH := 172.0
 const COLUMNS := 4
 ## An entry of the tree: so high that the whole draw stands on one screen.
-const ENTRY_HIGH := 38.0
+const ENTRY_HIGH := 31.0
+## Between two lines of a knot.
+const ENTRY_GAP := 3
 const PASSIVES := &"passives"
 const SEAL := &"seal"
 
@@ -406,51 +408,81 @@ func _drawn_tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 			var panel := PanelContainer.new()
 			var edge := UiTheme.ACCENT if current else UiTheme.GOOD if taken else Color(UiTheme.BRONZE, 0.35)
 			panel.add_theme_stylebox_override("panel", UiTheme.tile(UiTheme.LACQUER_LIGHT, edge, 7.0))
+			panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			column.add_child(panel)
 			var col := VBoxContainer.new()
-			col.add_theme_constant_override("separation", 3)
+			col.add_theme_constant_override("separation", ENTRY_GAP)
 			panel.add_child(col)
 			col.add_child(UiTheme.label("%02d   %s%s" % [index + 1, NxDrawnTree.KNOTS[knot.kind], " · Choose" if current else ""], UiTheme.SMALL, edge if current or taken else UiTheme.DIM))
-			for entry: Dictionary in knot.entries + knot.extra:
+			var all: Array = knot.entries + knot.extra
+			var lines := maxi(all.size(), NxDrawnTree.MOST)      # every knot is as high as a full one; a tree of before can have more
+			var high := floorf((ENTRY_HIGH + ENTRY_GAP) * NxDrawnTree.MOST / lines - ENTRY_GAP)
+			for entry: Dictionary in all:
 				var learned: bool = taken and g.choices[index].id == entry.id
 				var needs := Growth.tree_needs(g, entry)
-				var locked := Growth.tree_locked(entry, fits) or needs != ""
+				var shut := "" if learned else Growth.body_shuts(g, entry, index)
+				var locked := Growth.tree_locked(entry, fits) or needs != "" or shut != ""
 				var why := Growth.tree_why(g, entry, fits) if current else ""
 				var prefix := "✓ " if learned else ""
+				if shut != "":
+					prefix = "× "
 				if entry.has("mark"):
 					prefix += entry.mark + " "
-				var b := _button(col, prefix + _entry_name(entry), func() -> void:
+				var b := _button(col, prefix + ("" if entry.has("gives") else _entry_name(entry)), func() -> void:
 					Growth.tree_take(g, entry, fits)
 					_done(g))
 				b.clip_text = true
 				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-				b.custom_minimum_size.y = ENTRY_HIGH
+				b.custom_minimum_size.y = high
 				_flat(b)
 				b.add_theme_font_size_override("font_size", UiTheme.SMALL)
 				b.disabled = not current or why != ""
 				if learned:
 					var box := UiTheme.tile(UiTheme.JADE_DEEP, UiTheme.GOOD, 2.0)
+					box.content_margin_top = 0.0
+					box.content_margin_bottom = 0.0
 					box.content_margin_left = b.get_theme_stylebox("normal").content_margin_left      # its name stands in line with the others
 					b.add_theme_stylebox_override("disabled", box)
 				var ink := UiTheme.GOOD if learned else UiTheme.WARN if locked else UiTheme.DIM
 				b.add_theme_color_override("font_disabled_color", ink)
-				_signs(b, entry, ink if b.disabled else UiTheme.ACCENT)
-				var detail := _tree_detail(g, entry, locked, why if why != "" or needs == "" else "needs " + needs)
+				if entry.has("gives"):
+					_sides(b, entry, 0.4 if shut != "" else 0.8 if b.disabled and not learned else 1.0)
+				else:
+					_signs(b, entry, ink if b.disabled else UiTheme.ACCENT)
+				var detail := _tree_detail(g, entry, locked, why if why != "" else "needs " + needs if needs != "" else shut)
 				var card := _changed(g, entry)
 				var made := "" if card.is_empty() else "Then %s: %s" % [card.name, CardLines.text(card)]
 				b.mouse_entered.connect(func() -> void:
 					info.text = detail
 					then.text = made)
 				b.tooltip_text = detail + ("" if made == "" else "\n" + made)
+			if all.size() < NxDrawnTree.MOST:
+				var room := Control.new()
+				room.custom_minimum_size.y = (ENTRY_HIGH + ENTRY_GAP) * (NxDrawnTree.MOST - all.size()) - ENTRY_GAP
+				col.add_child(room)
 
 
 ## Less air above and below the name than the look gives a button.
 func _flat(b: Button) -> void:
 	for state: String in ["normal", "hover", "pressed", "disabled"]:
 		var box: StyleBox = b.get_theme_stylebox(state).duplicate()
-		box.content_margin_top = 2.0
-		box.content_margin_bottom = 2.0
+		box.content_margin_top = 0.0
+		box.content_margin_bottom = 0.0
 		b.add_theme_stylebox_override(state, box)
+
+
+## What an entry of the body gives, in green, and what it takes for it, in red.
+func _sides(b: Button, entry: Dictionary, strength: float) -> void:
+	var row := _row(b, 0)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = b.get_theme_stylebox("normal").content_margin_left + b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.SMALL).x
+	var texts := NxStats.body_texts(entry)
+	for k in 2:
+		if texts[k] != "":
+			var l := UiTheme.label(("" if k == 0 else "  ") + texts[k], UiTheme.SMALL, Color([UiTheme.GOOD, UiTheme.WARN][k], strength))
+			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(l)
 
 
 ## The Speed an entry brings and its signs, at the right end of its button; the detail names them. A stat has none.
@@ -515,6 +547,10 @@ func _tree_detail(g: Dictionary, entry: Dictionary, locked: bool, why: String) -
 		detail += " — " + ", ".join(_categories_of(entry).map(BattleTerms.category_text))
 	if not entry.node.is_empty():
 		detail += "\n" + NxContent.node_text(entry.node)
+		if g.tree.any(func(k: Dictionary) -> bool: return entry.id in k.get("without", [])):
+			detail += "\nNo ● upgrade later: its knot is full"
+	elif entry.has("gives"):
+		detail += "\n" + NxStats.KIND_TEXT[entry.gain] + ("" if entry.get("most", {}).is_empty() else ", for good")
 	if why != "":
 		detail += "\n" + why
 	return detail

@@ -15,4 +15,4 @@ signature = &"carrion"
 speed = 76
 first = &"strike"
 first_mark = &"elem"
-masteries = Array[Dictionary]([{"name": "Carrion Feast", "effect": "trait", "value": "carrionfeast"}, {"name": "Teeming Grave", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "mournall"}]}])
+masteries = Array[Dictionary]([{"name": "Carrion Feast", "effect": "trait", "value": "carrionfeast"}, {"name": "Teeming Grave", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "ashes"}]}])
