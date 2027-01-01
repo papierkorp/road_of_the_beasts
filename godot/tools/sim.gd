@@ -15,21 +15,19 @@ extends SceneTree
 #   time=s            begins no more battles (with `swap`: pairs) after so many seconds; the lines count those fought
 #   mirror            both sides fight with the same monsters, drawn once per battle
 #   species=a[:b]     the species of every monster (of side one : of side two) instead of one drawn
-#   tried             draws only species with ways written down (`NxMonster.ways`), no two alike on a side
+#   tried             draws only the test set (`NxContent.TEST_SET`), no two alike on a side
 #   drawn             draws only the species of Random Battle (`NxContent.drawn_ids`), no two alike on a side
 #   kin=a element=a   draws only monsters of that Kin or Element (`stone`, `water`)
 #   talent=n          the talent, 1 to 3
-#   plan=a[:b]        how a side chooses in its trees: `any` (a species with ways goes one of them, else at random), `way1`, `way2`
-#                     (as written down; only with species that have ways), `random` (at random, whatever is written down)
+#   plan=a[:b]        how a side chooses in its trees: `any` (one of the two ways of `Growth.WAYS`), `way1`, `way2`, `random`
 #   take=id+id[:…]    entries every monster of a side takes, by the ids of the lines `TALLY entry` of `detail`: a skill `learn_pounce`, a stat
-#                     `power`, an upgrade `elem_up2` or `strike_up1`, `own_mastery`. Each mention is one knot: `power+power` takes two steps.
+#                     `power`, an upgrade (the card and the upgrade), `own_mastery`. Each mention is one knot: `power+power` takes two steps.
 #                     All other knots go by the plan. Where the tree did not offer them all, up to its rank, it is drawn anew
 #                     (same species and talent) until it does, so the monster is always one the rules allow.
 #                     A species that cannot have an entry at this rank plays without it; `TAKEN` counts who has it.
-#   ban=id+id[:…]     entries no monster of a side takes; an id that ends in `*` bans all that begin so (`elem_up*`). A tree with
+#   ban=id+id[:…]     entries no monster of a side takes; an id that ends in `*` bans all that begin so (`strike_*`). A tree with
 #                     nothing else at a knot is drawn anew.
-#                     ⌂ entries stay shut here, as nobody has a home; the same entries are ordinary ones in other trees. A foreign entry
-#                     (`sp_voidgaze`) is taken where it is the ★ of a tree: one a monster.
+#                     ⌂ entries stay shut here, as nobody has a home; the same entries are ordinary ones in other trees.
 #                     An error, before the first battle: an id no tree has, an entry to take that no species drawn can have at
 #                     this rank, and entries no tree has together (two masteries).
 #   With `mirror`, a side two with another rank, plan, `take` or `ban` keeps the monster of side one (species, talent, tree) and
@@ -59,6 +57,8 @@ const OPTIONS: Array[String] = ["style", "level", "swap", "time", "mirror", "spe
 		"take", "ban", "give", "both", "power", "fall", "strike", "replace", "trace", "detail"]
 ## Trees drawn for one monster before `take` and `ban` count as impossible.
 const TRIES := 5000
+## Trees looked through for what a species can be offered.
+const LOOKED := 200
 
 var opt := {}
 var ranks: Array = [Growth.MAX_RANK, Growth.MAX_RANK]      # `<rank>` may be `a:b`: side one at rank a, side two at rank b
@@ -127,7 +127,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var apart := opt.has("tried") or opt.has("drawn")
-	var ids := NxContent.drawn_ids() if opt.has("drawn") else NxContent.tried_ids() if opt.has("tried") else NxContent.species_ids()
+	var ids: Array = NxContent.drawn_ids() if opt.has("drawn") else NxContent.TEST_SET if opt.has("tried") else NxContent.species_ids()
 	for key: String in ["kin", "element"]:
 		if opt.has(key):
 			ids = ids.filter(func(id: StringName) -> bool: return String(NxContent.species(id).get(key)).ends_with("_" + opt[key]))
@@ -315,7 +315,7 @@ func _initialize() -> void:
 					_count(tally, "kin", String(sp.kin), won, b.round_no)
 					_count(tally, "element", String(sp.element), won, b.round_no)
 					if m.has("way"):
-						_count(tally, "way", "%s:%s" % [m.species, String(sp.ways[m.way].name).replace(" ", "_")], won, b.round_no)
+						_count(tally, "way", "%s:%s" % [m.species, Growth.WAYS[m.way].name], won, b.round_no)
 					for e: Dictionary in m.choices:
 						_count(tally, "entry", e.id, won, b.round_no)
 	if count == 0:
@@ -394,7 +394,7 @@ func _draw(id: StringName, sides: Array, rng: RandomNumberGenerator) -> Array:
 	var m := Growth.fresh(id, rng, ranks[sides[0]], int(opt.get("talent", "0")))
 	for k in TRIES:
 		if k > 0:
-			m.tree = NxDrawnTree.draw(NxContent.species(id), rng, m.talent)
+			m.tree = NxDrawnTree.draw(NxContent.species(id), rng, m.talent, m.start)
 		var out := []
 		for side: int in sides:
 			var one := m.duplicate()
@@ -414,9 +414,8 @@ func _draw(id: StringName, sides: Array, rng: RandomNumberGenerator) -> Array:
 ## False if this tree does not allow it.
 func _choose(m: Dictionary, rng: RandomNumberGenerator, side: int) -> bool:
 	m.choices = []
-	var ways: Array = NxContent.species(m.species).ways
-	if not ways.is_empty() and plans[side] != "random":
-		m.way = ["way1", "way2"].find(plans[side]) if plans[side] != "any" else rng.randi_range(0, ways.size() - 1)
+	if plans[side] != "random":
+		m.way = ["way1", "way2"].find(plans[side]) if plans[side] != "any" else rng.randi_range(0, Growth.WAYS.size() - 1)
 	var wanted: Array = takes[side].filter(func(id: String) -> bool: return _offers(m.species, ranks[side]).has(id))
 	while Growth.left(m) > 0:
 		var options := Growth.tree_options(m).filter(func(e: Dictionary) -> bool: return not _banned(e.id, side))
@@ -428,12 +427,13 @@ func _choose(m: Dictionary, rng: RandomNumberGenerator, side: int) -> bool:
 			entry = first[0]
 			wanted.erase(entry.id)
 		elif m.has("way"):                      # as `Growth.follow`
-			var places := options.map(Growth._wanted.bind(ways[m.way], m.way))
+			var places := options.map(Growth._wanted.bind(Growth.WAYS[m.way]))
 			entry = options[places.find(places.min())]
 		else:                                   # as `Growth.choose_random`
 			entry = options[rng.randi_range(0, options.size() - 1)]
 		Growth.tree_take(m, entry)
-	m.preset = ways[m.way].name if m.has("way") else Growth.RANDOM_CHOICES
+	if m.has("way"):
+		m.preset = Growth.WAYS[m.way].name
 	return wanted.is_empty()
 
 
@@ -441,21 +441,18 @@ func _banned(id: String, side: int) -> bool:
 	return bans[side].any(func(b: String) -> bool: return id.match(b))
 
 
-## The ids the trees of a species can offer without a home up to `rank`.
+## The ids found without a home up to `rank` in many trees of a species.
 func _offers(id: StringName, rank: int) -> Dictionary:
 	if offers.has([id, rank]):
 		return offers[[id, rank]]
-	var sp := NxContent.species(id)
-	var pools := NxDrawnTree._pools(sp)
-	pools.skill = pools.kin + pools.elem
-	pools.stat = NxStats.FIELDS.map(func(f: String) -> Dictionary: return {id = f})
-	var ups: Array = pools.skill.reduce(func(all: Array, e: Dictionary) -> Array: return all + NxContent.technique_upgrade(StringName(e.node.target)), [])
-	pools.skill += NxContent.foreign_skills(sp)
 	var out := {}
-	var tree := NxDrawnTree.draw(sp, RandomNumberGenerator.new(), 1)
-	for at in rank:
-		for e: Dictionary in pools[tree[at].kind].filter(func(x: Dictionary) -> bool: return not x.has("node") or NxDrawnTree.opens(x, at)) + (ups if at in NxDrawnTree.UPGRADED.values() else []):
-			out[e.id] = true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	for k in LOOKED:
+		for knot: Dictionary in Growth.fresh(id, rng, 0, 3).tree.slice(0, rank):
+			for e: Dictionary in knot.entries + knot.extra:
+				if not e.has("home"):
+					out[e.id] = true
 	offers[[id, rank]] = out
 	return out
 

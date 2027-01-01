@@ -11,19 +11,21 @@ The large picture first, numbers after it (the user).
 
 ## To do
 
-- **Trees of one species stay alike:** the pools are too small; the damage and the mastery knot and both Techniques of the Element are the same in every tree. Three body knots and no damage knot will help.
-- **The new path and Heavy Surge are built,** not played ([monsters.md §6](../../../battle/monsters.md#6-growth)). Stats differ more now (12.8 offers a species, before 3.8), but two trees of one species share 83 % of their entries (before 79 %): four upgrade knots use nearly every upgrade a species has, and the choice Strike or Surge is made four times.
-- **Build the [draft](../../../analyses/2027-01-01-basic-skills-draft.md) of basic skills and 16 pools.** Start stats as a trial: 2 HP and 2 Power, not decided. Thunder, Shadow and Flora at the agent's discretion. Swarm (draft): an upgrade that lets a card be used once more a turn, from another own Copy. If trees still look alike when played: a second mark for each pool (draft).
+- **Basic skills and upgrades are built** ([monsters.md](../../../battle/monsters.md)), not played. To look at in the battles: whether Swarm is still weak (next step: Relay offered to every Swarm), Thunder, Shadow's Cover, whether 7 cards can be overlooked.
+- **The pools are short for high talent:** of 15,480 skill knots each, 2,406 of Gifted have 2 entries in place of 3, and only 578 of Blessed have 4, mostly 3. Drafts: cards that bear both own marks, or a second mark for each pool.
 
 ## To confirm (chosen without the user)
 
-- The 32 new upgrades of Techniques, one each; none for Eddy, Mirror Walk, Quills, Shroud and Regroup, where no known effect fits.
-- One ● a late upgrade knot, for one of the two Techniques of its earlier knot; it stays shut when the other was chosen. Techniques taken as ★ or ⌂ have none.
-- Entries beyond two are foreign (★); Common has none any more. Foreign Natures are no longer drawn; old trees keep theirs.
+- New own things: Raincrane **Crane Dance** (1 AP, turns waiting attacks on the 3 squares ahead), Galehound **Pack Run** (2 AP, all own Copies run up to 2).
+- The first attack of each species and whose mark it bears: all four pairs are spread evenly, within a Kin the faster ones bear its mark.
+- Only the first own mastery of a species is offered. Own Surges no longer carry an effect of their Element. The Statue passives of the Elements are out of the trees, and Eager, Reserve and Long Stride too.
+- II only for cards that bore the mark when learned; Relay and “twice a turn” never on one card.
+- Instead of two ways for each species, “Hunter” and “Besieger” for all (what the AI and quick builds follow).
+- An old monster keeps rank, talent and bond, gets new first cards and a new tree, and chooses anew.
 
 ## For the user to decide
 
-0. **Basic skills for all, Kins and Elements as what changes them** (idea of the user, being talked over). The aim: 8 Kin and 8 Element pools that feel different, and room for 128 own things.
+0. **Basic skills for all, Kins and Elements as what changes them** (decided and built). The aim: 8 Kin and 8 Element pools that feel different, and room for 128 own things.
    - **Agreed:** “skill” means a basic skill, all that changes one is an upgrade. A shared pool of plain basic skills: Strike, Surge, Push, Pull, Move; others belong to single Kins or Elements or to own things. Strike and Surge belong to neither Kin nor Element. The plain Surge deals 2. General upgrades fit nearly every skill, special ones only certain skills; no fixed most of upgrades on a skill, to be tested. Up to 7 active skills are fine. A mastery may change several skills at once.
    - **Basic skills are few and bare:** Drive, Vault, Swap with a Copy and the like are no basic skills but a basic skill with an upgrade. Kins and Elements hold upgrades, not skills. Draft of the list: Strike, Surge, Push, Pull, Move for all; Place (a Block or a Flow) and Buff perhaps for some alone.
    - **Masteries:** each species has one of its own, always offered; each Kin and Element has two, of which the talent says how many are drawn (draft: 1, 2, 3).

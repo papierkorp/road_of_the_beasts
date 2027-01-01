@@ -13,4 +13,6 @@ kin = &"kin_winged"
 element = &"elem_wind"
 signature = &"kiteglide"
 speed = 58
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Spread Skin", "effect": "trait", "value": "paperkite"}, {"name": "Long Swing", "effect": "trait", "value": "stride"}])

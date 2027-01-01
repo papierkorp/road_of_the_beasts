@@ -2292,17 +2292,11 @@ func _lay_old(s: Dictionary) -> void:
 				_settle(home, g)
 
 
-## A monster as it was kept, or {} where its species is no more. The first files of `SAVE_VERSION` are from
-## before the trees: a monster without one gets it drawn; its rank (12 at most), its talent and its bond to the Heart stay,
-## its choices are open.
+## A monster as it was kept, or {} where its species is no more. One with a tree of before gets a new one (`Growth.kept`).
 func _kept_monster(g: Dictionary) -> Dictionary:
 	if NxContent.species(g.species) == null:
 		return {}
-	if not g.has("tree"):
-		var heart: bool = g.get("heart", false)
-		g = Growth.fresh(g.species, _rng, g.get("rank", 0), g.get("talent", 0))
-		if heart:
-			g.heart = true
+	g = Growth.kept(g, _rng)
 	Growth.trim(g)
 	return g
 

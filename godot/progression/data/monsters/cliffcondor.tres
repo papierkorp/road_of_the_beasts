@@ -13,4 +13,6 @@ kin = &"kin_winged"
 element = &"elem_earth"
 signature = &"rockdrop"
 speed = 47
+first = &"surge"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Rockfall", "effect": "also", "value": "rubble"}, {"name": "Cliff Nest", "effect": "trait", "value": "clamshut", "more": [{"effect": "trait", "value": "firststep"}]}])

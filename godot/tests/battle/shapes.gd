@@ -10,6 +10,13 @@ const SMALL := {
 }
 
 
+## Skills that stay in the data though no tree offers them: what they do is still tested here.
+const STRIKES: Array[StringName] = [&"dragbite", &"teardown", &"thornwhip", &"fangrush", &"ghosttouch", &"stonefist", &"stings", &"rift", &"talonpass"]
+const SURGES: Array[StringName] = [&"upheaval", &"blaze", &"needles", &"wail", &"thunderstrike", &"wave", &"windblade", &"lash"]
+const OF_KINS: Array[StringName] = [&"clawgrip", &"eddy", &"drag", &"maul", &"pounce", &"drive", &"takeroot", &"rootbond", &"runner", &"ram", &"slither", &"shed",
+		&"shift", &"mirrorwalk", &"passage", &"shove", &"tremor", &"throw", &"usher", &"regroup", &"split", &"hover", &"swoop", &"vault"]
+
+
 static func small(m: NxUnit) -> void:
 	for card in m.skills:
 		card.shape = SMALL.get(card.id, card.shape)
@@ -29,3 +36,9 @@ static func room(x: NxBattle, most: int) -> void:
 		if st.statue and st.copies < most:
 			st.copies = most
 			st.next_copy = x.round_no + st.copy_rounds
+
+
+## The entries `ids` of what a species has of its own: upgrades of its own thing and masteries.
+static func own(species: StringName, ids: Array) -> Array:
+	var sp := NxContent.species(species)
+	return NxContent.own_nodes(sp).filter(func(n: Dictionary) -> bool: return n.id in ids).map(NxDrawnTree._entry.bind("own", sp.signature))

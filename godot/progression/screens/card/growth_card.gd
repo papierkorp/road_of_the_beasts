@@ -25,6 +25,8 @@ const PICTURES := "res://look/figures/monsters/%s.png"
 ## The least height of a node of the tamer; every one of a page is as high as the highest of them, and all are a quarter wide.
 const NODE_HIGH := 172.0
 const COLUMNS := 4
+## An entry of the tree: so high that the whole draw stands on one screen.
+const ENTRY_HIGH := 38.0
 const PASSIVES := &"passives"
 const SEAL := &"seal"
 
@@ -215,8 +217,12 @@ func open(g: Dictionary) -> void:
 	var bar := _row(right, 12)
 	var tamer := Growth.is_tamer(g)
 	var head := UiTheme.title(_page_name(_page) if tamer else "Learning tree", 32)
-	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(head)
+	var tip := UiTheme.label("" if tamer else "   One entry at each knot   ● for a skill it has chosen   ★ Talent   ⌂ Home", UiTheme.SMALL, UiTheme.DIM)
+	tip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tip.clip_text = true
+	bar.add_child(tip)
 	if tamer:
 		var had := Growth.spent(g)
 		var wipe := _button(bar, "Empty all: %d rises back" % had, func() -> void:
@@ -350,10 +356,10 @@ func _stats(parent: Control, g: Dictionary) -> void:
 	parent.add_child(UiTheme.label("%d HP · %d AP · %d Power\n%d Movement · %d Speed" % [u.max_hp, u.max_ap, u.power, u.movement, u.speed], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
 	parent.add_child(UiTheme.title("In battle", 24))
 	var own := NxContent.own_card(NxContent.species(g.species))
-	for c in ([own] if own.kind == &"passive" else []) + u.skills:      # a Nature is no card and stands here too
+	for c in ([own] if own.kind == &"passive" else []) + u.skills:      # an own thing that is no card stands here too
 		var skill := UiTheme.label(BattleTerms.skill_name(c) + (" · its own" if c.has("own") else ""), UiTheme.TEXT_SIZE, UiTheme.TEXT, true)
 		skill.mouse_filter = Control.MOUSE_FILTER_STOP
-		skill.tooltip_text = BattleTerms.card_text(c)
+		skill.tooltip_text = "\n".join([CardLines.text(c)] + c.get("sources", []))
 		parent.add_child(skill)
 	for id in u.traits:
 		if own.gives.get("trait", "") == String(id):
@@ -366,33 +372,32 @@ func _stats(parent: Control, g: Dictionary) -> void:
 
 ## One column per stage. Keep the whole draw in view while inspecting an entry.
 func _drawn_tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
-	var tip := UiTheme.label("Choose one entry at each knot.  ● Upgrade of a Technique it has chosen    ★ Talent    ⌂ Home    ✓ Learned", UiTheme.SMALL, UiTheme.DIM, true)
-	parent.add_child(tip)
 	var rows := _scroll(parent)
 	_tree_scroll = rows.get_parent()
 	var info := UiTheme.label("Point to an entry to see its effect.", UiTheme.SMALL, UiTheme.TEXT, true)
-	info.custom_minimum_size.y = 92
+	info.custom_minimum_size.y = 150
 	parent.add_child(info)
-	var heads := _row(rows, 12)
+	var stages := _row(rows, 12)
 	for stage in COLUMNS:
+		var column := VBoxContainer.new()
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		column.custom_minimum_size.x = 10
+		column.add_theme_constant_override("separation", 6)
+		stages.add_child(column)
 		var title := UiTheme.title(NxContent.STAGES[stage], 24)
-		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		title.clip_text = true
-		heads.add_child(title)
-	for place in NxContent.STEPS:
-		var row := _row(rows, 12)
-		for stage in COLUMNS:
-			var index := stage * NxContent.STEPS + place
+		column.add_child(title)
+		for index in range(stage * NxContent.STEPS, (stage + 1) * NxContent.STEPS):
 			var knot: Dictionary = g.tree[index]
 			var current: bool = index == g.choices.size() and Growth.left(g, fits) > 0
 			var taken: bool = index < g.choices.size()
 			var panel := PanelContainer.new()
-			panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var edge := UiTheme.ACCENT if current else UiTheme.GOOD if taken else Color(UiTheme.BRONZE, 0.35)
 			panel.add_theme_stylebox_override("panel", UiTheme.tile(UiTheme.LACQUER_LIGHT, edge, 9.0))
-			row.add_child(panel)
+			column.add_child(panel)
 			var col := VBoxContainer.new()
+			col.add_theme_constant_override("separation", 3)
 			panel.add_child(col)
 			col.add_child(UiTheme.label("%02d   %s%s" % [index + 1, NxDrawnTree.KNOTS[knot.kind], " · Choose" if current else ""], UiTheme.SMALL, edge if current or taken else UiTheme.DIM))
 			for entry: Dictionary in knot.entries + knot.extra:
@@ -403,24 +408,34 @@ func _drawn_tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 				var prefix := "✓ " if learned else ""
 				if entry.has("mark"):
 					prefix += entry.mark + " "
-				var b := _button(col, prefix + entry.name, func() -> void:
+				var b := _button(col, prefix + _entry_name(entry), func() -> void:
 					Growth.tree_take(g, entry, fits)
 					_done(g))
 				b.clip_text = true
 				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-				b.custom_minimum_size.y = 44
+				b.custom_minimum_size.y = ENTRY_HIGH
+				_flat(b)
 				b.add_theme_font_size_override("font_size", UiTheme.SMALL)
 				b.disabled = not current or why != ""
 				if learned:
-					var box := UiTheme.tile(UiTheme.JADE_DEEP, UiTheme.GOOD, 6.0)
+					var box := UiTheme.tile(UiTheme.JADE_DEEP, UiTheme.GOOD, 2.0)
 					box.content_margin_left = b.get_theme_stylebox("normal").content_margin_left      # its name stands in line with the others
 					b.add_theme_stylebox_override("disabled", box)
 				var ink := UiTheme.GOOD if learned else UiTheme.WARN if locked else UiTheme.DIM
 				b.add_theme_color_override("font_disabled_color", ink)
 				_signs(b, entry, ink if b.disabled else UiTheme.ACCENT)
-				var detail := _tree_detail(entry, locked, why if why != "" or needs == "" else "needs " + needs)
+				var detail := _tree_detail(g, entry, locked, why if why != "" or needs == "" else "needs " + needs)
 				b.mouse_entered.connect(func() -> void: info.text = detail)
 				b.tooltip_text = detail
+
+
+## Less air above and below the name than the look gives a button.
+func _flat(b: Button) -> void:
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		var box: StyleBox = b.get_theme_stylebox(state).duplicate()
+		box.content_margin_top = 2.0
+		box.content_margin_bottom = 2.0
+		b.add_theme_stylebox_override(state, box)
 
 
 ## The signs of what an entry is for, at the right end of its button; the detail names them. A stat has none.
@@ -428,7 +443,9 @@ func _signs(b: Button, entry: Dictionary, ink: Color) -> void:
 	var row := _row(b, 6)
 	row.alignment = BoxContainer.ALIGNMENT_END
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 10
+	row.offset_right = -10
 	for c in _categories_of(entry):
 		row.add_child(UiTheme.icon_rect(BattleTerms.category_icon(c), 24, ink))
 
@@ -437,18 +454,35 @@ static func _categories_of(entry: Dictionary) -> Array[StringName]:
 	return [] if entry.node.is_empty() else NxCategory.of(entry.node)
 
 
-func _tree_detail(entry: Dictionary, locked: bool, why: String) -> String:
-	var detail := String(entry.name)
+## The card an entry changes as it would be then; {} where the monster has not got it.
+static func _changed(g: Dictionary, entry: Dictionary) -> Dictionary:
+	if entry.kind != "change" or entry.on == &"":
+		return {}
+	var with: Array = g.choices if g.choices.has(entry) else g.choices + [entry]
+	var found := NxBuild.monster(g.merged({choices = with}, true)).skills.filter(func(c: Dictionary) -> bool: return c.id == entry.on)
+	return {} if found.is_empty() else found[0]
+
+
+## What an entry is called on its button: an upgrade with the card it is for.
+static func _entry_name(entry: Dictionary) -> String:
+	if entry.kind != "change" or entry.on == &"" or entry.name.contains(NxDrawnTree.card_name(entry)):
+		return entry.name
+	return entry.name + " · " + NxDrawnTree.card_name(entry)
+
+
+func _tree_detail(g: Dictionary, entry: Dictionary, locked: bool, why: String) -> String:
+	var detail := _entry_name(entry)
 	if entry.has("home"):
 		detail += " · Positive home" + (" (locked)" if locked else " (open)")
 	elif entry.get("mark", "") == "★":
-		detail += " · Foreign"
-	if NxContent.skill(entry.get("on", &"")) != null:
-		detail += " · " + NxContent.skill(entry.on).display_name
+		detail += " · Talent"
 	if not _categories_of(entry).is_empty():
 		detail += " — " + ", ".join(_categories_of(entry).map(BattleTerms.category_text))
 	if not entry.node.is_empty():
 		detail += "\n" + NxContent.node_text(entry.node)
+	var card := _changed(g, entry)
+	if not card.is_empty():
+		detail += "\nThen %s: %s" % [card.name, CardLines.text(card)]
 	if why != "":
 		detail += "\n" + why
 	return detail

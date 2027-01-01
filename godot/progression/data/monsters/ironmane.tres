@@ -13,4 +13,6 @@ kin = &"kin_beast"
 element = &"elem_metal"
 signature = &"ironmane"
 speed = 44
+first = &"surge"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Blood Up", "effect": "trait", "value": "bloodup"}, {"name": "Pride", "effect": "trait", "value": "pride"}])

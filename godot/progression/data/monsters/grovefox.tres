@@ -13,4 +13,6 @@ kin = &"kin_spirit"
 element = &"elem_wood"
 signature = &"bewitch"
 speed = 43
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Fox Mask", "effect": "trait", "value": "witchturn"}, {"name": "Nine Tails", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "prowl"}]}])

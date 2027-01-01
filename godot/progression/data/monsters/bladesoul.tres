@@ -13,5 +13,6 @@ kin = &"kin_spirit"
 element = &"elem_metal"
 signature = &"souledge"
 speed = 41
+first = &"strike"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Soul Harvest", "effect": "trait", "value": "hunt"}, {"name": "Faded Blade", "effect": "trait", "value": "evasive"}])
-ways = Array[Dictionary]([{"name": "Soul Reaper", "text": "Cuts through them with Soul Edge, stands on the far side and finishes with Ghost Touch.", "stats": ["ap", "movement", "hp"], "wants": ["own_up1", "strike_up1", "strike_up3", "strike_up2", "learn_shift", "own_up2", "kin_passive", "art_eager", "own_mastery"]}, {"name": "Blade Fence", "text": "Announces Soul Edge where nobody may enter, sharpens it with Barbs and shifts into its place.", "stats": ["hp", "ap", "power"], "wants": ["learn_barbs", "learn_shift", "elem_up2", "elem_statue", "art_reserve", "elem_up1", "elem_up4", "own_mastery2"]}])

@@ -13,4 +13,6 @@ kin = &"kin_scaled"
 element = &"elem_metal"
 signature = &"ironscales"
 speed = 35
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Onrush", "effect": "trait", "value": "onrush"}, {"name": "Iron Hide", "effect": "trait", "value": "heavy"}])

@@ -13,4 +13,6 @@ kin = &"kin_swarm"
 element = &"elem_wood"
 signature = &"silkthread"
 speed = 76
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Web Anchor", "effect": "trait", "value": "threadhold"}, {"name": "Hatchlings", "effect": "copies", "value": 1}])

@@ -13,4 +13,6 @@ kin = &"kin_flora"
 element = &"elem_fire"
 signature = &"heathaze"
 speed = 46
+first = &"surge"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Drinking Flame", "effect": "trait", "value": "hazegain"}, {"name": "Lotus Seeds", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "seedflight"}]}])

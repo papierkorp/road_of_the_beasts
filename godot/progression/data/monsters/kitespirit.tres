@@ -13,4 +13,6 @@ kin = &"kin_spirit"
 element = &"elem_wind"
 signature = &"kitestring"
 speed = 52
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Second Kite", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "flutter"}]}, {"name": "Cut String", "effect": "trait", "value": "aloft"}])

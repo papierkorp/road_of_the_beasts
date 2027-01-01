@@ -13,5 +13,6 @@ kin = &"kin_scaled"
 element = &"elem_wood"
 signature = &"thornstrike"
 speed = 38
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Spiked Shell", "effect": "trait", "value": "sting"}, {"name": "Thick Shell", "effect": "trait", "value": "steadfast"}])
-ways = Array[Dictionary]([{"name": "Coiling Thorns", "text": "Runs its prey down, holds it fast with Thorn Strike and drives the thorns in a turn later.", "stats": ["ap", "movement", "hp"], "wants": ["learn_slither", "strike_up1", "strike_up3", "strike_up2", "own_up2", "kin_passive", "art_eager", "learn_ram", "own_up1", "own_mastery"]}, {"name": "Hedge", "text": "Stays by its Statue, gathers HP and takes the blows on its shell.", "stats": ["hp", "power", "ap"], "wants": ["learn_heartwood", "learn_graft", "elem_up1", "elem_up2", "elem_statue", "art_reserve", "own_up2", "learn_shed", "elem_up4", "own_mastery2"]}])

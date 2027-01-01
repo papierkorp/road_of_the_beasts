@@ -13,4 +13,6 @@ kin = &"kin_spirit"
 element = &"elem_fire"
 signature = &"lastember"
 speed = 57
+first = &"strike"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Undying Coals", "effect": "trait", "value": "undying"}, {"name": "Funeral Fire", "effect": "trait", "value": "emberlarge"}])

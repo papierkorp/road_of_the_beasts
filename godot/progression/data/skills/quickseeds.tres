@@ -14,5 +14,4 @@ push = 0
 shape = &"front"
 reach = 0
 gives = {"copy_rounds": 1}
-lesser = {"trait": "seedflight"}
 upgrades = Array[Dictionary]([{"name": "Drifting Seeds", "effect": "movement", "value": 1}, {"name": "Seed Flight", "effect": "trait", "value": "seedflight"}])

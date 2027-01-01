@@ -26,20 +26,16 @@ extends Resource
 ## An own skill that is no card (`passive`): what the monster has by it: {"hp", "ap", "movement", "speed": so much more,
 ## "trait": a passive of `BattleTerms.TRAITS`; "copy_rounds" and the like: what it gives its Statue}.
 @export var gives := {}
-## What another monster gets of it from the special branch, where that is less than `gives`; empty: the same.
-@export var lesser := {}
 ## What it does besides (one of `BattleTerms.ALSO`); empty: nothing.
 @export var also: StringName = &""
 ## What it does on top of that, more words of `BattleTerms.ALSO`; upgrades add theirs behind.
 @export var twists: Array[StringName] = []
-## An own announced attack that is the Surge of its monster: it stands in place of the attack of its Element, does what
-## that does besides too and takes its upgrades (`NxContent.own_card`). As a foreign entry it is a card of its own.
+## An own announced attack that is a Surge: what makes a Surge larger or stronger works on it, and it takes some of the upgrades of its Kin
+## and its Element (`NxMarks.FOR_OWN`).
 @export var own_surge := false
 ## Tamer skills (docs/battle/tamer.md) have kinds of their own: terrain, nudge, rally, now, break, bolt, guard, trade,
 ## still; `damage` is then also what a Rally gives.
-## The upgrades of an own skill or of a Technique of a Kin or an Element (its tree offers the first), three at most: {name, effect,
-## value}; `category` only where it gives something else than its effect says. The last two are an either-or: a monster
-## has one of them (`NxContent.skill_nodes`). Other skills have none.
+## The upgrades of an own skill, three at most: {name, effect, value}; `category` only where it gives something else than its effect says.
 @export var upgrades: Array[Dictionary] = []
 ## A tamer skill: the stage of the tamer from which it can be learned.
 @export var tier := 1

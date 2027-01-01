@@ -13,4 +13,6 @@ kin = &"kin_swarm"
 element = &"elem_shadow"
 signature = &"mothflight"
 speed = 74
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Swift Dusk", "effect": "trait", "value": "flighthaste"}, {"name": "Night Flight", "effect": "copies", "value": 1}])

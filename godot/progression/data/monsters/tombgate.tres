@@ -13,4 +13,6 @@ kin = &"kin_stone"
 element = &"elem_shadow"
 signature = &"tombecho"
 speed = 35
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Open Tomb", "effect": "also", "value": "gate2"}, {"name": "Second Tomb", "effect": "trait", "value": "clamshut", "more": [{"effect": "twist", "value": "slow"}]}])

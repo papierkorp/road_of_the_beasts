@@ -13,7 +13,7 @@ func test_choose_and_undo_on_the_same_tree() -> void:
 	var name_before: String = g.tree[0].entries[0].name
 	var first := _button(card, name_before)
 	assert_bool(first.disabled).is_false()
-	assert_bool(_button(card, g.tree[-1].entries[0].name).disabled).is_true()
+	assert_bool(_button(card, GrowthCard._entry_name(g.tree[-1].entries[0])).disabled).is_true()
 	assert_bool(card._tree_scroll.get_v_scroll_bar().visible).is_false()
 	first.pressed.emit()
 	for i in 5:
@@ -39,7 +39,7 @@ func test_the_entries_show_their_categories() -> void:
 		await card.open(g)
 		var buttons := card._tree_scroll.find_children("*", "Button", true, false)
 		var at := 0
-		for knot: Dictionary in _by_row(g.tree):
+		for knot: Dictionary in g.tree:
 			for e: Dictionary in knot.entries + knot.extra:
 				var b: Button = buttons[at]
 				at += 1
@@ -54,28 +54,31 @@ func test_the_entries_show_their_categories() -> void:
 		assert_int(at).is_equal(buttons.size())
 
 
-## The knots as the card lays them out: a row for each place, a column for each stage.
-func _by_row(tree: Array) -> Array:
-	return range(tree.size()).map(func(i: int) -> Dictionary: return tree[i % GrowthCard.COLUMNS * NxContent.STEPS + floori(i / float(GrowthCard.COLUMNS))])
-
-
-## Every page of the overview is written, and a shape names a skill under “By an upgrade” only where a tree can lead there.
-func test_the_overview_shows_the_tree_and_no_upgrade_nobody_is_offered() -> void:
+## Every page of the overview is written: each pool with its mark, its upgrades and what else it holds, each monster with what it begins with,
+## and nothing of the skills no tree offers any more.
+func test_the_overview_shows_every_pool_and_every_monster() -> void:
 	var pages := {}
 	for page: Array in load("res://progression/screens/overview/nx_overview.gd").pages():
 		pages[page[0]] = page[1]
 		assert_int(page[1].length()).override_failure_message(page[0]).is_greater(200)
 	for kind: String in NxDrawnTree.ORDER:
 		assert_str(pages["Growth"]).contains(NxDrawnTree.KNOTS[kind])
-	assert_str(pages["Shapes"]).contains("[b]By an upgrade:[/b] ")
-	var later := ""
-	for part in pages["Shapes"].split("[b]By an upgrade:[/b] ").slice(1):
-		later += ", " + part.get_slice("[/cell]", 0).strip_edges() + ","
-	assert_str(later).contains(", Thorn Whip,")
-	for id in NxContent.kin_ids():
-		for sk in NxContent.tree(id).skills.slice(1 if id == &"kin_void" else 0):
-			var shape := NxContent.technique_upgrade(sk).any(func(n: Dictionary) -> bool: return n.effect == "shape")
-			assert_bool(later.contains(", %s," % NxContent.skill(sk).display_name)).override_failure_message(sk).is_equal(shape)
+	for id in NxContent.kin_ids() + NxContent.element_ids():
+		var page: String = pages["Kins" if String(id).begins_with("kin_") else "Elements"]
+		for n in NxBasics.nodes(id):
+			if n.effect != "card":
+				assert_bool(page.contains("[b]%s[/b]" % n.name) or page.contains("· " + n.name)).override_failure_message("%s: %s" % [id, n.name]).is_true()
+		for b in NxBasics.offered(id):
+			assert_str(pages["Basic skills"]).contains("[b]%s[/b]" % NxBasics.card(b, id).name)
+	for id in NxContent.species_ids():
+		var sp := NxContent.species(id)
+		assert_str(pages["Monsters"]).contains("First attack [b]%s[/b]" % BattleTerms.skill_name(NxBasics.card(sp.first, NxBasics.sides(sp)[0])))
+		assert_str(pages["Own things"]).contains("[b]%s[/b]" % NxContent.skill(sp.signature).display_name)
+	var all := "".join(pages.values())
+	for old: StringName in [&"teardown", &"dragbite", &"blaze", &"upheaval", &"pounce", &"graft"]:
+		assert_bool(all.contains("[b]%s[/b]" % NxContent.skill(old).display_name)).override_failure_message(old).is_false()
+	for word: String in ["Technique", "Nature", "oreign", "ignature"]:
+		assert_bool(all.contains(word)).override_failure_message(word).is_false()
 
 
 func test_the_setup_shows_the_tree_of_every_monster() -> void:

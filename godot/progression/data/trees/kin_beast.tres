@@ -6,9 +6,9 @@
 script = ExtResource("1")
 id = &"kin_beast"
 display_name = "Beast"
-special = "Pushes and follows: it stays on its prey, jumps into a crowd, and drives one before it across the board."
-passive = &"pursuit"
-strike = &"teardown"
-strike_upgrades = Array[Dictionary]([{"name": "Long Spring", "effect": "wider", "value": 1}, {"name": "Savage Claws", "effect": "damage", "value": 1, "speed": -2}, {"name": "Honed Claws", "effect": "damage", "value": 1}])
-skills = Array[StringName]([&"maul", &"pounce", &"drive"])
-upgrades = Array[Dictionary]([{"name": "Heavy Paws", "effect": "push", "value": 1, "speed": -1}, {"name": "Long Reach", "effect": "wider", "value": 1}])
+special = "Its body goes along with whoever it moves."
+mark = {"name": "Charging", "on": {"strike": {"push": 1, "follow": 1}, "surge": {"push": 1, "follow": 1}, "push": {"follow": 1}, "pull": {"back": 1}, "move": {"barge": 1}}}
+second = {"name": "Charging II", "on": {"strike": {"push": 1}, "surge": {"push": 1}, "pull": {"pull": 1, "back": 1}, "move": {"reach": 1}}}
+extras = Array[Dictionary]([{"name": "Tear", "on": {"strike": {"damage": 1}}}, {"name": "Fury", "on": {"surge": {"damage": 1}}}, {"name": "Maul", "on": {"push": {"push": 1}}}, {"name": "Long Paw", "on": {"pull": {"shape": "long"}}}])
+passives = Array[StringName]([&"pursuit"])
+masteries = Array[Dictionary]([{"name": "Stampede", "text": "every push and pull moves 1 further, and it goes along", "on": {"strike": {"more_push": 1, "along": 1}, "surge": {"more_push": 1, "along": 1}, "push": {"more_push": 1, "along": 1}, "pull": {"more_pull": 1, "along": 1}}}, {"name": "Blood Scent", "text": "every Strike deals 1 damage more", "on": {"strike": {"damage": 1}}}])

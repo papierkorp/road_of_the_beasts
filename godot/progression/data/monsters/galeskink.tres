@@ -13,4 +13,6 @@ kin = &"kin_scaled"
 element = &"elem_wind"
 signature = &"galesnap"
 speed = 55
+first = &"strike"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Wind Runner", "effect": "trait", "value": "stride"}, {"name": "Slipskin", "effect": "trait", "value": "evasive"}])

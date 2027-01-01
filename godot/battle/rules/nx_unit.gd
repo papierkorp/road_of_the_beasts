@@ -70,8 +70,8 @@ var stoked := 0
 var risen := false
 var barbed := 0
 var ebbing := 0
-## Until its next turn an enemy Copy that comes onto a square beside it takes 1 damage (Quills).
-var bristling := false
+## Until its next turn an enemy Copy that comes onto a square beside it takes so much damage (Thorns, Quills).
+var bristling := 0
 ## HP it has got by announcing the attack of Wood.
 var sapped := 0
 ## Nothing moves it until its next turn begins (Root).
@@ -88,10 +88,9 @@ var ward := false
 var brace := false
 ## AP were stolen from it since its last turn began: no more than 1 a turn.
 var robbed := false
-## In this turn: the direction steps are free in (Pursuit; -1: none) and how many · who comes along on its steps (Drag;
+## In this turn: the free step of Pursuit was given · who comes along on its steps (Drag;
 ## the index, -1: nobody) · a Kin skill went out from its Statue (Roots) · the free step of Fly-by was given.
-var chase := -1
-var chases := 0
+var chased := false
 var gripped := -1
 var rooted := false
 var flown := false
@@ -197,8 +196,7 @@ func copy_to(u: NxUnit) -> NxUnit:
 	u.ward = ward
 	u.brace = brace
 	u.robbed = robbed
-	u.chase = chase
-	u.chases = chases
+	u.chased = chased
 	u.gripped = gripped
 	u.rooted = rooted
 	u.flown = flown

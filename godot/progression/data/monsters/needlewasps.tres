@@ -13,4 +13,6 @@ kin = &"kin_swarm"
 element = &"elem_metal"
 signature = &"needlestorm"
 speed = 69
+first = &"strike"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Giant Slayers", "effect": "also", "value": "giant"}, {"name": "Quick Stingers", "effect": "trait", "value": "eager", "more": [{"effect": "speed", "value": 10}]}])

@@ -13,4 +13,6 @@ kin = &"kin_swarm"
 element = &"elem_wind"
 signature = &"firstbreeze"
 speed = 87
+first = &"strike"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Drifting", "effect": "trait", "value": "aloft", "more": [{"effect": "movement", "value": 1}]}, {"name": "Whirling Cloud", "effect": "trait", "value": "juggernaut"}])

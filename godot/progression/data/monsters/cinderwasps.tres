@@ -13,4 +13,6 @@ kin = &"kin_swarm"
 element = &"elem_fire"
 signature = &"cindercloud"
 speed = 73
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Second Nest", "effect": "copies", "value": 1, "more": [{"effect": "twist", "value": "slow"}]}, {"name": "Hot Stingers", "effect": "trait", "value": "sting"}])

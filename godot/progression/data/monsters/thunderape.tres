@@ -13,4 +13,6 @@ kin = &"kin_beast"
 element = &"elem_thunder"
 signature = &"thunderhead"
 speed = 57
+first = &"strike"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Drumming Fury", "effect": "twist", "value": "fury"}, {"name": "Thick Skull", "effect": "trait", "value": "steadfast"}])

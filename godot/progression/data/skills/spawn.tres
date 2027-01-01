@@ -14,5 +14,4 @@ push = 0
 shape = &"front"
 reach = 0
 gives = {"copy_rounds": 1, "trait": "wellspring"}
-lesser = {"trait": "wellspring"}
 upgrades = Array[Dictionary]([{"name": "Strong Spawn", "effect": "hp", "value": 1}, {"name": "Leaping Spawn", "effect": "trait", "value": "seedflight"}])

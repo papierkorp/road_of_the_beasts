@@ -13,4 +13,6 @@ kin = &"kin_swarm"
 element = &"elem_water"
 signature = &"gnatcloud"
 speed = 79
+first = &"surge"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Rising Swamp", "effect": "also", "value": "cloud2"}, {"name": "Wet Season", "effect": "copy_rounds", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])

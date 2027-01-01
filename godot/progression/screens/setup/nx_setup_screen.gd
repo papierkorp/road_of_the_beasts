@@ -142,7 +142,7 @@ func _column(i: int) -> Control:
 	panel.add_child(col)
 
 	var pick := OptionButton.new()
-	var ids := NxContent.tried_ids()          # those to try first stand first
+	var ids := NxContent.TEST_SET.duplicate()          # those to try first stand first
 	ids.append_array(NxContent.species_ids().filter(func(id: StringName) -> bool: return not ids.has(id)))
 	for id in ids:
 		pick.add_item(NxContent.species(id).display_name)
@@ -156,10 +156,10 @@ func _column(i: int) -> Control:
 	col.add_child(UiTheme.label("%s · %s\n%s" % [family, NxContent.TALENT_NAMES[m.talent - 1], Growth.rank_of(m)], UiTheme.SMALL, UiTheme.DIM, true))
 	var ways := HBoxContainer.new()
 	col.add_child(ways)
-	for k in sp.ways.size():                  # the ways written down, a press each
+	for k in Growth.WAYS.size():                  # the ways written down, a press each
 		var x := Button.new()
-		x.text = sp.ways[k].name
-		x.tooltip_text = sp.ways[k].text
+		x.text = Growth.WAYS[k].name
+		x.tooltip_text = Growth.WAYS[k].text
 		x.custom_minimum_size.y = 44
 		x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		x.pressed.connect(func():
@@ -190,11 +190,11 @@ func _column(i: int) -> Control:
 	t += "[b]Statue[/b] · %d Power · a fallen Copy is back %s\n" % [u.power, "in the next round" if u.copy_rounds == 1 else "after %d rounds" % u.copy_rounds]
 	for id in u.traits:
 		t += "%s[b]Passive · %s[/b]: %s\n" % [_signs(NxCategory.of({effect = "trait", target = String(id)})), BattleTerms.TRAITS[id][0], CardLines.trait_text(id)]
-	t += "[b]Active skills · %d[/b]\n" % u.skills.size()
+	t += "[b]Cards · %d[/b]\n" % u.skills.size()
 	if NxContent.skill(sp.signature).kind == &"passive":
-		t += "%s[b]%s[/b] · signature skill: %s\n" % [_signs(NxContent.skill(sp.signature).category), BattleTerms.skill_name(NxContent.card(sp.signature)), CardLines.text(NxContent.card(sp.signature))]
+		t += "%s[b]%s[/b] · its own: %s\n" % [_signs(NxContent.skill(sp.signature).category), BattleTerms.skill_name(NxContent.card(sp.signature)), CardLines.text(NxContent.card(sp.signature))]
 	for c in u.skills:
-		t += "%s[b]%s[/b]%s: %s\n" % [_signs(c.category), BattleTerms.skill_name(c), " · its own Surge" if c.has("own") and c.has("elem") else " · signature skill" if c.has("own") else (" · Surge" if c.has("elem") else (" · Strike" if c.has("strike") else "")), CardLines.text(c)]
+		t += "%s[b]%s[/b]%s: %s\n" % [_signs(c.category), BattleTerms.skill_name(c), " · its own" if c.has("own") else "", CardLines.text(c)]
 	card.text = t.strip_edges()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list_box(col).add_child(card)

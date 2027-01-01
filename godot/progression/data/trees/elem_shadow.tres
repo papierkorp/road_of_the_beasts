@@ -6,7 +6,9 @@
 script = ExtResource("1")
 id = &"elem_shadow"
 display_name = "Shadow"
-special = "Around, and covered: as its Surge is announced, the next skill that strikes its Copy deals nothing. Its Techniques cover itself or an own Copy beside it."
-skills = Array[StringName]([&"wail", &"shroud", &"cloak"])
-statue_trait = &"lastcall"
-upgrades = Array[Dictionary]([{"name": "Lasting Shadow", "effect": "twist", "value": "ward"}, {"name": "Vast Shadow", "effect": "wider", "value": 1}, {"name": "Fierce Shadow", "effect": "damage", "value": 1, "speed": -2}, {"name": "Heavy Shadow", "effect": "heavy", "value": 1}])
+special = "It cannot be hurt."
+mark = {"name": "Covered", "on": {"strike": {"cover": 1, "cover_uses": 2}, "surge": {"cover": 1, "cover_uses": 2}, "push": {"cover": 1, "cover_uses": 1}, "pull": {"cover": 1, "cover_uses": 1}, "move": {"cover": 1, "cover_uses": 1}}}
+second = {"name": "Covered II", "on": {"strike": {"cover_uses": 1}, "surge": {"cover_uses": 1}, "push": {"cover_uses": 1}, "pull": {"cover_uses": 1}, "move": {"cover_uses": 1}}}
+extras = Array[Dictionary]([{"name": "From Behind", "on": {"strike": {"damage": 1}}}, {"name": "Pall", "on": {"surge": {"shape": "around"}}}, {"name": "Dusk Hand", "on": {"push": {"shape": "long"}}}, {"name": "Lure", "on": {"pull": {"shape": "long"}}}, {"name": "Slip", "on": {"move": {"through": 1}}}])
+passives = Array[StringName]([&"dusk"])
+masteries = Array[Dictionary]([{"name": "Long Night", "text": "its Surges give Cover every time", "on": {"surge": {"least_cover": 1, "coverfree": 1}}}, {"name": "Shared Dark", "text": "own Copies beside it get its Cover too", "effect": "trait", "value": "shareddark"}])

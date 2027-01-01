@@ -14,12 +14,12 @@ static func rules() -> Array:
 	return [
 		["Your first battle", [
 			"Destroy the enemy's last [b]Statue[/b] to win. Your Statues call [b]Copies[/b] to fight for them.",
-			"Step with Movement, then AP. Spend AP on skills. End your turn when ready.",
-			"[b]◆ Surge[/b] · an announced attack: mark squares and end your turn. Hit Copies and Statues there at the start of your next turn. Some species have a Surge of their own.",
+			"Step with Movement, then AP. Spend AP on cards, each once a turn. End your turn when ready.",
+			"[b]◆ Surge[/b] · an announced attack: mark squares and end your turn. Hit Copies and Statues there at the start of your next turn. Announcing it ends your turn.",
 			"Step out of danger, push an enemy into the marks or push the attacker to move its attack. Allies can be hit too.",
 			"[b]▲ Strike[/b] · hit Copies immediately. Each fallen Copy normally costs its Statue %d Power." % NxBattle.FALL_POWER,
 			"[b]! Exposed[/b] · no living Copy protects this Statue. A Strike can now take %d Power directly. At zero Power the Statue falls." % NxBattle.EXPOSED_POWER,
-			"[b]● Technique[/b] · every other card, the signature skill of the species too. [b]○ Nature[/b] · a signature skill without a card: it always works.",
+			"[b]● Skill[/b] · every other card. [b]○ Passive[/b] · no card: it always works.",
 		]],
 		["Statues and Copies", [
 			"A new monster starts with 1 Power. Growth sets its starting Power for each battle. Statues take no turns.",
@@ -38,7 +38,7 @@ static func rules() -> Array:
 			"Unused AP and Movement expire at turn end. Movement gained outside your turn counts next turn.",
 		]],
 		["Damage and protection", [
-			"▲ Strike: the attack at once of a Kin (body). ◆ Surge: the announced attack of an Element (power); some species have an own one with the same effect. ● Technique: every other card; one that is announced says so. A rush can be a Strike.",
+			"▲ Strike: the basic attack at once. ◆ Surge: the basic attack that is announced. ● Skill: every other card; one that is announced says so.",
 			"Only ▲ can take Power directly at once. A swallowed Copy is still alive and protects its Statue.",
 			"A Copy protects against a simultaneous hit even if it falls. A rush that continues past it checks protection again when it reaches the Statue.",
 			"Split pays for the original Copy when it splits. Losing the resulting Copies costs no further Power.",
@@ -46,9 +46,10 @@ static func rules() -> Array:
 			"Aim to see HP and Power before → after. ✕ means the figure falls or vanishes. Announced attacks assume nobody intervenes.",
 		]],
 		["Skills", [
-			"Each Element has one effect. Fire: Rise, the next Surge is 1 size larger. Water: Flows. Wood: HP. Earth: Blocks. Metal: Thorns, who comes into the waiting Surge is hurt. Wind: a free step. Thunder: Speed. Shadow: Cover, the next skill that strikes deals nothing.",
-			"Each Kin moves in its own way. Beast pushes and follows. Winged steps. Scaled runs. Swarm moves an own Copy. Flora roots. Stone pushes. Aquatic pulls. Spirit changes places.",
-			"Cost: the AP on the card · each skill once per turn · faces one of four directions",
+			"Five basic skills: Strike, Surge, Push, Pull and Move. What a monster has of them bears the [b]mark[/b] of its Kin or its Element, and both may be on one card.",
+			"Kins · Beast, Charging: goes along with whom it moves. Winged, Flitting: a free step after it. Scaled, Running: runs there first. Stone, Shoving: pushes. Flora, Rooted: from its Statue too. Spirit, Trading: changes places. Swarm, Sending: moves another own Copy. Aquatic, Dragging: pulls closer.",
+			"Elements · Fire, Wide: more squares. Wind, Reaching: further squares. Water, Flowing: leaves Flows. Earth, Walling: leaves a Block. Wood, Growing: HP. Metal, Thorned: hurts who comes near. Thunder, Quick: twice a turn. Shadow, Covered: the next hit deals nothing.",
+			"Cost: the AP on the card · each card once a turn, unless it says otherwise · faces one of four directions",
 			"[b]At once[/b] · damage, a push or a pull on everyone in its shape",
 			"[b]Announced[/b] · acts at the start of its Copy's next turn · announcing ends the turn",
 			"[b]Rush[/b] · at once · runs straight, enters every square · strikes and pushes the first in its way, then stops",
@@ -72,7 +73,7 @@ static func rules() -> Array:
 		]],
 		["The announced attack", [
 			"Its squares are marked with its damage until it acts",
-			"Hover over a Copy or marked square to highlight the attack and its source. Other marks: arrows where it will leave Flows, light marks of some signature skills as a broken frame",
+			"Hover over a Copy or marked square to highlight the attack and its source. Other marks: arrows where it will leave Flows, light marks of some own skills as a broken frame",
 			"Delay postpones an enemy attack one turn. Break off cancels it. Take over makes it yours and ends your turn.",
 			"A Flow under its Copy carries it first: the marks show where the attack will act",
 			"Belongs to its Copy, not to the squares: moves with it, keeps its direction",

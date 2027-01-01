@@ -13,4 +13,6 @@ kin = &"kin_spirit"
 element = &"elem_water"
 signature = &"dowry"
 speed = 46
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Fast Water", "effect": "trait", "value": "flowspeed"}, {"name": "Undrowned", "effect": "copy_rounds", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])

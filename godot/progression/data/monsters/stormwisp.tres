@@ -13,4 +13,6 @@ kin = &"kin_spirit"
 element = &"elem_thunder"
 signature = &"balllightning"
 speed = 49
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Bright Core", "effect": "trait", "value": "ballward"}, {"name": "Flicker Back", "effect": "copy_rounds", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])

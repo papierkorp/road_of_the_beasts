@@ -1,66 +1,62 @@
 class_name NxDrawnTree
 extends RefCounted
 ## Draws the tree of a monster (docs/battle/monsters.md §6): twelve knots {stage, kind, entries, extra}, a choice for each
-## rank. An entry: {id, name, kind: `active`, `passive`, `change` or `stat`, side: the pool it comes from, node, on: the
-## skill an upgrade changes, cats}; a stat has its `amount`. `extra` holds what stands beside the two, with a `mark`: ● an upgrade of a
-## Technique, open to who has chosen that (`node.needs`), ★ what the talent adds, ⌂ with `home` (`kin` or `elem`), what opens it. A tree is kept with its monster, so what is written here stays readable.
+## rank. An entry: {id, name, kind: `active`, `passive`, `change` or `stat`, side: the pool it comes from, node, on: the id of the
+## card an upgrade changes, cats}; a stat has its `amount`. `extra` holds what stands beside the two, with a `mark`: ● an upgrade for who has
+## chosen an entry of an earlier knot (`node.needs`), ★ what the talent adds, ⌂ with `home` (`kin` or `elem`), what opens it. A tree is
+## kept with its monster, so what is written here stays readable.
 
-const ORDER := ["skill", "stat", "passive", "skill", "stat", "up",
-		"up", "stat", "passive", "up", "up", "mastery"]
-## The names of the kinds; `strong` stands only in trees drawn before damage was one upgrade among others.
-const KNOTS := {skill = "Technique", stat = "Body", passive = "Passive", strong = "Damage", up = "Upgrade", mastery = "Mastery"}
+const ORDER := ["skill", "stat", "up", "skill", "stat", "up",
+		"skill", "stat", "up", "skill", "up", "mastery"]
+## The names of the kinds.
+const KNOTS := {skill = "Skill", stat = "Body", up = "Upgrade", mastery = "Mastery"}
 ## The first knot of Core: from here on every monster has the 3 AP a heavy Surge costs.
 const CORE := 6
-## The skill knots, and the upgrade knot that offers an upgrade for one of the Techniques of each.
-const UPGRADED := {0: 6, 3: 9}
-## How often a tree is drawn anew when what is left for a home does the same as what its knot offers.
-const TRIES := 50
+## The passive anybody can have.
+const FOR_ALL: Array[StringName] = [&"flowstep"]
+## Passives that are nothing without a Surge.
+const NEED_SURGE: Array[StringName] = [&"updraft", &"burrs"]
 
 
-static func draw(sp: NxMonster, rng: RandomNumberGenerator, talent: int) -> Array:
-	var knots := []
-	for i in TRIES:
-		var pool := _pools(sp)
-		knots = _knots(sp, pool, rng)
-		if sp.element == &"" or _home(knots, sp, pool, rng):      # the Void has no entry of a home
-			break
-	_talent(knots, sp, rng, talent)
-	return knots
-
-
-## The twelve knots without what talent and home add.
-static func _knots(sp: NxMonster, pool: Dictionary, rng: RandomNumberGenerator) -> Array:
-	var order := ORDER.duplicate()
-	if NxContent.skill(sp.signature).kind == &"passive":
-		order[2] = "up"
-	# Draw the open skills before pairing. The remainders can only appear at home.
-	for side in ["kin", "elem"]:
-		for i in mini(2, pool[side].size()):
-			pool.skill.append(_take(pool[side], rng))
+## The tree of a monster that begins with the cards `start` (`NxBasics.start`).
+static func draw(sp: NxMonster, rng: RandomNumberGenerator, talent: int, start: Array) -> Array:
+	var cards := {}                            # the start cards by their id, and every learned one: with all upgrades offered so far
+	for s: Dictionary in start:
+		var c := NxBasics.card(s.basic, s.pool)
+		cards[c.id] = c
+	var own := NxContent.own_card(sp)
+	own.ups = own.get("ups", [])
+	cards[own.id] = own
+	var firsts := cards.keys()
+	var pool := _skills(sp, start)
+	var masteries := _masteries(sp, start)
 	var stats := _stats(sp, rng)
 	var knots := []
-	for at in order.size():
-		var kind: String = order[at]
-		var entries := []
-		if kind == "stat":
-			entries = stats.pop_front()
-		elif kind == "up":                    # an upgrade of the Strike against one of another skill
-			for strike: bool in [true, false]:
-				entries.append(_take(pool.up.filter(func(e: Dictionary) -> bool: return (e.on == NxContent.strike(sp)) == strike and opens(e, at)), rng))
-				pool.up.erase(entries[-1])
-		else:                                 # two; where the pool is too small (the Void) its entries are spread over the knots
-			for i in mini(2, ceili(float(pool[kind].size()) / order.slice(at).count(kind))):
-				entries.append_array(_take_other(pool[kind], entries, sp, rng))
-		knots.append({stage = floori(at / float(NxContent.STEPS)), kind = kind, entries = entries, extra = []})
-	pool.skill = pool.kin + pool.elem
-	for at: int in UPGRADED:
-		var ups := []
-		for e: Dictionary in knots[at].entries:
-			for n in NxContent.technique_upgrade(StringName(e.node.target)):
-				ups.append(_entry(n, e.side, StringName(n.target)))
-		if not ups.is_empty():
-			knots[UPGRADED[at]].extra.append(_take(ups, rng).merged({mark = "●"}))
-		pool.rest.append_array(ups)
+	var chances := []                          # the skill knots so far, an upgrade knot answers one of them
+	for at in ORDER.size():
+		var knot := {stage = floori(at / float(NxContent.STEPS)), kind = ORDER[at], entries = [], extra = []}
+		match ORDER[at]:
+			"stat": knot.entries = stats.pop_front()
+			"skill":
+				var later := ORDER.slice(at).count("skill")
+				_fill(knot, pool, mini(1 + talent, maxi(2, ceili(pool.size() / float(later)))), rng, "", later)
+				for e: Dictionary in knot.entries + knot.extra:
+					if e.node.effect == "card":
+						cards[e.on] = NxBasics.card(StringName(e.node.basic), StringName(e.node.pool))
+				chances.append(knot)
+			"up": knot.asks = chances.duplicate()
+			"mastery":
+				knot.entries.append(_entry(NxContent.own_nodes(sp).filter(func(n: Dictionary) -> bool: return n.id == NxContent.MASTERY_IDS[0])[0], "own"))
+				_fill(knot, masteries, 1 + talent + 1, rng)
+		knots.append(knot)
+	for at in ORDER.size():                    # what is open to all comes first, so that no knot goes without
+		if ORDER[at] == "up":
+			_open(knots[at], firsts, cards, sp, at, rng)
+	if sp.element != &"":                      # the Void has no entry of a home
+		_home(knots, pool, masteries, firsts, cards, sp, rng)
+	for at in ORDER.size():
+		if ORDER[at] == "up":
+			_bound(knots[at], firsts, cards, sp, at, rng)
 	return knots
 
 
@@ -68,97 +64,156 @@ static func _take(items: Array, rng: RandomNumberGenerator) -> Variant:
 	return items.pop_at(rng.randi_range(0, items.size() - 1))
 
 
-## Whether an entry can stand at knot `at`: a heavy Surge from Core on, the upgrade of a Technique after both skill knots.
-static func opens(e: Dictionary, at: int) -> bool:
-	return at >= CORE if e.node.get("effect") == "heavy" else at > 3 or not e.node.has("needs")
+## Entries of `pool` until the knot has `most`: never the same basic skill twice and no two passives. What goes beyond two is of the talent.
+## `later`: the knots still to come that draw from it, this one too.
+static func _fill(knot: Dictionary, pool: Array, most: int, rng: RandomNumberGenerator, home := "", later := 99) -> bool:
+	var found := false
+	while knot.entries.size() + knot.extra.size() < most:
+		var open := pool.filter(func(e: Dictionary) -> bool: return not (knot.entries + knot.extra).any(_alike.bind(e)))
+		if open.is_empty():
+			break
+		# what there is at least one of for every knot to come goes first, or the last knots would have only what does not go together
+		var many := open.filter(func(x: Dictionary) -> bool: return pool.filter(_alike.bind(x)).size() >= later)
+		var e: Dictionary = _take(many if not many.is_empty() else open, rng)
+		pool.erase(e)
+		found = true
+		if home != "":
+			knot.extra.append(e.merged({mark = "⌂", home = home}))
+		elif knot.entries.size() < 2:
+			knot.entries.append(e)
+		else:
+			knot.extra.append(e.merged({mark = "★"}))
+	return found
 
 
-## Takes an entry that does something else than each of `beside`, in an array; empty if there is none.
-static func _take_other(items: Array, beside: Array, sp: NxMonster, rng: RandomNumberGenerator) -> Array:
-	var done := beside.map(does.bind(sp))
-	var open := items.duplicate()
-	while not open.is_empty():
-		var e: Dictionary = _take(open, rng)
-		if not does(e, sp) in done:
-			items.erase(e)
-			return [e]
-	return []
+static func _alike(a: Dictionary, b: Dictionary) -> bool:
+	return a.kind == "passive" and b.kind == "passive" and not a.node.get("mastery", false) or a.node.effect == "card" and b.node.effect == "card" and a.node.basic == b.node.basic
 
 
-## What an entry makes of a monster of its species, whatever its name and the Speed that comes with it: two entries that do the
-## same are no choice.
-static func does(e: Dictionary, sp: NxMonster) -> Array:
-	var u := NxBuild.unit(sp, NxContent.STAGES.size(), [e])
-	for c in u.skills:
-		for i in int(c.get("larger", 0)):     # one size larger, as `NxBattle.widened` has it
-			if c.kind in [&"dash", &"leap"]:
-				c.reach += 1
-			elif NxContent.SHAPE_NEXT.has(c.shape):
-				c.shape = NxContent.SHAPE_NEXT[c.shape]
-			else:
-				c.damage += 1
-		for key: String in ["id", "name", "category", "speed", "kin", "larger"]:
-			c.erase(key)
-	return [u.max_hp, u.movement, u.max_ap, u.power, u.speed, u.copies, u.copy_rounds, u.statue_moves, u.traits, u.skills]
+## What the skill knots draw from: the basic skills with the mark of its Kin or its Element, their other skills, their passives.
+static func _skills(sp: NxMonster, start: Array) -> Array:
+	var out := []
+	var surge := _has_surge(sp, start)
+	var had: Array = [String(NxContent.skill(sp.signature).gives.get("trait", ""))]
+	for side in sp.trees.size():
+		var id := sp.trees[side]
+		var name: String = ["kin", "elem"][side]
+		for b in NxBasics.offered(id):
+			if not start.any(func(s: Dictionary) -> bool: return s.basic == b and s.pool == id):
+				out.append(_entry(NxBasics.card_node(b, id), name, NxBasics.id_of(b, id)))
+		for sk in NxContent.tree(id).cards:
+			out.append(_entry(NxContent.learn_node(sk), name))
+		for word in NxContent.tree(id).passives:
+			if (surge or not word in NEED_SURGE) and not String(word) in had:
+				out.append(_entry(NxContent.trait_node(word), name))
+	for word in FOR_ALL:
+		if not String(word) in had:
+			out.append(_entry(NxContent.trait_node(word), "own"))
+	return out
 
 
-## The kind of knot that offers a node.
-static func knot_of(n: Dictionary) -> String:
-	if n.get("mastery", false):
-		return "mastery"
-	if n.effect == "learn":
-		return "skill"
-	if not _traits(n).is_empty() or n.effect == "gift":
-		return "passive"
-	return "up"
+static func _has_surge(sp: NxMonster, start: Array) -> bool:
+	return NxContent.skill(sp.signature).own_surge or start.any(func(s: Dictionary) -> bool: return s.basic == &"surge")
 
 
-## The passives a node gives.
-static func _traits(n: Dictionary) -> Array:
-	return ([n] + n.get("more", [])).filter(func(part: Dictionary) -> bool: return part.effect == "trait").map(func(part: Dictionary) -> String: return part.target)
+## The masteries beside its own: those of its Kin and its Element, none that is nothing without a Surge for who begins without one. The Void
+## has its own second one.
+static func _masteries(sp: NxMonster, start: Array) -> Array:
+	var out := []
+	for side in sp.trees.size():
+		for m in NxContent.tree(sp.trees[side]).masteries:
+			if _has_surge(sp, start) or m.get("needs", "") != "surge" and m.get("on", {}).keys() != ["surge"]:
+				out.append(_entry(NxBasics.mastery_node(sp.trees[side], m), ["kin", "elem"][side]))
+	if sp.element == &"":
+		out.append(_entry(NxContent.own_nodes(sp).filter(func(n: Dictionary) -> bool: return n.id == NxContent.MASTERY_IDS[1])[0], "own"))
+	return out
+
+
+## The upgrades that fit a card with everything it was offered before. A heavy one from Core on. The second step of a mark only where the card
+## has had that mark from the start: one put on it by an upgrade may not have been chosen.
+static func open_upgrades(sp: NxMonster, card: Dictionary, at: int) -> Array:
+	var out := []
+	if card.get("own", false):
+		for n in NxContent.own_nodes(sp):
+			if not n.get("mastery", false) and not n.id in card.ups:
+				out.append(_entry(n, "own", sp.signature))
+	for side in sp.trees.size():
+		for up in NxBasics.upgrades_of(sp.trees[side]):
+			if NxBasics.fits(card, sp.trees[side], up) and (up.name != NxContent.tree(sp.trees[side]).second.name or card.id == NxBasics.id_of(card.basic, sp.trees[side])) and (at >= CORE or not up.on[String(card.basic)].has("heavy")):
+				out.append(_entry(NxBasics.node(card, sp.trees[side], up), ["kin", "elem"][side], card.id))
+	return out
+
+
+## An upgrade for the card `id`, in an array; empty where it has none left. What the knot has already comes last.
+static func _upgrade(id: StringName, knot: Dictionary, cards: Dictionary, sp: NxMonster, at: int, rng: RandomNumberGenerator) -> Array:
+	var open := open_upgrades(sp, cards[id], at)
+	if open.is_empty():
+		return []
+	var done: Array = (knot.entries + knot.extra).map(does)
+	var others := open.filter(func(e: Dictionary) -> bool: return not does(e) in done)
+	var e: Dictionary = _take(others if not others.is_empty() else open, rng)
+	if e.node.has("pool"):
+		var pool := StringName(e.node.pool)
+		NxBasics.take(cards[id], pool, NxBasics.named(NxBasics.upgrades_of(pool), e.node.name))
+	else:
+		cards[id].ups.append(e.id)
+	return [e]
+
+
+## What an upgrade does, whatever its name: two that do the same in one knot are no choice.
+static func does(e: Dictionary) -> String:
+	if e.node.has("pool"):
+		return str(NxBasics.named(NxBasics.upgrades_of(StringName(e.node.pool)), e.node.name).on[e.node.basic])
+	return str({e.node.effect: e.node.value}) if e.node.effect != "trait" else String(e.node.target)
+
+
+## The name of the card an upgrade is for.
+static func card_name(e: Dictionary) -> String:
+	if NxContent.skill(e.on) != null:
+		return NxContent.skill(e.on).display_name
+	var pool := String(e.on).trim_prefix(e.node.basic + "_")
+	return NxBasics.card(StringName(e.node.basic), StringName(("kin_" if NxContent.tree(StringName("kin_" + pool)) != null else "elem_") + pool)).name
+
+
+static func _shuffled(items: Array, rng: RandomNumberGenerator) -> Array:
+	var order := items.duplicate()
+	for i in range(order.size() - 1, 0, -1):
+		var k := rng.randi_range(0, i)
+		var x: Variant = order[i]
+		order[i] = order[k]
+		order[k] = x
+	return order
+
+
+## Two upgrades for two of the three cards it begins with.
+static func _open(knot: Dictionary, firsts: Array, cards: Dictionary, sp: NxMonster, at: int, rng: RandomNumberGenerator) -> void:
+	var order := _shuffled(firsts, rng)
+	for id: StringName in order + order:
+		if knot.entries.size() < 2:
+			knot.entries.append_array(_upgrade(id, knot, cards, sp, at, rng))
+
+
+## Of one skill knot before it an upgrade for each entry, shut unless that was chosen. In the place of what takes none stands one more for a
+## card of the start.
+static func _bound(knot: Dictionary, firsts: Array, cards: Dictionary, sp: NxMonster, at: int, rng: RandomNumberGenerator) -> void:
+	var order := _shuffled(firsts, rng)
+	var asked: Dictionary = _take(knot.asks, rng)
+	knot.erase("asks")
+	for e: Dictionary in asked.entries + asked.extra:
+		if e.get("mark", "") == "⌂":
+			continue
+		for id: StringName in ([e.on] if e.node.effect == "card" else []) + order:
+			var found := _upgrade(id, knot, cards, sp, at, rng)
+			if not found.is_empty():
+				found[0].node = found[0].node.merged({needs = e.id, asks = e.name})
+				knot.extra.append(found[0].merged({mark = "●"}))
+				break
 
 
 static func _entry(n: Dictionary, side: String, on: StringName = &"") -> Dictionary:
-	var kind := "active" if n.effect == "learn" else "change" if _traits(n).is_empty() and n.effect != "gift" else "passive"
-	var suffix := ""
-	if n.has("pool"):
-		suffix = " (%s)" % BattleTerms.WORDS[&"strike" if side == "kin" else &"surge"][0]
-	return {id = String(n.id), name = n.name + suffix, kind = kind, side = side, node = n, on = on,
+	var kind := "active" if n.effect in ["learn", "card"] and not n.get("mastery", false) else "passive" if n.effect == "trait" and on == &"" else "change"
+	return {id = String(n.id), name = n.name, kind = kind, side = side, node = n, on = on,
 			cats = NxCategory.of(n).map(func(c: StringName) -> String: return String(NxCategory.group(c)))}
-
-
-## What the knots of a species draw from, by kind of knot, the skills by `kin` and `elem`; `rest`: the upgrades of Techniques no ● took;
-## `given`: the passives it has by itself or can get here, so that none is offered twice.
-static func _pools(sp: NxMonster) -> Dictionary:
-	var pool := {kin = [], elem = [], skill = [], up = [], passive = [], mastery = [], rest = [], given = []}
-	var gives: Dictionary = NxContent.skill(sp.signature).gives
-	if gives.has("trait"):
-		pool.given.append(String(gives.trait))
-	var own := NxContent.own_nodes(sp)
-	for n in own:
-		if n.get("mastery", false):
-			pool.mastery.append(_entry(n, "own"))
-			pool.given.append_array(_traits(n))
-	for side in ["kin", "elem"]:
-		var id := NxContent.strike(sp) if side == "kin" else NxContent.attack(sp)
-		for n in NxContent.tree_nodes(sp.kin if side == "kin" else sp.element):
-			if n.has("needs"):                # comes with its Technique
-				continue
-			if n.effect == "learn":
-				pool[side].append(_entry(n, side))
-			elif n.effect == "trait":
-				pool.passive.append(_entry(n, side))
-				pool.given.append(n.target)
-			elif not n.has("pool"):           # Stasis of the Void
-				pool.up.append(_entry(n, side, StringName(n.target)))
-			elif NxContent.fits(n, NxContent.own_card(sp) if id == sp.signature else NxContent.card(id)):
-				pool.up.append(_entry(n, side, id))
-	for n in own:
-		if n.get("mastery", false) or _traits(n).any(func(t: String) -> bool: return t in pool.given):
-			continue
-		pool[knot_of(n)].append(_entry(n, "own", sp.signature if n.target == String(sp.signature) else &""))
-		pool.given.append_array(_traits(n))
-	return pool
 
 
 ## Offer two different stats each time, by the weights of the species and none so often that natural growth, its body and the steps
@@ -196,33 +251,31 @@ static func _stats(sp: NxMonster, rng: RandomNumberGenerator) -> Array:
 	return pairs
 
 
-## Serve the stages with the fewest options first; where all pools are empty an upgrade knot takes one of a Technique (`rest`). The key (Kin or Element) says
-## which side the alternative counts for, not which pool supplied it; a positive home opens both.
-## False when a stage goes without only because all that is left does what its knots offer already.
-static func _home(knots: Array, sp: NxMonster, pool: Dictionary, rng: RandomNumberGenerator) -> bool:
+## One entry more a stage for who has a positive home, of what is left: a skill or a mastery, else an upgrade for a card of the start, at last for
+## one of an earlier knot, open to who has chosen that. The key
+## (Kin or Element) says which side it counts for, not which pool it is from; a positive home opens both.
+static func _home(knots: Array, pool: Array, masteries: Array, firsts: Array, cards: Dictionary, sp: NxMonster, rng: RandomNumberGenerator) -> void:
 	var keys := ["kin", "kin", "elem", "elem"]
-	for stage: int in [3, 0, 1, 2] if knots[2].kind == "up" else [3, 1, 0, 2]:
-		var found := []
-		var alike := false
-		for from: Dictionary in [pool, {up = pool.rest}]:
-			var left := func(at: int) -> Array: return from.get(knots[at].kind, []).filter(opens.bind(at))
-			var options := range(stage * 3, stage * 3 + 3).filter(func(at: int) -> bool: return not left.call(at).is_empty())
-			while found.is_empty() and not options.is_empty():
-				var at: int = _take(options, rng)
-				found = _take_other(left.call(at), knots[at].entries, sp, rng)
-				alike = found.is_empty()
-				for e: Dictionary in found:
-					from[knots[at].kind].erase(e)
-					knots[at].extra.append(e.merged({mark = "⌂", home = _take(keys, rng)}))
-		if alike:                             # nothing at all left is another thing: a passive signature can go without, at Foundation mostly
-			return false
-	return true
-
-
-## Every skill knot has a foreign Technique more for each step of the talent above the first.
-static func _talent(knots: Array, sp: NxMonster, rng: RandomNumberGenerator, talent: int) -> void:
-	var foreign := [] if talent < 2 else NxContent.foreign_skills(sp).map(_entry.bind("foreign"))
-	for at: int in UPGRADED:
-		for i in talent - 1:
-			for e: Dictionary in _take_other(foreign, knots[at].entries + knots[at].extra, sp, rng):
-				knots[at].extra.append(e.merged({mark = "★"}))
+	for stage in 4:
+		var key: String = _take(keys, rng)
+		var mine: Array = knots.slice(stage * NxContent.STEPS, (stage + 1) * NxContent.STEPS)
+		var found := false
+		for knot: Dictionary in mine:
+			if not found and knot.kind in ["skill", "mastery"]:
+				found = _fill(knot, pool if knot.kind == "skill" else masteries, knot.entries.size() + knot.extra.size() + 1, rng, key)
+		if found:
+			continue
+		var at := ORDER.find("up", stage * NxContent.STEPS)
+		for id: StringName in firsts:
+			if not found:
+				for e: Dictionary in _upgrade(id, knots[at], cards, sp, at, rng):
+					knots[at].extra.append(e.merged({mark = "⌂", home = key}))
+					found = true
+		for knot: Dictionary in knots.slice(0, at):      # nothing is left for those: for a skill it may have chosen before
+			for o: Dictionary in knot.entries + knot.extra:
+				if found or not cards.has(o.on):
+					continue
+				for e: Dictionary in _upgrade(o.on, knots[at], cards, sp, at, rng):
+					e.node = e.node.merged({needs = o.id, asks = o.name})
+					knots[at].extra.append(e.merged({mark = "⌂", home = key}))
+					found = true

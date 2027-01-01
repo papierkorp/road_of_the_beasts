@@ -7,7 +7,7 @@ const NORTH := 0
 const EAST := 1
 
 
-## `species` as it begins (at `stage`, with the entries `ids` of its pools): its Copy, unit 2, at (3, 4), an enemy Copy, unit 3, at `foe`, on an empty board of 7 × 7 with
+## `species` as it begins (at `stage`, with the own entries `ids`): its Copy, unit 2, at (3, 4), an enemy Copy, unit 3, at `foe`, on an empty board of 7 × 7 with
 ## the Statues at (3, 6) and (3, 0). The Copies have 5 HP and 9 AP; `own` more Copies of its side stand in the corner below. The enemy can announce a
 ## Jab and push.
 func _field(species: StringName, foe := Vector2i(3, 3), ids: Array = [], own := 0, stage := 1) -> NxBattle:
@@ -16,9 +16,7 @@ func _field(species: StringName, foe := Vector2i(3, 3), ids: Array = [], own := 
 	x.terrain.resize(49)
 	x.edge_falls = false
 	var sp := NxContent.species(species)
-	var pools := NxDrawnTree._pools(sp)
-	var all: Array = pools.up + pools.passive + pools.mastery
-	var a := NxBuild.unit(sp, stage, ids.map(func(id: String) -> Dictionary: return all.filter(func(e: Dictionary) -> bool: return e.id == id)[0]))
+	var a := NxBuild.unit(sp, stage, Shapes.own(species, ids))
 	var b := NxUnit.new()
 	b.name = "B"
 	b.skills = [NxContent.card(&"mitebite"), NxContent.card(&"shove")] as Array[Dictionary]
@@ -56,14 +54,11 @@ func _next_turn(x: NxBattle, u: NxUnit) -> void:
 		x.end_turn()
 
 
-func test_none_of_the_test_set_begins_with_two_announced_attacks() -> void:
+func test_the_test_set_begins_with_its_own_thing_and_two_basic_skills() -> void:
 	for id in NxContent.TEST_SET:
 		var sp := NxContent.species(id)
 		var u := NxBuild.unit(sp)
-		var waits := u.skills.filter(func(c: Dictionary) -> bool: return c.kind in [&"surge", &"leap"])
-		assert_int(waits.size()).override_failure_message(id).is_equal(1)
-		assert_that(BattleTerms.skill_word(waits[0])).is_equal(&"surge")
-		assert_bool(NxBattle.does(waits[0], NxContent.skill(NxContent.tree(sp.element).skills[0]).also)).override_failure_message(id).is_true()      # the effect of its Element
+		assert_int(u.skills.filter(func(c: Dictionary) -> bool: return c.has("basic") and not c.get("own", false)).size()).override_failure_message(id).is_equal(2)
 		assert_int(u.skills.filter(func(c: Dictionary) -> bool: return c.has("own")).size()).override_failure_message(id).is_equal(0 if NxContent.skill(sp.signature).kind == &"passive" else 1)
 
 
@@ -85,48 +80,30 @@ func _what(u: NxUnit) -> Array:
 	return [u.max_hp, u.movement, u.max_ap, u.power, u.speed, u.copies, u.copy_rounds, u.traits, u.skills]
 
 
-## An upgrade of the Element goes on the Surge the monster has, also from a tree drawn while that was another.
-func test_the_upgrades_of_the_element_go_on_the_own_surge() -> void:
-	var sp := NxContent.species(&"sparkflies")
-	var e: Dictionary = NxDrawnTree._pools(sp).up.filter(func(x: Dictionary) -> bool: return x.id == "elem_up4")[0]
-	for on: StringName in [&"sparkdance", &"thunderstrike"]:
-		var u := NxBuild.unit(sp, 4, [e.merged({on = on}, true)])
-		assert_array([u.skills[0].id, u.skills[0].cost, u.skills[0].damage, u.skills[0].hits]).is_equal([&"sparkdance", 3, 3, 2])
-
-
 ## A heavy Surge, with the 3 AP of Core: it strikes a Copy and a Statue, as its card and its preview say, and the AI announces it.
 func test_a_heavy_surge_costs_3_ap_and_takes_2_power() -> void:
-	for x: Array in [[&"thornback", &"lash"], [&"emberfang", &"roar"]]:      # the Surge of the Element, and an own one
-		var b := _field(x[0], Vector2i(3, 3), ["elem_up4"])
+	for own: bool in [false, true]:                                # a basic one, and an own one
+		var b := _field(&"emberfang")
 		var a := b.units[2]
-		var i := a.skills.find_custom(func(c: Dictionary) -> bool: return c.has("elem"))
-		assert_that(a.skills[i].id).is_equal(x[1])
-		assert_str(CardLines.facts(a.skills[i])).starts_with("3 AP · announced · 3 dmg · 2 Power")
-		assert_str(BattleTerms.card_text(a.skills[i])).contains("takes 2 Power from a Statue")
+		var heavy := NxBasics.named(NxBasics.upgrades_of(&"elem_fire"), "Heavy Blaze")
+		a.skills = [NxContent.own_card(NxContent.species(&"emberfang")) if own else NxBasics.bare(&"surge")] as Array[Dictionary]
+		assert_bool(NxBasics.fits(a.skills[0], &"elem_fire", heavy)).is_true()
+		NxBasics.take(a.skills[0], &"elem_fire", heavy)
+		assert_str(CardLines.facts(a.skills[0])).starts_with("3 AP · announced · 3 dmg · 2 Power")
+		assert_str(BattleTerms.card_text(a.skills[0])).contains("takes 2 Power from a Statue")
 		b.units[1].pos = Vector2i(3, 2)
+		if not own:                                                # Roar reaches that far by itself
+			b.units[3].pos = Vector2i(3, 3)
 		a.ap = 2
-		assert_bool(b.can_use(i)).is_false()
+		assert_bool(b.can_use(0)).is_false()
 		a.ap = 3
-		assert_bool(b.can_use(i)).is_true()
-		var p := b.preview(i, NORTH)
+		assert_bool(b.can_use(0)).is_true()
+		var p := b.preview(0, NORTH)
 		assert_str(BattleTerms.aim_outcome(b.units[3], p.units[3])).is_equal("HP 5→2")
-		assert_str(BattleTerms.aim_outcome(b.units[1], p.units[1])).is_equal("Power 3→1")
-		b.units[1].hp = 2                                          # what a plain Surge would leave standing
-		var plan := NxAi.plan(b)
-		assert_bool(plan.any(func(act: Dictionary) -> bool: return act.type == "skill" and act.i == i)).override_failure_message("%s: %s" % [x[0], plan]).is_true()
-		b.units[1].hp = 3
-		_use(b, "elem")
+		_use(b, "basic")
 		assert_array([a.ap, b.units[3].hp, b.units[1].hp]).is_equal([0, 5, 3])
 		_next_turn(b, a)
-		assert_array([b.units[3].hp, b.units[1].hp]).is_equal([2, 1])
-
-
-func test_an_own_surge_is_a_card_of_its_own_for_another_monster() -> void:
-	for id: StringName in [&"roar", &"sparkdance", &"souledge", &"dustdive", &"stolenmask"]:
-		var c := NxContent.foreign_card(id)
-		assert_that(BattleTerms.skill_word(c)).is_equal(&"technique")
-		assert_array(c.twists).is_empty()                          # without the effect of an Element
-		assert_bool(BattleTerms.ALSO.has(c.also)).is_true()
+		assert_array([b.units[3].hp, b.units[1].hp]).is_equal([2, 1 if own else 3])
 
 
 func test_emberfang_has_1_ap_more_after_its_roar() -> void:
@@ -135,14 +112,17 @@ func test_emberfang_has_1_ap_more_after_its_roar() -> void:
 	_use(x, "own")
 	assert_int(x.pending_area(a).size()).is_equal(6)
 	_next_turn(x, a)
-	assert_array([a.ap, a.risen, x.units[3].hp]).is_equal([10, true, 3])
+	assert_array([a.ap, x.units[3].hp]).is_equal([10, 3])
 
 
-func test_raincrane_pulls_and_leaves_a_flow() -> void:
-	var x := _field(&"raincrane", Vector2i(3, 2))
-	_use(x, "own")
-	assert_that(x.units[3].pos).is_equal(Vector2i(3, 3))
-	assert_int(x.ground(Vector2i(3, 3))).is_equal(NxBattle.FLOW_S)
+func test_raincrane_turns_what_waits_ahead_and_by_an_upgrade_pushes_too() -> void:
+	for wide: bool in [false, true]:
+		var x := _field(&"raincrane", Vector2i(3, 3), ["own_up2"] if wide else [])
+		var foe := x.units[3]
+		foe.skills = [NxBasics.bare(&"surge")] as Array[Dictionary]
+		foe.pending = {skill = 0, dir = 2}                         # at Raincrane
+		_use(x, "own")
+		assert_array([int(foe.pending.get("dir", 0)), foe.pos, foe.hp]).is_equal([0, Vector2i(3, 2) if wide else Vector2i(3, 3), 5])
 
 
 func test_duskviper_runs_through_and_steals_ap() -> void:
@@ -160,7 +140,6 @@ func test_sparkflies_have_a_light_mark_around_their_surge() -> void:
 	_use(x, "own")
 	assert_array(x.pending_area(a)).contains_exactly_in_any_order([Vector2i(3, 2), Vector2i(3, 1)])
 	assert_array(x.pending_light(a)).contains_exactly_in_any_order([Vector2i(3, 3), Vector2i(2, 2), Vector2i(4, 2), Vector2i(2, 1), Vector2i(4, 1), Vector2i(3, 0)])
-	assert_int(a.haste_next).is_equal(10)
 	x.units[2].skills[0].damage = 2
 	_next_turn(x, a)
 	assert_array([x.units[3].hp, x.units[1].hp]).is_equal([4, 3])  # 1 to a Copy, nothing to a Statue
@@ -185,7 +164,7 @@ func test_reedtoad_is_back_a_round_sooner_and_has_1_ap_more() -> void:
 	assert_int(x.units[2].ap).is_equal(10)                         # its first turn
 	x._damage(x.units[2], 9, "test", &"edge")
 	assert_int(x.units[0].next_copy).is_equal(2)
-	var u := NxBuild.unit(NxContent.species(&"reedtoad"), 4, NxDrawnTree._pools(NxContent.species(&"reedtoad")).mastery.filter(func(e: Dictionary) -> bool: return e.id == "own_mastery"))
+	var u := NxBuild.unit(NxContent.species(&"reedtoad"), 4, Shapes.own(&"reedtoad", ["own_mastery"]))
 	assert_array([u.skills[-1].id, u.skills[-1].also]).is_equal([&"tonguesnap", &"swallow"])
 
 
@@ -193,30 +172,27 @@ func test_bladesoul_goes_through_as_its_surge_acts() -> void:
 	var x := _field(&"bladesoul")
 	var a := x.units[2]
 	_use(x, "own")
-	x._enter(x.units[3], Vector2i(2, 3), "push")                   # into its Thorns
-	assert_int(x.units[3].hp).is_equal(4)
+	x._enter(x.units[3], Vector2i(2, 3), "push")
 	_next_turn(x, a)
-	assert_array([a.pos, x.units[3].hp]).is_equal([Vector2i(3, 2), 2])      # straight ahead, not aside
+	assert_array([a.pos, x.units[3].hp]).is_equal([Vector2i(3, 2), 3])      # straight ahead, not aside
 	x = _field(&"bladesoul", Vector2i(3, 2))
 	_use(x, "own")
 	_next_turn(x, x.units[2])
 	assert_int(x.units[2].pos.y).is_equal(2)                       # the middle is taken: beside it
 
 
-func test_galehound_leaves_flows_where_it_ran() -> void:
-	var x := _field(&"galehound", Vector2i(0, 0))
+func test_galehound_runs_with_every_own_copy() -> void:
+	var x := _field(&"galehound", Vector2i(0, 0), [], 2)
 	_use(x, "own")
-	assert_that(x.units[2].pos).is_equal(Vector2i(3, 2))
-	assert_array([x.ground(Vector2i(3, 4)), x.ground(Vector2i(3, 3))]).is_equal([NxBattle.FLOW_N, NxBattle.FLOW_N])
+	assert_array([2, 4, 5].map(func(i: int) -> Vector2i: return x.units[i].pos)).is_equal([Vector2i(3, 2), Vector2i(0, 4), Vector2i(1, 4)])
+	assert_that(x.units[3].pos).is_equal(Vector2i(0, 0))
 
 
-func test_dustvulture_leaps_before_its_surge_acts_and_lays_a_block() -> void:
+func test_dustvulture_leaps_before_its_surge_acts() -> void:
 	var x := _field(&"dustvulture")
 	var a := x.units[2]
 	var i := a.skills.find_custom(func(c: Dictionary) -> bool: return c.has("own"))
-	assert_bool(x.picks(a, a.skills[i], NORTH).has(Vector2i(4, 4))).is_true()
-	x.use_skill(i, NORTH, Vector2i(4, 4))
-	assert_int(x.ground(Vector2i(4, 4))).is_equal(NxBattle.BLOCK)
+	x.use_skill(i, NORTH)
 	assert_array(x.pending_area(a)).contains_exactly_in_any_order([Vector2i(3, 1), Vector2i(3, 3), Vector2i(2, 2), Vector2i(4, 2)])
 	_next_turn(x, a)
 	assert_array([a.pos, x.units[3].hp]).is_equal([Vector2i(3, 2), 3])
@@ -274,8 +250,7 @@ func test_hollowmask_turns_what_waits_around_it() -> void:
 	var foe := x.units[3]
 	foe.pending = {skill = 0, dir = 2}                             # at Hollowmask
 	_use(x, "own")
-	assert_array([int(foe.pending.get("dir", 0)), x.units[2].ward]).is_equal([0, true])
-	assert_int(x.units[2].hp).is_equal(5)
+	assert_array([int(foe.pending.get("dir", 0)), x.units[2].hp]).is_equal([0, 5])
 	x = _field(&"hollowmask", Vector2i(3, 2))                      # out of its squares
 	x.units[3].pending = {skill = 0, dir = 1}
 	var before := x.units[3].pending

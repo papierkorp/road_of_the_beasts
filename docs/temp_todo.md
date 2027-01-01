@@ -20,23 +20,21 @@ State of 2027-01-01 on `main`, nothing pushed. Read T132 first, then T131, T130 
 
 - **Goal:** tactical 3 vs 3 of 2–4 rounds, two ways to win, 128 distinct monsters and the Void, lasting growth with the inner world.
 - **Battle:** announce and push, 3 vs 3 on 7 × 7, no healing, auras or traps, Movement per turn, loss with the last Statue, Statues as ghosts, growth never adds a rule to the battle. One Copy and Kin/Element stay open.
-- **The skill kit** (T131) is built for the Elements, the Kins, their Techniques and the 16 monsters of Random Battle; the other 113 keep their old own skills. Not played.
+- **Basic skills and upgrades** (T130) are built for all 129 species, not played: five basic skills, 16 pools and the Void's, the draw of the tree, start with 2 HP and 2 Power as a trial. The old Techniques lie unused in the data.
 - **The drawn tree** is the only growth, for all 129 species, a trial (T127). Not played.
 - **The Qi Garden** is the feng shui of the inner world (T132), built, not played. “Find (trial)” stands for the overworld.
-- **Prototype:** Skill Kit (main menu); nothing reads it.
+- **Skill Kit** (main menu) puts a card of the game together from the same data.
 - **An [independent review](analyses/2027-01-01-independent-design-review.md)** is answered: growth stays tied to the home, 32 species to test, 128 the goal ([decisions.md](decisions.md)).
 - **Who loses its home loses its choices** is built (T132), not played.
-- **The knots of the tree** are built (T130), not played: no effect twice, late upgrades of different skills, upgrades of learned Techniques (●), talent as 2, 3 or 4 entries.
 - **The overworld waits** until battle, growth and inner world stand.
 - **Without effect for now:** Training Ground, Lotus Pool and very good feng shui give a monster nothing (T127, T130).
 - **World:** eight regions as landscapes; seven apes, Emberscorpions and Dustcentipedes have stand-in bodies and pictures, their prompts are written (T128).
 - **Measured:** S090, the effects of the kit on one Surge, in a copy. Nothing earlier compares with the present state.
-- **Godot 4.8 headless:** gdUnit 303 of 303.
+- **Godot 4.8 headless:** gdUnit 318 of 318.
 - **Next, in this order:**
-  1. **Agent:** build the [draft](analyses/2027-01-01-basic-skills-draft.md) of basic skills and 16 pools (T130); start with 2 HP and 2 Power as a trial, not decided. Random Battles wait for it.
-  2. **User:** about ten Random Battles, half at rank 3 and half at rank 12, several with the same team (T131, T127, T123); the inner world with the vein (T132).
-  3. **User:** the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
-  4. **Agent:** after the battles 16 more monsters for the test; the tamer for the new system, with the user; the free step after an announcement in the hint of the battle (T131, T127).
+  1. **User:** about ten Random Battles, half at rank 3 and half at rank 12, several with the same team (T131, T127, T123); the inner world with the vein (T132).
+  2. **User:** the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
+  3. **Agent:** after the battles 16 more monsters for the test; the tamer for the new system, with the user; the free step after an announcement in the hint of the battle (T131, T127).
 - **Not looked through:** T74. T86, T90, T91, T93 and T107 still speak of arrays, zones and homes of 8 squares; T87 and T96 may refer to older progression.
 
 ## Open Questions for the User

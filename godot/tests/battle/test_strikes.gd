@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## The Strikes of the Kins (docs/battle/monsters.md §1): one test for each, what they leave alone and what holds their damage.
 
+const Shapes := preload("res://tests/battle/shapes.gd")
 const NORTH := 0
 
 
@@ -15,7 +16,7 @@ func _monster(name: String, speed: int, skills: Array) -> NxUnit:
 	u.power = 3
 	for id: StringName in skills:
 		u.skills.append(NxContent.card(id))
-		u.skills[-1].strike = NxContent.kin_ids().any(func(k: StringName) -> bool: return NxContent.tree(k).strike == id)
+		u.skills[-1].strike = id in Shapes.STRIKES
 	return u
 
 
@@ -47,8 +48,8 @@ func _lost(x: NxBattle) -> Array:
 
 
 func test_every_kin_has_one_for_2_ap_once_a_turn() -> void:
-	for k in NxContent.kin_ids():
-		var x := _duel(NxContent.tree(k).strike, [Vector2i(3, 3)])
+	for k in Shapes.STRIKES:
+		var x := _duel(k, [Vector2i(3, 3)])
 		assert_int(x.cost_of(x.units[2], 0)).is_equal(2)
 		x.use_skill(0, NORTH)
 		assert_array(_lost(x)).override_failure_message(k).is_equal([1])
@@ -58,16 +59,16 @@ func test_every_kin_has_one_for_2_ap_once_a_turn() -> void:
 
 
 func test_a_living_copy_protects_its_statue_from_every_strike() -> void:
-	for k in NxContent.kin_ids():
-		var x := _duel(NxContent.tree(k).strike, [Vector2i(0, 0)])
+	for k in Shapes.STRIKES:
+		var x := _duel(k, [Vector2i(0, 0)])
 		x.units[2].pos = Vector2i(3, 1)
 		x.use_skill(0, NORTH)
 		assert_array([x.units[1].hp, x.units[1].pos]).override_failure_message(k).is_equal([3, Vector2i(3, 0)])
 
 
 func test_every_kin_strike_takes_exactly_one_power_while_exposed() -> void:
-	for k in NxContent.kin_ids():
-		var x := _duel(NxContent.tree(k).strike, [Vector2i(0, 0)])
+	for k in Shapes.STRIKES:
+		var x := _duel(k, [Vector2i(0, 0)])
 		x.units[2].pos = Vector2i(3, 1)
 		x.units[2].skills[0].damage = 3
 		x._damage(x.units[3], 9, "Copy falls", &"edge")
@@ -237,8 +238,8 @@ func test_only_the_card_of_a_strike_raises_its_damage() -> void:
 
 
 func test_the_ai_uses_a_strike() -> void:
-	for k in NxContent.kin_ids():
-		var x := _duel(NxContent.tree(k).strike, [Vector2i(3, 3)])
+	for k in Shapes.STRIKES:
+		var x := _duel(k, [Vector2i(3, 3)])
 		x.units[3].hp = 1
 		for act in NxAi.plan(x, NxAi.HARD, NxAi.HUNTER):
 			NxAi.act(x, act)

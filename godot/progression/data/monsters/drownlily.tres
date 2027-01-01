@@ -13,5 +13,6 @@ kin = &"kin_flora"
 element = &"elem_water"
 signature = &"lilymoat"
 speed = 39
+first = &"surge"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Drowning Pond", "effect": "trait", "value": "drown"}, {"name": "Floating Leaves", "effect": "trait", "value": "flowfed"}])
-ways = Array[Dictionary]([{"name": "Marsh", "text": "Takes root and whips who comes within two squares.", "stats": ["ap", "hp", "movement"], "wants": ["learn_takeroot", "strike_up1", "strike_up3", "kin_up2", "strike_up2", "kin_passive", "art_eager", "learn_runner", "own_up1", "own_mastery2"]}, {"name": "Flood", "text": "Turns the Flows round its Statue against everyone.", "stats": ["hp", "power", "ap"], "wants": ["learn_hightide", "learn_takeroot", "own_up1", "elem_up2", "elem_up1", "elem_statue", "art_reserve", "elem_up4", "own_mastery"]}])

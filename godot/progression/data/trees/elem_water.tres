@@ -6,7 +6,10 @@
 script = ExtResource("1")
 id = &"elem_water"
 display_name = "Water"
-special = "Ahead, and it leaves Flows the way it goes. Its Techniques lay Flows and turn them all."
-skills = Array[StringName]([&"wave", &"hightide", &"rivulet"])
-statue_trait = &"wrath"
-upgrades = Array[Dictionary]([{"name": "Long Current", "effect": "twist", "value": "flowfar", "speed": 2}, {"name": "Lasting Undertow", "effect": "twist", "value": "undertow"}, {"name": "Fierce Water", "effect": "damage", "value": 1, "speed": -2}, {"name": "Heavy Water", "effect": "heavy", "value": 1}])
+special = "It leaves the ground moving."
+mark = {"name": "Flowing", "on": {"strike": {"flow": 1}, "surge": {"flow": 1}, "push": {"flow": 1}, "pull": {"flow": 1}, "move": {"flow": 1}}}
+second = {"name": "Flowing II", "on": {"strike": {"flow": 1}, "surge": {"flow": 1}, "push": {"flow": 1}, "pull": {"flow": 1}, "move": {"flow": 1}}}
+extras = Array[Dictionary]([{"name": "Spray", "on": {"strike": {"shape": "long"}}}, {"name": "Long Wave", "on": {"surge": {"shape": "long"}}}, {"name": "Breaker", "on": {"push": {"shape": "wide"}}}, {"name": "Ride", "on": {"move": {"ride": 1}}}])
+cards = Array[StringName]([&"rivulet"])
+passives = Array[StringName]([&"wetfeet"])
+masteries = Array[Dictionary]([{"name": "High Tide", "text": "teaches High Tide: it turns every Flow one way", "effect": "learn", "value": "hightide"}, {"name": "Flood", "text": "every Surge is one size larger", "on": {"surge": {"bigger": 1}}}])

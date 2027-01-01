@@ -13,4 +13,6 @@ kin = &"kin_scaled"
 element = &"elem_earth"
 signature = &"bouldershell"
 speed = 38
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Rolling Boulder", "effect": "trait", "value": "trample", "more": [{"effect": "movement", "value": 1}]}, {"name": "Mountain Shell", "effect": "trait", "value": "heavy"}])

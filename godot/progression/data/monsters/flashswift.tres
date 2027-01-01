@@ -13,4 +13,6 @@ kin = &"kin_winged"
 element = &"elem_thunder"
 signature = &"blindingflash"
 speed = 67
+first = &"strike"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "White Sky", "effect": "trait", "value": "blindall"}, {"name": "First Flash", "effect": "trait", "value": "eager"}])

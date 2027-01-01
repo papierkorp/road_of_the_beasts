@@ -13,4 +13,6 @@ kin = &"kin_aquatic"
 element = &"elem_water"
 signature = &"riptide"
 speed = 40
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Feast", "effect": "trait", "value": "feast"}, {"name": "Spawning Pool", "effect": "copies", "value": 1}])

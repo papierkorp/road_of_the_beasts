@@ -13,4 +13,6 @@ kin = &"kin_scaled"
 element = &"elem_wood"
 signature = &"uncoiling"
 speed = 46
+first = &"surge"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Root Coils", "effect": "trait", "value": "braced"}, {"name": "Spring Coil", "effect": "trait", "value": "uncoilap"}])

@@ -13,4 +13,6 @@ kin = &"kin_void"
 element = &""
 signature = &"voidgaze"
 speed = 17
+first = &"strike"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Unblinking", "effect": "trait", "value": "evasive"}, {"name": "Event Horizon", "effect": "trait", "value": "clamshut", "more": [{"effect": "twist", "value": "pilfer"}]}])

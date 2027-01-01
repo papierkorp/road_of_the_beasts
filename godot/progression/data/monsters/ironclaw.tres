@@ -13,4 +13,6 @@ kin = &"kin_aquatic"
 element = &"elem_metal"
 signature = &"pincer"
 speed = 43
+first = &"surge"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Vise", "effect": "also", "value": "vise"}, {"name": "Barbed Claws", "effect": "trait", "value": "grip"}])

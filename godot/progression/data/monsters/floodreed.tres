@@ -13,4 +13,6 @@ kin = &"kin_flora"
 element = &"elem_water"
 signature = &"reedmaze"
 speed = 38
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Choking Reeds", "effect": "twist", "value": "hold"}, {"name": "Spring Flood", "effect": "copy_rounds", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])

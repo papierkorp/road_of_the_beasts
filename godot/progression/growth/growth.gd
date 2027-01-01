@@ -2,7 +2,7 @@ class_name Growth
 extends RefCounted
 ## How a monster (docs/battle/monsters.md §6) and the tamer (tamer.md §2) grow. `NxBuild` makes the fighter.
 ##
-## One who grows is a Dictionary. A monster: {species, talent: 1 to 3, tree: drawn once (`NxDrawnTree`), rank: 0 to `MAX_RANK`,
+## One who grows is a Dictionary. A monster: {species, talent: 1 to 3, start: the two cards it began with (`NxBasics.start`), tree: drawn once (`NxDrawnTree`), rank: 0 to `MAX_RANK`,
 ## a choice for each, choices: the entries taken, one a knot from the first on, preset: the way it follows, if it does, build: 0 or 1,
 ## which of its two builds it has now, other: the other one {choices, preset}, heart: it is bound to the Heart of the World}.
 ## The tamer: {tamer = true, rank: its steps from 0, skills: learned, nodes: id → "", rises: both in the order learned, carried: the
@@ -22,10 +22,16 @@ const TAMER_RISES := 1
 ## Skills a tamer carries into a battle and skills it may use in one, by stage.
 const TAMER_SLOTS: Array[int] = [1, 2, 2, 3]
 const TAMER_ACTIONS: Array[int] = [1, 1, 2, 2]
+## Passives a monster can choose, its own things apart.
+const PASSIVES := 3
+## The two ways to play a monster written down: what one wants most, by the basic skill an entry is or changes, by `own` (its own thing),
+## `card` (another skill) or `passive`; `stats` likewise for its body.
+const WAYS: Array[Dictionary] = [
+	{name = "Hunter", text = "Goes after Copies: Strikes, and what brings it to them.", stats = ["ap", "movement", "hp", "power"], wants = ["strike", "pull", "push", "move", "own", "card", "passive", "surge"]},
+	{name = "Besieger", text = "Announces at Statues and lasts while it waits.", stats = ["hp", "power", "ap", "movement"], wants = ["surge", "own", "card", "push", "passive", "pull", "strike", "move"]},
+]
 ## Passives of the tamer only a player can use.
 const FOR_PLAYERS: Array[String] = ["quick", "slot"]
-## The preset of a monster at random whose species has no ways written down.
-const RANDOM_CHOICES := "Random choices"
 
 
 static func is_tamer(g: Dictionary) -> bool:
@@ -91,8 +97,21 @@ static func trim(g: Dictionary) -> void:
 static func fresh(species: StringName, rng: RandomNumberGenerator, rank := 0, talent := 0) -> Dictionary:
 	if talent == 0:
 		talent = random_talent(rng)
-	return {species = species, talent = talent, tree = NxDrawnTree.draw(NxContent.species(species), rng, talent),
+	var sp := NxContent.species(species)
+	var start := NxBasics.start(sp, rng)
+	return {species = species, talent = talent, start = start, tree = NxDrawnTree.draw(sp, rng, talent, start),
 			rank = clampi(rank, 0, MAX_RANK), choices = []}
+
+
+## A monster as it was kept: one from before the basic skills has neither its start nor a tree of today and gets both drawn. Its rank (12 at
+## most), its talent and its bond to the Heart stay, its choices are open.
+static func kept(g: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
+	if g.has("start"):
+		return g
+	var out := fresh(g.species, rng, g.get("rank", 0), g.get("talent", 0))
+	if g.get("heart", false):
+		out.heart = true
+	return out
 
 
 ## The talent of a new monster: 1 to 3, the higher the rarer.
@@ -104,12 +123,10 @@ static func tree_locked(entry: Dictionary, fits: Dictionary) -> bool:
 	return entry.has("home") and not fits.get("home", false)
 
 
-## The Technique an upgrade waits for, by name, or "": nobody takes one for what it has not chosen.
+## The entry an upgrade waits for, by name, or "": nobody takes one for what it has not chosen.
 static func tree_needs(g: Dictionary, entry: Dictionary) -> String:
 	var id: String = entry.node.get("needs", "")
-	if id == "" or g.choices.any(func(e: Dictionary) -> bool: return e.id == id):
-		return ""
-	return g.tree.reduce(func(all: Array, k: Dictionary) -> Array: return all + k.entries, []).filter(func(e: Dictionary) -> bool: return e.id == id)[0].name
+	return "" if id == "" or g.choices.any(func(e: Dictionary) -> bool: return e.id == id) else entry.node.asks
 
 
 ## Why `entry` cannot be taken now, or "".
@@ -123,8 +140,8 @@ static func tree_why(g: Dictionary, entry: Dictionary, fits := {}) -> String:
 		return "needs " + HOME
 	if tree_needs(g, entry) != "":
 		return "needs " + tree_needs(g, entry)
-	if entry.side == "foreign" and g.choices.any(func(e: Dictionary) -> bool: return e.side == "foreign"):
-		return "it has its foreign entry"
+	if entry.kind == "passive" and knot.kind == "skill" and g.choices.filter(func(e: Dictionary) -> bool: return e.kind == "passive").size() >= PASSIVES:
+		return "it has %d passives" % PASSIVES
 	return ""
 
 
@@ -165,26 +182,21 @@ static func change_build(g: Dictionary) -> void:
 	g.build = 1 - int(g.get("build", 0))
 
 
-## Chooses anew the way `k` its species has written down, as far as its rank goes: at each knot what the way wants most of
-## what this individual was offered.
+## Chooses anew the way `k` (`WAYS`), as far as its rank goes: at each knot what the way wants most of what this individual was offered.
 static func follow(g: Dictionary, k: int) -> void:
-	var way: Dictionary = NxContent.species(g.species).ways[k]
 	g.choices.clear()
 	while left(g) > 0:
 		var options := tree_options(g)
-		var ranks := options.map(_wanted.bind(way, k))
+		var ranks := options.map(_wanted.bind(WAYS[k]))
 		tree_take(g, options[ranks.find(ranks.min())])
-	g.preset = way.name
+	g.preset = WAYS[k].name
 
 
-## The place of an entry among the wishes of a way, the lowest first; what is not named goes by its pool, the upgrade of a Technique last.
-static func _wanted(e: Dictionary, way: Dictionary, k: int) -> int:
-	var named: Array = way.stats if e.kind == "stat" else way.wants
-	if named.has(e.id):
-		return named.find(e.id)
-	if e.node.get("needs", "") != "":
-		return named.size() + 5
-	return named.size() + 1 + (["kin", "own", "elem", "foreign"] if k == 0 else ["elem", "own", "kin", "foreign"]).find(e.side)
+## The place of an entry among the wishes of a way, the lowest first.
+static func _wanted(e: Dictionary, way: Dictionary) -> int:
+	if e.kind == "stat":
+		return way.stats.find(e.id)
+	return way.wants.find("own" if e.side == "own" and e.kind != "passive" else e.kind if e.kind == "passive" else e.node.get("basic", "card"))
 
 
 ## Makes the choices left at random.
@@ -192,17 +204,12 @@ static func choose_random(g: Dictionary, rng: RandomNumberGenerator) -> void:
 	while left(g) > 0:
 		var options := tree_options(g)
 		tree_take(g, options[rng.randi_range(0, options.size() - 1)])
-	g.preset = RANDOM_CHOICES
 
 
-## A monster drawn for a battle: it follows one of its ways, if any are written down.
+## A monster drawn for a battle: it follows one of the two ways.
 static func random_monster(species: StringName, rank: int, rng: RandomNumberGenerator) -> Dictionary:
 	var g := fresh(species, rng, rank)
-	var ways := NxContent.species(species).ways.size()
-	if ways > 0:
-		follow(g, rng.randi_range(0, ways - 1))
-	else:
-		choose_random(g, rng)
+	follow(g, rng.randi_range(0, WAYS.size() - 1))
 	return g
 
 

@@ -13,4 +13,6 @@ kin = &"kin_stone"
 element = &"elem_metal"
 signature = &"cornerblades"
 speed = 25
+first = &"strike"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Planted Swords", "effect": "twist", "value": "omen"}, {"name": "Edge of Stone", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}], "speed": -3}])

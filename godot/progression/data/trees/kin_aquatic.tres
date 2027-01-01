@@ -6,9 +6,9 @@
 script = ExtResource("1")
 id = &"kin_aquatic"
 display_name = "Aquatic"
-special = "Pulls: one from afar, all around it at once, and it takes who it holds along."
-passive = &"suction"
-strike = &"dragbite"
-strike_upgrades = Array[Dictionary]([{"name": "Long Jaws", "effect": "wider", "value": 1}, {"name": "Deep Bite", "effect": "damage", "value": 1, "speed": -2}, {"name": "Firm Bite", "effect": "damage", "value": 1}])
-skills = Array[StringName]([&"clawgrip", &"eddy", &"drag"])
-upgrades = Array[Dictionary]([{"name": "Strong Pull", "effect": "push", "value": 1}, {"name": "Dragging Jaws", "effect": "twist", "value": "tow"}])
+special = "It draws others in."
+mark = {"name": "Dragging", "on": {"strike": {"shape": "long", "first": 1, "pull": 1}, "surge": {"shape": "long", "pull": 1}, "pull": {"shape": "long", "pull": 1}, "move": {"tow": 1}}}
+second = {"name": "Dragging II", "on": {"strike": {"shape": "long", "pull": 1}, "surge": {"shape": "long", "pull": 1}, "pull": {"shape": "long", "pull": 1}, "move": {"reach": 1}}}
+extras = Array[Dictionary]([{"name": "Snap", "on": {"strike": {"damage": 1}}}, {"name": "Undertow", "on": {"surge": {"damage": 1}}}, {"name": "Surf", "on": {"push": {"shape": "around"}}}, {"name": "Eddy", "on": {"pull": {"shape": "around"}}}, {"name": "Dive", "on": {"move": {"through": 1}}}])
+passives = Array[StringName]([&"suction"])
+masteries = Array[Dictionary]([{"name": "Maelstrom", "text": "every pull moves 1 further", "on": {"strike": {"more_pull": 1}, "surge": {"more_pull": 1}, "pull": {"more_pull": 1}}}, {"name": "Long Jaws", "text": "every Strike and every Surge reaches 1 square further", "on": {"strike": {"further": 1}, "surge": {"further": 1}}}])

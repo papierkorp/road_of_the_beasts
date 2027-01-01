@@ -13,4 +13,6 @@ kin = &"kin_swarm"
 element = &"elem_thunder"
 signature = &"chorus"
 speed = 78
+first = &"strike"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Close Choir", "effect": "trait", "value": "choir"}, {"name": "Full Choir", "effect": "copies", "value": 1}])

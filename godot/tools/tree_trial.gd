@@ -14,13 +14,17 @@ func _initialize() -> void:
 	var count := maxi(2, int(a[0])) if a.size() > 0 else 100
 	rng.seed = int(a[1]) if a.size() > 1 else 1
 	for talent in range(1, 4):
-		_show(NxDrawnTree.draw(NxContent.species(&"emberfang"), rng, talent), talent)
+		_show(_drawn(NxContent.species(&"emberfang"), talent), talent)
 	print("ROW | species | entries alike in two trees | knots chosen otherwise: copies, statues, chance | copies against statues in one tree | builds in %d by chance | stats differ by | category groups differ by | passives mean, most | actives mean, most" % count)
 	var all := []
 	for id in NxContent.TEST_SET:
 		all.append(_measure(NxContent.species(id), count))
 	print("MEAN ", range(all[0].size()).map(func(k: int) -> String: return "%.2f" % (all.reduce(func(s: float, r: Array) -> float: return s + r[k], 0.0) / all.size())))
 	quit()
+
+
+func _drawn(sp: NxMonster, talent: int) -> Array:
+	return NxDrawnTree.draw(sp, rng, talent, NxBasics.start(sp, rng))
 
 
 ## Which entry a player takes who hunts Copies, who hunts Statues, or who takes any.
@@ -75,7 +79,7 @@ func _shift(a: Dictionary, b: Dictionary) -> float:
 
 
 func _measure(sp: NxMonster, count: int) -> Array:
-	var trees := range(count).map(func(_k: int) -> Array: return NxDrawnTree.draw(sp, rng, 1))
+	var trees := range(count).map(func(_k: int) -> Array: return _drawn(sp, 1))
 	var builds := {}
 	for i in INTENTS:
 		builds[i] = trees.map(func(t: Array) -> Array: return _build(t, i))

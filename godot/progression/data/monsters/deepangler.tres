@@ -13,4 +13,6 @@ kin = &"kin_aquatic"
 element = &"elem_water"
 signature = &"lurelight"
 speed = 48
+first = &"surge"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Waiting Jaws", "effect": "trait", "value": "jaws"}, {"name": "Strong Line", "effect": "trait", "value": "juggernaut"}])

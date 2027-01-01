@@ -13,4 +13,6 @@ kin = &"kin_winged"
 element = &"elem_fire"
 signature = &"ashtalons"
 speed = 64
+first = &"surge"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Ember Sight", "effect": "trait", "value": "bloodscent"}, {"name": "Twin Talons", "effect": "also", "value": "twice"}])

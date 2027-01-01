@@ -6,7 +6,10 @@
 script = ExtResource("1")
 id = &"elem_metal"
 display_name = "Metal"
-special = "Broad, and nobody gets in unhurt: who runs or is moved into its Surge while it waits is hurt. Its Techniques sharpen that, or hurt who comes beside it."
-skills = Array[StringName]([&"needles", &"barbs", &"quills"])
-statue_trait = &"retaliation"
-upgrades = Array[Dictionary]([{"name": "Sharpened Steel", "effect": "twist", "value": "sharper"}, {"name": "Vast Steel", "effect": "wider", "value": 1, "speed": -1}, {"name": "Fierce Steel", "effect": "damage", "value": 1, "speed": -2}, {"name": "Heavy Steel", "effect": "heavy", "value": 1}])
+special = "It hurts who comes near."
+mark = {"name": "Thorned", "on": {"strike": {"thorns": 1}, "surge": {"thorns": 1}, "push": {"thorns": 1}, "pull": {"thorns": 1}, "move": {"thorns": 1}}}
+second = {"name": "Thorned II", "on": {"strike": {"thorns": 1}, "surge": {"thorns": 1}, "push": {"thorns": 1}, "pull": {"thorns": 1}, "move": {"thorns": 1}}}
+extras = Array[Dictionary]([{"name": "Edge", "on": {"strike": {"damage": 1}}}, {"name": "Barbs", "on": {"surge": {"barbs": 1}}}, {"name": "Lever", "on": {"push": {"push": 1}}}, {"name": "Long Hook", "on": {"pull": {"shape": "long"}}}])
+cards = Array[StringName]([&"quills"])
+passives = Array[StringName]([&"burrs"])
+masteries = Array[Dictionary]([{"name": "Iron Garden", "text": "its Thorns never end", "effect": "trait", "value": "irongarden"}, {"name": "Honed", "text": "every Strike and all its Thorns deal 1 damage more", "on": {"surge": {"more_thorns": 1}, "push": {"more_thorns": 1}, "pull": {"more_thorns": 1}, "move": {"more_thorns": 1}, "strike": {"damage": 1, "more_thorns": 1}}}])

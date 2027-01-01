@@ -745,10 +745,8 @@ func test_a_battle_needs_nothing_but_its_setup() -> void:
 func _duel(skills: Array, traits: Array = [], copies := 1) -> NxBattle:
 	var m := _monster("A", 3, [], maxi(2, copies), copies)
 	for id: StringName in skills:
-		m.skills.append(NxContent.card(id) if NxContent.skill(id) != null else _card(id))
-		var kin: bool = id in NxContent.kin_ids().reduce(func(all: Array, k: StringName) -> Array: return all + NxContent.tree(k).skills, [])
-		var elem: bool = id in NxContent.element_ids().map(func(k: StringName) -> StringName: return NxContent.tree(k).skills[0])
-		m.skills[-1].merge({kin = kin, elem = elem}, true)
+		m.skills.append(NxContent.card(id) if NxContent.skill(id) != null and id != &"push" else _card(id))
+		m.skills[-1].merge({kin = id in Shapes.OF_KINS, elem = id in Shapes.SURGES}, true)
 	Shapes.small(m)
 	m.traits.assign(traits)
 	m.max_ap = 9
@@ -1126,12 +1124,9 @@ func test_wind_steps_on_after_it_is_announced_and_its_squares_go_along() -> void
 	assert_bool(x.active() == a).is_false()
 
 
-## A monster as it grows, at Foundation, with the entries `ids` of its pools learned, against one that stands in the corner.
+## A monster as it grows, at Foundation, with the own entries `ids` learned, against one that stands in the corner.
 func _grown(species: StringName, ids: Array) -> NxBattle:
-	var pools := NxDrawnTree._pools(NxContent.species(species))
-	var all: Array = pools.up + pools.passive + pools.mastery
-	var choices := ids.map(func(id: String) -> Dictionary: return all.filter(func(e: Dictionary) -> bool: return e.id == id)[0])
-	var a := NxBuild.monster({species = species, rank = 3, choices = choices})
+	var a := NxBuild.unit(NxContent.species(species), 2, Shapes.own(species, ids))
 	a.speed = 100
 	var b := _monster("B", 1, [&"push"])
 	for m: NxUnit in [a, b]:
@@ -1142,36 +1137,15 @@ func _grown(species: StringName, ids: Array) -> NxBattle:
 	return x
 
 
-func test_the_free_step_of_wind_and_gliding_wind() -> void:
-	var elem := func(c: Dictionary) -> bool: return c.has("elem")
-	var x := _grown(&"galehound", [])
-	var u := x.units[2]
-	var pace := u.pace
-	x.use_skill(u.skills.find_custom(elem), 0)
-	assert_array([x.active().index, u.free_steps, x.can_step(1)]).is_equal([2, 1, true])
-	x.step(1)                                                      # one, and the turn is over
-	assert_array([u.pos, u.pace, u.free_steps, x.active().index]).is_equal([Vector2i(4, 4), pace, 0, 3])
-	x = _grown(&"galehound", [])                                   # not taken it lapses
-	x.use_skill(x.units[2].skills.find_custom(elem), 0)
-	x.end_turn()
-	assert_array([x.units[2].pos, x.units[2].free_steps, x.active().index]).is_equal([Vector2i(3, 4), 0, 3])
-	x = _grown(&"kitespirit", ["own_mastery"])                     # with the step of Flutter two
-	x.use_skill(x.units[2].skills.find_custom(elem), 0)
-	assert_int(x.units[2].free_steps).is_equal(2)
-	for ids: Array in [[], ["elem_up1"]]:                          # Gliding Wind: 1 Movement once it has acted
-		x = _grown(&"galehound", ids)
-		x.use_skill(x.units[2].skills.find_custom(elem), 0)
-		_until_turn_of(x, x.units[2])
-		assert_int(x.units[2].pace).is_equal(x.units[2].movement + ids.size())
-
 
 func test_ember_wings_gives_a_free_step_after_fire_spit_alone() -> void:
 	for own: bool in [true, false]:
 		var x := _grown(&"emberspit", ["own_mastery2"])
-		x.use_skill(x.units[2].skills.find_custom(func(c: Dictionary) -> bool: return c.has("own" if own else "elem")), 0)
+		x.units[2].skills.append(NxBasics.bare(&"surge"))
+		x.use_skill(0 if own else -1 + x.units[2].skills.size(), 0)
 		assert_array([x.units[2].pending.is_empty(), x.units[2].free_steps, x.active().index]).is_equal([false, 1, 2] if own else [false, 0, 3])
 		if own:
-			x.step(1)                                              # one square: Long Stride adds none to it
+			x.step(1)
 			assert_array([x.units[2].pos, x.active().index]).is_equal([Vector2i(4, 4), 3])
 
 
@@ -1228,14 +1202,13 @@ func test_earth_lays_a_block_on_the_side_it_chooses_and_the_skills_that_make_an_
 
 
 func test_no_skill_of_a_kin_hurts() -> void:
-	for kin in NxContent.kin_ids().filter(func(k: StringName) -> bool: return not NxContent.tree(k).apart):
-		for id in NxContent.tree(kin).skills:
-			for dir in 4:
-				var x := _duel([id], [], 2)
-				x.units[3].pos = Vector2i(2, 4)
-				var all := x.units.filter(func(u: NxUnit) -> bool: return u.side == 1).map(func(u: NxUnit) -> int: return u.hp)
-				x.use_skill(0, dir)
-				assert_array(x.units.filter(func(u: NxUnit) -> bool: return u.side == 1).map(func(u: NxUnit) -> int: return u.hp)).is_equal(all)
+	for id in Shapes.OF_KINS:
+		for dir in 4:
+			var x := _duel([id], [], 2)
+			x.units[3].pos = Vector2i(2, 4)
+			var all := x.units.filter(func(u: NxUnit) -> bool: return u.side == 1).map(func(u: NxUnit) -> int: return u.hp)
+			x.use_skill(0, dir)
+			assert_array(x.units.filter(func(u: NxUnit) -> bool: return u.side == 1).map(func(u: NxUnit) -> int: return u.hp)).is_equal(all)
 
 
 func test_scaled_and_winged() -> void:
@@ -1282,7 +1255,7 @@ func test_stone_and_flora() -> void:
 	x.use_skill(0, 0)
 	assert_array([x.units[3].pos, x.units[4].pos]).is_equal([Vector2i(1, 4), Vector2i(5, 4)])
 	x = _duel([&"takeroot"])
-	for left in [true, false]:                                     # until its next turn, twice a battle
+	for left in [true, true]:                                      # until its next turn, as often as it has the AP
 		x.use_skill(0, 0)
 		x._push(x.units[2], Vector2i(1, 0), 2)
 		assert_that(x.units[2].pos).is_equal(Vector2i(3, 4))
@@ -1381,8 +1354,7 @@ func test_beast_and_aquatic() -> void:
 	var x := _duel([&"maul"], [&"pursuit"])
 	x.use_skill(0, 0)
 	assert_array([x.units[2].pos, x.units[3].pos]).is_equal([Vector2i(3, 3), Vector2i(3, 2)])      # it follows
-	assert_int(x.step_movement(0)).is_equal(0)                     # Pursuit
-	assert_int(x.step_movement(1)).is_equal(1)
+	assert_array([x.step_movement(0), x.step_movement(1)]).is_equal([0, 0])      # Pursuit: one free step, any way
 	x = _duel([&"pounce"])
 	x.units[1].pos = Vector2i(6, 0)
 	x.units[3].pos = Vector2i(2, 2)
@@ -1462,14 +1434,14 @@ func test_the_first_own_skills_that_are_tricks() -> void:
 func test_what_a_copy_uses_on_itself_and_who_is_slowed() -> void:
 	var x := _duel([&"heartwood", &"shroud", &"tailwind", &"jolt", &"quicken"])
 	var a := x.units[2]
-	x.use_skill(0, 0)                                              # Heartwood: twice a battle, and it keeps the HP
-	assert_array([a.hp, a.max_hp, x.uses_left(a, a.skills[0])]).is_equal([4, 4, 1])
+	x.use_skill(0, 0)                                              # Heartwood: once a battle, and it keeps the HP
+	assert_array([a.hp, a.max_hp, x.uses_left(a, a.skills[0])]).is_equal([5, 5, 0])
 	x.use_skill(1, 0)
 	x.use_skill(2, 0)
 	assert_int(a.pace).is_equal(5)
 	Shapes.blow(x, a, 2)                                           # Shroud takes the first alone
 	x._damage(a, 1, "test", &"skill")
-	assert_int(a.hp).is_equal(3)
+	assert_int(a.hp).is_equal(4)
 	x.use_skill(3, 0)
 	x.use_skill(4, 0)
 	assert_array([a.haste_next, x.units[3].haste_next, x.units[3].hp]).is_equal([10, -10, 3])
@@ -1508,10 +1480,10 @@ func test_the_techniques_of_water_earth_and_metal_that_are_new() -> void:
 	x._enter(foe, Vector2i(4, 4), "move")
 	x._enter(foe, Vector2i(5, 4), "move")
 	x._enter(foe, Vector2i(4, 4), "move")
-	assert_int(foe.hp).is_equal(2)
+	assert_int(foe.hp).is_equal(1)
 	foe.pos = Vector2i(6, 6)
 	_until_turn_of(x, x.units[2])
-	assert_bool(x.units[2].bristling).is_false()
+	assert_int(x.units[2].bristling).is_equal(0)
 
 
 func test_masteries_that_lengthen_what_a_kin_does() -> void:
@@ -1535,7 +1507,7 @@ func test_masteries_that_lengthen_what_a_kin_does() -> void:
 	x.use_skill(0, 0)
 	assert_that(x.units[3].pos).is_equal(Vector2i(3, 5))
 	assert_bool(x.units[2].rooted).is_true()
-	x = _duel([&"shove"], [&"bodiless"])
+	x = _duel([&"shove"], [&"ghostwalk"])
 	x.step(0)
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 2))
 

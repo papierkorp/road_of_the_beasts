@@ -72,15 +72,14 @@ func _hurt(x: NxBattle, u: NxUnit, amount: int) -> int:
 	return before - u.hp
 
 
-func test_every_body_is_sound_in_full_and_in_the_special_branch() -> void:
+func test_every_body_is_sound() -> void:
 	for id in NxContent.skill_ids():
 		var s := NxContent.skill(id)
 		if s.kind != &"passive":
 			continue
 		assert_str(BattleTerms.gives_text({gives = s.gives})).is_not_empty()
-		assert_str(BattleTerms.gives_text({gives = NxContent.gift(id)})).is_not_empty()
 		var u := NxUnit.new()
-		NxBuild._give(u, NxContent.gift(id))
+		NxBuild._give(u, s.gives)
 		assert_bool(not u.traits.is_empty() or u.max_hp + u.max_ap + u.movement + u.speed > NxUnit.new().max_hp + NxUnit.new().max_ap + NxUnit.new().movement + NxUnit.new().speed or u.copies > 1 or u.copy_rounds < 2).is_true()
 
 

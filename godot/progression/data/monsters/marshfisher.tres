@@ -13,4 +13,6 @@ kin = &"kin_winged"
 element = &"elem_water"
 signature = &"heronstab"
 speed = 55
+first = &"surge"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Still Water", "effect": "trait", "value": "braced"}, {"name": "Long Legs", "effect": "trait", "value": "stride"}])

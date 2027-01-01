@@ -13,4 +13,6 @@ kin = &"kin_winged"
 element = &"elem_wood"
 signature = &"flutter"
 speed = 61
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Petal Veil", "effect": "trait", "value": "petalveil"}, {"name": "Wide Wings", "effect": "trait", "value": "aloft"}])

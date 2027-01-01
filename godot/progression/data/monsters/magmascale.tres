@@ -13,4 +13,6 @@ kin = &"kin_scaled"
 element = &"elem_fire"
 signature = &"moltencore"
 speed = 50
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Banked Embers", "effect": "trait", "value": "reserve"}, {"name": "Molten Scales", "effect": "trait", "value": "steadfast"}])

@@ -13,4 +13,6 @@ kin = &"kin_beast"
 element = &"elem_earth"
 signature = &"rockburst"
 speed = 20
+first = &"surge"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Stone Hide", "effect": "trait", "value": "heavy"}, {"name": "Quarry Wall", "effect": "trait", "value": "clamshut", "more": [{"effect": "reach", "value": 2}]}])

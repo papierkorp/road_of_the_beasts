@@ -13,5 +13,6 @@ kin = &"kin_beast"
 element = &"elem_fire"
 signature = &"roar"
 speed = 49
+first = &"strike"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Terrible Roar", "effect": "twist", "value": "shake"}, {"name": "Battle Cry", "effect": "trait", "value": "eager"}])
-ways = Array[Dictionary]([{"name": "Hunter", "text": "Mauls one, follows and tears it down; who falls opens the way to the next.", "stats": ["ap", "movement", "hp"], "wants": ["learn_maul", "strike_up1", "strike_up3", "strike_up2", "kin_up1", "kin_passive", "art_stride", "learn_pounce", "own_mastery2"]}, {"name": "Wildfire", "text": "A broad fire that leaps on. It stays behind and announces, and each roar gives it AP for the next turn.", "stats": ["hp", "power", "ap"], "wants": ["learn_stoke", "learn_maul", "learn_pounce", "learn_drive", "elem_up2", "own_up1", "elem_up1", "own_up2", "elem_statue", "art_reserve", "elem_up4", "own_mastery"]}])

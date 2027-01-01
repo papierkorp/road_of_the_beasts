@@ -13,4 +13,6 @@ kin = &"kin_scaled"
 element = &"elem_water"
 signature = &"riverrun"
 speed = 10
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Undertide", "effect": "twist", "value": "advance", "more": [{"effect": "twist", "value": "ward"}]}, {"name": "Deep Coils", "effect": "hp", "value": 2}])

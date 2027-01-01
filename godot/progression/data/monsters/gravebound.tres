@@ -13,4 +13,6 @@ kin = &"kin_spirit"
 element = &"elem_earth"
 signature = &"gravehop"
 speed = 47
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Restless Dead", "effect": "trait", "value": "restless"}, {"name": "Stiff Limbs", "effect": "trait", "value": "heavy"}])

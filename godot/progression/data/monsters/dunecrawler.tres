@@ -13,4 +13,6 @@ kin = &"kin_scaled"
 element = &"elem_earth"
 signature = &"sanddive"
 speed = 40
+first = &"surge"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Quicksand", "effect": "trait", "value": "quicksand"}, {"name": "Dune Sea", "effect": "also", "value": "twice"}])

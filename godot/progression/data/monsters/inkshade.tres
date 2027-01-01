@@ -13,4 +13,6 @@ kin = &"kin_aquatic"
 element = &"elem_shadow"
 signature = &"inkarms"
 speed = 49
+first = &"strike"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Black Water", "effect": "twist", "value": "gather"}, {"name": "Many Arms", "effect": "copies", "value": 1, "more": [{"effect": "twist", "value": "clutch"}]}])

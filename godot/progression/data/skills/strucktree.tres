@@ -14,5 +14,4 @@ push = 0
 shape = &"front"
 reach = 0
 gives = {"hp": 1, "trait": "strucktree"}
-lesser = {"trait": "strucktree"}
 upgrades = Array[Dictionary]([{"name": "Tall Struck Tree", "effect": "hp", "value": 1}, {"name": "Live Wood", "effect": "trait", "value": "struckspeed"}])

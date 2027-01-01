@@ -13,4 +13,6 @@ kin = &"kin_winged"
 element = &"elem_wood"
 signature = &"barkdive"
 speed = 57
+first = &"surge"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Hollow Oak", "effect": "also", "value": "homeward"}, {"name": "Silent Wing", "effect": "trait", "value": "firstblow"}])

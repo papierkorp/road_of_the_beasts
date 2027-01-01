@@ -13,4 +13,6 @@ kin = &"kin_aquatic"
 element = &"elem_wind"
 signature = &"sailspray"
 speed = 44
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Spread Sail", "effect": "trait", "value": "aloft"}, {"name": "Following Wind", "effect": "copies", "value": 1}])

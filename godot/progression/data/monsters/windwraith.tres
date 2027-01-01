@@ -13,4 +13,6 @@ kin = &"kin_spirit"
 element = &"elem_wind"
 signature = &"veil"
 speed = 48
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Gust Form", "effect": "trait", "value": "evasive"}, {"name": "Howl", "effect": "trait", "value": "eager"}])

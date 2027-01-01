@@ -30,11 +30,11 @@ Headless tools of the Godot project. Call them from the project folder:
 
 - **The AI that plays:** `style=` says what it is keen on (`free`, `hunter`, `statue`), `level=` how thoroughly it looks (`easy`, `normal`, `hard`), both `a:b` for two sides. Without them both sides play `free` and `hard`: that is the yardstick for what a decision rests on; `normal` is for a first look, but it makes mistakes on purpose, as `easy` does (`slip` in `NxAi.LEVELS`), so its rows from S086 on do not compare with earlier ones. `hard` alone plays its best turns on to see how they are answered. To compare two styles or levels add `mirror` to `swap`: else each has a team of its own in both battles of a pair, and the luck of the draw stays in the row. With `swap` a line `PAIR <pair> <team that won> <rounds>` stands for each battle. Hunter against Statue shows whether both ways win, free against free which way is chosen.
 - **`swap`** fights every battle twice with the seats changed; `a:b` then means team A and B. Take the pairs, not the battles, for the range of chance. The lines `TEAM` give wins, Copies felled and Power taken by announcements and by felled Copies. `EXPOSED` gives Power taken by Strikes on exposed Statues separately.
-- **`take=<id>+<id>[:…]`** has every monster of a side take these entries of its tree, whatever the plan says; the other knots go by the plan. The ids are those of the lines `TALLY entry` of `detail`: `learn_pounce`, `power`, `elem_up2` (the second upgrade of whatever Element it has), `strike_up1`, `own_mastery`, `sp_voidgaze` (foreign). Each mention is one knot: `power+power` takes two steps.
+- **`take=<id>+<id>[:…]`** has every monster of a side take these entries of its tree, whatever the plan says; the other knots go by the plan. The ids are those of the lines `TALLY entry` of `detail`: `power`, a card, an upgrade with its card, `own_mastery`. Each mention is one knot: `power+power` takes two steps.
   - **Not offered:** the tree is drawn anew, for the same species and talent, until it offers them all up to its rank. So every monster is one the rules allow, but the battles are not those of a call without `take=`: compare within one call.
   - **Not possible for a species at this rank:** it plays without the entry. `TAKEN <side or team> <id> <with it> <monsters>` counts who has it.
-  - **⌂ and ★:** ⌂ entries stay shut, as nobody has a home here; the same entries are ordinary ones in other trees. A foreign entry is taken as the ★ of a tree, one a monster.
-- **`ban=<id>+<id>[:…]`** keeps a side from taking entries; an id that ends in `*` bans all that begin so (`elem_up*`). A tree with nothing else at a knot is drawn anew.
+  - **⌂ and ★:** ⌂ entries stay shut, as nobody has a home here; the same entries are ordinary ones in other trees.
+- **`ban=<id>+<id>[:…]`** keeps a side from taking entries; an id that ends in `*` bans all that begin so (`strike_*`). A tree with nothing else at a knot is drawn anew.
 - **An entry against its absence:** `mirror swap take=x: ban=:x` gives both teams the same monsters and trees, one with x and one without.
 - **Errors before the first battle:** an unknown id, an id in both options of a side, an entry to take that no species drawn can have at this rank, entries that no tree has together.
 - **`time=<s>`** begins no more battles after so many seconds. Every battle has its own seed from `<seed>` and its number, so two calls that differ in the AI alone fight the same battles.
@@ -47,7 +47,7 @@ Headless tools of the Godot project. Call them from the project folder:
 
 ## How a monster plays
 
-- `playstyle.gd -- play <seconds> <seed> <rank> [level=steady] [style=a:b]` lets the AI play monsters with ways written down, three against three on 7 × 7. `steady` looks as deep as Normal, without its mistakes.
+- `playstyle.gd -- play <seconds> <seed> <rank> [level=steady] [style=a:b]` lets the AI play monsters of the test set, three against three on 7 × 7. `steady` looks as deep as Normal, without its mistakes.
 - `playstyle.gd -- fuzz <seconds> <seed>` does random legal actions with monsters of every species, to test the skills.
 - **Lines:** `F` names the numbers, `I` is one monster in one battle (sums over its turns), `B` one battle, `S` a skill and its uses, `X` a broken rule with the skill that acted, `Z` a skill, its uses and those that changed nothing. The head of the file has the details.
 - For orders, reports and limits the same holds as for `sim.gd`.

@@ -13,4 +13,6 @@ kin = &"kin_beast"
 element = &"elem_water"
 signature = &"otterslide"
 speed = 53
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "River Born", "effect": "trait", "value": "riverborn"}, {"name": "Slick Fur", "effect": "trait", "value": "slickfur"}])

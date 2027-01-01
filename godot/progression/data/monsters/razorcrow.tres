@@ -13,4 +13,6 @@ kin = &"kin_winged"
 element = &"elem_metal"
 signature = &"razorfeathers"
 speed = 84
+first = &"surge"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Murder of Crows", "effect": "copies", "value": 1}, {"name": "Carrion Hunt", "effect": "trait", "value": "hunt"}])

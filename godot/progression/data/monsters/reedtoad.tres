@@ -13,5 +13,6 @@ kin = &"kin_aquatic"
 element = &"elem_wood"
 signature = &"spawn"
 speed = 37
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Swallow", "effect": "learn", "value": "tonguesnap"}, {"name": "Great Spawn", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])
-ways = Array[Dictionary]([{"name": "Snap", "text": "Pulls prey close and bites, blow after blow; if it falls, another is soon there. At Immortal its tongue swallows the weak.", "stats": ["ap", "hp", "movement"], "wants": ["strike_up1", "strike_up3", "strike_up2", "learn_drag", "own_up2", "own_up1", "kin_passive", "art_stride", "own_mastery"]}, {"name": "Canopy", "text": "Pulls prey into line with Claw Grip and strikes with Lash.", "stats": ["hp", "ap", "power"], "wants": ["learn_clawgrip", "learn_heartwood", "elem_up2", "elem_statue", "art_reserve", "elem_up1", "elem_up3", "elem_up4", "own_mastery2"]}])

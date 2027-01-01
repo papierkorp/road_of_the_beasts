@@ -6,7 +6,10 @@
 script = ExtResource("1")
 id = &"elem_wood"
 display_name = "Wood"
-special = "Ahead, and it grows: 1 HP as its Surge is announced, 2 at most. Its Techniques give HP to itself or to an own Copy beside it."
-skills = Array[StringName]([&"lash", &"heartwood", &"graft"])
-statue_trait = &"bodyguard"
-upgrades = Array[Dictionary]([{"name": "Sheltering Wood", "effect": "twist", "value": "share", "category": "protection/hp"}, {"name": "Vast Wood", "effect": "wider", "value": 1, "speed": -1}, {"name": "Fierce Wood", "effect": "damage", "value": 1, "speed": -2}, {"name": "Heavy Wood", "effect": "heavy", "value": 1}])
+special = "It grows."
+mark = {"name": "Growing", "on": {"strike": {"hp": 1, "hp_uses": 2}, "surge": {"hp": 1, "hp_uses": 2}, "push": {"hp": 1, "hp_uses": 2}, "pull": {"hp": 1, "hp_uses": 2}, "move": {"hp": 1, "hp_uses": 2}}}
+second = {"name": "Growing II", "on": {"strike": {"hpshare": 1}, "surge": {"hpshare": 1}, "push": {"hpshare": 1}, "pull": {"hpshare": 1}, "move": {"hpshare": 1}}}
+extras = Array[Dictionary]([{"name": "Lash", "on": {"strike": {"shape": "long"}}}, {"name": "Long Lash", "on": {"surge": {"shape": "long"}}}, {"name": "Branch", "on": {"push": {"shape": "wide"}}}, {"name": "Tendril", "on": {"pull": {"shape": "long"}}}])
+cards = Array[StringName]([&"heartwood"])
+passives = Array[StringName]([&"sapling"])
+masteries = Array[Dictionary]([{"name": "Old Growth", "text": "all HP its marks give is 1 more", "on": {"strike": {"more_hp": 1}, "surge": {"more_hp": 1}, "push": {"more_hp": 1}, "pull": {"more_hp": 1}, "move": {"more_hp": 1}}}, {"name": "Grove", "text": "every mark that gives HP gives it to each own Copy beside it too", "on": {"strike": {"if_hp_hpshare": 1}, "surge": {"if_hp_hpshare": 1}, "push": {"if_hp_hpshare": 1}, "pull": {"if_hp_hpshare": 1}, "move": {"if_hp_hpshare": 1}}}])

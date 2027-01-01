@@ -13,5 +13,6 @@ kin = &"kin_stone"
 element = &"elem_wind"
 signature = &"toll"
 speed = 16
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Stunning Toll", "effect": "trait", "value": "tollpin"}, {"name": "Deep Toll", "effect": "push", "value": 2, "more": [{"effect": "uses", "value": 1}]}])
-ways = Array[Dictionary]([{"name": "Bell Ringer", "text": "One toll moves the whole board, then Stone Fist finds who stands badly.", "stats": ["ap", "hp", "movement"], "wants": ["own_up2", "strike_up1", "strike_up3", "strike_up2", "learn_shove", "kin_passive", "own_up1", "kin_up1", "learn_throw", "own_mastery"]}, {"name": "Wind Chime", "text": "Stands far away and lets the wind cut.", "stats": ["hp", "movement", "power"], "wants": ["learn_tailwind", "learn_shove", "elem_up2", "elem_statue", "art_reserve", "elem_up1", "elem_up4", "own_mastery2"]}])

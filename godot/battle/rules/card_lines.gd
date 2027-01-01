@@ -2,7 +2,7 @@ class_name CardLines
 extends RefCounted
 ## The short form of a card, as the battle and the setup show it: one line of facts, always in the same order (AP, uses,
 ## when, damage, Power, push, squares), then one short line for each thing the skill does besides. The usual is left out:
-## a skill acts at once unless it says “announced”; ▲ takes 1 Power from an exposed Statue; the signs are ▲ Strike, ◆ Surge, ● Technique, ○ Nature. “Held”: cannot step in its next
+## a skill acts at once unless it says “announced”; ▲ takes 1 Power from an exposed Statue; the signs are ▲ Strike, ◆ Surge, ● any other skill, ○ a passive. “Held”: cannot step in its next
 ## turn. The full sentences stand in `BattleTerms` and are shown by the overview and the hover of a button.
 
 ## The most characters a short line has.
@@ -11,7 +11,7 @@ const MOST := 72
 ## What a shape takes.
 const SHAPES := {
 	&"front": "square ahead", &"line2": "line of 2", &"line3": "line of 3", &"far": "2nd square ahead",
-	&"reach23": "2nd and 3rd square ahead", &"arc": "3×1 ahead", &"wide": "3×2 ahead", &"cross": "cross, 2 ahead",
+	&"reach23": "2nd and 3rd square ahead", &"reach234": "2nd to 4th square ahead", &"arc": "3×1 ahead", &"wide": "3×2 ahead", &"cross": "cross, 2 ahead",
 	&"block": "3×3 ahead", &"ring": "4 around", &"ring2": "2 in all 4 directions", &"burst": "all within 2 steps",
 	&"circle": "8 around", &"hammer": "square ahead and 3 behind it", &"claws": "4 diagonals", &"cup": "cup, 2 ahead",
 	&"bend": "line of 3, then right", &"row": "3×1, 2 ahead", &"rows": "3×2, 2 ahead", &"legs": "4 knight's moves ahead",
@@ -50,7 +50,7 @@ const KINDS := {
 	&"stoke": "next ◆ Surge {d} size larger",
 	&"barb": "next ◆ Surge while it waits: +{d} dmg to who comes into it",
 	&"ebb": "next ◆ Surge: {d} free step after announcing",
-	&"quills": "until its next turn: 1 dmg to enemies that come beside it, once a turn",
+	&"quills": "until its next turn: {d} dmg to enemies that come beside it",
 	&"grow": "+{d} HP, for good",
 	&"usher": "the nearest other own Copy goes up to {r} the way it faces",
 	&"exchange": "changes places with an own Copy, wherever it stands",
@@ -83,6 +83,7 @@ const AIDS := {
 
 ## What a skill does besides (`BattleTerms.ALSO`); `{n}`: its reach.
 const ALSO := {
+	&"fromstatue": "its next skill this turn goes out from its Statue",
 	&"rise": "once it has acted: next ◆ Surge 1 size larger, does not add up",
 	&"quickens": "on announcing: +10 Speed next round",
 	&"shroud": "on announcing: the next skill that hits its Copy deals nothing",
@@ -184,6 +185,24 @@ const ALSO := {
 
 ## Passives whose sentence is longer than a line (`BattleTerms.TRAITS`); the others are shown as they are.
 const TRAITS := {
+	&"updraft": "once a battle, on announcing: 1 free step",
+	&"runfirst": "its first run in a battle goes 2 further",
+	&"smooth": "its steps go over own Copies",
+	&"deepsoil": "nothing moves it while it stands on its Statue",
+	&"firstspark": "its first ▲ Strike or ◆ Surge in a battle: 1 size larger",
+	&"breeze": "+1 Movement in the first turn of each Copy",
+	&"wetfeet": "+1 Movement in a turn it begins on a Flow",
+	&"cairn": "a Block beside its Statue with every new Copy",
+	&"sapling": "every Copy after the first: +1 HP",
+	&"burrs": "once a battle, on announcing: 1 dmg to enemies that come beside it",
+	&"warmup": "+20 Speed in round 2",
+	&"dusk": "every Copy after the first: the first skill that hits it deals nothing",
+	&"opensky": "its steps go over others and Blocks",
+	&"ghostwalk": "its steps go through others",
+	&"irongarden": "its Thorns never end",
+	&"stormspeed": "+20 Speed in every round",
+	&"shareddark": "own Copies beside it get its Cover too",
+	&"rubbled": "a Block its attack breaks: 1 dmg on the 4 squares around",
 	&"flowstep": "a normal step ignores Flows; one it starts on still carries it",
 	&"aloft": "not held, not carried; steps fly over others and may go 1 further",
 	&"runup": "rushes go 1 square further",
@@ -191,7 +210,7 @@ const TRAITS := {
 	&"planted": "stepped 1 square at most: +1 AP next turn",
 	&"roots": "once a turn a Kin skill goes out from its Statue if only that reaches",
 	&"brood": "a new Copy comes where one fell, if free",
-	&"pursuit": "pushed an enemy Copy at once: one step the same way is free",
+	&"pursuit": "first time a turn it moves an enemy Copy at once: 1 free step",
 	&"suction": "enemy Copies beside it pay 1 more for a step",
 	&"burstout": "a Copy given up: 1 dmg to enemies beside it, all there pushed 2",
 	&"veilcall": "no damage in the round its Copy is called",
@@ -203,7 +222,7 @@ const TRAITS := {
 	&"lastcall": "its Statue: an attack announced on it: calls a missing Copy, which acts",
 	&"freshcall": "its Statue: a new Copy has +1 AP in its first turn",
 	&"wrath": "its Statue: in an enemy's announced attack: its Copies +2 dmg",
-	&"bodiless": "own Copies' skills do not hurt it; it steps through others",
+	&"bodiless": "own Copies' skills do not hurt it",
 	&"bloodscent": "double dmg to a Copy that has lost HP",
 	&"grip": "an enemy Copy it pulls at once takes 1 dmg",
 	&"juggernaut": "push and pull +1; an enemy Copy it moves at once takes 1 dmg",
@@ -215,7 +234,7 @@ const TRAITS := {
 	&"hunt": "fells an enemy Copy at once: all AP and all skills again",
 	&"firstblow": "acts first in the round: another turn at its end, no announcing",
 	&"reserve": "keeps unused AP for its next turn, 4 at most",
-	&"overgrowth": "its signature skill grows for all its Copies, later ones too",
+	&"overgrowth": "its own card grows for all its Copies, later ones too",
 	&"flutter": "after announcing: 1 free step, its squares go along",
 	&"petalveil": "after announcing: not moved until its next turn, next hit deals nothing",
 	&"chorus": "+5 Speed for each other own Copy, as a round begins",
@@ -358,6 +377,8 @@ static func facts(c: Dictionary) -> String:
 			parts.append("%d Power" % maxi(NxBattle.HIT_POWER, int(c.get("hits", 1))))
 	if int(c.get("push", 0)) != 0:
 		parts.append(("push %d" if c.push > 0 else "pull %d") % absi(c.push))
+	if c.kind == &"move":
+		parts.append("up to %d straight" % c.reach)
 	if not c.kind in BattleTerms.NO_SHAPE:
 		parts.append(SHAPES[c.shape])
 	return " · ".join(parts)
@@ -396,6 +417,7 @@ static func extras(c: Dictionary) -> Array[String]:
 	for word: StringName in [c.get("also", &"")] + c.get("twists", []):
 		if ALSO.has(word):
 			out.append(String(ALSO[word]).replace("{n}", str(int(c.reach))))
+	out.append_array(BattleTerms.mark_texts(c))
 	if int(c.get("speed", 0)) != 0:
 		out.append(("%+d Speed" % c.speed).replace("-", "−"))
 	return out

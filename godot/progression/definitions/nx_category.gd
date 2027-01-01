@@ -7,6 +7,11 @@ extends RefCounted
 
 ## A passive (`BattleTerms.TRAITS`) → its categories.
 const TRAITS := {
+	&"updraft": "movement/steps", &"runfirst": "movement/runs", &"smooth": "movement/steps", &"deepsoil": "protection/unmoved",
+	&"firstspark": "attack/larger", &"breeze": "movement/steps", &"wetfeet": "movement/steps", &"cairn": "terrain/block",
+	&"sapling": "protection/hp", &"burrs": "attack/damage", &"warmup": "tempo/speed", &"dusk": "protection/immune",
+	&"opensky": "movement/steps", &"ghostwalk": "movement/steps", &"irongarden": "attack/damage", &"stormspeed": "tempo/speed",
+	&"shareddark": "protection/immune", &"rubbled": "attack/damage",
 	&"heavy": "protection/unmoved", &"braced": "protection/immune", &"aloft": "movement/steps protection/unmoved",
 	&"runup": "movement/runs", &"flyby": "movement/steps", &"planted": "tempo/ap", &"roots": "attack/larger",
 	&"brood": "statue/sooner", &"pursuit": "movement/steps", &"suction": "hindering/hold",
@@ -14,7 +19,7 @@ const TRAITS := {
 	&"veil": "protection/immune",
 	&"veilcall": "protection/immune", &"ashes": "tempo/ap", &"retaliation": "tempo/ap", &"bodyguard": "statue/guard",
 	&"splinter": "others/push", &"farcall": "statue/sooner", &"lastcall": "statue/sooner tempo/uses", &"freshcall": "tempo/ap",
-	&"wrath": "attack/damage", &"bodiless": "protection/immune movement/steps", &"bloodscent": "attack/damage",
+	&"wrath": "attack/damage", &"bodiless": "protection/immune", &"bloodscent": "attack/damage",
 	&"grip": "attack/damage", &"juggernaut": "others/push attack/damage", &"stubborn": "tempo/ap", &"raptor": "tempo/ap",
 	&"evasive": "protection/immune", &"steadfast": "protection/immune", &"relentless": "tempo/uses",
 	&"flowstep": "movement/steps",
@@ -65,6 +70,7 @@ const TRAITS := {
 }
 ## What a skill does besides (`BattleTerms.ALSO`) → its categories; empty: more of what the skill itself is.
 const ALSO := {
+	&"fromstatue": "statue/guard",
 	&"rise": "attack/larger", &"quickens": "tempo/speed", &"shroud": "protection/immune", &"share": "", &"flowfar": "terrain/flow",
 	&"sharper": "attack/damage", &"rootfast": "protection/unmoved", &"lead": "movement/steps", &"tow": "others/pull", &"trade": "others/places",
 	&"riposte": "attack/damage", &"sap": "protection/hp", &"cover": "terrain/block", &"cover2": "terrain/block", &"follow": "movement/steps", &"toward": "terrain/flow",
@@ -130,24 +136,20 @@ static func group(category: StringName) -> StringName:
 static func _part(n: Dictionary) -> Array[StringName]:
 	if n.has("category"):
 		return _list(n.category)
+	if n.has("pool"):
+		return NxBasics.category(n)
 	if EFFECTS.has(n.effect):
 		return _list(EFFECTS[n.effect])
 	match n.effect:
 		"trait": return _list(TRAITS.get(StringName(n.target), ""))
 		"passive": return _list(TAMER_PASSIVES.get(StringName(n.value), ""))
-	if n.has("pool"):                         # it belongs to no skill
-		match n.effect:
-			"damage", "heavy": return _list("attack/damage")
-			"push": return _list("others/push")
-			"wider": return _list("attack/larger")
-		return _list(ALSO.get(StringName(n.value), ""))
 	var id := StringName(n.get("target", ""))
 	var sk := NxContent.skill(id) if NxContent.skill(id) != null else NxContent.tamer_skill(id)
 	if sk == null or sk.category.is_empty():
 		return []
 	var own: Array[StringName] = [sk.category[0]]
 	match n.effect:
-		"learn", "gift": return sk.category
+		"learn": return sk.category
 		"push": return _list("others/pull" if sk.push < 0 else "others/push")
 		"damage": return own if sk.kind in NO_DAMAGE else _list("attack/damage")
 		"also", "twist", "flag":
@@ -176,14 +178,12 @@ static func everything() -> Array[Array]:
 	for id in NxContent.species_ids():
 		whose[NxContent.species(id).signature] = NxContent.species(id).display_name
 	for id in NxContent.kin_ids() + NxContent.element_ids():
-		for sk in NxContent.tree(id).skills + [NxContent.tree(id).strike]:
-			whose[sk] = NxContent.tree_name(id)
-	for id in NxContent.skill_ids():
-		out.append([NxContent.learn_node(id), whose.get(id, "nobody"), false])
-	for id in NxContent.kin_ids() + NxContent.element_ids():
-		for n in NxContent.tree_nodes(id):
-			if n.effect != "learn":
-				out.append([n, NxContent.tree_name(id), false])
+		for n in NxBasics.nodes(id):
+			out.append([n, NxContent.tree_name(id), false])
+			if n.effect == "learn":
+				whose.erase(StringName(n.target))
+	for id: StringName in whose:
+		out.append([NxContent.learn_node(id), whose[id], false])
 	for i in NxStats.FIELDS.size():
 		out.append([{name = NxStats.step_text(i), effect = NxStats.FIELDS[i], value = NxStats.STEP[i]}, "Body", false])
 	for id in NxContent.species_ids():

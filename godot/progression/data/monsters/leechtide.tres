@@ -13,5 +13,6 @@ kin = &"kin_swarm"
 element = &"elem_water"
 signature = &"nourish"
 speed = 78
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Feeding Tide", "effect": "uses", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}, {"name": "Flood", "effect": "copies", "value": 1}])
-ways = Array[Dictionary]([{"name": "Brood Tide", "text": "Splits, stings all around and feeds the others.", "stats": ["power", "ap", "movement"], "wants": ["learn_split", "strike_up1", "strike_up3", "own_up1", "own_up2", "strike_up2", "kin_passive", "art_stride", "learn_usher", "own_mastery"]}, {"name": "Spring Tide", "text": "Sends its wave ahead and turns the Flows. At Immortal two Copies do it.", "stats": ["ap", "hp", "power"], "wants": ["learn_hightide", "learn_rivulet", "elem_up1", "elem_up2", "elem_statue", "art_reserve", "learn_regroup", "elem_up4", "own_mastery2"]}])

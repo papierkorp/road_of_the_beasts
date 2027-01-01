@@ -13,4 +13,6 @@ kin = &"kin_spirit"
 element = &"elem_wood"
 signature = &"leafomen"
 speed = 47
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Evergreen", "effect": "twist", "value": "sap", "more": [{"effect": "twist", "value": "ward"}]}, {"name": "Autumn Host", "effect": "copies", "value": 1, "more": [{"effect": "larger", "value": 1}]}])

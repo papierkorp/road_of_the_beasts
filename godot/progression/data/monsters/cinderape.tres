@@ -13,4 +13,6 @@ kin = &"kin_stone"
 element = &"elem_fire"
 signature = &"eruption"
 speed = 5
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Basalt Field", "effect": "twist", "value": "block"}, {"name": "Molten Heart", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}], "speed": -3}])

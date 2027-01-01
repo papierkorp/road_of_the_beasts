@@ -6,7 +6,10 @@
 script = ExtResource("1")
 id = &"elem_earth"
 display_name = "Earth"
-special = "Around, behind a Block it lays as its Surge is announced. Its Techniques lay Blocks, close by or further ahead."
-skills = Array[StringName]([&"upheaval", &"wall", &"menhir"])
-statue_trait = &"splinter"
-upgrades = Array[Dictionary]([{"name": "Walling Earth", "effect": "twist", "value": "wallin", "speed": -1}, {"name": "Vast Earth", "effect": "wider", "value": 1, "speed": -2}, {"name": "Fierce Earth", "effect": "damage", "value": 1, "speed": -2}, {"name": "Heavy Earth", "effect": "heavy", "value": 1}])
+special = "It leaves something in the way."
+mark = {"name": "Walling", "on": {"strike": {"wall": 1}, "surge": {"wall": 1}, "push": {"wall": 1}, "pull": {"wall": 1}, "move": {"shed": 1}}}
+second = {"name": "Walling II", "on": {"strike": {"wall": 1}, "surge": {"wall": 1}, "push": {"wall": 1}, "pull": {"wall": 1}, "move": {"reach": 1}}}
+extras = Array[Dictionary]([{"name": "Quake", "on": {"strike": {"shape": "around"}, "surge": {"shape": "around"}, "push": {"shape": "around"}}}, {"name": "Heavy Quake", "on": {"surge": {"heavy": 1}}}, {"name": "Dig Out", "on": {"pull": {"pull": 1}}}, {"name": "Tunnel", "on": {"move": {"vault": 1}}}])
+cards = Array[StringName]([&"wall"])
+passives = Array[StringName]([&"cairn"])
+masteries = Array[Dictionary]([{"name": "Rubble", "text": "a Block that one of its attacks breaks deals 1 damage around it", "effect": "trait", "value": "rubbled"}, {"name": "Rampart", "text": "every card that leaves Blocks leaves one more", "on": {"strike": {"more_wall": 1}, "surge": {"more_wall": 1}, "push": {"more_wall": 1}, "pull": {"more_wall": 1}}}])

@@ -13,4 +13,6 @@ kin = &"kin_flora"
 element = &"elem_wood"
 signature = &"hook"
 speed = 31
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Barbed Hook", "effect": "also", "value": "hold", "more": [{"effect": "larger", "value": 1}], "speed": -2}, {"name": "Rending Hook", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}], "speed": -3}])

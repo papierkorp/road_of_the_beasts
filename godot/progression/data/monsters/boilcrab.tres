@@ -13,4 +13,6 @@ kin = &"kin_aquatic"
 element = &"elem_fire"
 signature = &"boilover"
 speed = 49
+first = &"surge"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Boiled Shell", "effect": "trait", "value": "steadfast"}, {"name": "Boiling Blood", "effect": "trait", "value": "hunt"}])

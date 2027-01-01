@@ -1,6 +1,6 @@
 extends SceneTree
 ## Measures how a monster plays, not only whether it wins, and whether every action keeps the rules. See tools/README.md.
-# -- play <seconds> <seed> <rank> [level=steady] [style=a:b]     the AI plays monsters with ways written down, 3 against 3
+# -- play <seconds> <seed> <rank> [level=steady] [style=a:b]     the AI plays monsters of the test set, 3 against 3
 # -- fuzz <seconds> <seed>     random legal actions of complete monsters of every species, to test the skills
 # `F|` names the numbers of a line `I|`: one monster in one battle, sums over its turns. `B|`: one battle. `S|`: a skill and
 # its uses. `X|`: a broken rule, with the skill that acted. `Z|` (fuzz): a skill, uses, those that changed nothing.
@@ -47,7 +47,7 @@ func _play(until: int, seed: int, rank: int, opt: Dictionary) -> void:
 	var n := 0
 	while Time.get_ticks_msec() < until:
 		rng.seed = hash([seed, n])
-		var two := [_team(NxContent.tried_ids(), rank), _team(NxContent.tried_ids(), rank)]
+		var two := [_team(NxContent.TEST_SET, rank), _team(NxContent.TEST_SET, rank)]
 		var b := NxBattle.create(two[0][1], two[1][1], rng.randi())
 		var styles := [NxAi.STYLES.find(style.get_slice(":", n % 2)), NxAi.STYLES.find(style.get_slice(":", 1 - n % 2))]
 		while not b.placing.is_empty():

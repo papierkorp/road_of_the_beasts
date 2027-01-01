@@ -437,6 +437,12 @@ static func _choices(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> Arra
 	var all := b.picks(u, card, dir)
 	if all.is_empty():
 		return [NxBattle.NOWHERE]
+	if card.kind == &"move":                  # from where it stands; from its Statue; beside another own Copy, whatever way it faces
+		var st := b._statue_of(u)
+		var out: Array[Vector2i] = all.filter(func(c: Vector2i) -> bool: return c == u.pos or st != null and c == st.pos)
+		return out + _nearest(b, u, all.filter(func(c: Vector2i) -> bool: return not out.has(c))).slice(0, 2 if dir == 0 else 0)
+	if NxMarks.relayed(u, card):              # from the own Copies that reach somebody
+		return all.filter(func(c: Vector2i) -> bool: return NxMarks.reaches(b, u, card, dir, c))
 	if card.also in BattleTerms.PICK_ALSO:    # where the attack would hold an enemy
 		return _choices_held(b, u, card, dir, all)
 	if b._forks(u, card) and u.traits.has(&"ball"):      # it will stand there: near an enemy Statue
@@ -445,15 +451,24 @@ static func _choices(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> Arra
 		var held := all.filter(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c).side != u.side and not b.unit_at(c).statue)
 		return held if not held.is_empty() else all.slice(0, 1)
 	if all.size() > 2 and card.kind != &"runner":      # Blocks and a new place: nearest to an enemy
-		var near := func(c: Vector2i) -> int:
-			var least := 99
-			for o in b.units:
-				if o.alive and o.side != u.side:
-					least = mini(least, absi(o.pos.x - c.x) + absi(o.pos.y - c.y))
-			return least
-		all.sort_custom(func(x: Vector2i, y: Vector2i) -> bool: return [near.call(x), x.y, x.x] < [near.call(y), y.y, y.x])
-		return all.slice(0, 2 if card.kind == &"surge" else 4)
+		return _nearest(b, u, all).slice(0, 2 if card.kind == &"surge" else 4)
 	return all
+
+
+static func _nearest(b: NxBattle, u: NxUnit, all: Array[Vector2i]) -> Array[Vector2i]:
+	var near := func(c: Vector2i) -> int:
+		var least := 99
+		for o in b.units:
+			if o.alive and o.side != u.side:
+				least = mini(least, absi(o.pos.x - c.x) + absi(o.pos.y - c.y))
+		return least
+	all.sort_custom(func(x: Vector2i, y: Vector2i) -> bool: return [near.call(x), x.y, x.x] < [near.call(y), y.y, y.x])
+	return all
+
+
+## Marks that do something though the card hits nobody: whatever way it faces, and the way it faces.
+const GIVE: Array[String] = ["hp", "cover", "thorns", "stoke", "haste", "gain", "root", "step", "wall"]
+const GIVE_AHEAD: Array[String] = ["run", "send", "sendall", "gather"]
 
 
 ## Skips what can do nothing: a strike with nobody in it, an announcement or terrain nobody stands near.
@@ -464,10 +479,15 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 		return dir == 0 and not b.picks(u, card, dir).is_empty()
 	if card.kind in BattleTerms.TRICK_KINDS:
 		return _worth_trick(b, u, card, dir)
+	if card.kind == &"move":
+		return not NxMarks.path(b, u, card, dir).is_empty() or not b.picks(u, card, dir).is_empty()
 	var squares := b.area(u, card, dir)
 	if squares.is_empty():
 		return false
-	if dir > 0 and card.kind == &"surge" and card.push == 0 and card.shape in BattleTerms.OUTWARD and card.also in [&"", &"twin", &"shroud", &"turnround"]:
+	if card.kind == &"strike" and card.has("marks") and not NxMarks.relayed(u, card) \
+			and (GIVE_AHEAD.any(func(word: String) -> bool: return NxMarks.has(card, word) > 0) or dir == 0 and GIVE.any(func(word: String) -> bool: return NxMarks.has(card, word) > 0)):
+		return true
+	if dir > 0 and card.kind == &"surge" and card.push == 0 and card.shape in BattleTerms.OUTWARD and card.also in [&"", &"twin", &"shroud", &"turnround"] and not ["run", "rush", "send", "flow", "follow"].any(func(word: String) -> bool: return NxMarks.has(card, word) > 0):
 		return false                            # the same squares whatever way it faces
 	if card.kind in BattleTerms.BOARD_KINDS or card.also in [&"cloud", &"cloud2", &"gate", &"gate2"]:      # around, or not aimed at all: once
 		return (dir == 0 or card.kind == &"rockburst") and squares.any(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c).side != u.side and not b.unit_at(c).statue)
@@ -537,7 +557,7 @@ static func _key(b: NxBattle) -> Array:
 			used = x.used.duplicate()
 			used.sort()
 		key.append([x.index, x.alive, x.pos, x.hp, x.max_hp, x.max_ap, x.movement, x.speed, x.guard, x.still, x.boost, x.stride, x.held, x.haste, x.haste_next, x.pace_next,
-			x.grown, x.free_steps, x.chase, x.chases, x.gripped, x.gained if x.gained else null, x.stoked, x.risen, x.barbed, x.ebbing, x.bristling, x.via, x.bloomed, x.pending if x.pending else null,
+			x.grown, x.free_steps, x.chased, x.gripped, x.gained if x.gained else null, x.stoked, x.risen, x.barbed, x.ebbing, x.bristling, x.via, x.bloomed, x.pending if x.pending else null,
 			x.delayed, x.shoved, x.ward, x.brace, x.flown, x.rooted, x.stepped, mini(x.walked, 2), x.fast, x.robbed,
 			x.sapped, x.cut, x.inside, x.spent if x.spent else null, x.graves if x.graves else null, x.next_copy, x.lost, x.ashes, x.sprout, used, 0 if x == u else x.ap, 0 if x == u else x.pace])
 	return key
@@ -587,7 +607,7 @@ static func score(b: NxBattle, side: int) -> float:
 		total += (BODY + HEALTH * u.hp + 0.5 * u.pace_next + 1.2 * u.boost) * sign
 		total -= _danger(risk[u.index], u.hp, _blows[1 - u.side]) * _keen(b, u, side) * sign
 		total += (0.08 * u.haste_next + 1.5 * u.grown + (2.0 if u.ward else 0.0) + (1.0 if u.brace else 0.0)) * sign
-		total += (1.5 * u.bloomed + 1.2 * u.stoked + (0.8 if u.risen else 0.0) + 0.8 * u.barbed + 0.6 * u.ebbing + (0.6 if u.bristling else 0.0) + (0.8 if u.fast else 0.0)) * sign
+		total += (1.5 * u.bloomed + 1.2 * u.stoked + (0.8 if u.risen else 0.0) + 0.8 * u.barbed + 0.6 * u.ebbing + 0.6 * u.bristling + (0.8 if u.fast else 0.0)) * sign
 		if not u.traits.is_empty():                 # what its body will give it here, and what it gave for good
 			total += (0.8 * b.place_ap(u) + 1.5 * int(u.gained.get(&"strucktree", 0))) * sign
 		if edge_near and b.on_edge(u.pos):
@@ -734,6 +754,7 @@ static func _strikes(u: NxUnit) -> Array[int]:
 		if c.kind != &"dash" and c.kind != &"jump":
 			for o: Vector2i in BattleTerms.SHAPES.get(c.shape, []):
 				reach = maxi(reach, absi(o.x) + absi(o.y))
+		reach += NxMarks.has(c, "run")
 		out[0] = maxi(out[0], blow)
 		out[1] = maxi(out[1], u.movement + u.max_ap - int(c.cost) + maxi(1, reach))
 	_biting[key] = out

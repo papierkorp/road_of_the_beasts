@@ -13,4 +13,6 @@ kin = &"kin_beast"
 element = &"elem_wood"
 signature = &"bearstrength"
 speed = 27
+first = &"surge"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Great Bear", "effect": "trait", "value": "greatbear"}, {"name": "Long Sleep", "effect": "trait", "value": "longsleep"}])

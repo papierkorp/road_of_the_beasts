@@ -13,4 +13,6 @@ kin = &"kin_spirit"
 element = &"elem_fire"
 signature = &"snuffout"
 speed = 55
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Relight", "effect": "trait", "value": "relight"}, {"name": "Smoke", "effect": "trait", "value": "burstout"}])

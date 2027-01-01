@@ -13,4 +13,6 @@ kin = &"kin_stone"
 element = &"elem_metal"
 signature = &"bronzeplate"
 speed = 24
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Ringing Bronze", "effect": "trait", "value": "ringing"}, {"name": "Drill", "effect": "trait", "value": "eager"}])

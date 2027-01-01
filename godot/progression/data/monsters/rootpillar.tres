@@ -13,4 +13,6 @@ kin = &"kin_stone"
 element = &"elem_wood"
 signature = &"walkingroots"
 speed = 38
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Long Roots", "effect": "reach", "value": 2, "more": [{"effect": "uses", "value": 1}]}, {"name": "Spreading Roots", "effect": "copies", "value": 1, "more": [{"effect": "push", "value": 1}]}])

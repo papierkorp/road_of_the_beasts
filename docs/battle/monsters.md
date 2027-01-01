@@ -2,150 +2,130 @@
 
 What a monster is, the mould of a [Statue and its Copies](battle.md#2-statue-and-copies), and how it grows.
 
-- **Status:** built; all of it working values that can change until played (T127).
+- **Status:** built; all of it working values that can change until played (T130). **The start of 2 HP and 2 Power is a trial.**
 
 ## 1. A Monster
 
 | Part | What it is | Where it comes from |
 |---|---|---|
-| **Kin** | the body, and **position:** who stands where | fixed; shared with every monster of that Kin |
-| **Element** | the power, and **the Surge,** the announced attack | fixed; shared with every monster of that Element |
-| **Its signature skill** | what no other monster has | the monster |
-| **Its tree and its talent** | what differs between two of one kind | drawn at spawn, seen when it is caught ([§6](#6-growth)) |
+| **Kin** | the body: **who stands where** | fixed; shared with every monster of that Kin |
+| **Element** | the power: **what the effect is** | fixed; shared with every monster of that Element |
+| **Its own thing** | what no other monster has | the monster |
+| **Its two basic skills, its tree and its talent** | what differs between two of one kind | drawn at spawn, seen when it is caught ([§6](#6-growth)) |
 | **The choices in its tree** | how it is played | made by the player |
 
 - **129 monsters:** two for each pair of Kin and Element, and Voidgazer of the Void, which has no Element.
-- **Two attacks:** the Element gives the ◆ Surge, which can hit a guarded Statue; the Kin gives the ▲ Strike, which hurts Copies at once and takes 1 Power from an exposed Statue. Every monster knows both from the start.
-- **What belongs to whom:** a Kin has its own movement, an Element its own effect, and neither anything else. Turn, Hold, AP, Call and the light mark come with signature skills, passives and Statue traits alone.
-- **A signature skill is one of three things:**
-  - **its own ◆ Surge,** with a shape, a place or an effect of its own. It stands for that of the Element and keeps its AP, damage, effect and upgrades;
-  - **a ● Technique,** for some a second announced attack;
-  - **a ○ Nature,** without a card.
-- **Every species begins alike:** 2 HP, 2 AP, 1 Movement, 1 Power. Its Speed, 1 to 100, is its own.
-- **One Statue, one Copy.** Only a few own masteries and the Split of the Swarm bring a second.
+- **Few basic skills for all** (below). A Kin and an Element hold no attacks, only what goes onto the basic skills: marks and upgrades; besides passives, masteries and with some a card.
+- **Its own thing** is a ◆ announced attack, another ● card or a ○ passive. It may be a variant of that of another monster. It bears no mark and has its own upgrades.
+- **Every species begins with** 2 HP, 2 AP, 1 Movement, 2 Power. Its Speed, 1 to 100, is its own.
+- **One Statue, one Copy.** Only a few masteries bring a second.
+
+**The five basic skills,** without a mark; no monster has one so:
+
+| Skill | AP | Squares | What it does |
+|---|---|---|---|
+| ▲ **Strike** | 2 | the square ahead | at once: 1 damage; 1 Power from an exposed Statue |
+| ◆ **Surge** | 2 | the square ahead | announced: 2 damage; 1 Power from a Statue |
+| ● **Push** | 1 | the square ahead | pushes 1 |
+| ● **Pull** | 1 | the second square ahead | pulls 1 |
+| ● **Move** | 1 | up to 2 straight | its own Copy goes there, over Statues; a Flow takes it in and ends the Move |
 
 ## 2. Kins
 
-The Kin says **who stands where:** a Strike, a passive and three Techniques that move in its own way, one of them unique, none with damage.
+A mark is the same word on every card, and its second step (II) is more of the same.
 
-**The Strike:** 2 AP, once a turn, at once, damage and exposure by [battle.md §5](battle.md#5-skills).
+| Kin | Theme | Mark | On Strike, Push, Pull | On the Surge | On the Move |
+|---|---|---|---|---|---|
+| Beast | goes along with whoever it moves | Charging | Strike and Push push 1 and follow; Pull goes back a square and takes it along | as the Strike, as it acts | pushes who is in the way 1 |
+| Winged | strikes and is gone | Flitting | then 1 free step | a free step after announcing | then 1 free step |
+| Scaled | comes from afar, in a line | Running | first runs up to 2 | first runs up to 2 | through others |
+| Stone | stays, shoves others off | Shoving | pushes 1, a Push 2; not on Pull | pushes 1 | pushes who is ahead at the end 1 |
+| Flora | acts from its Statue | Rooted | from its Statue, if it reaches no enemy from its own square | nothing moves its Copy while it waits | may begin at its Statue |
+| Spirit | trades places | Trading | changes places with who it hits, a Push in place of pushing | the same as it acts | who stands where it ends goes to where it began |
+| Swarm | moves its friends | Sending | the nearest other own Copy goes 1 | the same as it announces | the same |
+| Aquatic | draws others in | Dragging | 1 square further, pulls 1 more; not on Push | 1 further, pulls 1 | who stands behind it comes along |
+| Void | nails a waiting attack | Nailing | a waiting attack of who it hits stays on its squares | the same | through others |
 
-| Kin | Strike | What it does |
-|---|---|---|
-| Scaled | Fang Rush | runs up to 2 squares and strikes who is next |
-| Winged | Talon Pass | strikes ahead, then has 1 free step |
-| Stone | Stone Fist | strikes ahead and pushes 1 |
-| Flora | Thorn Whip | strikes a line of 2 |
-| Spirit | Ghost Touch | strikes the 3 squares ahead |
-| Swarm | Thousand Stings | strikes the 4 squares around |
-| Beast | Tear Down | strikes ahead and takes the square of who falls |
-| Aquatic | Dragging Bite | strikes the first on a line of 2 and pulls it 1 |
-| Void | Rift | strikes ahead |
+**The Void is an exception:** no Element. It alone can learn to hold a waiting attack back a turn (Stasis) or take it over (Usurp).
 
-| Kin | Its movement | Techniques: first · second · special | Passive |
-|---|---|---|---|
-| Scaled | runs | Ram pushes in a run · Slither runs through others · Shed steps away, leaves a Block | Run-up: rushes 1 further |
-| Winged | steps | Hover: a free step after its next Surge is announced · Swoop runs, pushes, is back · Vault over others | Fly-by: a free step after its first skill on an enemy |
-| Stone | pushes | Shove pushes 2 · Tremor pushes all around it 1 · Overthrow throws behind itself | Rooted Weight: 1 AP more after a turn with 1 step at most |
-| Flora | takes root | Take Root: itself, twice a battle · Shared Roots: an own Copy beside it, twice · Runner: its next skill goes out from its Statue or another own Copy | Roots: a Kin skill that would reach nobody goes out from its Statue |
-| Spirit | changes places | Shift with who is ahead · Mirror Walk with an own Copy anywhere · Passage, once a battle, with its Statue | Bodiless: no damage from its own side, steps through others |
-| Swarm | moves an own Copy | Usher sends the nearest one up to 2 squares · Regroup joins an own Copy or Statue · Split makes two Copies of 1 HP | Brood: a new Copy comes where one fell |
-| Beast | pushes and follows | Maul pushes and follows · Pounce leaps, pushes all around · Drive pushes on and on | Pursuit: a free step after who it pushed |
-| Aquatic | pulls | Claw Grip from 2 or 3 away · Eddy all within 2 straight ahead, on every side · Drag takes someone along | Suction: an enemy beside it pays 1 more for a step |
-
-**The Void is an exception:** no Element; it holds a waiting attack back a turn (Stasis), takes it over (Usurp) or nails it to its squares (its passive Fixed Point); its signature skill chooses its direction only as it acts. Its Kin gives its Statue Last Call.
+**Relay,** an upgrade of the Swarm for Strike, Push and Pull: the card goes once more in a turn, for its AP, and then from another own Copy.
 
 ## 3. Elements
 
-The Element gives **the Surge:** 2 AP, 2 damage, the second step of its family of shapes ([§4](#4-pools-and-shapes)), Water the third; Shadow begins with the first and 1 damage. Its two Techniques, 1 AP each, give the same effect ([battle.md §5](battle.md#5-skills)) and deal no damage. It also offers **the Statue** a trait ([§5](#5-the-statue)).
+| Element | Theme | Mark | On Strike, Push, Pull | On the Surge | On the Move |
+|---|---|---|---|---|---|
+| Fire | wider | Wide | the squares left and right too | the same | its next attack is one size larger |
+| Wind | further | Reaching | 1 square further | the same | 1 square further |
+| Water | leaves the ground moving | Flowing | a Flow under who it hits | Flows on its squares once it has acted | a Flow where it began |
+| Earth | leaves something in the way | Walling | a Block beside the square it stood on | the same as it announces | a Block where it began |
+| Wood | grows | Growing | 1 HP, twice a battle | the same as it announces | the same |
+| Shadow | cannot be hurt | Covered | Cover: twice a battle on a Strike, once on Push and Pull | twice, as it announces | once a battle |
+| Metal | hurts who comes near | Thorned | Thorns beside it until its next turn | while it waits | until its next turn |
+| Thunder | sooner | Quick | twice a turn, each time for its AP | 20 Speed next round | twice a turn |
 
-| Element | Family | Its effect, by its Surge | Techniques | Statue trait |
-|---|---|---|---|---|
-| Fire | Broad | Rise, once it has acted | Stoke: its next Surge 1 size larger · Kindle: that of an own Copy ahead | Ashes |
-| Metal | Broad | Thorns while it waits | Barbs: 1 more in its next Surge · Quills: Thorns on the 4 squares around itself for a turn | Retaliation |
-| Water | Ahead | leaves Flows the way it faces | High Tide turns every Flow · Rivulet lays 2 | Wrath |
-| Wood | Ahead | 1 HP as it announces, 2 at most | Heartwood: 1 HP, twice a battle · Graft: 1 HP for an own Copy ahead, twice | Bodyguard |
-| Wind | Far | a free step after announcing | Tailwind: 2 Movement · Fair Wind: 2 for an own Copy ahead in its next turn | Far Call |
-| Thunder | Far | 10 Speed next round as it announces | Quicken: 10 Speed · Jolt: 10 less for an enemy | Fresh Call |
-| Earth | Around | a Block beside its Copy as it announces | Wall: a Block ahead · Menhir: one on the second square | Splinter |
-| Shadow | Around | Cover as it announces | Shroud: Cover · Cloak: Cover for an own Copy ahead | Last Call |
-
-**One trigger for the traits that answer:** an enemy Copy announces an attack whose squares hold the Statue (Splinter, Retaliation, Last Call; Wrath lasts while such an attack waits).
+The effects: [battle.md §5](battle.md#5-skills).
 
 ## 4. Pools and Shapes
 
-The tree of a monster is drawn from four pools ([Growth](#6-growth)).
+**A pool** is what one Kin or one Element holds. The tree of a monster is drawn from the two of its own, and from its own thing; **never from those it does not have.**
 
-| Pool | Entries | What stands in it |
-|---|---|---|
-| **Its own** | up to 9 | two or three upgrades of its signature skill · its two masteries, of which it takes one |
-| **Kin** | 9 | three Techniques · five upgrades of its Strike · its passive |
-| **Element** | 7 | two Techniques · four upgrades of its Surge · a trait for its Statue ([§5](#5-the-statue)) |
-| **Foreign** | 0, 2 or 4 | signature skills of other monsters ([§7](#7-talent-and-foreign-skills)); one at most is taken |
+| In a pool | What it is |
+|---|---|
+| **Mark** | on a card from the start, or put by an upgrade onto a card with the mark of the other side |
+| **II** | the second step, for cards that bore the mark when they were learned |
+| **Upgrades** | 4 to 6 more, for one basic skill or several: damage, distance, a wider shape, heavy (a Surge, from Core on: 1 AP and 1 damage more, 2 Power) |
+| **Cards** | Water, Earth, Wood, Metal, Wind, Flora: one that lays terrain or strengthens its own Copy; no marks, no upgrades |
+| **Passives** | one, Scaled two |
+| **Masteries** | two |
 
-- **The upgrades of a Strike:** one size larger or 1 square further, two of damage, and two of the movement of its Kin or a second size.
-- **The upgrades of a Surge:** one more of its own effect, one size larger (Water: a Flow under who it strikes), one of damage; from Core on a heavy one: 1 AP and 1 damage more, 2 Power.
-- **A mastery** changes how the monster is played. Each species has two and takes one.
+**Shapes of a basic skill:** it grows in one direction only, that of its first step: **wider** (3 squares side by side, then 3 × 2, then 3 × 3), **longer** (a line of 2, then 3) or **around** (the 4 squares, then 2 in each of the 4 directions, then every square within 2). A Pull does the same from the second square.
 
-**Twelve shapes in four families of three,** each a ladder: a shape upgrade is the next step and holds the squares of the one before.
-
-| Family | First step | Second step | Third step |
-|---|---|---|---|
-| Ahead | Jab: the square ahead | Lance: a line of 2 | Pike: a line of 3 |
-| Broad | Sweep: the 3 squares ahead | Swath: a block of 3 × 2 | Flood: a block of 3 × 3 |
-| Far | Shot: the second square ahead | Volley: the second and third | Cross: a cross, two squares ahead |
-| Around | Ring: the 4 squares around | Star: 2 squares in all 4 directions | Burst: every square within 2 steps |
-
-**Special shapes** stand on no ladder. Circle: the 8 squares around · Hammer: the square ahead and the 3 behind it · Claws: the 4 squares on the diagonals · Hook: 3 squares ahead and 1 to the side · Cup: 3 sides of the second square ahead, for terrain alone. Signature skills have more.
+**Own things** have the same families, one more (Far: the second square ahead, the second and third, a cross) and special shapes; the overview draws all.
 
 ## 5. The Statue
 
-The pool of the Element holds one trait for the Statue ([§3](#3-elements)). It is an entry of a passive knot, for whoever plays from the Statue.
+A few masteries give the Statue more Power, safety beside it, a second Copy, or Copies sooner.
 
 ## 6. Growth
 
-**Every monster has a tree of its own,** drawn once, when it spawns, and seen whole from the start. A trial (T127).
+**Every monster has a tree of its own,** drawn once, when it spawns, and seen whole from the start.
 
-- **It starts with** its Strike, its Surge and its signature skill, which may be that Surge. These and its Techniques take upgrades.
-- **Twelve ranks, one choice each,** in the order of the table. All that is chosen counts in battle.
+- **It starts with three things:** the first attack of its species, a Strike or a Surge with the mark of its Kin or its Element · a second basic skill, by chance, with the mark of the other side · its own thing.
+- **Twelve ranks, one choice each.** All that is chosen counts in battle.
 
 | Stage | First | Second | Third |
 |---|---|---|---|
-| Qi Gathering | Technique | stat | passive |
-| Foundation | Technique | stat | upgrade |
-| Core | upgrade | stat | passive |
-| Immortal | upgrade | upgrade | mastery |
+| Qi Gathering | skill | body | upgrade |
+| Foundation | skill | body | upgrade |
+| Core | skill | body | upgrade |
+| Immortal | skill | upgrade | mastery |
 
-- **Growth never adds a rule to the battle:** it chooses only among what the battle knows.
-- **Each knot offers two entries** that never do the same, and what the talent (★) or the home (⌂) adds.
-- **Upgrade knots** set the Strike against the Surge or the signature skill. Ranks 7 and 10 add one (●) of a Technique of rank 1 or 4, open if that was chosen.
-- **Techniques:** two different ones of the Kin and two of the Element, paired by chance over the two knots. At most five active skills in all.
-- **Passives:** of the Kin, those open to every monster (Eager, Reserve, Long Stride, Flow Step), the Statue trait of the Element, and upgrades of the signature skill that are passives of their own; only at passive knots. A passive signature skill turns the first passive knot into an upgrade. At most three passives, signature skill and mastery included.
+- **Skill:** basic skills with a mark of its Kin or Element, the cards and passives of both, and Flow Step. Never the same basic skill with the same mark twice in a tree; never the same basic skill twice or two passives in one knot. At most three passives are taken.
+- **Upgrade:** two for two of the three things it starts with, always open; and one (●) for each entry of one earlier skill knot, open if that was chosen. Where that one takes none, one more for a thing of the start.
+- **Mastery:** its own one, always, and some of the four of its Kin and Element ([§7](#7-talent)).
 - **Body:** two different stats, weighted by species. A step is 2 HP, 1 AP, 1 Movement or 1 Power.
-- **Natural growth,** the same for all: Foundation 1 HP, Core 1 HP and 1 AP, Immortal 1 HP. Stat bonuses of an innate body start at Foundation; its other traits work from birth.
-- **At most** a monster has 10 HP, 3 Movement, 5 AP and 4 Power, whatever gives it.
-- **Speed** has no knot. Some upgrades add or take up to 3.
-- **The home** opens the ⌂ entries, one a stage where the pools have enough, when it is positive. Who holds one and loses its positive home or the Heart loses all its choices ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)).
+- **Nothing empty:** an upgrade that changes nothing on its card, or what needs a Surge without one, is never offered.
+- **Natural growth,** the same for all: Foundation 1 HP, Core 1 HP and 1 AP, Immortal 1 HP. Stat bonuses of an own passive start at Foundation.
+- **At most** 10 HP, 3 Movement, 5 AP, 4 Power; 7 cards: two basic skills, four learned ones and its own thing.
+- **The home** opens the ⌂ entries, one a stage, when it is positive. Who holds one and loses its positive home or the Heart loses all its choices ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)).
 
-**Voidgazer** has no Element: it starts with Void Gaze, Rift and Stasis, its two skill knots offer one entry each, and it has no ⌂ entries.
+**Voidgazer** draws from the one pool of the Void and has no ⌂ entries.
 
 **Two builds:** a monster whose home is positive, or that is bound to the Heart, keeps two sets of choices in its one tree and changes between them.
 
-## 7. Talent and Foreign Skills
+## 7. Talent
 
-**Talent** is drawn when a monster spawns and seen when it is caught. It says how many entries a Technique knot offers; those beyond two are foreign (★), and a monster takes **one** at most.
+Drawn when a monster spawns, seen when it is caught. It says how many entries a knot offers; those beyond two (★) come from the same pools. A skill knot has fewer where the pools run short.
 
-| Talent | Entries | Of 100 monsters |
-|---|---|---|
-| Common | 2 | 60 |
-| Gifted | 3 | 30 |
-| Blessed | 4 | 10 |
-
-**A foreign skill** is the signature skill of another monster, never a Nature, in a weaker form: without upgrades, mastery and, for an own Surge, the effect of an Element.
+| Talent | A skill knot | Masteries: own, and of Kin and Element | Of 100 monsters |
+|---|---|---|---|
+| Common | 2 | 1 + 1 | 60 |
+| Gifted | 3 | 1 + 2 | 30 |
+| Blessed | 4 | 1 + 3 | 10 |
 
 ## 8. The Monsters
 
-The overview shows each. **An own mastery** is a skill (without upgrades), a passive, a change to its signature skill or something for its Statue (more Power, safety beside it, a second Copy, Copies sooner or with more HP).
+The overview shows each. **An own mastery** is a skill (without upgrades), a passive, a change to its own thing or something for its Statue.
 
 ## 9. Categories
 

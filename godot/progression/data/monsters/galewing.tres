@@ -13,4 +13,6 @@ kin = &"kin_winged"
 element = &"elem_wind"
 signature = &"wingbeat"
 speed = 57
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Downdraft", "effect": "twist", "value": "shake"}, {"name": "Homeward", "effect": "twist", "value": "home", "more": [{"effect": "twist", "value": "ward"}]}])

@@ -13,4 +13,6 @@ kin = &"kin_spirit"
 element = &"elem_earth"
 signature = &"mourning"
 speed = 47
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Long Memory", "effect": "trait", "value": "mournall"}, {"name": "Grave Dust", "effect": "trait", "value": "heavy"}])

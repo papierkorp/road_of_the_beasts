@@ -13,4 +13,6 @@ kin = &"kin_scaled"
 element = &"elem_wind"
 signature = &"slipstream"
 speed = 50
+first = &"strike"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Sky Swimmer", "effect": "trait", "value": "stride"}, {"name": "Mist Body", "effect": "trait", "value": "mistbody"}])

@@ -13,4 +13,6 @@ kin = &"kin_aquatic"
 element = &"elem_fire"
 signature = &"geyser"
 speed = 48
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Boiling Spring", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}], "speed": -3}, {"name": "Steam Shell", "effect": "trait", "value": "braced"}])

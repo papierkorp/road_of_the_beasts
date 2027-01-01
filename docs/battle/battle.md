@@ -7,7 +7,7 @@
 ## 1. The Idea
 
 - **Each monster has a Statue with Power.** Who loses the last one loses the battle (§4).
-- **Two ways to fell a Statue:** announce attacks on it, or fell its Copies and follow up with a Kin Strike. Both take its Power.
+- **Two ways to fell a Statue:** announce attacks on it, or fell its Copies and follow up with a Strike. Both take its Power.
 - **A push or Strike acts at once.** An announced attack acts at the start of its Copy's next turn. Others can leave, push the attacker or push someone into its squares.
 
 ## 2. Statue and Copies
@@ -17,20 +17,20 @@ A Statue has one Copy. Split and a few masteries allow a second. For Split the S
 **The Statue:**
 
 - **It is a ghost:** one Copy at a time, own or enemy, may stand on it. An announced attack strikes both. Steps, pushes, pulls, Flows and leaps go onto and over it. A rush or shot at once passes over a Statue it cannot strike; an announced rush stops at any. No Block or Flow is laid under a Statue, and a Flow vanishes where one comes to stand.
-- It has no turn. Passage swaps a Spirit Copy with its Statue, unless a Copy stands on it. Wandering Pearl lets its side push or pull it one square per action.
+- It has no turn. Wandering Pearl lets its side push or pull it one square per action.
 - **It has Power,** and at 0 it falls:
 
 | What happens | Power it loses |
 |---|---|
 | An announced attack strikes it | what its card says, 1 or more |
-| A Kin Strike hits it while it is **exposed** (marked !): no living Copy of its own; a swallowed one counts | exactly 1 |
+| A Strike hits it while it is **exposed** (marked !): no living Copy of its own; a swallowed one counts | exactly 1 |
 | One of its own Copies falls | 1; the Copies that came of a Split cost none, the Copy that splits does |
 
 - Simultaneous hits check protection together; a rush going on past a fallen Copy checks anew.
 - Nothing else takes its Power; the falling edge fells it at once.
 - **It calls its Copy** after placement. A Copy fallen in round 3 is normally called again at the start of round 5.
 - **When it falls, its Copies vanish** and their attacks lapse. A fallen Statue never calls replacements.
-- **Starting Power** is 1 for a new monster and increases with growth ([monsters.md §6](monsters.md#6-growth)). Its Element offers it a trait ([monsters.md §5](monsters.md#5-the-statue)).
+- **Starting Power** is 2 for a new monster, a trial, and increases with growth ([monsters.md §6](monsters.md#6-growth)).
 
 **A Copy** is the monster as it fights: its skills, its passives and four stats.
 
@@ -55,7 +55,7 @@ A Statue has one Copy. Split and a few masteries allow a second. For Split the S
 - **The start of a turn, in this order:** a Flow under it carries it · its announced attack acts, from where it now stands · a Bolt of its tamer strikes ([tamer.md](tamer.md)) · it gets its AP and its Movement.
 - **In a turn,** in any order and as often as the AP allow:
   - **Step:** onto a free neighbouring square, paid with **1 Movement while the Copy has any left, then with 1 AP.**
-  - **Skill:** the AP on its card; each skill once per turn.
+  - **Skill:** the AP on its card; each card once per turn, if it does not say otherwise; several Strikes too.
   - **End the turn.** AP and Movement left over are lost; Movement given outside its own turn counts in its next one.
 - **Four directions only,** for steps, skills, pushes and pulls.
 
@@ -79,12 +79,12 @@ A Statue has one Copy. Split and a few masteries allow a second. For Split the S
 
 | Word | What it is |
 |---|---|
-| ▲ Strike | the attack at once of the Kin, a rush with some |
-| ◆ Surge | the announced attack of the Element; some monsters have an own one, same effect |
-| ● Technique | every other card, or a second announced attack |
-| ○ Nature | a signature skill that always works, without a card |
+| ▲ Strike | a basic Strike |
+| ◆ Surge | a basic Surge |
+| ● Skill | every other card, an own announced attack too |
+| ○ Passive | what always works, without a card |
 
-The [shapes](monsters.md#4-pools-and-shapes).
+[The basic skills, the marks on them](monsters.md#1-a-monster) and the [shapes](monsters.md#4-pools-and-shapes).
 
 | Kind | When it acts | What it does |
 |---|---|---|
@@ -103,42 +103,42 @@ The [shapes](monsters.md#4-pools-and-shapes).
 | **Self** | at once | for its own Copy alone, or for the own Copy ahead: Movement, Speed, HP, Cover, Roots, or something for its next Surge |
 | **Giving up** | at once | its own Copy falls for an effect; its Statue replaces it as any other |
 
-**The effects of the Elements:**
+**Effects:**
 
-- **Rise:** once a Surge with it has acted, the next Surge of its Copy is one size larger than its basic shape. It does not add up, stops at the largest size and is lost when the Copy falls.
-- **Thorns:** an enemy Copy that runs or is moved into the squares of the waiting Surge, or beside a Copy with Quills, takes 1 damage, once a turn.
+- **Its next attack one size larger:** the next Strike or Surge of this Copy, or its own attack; lost when the Copy falls.
+- **Thorns** of a Copy, until its next turn: an enemy Copy that comes beside it, or is moved there, takes their damage, once a turn.
 - **Cover:** the next skill that strikes the Copy deals nothing.
 - **HP** given to a Copy raise what it has and its most.
 - **A free step** after announcing takes the squares along.
 
-**Roots,** of the Kin Flora: nothing moves the Copy until its next turn.
+**Roots:** nothing moves the Copy until its next turn.
 
 **Damage:**
 
-- **A Strike and an instant signature attack** deal 1 to every Copy they strike. Only their upgrades add to it. Pincer deals half the remaining HP, rounded up, before bonuses. Only a Kin Strike can take Power at once (§2).
-- **All else that hurts at once** deals 1; the Techniques of Kins and Elements deal none ([monsters.md §2](monsters.md#2-kins)).
+- **A Strike and an own attack at once** deal 1 to every Copy they strike. Only their upgrades add to it. Pincer deals half the remaining HP, rounded up, before bonuses. Only a Strike can take Power at once (§2).
+- **All else that hurts at once** deals 1.
 - **An announced attack** deals its damage, usually 2 before upgrades, to every Copy in its squares and takes Power from every Statue in them.
-- **A light mark,** with some signature skills, is a part of an announced attack that deals 1 damage to a Copy and takes no Power.
+- **A light mark,** with some own attacks, is a part of an announced attack that deals 1 damage to a Copy and takes no Power.
 - **A skill hits everyone in its squares, the own side too.**
 - **Nothing heals,** and there are no auras and no traps.
 - **Nothing else hurts,** no push and no ground, but by a few passives and masteries.
 - **Stealing:** AP and Movement are missing in the next turn of who was struck, AP 1 a turn at most.
 - **From elsewhere:** a few skills go out from the own Statue or another own Copy; an announced one follows that body and lapses when either falls.
 - **Once a battle** counts for all Copies of a monster together.
-- **One size larger** is the next shape of the ladder, for a rush 1 square, and where there is no larger shape 1 more damage (not by Rise).
+- **One size larger** is the next shape of the ladder, for a rush 1 square. Beyond the largest shape an own attack deals 1 more damage, a basic skill gains nothing.
 
 **The announced attack:**
 
 - Its squares show its damage until it acts, arrows the Flows it will leave.
 - **It belongs to its Copy, not to the squares:** it keeps its direction, moves with the Copy, whoever moves that, and lapses when it falls.
-- Signature skills and the Void can turn it, even if its Copy cannot move, delay it, take it over or break it off.
+- Own skills and the Void can turn it, even if its Copy cannot move, delay it, take it over or break it off.
 
 **Push and pull:**
 
 - A struck Copy moves away from the user, the way the skill faces; a skill that takes the squares around its user pushes outward, and who stands on a diagonal there is struck and not moved. A pull moves toward the user.
 - **A push moves a row one square at a time;** if anything stops it, nobody advances that step.
 - **A pull moves no row:** what stands between the pulled Copy and the user blocks.
-- **What holds a Copy against a push, a pull and a Flow:** for a turn Roots of the Kin Flora and the upgraded Guard of the tamer ([tamer.md](tamer.md)); a few Natures, passives and masteries.
+- **What holds a Copy against a push, a pull and a Flow:** for a turn Roots and the upgraded Guard of the tamer ([tamer.md](tamer.md)); a few passives and masteries.
 - **Who takes no damage can always be moved:** while a Copy takes none, from all skills or those of one kind, what holds it does not work, but for the upgraded Guard.
 - **Order inside a skill:** damage first, the fallen leave, then the others move, the one furthest along first.
 

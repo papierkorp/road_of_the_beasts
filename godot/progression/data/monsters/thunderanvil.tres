@@ -13,4 +13,6 @@ kin = &"kin_stone"
 element = &"elem_thunder"
 signature = &"anvilblow"
 speed = 38
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Heavy Hammer", "effect": "trait", "value": "juggernaut"}, {"name": "Forge Weight", "effect": "trait", "value": "braced"}])

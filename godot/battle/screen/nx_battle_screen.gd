@@ -1169,11 +1169,11 @@ func _card_text(u: NxUnit) -> String:
 			t += "Has hold of %s: it comes along on every step\n" % b.units[u.gripped].name
 		if u.sprout:
 			t += "Came of a Split: it does not split again\n"
-		if u.bristling:
+		if u.bristling > 0:
 			t += "An enemy that comes beside it takes 1 damage, until its next turn\n"
 		var next: Array[String] = []            # what its next Surge has besides
 		if u.risen:
-			next.append("1 size larger (Rise)")
+			next.append("1 size larger")
 		if u.stoked > 0:
 			next.append("%d larger" % u.stoked)
 		if u.barbed > 0:
@@ -1181,11 +1181,11 @@ func _card_text(u: NxUnit) -> String:
 		if u.ebbing > 0:
 			next.append("%d free step after it is announced" % u.ebbing)
 		if not next.is_empty():
-			t += "Its next Surge: %s\n" % ", ".join(next)
+			t += "Its next attack: %s\n" % ", ".join(next)
 		if u.bloomed > 0:
 			t += "Its Surge is %d larger\n" % u.bloomed
 		if u.grown > 0:
-			t += "Its signature skill is %d wider\n" % u.grown
+			t += "Its own skill is %d wider\n" % u.grown
 		if u.boost != 0:
 			t += "%+d AP in its next turn\n" % u.boost
 	if not u.pending.is_empty():

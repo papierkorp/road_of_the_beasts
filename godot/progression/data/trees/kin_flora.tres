@@ -6,9 +6,10 @@
 script = ExtResource("1")
 id = &"kin_flora"
 display_name = "Flora"
-special = "Takes root: nothing moves it, or an own Copy beside it, until its next turn; its skills can go out from its Statue or another own Copy."
-passive = &"roots"
-strike = &"thornwhip"
-strike_upgrades = Array[Dictionary]([{"name": "Long Whip", "effect": "wider", "value": 1}, {"name": "Barbed Whip", "effect": "damage", "value": 1, "speed": -2}, {"name": "Stinging Whip", "effect": "damage", "value": 1}])
-skills = Array[StringName]([&"takeroot", &"rootbond", &"runner"])
-upgrades = Array[Dictionary]([{"name": "Wide Roots", "effect": "wider", "value": 1, "speed": -1}, {"name": "Clinging Roots", "effect": "twist", "value": "rootfast"}])
+special = "It acts from where its Statue is planted."
+mark = {"name": "Rooted", "on": {"strike": {"rooted": 1}, "push": {"rooted": 1}, "pull": {"rooted": 1}, "move": {"rooted": 1}, "surge": {"anchor": 1}}}
+second = {"name": "Rooted II", "on": {"strike": {"rooted": 1}, "push": {"rooted": 1}, "pull": {"rooted": 1}, "move": {"reach": 1}}}
+extras = Array[Dictionary]([{"name": "Whip", "on": {"strike": {"shape": "long"}}}, {"name": "Thicket", "on": {"surge": {"brace": 1}}}, {"name": "Bramble", "on": {"push": {"shape": "wide"}}}, {"name": "Long Root", "on": {"pull": {"shape": "long"}}}, {"name": "Settle", "on": {"move": {"root": 1}}}])
+cards = Array[StringName]([&"takeroot"])
+passives = Array[StringName]([&"deepsoil"])
+masteries = Array[Dictionary]([{"name": "One Root", "text": "every skill but the Surge may go out from its Statue", "on": {"strike": {"least_rooted": 1}, "push": {"least_rooted": 1}, "pull": {"least_rooted": 1}, "move": {"least_rooted": 1}}}, {"name": "Evergreen", "text": "a fallen Copy is back 1 round sooner", "effect": "copy_rounds", "value": 1}])

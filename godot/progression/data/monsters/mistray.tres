@@ -13,4 +13,6 @@ kin = &"kin_aquatic"
 element = &"elem_wind"
 signature = &"weightless"
 speed = 49
+first = &"surge"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Glider", "effect": "trait", "value": "aloft"}, {"name": "Long Glide", "effect": "trait", "value": "raptor"}])

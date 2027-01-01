@@ -13,4 +13,6 @@ kin = &"kin_beast"
 element = &"elem_fire"
 signature = &"tigerpounce"
 speed = 50
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Over Their Heads", "effect": "trait", "value": "tigerpounceover"}, {"name": "Fresh Prey", "effect": "trait", "value": "tigerpouncefree"}])

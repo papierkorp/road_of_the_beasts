@@ -13,4 +13,6 @@ kin = &"kin_beast"
 element = &"elem_wood"
 signature = &"trample"
 speed = 44
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Deep Thicket", "effect": "twist", "value": "block"}, {"name": "Bristles", "effect": "trait", "value": "sting"}])

@@ -13,4 +13,6 @@ kin = &"kin_flora"
 element = &"elem_shadow"
 signature = &"fairyring"
 speed = 58
+first = &"strike"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Sleeping Spores", "effect": "trait", "value": "ringhold"}, {"name": "Twin Caps", "effect": "copies", "value": 1}])

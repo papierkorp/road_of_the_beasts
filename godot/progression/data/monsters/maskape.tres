@@ -13,4 +13,6 @@ kin = &"kin_beast"
 element = &"elem_shadow"
 signature = &"nightclaws"
 speed = 54
+first = &"strike"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Lurker", "effect": "trait", "value": "aloft"}, {"name": "Endless Hunt", "effect": "trait", "value": "hunt"}])

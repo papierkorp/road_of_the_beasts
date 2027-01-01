@@ -34,7 +34,7 @@ func test_every_skill_of_the_game_has_facts_and_short_lines() -> void:
 				assert_bool(line.contains("{") or line.contains("%")).override_failure_message(line).is_false()
 			if c.kind == &"aid":
 				assert_bool(CardLines.AIDS.has(c.also)).override_failure_message(c.also).is_true()
-			elif not c.kind in [&"strike", &"surge", &"dash", &"leap", &"jump", &"terrain", &"tide", &"passive"]:
+			elif not c.kind in [&"strike", &"surge", &"dash", &"leap", &"jump", &"terrain", &"tide", &"passive", &"move"]:
 				assert_bool(CardLines.KINDS.has(c.kind)).override_failure_message(c.kind).is_true()
 
 

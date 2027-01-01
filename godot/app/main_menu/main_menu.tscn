@@ -102,7 +102,7 @@ text = "Overview"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(420, 68)
 layout_mode = 2
-text = "Skill Kit (prototype)"
+text = "Skill Kit"
 
 [node name="SettingsButton" type="Button" parent="Center/Col/MainMenu"]
 unique_name_in_owner = true

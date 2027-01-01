@@ -13,4 +13,6 @@ kin = &"kin_winged"
 element = &"elem_shadow"
 signature = &"echo"
 speed = 87
+first = &"strike"
+first_mark = &"kin"
 masteries = Array[Dictionary]([{"name": "Twice Echoed", "effect": "trait", "value": "echo2"}, {"name": "Night Swarm", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "chorus"}]}])

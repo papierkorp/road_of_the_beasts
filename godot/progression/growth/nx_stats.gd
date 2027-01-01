@@ -4,8 +4,9 @@ extends RefCounted
 
 const FIELDS := ["hp", "movement", "ap", "power"]
 const LABELS := ["HP", "Movement", "AP", "Power"]
-## The start; the most a stat can be, whatever gives it; one step of a body knot.
-const LEAST := [2, 1, 2, 1]
+## The start, a trial: 2 HP and 2 Power; the whole start is changed here. Then the most a stat can be, whatever gives it, and one step of a
+## body knot.
+const LEAST := [2, 1, 2, 2]
 const MOST := [10, 3, 5, 4]
 const STEP := [2, 1, 1, 1]
 ## Natural growth at Foundation, Core and Immortal, the same for all.

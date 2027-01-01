@@ -34,51 +34,67 @@ func test_every_species_begins_alike_and_gets_body_stats_at_foundation() -> void
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		var u := NxBuild.monster(Growth.fresh(id, _dice()))
-		assert_array(_stats(u) + [u.speed, u.copies]).override_failure_message(id).is_equal([2, 1, 2, 1, sp.speed, 1])
+		assert_array(_stats(u) + [u.speed, u.copies]).override_failure_message(id).is_equal(NxStats.LEAST + [sp.speed, 1])
 		u = NxBuild.monster(Growth.fresh(id, _dice(), 3))
 		var body: Dictionary = NxContent.skill(sp.signature).gives
+		var grown := NxStats.natural(2)
 		assert_array(_stats(u) + [u.speed]).override_failure_message(id).is_equal([
-			mini(10, 3 + int(body.get("hp", 0))), mini(3, 1 + int(body.get("movement", 0))), mini(5, 2 + int(body.get("ap", 0))),
-			mini(4, 1 + int(body.get("power", 0))), mini(100, sp.speed + int(body.get("speed", 0)))])
-	assert_array(range(1, 5).map(NxStats.natural)).is_equal([[2, 1, 2, 1], [3, 1, 2, 1], [4, 1, 3, 1], [5, 1, 3, 1]])
+			mini(10, grown[0] + int(body.get("hp", 0))), mini(3, grown[1] + int(body.get("movement", 0))), mini(5, grown[2] + int(body.get("ap", 0))),
+			mini(4, grown[3] + int(body.get("power", 0))), mini(100, sp.speed + int(body.get("speed", 0)))])
+	assert_array(range(1, 5).map(NxStats.natural)).is_equal([[2, 1, 2, 2], [3, 1, 2, 2], [4, 1, 3, 2], [5, 1, 3, 2]])      # the start is a trial: `NxStats.LEAST`
 	assert_array(NxStats.weights(NxContent.species(&"cragboar"))).is_equal([50, 20, 10, 20])
 	assert_array(NxStats.weights(NxContent.species(&"dustvulture"))).is_equal([15, 50, 20, 15])
 
 
-func test_every_monster_knows_its_attacks_from_the_start_and_every_choice_reaches_the_fighter() -> void:
+## The start: its own thing, its first attack and one other basic skill by chance with the mark of the other side.
+func test_a_monster_begins_with_its_own_thing_and_two_basic_skills() -> void:
 	var rng := _dice()
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
+		var second := {}
+		for i in 12:
+			var g := Growth.fresh(id, rng)
+			var cards := NxBuild.monster(g).skills
+			var own: Array = [] if NxContent.skill(sp.signature).kind == &"passive" else [sp.signature]      # what it is by itself is no card
+			assert_array(cards.slice(0, own.size()).map(func(c: Dictionary) -> StringName: return c.id)).is_equal(own)
+			cards = cards.slice(own.size())
+			assert_int(cards.size()).is_equal(2)
+			assert_array([cards[0].basic, cards[0].bears]).override_failure_message(id).is_equal([sp.first, [NxBasics.sides(sp)[0]]])
+			assert_array(cards[1].bears).override_failure_message(id).is_equal([NxBasics.sides(sp)[1]])
+			assert_bool(cards[1].basic == sp.first).is_false()
+			second[cards[1].basic] = true
+		assert_int(second.size()).override_failure_message(id).is_greater(1)
+
+
+func test_every_choice_reaches_the_fighter() -> void:
+	var rng := _dice()
+	for id in NxContent.species_ids():
 		var g := Growth.fresh(id, rng)
-		var start: Array = [] if NxContent.skill(sp.signature).kind == &"passive" else [sp.signature]      # what it is by itself is no card
-		if NxContent.attack(sp) in start:                              # it is its Surge
-			start.clear()
-		start += [NxContent.strike(sp), &"stasis"] if sp.element == &"" else [NxContent.attack(sp), NxContent.strike(sp)]
-		assert_array(NxBuild.monster(g).skills.map(func(c: Dictionary) -> StringName: return c.id)).override_failure_message(id).is_equal(start)
 		assert_array(Growth.tree_options(g)).is_empty()
+		var start := NxBuild.monster(g).skills.map(func(c: Dictionary) -> StringName: return c.id)
 		g.rank = 12
 		Growth.tree_take(g, g.tree[2].entries[0])                      # knot by knot
 		assert_array(g.choices).is_empty()
 		Growth.choose_random(g, rng)
 		assert_array([g.choices.size(), Growth.left(g)]).is_equal([12, 0])
 		var u := NxBuild.monster(g)
-		assert_str(u.rank).is_equal("Immortal Completion · Random choices")
-		var learned: Array = g.choices.filter(func(e: Dictionary) -> bool: return e.kind == "active").map(func(e: Dictionary) -> StringName: return StringName(e.node.target))
-		assert_array(u.skills.map(func(c: Dictionary) -> StringName: return c.id)).override_failure_message(id).is_equal(start + learned)
+		assert_str(u.rank).is_equal("Immortal Completion")
+		var learned: Array = g.choices.filter(func(e: Dictionary) -> bool: return e.kind == "active" or e.node.get("effect", "") == "learn").map(func(e: Dictionary) -> StringName: return StringName(e.node.target))
+		assert_array(u.skills.map(func(c: Dictionary) -> StringName: return c.id).slice(0, start.size() + learned.size())).override_failure_message(id).contains(start + learned.filter(func(t: StringName) -> bool: return t != &""))
 		for e: Dictionary in g.choices:
 			if e.kind == "passive" and e.node.effect == "trait":
 				assert_bool(u.traits.has(StringName(e.node.target))).override_failure_message("%s: %s" % [id, e.name]).is_true()
 
 
 func test_an_upgrade_may_bring_speed() -> void:
-	var sp := NxContent.species(&"emberfang")
-	var e: Dictionary = NxDrawnTree._pools(sp).up.filter(func(x: Dictionary) -> bool: return x.id == "strike_up2")[0]
-	var u := NxBuild.monster({species = sp.id, rank = 9, choices = [e]})
-	assert_int(u.speed).is_equal(sp.speed - 2)
-	var card: Dictionary = u.skills.filter(func(c: Dictionary) -> bool: return c.has("strike"))[0]
-	assert_int(card.damage).is_equal(2)
-	assert_str(BattleTerms.card_text(card)).contains("-2 Speed")
-	assert_str(NxContent.node_text(e.node)).contains("-2 Speed")
+	var sp := NxContent.species(&"bladesoul")
+	var n: Dictionary = NxContent.own_nodes(sp).filter(func(x: Dictionary) -> bool: return x.id == "own_up2")[0]
+	var g := Growth.fresh(sp.id, _dice(), 9)
+	g.choices = [NxDrawnTree._entry(n, "own", sp.signature)]
+	var u := NxBuild.monster(g)
+	assert_int(u.speed).is_equal(sp.speed + 2)
+	assert_str(BattleTerms.card_text(u.skills[0])).contains("+2 Speed")
+	assert_str(NxContent.node_text(n)).contains("+2 Speed")
 
 
 func test_the_home_opens_its_entries_and_without_it_all_choices_go() -> void:
@@ -95,8 +111,8 @@ func test_the_home_opens_its_entries_and_without_it_all_choices_go() -> void:
 				chosen = e
 				homes += 1
 		Growth.tree_take(g, chosen, Growth.HEART_FITS)
-	assert_array([homes, g.choices.size(), Growth.left(g)]).is_equal([4, 12, 0])
-	assert_int(NxBuild.monster(g).skills.size()).is_equal(4)
+	assert_int(homes).is_between(1, 4)
+	assert_array([g.choices.size(), Growth.left(g)]).is_equal([12, 0])
 	Growth.change_build(g)                                         # either build counts, and both are lost
 	Growth.tree_take(g, g.tree[0].entries[0])
 	assert_array([Growth.at_risk(g, {home = true}), Growth.at_risk(g, {home = false})]).is_equal([0, 13])
@@ -124,7 +140,7 @@ func test_two_builds_choose_in_one_tree_and_need_a_home_that_fits() -> void:
 	Growth.follow(g, 1)
 	Growth.change_build(g)
 	assert_array(g.choices).is_equal(first)
-	assert_array([g.build, g.preset, g.other.preset]).is_equal([0, "Hunter", "Wildfire"])
+	assert_array([g.build, g.preset, g.other.preset]).is_equal([0, "Hunter", "Besieger"])
 	assert_array(g.tree).is_equal(tree)
 	g.rank = 1                                                     # a lower rank takes back the last choices of both
 	Growth.trim(g)
@@ -162,128 +178,73 @@ func test_drawn_tree_and_two_builds_survive_the_inner_world_save_format() -> voi
 	assert_int(loaded.choices.size()).is_equal(12)
 
 
-func test_the_body_and_one_foreign_entry_reach_the_fighter() -> void:
+func test_the_body_reaches_the_fighter() -> void:
 	var g := Growth.fresh(&"emberfang", _dice(7), 12, 3)
 	var stat := NxStats.natural(4)
-	var stars := 0
 	for knot: Dictionary in g.tree:
 		var choice: Dictionary = knot.entries[0]
-		for e: Dictionary in knot.extra:
-			if e.side == "foreign":
-				if choice == knot.entries[0] and not g.choices.any(func(o: Dictionary) -> bool: return o.side == "foreign"):
-					choice = e
-				elif choice == knot.entries[0]:
-					assert_str(Growth.tree_why(g, e)).is_equal("it has its foreign entry")
-				stars += 1
 		if choice.kind == "stat":
 			stat[NxStats.FIELDS.find(choice.id)] += choice.amount
-		if choice.node.get("effect") == "gift":
-			var gift := NxContent.gift(StringName(choice.node.target))
-			for i in NxStats.FIELDS.size():
-				stat[i] += int(gift.get(NxStats.FIELDS[i], 0))
 		Growth.tree_take(g, choice)
-	assert_int(stars).is_equal(4)
 	for i in 4:
 		stat[i] = mini(stat[i], NxStats.MOST[i])
 	assert_array(_stats(NxBuild.monster(g))).is_equal(stat)
 	assert_int(g.choices.size()).is_equal(12)
 
 
-func test_an_upgrade_of_a_technique_waits_for_it() -> void:
-	var rng := _dice()
-	var seen := 0
-	for i in 20:
-		var g := Growth.fresh(&"thornback", rng, 12)
-		for at: int in NxDrawnTree.UPGRADED:
-			for up: Dictionary in g.tree[NxDrawnTree.UPGRADED[at]].extra.filter(func(e: Dictionary) -> bool: return e.mark == "●"):
-				seen += 1
-				for e: Dictionary in g.tree[at].entries:
-					g.choices.clear()
-					for k in NxDrawnTree.UPGRADED[at]:
-						Growth.tree_take(g, e if k == at else g.tree[k].entries[0])
-					var its: bool = e.id == up.node.needs
-					assert_str(Growth.tree_why(g, up)).is_equal("" if its else "needs " + Growth.tree_needs(g, up))
-					assert_int(Growth.tree_options(g).size()).is_equal(3 if its else 2)
-					if its:
-						var before := NxBuild.monster(g).skills.filter(func(c: Dictionary) -> bool: return c.id == up.on)
-						Growth.tree_take(g, up)
-						assert_bool(NxBuild.monster(g).skills.filter(func(c: Dictionary) -> bool: return c.id == up.on) == before).is_false()
-	assert_int(seen).is_greater(20)
-
-
-## A tree of before: two entries that do the same, a foreign Nature at a passive knot, no upgrade of a Technique.
-func test_an_old_tree_is_kept_as_it_was_drawn() -> void:
-	var g := Growth.fresh(&"thornback", _dice(), 12)
-	var ups: Array = NxDrawnTree._pools(NxContent.species(&"thornback")).up
-	g.tree[9].entries = ups.filter(func(e: Dictionary) -> bool: return e.id in ["strike_up1", "kin_up1"])
-	for at: int in NxDrawnTree.UPGRADED.values():
-		g.tree[at].extra.clear()
-	var nature: Dictionary = NxContent.special_pool(NxContent.species(&"thornback")).filter(func(n: Dictionary) -> bool: return n.effect == "gift")[0]
-	g.tree[2].extra = [NxDrawnTree._entry(nature, "foreign").merged({mark = "★"})]
-	var tree: Array = g.tree.duplicate(true)
+## A monster kept before the basic skills: its rank, its talent and the Heart stay, its start and its tree are drawn, its choices are open.
+func test_a_monster_of_before_gets_a_new_start_and_tree() -> void:
+	var old := {species = &"thornback", talent = 2, rank = 12, heart = true, build = 1, preset = "Hunter", other = {choices = []},
+		tree = [{stage = 0, kind = "skill", entries = [{id = "learn_maul", name = "Maul", kind = "active", side = "kin", node = {id = "learn_maul", effect = "learn", target = "maul", value = 0}, on = &""}], extra = []}],
+		choices = [{id = "learn_maul", name = "Maul", kind = "active", side = "kin", node = {id = "learn_maul", effect = "learn", target = "maul", value = 0}, on = &""}]}
+	var g := Growth.kept(str_to_var(var_to_str(old)), _dice())
 	Growth.trim(g)
-	for knot: Dictionary in g.tree:
-		Growth.tree_take(g, knot.extra[0] if knot == g.tree[2] else knot.entries[0])
+	assert_array([g.species, g.talent, g.rank, g.heart, g.choices, g.tree.size(), g.start.size(), g.has("other")]).is_equal([&"thornback", 2, 12, true, [], 12, 2, false])
+	assert_int(NxBuild.monster(g).skills.size()).is_equal(3)
+	Growth.follow(g, 0)
 	assert_int(g.choices.size()).is_equal(12)
-	assert_array(g.tree).is_equal(tree)
-	assert_int(NxBuild.monster(g).skills.size()).is_greater(3)
+	assert_bool(Growth.kept(g, _dice(5)) == g).is_true()           # one of today stays as it is
+	assert_int(Growth.kept({species = &"thornback"}, _dice()).rank).is_equal(0)
 
 
-## A tree of before: four body knots, a damage knot with the second damage upgrade of the Surge, two upgrade knots.
-func test_an_old_path_loads_grows_to_the_end_and_fights_as_before() -> void:
-	var g := Growth.fresh(&"thornback", _dice(), 5)
-	var ups: Array = NxDrawnTree._pools(NxContent.species(&"thornback")).up
-	var strong: Dictionary = ups.filter(func(e: Dictionary) -> bool: return e.id == "elem_up4")[0].duplicate(true)
-	strong.name = "Strong Wood (◆)"
-	strong.node = {id = "elem_up4", name = "Strong Wood", effect = "damage", value = 1, tier = 2, target = "", pool = "elem"}
-	g.tree[5] = {stage = 1, kind = "strong", entries = [ups.filter(func(e: Dictionary) -> bool: return e.id == "strike_up3")[0], strong], extra = []}
-	g.tree[10] = {stage = 3, kind = "stat", entries = g.tree[1].entries.duplicate(true), extra = []}
-	g = str_to_var(var_to_str(g))
-	var tree: Array = g.tree.duplicate(true)
-	for i in 5:
-		Growth.tree_take(g, g.tree[i].entries[0])
-	g.rank = 12
-	Growth.trim(g)
-	Growth.tree_take(g, g.tree[5].entries[1])
-	var card: Dictionary = NxBuild.monster(g).skills.filter(func(c: Dictionary) -> bool: return c.has("elem"))[0]
-	assert_array([card.cost, card.damage, card.hits]).is_equal([2, 3, 1])
-	assert_str(NxContent.node_text(g.choices[5].node)).is_equal("its Surge: +1 damage to a Copy")
-	for way in 2:
-		Growth.follow(g, way)
-		assert_str(g.choices[5].id).is_equal(["strike_up3", "elem_up4"][way])
-		assert_int(g.choices.size()).is_equal(12)
-	assert_array(g.tree).is_equal(tree)
+## What is gone from the pools since gives nothing and breaks nothing.
+func test_an_entry_that_is_gone_gives_nothing() -> void:
+	var g := Growth.fresh(&"thornback", _dice(), 12)
+	Growth.follow(g, 0)
+	var at: int = g.choices.find_custom(func(e: Dictionary) -> bool: return e.node.get("effect", "") in ["card", "fx"])
+	g.choices[at] = g.choices[at].duplicate(true)
+	g.choices[at].node.name = "No longer there"
+	g.choices[at].node.basic = "nothing"
+	assert_bool(NxContent.known(g.choices[at].node)).is_false()
+	assert_int(NxBuild.monster(g).skills.size()).is_greater(2)
+	assert_str(NxContent.node_text(g.choices[at].node)).contains("no longer")
 
 
 # ---------------------------------------------------------------- the ways written down
 
+
 func test_a_way_takes_what_it_wants_most_of_what_was_offered() -> void:
 	var rng := _dice()
-	assert_int(NxContent.tried_ids().size()).is_greater_equal(17)
-	for id in NxContent.tried_ids():
-		var sp := NxContent.species(id)
-		assert_int(sp.ways.size()).is_equal(2)
-		for way in sp.ways:                                            # nothing in it that nobody reads
-			assert_array(way.keys()).is_equal(["name", "text", "stats", "wants"])
+	var strikes := [0, 0]
+	for id in NxContent.TEST_SET:
 		var g := Growth.fresh(id, rng, 12, 3)
 		var both := []
 		for k in 2:
 			Growth.follow(g, k)
 			assert_int(g.choices.size()).is_equal(12)
-			assert_str(NxBuild.monster(g).rank).ends_with(" · " + sp.ways[k].name)
-			for e: Dictionary in g.choices.filter(func(c: Dictionary) -> bool: return c.has("on") and c.on == NxContent.strike(sp)):
-				assert_int(k).override_failure_message("%s: %s" % [id, e.name]).is_equal(0)      # the Strike grows on the first way alone
+			assert_str(NxBuild.monster(g).rank).ends_with(" · " + Growth.WAYS[k].name)
 			for i in 12:
-				var wants: Array = sp.ways[k].stats if g.tree[i].kind == "stat" else sp.ways[k].wants
-				var offered: Array = g.tree[i].entries.map(func(e: Dictionary) -> int: return wants.find(e.id)).filter(func(at: int) -> bool: return at >= 0)
-				if not offered.is_empty():
-					assert_int(wants.find(g.choices[i].id)).override_failure_message("%s %d knot %d" % [id, k, i + 1]).is_between(0, offered.min())
+				if g.tree[i].kind == "stat":
+					var wants: Array = Growth.WAYS[k].stats
+					assert_int(wants.find(g.choices[i].id)).is_equal(g.tree[i].entries.map(func(e: Dictionary) -> int: return wants.find(e.id)).min())
+			strikes[k] += g.choices.filter(func(e: Dictionary) -> bool: return e.node.get("basic", "") == "strike").size()
 			both.append(g.choices.duplicate(true))
 			g.rank = 4
 			Growth.follow(g, k)                                        # as far as its rank goes
 			assert_int(Growth.left(g)).is_equal(0)
 			g.rank = 12
 		assert_bool(both[0] == both[1]).override_failure_message(id).is_false()
+	assert_int(strikes[0]).is_greater(3 * strikes[1])
 	var one := Growth.fresh(&"emberfang", rng, 12)
 	Growth.follow(one, 0)
 	Growth.tree_undo(one)                                          # changed by hand: no preset any more

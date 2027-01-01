@@ -13,4 +13,6 @@ kin = &"kin_aquatic"
 element = &"elem_earth"
 signature = &"siltsnap"
 speed = 39
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Buried Alive", "effect": "also", "value": "wallall"}, {"name": "Buried", "effect": "trait", "value": "heavy"}])

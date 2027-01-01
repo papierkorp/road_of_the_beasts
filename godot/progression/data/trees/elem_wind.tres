@@ -6,7 +6,10 @@
 script = ExtResource("1")
 id = &"elem_wind"
 display_name = "Wind"
-special = "Far, and it moves on: a free step after its Surge is announced, and the squares go with it. Its Techniques give Movement to itself or to an own Copy beside it."
-skills = Array[StringName]([&"windblade", &"tailwind", &"fairwind"])
-statue_trait = &"farcall"
-upgrades = Array[Dictionary]([{"name": "Gliding Wind", "effect": "twist", "value": "glide", "speed": 2}, {"name": "Vast Wind", "effect": "wider", "value": 1}, {"name": "Fierce Wind", "effect": "damage", "value": 1, "speed": -2}, {"name": "Heavy Wind", "effect": "heavy", "value": 1}])
+special = "Further."
+mark = {"name": "Reaching", "on": {"strike": {"shape": "long"}, "surge": {"shape": "long"}, "push": {"shape": "long"}, "pull": {"shape": "long"}, "move": {"reach": 1}}}
+second = {"name": "Reaching II", "on": {"strike": {"shape": "long"}, "surge": {"shape": "long"}, "push": {"shape": "long"}, "pull": {"shape": "long"}, "move": {"reach": 1}}}
+extras = Array[Dictionary]([{"name": "Slipstream", "on": {"surge": {"step": 1}}}, {"name": "Gale", "on": {"push": {"push": 1}}}, {"name": "Draught", "on": {"pull": {"pull": 1}}}, {"name": "Veer", "on": {"move": {"step": 1}}}])
+cards = Array[StringName]([&"tailwind"])
+passives = Array[StringName]([&"breeze"])
+masteries = Array[Dictionary]([{"name": "Storm", "text": "every push and pull moves 1 further", "on": {"strike": {"more_push": 1, "more_pull": 1, "more_ram": 1}, "surge": {"more_push": 1, "more_pull": 1, "more_ram": 1}, "push": {"more_push": 1, "more_pull": 1, "more_ram": 1}, "pull": {"more_push": 1, "more_pull": 1, "more_ram": 1}, "move": {"more_push": 1, "more_pull": 1, "more_ram": 1}}}, {"name": "Horizon", "text": "every Strike and every Surge reaches 1 square further", "on": {"strike": {"further": 1}, "surge": {"further": 1}}}])

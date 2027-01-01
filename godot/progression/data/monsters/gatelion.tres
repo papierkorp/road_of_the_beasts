@@ -13,4 +13,6 @@ kin = &"kin_stone"
 element = &"elem_earth"
 signature = &"gateslam"
 speed = 25
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Shut Out", "effect": "trait", "value": "gatepin", "more": [{"effect": "also", "value": "twice"}]}, {"name": "Second Gate", "effect": "trait", "value": "clamshut", "more": [{"effect": "push", "value": 1}]}])

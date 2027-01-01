@@ -13,4 +13,6 @@ kin = &"kin_swarm"
 element = &"elem_earth"
 signature = &"gnaw"
 speed = 67
+first = &"strike"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Burrow Brood", "effect": "trait", "value": "mound"}, {"name": "Curled Up", "effect": "trait", "value": "clamshut"}])

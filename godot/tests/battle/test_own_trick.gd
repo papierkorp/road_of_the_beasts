@@ -43,7 +43,7 @@ func _monster(name: String, speed: int, skills: Array, at_start: int) -> NxUnit:
 	for id: StringName in skills:
 		var c := NxContent.card(id)
 		c.kin = false
-		c.elem = NxContent.element_ids().any(func(e: StringName) -> bool: return NxContent.tree(e).skills[0] == id)
+		c.elem = id in Shapes.SURGES
 		u.skills.append(c)
 	return u
 

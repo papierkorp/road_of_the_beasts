@@ -13,4 +13,6 @@ kin = &"kin_stone"
 element = &"elem_earth"
 signature = &"bedrock"
 speed = 32
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Mountain Heart", "effect": "hp", "value": 2}, {"name": "Bastion", "effect": "trait", "value": "braced"}])

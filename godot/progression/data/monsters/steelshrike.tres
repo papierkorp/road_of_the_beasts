@@ -13,4 +13,6 @@ kin = &"kin_winged"
 element = &"elem_metal"
 signature = &"shrikeimpale"
 speed = 47
+first = &"surge"
+first_mark = &"elem"
 masteries = Array[Dictionary]([{"name": "Butcher Bird", "effect": "trait", "value": "larder"}, {"name": "Blood Thorn", "effect": "trait", "value": "bloodscent"}])
