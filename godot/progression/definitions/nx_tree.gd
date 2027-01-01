@@ -1,6 +1,6 @@
 class_name NxTree
 extends Resource
-## A pool several monsters share (docs/battle/monsters.md §3): what a Kin (`kin_*`) or an Element (`elem_*`) offers its members, and what
+## A pool several monsters share (docs/battle/monsters.md §4): what a Kin (`kin_*`) or an Element (`elem_*`) offers its members, and what
 ## anybody can have (`general`). The tamer's tree lists its nodes.
 
 @export var id: StringName

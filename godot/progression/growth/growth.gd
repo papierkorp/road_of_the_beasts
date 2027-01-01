@@ -213,6 +213,8 @@ static func follow(g: Dictionary, k: int) -> void:
 	g.choices.clear()
 	while left(g) > 0:
 		var options := tree_options(g)
+		if options.is_empty():                # nothing is open at this knot: the choices stop here
+			break
 		var ranks := options.map(_wanted.bind(WAYS[k]))
 		tree_take(g, options[ranks.find(ranks.min())])
 	g.preset = WAYS[k].name
@@ -231,6 +233,8 @@ static func _wanted(e: Dictionary, way: Dictionary) -> int:
 static func choose_random(g: Dictionary, rng: RandomNumberGenerator) -> void:
 	while left(g) > 0:
 		var options := tree_options(g)
+		if options.is_empty():                # nothing is open at this knot: the choices stop here
+			break
 		tree_take(g, options[rng.randi_range(0, options.size() - 1)])
 
 

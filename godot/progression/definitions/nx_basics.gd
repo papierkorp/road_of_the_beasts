@@ -9,8 +9,8 @@ extends RefCounted
 
 ## The pool of everybody.
 const GENERAL := &"general"
-## So many marks a card bears at most, a trial.
-const MAX_MARKS := 3
+## So many marks a card bears at most (`NxMarks.MAX_MARKS`).
+const MAX_MARKS := NxMarks.MAX_MARKS
 ## The five basic skills everybody has.
 const FOR_ALL: Array[StringName] = [&"strike", &"surge", &"push", &"pull", &"move"]
 ## What no first mark does: it costs more than AP, or has no use before the first Copy has fallen.
@@ -78,7 +78,7 @@ static func words(m: Dictionary, base: StringName) -> Dictionary:
 
 
 ## The Speed a mark gives the monster, −3 to +3: what makes an attack heavy, stronger or wider slows, what moves somebody further or gives
-## something for the next turn quickens (docs/battle/monsters.md §4).
+## something for the next turn quickens (docs/battle/monsters.md §3).
 static func speed(m: Dictionary) -> int:
 	return int(m.get("speed", 0))
 

@@ -8,6 +8,6 @@ id = &"elem_earth"
 display_name = "Earth"
 special = "It leaves something in the way."
 basics = Array[StringName]([&"place_block"])
-marks = Array[Dictionary]([{"name": "Walling", "on": {"strike": {"wall": 1}, "surge": {"wall": 1}, "push": {"wall": 1}, "pull": {"wall": 1}}}, {"name": "Shedding", "on": {"move": {"shed": 1}}}, {"name": "Heaping", "on": {"strike": {"heap": 1}, "surge": {"heap": 1}, "push": {"heap": 1}, "pull": {"heap": 1}, "move": {"heap": 1}}}, {"name": "Penning", "on": {"strike": {"pen": 1}, "surge": {"pen": 1}, "push": {"pen": 1}, "pull": {"pen": 1}}}])
+marks = Array[Dictionary]([{"name": "Walling", "on": {"strike": {"wall": 1}, "surge": {"wall": 1}, "push": {"wall": 1}, "pull": {"wall": 1}, "swap": {"wall": 1}, "place": {"wall": 1}, "strengthen": {"wall": 1}}}, {"name": "Shedding", "on": {"move": {"shed": 1}}}, {"name": "Heaping", "on": {"strike": {"heap": 1}, "surge": {"heap": 1}, "push": {"heap": 1}, "pull": {"heap": 1}, "move": {"heap": 1}, "place": {"heap": 1}, "strengthen": {"heap": 1}}}, {"name": "Penning", "on": {"strike": {"pen": 1}, "surge": {"pen": 1}, "push": {"pen": 1}, "pull": {"pen": 1}}}])
 passives = Array[StringName]([&"cairn"])
 masteries = Array[Dictionary]([{"name": "Rubble", "text": "a Block that one of its attacks breaks deals 1 damage around it", "effect": "trait", "value": "rubbled"}, {"name": "Rampart", "text": "every Strike, Surge, Push and Pull leaves a Block beside it", "on": {"strike": {"least_wall": 1}, "surge": {"least_wall": 1}, "push": {"least_wall": 1}, "pull": {"least_wall": 1}}}])

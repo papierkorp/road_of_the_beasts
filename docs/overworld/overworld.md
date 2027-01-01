@@ -58,7 +58,7 @@ Working values. Eight regions, one for each Element. A region is a landscape one
 | Thunder | Snow peaks | the altar of the tribulation |
 | Shadow | Misty land (without sun, dead woods) | the ruined city with its theatre, the buried court |
 
-**The apes** guard the pieces of the legacy. There is one of each; it can be caught once its test is passed. An ape takes the Kin, Element and signature skill of the monster it replaces, so two monsters for each pair remain.
+**The apes** guard the pieces of the legacy. There is one of each; it can be caught once its test is passed. An ape takes the Kin, Element and own pool of the monster it replaces, so two monsters for each pair remain.
 
 | Region | Ape | Bearing and silhouette | Its test | In place of |
 |---|---|---|---|---|

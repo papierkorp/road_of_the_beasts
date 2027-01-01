@@ -64,8 +64,8 @@ func test_the_entries_show_their_categories() -> void:
 		assert_int(at).is_equal(buttons.size())
 
 
-## Every page of the overview is written: each pool with its mark, its upgrades and what else it holds, each monster with what it begins with,
-## and nothing of the skills no tree offers any more.
+## Every page of the overview is written: each pool with its marks, passives and masteries, each monster with what it begins with, and
+## nothing of what is gone.
 func test_the_overview_shows_every_pool_and_every_monster() -> void:
 	var pages := {}
 	for page: Array in load("res://progression/screens/overview/nx_overview.gd").pages():
@@ -73,20 +73,23 @@ func test_the_overview_shows_every_pool_and_every_monster() -> void:
 		assert_int(page[1].length()).override_failure_message(page[0]).is_greater(200)
 	for kind: String in NxDrawnTree.ORDER:
 		assert_str(pages["Growth"]).contains(NxDrawnTree.KNOTS[kind])
-	for id in NxContent.kin_ids() + NxContent.element_ids():
-		var page: String = pages["Kins" if String(id).begins_with("kin_") else "Elements"]
-		for n in NxBasics.nodes(id):
-			if n.effect != "card":
-				assert_str(page).override_failure_message("%s: %s" % [id, n.name]).contains("[b]%s[/b]" % n.name)
-		for b in NxBasics.offered(id):
-			assert_str(pages["Basic skills"]).contains("[b]%s[/b]" % NxBasics.card(b, id).name)
+	for id in NxContent.pool_ids():
+		var page: String = pages["Kins" if String(id).begins_with("kin_") else "Elements" if String(id).begins_with("elem_") else "Everybody"]
+		for m in NxBasics.marks_of(id):
+			assert_str(page).override_failure_message("%s: %s" % [id, m.name]).contains("%s[/color][/b]" % m.name)
+		for n in NxContent.pool_nodes(id).filter(func(x: Dictionary) -> bool: return x.effect != "mark"):
+			assert_str(page).override_failure_message("%s: %s" % [id, n.name]).contains("[b]%s[/b]" % n.name)
+	for b in NxBasics.all_basics():
+		assert_str(pages["Basic skills"]).contains("[b]%s[/b]" % NxContent.skill(b).display_name)
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		assert_str(pages["Monsters"]).contains("First attack [b]%s[/b]" % BattleTerms.skill_name(NxBasics.card(sp.first, NxBasics.sides(sp)[0])))
-		if sp.signature != &"":
-			assert_str(pages["Own things"]).contains("[b]%s[/b]" % NxContent.own_skill(sp).display_name)
+		assert_str(pages["Monsters"]).contains("[b]%s[/b]" % sp.display_name)
+		for m in sp.marks:
+			assert_str(pages["Monsters"]).override_failure_message("%s: %s" % [id, m.name]).contains(("%s[/color][/b]" if m.has("on") else "[b]%s[/b]") % m.name)      # a mark, or an entry that changes the monster
+		if not sp.mastery.is_empty():
+			assert_str(pages["Monsters"]).contains("[b]%s[/b]" % sp.mastery.name)
 	var all := "".join(pages.values())
-	for word: String in ["Technique", "Nature", "Dragging Bite", "Upheaval", "Graft", "oreign", "ignature", "Relay", "Categor"]:
+	for word: String in ["Technique", "Nature", "Dragging Bite", "Upheaval", "Graft", "oreign", "ignature", "Relay", "Categor", "Own things", "Upgrades of", "<null>"]:
 		assert_bool(all.contains(word)).override_failure_message(word).is_false()
 
 
@@ -94,19 +97,19 @@ func test_the_overview_shows_every_pool_and_every_monster() -> void:
 func test_the_overview_filters_and_leads_to_a_pool() -> void:
 	var overview: GDScript = load("res://progression/screens/overview/nx_overview.gd")
 	var kins := func(filter: String) -> String: return overview.pages(filter).filter(func(p: Array) -> bool: return p[0] == "Kins")[0][1]
-	assert_str(kins.call("Tear")).contains("[b]Tear[/b]").not_contains("[b]Maul[/b]")
-	assert_str(kins.call("MASTERY")).contains("[b]Stampede[/b]").not_contains("[b]Tear[/b]")
-	assert_str(kins.call("Sign: Tempo")).contains("[b]Swarming[/b]").not_contains("[b]Maul[/b]")
+	assert_str(kins.call("Charging")).contains("Charging[/color][/b]").not_contains("Hauling[/color][/b]")
+	assert_str(kins.call("MASTERY")).contains("[b]Stampede[/b]").not_contains("Charging[/color][/b]")
 	assert_str(kins.call("img")).contains("Nothing here holds")
 	var screen: Control = auto_free(overview.new())
 	add_child(screen)
-	screen._tabs.current_tab = 3
+	var tab: int = overview.pages().map(func(p: Array) -> String: return p[0]).find("Kins")
+	screen._tabs.current_tab = tab
 	for i in 3:
 		await get_tree().process_frame
-	var b: Button = screen._pages_of[3].find_children("*", "Button", true, false).filter(func(x: Button) -> bool: return x.text == "Swarm")[0]
+	var b: Button = screen._pages_of[tab].find_children("*", "Button", true, false).filter(func(x: Button) -> bool: return x.text == "Swarm")[0]
 	b.pressed.emit()
 	await get_tree().process_frame
-	assert_int(screen._pages_of[3].get_child(1).scroll_vertical).is_greater(500)
+	assert_int(screen._pages_of[tab].get_child(1).scroll_vertical).is_greater(500)
 
 
 func test_the_setup_shows_the_tree_of_every_monster() -> void:

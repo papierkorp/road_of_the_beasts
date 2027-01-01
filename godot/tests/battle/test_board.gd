@@ -31,7 +31,7 @@ func _screen() -> Control:
 	for side in 2:
 		for i in 3:
 			var m := NxBuild.monster(Growth.random_monster(NxContent.drawn_ids()[i + 3 * side], 12, rng))
-			m.skills = [NxBasics.card(&"move", &"kin_flora"), NxBasics.card(&"strike", &"kin_flora")]
+			m.skills = [NxBasics.card(&"move", &"kin_flora", "Rooted"), NxBasics.card(&"strike", &"kin_flora", "Rooted")]
 			m.traits = []
 			s.teams[side].append(m)
 	s.human.assign([true, true])

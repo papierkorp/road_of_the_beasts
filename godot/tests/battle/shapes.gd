@@ -17,16 +17,29 @@ const PLAIN := {
 ## Those that count as a Strike, as a Surge and as a skill of a Kin.
 const STRIKES: Array[StringName] = [&"hit_line", &"hit_push", &"hit_wide", &"hit_around", &"hit_dash"]
 const SURGES: Array[StringName] = [&"late_wide", &"late_around", &"late_far", &"late_step", &"late_flow"]
-const OF_KINS: Array[StringName] = [&"shove", &"tug", &"pull_around", &"push_around", &"charge", &"dash_through", &"takeroot", &"mirrorwalk", &"split"]
+const OF_KINS: Array[StringName] = [&"shove", &"tug", &"pull_around", &"push_around", &"charge", &"dash_through", &"strengthen_root", &"split"]
 
 
 ## The card `id` of `PLAIN` or of the game.
 static func card(id: StringName) -> Dictionary:
 	if not PLAIN.has(id):
 		return NxContent.card(id)
-	var c := {id = id, name = String(id).capitalize(), cost = 1, damage = 0, push = 0, category = [] as Array[StringName], shape = &"front", reach = 0, lays = &"block",
-		hits = 1, also = &"", uses = 0, gives = {}, twists = [] as Array[StringName]}
+	var c := {id = id, name = String(id).capitalize()}
 	c.merge(PLAIN[id], true)
+	return filled(c)
+
+
+## What the battle reads of every card, where a test card does not say it; `also`, a word of the marks (`NxMarks`), goes among its marks.
+static func filled(c: Dictionary) -> Dictionary:
+	c.merge({base = c.get("id", &""), basic = &"", cost = 1, damage = 0, push = 0, category = [] as Array[StringName], shape = &"front", way = &"", reach = 0,
+		lays = &"block", hits = 1, uses = 0, gives = {}, marks = {}, marked = [], announces = {}, price = false, speed = 0})
+	var also: StringName = c.get("also", &"")
+	if also != &"":
+		c.marks = c.marks.duplicate()
+		c.marks[String({&"rouse": &"gain"}.get(also, also))] = 1
+	c.erase("also")
+	if c.get("strike", false):
+		c.basic = &"strike"
 	return c
 
 
@@ -44,9 +57,3 @@ static func room(x: NxBattle, most: int) -> void:
 		if st.statue and st.copies < most:
 			st.copies = most
 			st.next_copy = x.round_no + st.copy_rounds
-
-
-## The entries `ids` of what a species has of its own: upgrades of its own thing and masteries.
-static func own(species: StringName, ids: Array) -> Array:
-	var sp := NxContent.species(species)
-	return NxContent.own_nodes(sp).filter(func(n: Dictionary) -> bool: return n.id in ids).map(NxDrawnTree._entry.bind("own", sp.signature))

@@ -7,6 +7,6 @@ script = ExtResource("1")
 id = &"kin_stone"
 display_name = "Stone"
 special = "It stays, and shoves and throws others off."
-marks = Array[Dictionary]([{"name": "Shoving", "on": {"strike": {"push": 1}, "surge": {"push": 1}}, "speed": 1}, {"name": "Ramming", "on": {"move": {"ram": 2}}, "speed": 1}, {"name": "Throwing", "on": {"strike": {"throw": 2}, "surge": {"throw": 2}, "push": {"throw": 1}}, "speed": 1}, {"name": "Braced", "on": {"strike": {"brace": 1}, "surge": {"brace": 1}, "push": {"brace": 1}, "pull": {"brace": 1}, "move": {"brace": 1}}}, {"name": "Looming", "on": {"surge": {"wait": 1, "damage": 1, "hits": 1}}, "speed": -2}])
+marks = Array[Dictionary]([{"name": "Shoving", "on": {"strike": {"push": 1}, "surge": {"push": 1}}, "speed": 1}, {"name": "Ramming", "on": {"move": {"ram": 2}}, "speed": 1}, {"name": "Throwing", "on": {"strike": {"throw": 2}, "surge": {"throw": 2}, "push": {"throw": 1}}, "speed": 1}, {"name": "Braced", "on": {"strike": {"brace": 1}, "surge": {"brace": 1}, "push": {"brace": 1}, "pull": {"brace": 1}, "move": {"brace": 1}, "strengthen": {"brace": 1}}}, {"name": "Looming", "on": {"surge": {"wait": 1, "damage": 1, "hits": 1}}, "speed": -2}])
 passives = Array[StringName]([&"sure"])
 masteries = Array[Dictionary]([{"name": "Avalanche", "text": "every push moves 1 further", "on": {"strike": {"more_push": 1}, "surge": {"more_push": 1}, "push": {"more_push": 1}, "move": {"more_ram": 1}}}, {"name": "Moving Mountain", "text": "its pushes move own Statues too, 1 square per action", "effect": "trait", "value": "statuepush"}])

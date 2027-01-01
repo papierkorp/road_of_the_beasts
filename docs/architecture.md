@@ -14,7 +14,7 @@ How the game is built anew in its own repository: modules, data, interfaces, fol
    **There is one progression** for monsters and the tamer: the battle uses what it builds, the overworld changes a monster only through it; the inner world only says what helps a monster, the tree and the bond are reckoned in `progression`.
 2. **The rules know no view.** The battle is plain data and code without Nodes: it runs headless, in tests, in the AI and in `sim`.
 3. **One definition of each thing.** Each species, skill, branch and tamer skill is one Resource in `data/`, and nothing holds a second copy.
-4. **Typed data, not dictionaries.** Cards, nodes, upgrades and events are classes with typed fields; ids are `StringName`, each set listed once ([§3](#3-content-progressiondefinitions)).
+4. **Typed data, not dictionaries.** Cards, marks, nodes and events are classes with typed fields; ids are `StringName`, each set listed once ([§3](#3-content-progressiondefinitions)).
 5. **One rule, one place.** Each section of the rule files maps to one file of the battle ([§5](#5-battle)). A new kind of skill is one handler, not a branch in a long `match`.
 6. **Deterministic.** A seeded `RandomNumberGenerator` is passed in, only for spawning a monster and drawing a board; the battle rolls nothing.
 7. **Nothing left over.** What nothing uses is deleted; test switches live in tools and tests.
@@ -52,17 +52,17 @@ The definitions, loaded once from `data/` by a registry and checked there.
 
 | Class | What it holds |
 |---|---|
-| `MonsterDef` | id, name, `kin`, `element`, its own skill, HP at the start, Speed, its own mastery, the ways written down for it, a `LookDef` |
+| `MonsterDef` | id, name, `kin`, `element`, its first attack, HP and Power at the start where they differ, Speed, its own pool if it has one (a `PoolDef`), the ways written down for it, a `LookDef` |
 | `LookDef` | the look alone: body, colour, model, paper figure, what its model strikes with. No rule reads it |
-| `SkillDef` | id, name, `kind`, cost, damage, push (below 0 a pull), shape, reach, hits to a Statue, `also`, what terrain it lays, up to three `UpgradeDef` |
-| `UpgradeDef` | name, `effect`, value |
-| `PoolDef` | a Kin, an Element or the foreign pool: its skills, upgrades, passive, Statue trait |
-| `NodeDef` | id, name, tier, `effect`, target, value, whether it is an upgrade that goes on a skill of choice |
+| `SkillDef` | a basic skill: id, name, `kind`, cost, damage, push (below 0 a pull), shape, reach, hits to a Statue, what terrain it lays |
+| `MarkDef` | name, the basic skills it fits and what it does on each (words of the battle → value), its Speed |
+| `PoolDef` | the general pool, a Kin, an Element or the own pool of a species: its basic skills beyond the five of all, `MarkDef`s, passives, masteries |
+| `NodeDef` | id, name, tier, `effect`, target, value, the card a mark goes on |
 | `TamerSkillDef` | id, name, kind, the stage that opens it, its values; its upgrades are `NodeDef` of the tamer tree |
 | `Content` | the registry: `species(id)`, `skill(id)`, `pool(id)`, `tamer_skill(id)`, lists of ids, `problems()` |
 
-- **The nodes of a Kin and an Element** are made from their fields ([monsters.md §4](battle/monsters.md#4-pools-and-shapes)), in one function of `definitions/`, not written into the data.
-- **Ids** (`definitions/ids.gd`; those a card is written in belong to the battle): the skill kinds of [battle.md §5](battle/battle.md#5-skills) (`strike`, `announced`, `rush`, `announced_rush`, `terrain`, `throw`, `drive`, `drag`, `join`, `swap`, `leap`, `turn`, `hold`, `break_off`, `self`), the effects of nodes and upgrades, the traits, the shapes, the tamer kinds. The data names them as `StringName`, readable in a `.tres`; `Content.problems()` reports any id not listed. The names of the code are those of the rule files: “announced”, not “surge”.
+- **The entries of a tree** are drawn from the pools ([monsters.md §6](battle/monsters.md#6-growth)) by one function of `progression/`, not written into the data.
+- **Ids** (`definitions/ids.gd`; those a card is written in belong to the battle): the basic skills and the skill kinds of [battle.md §5](battle/battle.md#5-skills), the words of the marks, the effects of nodes, the traits, the shapes, the tamer kinds. The data names them as `StringName`, readable in a `.tres`; `Content.problems()` reports any id not listed. The names of the code are those of the rule files.
 - **Read-only in play:** Godot keeps one instance of a loaded Resource, so a change to a loaded `MonsterDef` would change it for everyone; what changes in play lives in a record ([§4](#4-progression-progression)). The registry loads a folder with `ResourceLoader.list_directory`, which works in an exported build too.
 - **Texts** of skills, nodes and traits (card, overview) come from one file, `definitions/texts.gd`, never from the rules.
 - **Export fields:** never an array literal as the default of a packed array type ([godot/README.md](../godot/README.md#adding-content)); a test checks every class.
@@ -75,7 +75,7 @@ The single monster and the tamer as the save keeps them, and the builder that tu
 
 | Class | What it holds |
 |---|---|
-| `MonsterRecord` | species id; what it drew at spawn (talent, foreign skills); its rank; its tree and the choices of each build; whether it is bound to the Heart |
+| `MonsterRecord` | species id; what it drew at spawn (talent, its two first cards); its rank; its tree and the choices of each build; whether it is bound to the Heart |
 | `TamerRecord` | its rank; the skills learned and carried; the upgrades and passives taken |
 | `Growth` | stages and ranks, the tree and its choices, the rises of the tamer, what the home opens ([monsters.md §6](battle/monsters.md#6-growth), [tamer.md §2](battle/tamer.md#2-stages)) |
 | `Spawner` | draws a new `MonsterRecord` for a species with a given rng: talent and tree, and for a wild one its choices |
@@ -84,7 +84,7 @@ The single monster and the tamer as the save keeps them, and the builder that tu
 **What the battle gets: `Fighter`** (immutable once built)
 
 - name, species id (for the look), HP, AP, Movement, Speed, traits;
-- `skills: Array[SkillCard]`: each skill with its upgrades already applied (cost, damage, push, shape, reach, hits, also), its own skill first;
+- `skills: Array[SkillCard]`: each card with its marks already applied (cost, damage, push, shape, reach, hits, prices), its first attack first;
 - `statue: StatueProfile`: its Power, Copies at one time, rounds until they come, its trait.
 
 **`TamerLoadout`:** the carried tamer skills as `TamerCard` (upgrades applied, uses per battle), uses per battle in all, passives.
@@ -149,7 +149,7 @@ var fallen: Array[...]              # which Statues and Copies fell, per side
 | `movement.gd` | steps, push and pull of a row, Blocks moved, Flows, Statues |
 | `damage.gd` | damage and Power, Guard, Bodyguard, falling, the Copies a Statue calls again |
 | `skills/` | one handler per kind: area, preview and what it does; a table maps kind to handler |
-| `traits.gd` | the passives of Kins and masteries, the Statue traits on their one trigger |
+| `traits.gd` | the passives and masteries on their one trigger |
 | `tamer.gd` | the tamer skills, their uses, the passives of the tamer, the Bolt |
 | `edge.gd` | the falling edge |
 

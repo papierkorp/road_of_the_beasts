@@ -38,7 +38,7 @@ flowchart LR
 
 ## 3. Monsters
 
-- **A monster is a member of a Kin and of an Element,** has a skill of its own, and the single monster differs by what it drew and what the player made of it ([monsters.md](battle/monsters.md)). 128 monsters and Voidgazer are the aim, two for each pair of Kin and Element.
+- **A monster is a member of a Kin and of an Element,** whose pools of marks it shares, and has, as the aim, a small pool of its own; the single monster differs by what it drew and what the player made of it ([monsters.md](battle/monsters.md)). 128 monsters and Voidgazer are the aim, two for each pair of Kin and Element.
 - **Each region has** an ape, a group of monsters that share one fate, an ensemble or pair that belongs together, and loners. A group has 3 to 5 members of any Kin and Element, each of a shape of its own; about half of all monsters belong to one. Which: [overworld.md §3](overworld/overworld.md#3-regions-and-their-monsters).
 - **The collection has no limit:** the player keeps every monster caught.
 - **The start:** the player finds a nest with three eggs and chooses one; the first monster hatches from it.

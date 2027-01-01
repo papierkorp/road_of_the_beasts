@@ -16,7 +16,8 @@ func _monster(name: String, speed: int, skills: Array) -> NxUnit:
 	u.power = 3
 	for id: StringName in skills:
 		u.skills.append(Shapes.card(id))
-		u.skills[-1].strike = id in Shapes.STRIKES
+		if id in Shapes.STRIKES:
+			u.skills[-1].basic = &"strike"
 	return u
 
 
@@ -94,15 +95,14 @@ func test_a_second_copy_still_protects_the_statue() -> void:
 	assert_int(x.units[1].hp).is_equal(2)
 
 
-func test_only_a_kin_strike_can_follow_up_and_bond_does_not_trigger() -> void:
+func test_only_a_strike_takes_power_from_an_exposed_statue_and_bond_does_not_trigger() -> void:
 	var x := _duel(&"hit_push", [Vector2i(0, 0)])
 	x.units[2].pos = Vector2i(3, 1)
 	x.tamers[1].passives.append(&"bond")
 	x._damage(x.units[3], 9, "Copy falls", &"edge")
-	x.units[2].skills[0].strike = false
-	x.units[2].skills[0].own = true
+	x.units[2].skills[0].basic = &""
 	assert_int(x.preview(0, NORTH).units[1].hp).is_equal(2)
-	x.units[2].skills[0].strike = true
+	x.units[2].skills[0].basic = &"strike"
 	x.use_skill(0, NORTH)
 	assert_int(x.units[1].hp).is_equal(1)
 	assert_int(x.tamers[1].spent).is_equal(0)
@@ -177,10 +177,10 @@ func test_preview_marks_statue_lost_with_its_copy() -> void:
 	x.units[3].hp = 1
 	var p := x.preview(0, NORTH)
 	assert_str(BattleTerms.aim_outcome(x.units[1], p.units[1])).is_equal("Power 1→0 ✕")
-	assert_str(BattleTerms.skill_mark({own = true, kind = &"surge"})).is_equal("●")
-	assert_str(BattleTerms.skill_mark({elem = true})).is_equal("◆")
+	assert_str(BattleTerms.skill_mark({kind = &"surge"})).is_equal("◆")
+	assert_str(BattleTerms.skill_mark({basic = &"strike", kind = &"strike"})).is_equal("▲")
 	assert_str(BattleTerms.skill_mark({kind = &"strike"})).is_equal("●")
-	assert_str(BattleTerms.skill_mark(NxContent.card(&"bankedheat"))).is_equal("○")
+	assert_str(BattleTerms.skill_mark(NxContent.card(&"cragtrunk"))).is_equal("○")
 	assert_str(BattleHelp.rules_text()).contains("! Exposed")
 
 

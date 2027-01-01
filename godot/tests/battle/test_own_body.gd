@@ -19,7 +19,7 @@ func _monster(name: String, traits: Array) -> NxUnit:
 	u.copies = 1
 	u.power = 2
 	for c: Dictionary in [HIT, PUSH, RUN, JAB]:
-		u.skills.append(c.duplicate())
+		u.skills.append(Shapes.filled(c.duplicate()))
 	u.traits.assign(traits)
 	return u
 
@@ -66,13 +66,13 @@ func test_every_body_is_sound() -> void:
 			continue
 		assert_str(BattleTerms.gives_text(NxContent.card(id))).is_not_empty()
 		var u := NxUnit.new()
-		NxBuild._give(u, s.gives)
-		u.announces = s.announces
+		for key: String in s.gives:
+			NxBuild._give(u, key, s.gives[key])
 		assert_bool(not u.traits.is_empty() or not u.announces.is_empty() or u.max_hp + u.max_ap + u.movement + u.speed > NxUnit.new().max_hp + NxUnit.new().max_ap + NxUnit.new().movement + NxUnit.new().speed or u.copies > 1 or u.copy_rounds < 2).is_true()
 
 
 func test_who_takes_no_damage_can_always_be_moved() -> void:
-	for id: StringName in [&"", &"steadfast", &"evasive"]:
+	for id: StringName in [&"", &"evasive"]:
 		var x := _duel([id])
 		x.units[2].fast = true                                     # Take Root and the like
 		assert_bool(x.unrooted(x.units[2])).is_equal(id != &"")
@@ -106,19 +106,8 @@ func test_a_step_pushes_on_what_is_in_the_way() -> void:
 	assert_int(x.ground(Vector2i(5, 4))).is_equal(NxBattle.BLOCK)
 
 
-func test_heavy_hearth_and_kiln_wall_last_until_its_next_turn() -> void:
-	var x := _duel([&"bankedheat", &"kilnwall"])
-	var a := x.units[2]
-	x.use_skill(3, 1)                                              # as it announces, until its next turn
-	assert_array([a.fast, a.brace]).is_equal([true, true])
-	_until_turn_of(x, a)
-	assert_array([a.fast, a.brace]).is_equal([false, false])
-	x.end_turn()                                                   # nothing announced
-	assert_array([a.fast, a.brace]).is_equal([false, false])
-
-
 func test_masteries_that_let_nothing_hurt_or_move_it() -> void:
-	for id: StringName in [&"evasive", &"steadfast"]:
+	for id: StringName in [&"evasive"]:
 		var x := _duel([], [id])
 		x.use_skill(0, 0)                                          # Hit, at once
 		assert_int(x.units[3].hp).is_equal(3 if id == &"evasive" else 2)
@@ -135,8 +124,10 @@ func test_masteries_that_give_turns_and_ap() -> void:
 	assert_int(x.units[2].ap).is_equal(3)
 
 
-func test_a_mastery_makes_the_attack_steps_larger() -> void:
-	var x := _duel([])
-	var plain: Array = [x.widened(x.units[2], x.units[2].skills[3]).shape]
-	var card: Dictionary = x.units[2].skills[3].merged({larger = 1}, true)
-	assert_array(plain).not_contains([x.widened(x.units[2], card).shape])
+## A mastery that makes a Surge larger (Flood, Wildfire) grows its shape on the card.
+func test_a_mastery_makes_the_attack_larger() -> void:
+	var c := NxContent.card(&"surge")
+	var plain: StringName = c.shape
+	NxMarks.master(c, NxBasics.words(NxBasics.named(NxContent.tree(&"elem_water").masteries, "Flood"), &"surge"))
+	assert_that(c.shape).is_not_equal(plain)
+	assert_that(c.shape).is_equal(BattleTerms.grown(plain, &"wide"))

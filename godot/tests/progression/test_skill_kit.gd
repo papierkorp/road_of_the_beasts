@@ -10,34 +10,42 @@ func _sound(c: Dictionary) -> String:
 	return ""
 
 
-## The same card as a monster has that learned it: with each mark, and with each upgrade that goes on it.
+## The same card as a monster has that learned it: with its first mark, and with each mark that goes on it besides.
 func test_it_makes_the_cards_of_the_game() -> void:
-	for pool: StringName in NxContent.kin_ids() + NxContent.element_ids():
-		for b in NxBasics.offered(pool):
-			var s := SkillKit.turn(SkillKit.start(b), pool, NxContent.tree(pool).mark.name)
-			assert_dict(SkillKit.card(s)).is_equal(NxBasics.card(b, pool))
-			for row in SkillKit.offers(s):
-				for up: Dictionary in row.ups:
-					var its := NxBasics.card(b, pool)
-					var full := NxBasics.named(NxBasics.upgrades_of(row.pool), up.name)
-					assert_bool(up.on or up.why == "").override_failure_message("%s %s: %s" % [pool, b, up.name]).is_equal(up.on or NxBasics.fits(its, row.pool, full))
-					if up.on or up.why != "":
-						continue
-					NxBasics.take(its, row.pool, full)
-					var c := SkillKit.card(SkillKit.turn(s, row.pool, up.name))
-					assert_dict(c).is_equal(its)
-					assert_str(_sound(c)).is_empty()
-					assert_str(up.text).is_not_empty()
+	for pool: StringName in NxContent.pool_ids() + SkillKit.owners():
+		for m in NxBasics.marks_of(pool):
+			for b in NxBasics.all_basics().filter(func(x: StringName) -> bool: return NxBasics.begins(m, x)):
+				var s := SkillKit.turn(SkillKit.start(b), pool, m.name)
+				var c := SkillKit.card(s)
+				var learned := NxBasics.card(b, pool, m.name)
+				learned.id = c.id
+				assert_dict(c).is_equal(learned)
+				for row in SkillKit.offers(s):
+					for its: Dictionary in row.marks:
+						assert_bool(its.on).is_equal(row.pool == pool and its.name == m.name)
+						if its.on or its.why != "":
+							continue
+						var more := NxBasics.card(b, pool, m.name)
+						more.id = c.id
+						NxBasics.take(more, row.pool, NxBasics.mark(row.pool, its.name))
+						var both := SkillKit.card(SkillKit.turn(s, row.pool, its.name))
+						assert_dict(both).override_failure_message("%s %s + %s" % [m.name, b, its.name]).is_equal(more)
+						assert_str(_sound(both)).is_empty()
+						assert_str(its.text).is_not_empty()
 
 
-func test_what_is_taken_off_takes_along_what_does_not_go_without_it() -> void:
+func test_what_does_not_go_together_is_dropped() -> void:
 	var s := SkillKit.start(&"strike")
-	for name: String in ["Charging", "Charging II", "Tear"]:
+	var names: Array = NxBasics.marks_of(&"kin_beast").filter(func(m: Dictionary) -> bool: return not NxBasics.words(m, &"strike").is_empty()).map(func(m: Dictionary) -> String: return m.name)
+	for name: String in names:
 		s = SkillKit.turn(s, &"kin_beast", name)
-	assert_int(s.ups.size()).is_equal(3)
-	s = SkillKit.turn(s, &"kin_beast", "Charging")
-	assert_array(s.ups).is_equal([[&"kin_beast", "Tear"]])
-	assert_str(SkillKit.card(s).name).is_equal("Strike")
+	var had: int = s.marks.size()
+	assert_int(had).is_between(2, NxBasics.MAX_MARKS)                # what does not go with the others stays off
+	s = SkillKit.turn(s, &"kin_beast", s.marks[0][1])                 # taken off
+	assert_int(s.marks.size()).is_equal(had - 1)
+	s = SkillKit.on_basic(s, &"move")                             # on another skill only what goes on it stays
+	assert_bool(s.marks.all(func(its: Array) -> bool: return not NxBasics.words(NxBasics.mark(its[0], its[1]), &"move").is_empty())).is_true()
+	assert_str(SkillKit.card(SkillKit.start(&"move")).name).is_equal("Move")
 
 
 func test_random_cards_are_whole() -> void:
@@ -45,36 +53,27 @@ func test_random_cards_are_whole() -> void:
 	rng.seed = 7
 	for k in 200:
 		var s := SkillKit.random(rng)
-		assert_int(s.ups.size()).is_greater(1)
+		assert_int(s.marks.size()).is_greater(0)
 		assert_str(_sound(SkillKit.card(s))).is_empty()
 		assert_dict(SkillKit.fit(s)).is_equal(s)
+		assert_bool(SkillKit.who(s).is_empty()).is_false()
 
 
-func test_every_own_thing_can_be_taken_and_changed() -> void:
-	for id: StringName in [&""] + NxContent.drawn_ids():
-		var s := SkillKit.start(SkillKit.OWN)
-		s.species = id
-		if id != &"":
-			assert_that(SkillKit.card(s).id).is_equal(NxContent.species(id).signature)
-		s.own = SkillKit.own_nodes(s).map(func(n: Dictionary) -> String: return n.id)
-		var c := SkillKit.card(s)
-		assert_str(_sound(c)).override_failure_message("%s: %s" % [id, _sound(c)]).is_empty()
-		for part: Array in SkillKit.parts(c):
-			for v: Variant in part[2]:
-				var changed := SkillKit.card(s.merged({parts = {part[0]: v}}, true))
-				assert_that(changed[part[0]]).is_equal(v)
-				assert_str(_sound(changed)).is_empty()
-	for kind: StringName in SkillKit.KINDS:
-		assert_int(SkillKit.effects(kind).size()).is_greater(1)
+func test_the_pools_of_one_monster_alone() -> void:
+	for id in SkillKit.owners():
+		var sp := NxContent.species(id)
+		var s := SkillKit.of_monster(SkillKit.start(), id)
+		assert_array(SkillKit.pools(s)).contains_exactly_in_any_order(NxBasics.pools_of(sp))
+	assert_int(SkillKit.owners().size()).is_equal(27)
 
 
 func test_the_screen_opens_and_takes_a_choice() -> void:
 	var screen: Control = auto_free(load("res://progression/screens/kit/skill_kit.tscn").instantiate())
 	add_child(screen)
-	assert_str(screen._name.text).is_equal("▲ Charging Strike")
-	var b: Button = screen.find_children("*", "Button", true, false).filter(func(x: Button) -> bool: return x.text.begins_with("Tear"))[0]
+	assert_str(screen._name.text).contains("Charging Strike")
+	var b: Button = screen.find_children("*", "Button", true, false).filter(func(x: Button) -> bool: return x.text.begins_with("Fierce"))[0]
 	b.pressed.emit()
-	assert_str(screen._text.text).contains("2 dmg")
-	for s: Dictionary in [SkillKit.start(&"move"), SkillKit.start(SkillKit.OWN), SkillKit.start(SkillKit.OWN).merged({species = &"kilnguard"}, true)]:
+	assert_str(screen._name.text).contains("Fierce")
+	for s: Dictionary in [SkillKit.start(&"move"), SkillKit.of_monster(SkillKit.start(&"surge"), &"kilnguard")]:
 		screen.show_state(s)
 		assert_str(screen._name.text).is_not_empty()

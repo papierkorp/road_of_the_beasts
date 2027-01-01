@@ -1,0 +1,24 @@
+# T133 · Everything That Changes a Skill Is a Mark
+
+**Decided:** marks as the only thing that changes a skill, three pots, eight basic skills, start stats by species, body knots with a choice, two new prices, a Surge that waits longer; no least number of open entries in an upgrade knot; an empty upgrade knot is closed in the data; Lunging, Stoke and Usurping Push as rebuilt; a pool may be fast or slow ([decisions.md](../../../decisions.md)).
+**Built/Measured:** built and committed; gdUnit 256 of 256; every species drawn with talents 1 to 3 without errors, no empty upgrade knot in 16 254 draws; 12 AI battles at ranks 0, 6 and 12 without script errors. Not played, screens not seen (headless renders nothing on Windows).
+**Prerequisites:** none; step 1 waits for the user.
+**Sources:** [handover of the rebuild](../../../analyses/2027-01-01-marks-rebuild-handover.md) (§8: all pools), [review of the progression](../../../analyses/2027-01-01-progression-review.md).
+
+## To do
+
+1. User: look at the tree of one of the 27 and of one of the 102, the Overview with a pool and a monster, the Skill Kit, a battle card with three marks; the last body knot with 3 entries.
+2. Agent: compare the 23 mark words without old code of the same name (becalm, blast, eddy, fan, feed, fleet, fly, heap, homeward, howl, mirror, moat, nurse, pack, pen, rootshare, shift, spur, stalk, steer, thornshare, veil, wake) with the old behaviour; report what is new.
+
+## To confirm (chosen without the user)
+
+- All names, numbers and the Speed of the marks, and which mark sits in which pool (handover §8).
+- The other choices of the builder (handover §4) and what did not fit the kit (handover §5).
+- The last HP cannot be paid; at most 1 AP of a turn is missing; the longer wait gives 1 damage and 1 Power.
+- First Spark, Run-up, Updraft and Burrs work once a round.
+- Existing marks now also on Strengthen, Place or Swap: Fierce, Wide, Braced, Heaping, Walling, Moated, Drifting, Thorned, Spiked, Fleet, Covered, Charged, Fanning.
+- The draw: a passive does not count as safely open; where nothing is safely open, each first card gets an open mark, earlier offered marks come back, and the last ● entries give way; a mark may come back at a later knot; at talent 3 a skill knot may be short for want of pairs.
+- Card texts: “+N AP cost”, parts with the same opening joined, the shortened lines, “announced for N turns”; own-pool lines over 72 characters allowed (Banked, Immovable, Snuffing).
+- The Skill Kit goes back with Escape.
+
+**Done when:** the screens are seen and their faults fixed, and the 23 words are compared.

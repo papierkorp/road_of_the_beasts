@@ -7,6 +7,8 @@ extends RefCounted
 ## words on it. While it is used: ran, source: the own body it goes out from, side: the square chosen, start: where its Copy stood, goes:
 ## false where it has done something else in place of its usual way, faces: the way it faces now.
 
+## So many marks a card bears at most, a trial.
+const MAX_MARKS := 3
 const BASIC: Array[StringName] = [&"strike", &"surge", &"push", &"pull", &"move", &"swap", &"place", &"strengthen"]
 
 
@@ -383,7 +385,9 @@ static func path(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> Array[Ve
 static func move(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> void:
 	if not card.get("goes", true):              # it has gone elsewhere
 		return
-	var pack := b._own_beside(u) if has(card, "pack") > 0 else [] as Array[NxUnit]
+	var pack: Array[NxUnit] = []
+	if has(card, "pack") > 0:
+		pack = b._own_beside(u)
 	var d := NxBattle.DIRS[dir]
 	var start := u.pos
 	var behind := b.unit_at(start - d) if has(card, "tow") > 0 and b.inside(start - d) else null

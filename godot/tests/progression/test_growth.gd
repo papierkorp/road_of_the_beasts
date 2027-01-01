@@ -30,40 +30,51 @@ func test_a_rank_is_a_choice_and_the_tamer_goes_along() -> void:
 	assert_str(Growth.rank_of(Growth.fresh_tamer(15))).is_equal("Immortal Peak")
 
 
-func test_every_species_begins_alike_and_gets_body_stats_at_foundation() -> void:
+func test_every_species_begins_by_its_data_and_gets_body_stats_at_foundation() -> void:
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		var u := NxBuild.monster(Growth.fresh(id, _dice()))
-		assert_array(_stats(u) + [u.speed, u.copies]).override_failure_message(id).is_equal(NxStats.LEAST + [sp.speed, 1])
-		u = NxBuild.monster(Growth.fresh(id, _dice(), 3))
-		var body: Dictionary = NxContent.own_card(sp).get("gives", {})
-		var grown := NxStats.natural(2)
+		var g := Growth.fresh(id, _dice())
+		var u := NxBuild.monster(g)
+		var quick: int = u.skills.reduce(func(n: int, c: Dictionary) -> int: return n + int(c.speed), 0)      # the Speed of its first marks
+		assert_array(_stats(u) + [u.speed, u.copies]).override_failure_message(id).is_equal(NxStats.natural(1, sp) + [clampi(sp.speed + quick, 1, 100), 1])
+		g.rank = 3
+		u = NxBuild.monster(g)
+		var body := NxContent.gives_of(sp)
+		var grown := NxStats.natural(2, sp)
 		assert_array(_stats(u) + [u.speed]).override_failure_message(id).is_equal([
 			mini(10, grown[0] + int(body.get("hp", 0))), mini(3, grown[1] + int(body.get("movement", 0))), mini(5, grown[2] + int(body.get("ap", 0))),
-			mini(4, grown[3] + int(body.get("power", 0))), mini(100, sp.speed + int(body.get("speed", 0)))])
-	assert_array(range(1, 5).map(NxStats.natural)).is_equal([[2, 1, 2, 1], [3, 1, 2, 1], [4, 1, 3, 1], [5, 1, 3, 1]])      # the start is a trial: `NxStats.LEAST`
+			mini(4, grown[3] + int(body.get("power", 0))), clampi(sp.speed + int(body.get("speed", 0)) + quick, 1, 100)])
+	assert_array(range(1, 5).map(NxStats.natural)).is_equal([[2, 1, 2, 1], [3, 1, 2, 1], [4, 1, 3, 1], [5, 1, 3, 1]])      # most of them: `NxStats.LEAST`
 	assert_array(NxStats.weights(NxContent.species(&"cragboar"))).is_equal([50, 20, 10, 20])
 	assert_array(NxStats.weights(NxContent.species(&"dustvulture"))).is_equal([15, 50, 20, 15])
 
 
-## The start: its own thing, its first attack and one other basic skill by chance with the mark of the other side.
-func test_a_monster_begins_with_its_own_thing_and_two_basic_skills() -> void:
+## The start: its first attack and one other basic skill by chance, each with a mark; the first of its own pool where it has one, else one of
+## its Kin and one of its Element.
+func test_a_monster_begins_with_two_basic_skills_with_a_mark_each() -> void:
 	var rng := _dice()
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
+		var own := NxBasics.marks_of(id)
 		var second := {}
 		for i in 12:
 			var g := Growth.fresh(id, rng)
 			var cards := NxBuild.monster(g).skills
-			var own: Array = [] if NxContent.own_card(sp).get("kind", &"passive") == &"passive" else [sp.signature]      # none, or what it is by itself: no card
-			assert_array(cards.slice(0, own.size()).map(func(c: Dictionary) -> StringName: return c.id)).is_equal(own)
-			cards = cards.slice(own.size())
-			assert_int(cards.size()).is_equal(2)
-			assert_array([cards[0].basic, cards[0].bears]).override_failure_message(id).is_equal([sp.first, [NxBasics.sides(sp)[0]]])
-			assert_array(cards[1].bears).override_failure_message(id).is_equal([NxBasics.sides(sp)[1]])
-			assert_bool(cards[1].basic == sp.first).is_false()
-			second[cards[1].basic] = true
-		assert_int(second.size()).override_failure_message(id).is_greater(1)
+			assert_int(cards.size()).override_failure_message(id).is_equal(2)
+			assert_bool(cards[1].base == cards[0].base).is_false()
+			var pools: Array = g.start.map(func(s: Dictionary) -> StringName: return StringName(s.pool))
+			if not own.is_empty():
+				assert_array(cards.map(func(c: Dictionary) -> String: return c.marked[0].name)).override_failure_message(id).contains([own[0].name])
+				assert_bool(cards[0].base == sp.first or cards[1].marked[0].name == own[0].name).override_failure_message(id).is_true()
+			else:
+				assert_str(String(cards[0].base)).override_failure_message(id).is_equal(String(sp.first))
+				if sp.element != &"":
+					assert_array(pools).override_failure_message(id).contains_exactly_in_any_order([sp.kin, sp.element])
+			for c in cards:
+				assert_int(c.marked.size()).is_equal(1)
+			second[cards[1].base if cards[0].base == sp.first else cards[0].base] = true
+		if own.is_empty() or NxBasics.begins(own[0], sp.first):         # else its own mark takes the second one
+			assert_int(second.size()).override_failure_message(id).is_greater(1)
 
 
 func test_every_choice_reaches_the_fighter() -> void:
@@ -79,56 +90,44 @@ func test_every_choice_reaches_the_fighter() -> void:
 		assert_array([g.choices.size(), Growth.left(g)]).is_equal([12, 0])
 		var u := NxBuild.monster(g)
 		assert_str(u.rank).is_equal("Immortal Completion")
-		var learned: Array = g.choices.filter(func(e: Dictionary) -> bool: return e.kind == "active" or e.node.get("effect", "") == "learn").map(func(e: Dictionary) -> StringName: return StringName(e.node.target))
-		assert_array(u.skills.map(func(c: Dictionary) -> StringName: return c.id).slice(0, start.size() + learned.size())).override_failure_message(id).contains(start + learned.filter(func(t: StringName) -> bool: return t != &""))
+		var ids: Array = u.skills.map(func(c: Dictionary) -> StringName: return c.id)
+		var learned: Array = g.choices.filter(func(e: Dictionary) -> bool: return e.kind == "active").map(func(e: Dictionary) -> StringName: return StringName(e.node.target))
+		assert_array(ids.slice(0, start.size() + learned.size())).override_failure_message(id).is_equal(start + learned)
 		for e: Dictionary in g.choices:
-			if e.kind == "passive" and e.node.effect == "trait":
-				assert_bool(u.traits.has(StringName(e.node.target))).override_failure_message("%s: %s" % [id, e.name]).is_true()
+			match e.kind:
+				"mark": assert_array(u.skills[ids.find(e.on)].marked.map(func(m: Dictionary) -> String: return m.name)).override_failure_message("%s: %s" % [id, e.name]).contains([e.name])
+				"passive":
+					if e.node.effect == "trait":
+						assert_bool(u.traits.has(StringName(e.node.target))).override_failure_message("%s: %s" % [id, e.name]).is_true()
+				"mastery": assert_array(u.masteries.map(func(m: Dictionary) -> String: return m.name)).contains([e.name])
 
 
-func test_an_upgrade_may_bring_speed() -> void:
-	var sp := NxContent.species(&"bladesoul")
-	var n: Dictionary = NxContent.own_nodes(sp).filter(func(x: Dictionary) -> bool: return x.id == "own_up2")[0]
-	var g := Growth.fresh(sp.id, _dice(), 9)
-	g.choices = [NxDrawnTree._entry(n, "own", sp.signature)]
-	var u := NxBuild.monster(g)
-	assert_int(u.speed).is_equal(sp.speed + 2)
-	assert_str(BattleTerms.card_text(u.skills[0])).contains("+2 Speed")
-	assert_str(NxContent.node_text(n)).contains("+2 Speed")
-
-
-## Upgrades alone bring Speed, −3 to +3, and no pool is fast or slow as a whole.
-func test_the_speed_of_the_upgrades() -> void:
-	for id in NxContent.kin_ids() + NxContent.element_ids():
-		var sum := 0
-		for up in NxBasics.upgrades_of(id):
-			sum += NxBasics.speed(up)
-			for b: String in up.on:
-				var fx: Dictionary = up.on[b]
-				if fx.has("heavy") or fx.has("damage"):
-					assert_int(NxBasics.speed(up)).override_failure_message(up.name).is_equal(-3 if fx.has("heavy") else -2)
-				var n := {effect = "fx", pool = String(id), basic = b, target = "", name = up.name}
-				assert_int(NxContent.node_speed(n)).is_equal(NxBasics.speed(up))
-				assert_bool(NxContent.node_text(n).contains(" Speed for")).is_false()
-				assert_bool(NxContent.node_text(n).ends_with(BattleTerms.speed_text(NxBasics.speed(up)))).override_failure_message(up.name).is_true()
-		assert_int(absi(sum)).override_failure_message("%s: %d" % [id, sum]).is_less_equal(4)
-		for b in NxBasics.offered(id):             # a card learned with its mark brings none
-			assert_int(NxBasics.card(b, id).speed).is_equal(0)
-			assert_bool(CardLines.text(NxBasics.card(b, id)).contains("−")).is_equal(false)
+## A mark brings the monster its Speed, −3 to +3; what makes an attack heavy or stronger slows.
+func test_the_speed_of_the_marks() -> void:
+	for id in NxContent.pool_ids() + NxContent.species_ids():
+		for m in NxBasics.marks_of(id):
+			assert_int(NxBasics.speed(m)).override_failure_message(m.name).is_between(-3, 3)
+			for b: String in m.on:
+				var fx: Dictionary = m.on[b]
+				if fx.has("heavy") or int(fx.get("damage", 0)) > 0 and not (fx.has("payhp") or fx.has("payap")):      # a price of its own quickens
+					assert_int(NxBasics.speed(m)).override_failure_message(m.name).is_less(0)
+				var n := NxBasics.mark_node(StringName(b), StringName(b), id, m) if NxBasics.all_basics().has(StringName(b)) else {}
+				if not n.is_empty():
+					assert_int(NxContent.node_speed(n)).is_equal(NxBasics.speed(m))
+		for m in NxBasics.masteries_of(id):
+			assert_int(NxContent.node_speed(NxBasics.mastery_node(id, m))).override_failure_message(id).is_equal(0)
 	var g := Growth.fresh(&"raincrane", _dice(), 3)
-	var card := NxBasics.card(g.start[0].basic, g.start[0].pool)
+	var sp := NxContent.species(&"raincrane")
+	var card := NxBuild.monster(g).skills[0]
+	var plain := NxBuild.monster(g).speed
 	var most := 0
-	for side in NxContent.species(&"raincrane").trees:
-		for up in NxBasics.upgrades_of(side):
-			if NxBasics.fits(card, side, up) and up.name != NxContent.tree(side).second.name:
-				g.choices = [NxDrawnTree._entry(NxBasics.node(card, side, up), "kin", card.id)]
-				assert_int(NxBuild.monster(g).speed).is_equal(NxContent.species(&"raincrane").speed + NxBasics.speed(up))
+	for side in NxBasics.pools_of(sp):
+		for m in NxBasics.marks_of(side):
+			if NxBasics.why(card, m) == "" and NxBasics.speed(m) != 0:
+				g.choices = [NxDrawnTree.new(sp, _dice(), g.start)._entry(NxBasics.mark_node(card.id, card.base, side, m), "kin", card.id)]
+				assert_int(NxBuild.monster(g).speed).override_failure_message(m.name).is_equal(clampi(plain + NxBasics.speed(m), 1, 100))
 				most += 1
 	assert_int(most).is_greater(2)
-	for id in NxContent.species_ids():
-		for n in NxContent.own_nodes(NxContent.species(id)):
-			if n.get("mastery", false):
-				assert_int(NxContent.node_speed(n)).override_failure_message(id).is_equal(0)
 
 
 ## A mastery says its name and what it does on the Copy, on the Statue and in the team, whatever kind it is.
@@ -136,25 +135,22 @@ func test_every_mastery_is_named_where_the_monster_stands() -> void:
 	var kinds := {}
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		var all := NxContent.own_nodes(sp).filter(func(n: Dictionary) -> bool: return n.get("mastery", false))
-		for side in sp.trees:
-			for m in NxContent.tree(side).masteries:
-				all.append(NxBasics.mastery_node(side, m))
-		for n: Dictionary in all:
-			var u := NxBuild.unit(sp, 4, [NxDrawnTree._entry(n, "own", sp.signature)])
-			kinds[n.effect] = true
-			assert_int(u.masteries.size()).override_failure_message(n.name).is_equal(1)
-			var text := CardLines.masteries_text(u.clone(), Color.WHITE)
-			assert_str(text).contains("Mastery · " + n.name)
-			assert_int(String(u.masteries[0].text).length()).override_failure_message(n.name).is_between(5, 200)
-			for bad: String in ["{", "%", "<null>"]:
-				assert_bool(text.contains(bad)).override_failure_message(text).is_false()
-			for word: StringName in u.masteries[0].traits:
-				assert_bool(u.traits.has(word)).is_true()
-				assert_bool(CardLines.free_traits(u).has(word)).is_false()
-	assert_int(kinds.size()).is_greater(5)
-	var flock: Dictionary = NxContent.own_nodes(NxContent.species(&"raincrane")).filter(func(n: Dictionary) -> bool: return n.get("mastery", false))[0]
-	assert_str(NxContent.mastery_text(flock)).contains("Cop")
+		for pool in NxBasics.pools_of(sp):
+			for m in NxBasics.masteries_of(pool):
+				var n := NxBasics.mastery_node(pool, m)
+				var u := NxBuild.unit(sp, 4, [{kind = "mastery", node = n}])
+				kinds[m.get("effect", "cards")] = true
+				assert_int(u.masteries.size()).override_failure_message(n.name).is_equal(1)
+				var text := CardLines.masteries_text(u.clone(), Color.WHITE)
+				assert_str(text).contains("Mastery · " + n.name)
+				assert_int(String(u.masteries[0].text).length()).override_failure_message(n.name).is_between(5, 200)
+				for bad: String in ["{", "%", "<null>"]:
+					assert_bool(text.contains(bad)).override_failure_message(text).is_false()
+				for word: StringName in u.masteries[0].traits:
+					assert_bool(u.traits.has(word)).is_true()
+					assert_bool(CardLines.free_traits(u).has(word)).is_false()
+	assert_int(kinds.size()).is_greater(4)
+	assert_str(NxContent.species(&"raincrane").mastery.text).contains("Cop")
 
 
 ## Every sign has its picture and its words, and a card, its entry in the tree and its button in the battle have the same.
@@ -168,15 +164,16 @@ func test_the_signs() -> void:
 			seen[BattleTerms.sign_of(c)] = true
 			assert_bool(BattleTerms.SIGNS.has(BattleTerms.sign_of(c))).override_failure_message(c).is_true()
 	assert_int(seen.size()).is_equal(BattleTerms.SIGNS.size())
-	for id in NxContent.kin_ids() + NxContent.element_ids():
-		for b in NxBasics.offered(id):
-			var card := NxBasics.card(b, id)
-			var first := BattleTerms.sign_of(card.category[0])
-			assert_str(String(first)).is_equal("movement" if b == &"move" else String(b))
-			assert_array(NxCategory.of(NxBasics.card_node(b, id))).is_equal(card.category)
-			for up in NxBasics.upgrades_of(id):
-				if up.on.has(String(b)):
-					assert_that(BattleTerms.sign_of(NxCategory.of(NxBasics.node(card, id, up))[0])).is_equal(first)
+	for id in NxContent.pool_ids() + NxContent.drawn_ids():
+		for m in NxBasics.marks_of(id):
+			for b in NxBasics.all_basics().filter(func(x: StringName) -> bool: return NxBasics.begins(m, x)):
+				var card := NxBasics.card(b, id, m.name)
+				var first := BattleTerms.sign_of(card.category[0])
+				assert_that(first).override_failure_message("%s %s" % [m.name, b]).is_equal(BattleTerms.sign_of(NxContent.card(b).category[0]))
+				assert_array(NxCategory.of(NxBasics.card_node(b, id, m))).is_equal(card.category)
+				for other in NxBasics.marks_of(id):
+					if NxBasics.why(card, other) == "":
+						assert_that(BattleTerms.sign_of(NxCategory.of(NxBasics.mark_node(card.id, b, id, other))[0])).override_failure_message(other.name).is_equal(first)
 
 
 func test_the_home_opens_its_entries_and_without_it_all_choices_go() -> void:
@@ -260,7 +257,11 @@ func test_drawn_tree_and_two_builds_survive_the_inner_world_save_format() -> voi
 
 func test_the_body_reaches_the_fighter() -> void:
 	var g := Growth.fresh(&"emberfang", _dice(7), 12, 3)
-	var stat := NxStats.natural(4)
+	var sp := NxContent.species(&"emberfang")
+	var stat := NxStats.natural(4, sp)
+	for key: String in NxContent.gives_of(sp):
+		if key in NxStats.FIELDS:
+			stat[NxStats.FIELDS.find(key)] += int(NxContent.gives_of(sp)[key])
 	var most := 10
 	for knot: Dictionary in g.tree:
 		var choice: Dictionary = Growth.tree_options(g)[0]
@@ -294,7 +295,7 @@ func test_a_way_takes_what_it_wants_most_of_what_was_offered() -> void:
 				if g.tree[i].kind == "stat":
 					var wants: Array = Growth.WAYS[k].stats
 					assert_int(wants.find(g.choices[i].favours)).is_equal(g.tree[i].entries.filter(func(e: Dictionary) -> bool: return Growth.body_shuts(g, e, i) == "").map(func(e: Dictionary) -> int: return wants.find(e.favours)).min())
-			strikes[k] += g.choices.filter(func(e: Dictionary) -> bool: return e.node.get("basic", "") == "strike").size()
+			strikes[k] += g.choices.filter(func(e: Dictionary) -> bool: return NxBasics.basic_of(StringName(e.node.get("base", ""))) == &"strike").size()
 			both.append(g.choices.duplicate(true))
 			g.rank = 4
 			Growth.follow(g, k)                                        # as far as its rank goes
@@ -396,6 +397,8 @@ func test_a_lower_rank_takes_back_rises_and_the_tamer_fights_with_its_upgrades()
 
 # ---------------------------------------------------------------- the content
 
+# ---------------------------------------------------------------- the content
+
 func test_every_node_has_a_category() -> void:
 	var wrong: Array[String] = []
 	var count := {}
@@ -409,49 +412,37 @@ func test_every_node_has_a_category() -> void:
 				wrong.append("%s: no category %s" % [row[0].name, c])
 		for c in its if not row[2] else []:          # a part has to stand by the nodes of the monsters alone
 			count[c] = count.get(c, 0) + 1
+		if not row[2] and NxContent.node_text(row[0]) == "":
+			wrong.append("%s (%s): no text" % [row[0].name, row[1]])
 	for group: StringName in BattleTerms.CATEGORIES:
 		for part: StringName in BattleTerms.CATEGORIES[group].parts:
 			if count.get(StringName("%s/%s" % [group, part]), 0) < 1:
 				wrong.append("%s/%s holds no node" % [group, part])
-	for id in NxContent.species_ids():               # what a monster can take is all sorted
-		for n in NxContent.nodes(NxContent.species(id)):
-			if NxCategory.of(n).is_empty() or NxContent.node_text(n) == "":
-				wrong.append("%s: %s" % [id, n.id])
 	assert_array(wrong).is_empty()
 
 
-## Nothing dead stays behind: every skill of the data is a basic one, belongs to a monster, is a card of a pool or is taught by a mastery, and
-## every kind of skill and every word for what one does besides is used by one of them.
-func test_every_skill_and_every_word_is_used() -> void:
+## Nothing dead stays behind: every skill of the data is a basic one of some monster, its passive, or is taught by a mastery or an own change;
+## every kind of skill is that of a skill or of a mark.
+func test_every_skill_and_every_kind_is_used() -> void:
 	var used := {}
-	for basic: StringName in [&"strike", &"surge", &"push", &"pull", &"move"]:
-		used[basic] = true
-	var nodes: Array = []
+	var kinds := {}
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		used[sp.signature] = true
-		nodes.append_array(NxContent.own_nodes(sp))
-	for pool in NxContent.kin_ids() + NxContent.element_ids():
-		nodes.append_array(NxBasics.nodes(pool))
-		for m: Dictionary in NxContent.tree(pool).masteries:
-			if m.get("effect", "") == "learn":
-				used[StringName(m.value)] = true
-	var words := {}
-	for n: Dictionary in nodes:
-		for part: Dictionary in [n] + n.get("more", []):
-			if part.get("effect", "") == "learn":
-				used[StringName(part.target)] = true
-			elif part.get("effect", "") in ["also", "twist"]:
-				words[StringName(part.value)] = true
-	var kinds := {}
+		used[sp.passive] = true
+		for b in NxBasics.basics_of(sp):
+			used[b] = true
+	var parts: Array = []
+	for id in NxContent.pool_ids() + NxContent.species_ids():
+		for m in NxBasics.marks_of(id) + NxBasics.masteries_of(id):
+			parts.append_array(NxBasics.parts(m))
+			for b: String in m.get("on", {}):
+				if m.on[b].has("kind"):
+					kinds[StringName(m.on[b].kind)] = true
+	for part: Dictionary in parts:
+		if part.effect == "learn":
+			used[StringName(part.value)] = true
 	for id in NxContent.skill_ids():
 		assert_bool(used.has(id)).override_failure_message("%s: no monster, no pool and no mastery has it" % id).is_true()
-		var s := NxContent.skill(id)
-		kinds[s.kind] = true
-		words[s.also] = true
-		for word in s.twists:
-			words[word] = true
-	for word: StringName in BattleTerms.ALSO:
-		assert_bool(words.has(word)).override_failure_message("no skill does “%s” besides" % word).is_true()
-	for kind: StringName in BattleTerms.SELF_KINDS + BattleTerms.PICK_KINDS + BattleTerms.BOARD_KINDS + BattleTerms.FROM_BODY + BattleTerms.NO_SHAPE + CardLines.KINDS.keys():
+		kinds[NxContent.skill(id).kind] = true
+	for kind: StringName in BattleTerms.SELF_KINDS + BattleTerms.BOARD_KINDS + BattleTerms.FROM_BODY + BattleTerms.NO_SHAPE + CardLines.KINDS.keys():
 		assert_bool(kinds.has(kind)).override_failure_message("no skill is of the kind %s" % kind).is_true()

@@ -96,7 +96,7 @@ static func announce_text(what: Dictionary, always := false, brief := false) -> 
 			"push": does_.append(("pushed %d" if brief else "are pushed %d away") % what.push)
 			"slow": does_.append(("−%d Speed" if brief else "have %d Speed less in the next round") % (10 * int(what.slow)))
 			"hold": does_.append("held" if brief else "cannot step in their next turn")
-			"turn": does_.append("attacks turned round" if brief else "have their waiting attack turned round")
+			"turn": does_.append("attacks turned" if brief else "have their waiting attack turned round")
 	if brief:
 		return "on announcing: enemies %s %s" % [whom, ", ".join(does_)]
 	return "as it %s, enemy Copies %s %s" % ["announces an attack" if always else "is announced", whom, " and ".join(does_)]
@@ -165,10 +165,10 @@ const MARKS := {
 	"wait": "waits {n} turn{s} longer",
 	"again": "{often} a turn, each time for its AP",
 	"run": "first runs up to {n} straight, until it reaches an enemy",
-	"fly": "first flies up to {n} straight over others, until it reaches an enemy",
+	"fly": "first flies up to {n} over others, until it reaches an enemy",
 	"stalk": "from behind the first enemy within 2 ahead",
-	"stoop": "as it acts it first leaps up to 2 ahead, over everything",
-	"rush": "as it acts it first runs up to {n} straight, until it reaches someone",
+	"stoop": "as it acts: leaps up to 2 ahead, over all",
+	"rush": "as it acts: runs up to {n} straight, until it reaches someone",
 	"rooted": {"move": "may jump to its Statue first and go on from there", "": "with no enemy in reach: from its Statue"},
 	"atstatue": "from its Statue",
 	"atcopies": "from every own Copy at once",
@@ -186,11 +186,11 @@ const MARKS := {
 	"throw": {"push": "throws it over others instead, {n} further", "": "throws who it hits up to {n} far, over others"},
 	"behind": "who it pulls lands behind it",
 	"trade": {"pull": "then changes places with it", "": "changes places with who it hits"},
-	"follow": {"surge": "goes after who it pushed, or 1 ahead if nobody is there", "": "goes after who it pushed"},
+	"follow": {"surge": "goes after who it pushed, else 1 ahead", "": "goes after who it pushed"},
 	"back": {"pull": "goes {n} back and takes it along", "": "goes {n} back and takes who it hit ahead along"},
 	"shift": "then changes places with its nearest own Copy",
 	"homeward": "then it is back on its Statue, if that is free",
-	"advance": "then it goes to its furthest free square, straight ahead first",
+	"advance": "then goes to its furthest free square",
 	"flow": {"move": "leaves {n} Flow{s} from where it began", "surge": "once it has acted: Flows on its squares", "pull": "leaves {n} Flow{s} under who it pulled, toward itself", "": "leaves {n} Flow{s} under who it hit, the way it faces"},
 	"wake": "leaves a Flow under itself, the way it faces",
 	"moat": {"surge": "on announcing: Flows lead away from it on all 4 sides", "": "then Flows lead away from it on all 4 sides"},
@@ -204,15 +204,15 @@ const MARKS := {
 	"eddy": "then enemies 2 away in all 4 directions are pulled {n}",
 	"nail": "a waiting attack of who it hits stays on its squares",
 	"delay": "a waiting attack of who it hits acts a turn later, once",
-	"usurp": "takes over a waiting attack of who it hits; ends the turn",
-	"turn": "waiting attacks of who it hits face its way",
+	"usurp": "takes over its target's waiting attack; ends turn",
+	"turn": "who it hits: waiting attacks face its way",
 	"breakoff": "breaks off waiting attacks of who it hits",
 	"hold": "who it hits is held",
 	"holdround": "then enemies beside it are held",
 	"slow": "who it hits: −{n} Speed next round",
 	"becalm": "who it hits: −1 Movement next turn",
 	"pilfer": "steals 1 AP of the next turn of who it hits, 1 a turn at most",
-	"flarefall": "who falls by it: 1 dmg to enemies on the 4 squares around",
+	"flarefall": "1 dmg to enemies beside who it fells",
 	"splash": "light mark on the squares around it: 1 dmg",
 	"crossed": "on the diagonals too",
 	"spare": "does nothing to its own side",
@@ -236,7 +236,7 @@ const MARKS := {
 	"spur": "own Copies beside it: +{n} Speed next round",
 	"howl": "all own Copies: +{n} Speed next round",
 	"gain": {"surge": "+{n} AP in the turn it acts", "": "{times}: +{n} AP next turn"},
-	"root": "nothing moves it until its next turn",
+	"root": "until its next turn: nothing moves it",
 	"anchor": "nothing moves its Copy while it waits",
 	"rootshare": "nothing moves own Copies beside it until their next turn",
 	"brace": "until its next turn: −1 dmg taken",
@@ -247,8 +247,8 @@ const MARKS := {
 	"spreads": "every use: 1 size larger for the battle",
 }
 ## What a mark says that makes a skill of another kind of a basic one; {r}: how far it goes.
-const KIND_MARKS := {"dash": "rushes up to {r} straight through everyone, to the last free square", "line": "hits enemies between it and its Statue or an own Copy", "flood": "hits every enemy Copy on a Flow",
-	"toll": "pushes every other Copy on the board", "flight": "every own Copy flies 2 the way it faces"}
+const KIND_MARKS := {"dash": "rushes up to {r} straight through all, to the last free square", "line": "hits enemies between it and its Statue or own Copy", "flood": "hits every enemy Copy on a Flow",
+	"toll": "pushes every other Copy", "flight": "every own Copy flies 2 the way it faces"}
 
 
 ## What `fx`, the words of a mark, does on a basic skill, in a few words.
@@ -259,7 +259,7 @@ static func fx_text(basic: String, fx: Dictionary) -> String:
 		match key:
 			"damage": out.append(("%+d dmg" % n).replace("-", "−"))
 			"hits": out.append("%+d Power" % n)
-			"cost": out.append("costs %d AP %s" % [absi(n), "less" if n < 0 else "more"])
+			"cost": out.append(("%+d AP cost" % n).replace("-", "−"))
 			"uses":
 				if fx.has("kind"):
 					out.append("once a battle" if n == 1 else "%d times a battle" % n)
@@ -278,7 +278,20 @@ static func fx_text(basic: String, fx: Dictionary) -> String:
 			_:
 				if MARKS.has(key):
 					out.append(_line(key, basic, n, int(fx.get(key + "_uses", 0))))
-	return " · ".join(out)
+	return " · ".join(_merged(out))
+
+
+## Parts that begin alike (“until its next turn: ”) said once: “until its next turn: nothing moves it, −1 dmg taken”.
+static func _merged(parts: Array[String]) -> Array[String]:
+	var out: Array[String] = []
+	for p in parts:
+		var head := p.get_slice(": ", 0) + ": " if p.contains(": ") else ""
+		var k := out.find_custom(func(o: String) -> bool: return head != "" and o.begins_with(head))
+		if k >= 0:
+			out[k] += ", " + p.trim_prefix(head)
+		else:
+			out.append(p)
+	return out
 
 
 static func _line(word: String, basic: String, n: int, times: int) -> String:

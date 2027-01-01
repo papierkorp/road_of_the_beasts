@@ -58,6 +58,13 @@ func _ready() -> void:
 	show_state(SkillKit.turn(SkillKit.start(), &"kin_beast", NxBasics.marks_of(&"kin_beast")[0].name))
 
 
+## Escape goes back to the main menu, as in the other menus.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		PauseMenu.to_main_menu(get_tree())
+
+
 func show_state(s: Dictionary) -> void:
 	state = SkillKit.fit(s)
 	_fill_rows()

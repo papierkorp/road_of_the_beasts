@@ -22,7 +22,7 @@ static func rules() -> Array:
 			"[b]● Skill[/b] · every other card. [b]○ Passive[/b] · no card: it always works.",
 		]],
 		["Statues and Copies", [
-			"A new monster starts with 1 Power: its Statue falls with its first Copy. Growing can give it more. Statues take no turns.",
+			"Most monsters start with 1 Power: their Statue falls with their first Copy. Some species start with 2 Power and 1 HP; growing can give more. Statues take no turns.",
 			"Before round 1 place Statues on free Plain, slowest first. Nothing moves a Statue; only masteries do, one square per action and for the own side alone: Moving Mountain, Drifting Anchor.",
 			"A Copy at 0 HP falls. Normally a fall in round 3 means a return at the start of round 5. Check the Statue for the next attempt.",
 			"All missing Copies try to return together. A Copy comes on its Statue. If a Copy stands there, try beside it: north, west, south, east in order. If blocked, retry each round.",
@@ -34,7 +34,7 @@ static func rules() -> Array:
 			"Round start: the edge falls if due, then missing Copies due back arrive.",
 			"Each Copy acts once, highest Speed first. Ties: side one, then team order, then earlier Copy. Last Call adds a turn at the end without announcements.",
 			"Turn start: Flow → announced attack → linked Bolt → AP and Movement.",
-			"Start with 2 HP, 2 AP and 1 Movement before growth. Step onto a free neighbour in four directions. Spend 1 Movement per step, then 1 AP per step.",
+			"Most start with 2 HP, 2 AP and 1 Movement before growth. Step onto a free neighbour in four directions. Spend 1 Movement per step, then 1 AP per step.",
 			"Unused AP and Movement expire at turn end. Movement gained outside your turn counts next turn.",
 		]],
 		["Damage and protection", [
@@ -47,7 +47,7 @@ static func rules() -> Array:
 			"Aim to see HP and Power before → after. ✕ means the figure falls or vanishes. Announced attacks assume nobody intervenes.",
 		]],
 		["Skills", [
-			"Basic skills: Strike, Surge, Push, Pull and Move for everybody; Swap, Place and Strengthen for some. Only [b]marks[/b] change one: each says by its name what it does, %d at most on a card." % NxBasics.MAX_MARKS,
+			"Basic skills: Strike, Surge, Push, Pull and Move for everybody; Swap, Place and Strengthen for some. Only [b]marks[/b] change one: each says by its name what it does, %d at most on a card." % NxMarks.MAX_MARKS,
 			"Marks · of a Kin, of an Element, of everybody, and of some monsters alone: the colour of the name tells which. Hover over a monster to read them.",
 			"Cost: the AP on the card · each card once a turn, unless it says otherwise · faces one of four directions",
 			"[b]At once[/b] · damage, a push or a pull on everyone in its shape",
@@ -67,6 +67,7 @@ static func rules() -> Array:
 		["The announced attack", [
 			"Its squares are marked with its damage until it acts",
 			"⚡2 at a figure: its attack acts in 2 turns of it. Until then it may step and use other cards, but announce no second attack",
+			"A mark may make a Surge wait a turn longer: it acts at the start of the turn after the next one; in the turn between its Copy announces nothing",
 			"A light mark has a broken frame. Delay postpones an enemy attack one turn. Break off cancels it. Take over makes it yours and ends your turn.",
 			"A Flow under its Copy carries it first: the marks show where the attack will act",
 			"Belongs to its Copy, not to the squares: moves with it, keeps its direction",

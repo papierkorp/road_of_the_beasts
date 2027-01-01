@@ -2,99 +2,78 @@
 
 What a monster is, the mould of [Statue and Copies](battle.md#2-statue-and-copies), and how it grows.
 
-- **Status:** built; all of it working values that can change until played (T130).
+- **Status:** built; all of it working values that can change until played (T130). The single Kins, Elements, species, marks, passives and masteries stand in the data (`godot/progression/data/`); the Overview and the Skill Kit of the game show them.
 
 ## 1. A Monster
 
 | Part | What it is | Where it comes from |
 |---|---|---|
-| **Kin** | the body: **who stands where** | fixed; shared with every monster of that Kin |
-| **Element** | the power: **what the effect is** | fixed; shared with every monster of that Element |
-| **Its own thing** | what no other monster has; most have none | its species |
-| **Its two basic skills, its tree and its talent** | what differs between two of one kind | drawn at spawn, seen when it is caught ([§6](#6-growth)) |
+| **Kin** | the body: **who stands where** | fixed; its pool is shared with every monster of that Kin |
+| **Element** | the power: **what the effect is** | fixed; its pool is shared with every monster of that Element |
+| **Its own pool** | marks, perhaps a passive, and a mastery that no other monster has; 27 of 129 have one | its species |
+| **Its two first cards, its tree and its talent** | what differs between two of one kind | drawn at spawn, seen when it is caught ([§6](#6-growth)) |
 | **The choices in its tree** | how it is played | made by the player |
 
 - **129 monsters:** two for each pair of Kin and Element, and Voidgazer of the Void, which has no Element.
-- **Few basic skills for all** (below). A Kin and an Element hold no attacks, only what goes onto the basic skills: marks and upgrades; besides passives, masteries, for some a card.
-- **Its own thing** is a ◆ announced attack, another ● card or a ○ passive. It bears no mark and has its own upgrades.
-- **Every species begins with** 2 HP, 2 AP, 1 Movement, 1 Power. Its Speed, 1 to 100, is its own.
+- **Kins, Elements and species hold no finished skills,** only what goes onto the basic skills ([§2](#2-basic-skills)): marks ([§3](#3-marks)); besides passives and masteries.
+- **Its start:** 2 HP, 2 AP, 1 Movement, 1 Power, unless its species starts with other HP and Power (its data says so). Its Speed, 1 to 100, is its own.
 - **One Statue, one Copy.** Only a few masteries bring a second.
 
-**The five basic skills,** without a mark; no monster has one so:
+## 2. Basic Skills
 
-| Skill | AP | Squares | What it does |
-|---|---|---|---|
-| ▲ **Strike** | 2 | the square ahead | at once: 1 damage; 1 Power from an exposed Statue |
-| ◆ **Surge** | 2 | the square ahead | announced: 2 damage; 1 Power from a Statue |
-| ● **Push** | 1 | the square ahead | pushes 1 |
-| ● **Pull** | 1 | the second square ahead | pulls 1 |
-| ● **Move** | 1 | up to 2 straight | its own Copy goes there, over Statues; a Flow takes it in and ends the Move |
+Eight basic skills; no monster has one without a mark.
 
-## 2. Kins
+| Skill | Who has it | AP | Squares | What it does |
+|---|---|---|---|---|
+| ▲ **Strike** | all | 2 | the square ahead | at once: 1 damage; 1 Power from an exposed Statue |
+| ◆ **Surge** | all | 2 | the square ahead | announced: 2 damage; 1 Power from a Statue |
+| ● **Push** | all | 1 | the square ahead | pushes 1 |
+| ● **Pull** | all | 1 | the second square ahead | pulls 1 |
+| ● **Move** | all | 1 | up to 2 straight | its own Copy goes there, over Statues; a Flow takes it in and ends the Move |
+| ● **Swap** | Spirit, Shadow | 1 | a line of 2 | changes places with the first other Copy there |
+| ● **Place** | Earth: Block · Water: Flow | 1 | a line of 2 | lays a Block on free Plain, or a Flow the way it faces, under a Copy too |
+| ● **Strengthen** | Wood · Metal · Wind · Flora | 1 | itself | Wood: 2 HP, once a battle · Metal: Thorns 2 until its next turn · Wind: 2 Movement · Flora: nothing moves it until its next turn, and its next skill this turn goes out from its Statue |
 
-A mark is the same word on every card, and its second step (II) is more of the same.
+- A Kin or an Element adds one basic skill at most; a species may have one more by its own pool.
+- Hold, turn and break off are no basic skill: they come as marks of single monsters.
 
-| Kin | Theme | Mark | On Strike, Push, Pull | On the Surge | On the Move |
-|---|---|---|---|---|---|
-| Beast | goes along with whoever it moves | Charging | Strike and Push push 1 and follow; Pull goes back a square and takes it along | as the Strike, as it acts | pushes who is in the way 1 |
-| Winged | strikes and is gone | Flitting | then 1 free step | a free step after announcing | then 1 free step |
-| Scaled | comes from afar, in a line | Running | first runs up to 2 | first runs up to 2 | through others |
-| Stone | stays, shoves others off | Shoving | pushes 1, a Push 2; not on Pull | no mark | pushes who is ahead at the end 1 |
-| Flora | acts from its Statue | Rooted | from its Statue, if it reaches no enemy from its own square | nothing moves its Copy while it waits | may jump to its Statue first and go on from there |
-| Spirit | trades places | Trading | changes places with who it hits, a Push in place of pushing | no mark | who stands where it ends goes to where it began |
-| Swarm | again and again | Swarming | twice a turn, each time for its AP; II: three times | the nearest other own Copy goes 1 as it announces | twice a turn; II: three times |
-| Aquatic | draws others in | Dragging | 1 square further, pulls 1 more; not on Push | 1 further, pulls 1 | who stands behind it comes along |
-| Void | nails a waiting attack | Nailing | a waiting attack of who it hits stays on its squares | the same | through others |
+## 3. Marks
 
-**The Void** has no Element. It alone can hold a waiting attack back a turn (Stasis) or take it over (Usurp).
+**Everything that changes a skill is a mark** (a working value): an effect, a price, a cost, more uses. A mark has a name, the basic skills it fits, what it does on each (one line of the kit, [§4](#4-pools-and-shapes)) and its Speed.
 
-## 3. Elements
+- **A card is a basic skill with its marks,** in the order they came: the first when it is learned, more in upgrade knots ([§6](#6-growth)).
+- **At most three marks on a card,** the first included (a trial, not decided). No mark twice on a card, and only one that changes something on it.
+- **Some marks do not go together** (two ways to end up, two places to go out from, heavy and waiting longer); the tree offers none that does not fit. A mark that makes another kind of skill of a basic one (a rush, a line, flood, toll, flight) goes only on a card without other marks.
+- **The name:** at most two mark words before the basic skill, as “Charging Wide Strike”; the card lists all its marks.
+- **Every mark changes the Speed of its monster** by −3 to +3, the first one of a card too. Body entries, passives and masteries change none; a pool may be fast or slow as a whole.
 
-| Element | Theme | Mark | On Strike, Push, Pull | On the Surge | On the Move |
-|---|---|---|---|---|---|
-| Fire | wider | Wide | the squares left and right too | the same | its next attack is one size larger |
-| Wind | further | Reaching | 1 square further | the same | 1 square further |
-| Water | leaves the ground moving | Flowing | a Flow under who it hits | Flows on its squares once it has acted | a Flow where it began |
-| Earth | leaves something in the way | Walling | a Block beside the square it stood on | the same as it announces | a Block where it began |
-| Wood | grows | Growing | 1 HP, twice a battle | the same as it announces | the same |
-| Shadow | cannot be hurt | Covered | Cover: twice a battle on a Strike, once on Push and Pull | twice, as it announces | once a battle |
-| Metal | hurts who comes near | Thorned | Thorns beside it until its next turn | while it waits | until its next turn |
-| Thunder | stores AP, is sooner | Crackling | 1 AP more in its next turn, twice a battle | 20 Speed next round | 1 AP more in its next turn, twice a battle |
-
-The effects: [battle.md §5](battle.md#5-skills).
-
-## 4. Pools and Shapes
-
-**Growth never adds a rule to the battle.** Every mark, upgrade, passive, mastery and own thing is put together from what the battle knows, and can be said as one line: **what** ([battle.md §5](battle.md#5-skills)) · **on whom** · **when** · **how long or how often**. What needs more is dropped, or argued first as a change of the battle. `progression/definitions/nx_kit.gd` sorts every word of the data so.
-
-**What a card does can be read on the board:** no damage or gain that depends on a condition (“1 more if …”), and no attack that goes on from who it struck to another.
-
-**A pool** is what one Kin or one Element holds. The tree of a monster is drawn from the two of its own, and from its own thing; **never from those it does not have.**
-
-| In a pool | What it is |
-|---|---|
-| **Mark** | on a card from the start, or put by an upgrade onto a card with the mark of the other side |
-| **II** | the second step, for cards that bore the mark when they were learned |
-| **Upgrades** | 4 to 6 more, for one basic skill or several: damage, distance, a wider shape, heavy (a Surge, from Core on: 1 AP and 1 damage more, 2 Power) |
-| **Cards** | Water, Earth, Wood, Metal, Wind, Flora: one that lays terrain or strengthens its own Copy; no marks, no upgrades |
-| **Passives** | one, Scaled two |
-| **Masteries** | two |
-
-**Every upgrade changes the Speed of its monster** by −3 to +3, those of the own thing too; a mark only when it is put on by an upgrade. Body knots, passives and masteries change none, and no pool is fast or slow as a whole.
-
-| What an upgrade gives | Speed |
+| What a mark gives | Speed |
 |---|---|
 | heavy | −3 |
 | 1 damage more | −2 |
 | a larger shape | −1 |
 | a push, a pull, a step or a run, or more of it | +1 |
-| 1 AP less, or something for the next turn: AP, Speed, a larger attack | +2 |
+| 1 AP less, or something for the next turn or round: AP, Speed, a larger attack | +2 |
 | a leap: over Blocks, to its Statue, beside an own Copy | +3 |
-| everything else, and the marks that only widen or lengthen | 0 |
+| everything else | 0 |
 
-**Shapes of a basic skill:** it grows in one direction only, that of its first step: **wider** (3 squares side by side, then 3 × 2, then 3 × 3), **longer** (a line of 2, then 3) or **around** (the 4 squares, then 2 in each of the 4 directions, then every square within 2). A Pull does the same from the second square.
+## 4. Pools and Shapes
 
-**Own things** have the same families, one more (Far: the second square ahead, the second and third, a cross) and special ones; the overview draws all.
+**Growth never adds a rule to the battle.** Every mark, passive and mastery is put together from what the battle knows, and can be said as one line: **what** ([battle.md §5](battle.md#5-skills)) · **on whom** · **when** · **how long or how often**. What needs more is dropped, or decided first as a change of the battle. `progression/definitions/nx_kit.gd` sorts every word of the data so, without exceptions.
+
+**What a card does can be read on the board:** no damage or gain that hangs on a condition (“1 more if …”), and no attack that goes on from who it struck to another. A trigger seen on the board may set an effect off: a Copy that comes near, one that falls, a Flow.
+
+**Three pots** (a working value); a monster draws from its own three and from the general one, **never from those it does not have:**
+
+| Pot | What it holds |
+|---|---|
+| **General** | marks for all, each once: damage, a larger shape, distance, heavy (a Surge: 1 AP, 1 damage and 1 Power more; from Core on); one passive |
+| **Kin, Element** | at least four marks each that no other pool has; an effect belongs to one pool. Passives, two masteries |
+| **Own pool** | marks of a single species, the first of which it begins with; a few change the monster, not a card. One mastery |
+
+- **Voidgazer** has the pool of the Void and the general one.
+
+**Shapes of a basic skill:** it grows in one direction only, that of its first mark that widens it: **wider** (3 squares side by side, then 3 × 2, then 3 × 3), **longer** (a line of 2, then 3) or **around** (the 4 squares, then 2 in each of the 4 directions, then every square within 2). A Pull does the same from the second square: further (the second and third, then the fourth too), wider (3 side by side, then 3 × 2) or around (the 4 squares at 2). The Overview draws all.
 
 ## 5. The Statue
 
@@ -107,7 +86,8 @@ A few masteries give the Statue more Power, a second Copy, or Copies sooner.
 
 **Every monster has a tree of its own,** drawn once, when it spawns, and seen whole from the start.
 
-- **It starts with two or three things:** the first attack of its species, a Strike or a Surge with the mark of its Kin or its Element · a second basic skill, by chance, with the mark of the other side · its own thing, if it has one.
+- **It starts with two cards:** the first attack of its species, a Strike or a Surge, with one mark · a second basic skill, by chance, with one mark. With an own pool its first mark goes on the card it fits, the first attack where it can, and the other card's is of its Kin or its Element; without one, one card bears a mark of its Kin and the other one of its Element.
+- **The first attack always deals damage and can be used at once:** no first mark has a price in HP or AP, waits longer, is heavy or needs a fallen Copy.
 - **Twelve ranks, one choice each.** All that is chosen counts in battle.
 
 | Stage | First | Second | Third |
@@ -117,14 +97,15 @@ A few masteries give the Statue more Power, a second Copy, or Copies sooner.
 | Core | skill | body | upgrade |
 | Immortal | skill | upgrade | mastery |
 
-- **Skill:** basic skills with a mark of its Kin or Element, the cards and passives of both, and Flow Step. Never the same basic skill with the same mark twice in a tree; never the same basic skill twice or two passives in one knot. At most three passives are taken.
-- **Upgrade:** two for two of the things it starts with, always open; and one (●) for each entry of one earlier skill knot, open if that was chosen. Where that one takes none, one more for a thing of the start. A knot has five entries at most: where it is full, an entry added by the talent goes without its ●, and says so.
-- **Mastery:** its own one, always, and some of the four of its Kin and Element ([§7](#7-talent)); without an own one, one more of these. A card that costs the own Copy (Split) needs 2 Power.
+- **Skill:** a basic skill with one mark of its pools on it. Of the first two entries one is of its Kin and one of its Element; of the others one at most is general. Another basic skill than the other entries of the knot where there is one; never the same basic skill with the same mark twice in a tree.
+- **Upgrade:** one more mark for a card it has. Open: the next mark of its own pool while it has one left, marks for the two cards it starts with, a passive (one a knot; at most three are taken). Besides (●) a mark for each entry of one earlier skill knot, open if that was chosen. A knot has five entries at most: where it is full, an entry added by the talent goes without its ●, and says so.
+- **Mastery:** a mark on many cards at once, or something for the Statue or the whole monster. Its own one always, if it has one, and some of its Kin and Element ([§7](#7-talent)); never two where one holds the other. A card that costs the own Copy (Split) needs 2 Power.
 - **Body:** two entries that favour different stats, weighted by species ([below](#body-entries)).
 - **Nothing empty:** one that changes nothing on its card, or what needs a Surge without one, is not offered.
 - **Natural growth,** the same for all: Foundation 1 HP, Core 1 HP and 1 AP, Immortal 1 HP. Stat bonuses of an own passive start at Foundation.
-- **At most** 10 HP, 3 Movement, 5 AP, 4 Power; 7 cards: two basic skills, four learned ones, its own thing.
-- **The home** opens the ⌂ entries, one a stage, when it is positive. Who holds one and loses its positive home or the Heart loses all its choices ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)).
+- **At most** 10 HP, 3 Movement, 5 AP, 4 Power; 7 cards: the two it starts with, four learned ones, one taught by a mastery.
+- **The home** opens the ⌂ entries of the skill knots, one a stage, when it is positive. Who holds one and loses its positive home or the Heart loses all its choices ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)). Voidgazer has no ⌂ entries.
+- **Two builds:** a monster whose home is positive, or that is bound to the Heart, keeps two sets of choices in its one tree and changes between them.
 
 <a id="body-entries"></a>**What a body knot offers** (drafts):
 
@@ -133,31 +114,28 @@ A few masteries give the Statue more Power, a second Copy, or Copies sooner.
 | One stat | +3 HP · +1 AP |
 | Two stats | +1 Movement and +1 HP · +1 Power and +1 HP |
 | Trade, the usual kind | +2 AP for 1 Movement and 1 HP · +5 HP for 1 Movement · +2 Movement for 1 HP · +2 Power for 1 HP · +1 AP and +1 Movement for 2 HP |
-| Limit, in a quarter of the trees, at the last body knot | +2 AP, and from then on at most 5 HP, whatever else would raise them |
+| Limit, in a quarter of the trees, as a third entry of the last body knot | +2 AP, and from then on at most 5 HP, whatever else would raise them |
 
-- **In full or not at all:** an entry that would pass the most of a stat, leave less than 1 HP, 0 Movement, 2 AP or 1 Power, or whose limit would take nothing, is shut and says why. A choice before can shut one of the two, never both; at the first body knot both are open.
-
-**Voidgazer** has the one pool of the Void, no own thing and no ⌂ entries.
-
-**Two builds:** a monster whose home is positive, or that is bound to the Heart, keeps two sets of choices in its one tree and changes between them.
+- **In full or not at all:** an entry that would pass the most of a stat, leave less than 1 HP, 0 Movement, 2 AP or 1 Power, or whose limit would take nothing, is shut and says why.
+- **Always a choice:** both entries of a body knot are open whatever was chosen before; the limit may be shut. One of the first two body knots always offers Power.
 
 ## 7. Talent
 
-Drawn when a monster spawns, seen when it is caught. It says how many entries a knot offers; those beyond two (★) come from the same pools. Short pools give a skill knot fewer.
+Drawn when a monster spawns, seen when it is caught. It says how many entries a knot offers; those beyond two (★) come from the same pools. Short pools give a knot fewer.
 
-| Talent | A skill knot | Masteries: own, and of Kin and Element | Of 100 monsters |
+| Talent | A skill knot | Masteries, its own one among them if it has one | Of 100 monsters |
 |---|---|---|---|
-| Common | 2 | 1 + 1 | 60 |
-| Gifted | 3 | 1 + 2 | 30 |
-| Blessed | 4 | 1 + 3 | 10 |
+| Common | 2 | 2 | 60 |
+| Gifted | 3 | 3 | 30 |
+| Blessed | 4 | 4 | 10 |
 
 ## 8. The Monsters
 
-The overview shows each. **An own mastery** is a passive, a change to its own thing, something for its Statue or for who fells its Copy. Only species with an own thing have one.
+The Overview shows each, its own pool with it. **An own mastery** changes its cards, its Statue, or what happens to who fells its Copy. Only species with an own pool have one.
 
 ## 9. Categories
 
-**Every skill and node has one or two categories, each shown by a sign:** what it is for, the same on every screen: first its basic skill (an own attack at once has that of the Strike, an announced one that of the Surge), then what it does besides. An upgrade has the sign of the skill it is for, then what it adds: “a push costs 1 AP less” is Push and Tempo. The sign of an announced attack is red.
+**Every skill and node has one or two categories, each shown by a sign:** what it is for, the same on every screen: first its basic skill (an attack at once has that of the Strike, an announced one that of the Surge), then what it does besides. A mark has the sign of its basic skill, then what it adds: “a push costs 1 AP less” is Push and Tempo. The sign of an announced attack is red.
 
 | Sign | Stands for |
 |---|---|

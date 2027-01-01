@@ -1,10 +1,12 @@
 extends GdUnitTestSuite
 ## The opponent (`NxAi`): what it sees in a fall, a wound and a Copy that is missing, its styles and its levels.
 
+const Shapes := preload("res://tests/battle/shapes.gd")
+
 
 func _card(name: String, kind: StringName, cost: int, damage: int, shape: StringName) -> Dictionary:
-	return {id = StringName(name.to_lower()), name = name, kind = kind, cost = cost, damage = damage, push = 0, category = [], shape = shape, reach = 0,
-			lays = &"block", hits = 1, also = &"", uses = 0, gives = {}, twists = [] as Array[StringName]}
+	return Shapes.filled({id = StringName(name.to_lower()), name = name, kind = kind, cost = cost, damage = damage, push = 0, category = [], shape = shape, reach = 0,
+			lays = &"block", hits = 1, uses = 0, gives = {}})
 
 
 func _monster(name: String, speed: int, cards: Array) -> NxUnit:
@@ -281,7 +283,7 @@ func test_it_reads_how_hard_and_how_far_a_skill_strikes_from_its_card() -> void:
 	x.units[2].skills[0].damage = 3                              # held to what the rules let a skill at once deal
 	NxAi._biting.clear()
 	assert_int(NxAi._strikes(x.units[2])[0]).is_equal(NxBattle.AT_ONCE_MOST)
-	x.units[2].skills[0].own = true
+	x.units[2].skills[0].basic = &"strike"      # a Strike deals what its card says
 	NxAi._biting.clear()
 	assert_int(NxAi._strikes(x.units[2])[0]).is_equal(3)
 	assert_float(NxAi._danger(12.0, 4, 3)).is_equal(6.0)         # two blows

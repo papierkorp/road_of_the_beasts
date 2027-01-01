@@ -269,7 +269,7 @@ func _fuzz(until: int, seed: int) -> void:
 					at = choice[rng.randi_range(0, choice.size() - 1)]
 				var id: StringName = card.id
 				var row: Array = idle.get_or_add(id, [0, 0])
-				var quick: bool = not card.kind in [&"surge", &"usurp"]
+				var quick: bool = card.kind != &"surge" and NxMarks.has(card, "usurp") == 0
 				var shown: Array = []
 				if quick:
 					row[0] += 1
@@ -295,9 +295,10 @@ func _fuzz(until: int, seed: int) -> void:
 					b.step(ways[rng.randi_range(0, ways.size() - 1)])
 					_check(b, before, &"(step)")
 	print("N|%d" % n)
-	for id in NxContent.species_ids():
-		for m in NxBasics.marks_of(id):
-			idle.get_or_add(StringName(m.name), [0, 0])
+	for pool in NxContent.pool_ids() + NxContent.species_ids():      # every card a monster can begin with or learn, used or not
+		for m in NxBasics.marks_of(pool):
+			for base in NxBasics.all_basics().filter(func(b: StringName) -> bool: return not NxBasics.words(m, b).is_empty()):
+				idle.get_or_add(NxBasics.id_of(base, m), [0, 0])
 	for k in idle:
 		print("Z|%s|%d|%d" % [k, idle[k][0], idle[k][1]])
 

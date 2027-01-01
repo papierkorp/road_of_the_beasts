@@ -85,9 +85,14 @@ func _drawn(talent: int) -> Array:
 			"stat": knot.entries = bodies.pop_front()
 			"skill":
 				for k in 1 + talent:
-					_add(knot, _skill(knot, at, k))
+					var e := _skill(knot, at, k)
+					if not e.is_empty():
+						_add(knot, e)
 				if sides.has("elem"):           # the Void has no entry of a home
-					knot.extra.append(_skill(knot, at, 2).merged({mark = "⌂", home = _take(keys)}))
+					var home: String = _take(keys)
+					var e := _skill(knot, at, 2)
+					if not e.is_empty():
+						knot.extra.append(e.merged({mark = "⌂", home = home}))
 			"up": _upgrades(knot, at, knots.filter(func(k: Dictionary) -> bool: return k.kind == "skill"))
 			"mastery":
 				for m in NxBasics.masteries_of(sp.id):      # its own one always stands here
@@ -121,23 +126,22 @@ func _entry(n: Dictionary, side: String, on: StringName = &"") -> Dictionary:
 # ---------------------------------------------------------------- skills
 
 ## The entry `k` of a skill knot: a basic skill with one mark, never the same two twice in a tree. Of the first two one is of its Kin and one of its
-## Element; of the others one at most is of everybody. Another basic skill than those of the knot, where there is one.
+## Element; of the others one at most is of everybody. Another basic skill than those of the knot, where there is one. Where the sides asked for
+## have no pair left, every side is open, still with one of everybody at most; {} where no pair is left at all, and the knot has one entry less.
 func _skill(knot: Dictionary, at: int, k: int) -> Dictionary:
 	var there: Array = knot.entries + knot.extra
-	var open := sides.keys()
+	var open: Array = sides.keys().map(func(s: StringName) -> String: return String(s))      # the keys are StringNames: `erase` takes no String
 	if k < 2:
 		open = ["kin", "elem"] if sides.has("elem") else ["kin"]
 		if there.size() == 1 and open.size() > 1:
 			open.erase(there[0].side)
 	elif there.any(func(e: Dictionary) -> bool: return e.side == "all"):
 		open.erase("all")
-	var found := []                            # [side, basic skill, mark]
-	for side: String in open:
-		for m in NxBasics.marks_of(sides[side]):
-			for base in NxBasics.basics_of(sp):
-				var fx := NxBasics.words(m, base)
-				if not fx.is_empty() and not pairs.has(NxBasics.id_of(base, m)) and (at >= CORE or not fx.has("heavy")) and NxBasics.why(NxContent.card(base), m) == "":
-					found.append([side, base, m])
+	var found := _pairs_of(open, at)           # [side, basic skill, mark]
+	if found.is_empty():
+		found = _pairs_of(sides.keys().filter(func(s: String) -> bool: return s != "all" or not there.any(func(e: Dictionary) -> bool: return e.side == "all")), at)
+	if found.is_empty():
+		return {}
 	var others := found.filter(func(x: Array) -> bool: return not there.any(func(e: Dictionary) -> bool: return StringName(e.node.base) == x[1]))
 	if not others.is_empty():
 		found = others
@@ -147,6 +151,18 @@ func _skill(knot: Dictionary, at: int, k: int) -> Dictionary:
 	var m: Dictionary = _pick(found.filter(func(x: Array) -> bool: return x[1] == base))[2]
 	_know(NxBasics.card(base, sides[side], m.name))
 	return _entry(NxBasics.card_node(base, sides[side], m), side, NxBasics.id_of(base, m))
+
+
+## The pairs of a basic skill and a first mark still open for the knot `at` on the sides `open`: [side, basic skill, mark] each.
+func _pairs_of(open: Array, at: int) -> Array:
+	var found := []
+	for side: String in open:
+		for m in NxBasics.marks_of(sides[side]):
+			for base in NxBasics.basics_of(sp):
+				var fx := NxBasics.words(m, base)
+				if not fx.is_empty() and not pairs.has(NxBasics.id_of(base, m)) and (at >= CORE or not fx.has("heavy")) and NxBasics.why(NxContent.card(base), m) == "":
+					found.append([side, base, m])
+	return found
 
 
 ## Each thing that stands at the place `k` of some of `items`, once: what has more of them is not drawn more often.
@@ -160,35 +176,46 @@ static func _of(items: Array, k: int) -> Array:
 
 # ---------------------------------------------------------------- upgrades
 
-## An upgrade knot. Open to all: one of its own pool while that has one left, marks for the two cards it begins with, a passive. Then of one
-## skill knot before it a mark for each entry, shut unless that was chosen; where the knot is full those of the talent go without, the last
-## first: their ids stand in `without`, and the tree says so at the entry. Where there is room a third stands open.
+## An upgrade knot. Open to all: one of its own pool while that has one left, marks for the two cards it begins with, a card that may have all
+## its marks already last, a passive. Then of one skill knot before it, one with room for all where there is one, a mark for each entry (⌂
+## too), shut unless that was chosen; where the knot is full those of the talent go without, the last first: their ids stand in `without`,
+## and the tree says so at the entry. Where there is room a third stands open, and one for each card where nothing open has room for sure,
+## if need be one offered before, in place of the last ●.
 func _upgrades(knot: Dictionary, at: int, skills: Array) -> void:
 	var order := firsts.duplicate()
+	var free := firsts.filter(func(id: StringName) -> bool: return cards[id].had.size() < NxBasics.MAX_MARKS)      # has room whatever was chosen
 	if rng.randi_range(0, 1):
 		order.reverse()
 	if not own.is_empty():
 		_own(knot)
 		if not knot.entries.is_empty() and knot.entries[0].on == order[0]:      # the other card next
 			order.reverse()
+	if cards[order[0]].had.size() >= NxBasics.MAX_MARKS and cards[order[1]].had.size() < NxBasics.MAX_MARKS:
+		order.reverse()                        # a card that may be full already last: one entry stays open
 	var passive: Array = [] if passives.is_empty() or knot.entries.any(func(e: Dictionary) -> bool: return e.kind == "passive") else [_take(passives)]
 	for id: StringName in order if passive.is_empty() else order.slice(0, 1):
 		if knot.entries.size() < OPEN:
 			knot.entries.append_array(_marks(id, knot, at))
 	knot.entries.append_array(passive)
-	var asked: Dictionary = _pick(skills)
+	var room := skills.filter(func(k: Dictionary) -> bool: return (k.entries + k.extra).size() + knot.entries.size() <= MOST and (k.entries + k.extra).all(func(e: Dictionary) -> bool: return _can_mark(e.on, at)))
+	var asked: Dictionary = _pick(skills if room.is_empty() else room)      # one whose every entry finds its mark: one stays open
 	for e: Dictionary in asked.entries + asked.extra:
-		if e.get("mark", "") == "⌂":
-			continue
 		if knot.entries.size() + knot.extra.size() >= MOST:
 			knot.get_or_add("without", []).append(e.id)
 			continue
 		for found: Dictionary in _marks(e.on, knot, at):
 			found.node = found.node.merged({needs = e.id, asks = e.name})
 			knot.extra.append(found.merged({mark = "●"}))
+	var sure: bool = knot.entries.any(func(e: Dictionary) -> bool: return e.kind == "mark" and e.on in free)      # a passive may be shut by the most
 	for id: StringName in order:
-		if knot.entries.size() <= OPEN and knot.entries.size() + knot.extra.size() < MOST and not knot.entries.any(func(e: Dictionary) -> bool: return e.on == id):
-			knot.entries.append_array(_marks(id, knot, at))
+		if knot.entries.any(func(e: Dictionary) -> bool: return e.on == id):
+			continue
+		while not sure and knot.entries.size() + knot.extra.size() >= MOST - 1 and not knot.extra.is_empty():
+			knot.get_or_add("without", []).append(knot.extra.pop_back().node.needs)      # room for those that are open
+		if (knot.entries.size() <= OPEN or not sure) and knot.entries.size() + knot.extra.size() < MOST:
+			knot.entries.append_array(_marks(id, knot, at, not sure))
+	while knot.entries.size() + knot.extra.size() > MOST and not knot.extra.is_empty():      # five at most
+		knot.get_or_add("without", []).append(knot.extra.pop_back().node.needs)
 
 
 ## The next thing of its own pool, for the first of its cards it goes on.
@@ -207,8 +234,9 @@ func _own(knot: Dictionary) -> void:
 
 
 ## A mark for the card `id`, in an array; empty where none goes on it any more. It goes on the card as it is with its first mark; one that goes
-## with all offered before comes first, and one that does what another entry of the knot does comes last.
-func _marks(id: StringName, knot: Dictionary, at: int) -> Array:
+## with all offered before comes first, and one that does what another entry of the knot does comes last. `again`: where none is left, one
+## offered before at another knot, each, as it may not have been taken.
+func _marks(id: StringName, knot: Dictionary, at: int, again := false) -> Array:
 	var card: Dictionary = cards[id]
 	var full := card.duplicate(true)           # with everything offered, past the most a card bears
 	full.marked = []
@@ -225,6 +253,13 @@ func _marks(id: StringName, knot: Dictionary, at: int) -> Array:
 			if m.name in card.had or at < CORE and fx.has("heavy") or NxBasics.why(card, m) != "":
 				continue
 			found.append([side, m, int(NxMarks.fits(full, fx)) + 2 * int(not str(fx) in there)])
+	if found.is_empty() and again:            # each one offered before, as some may not have been taken, where nothing else is left
+		var out := []
+		for side: String in sides:
+			for m in NxBasics.marks_of(sides[side]).filter(func(x: Dictionary) -> bool: return x.name in card.had.slice(1) and NxBasics.why(card, x) == ""):
+				if not (knot.entries + knot.extra + out).any(func(e: Dictionary) -> bool: return e.on == id and e.name == m.name):
+					out.append(_entry(NxBasics.mark_node(id, card.base, sides[side], m), side, id))
+		return out
 	if found.is_empty():
 		return []
 	var best: int = found.map(func(x: Array) -> int: return x[2]).max()
@@ -339,3 +374,10 @@ static func costs_copy(e: Dictionary) -> bool:
 static func price_why(sp: NxMonster, had: Dictionary) -> String:
 	var least := NxBattle.FALL_POWER + 1
 	return "" if NxStats.natural(4, sp)[3] + int(NxContent.gives_of(sp).get("power", 0)) + int(had.get("power", 0)) >= least else "needs %d Power" % least
+
+
+## Whether a mark is left for the card `id` at the knot `at`.
+func _can_mark(id: StringName, at: int) -> bool:
+	var card: Dictionary = cards[id]
+	return sides.keys().any(func(side: StringName) -> bool: return NxBasics.marks_of(sides[side]).any(func(m: Dictionary) -> bool:
+		return not m.name in card.had and not (at < CORE and NxBasics.words(m, card.base).has("heavy")) and NxBasics.why(card, m) == ""))

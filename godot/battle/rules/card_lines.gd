@@ -82,9 +82,7 @@ static func facts(c: Dictionary) -> String:
 	if uses > 0:
 		parts.append("once a battle" if uses == 1 else "%d× a battle" % uses)
 	if c.kind == &"surge":
-		parts.append("announced")
-		if turns(c) > 1:
-			parts.append("waits %d turns" % turns(c))
+		parts.append("announced" if turns(c) <= 1 else "announced for %d turns" % turns(c))
 	if c.kind == &"dash":
 		parts.append("rush %d" % c.reach)
 	if int(c.damage) > 0 and not c.kind in BattleTerms.SELF_KINDS:

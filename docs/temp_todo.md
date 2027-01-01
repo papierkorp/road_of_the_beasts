@@ -16,30 +16,22 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-State of 2027-01-01 on `main`, pushed. **An unfinished rebuild is committed in `godot/` on order of the user.** Read T133 first and its [handover](analyses/2027-01-01-marks-rebuild-handover.md), then T131, T130 and T127, battle/battle.md §2, battle/monsters.md §3 to §6, inner_world/inner_world.md. The tag `fixpoint-2026-12-31` holds the state before the drawn tree.
+State of 2027-01-01 on `main`. Read T133, then T131, T130 and T127, battle/battle.md, battle/monsters.md, inner_world/inner_world.md. The tag `fixpoint-2026-12-31` holds the state before the drawn tree.
 
-- **The rebuild (T133):** everything that changes a skill is a mark; code and data are written and load, 13 test files do not compile, nothing has been run, the rule files still describe the model before it. The game on `main` may not run; the last playable commit is `3de260f3`. The points below describe that commit.
+- **The rebuild on marks (T133) is built and committed:** everything that changes a skill is a mark; eight basic skills, three pots, start stats by species, body knots with a choice, the prices of 1 HP and 1 AP of the next turn, a Surge that waits longer. The rule files describe it. gdUnit 256 of 256; all species draw with talents 1 to 3; 12 AI battles without script errors. Not played, screens not seen.
 - **Goal:** tactical 3 vs 3 (2–4 rounds are no longer a must), two ways to win, 128 distinct monsters and the Void, lasting growth with the inner world.
-- **Battle:** announce and push, 3 vs 3 on 7 × 7, no healing, auras or traps, Movement per turn, loss with the last Statue, Statues as ghosts, growth never adds a rule to the battle. One Copy and Kin/Element stay open.
-- **Basic skills and upgrades** (T130) are built for all 129 species, not played: five basic skills, 16 pools and the Void's, the draw of the tree, start with 2 HP and 1 Power.
-- **The drawn tree** is the only growth, for all 129 species, a trial (T127). Not played.
-- **The Qi Garden** is the feng shui of the inner world (T132), built, not played: a home likes its Element and the Qi Relic of its Kin, arrays take the Element of the vein. “Find (trial)” stands for the overworld.
-- **The old own things are deleted** ([what they were](analyses/2027-01-01-old-skills.md)): 27 species have one, 102 none for now. New in the battle: Flows carry on like a river, the own Copy as a price, the line between two own bodies, “who fells it”, effects as an attack is announced. One exception of the kit is left, Usurp (T131). Not played.
+- **Battle:** announce and push, 3 vs 3 on 7 × 7, no healing, auras or traps, Movement per turn, loss with the last Statue, Statues as ghosts, growth never adds a rule to the battle. One exception of the kit is left, Usurp (T131).
+- **Own pools:** 27 species have one, 102 none for now; an own pool for every species is the aim.
+- **The Qi Garden** is the feng shui of the inner world (T132), built, not played.
 - **No backward compatibility of saves** ([architecture.md §8](architecture.md#8-app-and-save)).
-- **Skill Kit** (main menu) puts a card of the game together from the same data.
-- **An [independent review](analyses/2027-01-01-independent-design-review.md)** is answered: growth stays tied to the home, 32 species to test, 128 the goal ([decisions.md](decisions.md)).
-- **Who loses its home loses its choices** is built (T132), not played.
-- **The overworld waits** until battle, growth and inner world stand.
 - **Without effect for now:** Training Ground, Lotus Pool and very good feng shui give a monster nothing (T127, T130).
-- **World:** eight regions as landscapes; seven apes, Emberscorpions and Dustcentipedes have stand-in bodies and pictures, their prompts are written (T128).
-- **Measured:** S092, before the rebuild above: 2 HP and 1 Power at the start take 1.6 rounds off at ranks 0 and 3 (7.2 to 5.6, 7.0 to 5.3); a second Copy with its price 54 %; Surges miss because the attacker is moved or falls. River Flows and the new own things are not measured.
-- **Godot 4.8 headless:** gdUnit 265 of 265 at `3de260f3`; the rebuild is not tested.
+- **World:** eight regions as landscapes; seven apes, Emberscorpions and Dustcentipedes have stand-in bodies (T128). The overworld waits.
+- **Measured:** S092 was before the rebuild; the marks are not measured. A review of the kit (`analyses/2027-01-01-kit-capacity-and-diversity-review.md`) lies untracked in the working tree, not by the agent.
 - **Next, in this order:**
-  1. **Agent:** finish the rebuild on marks (T133), steps 1 to 7 of the task.
-  2. **User:** about ten Random Battles, half at rank 3 and half at rank 12, several with the same team (T131, T127, T123); the inner world with the vein (T132).
-  3. **User:** the pictures of the inner world from the [prompts](concept_art/inner_world/README.md), home and Heart first; the seven apes, the scorpions and the centipedes (T128).
-  4. **Agent:** after the battles own marks for more species, first the 12 twin pairs (T131); the tamer for the new system, with the user, with a skill that moves the own Statue 1 square once a battle; the free step after an announcement in the hint of the battle (T131, T127).
-- **Not looked through:** T74. T86, T90, T91, T93 and T107 still speak of arrays, zones and homes of 8 squares; T87 and T96 may refer to older progression.
+  1. **Agent:** on order of the user a series with the marks (at most half the CPU): stats that matter, mean rounds, marks, Kins and Elements out of 35–65 %; marks from the kit tried alongside; new rules only reported.
+  2. **User:** look at the screens of T133; about ten Random Battles, half at rank 3 and half at rank 12 (T131, T127, T123); the inner world with the vein (T132).
+  3. **Agent:** the 23 mark words of T133; own pools for more species, first the 12 twin pairs (T131); the tamer for the new system, with the user.
+- **Not looked through:** T74. T86, T90, T91, T93 and T107 still speak of arrays, zones and homes of 8 squares; T87 and T96 may refer to older progression; T130 and T131 still name points of the model before the marks.
 
 ## Open Questions for the User
 
@@ -56,6 +48,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Event | What to watch | Tasks |
 |---|---|---|
+| The screens of the marks (tree of one of the 27 and one of the 102, Overview with a pool and a monster, Skill Kit, a battle card with three marks) | Whether they read at a glance, lines cut off, the last body knot with 3 entries | T133 |
 | **Random Battle with the 27 monsters, about ten battles, half at rank 3 and half at rank 12** | Three notes a battle: could I answer, why did I win or lose, what was unclear? Is the whole tree read at a glance, does each choice feel like one, do two trees of one species play differently, do both ways win? | T123, T127, T113 |
 | Statues as ghosts, in every battle | Whether Statue and Copy on one square can be read; whether the Copy on its own Statue is a trap | T123 |
 | The screens of Random Battle | The short cards, skill marks, previews, help, arrows, Normal AI | T123 |
@@ -114,7 +107,6 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T63 | [The Look of the Screens and Figures](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
 | T72 | [The Rebuild in a New Repository](todo/waiting/project/T72-the-rebuild-in-a-new-repository.md) | waiting | project |
 | T89 | [Keys in the Settings](todo/waiting/project/T89-keys-in-the-settings.md) | waiting | project |
-| T133 | [Everything That Changes a Skill Is a Mark](todo/in-progress/skills/T133-skill-changes-are-marks.md) | in-progress | skills |
 | T99 | [Things move in the world](todo/open/inner_world/T99-things-move-in-the-world.md) | open | inner_world |
 | T101 | [The style of the world next to the monsters](todo/open/inner_world/T101-the-style-of-the-world-next-to-the-monsters.md) | open | inner_world |
 | T104 | [Every picture in the pixel look](todo/open/inner_world/T104-every-picture-in-the-pixel-look.md) | open | inner_world |
@@ -123,6 +115,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T111 | [Pictures and Models of the 65 New Monsters](todo/open/monsters/T111-pictures-and-models-of-the-64-new-monsters.md) | open | monsters |
 | T121 | [The Shimmer Round the Arena](todo/open/overworld/T121-shimmer-round-the-arena.md) | open | overworld |
 | T128 | [Groups of Monsters and Their Stories](todo/open/overworld/T128-groups-of-monsters-and-their-stories.md) | open | overworld |
+| T133 | [Everything That Changes a Skill Is a Mark](todo/open/skills/T133-skill-changes-are-marks.md) | open | skills |
 
 Closed: T66, T68, T69, T71, T75–T78, T80–T82, T102, T103, T106, T108–T110, T112, T114–T120, T122, T124–T126 ([todo/done/](todo/done/)).
 <!-- tasks:end -->

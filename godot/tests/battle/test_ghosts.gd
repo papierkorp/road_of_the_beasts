@@ -1,6 +1,8 @@
 extends GdUnitTestSuite
 ## A Statue is a ghost: a Copy may stand on it and nothing lies under it. And the warning of a skill that would do nothing.
 
+const Shapes := preload("res://tests/battle/shapes.gd")
+
 const NORTH := 0
 const EAST := 1
 const SOUTH := 2
@@ -27,7 +29,7 @@ func _monster(name: String, speed: int, skills: Array) -> NxUnit:
 	u.copies = 1
 	u.power = 3
 	for id: StringName in skills:
-		u.skills.append({id = id, name = String(id), reach = 0, lays = &"block", hits = 1, also = &""}.merged(CARDS[id], true))
+		u.skills.append(Shapes.filled({id = id, name = String(id)}.merged(CARDS[id], true)))
 	return u
 
 
@@ -79,7 +81,7 @@ func test_an_announced_attack_strikes_the_copy_and_the_ghost_under_it() -> void:
 	assert_int(x.units[1].hp).is_equal(2)
 
 
-func test_a_rush_passes_a_protected_ghost_and_stops_at_an_exposed_one() -> void:
+func test_a_rush_passes_a_protected_ghost_and_takes_power_from_an_exposed_one() -> void:
 	var x := _duel([&"rush"], Vector2i(3, 2), Vector2i(0, 6))
 	x.use_skill(0, NORTH)
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 0))
@@ -87,7 +89,7 @@ func test_a_rush_passes_a_protected_ghost_and_stops_at_an_exposed_one() -> void:
 	x = _duel([&"rush"], Vector2i(3, 3), Vector2i(0, 6))
 	x.units[3].alive = false
 	x.use_skill(0, NORTH)
-	assert_that(x.units[2].pos).is_equal(Vector2i(3, 2))
+	assert_that(x.units[2].pos).is_equal(Vector2i(3, 0))
 	assert_int(x.units[1].hp).is_equal(2)
 
 
