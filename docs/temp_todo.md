@@ -45,7 +45,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Kin against Element at both Technique knots; a third Technique for each Element | both yes | T130 |
+| 1 | The third Technique of each Element, by the list | as drafted | T130 |
 | 2 | Wood gives HP: a wounded Copy gets back what a heal would give, though nothing heals | keep it, each card works twice at most | T131 |
 | 3 | Whether a negative home differs from a neutral one | it rests, without a yield, once there is an economy | T130 |
 | 4 | What the overworld gives a tree: an entry found, a knot drawn anew, a choice made anew, stats | the first three | T130 |
