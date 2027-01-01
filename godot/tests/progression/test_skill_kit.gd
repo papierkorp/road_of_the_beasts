@@ -64,7 +64,7 @@ func test_the_pools_of_one_monster_alone() -> void:
 		var sp := NxContent.species(id)
 		var s := SkillKit.of_monster(SkillKit.start(), id)
 		assert_array(SkillKit.pools(s)).contains_exactly_in_any_order(NxBasics.pools_of(sp))
-	assert_int(SkillKit.owners().size()).is_equal(27)
+	assert_int(SkillKit.owners().size()).is_equal(34)
 
 
 func test_the_screen_opens_and_takes_a_choice() -> void:

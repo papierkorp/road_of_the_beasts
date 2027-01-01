@@ -15,8 +15,8 @@ extends SceneTree
 #   time=s            begins no more battles (with `swap`: pairs) after so many seconds; the lines count those fought
 #   mirror            both sides fight with the same monsters, drawn once per battle
 #   species=a[:b]     the species of every monster (of side one : of side two) instead of one drawn
-#   tried             draws only the test set (`NxContent.TEST_SET`), no two alike on a side
-#   drawn             draws only the species of Random Battle (`NxContent.drawn_ids`), no two alike on a side
+#   tried             draws only the test set (`NxContent.TEST_SET`, the same 32), no two alike on a side
+#   drawn             draws only the species of Random Battle (`NxContent.drawn_ids`: the 32 of the test set), no two alike on a side
 #   kin=a element=a   draws only monsters of that Kin or Element (`stone`, `water`)
 #   talent=n          the talent, 1 to 3
 #   plan=a[:b]        how a side chooses in its trees: `any` (one of the two ways of `Growth.WAYS`), `way1`, `way2`, `random`

@@ -63,7 +63,7 @@ func test_every_row_is_used_by_its_owner() -> void:
 					var may := _may_use(id)
 					if may.is_empty():
 						continue
-					if not (owner != &"" and owner in may or NxKit.sharing(line).has(id)):
+					if not (owner != &"" and owner in may):
 						wrong.append("%s: %s %s (%s) is %s's" % [whose, table, word, " ".join(line), owner if owner != &"" else "nobody"])
 	assert_array(wrong).is_empty()
 
@@ -82,17 +82,13 @@ func _may_use(id: StringName) -> Array[StringName]:
 
 
 func test_every_owner_is_a_row_of_the_building_blocks_and_a_pool() -> void:
-	for row: String in NxKit.OWNER.keys() + NxKit.SHARED.keys():
+	for row: String in NxKit.OWNER.keys():
 		var parts := row.split(" ")
 		assert_int(parts.size()).override_failure_message(row).is_between(3, 4)
 		assert_bool(NxKit.WHAT.has(StringName(parts[0])) and NxKit.WHOM.has(StringName(parts[1])) and NxKit.LAST.has(StringName(parts[-1]))
 				and (parts.size() == 3 or NxKit.WHEN.has(StringName(parts[2])))).override_failure_message(row).is_true()
 	for owner: StringName in NxKit.OWNER.values():
 		assert_bool(owner in [&"general", &"free", &"reserved"] or NxContent.tree(owner) != null).override_failure_message(owner).is_true()
-	for row: String in NxKit.SHARED:
-		for id: StringName in NxKit.SHARED[row]:
-			assert_bool(id == &"general" or NxContent.tree(id) != null or NxContent.species(id) != null).override_failure_message(id).is_true()
-
 
 # ---------------------------------------------------------------- rationing (a working value)
 

@@ -21,11 +21,11 @@ static func has(card: Dictionary, word: String) -> int:
 ## Of each of these lists a card has one at most: ways a Move goes on over who stands there · where who is hit ends, and its own Copy with it ·
 ## where its own Copy goes at last · where it goes out from · what makes a Surge slow.
 const ONE_OF: Array[Array] = [["barge", "castle", "through", "vault"], ["follow", "back", "trade", "throw", "behind"], ["shift", "homeward", "advance", "strafe"],
-		["run", "stalk", "rooted", "atstatue", "atcopies", "stoop"], ["heavy", "wait"]]
+		["run", "stalk", "rooted", "atcopies", "stoop"], ["heavy", "wait"]]
 ## Words that may come twice and add up.
 const ADD_UP: Array[String] = ["damage", "push", "pull", "reach", "hits", "cost", "uses", "announces", "feed", "bigger"]
 ## What needs the usual way of a basic skill: a card of another kind (a rush, a line) takes none of it.
-const USUAL: Array[String] = ["shape", "first", "follow", "back", "trade", "throw", "behind", "run", "stalk", "rooted", "atstatue", "atcopies", "stoop", "gather",
+const USUAL: Array[String] = ["shape", "first", "follow", "back", "trade", "throw", "behind", "run", "stalk", "rooted", "atcopies", "stoop", "gather",
 		"through", "vault", "castle", "tow", "ram", "join", "mirror", "trample", "strafe", "bigger"]
 ## The kind of each basic skill before a mark makes another of it.
 const KIND_OF := {&"strike": &"strike", &"surge": &"surge", &"push": &"strike", &"pull": &"strike", &"move": &"move", &"swap": &"strike", &"place": &"terrain"}
@@ -193,10 +193,6 @@ static func _runs(card: Dictionary) -> bool:
 	return has(card, "run") > 0
 
 
-static func _flies(card: Dictionary) -> bool:
-	return has(card, "over") > 0
-
-
 ## Where its Copy comes to stand that strikes from behind: the free square behind the first Copy within 2 ahead, if that is an enemy; `NOWHERE`: it stays.
 static func behind(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> Vector2i:
 	if has(card, "stalk") == 0 or card.has("ran") or card.has("settled") or u.via >= 0:
@@ -231,9 +227,7 @@ static func run_to(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, from: Vec
 			break
 		var t := b.stander_at(c)
 		if t != null and t != u:
-			if not _flies(card):
-				break
-			continue
+			break
 		at = c
 		if reaches(b, u, card, dir, at) or b._is_flow(c) and b._flows(u):
 			break
@@ -340,7 +334,7 @@ static func begin(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, at: Vector
 		var to := run_to(b, u, card, dir, u.pos, _run(b, u, card))
 		if to != u.pos and u.traits.has(&"runfirst") and NxBattle._squares_from(to, u.pos) > has(card, "run"):
 			_spend(b, u, _this_round(b, "runfirst"))
-		_go(b, u, to, _flies(card))
+		_go(b, u, to, false)
 	out.ran = true
 	return out
 
@@ -505,6 +499,11 @@ static func struck(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, cells: Ar
 		_throw(b, u, card, dir, first)
 	if u.alive and has(card, "follow") > 0 and b._from == u.pos:
 		_follow(b, u, hit, d, acts)
+	elif u.alive and u.traits.has(&"pursuit") and not u.chased and not acts and int(card.push) > 0 and b._from == u.pos and not ONE_OF[1].any(func(word: String) -> bool: return has(card, word) > 0):
+		var pushed := hit.filter(func(x: Array) -> bool: return x[0].side != u.side and x[0].pos != x[1] and (x[1] - u.pos).sign() == d)
+		if not pushed.is_empty():                  # Pursuit: the first push of a turn at once, it goes after who it pushed
+			u.chased = true
+			_follow(b, u, pushed, d, false)
 	if u.alive and has(card, "back") > 0 and not first.is_empty():
 		_back(b, u, first[0][0], d, has(card, "back"))
 	if card.kind != &"move":

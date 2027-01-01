@@ -82,7 +82,7 @@ var ward := false
 var brace := false
 ## An AP of its next turn is gone since its last turn began, stolen or paid: no more than 1 a turn.
 var robbed := false
-## In this turn: the free step of Pursuit was given.
+## In this turn: Pursuit has gone after who it pushed.
 var chased := false
 ## A Statue: the squares its Copies fell on and which wait for the next ones (Brood), the Copies it has lost, and the
 ## skills its Copies may use no more in this battle.

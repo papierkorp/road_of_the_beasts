@@ -1,13 +1,12 @@
 # T131 · The Skill Kit in the Game
 
 **Decided:** kit, words, who has which effect, no conditions and no attack that jumps on for now, the own Copy as a price, the line between two own bodies, who fells it, Flows like a river, everyday and special monsters ([decisions.md](../../../decisions.md)).
-**Built/Measured:** step 1, the Elements, the Kins, their Techniques and upgrades, and the words, [battle.md §5](../../../battle/battle.md#5-skills), [monsters.md §2, §3](../../../battle/monsters.md#4-pools-and-shapes); step 2, own things for 27 species (the 16 and 11 with the ideas chosen from the old ones), the other 102 have none; Random Battle draws the 27; not played; the screen Skill Kit in the main menu, to put cards together; S090 (effects on one Surge, in a copy; Rise and the own Speed not measured).
+**Built/Measured:** the test set of 32 (every Kin and Element four times, all with an own pool; Random Battle draws from it); step 1, the Elements, the Kins, their Techniques and upgrades, and the words, [battle.md §5](../../../battle/battle.md#5-skills), [monsters.md §2, §3](../../../battle/monsters.md#4-pools-and-shapes); step 2, own things for 27 species (the 16 and 11 with the ideas chosen from the old ones), the other 102 have none; Random Battle draws the 27; not played; the screen Skill Kit in the main menu, to put cards together; S090 (effects on one Surge, in a copy; Rise and the own Speed not measured).
 **Prerequisites:** none.
 **Sources:** [the old own things](../../../analyses/2027-01-01-old-skills.md) (ideas for new ones), [kit and sorting](../../../analyses/2026-12-31-skill-kit.md), [the cards of the 16](../../../analyses/2026-12-31-skill-kit-cards.md); where they differ from the decision, the decision holds.
 
 ## To do
 
-- Agent: choose the 32 species to test, the 27 with an own pool and 5 more, every Kin and Element four times ([decisions.md](../../../decisions.md)); own pools for the 5; Random Battle draws from the 32.
 
 0. **First T133:** the rebuild on marks; it replaces much of what stands below.
 One step, one commit; each leaves a game that runs.

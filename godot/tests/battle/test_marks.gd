@@ -196,9 +196,9 @@ func test_scaled() -> void:
 	x = _board([_card(&"pull", [[&"kin_scaled", "Running"], [&"kin_scaled", "Coiling"]])], Vector2i(3, 1))
 	_use(x)
 	_same([_a(x).pos, _b(x).pos], [Vector2i(3, 3), Vector2i(3, 4)], "Running Coiling Pull")
-	x = _board([_card(&"move", [[&"kin_scaled", "Slithering"]])], Vector2i(3, 3))
+	x = _board([_card(&"move", [[&"kin_scaled", "Slithering"]])], Vector2i(0, 0))
 	_use(x)
-	_same(_a(x).pos, Vector2i(3, 2), "Slithering Move")
+	_same(_a(x).pos, Vector2i(3, 1), "Slithering Move: 1 further")
 
 
 func test_stone() -> void:
@@ -262,12 +262,9 @@ func test_flora() -> void:
 
 
 func test_spirit() -> void:
-	var x := _board([_card(&"strike", [[&"kin_spirit", "Trading"]])])
+	var x := _board([_card(&"move", [[&"kin_spirit", "Passing"]])])
 	_use(x)
-	_same([_b(x).hp, _b(x).pos, _a(x).pos], [5, Vector2i(3, 4), Vector2i(3, 3)], "Trading Strike")
-	x = _board([_card(&"pull", [[&"kin_spirit", "Trading"]])], Vector2i(3, 2))
-	_use(x)
-	_same([_b(x).pos, _a(x).pos], [Vector2i(3, 4), Vector2i(3, 3)], "Trading Pull")
+	_same([_b(x).pos, _a(x).pos], [Vector2i(3, 3), Vector2i(3, 2)], "Passing Move: through who stands in the way")
 	x = _board([_card(&"move", [[&"kin_spirit", "Trading"]])], Vector2i(3, 2))
 	_use(x)
 	_same([_b(x).pos, _a(x).pos], [Vector2i(3, 4), Vector2i(3, 2)], "Trading Move")
@@ -509,7 +506,7 @@ func test_the_passives_of_the_pools() -> void:
 	_same([x.active() == _a(x), _a(x).free_steps, _a(x).bristling], [true, 1, 1], "Updraft, Burrs")
 	x = _board([_card(&"push", [[&"general", "Far"]])], Vector2i(3, 3), Vector2i(-1, -1), [&"pursuit"])
 	_use(x)
-	_same(_a(x).free_steps, 1, "Pursuit")
+	_same([_b(x).pos, _a(x).pos, _a(x).free_steps], [Vector2i(3, 1), Vector2i(3, 2), 0], "Pursuit: goes after who it pushed")
 	x = _board([_card(&"strike", [[&"kin_scaled", "Running"]])], Vector2i(3, 0), Vector2i(-1, -1), [&"runfirst"])
 	_a(x).pos = Vector2i(3, 5)
 	x.units[1].pos = Vector2i(6, 0)
@@ -637,9 +634,9 @@ func test_every_mastery_changes_what_it_says() -> void:
 	x = _board([card.call(&"leechtide", &"elem_water", "Flood", &"push", [&"general", "Far"])])
 	_use(x)
 	_same([_b(x).pos, x.terrain[x._at(Vector2i(3, 1))]], [Vector2i(3, 1), NxBattle.FLOW_N], "Flood: a Flow under who it pushed, the way it went")
-	x = _board([card.call(&"duskviper", &"kin_scaled", "Endless Coil", &"strike", [&"kin_scaled", "Running"])], Vector2i(3, 1), Vector2i(3, 3))
+	x = _board([card.call(&"nightcoil", &"kin_scaled", "Endless Coil", &"strike", [&"general", "Fierce"])], Vector2i(3, 2))
 	_use(x)
-	_same([_b(x).hp, _a(x).pos], [5, Vector2i(3, 2)], "Endless Coil")
+	_same([_b(x).hp, _a(x).pos], [4, Vector2i(3, 3)], "Endless Coil: runs 1 first")
 	x = _board([card.call(&"hollowmask", &"elem_shadow", "Long Night", &"surge", [&"elem_shadow", "Covered"])])
 	for k in 4:
 		_a(x).ward = false

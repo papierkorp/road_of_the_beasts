@@ -310,7 +310,7 @@ func test_a_way_takes_what_it_wants_most_of_what_was_offered() -> void:
 	assert_bool(one.has("preset")).is_false()
 
 
-func test_the_test_set_holds_every_kin_and_element_twice_and_the_game_every_pair() -> void:
+func test_the_test_set_holds_every_kin_and_element_four_times_and_the_game_every_pair() -> void:
 	var kins := {}
 	var elements := {}
 	var pairs := {}
@@ -321,8 +321,8 @@ func test_the_test_set_holds_every_kin_and_element_twice_and_the_game_every_pair
 		pairs[[sp.kin, sp.element]] = true
 	assert_array(kins.keys()).contains_exactly_in_any_order(NxContent.kin_ids().filter(func(k: StringName) -> bool: return not NxContent.tree(k).apart))
 	assert_array(elements.keys()).contains_exactly_in_any_order(NxContent.element_ids())
-	assert_bool((kins.values() + elements.values()).all(func(n: int) -> bool: return n == 2)).is_true()
-	assert_int(pairs.size()).is_equal(16)
+	assert_bool((kins.values() + elements.values()).all(func(n: int) -> bool: return n == 4)).is_true()
+	assert_int(pairs.size()).is_equal(32)
 	pairs.clear()                                                  # and the whole game each pair twice; the Void stands beside the grid
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)

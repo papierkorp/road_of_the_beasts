@@ -1472,8 +1472,6 @@ func origin(u: NxUnit, card: Dictionary, dir: int) -> Vector2i:
 	var from := NxMarks.origin(self, u, card, dir)
 	if from != NOWHERE:
 		return from
-	if NxMarks.has(card, "atstatue") > 0 and _statue_of(u) != null:
-		return _statue_of(u).pos
 	if not card.kind in BattleTerms.FROM_BODY:        # Strengthen of Flora
 		var via := int(card.get("via", -1 if card.has("settled") else u.via))
 		if via >= 0 and units[via].alive:
@@ -1722,11 +1720,6 @@ func _after_strike(u: NxUnit, card: Dictionary) -> void:
 	var foes := _foes_struck(u)
 	if foes.is_empty() or not u.alive:
 		return
-	for x: Array in foes:
-		var t: NxUnit = x[0]
-		if t.pos != x[1] and not u.chased and u.traits.has(&"pursuit"):
-			u.chased = true
-			u.free_steps += 1
 	if u.alive and u.traits.has(&"hunt") and foes.any(func(x: Array) -> bool: return not x[0].alive):
 		u.ap = maxi(u.ap, u.max_ap)
 		u.used.clear()

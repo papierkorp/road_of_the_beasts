@@ -10,7 +10,7 @@ What a monster is, the mould of [Statue and Copies](battle.md#2-statue-and-copie
 |---|---|---|
 | **Kin** | the body: **who stands where** | fixed; its pool is shared with every monster of that Kin |
 | **Element** | the power: **what the effect is** | fixed; its pool is shared with every monster of that Element |
-| **Its own pool** | marks, perhaps a passive, and a mastery that no other monster has; 27 of 129 have one | its species |
+| **Its own pool** | marks, perhaps a passive, and a mastery that no other monster has; 34 of 129 have one | its species |
 | **Its two first cards, its tree and its talent** | what differs between two of one kind | drawn at spawn, seen when it is caught ([§6](#6-growth)) |
 | **The choices in its tree** | how it is played | made by the player |
 
@@ -60,20 +60,20 @@ Eight basic skills; no monster has one without a mark.
 
 **Growth never adds a rule to the battle.** Every mark, passive and mastery is put together from what the battle knows, and can be said as one line: **what** ([battle.md §5](battle.md#5-skills)) · **on whom** · **when** · **how long or how often**. What needs more is dropped, or decided first as a change of the battle. `progression/definitions/nx_kit.gd` sorts every word of the data so, without exceptions.
 
-**What a card does can be read on the board:** no damage or gain that hangs on a condition (“1 more if …”), and no attack that goes on from who it struck to another. A trigger seen on the board may set an effect off: a Copy that comes near, one that falls, a Flow.
+**What a card does can be read on the board:** no damage or gain that hangs on a condition, and no attack that goes on from who it struck to another. A trigger seen on the board may set an effect off: a Copy that comes near, one that falls, a Flow.
 
 **Three pots** (a working value); a monster draws from its own three and from the general one, **never from those it does not have:**
 
 | Pot | What it holds |
 |---|---|
-| **General** | marks for all, each once: damage, a larger shape, distance, heavy (a Surge: 1 AP, 1 damage and 1 Power more; from Core on); one passive |
+| **General** | marks for all, each once: damage, a larger shape, distance, heavy (a Surge: 1 AP, 1 damage and 1 Power more; from Core on) |
 | **Kin, Element** | at least four marks each, passives, two masteries; only rows of its own and of all |
 | **Own pool** | marks of a single species, the first of which it begins with; a few change the monster, not a card. One mastery. Rows of its Kin, its Element, of all and the kept ones |
 
 - **Voidgazer** has the pool of the Void and the general one. **The Void is a meant exception** to what follows.
 - **Whose a row is** (working values): a row of the kit, what · on whom · how long (with its when where that tells it apart), belongs to one Kin or Element, to all, or is kept for own pools; what the five basic skills of all do is free.
 - **Own pools are rationed** (working values): a hold in 1 of 8 species at most; one effect as an attack is announced a pool, never its first mark.
-- **Own pools draw first** on rows little used (a working value): as it is struck (“the first hit each round deals nothing”), while its attack waits (“who steps into its squares is held”).
+- **Own pools draw first** on rows little used (a working value): as it is struck, where it stands, while its attack waits, the first in the way.
 
 **Shapes of a basic skill:** it grows in one direction only, that of its first mark that widens it: **wider** (3 squares side by side, then 3 × 2, then 3 × 3), **longer** (a line of 2, then 3) or **around** (the 4 squares, then 2 in each of the 4 directions, then every square within 2). A Pull does the same from the second square: further (the second and third, then the fourth too), wider (3 side by side, then 3 × 2) or around (the 4 squares at 2). The Overview draws all.
 

@@ -178,19 +178,16 @@ static func gives_of(sp: NxMonster) -> Dictionary:
 	return skill(sp.passive).gives if sp.passive != &"" else {}
 
 
-## The test set: every Kin and every Element (the Void apart) twice, no pair of them twice.
-const TEST_SET: Array[StringName] = [&"emberfang", &"raincrane", &"duskviper", &"sparkflies", &"rootcrag", &"bellwarden", &"reedtoad", &"bladesoul",
-		&"galehound", &"dustvulture", &"kilnguard", &"razorgrass", &"thornback", &"leechtide", &"hollowmask", &"thundereel"]
+## The test set: every Kin and every Element (the Void apart) four times, no pair of them twice, each with a pool of its own.
+const TEST_SET: Array[StringName] = [&"abysskraken", &"reedtoad", &"thundereel", &"brinemaw", &"emberfang", &"galehound", &"ironmane", &"mossback",
+		&"ashbloom", &"razorgrass", &"rootcrag", &"stormwillow", &"dunecrawler", &"mirefang", &"nightcoil", &"thornback",
+		&"bladesoul", &"hollowmask", &"kitespirit", &"wicklight", &"bellwarden", &"gatelion", &"kilnguard", &"thunderdrum",
+		&"galelocusts", &"leechtide", &"sparkflies", &"gravecrawler", &"dustvulture", &"raincrane", &"razorcrow", &"bloomwing"]
 
 
-## Species beside the test set with a pool of their own.
-const IDEA_SET: Array[StringName] = [&"abysskraken", &"thunderdrum", &"nightcoil", &"tombgate", &"galelocusts", &"ashbloom", &"wicklight", &"kitespirit",
-		&"mirefang", &"gatelion", &"dunecrawler"]
-
-
-## The species every random draw for a battle takes, until the battle stands.
+## The species every random draw for a battle takes, until the battle stands: the test set.
 static func drawn_ids() -> Array[StringName]:
-	return TEST_SET + IDEA_SET
+	return TEST_SET.duplicate()
 
 
 ## Every species, those of the random battles first.

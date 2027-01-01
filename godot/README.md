@@ -45,7 +45,7 @@ tools/          headless tools (tools/README.md): tasks.gd (the task table), sim
 | Entry | What it opens |
 |---|---|
 | Battle | the setup: the tamer (rank, passives, skills learned and carried, upgrades) and three monsters (which monster, one of two ways to play it, and its tree, on which the choices are made), then the battle. “Random” draws all of it anew at the rank set |
-| Random Battle | both teams drawn from twenty-seven species (`NxContent.drawn_ids()`: `TEST_SET` and `IDEA_SET`), each monster with one of its presets (its name stands on the card), all at rank 3 or 12 (`NxSession.TEST_RANKS`); the player plays at once |
+| Random Battle | both teams drawn from the 32 species of the test set (`NxContent.drawn_ids()`, `TEST_SET`: every Kin and Element four times), each monster with one of its presets (its name stands on the card), all at rank 3 or 12 (`NxSession.TEST_RANKS`); the player plays at once |
 | Auto Battle | drawn as Random Battle, and the AI plays both sides |
 | Show Board | a board set by hand, for looking at figures and the board: Copies and Statues of any monster for either side, Blocks in every look, Flows; a Copy has endless AP and Movement |
 | Overworld (a look) | a small map seen from above to walk on, with a monster that follows and wild monsters as paper figures: a picture to judge the look by, without any rule of the overworld |

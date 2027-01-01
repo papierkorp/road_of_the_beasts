@@ -60,21 +60,26 @@ func _what(u: NxUnit) -> Array:
 	return [u.max_hp, u.movement, u.max_ap, u.power, u.speed, u.copies, u.copy_rounds, u.traits, u.skills, u.announces, u.felled]
 
 
-func test_27_species_have_an_own_pool_the_others_not_yet() -> void:
-	assert_int(NxContent.drawn_ids().size()).is_equal(27)
+## The 32 of the test set, which Random Battle draws, and Tombgate and Duskviper have an own pool; the others not yet.
+func test_34_species_have_an_own_pool_the_test_set_among_them() -> void:
+	assert_int(NxContent.drawn_ids().size()).is_equal(32)
+	var own := 0
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		var has := id in NxContent.drawn_ids()
-		assert_bool(not sp.marks.is_empty()).override_failure_message(id).is_equal(has)
+		var has := not sp.marks.is_empty()
+		own += 1 if has else 0
+		if id in NxContent.drawn_ids():
+			assert_bool(has).override_failure_message(id).is_true()
 		assert_bool(not sp.mastery.is_empty()).override_failure_message(id).is_equal(has)
 		assert_bool(NxBasics.pools_of(sp).has(id)).override_failure_message(id).is_equal(has)
 		if has:
 			assert_int(NxBasics.marks_of(id).size()).override_failure_message(id).is_greater(0)
+	assert_int(own).is_equal(34)
 
 
 ## What an own pool has besides its marks (a passive of the monster), and its mastery, changes the monster it is chosen for.
 func test_every_own_mastery_and_passive_changes_its_monster() -> void:
-	for id in NxContent.drawn_ids():
+	for id in NxContent.species_ids().filter(func(s: StringName) -> bool: return not NxContent.species(s).marks.is_empty()):
 		var sp := NxContent.species(id)
 		var cards: Array = []                                      # every card its own marks go on, learned
 		for m in NxBasics.marks_of(id):
@@ -121,12 +126,8 @@ func test_what_an_attack_does_as_it_is_announced() -> void:
 		assert_array([foe.pos, int(foe.held > 0), foe.hp]).override_failure_message(str(case)).is_equal([case[3], case[4], 5])
 
 
-func test_a_skill_goes_out_from_the_statue_or_from_every_own_copy() -> void:
-	var x := _field(&"tombgate", Vector2i(3, 5), [_own(&"tombgate", &"strike", "Entombed")])
-	x.units[2].pos = Vector2i(0, 0)
-	assert_bool(x.use_skill(0, NORTH)).is_true()
-	assert_int(x.units[3].hp).is_equal(4)
-	x = _field(&"galelocusts", Vector2i(1, 5), [_own(&"galelocusts", &"surge", "Clouding")], 2)      # the others stand at (0, 6) and (1, 6)
+func test_a_skill_goes_out_from_every_own_copy() -> void:
+	var x := _field(&"galelocusts", Vector2i(1, 5), [_own(&"galelocusts", &"surge", "Clouding")], 2)      # the others stand at (0, 6) and (1, 6)
 	assert_bool(x.use_skill(0, NORTH)).is_true()
 	assert_bool(x.pending_area(x.units[2]).has(Vector2i(1, 5))).is_true()
 	_next_turn(x, x.units[2])
@@ -241,7 +242,7 @@ func test_a_species_without_an_own_pool_grows_and_fights() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var bare := NxContent.species_ids().filter(func(id: StringName) -> bool: return NxContent.species(id).marks.is_empty())
-	assert_int(bare.size()).is_equal(NxContent.species_ids().size() - 27)
+	assert_int(bare.size()).is_equal(NxContent.species_ids().size() - 34)
 	var sp := NxContent.species(bare[0])
 	assert_array([NxBasics.marks_of(sp.id).size(), NxBuild.unit(sp).skills.size()]).is_equal([0, 2])
 	var knot: Dictionary = Growth.fresh(sp.id, rng, 12, 3).tree[-1]

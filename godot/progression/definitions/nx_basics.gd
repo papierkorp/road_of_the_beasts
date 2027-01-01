@@ -201,7 +201,7 @@ const CATEGORY := {
 	"damage": "attack/damage", "heavy": "attack/damage", "hits": "attack/damage", "shape": "attack/larger", "bigger": "attack/larger", "further": "attack/larger", "push": "others/push", "pull": "others/pull",
 	"reach": "movement/runs", "cost": "tempo/cheaper", "uses": "tempo/uses", "wait": "attack/damage", "again": "tempo/uses", "spreads": "attack/larger",
 	"follow": "movement/steps", "back": "others/pull", "barge": "others/push", "ram": "others/push", "step": "movement/steps", "stepafter": "movement/steps", "run": "movement/runs", "strafe": "movement/runs", "trample": "others/push",
-	"over": "movement/runs", "rush": "movement/runs", "stoop": "movement/leaps", "stalk": "movement/leaps", "rooted": "statue/guard", "atstatue": "statue/guard", "atcopies": "attack/larger", "join": "movement/leaps",
+	"rush": "movement/runs", "stoop": "movement/leaps", "stalk": "movement/leaps", "rooted": "statue/guard", "atcopies": "attack/larger", "join": "movement/leaps",
 	"castle": "others/places", "trade": "others/places", "mirror": "others/places", "shift": "others/places", "burrow": "terrain/block", "homeward": "movement/leaps", "advance": "movement/leaps",
 	"through": "movement/runs", "vault": "movement/leaps", "tow": "others/pull", "shed": "terrain/block", "throw": "others/push", "behind": "others/pull", "eddy": "others/pull", "blast": "others/push",
 	"flow": "terrain/flow", "wake": "terrain/flow", "moat": "terrain/flow", "steer": "terrain/flow", "carries": "terrain/flow", "block": "terrain/block", "wall": "terrain/block", "heap": "terrain/block", "pen": "terrain/block",

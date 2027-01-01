@@ -11,7 +11,8 @@ extends RefCounted
 const WHAT := {
 	&"damage": "deals damage", &"squares": "more, other or chosen squares", &"power": "takes or gives Power", &"push": "pushes", &"pull": "pulls",
 	&"place": "changes its place with somebody or moves it over", &"steps": "steps, free or more of them", &"run": "runs", &"leap": "leaps",
-	&"over": "goes over what stands or lies in the way", &"origin": "goes out from elsewhere: the Statue, an own Copy", &"ap": "more AP",
+	&"over": "goes over what stands or lies in the way", &"through": "goes through others", &"throw": "throws who it hits over others",
+	&"origin": "goes out from elsewhere: the Statue, an own Copy", &"ap": "more AP",
 	&"steal": "takes AP", &"cost": "costs less", &"uses": "more uses", &"turn": "another turn", &"speed": "Speed", &"hp": "HP for good",
 	&"less": "less damage taken", &"cover": "no damage taken", &"spare": "the own side does no harm", &"still": "not moved", &"hold": "cannot step",
 	&"attack": "turns, holds, delays, breaks off or takes over a waiting attack", &"block": "lays a Block", &"flow": "lays or turns a Flow",
@@ -73,13 +74,13 @@ const MARKS := {
 	&"price": "price self use once", &"payhp": "price self use once", &"payap": "price self use next", &"wait": "attack self announce wait",
 	&"push": "push target use once", &"pull": "pull target use once", &"reach": "run self use once", &"shape": "squares self use once", &"bigger": "squares self use once",
 	&"further": "squares self use once", &"heavy": "damage target use once + power target use once", &"along": "steps self use once",
-	&"again": "uses self use turn", &"run": "run self use once", &"over": "over self use once",
+	&"again": "uses self use turn", &"run": "run self use once",
 	&"rush": "run self act once", &"stoop": "leap self act once", &"stalk": "leap first use once",
-	&"rooted": "origin self use once", &"atstatue": "origin self use once", &"atcopies": "origin ally use once",
+	&"rooted": "origin self use once", &"atcopies": "origin ally use once",
 	&"join": "leap ally use once", &"mirror": "place ally use once", &"burrow": "place self use once + block square use battle",
-	&"barge": "push way use once", &"castle": "place way use once", &"through": "over self use once", &"vault": "over self use once",
+	&"barge": "push way use once", &"castle": "place way use once", &"through": "through self use once", &"vault": "over self use once",
 	&"tow": "pull beside use once", &"ram": "push first use once", &"shed": "block square use battle",
-	&"first": "squares first use once", &"throw": "place target use once + over target use once", &"behind": "place target use once", &"trade": "place target use once",
+	&"first": "squares first use once", &"throw": "throw target use once", &"behind": "place target use once", &"trade": "place target use once",
 	&"shift": "place ally use once", &"homeward": "leap statue use once", &"advance": "leap self use once",
 	&"follow": "steps self use once", &"back": "steps self use once + pull target use once",
 	&"flow": "flow square use battle", &"wake": "flow square use battle", &"moat": "flow beside use battle", &"steer": "flow square use battle", &"carries": "push target use once",
@@ -103,11 +104,11 @@ const TRAITS := {
 	&"updraft": "steps self announce round", &"runfirst": "run self use round", &"smooth": "over self step battle", &"deepsoil": "still self stand battle",
 	&"firstspark": "squares self use round", &"breeze": "steps self call turn", &"wetfeet": "steps self stand turn", &"cairn": "block square call battle",
 	&"sapling": "hp self call battle", &"burrs": "damage enemy enter round", &"warmup": "speed self always battle", &"dusk": "cover self call next",
-	&"opensky": "over self step battle", &"ghostwalk": "over self step battle", &"irongarden": "damage enemy enter battle",
+	&"opensky": "over self step battle", &"ghostwalk": "through self step battle", &"irongarden": "damage enemy enter battle",
 	&"stormspeed": "speed self always battle", &"shareddark": "cover ally use next", &"rubbled": "damage beside act once",
-	&"flowstep": "over self step battle", &"statuepush": "statue statue use once", &"statuepull": "statue statue use once",
+	&"flowstep": "still self step battle", &"statuepush": "statue statue use once", &"statuepull": "statue statue use once",
 	&"brood": "place self call once",
-	&"pursuit": "steps self use turn", &"suction": "steps enemy stand battle",
+	&"pursuit": "steps self use once", &"suction": "steps enemy stand battle",
 	&"lastcall": "copy statue announce once + turn self call round", &"bodiless": "spare self always battle",
 	&"evasive": "cover self struck battle",
 	&"relentless": "uses self use turn", &"sure": "still self always battle", &"surefoot": "less self struck round", &"eager": "ap self call turn",
@@ -130,15 +131,15 @@ const OWNER := {
 	"damage target once": &"free", "push target once": &"free", "pull target once": &"free", "squares self once": &"free",
 	"squares first once": &"free", "run self once": &"free",
 	"ap self battle": &"general", "hp self always battle": &"general", "steps self battle": &"general", "speed self always battle": &"general",
-	"power statue battle": &"general", "power target once": &"general", "cost self once": &"general", "price self once": &"general",
+	"power statue battle": &"general", "still self step battle": &"general", "power target once": &"general", "cost self once": &"general", "price self once": &"general",
 	"price self next": &"general", "uses self battle": &"general",
 	"pull beside once": &"kin_aquatic", "pull enemy once": &"kin_aquatic", "steps enemy battle": &"kin_aquatic",
 	"steps self once": &"kin_beast", "push way once": &"kin_beast", "push beside step once": &"kin_beast",
 	"origin self once": &"kin_flora", "leap statue once": &"kin_flora", "still ally next": &"kin_flora", "still self next": &"kin_flora",
 	"still self wait": &"kin_flora", "still self battle": &"kin_flora", "copy statue fall battle": &"kin_flora",
 	"run self round": &"kin_scaled", "run self act once": &"kin_scaled", "place target once": &"kin_scaled",
-	"place ally once": &"kin_spirit", "place way once": &"kin_spirit", "spare ally once": &"kin_spirit", "spare self battle": &"kin_spirit",
-	"push first once": &"kin_stone", "over target once": &"kin_stone", "attack self wait": &"kin_stone", "less self next": &"kin_stone",
+	"place ally once": &"kin_spirit", "through self once": &"kin_spirit", "through self battle": &"kin_spirit", "place way once": &"kin_spirit", "spare ally once": &"kin_spirit", "spare self battle": &"kin_spirit",
+	"push first once": &"kin_stone", "throw target once": &"kin_stone", "attack self wait": &"kin_stone", "less self next": &"kin_stone",
 	"less self round": &"kin_stone", "statue statue once": &"kin_stone",
 	"copy self battle": &"kin_swarm", "pull ally once": &"kin_swarm", "steps ally once": &"kin_swarm", "place self call once": &"kin_swarm",
 	"leap ally once": &"kin_swarm", "uses self turn": &"kin_swarm",
@@ -162,25 +163,10 @@ const OWNER := {
 	"cover self battle": &"reserved", "cover self round": &"reserved",
 }
 
-## Pools that still use a row of another owner, because rebuilding them would leave a word without a user (it would have to go from
-## the battle) or no word of their own rows fits: row → who else uses it, until the user decides (a working list, not the aim).
-const SHARED := {
-	"over self once": [&"kin_scaled", &"kin_spirit"], "over self battle": [&"general", &"kin_spirit"],
-	"place target once": [&"kin_spirit", &"kin_stone"], "steps self turn": [&"kin_beast"], "origin self once": [&"tombgate"],
-}
-
 
 ## The owner of a line of four building blocks, as `OWNER` has it; &"" where it has none.
 static func owner_of(line: PackedStringArray) -> StringName:
 	return OWNER.get("%s %s %s %s" % [line[0], line[1], line[2], line[3]], OWNER.get("%s %s %s" % [line[0], line[1], line[3]], &""))
-
-
-## Who else may use that line for now (`SHARED`).
-static func sharing(line: PackedStringArray) -> Array:
-	var key := "%s %s %s %s" % [line[0], line[1], line[2], line[3]]
-	if not OWNER.has(key) and not SHARED.has(key):
-		key = "%s %s %s" % [line[0], line[1], line[3]]
-	return SHARED.get(key, [])
 
 
 ## The word of a mark without what only counts it or asks for it (`NxMarks.put`).

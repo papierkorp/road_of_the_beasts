@@ -8,7 +8,7 @@ func _fits(what: String, line: String) -> void:
 
 func test_every_word_has_a_short_line_and_no_line_is_without_a_word() -> void:
 	for word: String in NxKit.MARKS:
-		if not word in ["damage", "push", "pull", "reach", "cost", "uses", "hits", "shape", "bigger", "further", "kind", "announces", "along", "over", "coverfree"]:
+		if not word in ["damage", "push", "pull", "reach", "cost", "uses", "hits", "shape", "bigger", "further", "kind", "announces", "along", "coverfree"]:
 			assert_bool(BattleTerms.MARKS.has(word)).override_failure_message(word).is_true()
 	for word: String in BattleTerms.MARKS:
 		assert_bool(NxKit.MARKS.has(StringName(word))).override_failure_message(word).is_true()

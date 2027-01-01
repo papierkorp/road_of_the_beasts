@@ -48,7 +48,7 @@ const TRAITS := {
 	&"rubbled": "a Block its attack breaks: 1 dmg on the 4 squares around",
 	&"flowstep": "a normal step ignores Flows; one it starts on still carries it",
 	&"brood": "a new Copy comes where one fell, if free",
-	&"pursuit": "first time a turn it moves an enemy Copy at once: 1 free step",
+	&"pursuit": "first push at once in a turn: goes after who it pushed",
 	&"suction": "enemy Copies beside it pay 1 more for a step",
 	&"lastcall": "its Statue: an attack announced on it: calls a missing Copy, which acts",
 	&"bodiless": "own Copies' skills do not hurt it",
