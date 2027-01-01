@@ -15,4 +15,4 @@ shape = &"wide"
 reach = 0
 also = &"rouse"
 own_surge = true
-upgrades = Array[Dictionary]([{"name": "Bursting Searing Roar", "effect": "twist", "value": "flarefall"}, {"name": "Rallying Searing Roar", "effect": "twist", "value": "lead"}])
+upgrades = Array[Dictionary]([{"name": "Bursting Searing Roar", "effect": "twist", "value": "flarefall"}, {"name": "Rallying Searing Roar", "effect": "twist", "value": "lead", "speed": 1}])

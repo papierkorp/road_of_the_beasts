@@ -42,13 +42,11 @@ A mark is the same word on every card, and its second step (II) is more of the s
 | Stone | stays, shoves others off | Shoving | pushes 1, a Push 2; not on Pull | pushes 1 | pushes who is ahead at the end 1 |
 | Flora | acts from its Statue | Rooted | from its Statue, if it reaches no enemy from its own square | nothing moves its Copy while it waits | may begin at its Statue |
 | Spirit | trades places | Trading | changes places with who it hits, a Push in place of pushing | the same as it acts | who stands where it ends goes to where it began |
-| Swarm | moves its friends | Sending | the nearest other own Copy goes 1 | the same as it announces | the same |
+| Swarm | again and again | Swarming | twice a turn, each time for its AP; II: three times | the nearest other own Copy goes 1 as it announces | twice a turn; II: three times |
 | Aquatic | draws others in | Dragging | 1 square further, pulls 1 more; not on Push | 1 further, pulls 1 | who stands behind it comes along |
 | Void | nails a waiting attack | Nailing | a waiting attack of who it hits stays on its squares | the same | through others |
 
 **The Void is an exception:** no Element. It alone can learn to hold a waiting attack back a turn (Stasis) or take it over (Usurp).
-
-**Relay,** an upgrade of the Swarm for Strike, Push and Pull: the card goes once more in a turn, for its AP, and then from another own Copy.
 
 ## 3. Elements
 
@@ -61,7 +59,7 @@ A mark is the same word on every card, and its second step (II) is more of the s
 | Wood | grows | Growing | 1 HP, twice a battle | the same as it announces | the same |
 | Shadow | cannot be hurt | Covered | Cover: twice a battle on a Strike, once on Push and Pull | twice, as it announces | once a battle |
 | Metal | hurts who comes near | Thorned | Thorns beside it until its next turn | while it waits | until its next turn |
-| Thunder | sooner | Quick | twice a turn, each time for its AP | 20 Speed next round | twice a turn |
+| Thunder | stores AP, is sooner | Crackling | 1 AP more in its next turn, twice a battle | 20 Speed next round | 1 AP more in its next turn, twice a battle |
 
 The effects: [battle.md §5](battle.md#5-skills).
 
@@ -77,6 +75,18 @@ The effects: [battle.md §5](battle.md#5-skills).
 | **Cards** | Water, Earth, Wood, Metal, Wind, Flora: one that lays terrain or strengthens its own Copy; no marks, no upgrades |
 | **Passives** | one, Scaled two |
 | **Masteries** | two |
+
+**Every upgrade changes the Speed of its monster** by −3 to +3, those of the own thing too; a mark only when it is put on by an upgrade. Body knots, passives and masteries change none, and no pool is fast or slow as a whole.
+
+| What an upgrade gives | Speed |
+|---|---|
+| heavy | −3 |
+| 1 damage more | −2 |
+| a larger shape | −1 |
+| a push, a pull, a step or a run, or more of it | +1 |
+| 1 AP less, or something for the next turn: AP, Speed, a larger attack | +2 |
+| a leap: over Blocks, to its Statue, beside an own Copy | +3 |
+| everything else, and the marks that only widen or lengthen | 0 |
 
 **Shapes of a basic skill:** it grows in one direction only, that of its first step: **wider** (3 squares side by side, then 3 × 2, then 3 × 3), **longer** (a line of 2, then 3) or **around** (the 4 squares, then 2 in each of the 4 directions, then every square within 2). A Pull does the same from the second square.
 
@@ -129,15 +139,17 @@ The overview shows each. **An own mastery** is a skill (without upgrades), a pas
 
 ## 9. Categories
 
-**Every skill and node has a category and a part of it,** the tamer's counted apart and those of the Seal without one, by what it adds: “a push costs 1 AP less” is Tempo. A second one only where it does two things.
+**Every skill and node has one or two categories, each shown by a sign:** what it is for, the same on every screen: first its basic skill (an own attack at once has that of the Strike, an announced one that of the Surge), then what it does besides. An upgrade has the sign of the skill it is for, then what it adds: “a push costs 1 AP less” is Push and Tempo. The sign of an announced attack is red.
 
-| Category | Parts |
+| Sign | Stands for |
 |---|---|
-| Attack | announced · at once · more damage · larger shape |
-| Tempo | more AP · cheaper · more uses · Speed |
-| Protection | no damage · less damage · not moved · more HP |
-| Movement | steps · runs · leaps |
-| Moving others | push · pull (taking along too) · change of places |
-| Statue and Copies | more Copies · Copies sooner · a safer Statue |
-| Hindering | hold · steal AP · slow · waiting attacks |
-| Terrain | Block · Flow |
+| Strike · Surge | an attack at once · an announced attack |
+| Push · Pull | moving others away · closer, taking along too |
+| Move | steps, runs, leaps |
+| Stronger | more damage, a larger shape |
+| Tempo | AP, Speed, cheaper, more uses |
+| Protection | HP, less or no damage, not moved |
+| Places | a change of places |
+| Hindering | hold, slow, steal AP, waiting attacks |
+| Terrain | Block, Flow |
+| Statue | more Copies, Copies sooner, a safer Statue |

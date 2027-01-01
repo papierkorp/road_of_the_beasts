@@ -1,3 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 64 64" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-<path d="M8 12v40" stroke-width="8"/><path d="M20 32h34M40 16l16 16-16 16" stroke-width="7"/>
+<path d="M10 22h40M40 10l12 12-12 12" stroke-width="6.5"/><path d="M54 44H14M24 32L12 44l12 12" stroke-width="6.5"/>
 </svg>

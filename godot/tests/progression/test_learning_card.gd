@@ -43,14 +43,19 @@ func test_the_entries_show_their_categories() -> void:
 			for e: Dictionary in knot.entries + knot.extra:
 				var b: Button = buttons[at]
 				at += 1
-				assert_str(b.text).contains(e.name)
+				assert_str(b.text).contains(GrowthCard._entry_name(e))
+				assert_str(GrowthCard._entry_name(e)).contains(String(e.name).trim_suffix(" II"))
 				var signs := b.find_children("*", "TextureRect", true, false)
 				assert_int(signs.size()).override_failure_message(e.name).is_equal(e.cats.size())
 				for c: String in e.cats:
-					assert_str(b.tooltip_text).contains(BattleTerms.CATEGORIES[StringName(c)].name)
+					assert_str(b.tooltip_text).contains(BattleTerms.SIGNS[StringName(c)][0])
+				var speed := BattleTerms.speed_text(NxContent.node_speed(e.node))
+				var words := b.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+				assert_array(words).override_failure_message(e.name).is_equal([] if speed == "" else [speed.trim_suffix(" Speed")])
+				assert_bool(speed == "" or b.tooltip_text.contains(speed)).override_failure_message(e.name).is_true()
 				if not signs.is_empty():
-					var wide := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.SMALL).x
-					assert_float(b.global_position.x + 10 + wide).override_failure_message(e.name).is_less(signs[0].global_position.x)
+					var wide := b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x
+					assert_float(b.global_position.x + 10 + wide).override_failure_message(e.name + " " + speed).is_less(signs[0].get_parent().get_child(0).global_position.x)
 		assert_int(at).is_equal(buttons.size())
 
 
@@ -67,7 +72,7 @@ func test_the_overview_shows_every_pool_and_every_monster() -> void:
 		var page: String = pages["Kins" if String(id).begins_with("kin_") else "Elements"]
 		for n in NxBasics.nodes(id):
 			if n.effect != "card":
-				assert_bool(page.contains("[b]%s[/b]" % n.name) or page.contains("· " + n.name)).override_failure_message("%s: %s" % [id, n.name]).is_true()
+				assert_str(page).override_failure_message("%s: %s" % [id, n.name]).contains("[b]%s[/b]" % n.name)
 		for b in NxBasics.offered(id):
 			assert_str(pages["Basic skills"]).contains("[b]%s[/b]" % NxBasics.card(b, id).name)
 	for id in NxContent.species_ids():
@@ -75,10 +80,27 @@ func test_the_overview_shows_every_pool_and_every_monster() -> void:
 		assert_str(pages["Monsters"]).contains("First attack [b]%s[/b]" % BattleTerms.skill_name(NxBasics.card(sp.first, NxBasics.sides(sp)[0])))
 		assert_str(pages["Own things"]).contains("[b]%s[/b]" % NxContent.skill(sp.signature).display_name)
 	var all := "".join(pages.values())
-	for old: StringName in [&"teardown", &"dragbite", &"blaze", &"upheaval", &"pounce", &"graft"]:
-		assert_bool(all.contains("[b]%s[/b]" % NxContent.skill(old).display_name)).override_failure_message(old).is_false()
-	for word: String in ["Technique", "Nature", "oreign", "ignature"]:
+	for word: String in ["Technique", "Nature", "Dragging Bite", "Upheaval", "Graft", "oreign", "ignature", "Relay", "Categor"]:
 		assert_bool(all.contains(word)).override_failure_message(word).is_false()
+
+
+## The filter takes a word as it is read and a sign by its name; a page with few sections has a button for each.
+func test_the_overview_filters_and_leads_to_a_pool() -> void:
+	var overview: GDScript = load("res://progression/screens/overview/nx_overview.gd")
+	var kins := func(filter: String) -> String: return overview.pages(filter).filter(func(p: Array) -> bool: return p[0] == "Kins")[0][1]
+	assert_str(kins.call("Tear")).contains("[b]Tear[/b]").not_contains("[b]Maul[/b]")
+	assert_str(kins.call("MASTERY")).contains("[b]Stampede[/b]").not_contains("[b]Tear[/b]")
+	assert_str(kins.call("Sign: Tempo")).contains("[b]Swarming[/b]").not_contains("[b]Maul[/b]")
+	assert_str(kins.call("img")).contains("Nothing here holds")
+	var screen: Control = auto_free(overview.new())
+	add_child(screen)
+	screen._tabs.current_tab = 3
+	for i in 3:
+		await get_tree().process_frame
+	var b: Button = screen._pages_of[3].find_children("*", "Button", true, false).filter(func(x: Button) -> bool: return x.text == "Swarm")[0]
+	b.pressed.emit()
+	await get_tree().process_frame
+	assert_int(screen._pages_of[3].get_child(1).scroll_vertical).is_greater(500)
 
 
 func test_the_setup_shows_the_tree_of_every_monster() -> void:

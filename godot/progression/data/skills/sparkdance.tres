@@ -15,4 +15,4 @@ shape = &"reach23"
 reach = 0
 also = &"splash"
 own_surge = true
-upgrades = Array[Dictionary]([{"name": "Leaping Spark Dance", "effect": "twist", "value": "chain"}, {"name": "Shoving Spark Dance", "effect": "push", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Leaping Spark Dance", "effect": "twist", "value": "chain"}, {"name": "Shoving Spark Dance", "effect": "push", "value": 1, "speed": 1}])

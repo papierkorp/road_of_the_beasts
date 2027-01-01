@@ -64,7 +64,7 @@ static func own_nodes(state: Dictionary) -> Array[Dictionary]:
 
 # ---------------------------------------------------------------- what goes on it
 
-## For every Kin and Element what it has for this skill: [{pool, ups: [{name, on: whether it is on the card, why: why it cannot go on, text}]}].
+## For every Kin and Element what it has for this skill: [{pool, ups: [{name, on: whether it is on the card, why: why it cannot go on, text, speed}]}].
 static func offers(state: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var c := card(state)
@@ -79,7 +79,7 @@ static func offers(state: Dictionary) -> Array[Dictionary]:
 			var on: bool = state.ups.has([pool, up.name])
 			var second: bool = up.name == t.second.name
 			ups.append({name = up.name, on = on, why = "" if on else _why(c, pool, up), mark = up.name == t.mark.name or second,
-					text = BattleTerms.fx_text(String(c.basic), up.on[String(c.basic)], t.mark.on.get(String(c.basic), {}) if second else {})})
+					text = NxBasics.upgrade_text(t, String(c.basic), up), speed = NxBasics.speed(up)})
 		out.append({pool = pool, ups = ups})
 	return out
 

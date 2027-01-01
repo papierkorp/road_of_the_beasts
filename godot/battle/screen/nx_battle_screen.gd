@@ -311,27 +311,14 @@ func _bench_tap(c: Vector2i) -> void:
 		_after()
 
 
-## What a skill button shows: the sign of its category (on red when it is announced), its name and its AP.
+## What a skill button shows: its signs (`SkillSigns`; the one of an announced attack is red), its name and its AP.
 func _skill_face(card: Dictionary, cost: int, faded: bool, picked := false, left := -1) -> Control:
-	var announced: bool = card.kind in [&"surge", &"leap"]
 	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 8)
 	row.modulate.a = 0.45 if faded else 1.0
-	var tag := PanelContainer.new()
-	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if not card.get("category", []).is_empty():
-		var push := int(card.get("push", 0))
-		var category: StringName = card.category[0] if push == 0 else (&"others/pull" if push < 0 else &"others/push")
-		tag.add_child(UiTheme.icon_rect(BattleTerms.category_icon(category), 24, UiTheme.PAPER_LIGHT))
-	var plate := StyleBoxFlat.new()
-	plate.bg_color = UiTheme.CINNABAR if announced else UiTheme.INK_SOFT
-	plate.set_corner_radius_all(4)
-	plate.set_content_margin_all(3)
-	tag.add_theme_stylebox_override("panel", plate)
-	row.add_child(tag)
+	row.add_child(SkillSigns.row(card.get("category", []), 24, UiTheme.LACQUER if picked else UiTheme.ACCENT, UiTheme.CINNABAR if picked else UiTheme.WARN))
 	var name := Label.new()
 	name.text = BattleTerms.skill_name(card)
 	name.clip_text = true
@@ -559,7 +546,7 @@ func _show_card() -> void:
 ## What the Statue of a monster does by its traits, and where its next Copy comes first.
 func _statue_traits(st: NxUnit) -> String:
 	var t := ""
-	for id in st.mould.traits:
+	for id in CardLines.free_traits(st.mould):
 		if String(BattleTerms.TRAITS[id][1]).begins_with("its Statue: "):
 			t += "\n[b]%s[/b] · %s" % [BattleTerms.TRAITS[id][0], CardLines.trait_text(id).trim_prefix("its Statue: ")]
 	return t
@@ -617,10 +604,6 @@ func _dir_for(c: Vector2i) -> int:
 	var here := _own_square(u.skills[_aim_skill])
 	if here.x >= 0:
 		return 0 if c == here else -1
-	if u.skills[_aim_skill].kind == &"usher":      # its squares lie ahead of another Copy
-		for dir in 4:
-			if c in b.area(u, u.skills[_aim_skill], dir):
-				return dir
 	var d := c - u.pos
 	if d == Vector2i.ZERO:
 		return -1
@@ -634,13 +617,10 @@ func _dir_for(c: Vector2i) -> int:
 	return 1 if d.x > 0 else 3
 
 
-## The one square a skill that faces nowhere is tapped on: the monster's own square for a skill on itself (Stoke,
-## Quicken), that of its Statue for Passage; (-1, -1) for a skill that is aimed to a side.
+## The one square a skill that faces nowhere is tapped on: the monster's own square for a skill on itself; (-1, -1) for a skill that is aimed to a side.
 func _own_square(card: Dictionary) -> Vector2i:
 	if card.kind in BattleTerms.SELF_KINDS:
 		return b.active().pos
-	if card.kind == &"castle" and not b.area(b.active(), card, 0).is_empty():
-		return b.area(b.active(), card, 0)[0]
 	return Vector2i(-1, -1)
 
 
@@ -1063,8 +1043,6 @@ func _refresh() -> void:
 			aim.light = b.light_area(u, card, _aim_dir) if not _aim_fixed or _aim_at.x >= 0 or not (card.also in BattleTerms.PICK_ALSO or b._forks(u, card)) else []
 			if _aim_fixed:
 				aim.dirs = [_choices()]
-				if _aim_at.x >= 0 and card.also in [&"cover", &"cover2"]:
-					aim.cells.append(_aim_at)
 			if not card.also in BattleTerms.PICK_ALSO or _aim_at.x >= 0:
 				_foresee(b.preview(_aim_skill, _aim_dir, _aim_at), aim)
 		_view.aim = aim
@@ -1137,7 +1115,7 @@ func _card_text(u: NxUnit) -> String:
 		if u.next_copy > 0:
 			t += "Next call: start of round %d if space permits.\n" % maxi(u.next_copy, b.round_no + 1)
 		t += "Announced hit: Power loss on card. Fallen Copy: −%d Power (except Split offspring). At zero, all its Copies vanish.\n" % NxBattle.FALL_POWER
-		return t + _plinth_text(u.mould) + _statue_traits(u)
+		return t + _plinth_text(u.mould) + "\n" + CardLines.masteries_text(u.mould, UiTheme.GOOD).strip_edges() + _statue_traits(u)
 	if not b.units.has(u):                    # a monster before its Statue stands
 		t += "Its Copies: [b]HP[/b] %d · [b]AP[/b] %d · [b]Movement[/b] %d · [b]Speed[/b] %d\nIts Statue: [b]Power[/b] %d · %d %s · a missing one comes after %d rounds\n" % [u.max_hp, u.max_ap, u.movement, u.speed, u.power, u.copies, "Copy" if u.copies == 1 else "Copies", u.copy_rounds]
 	else:
@@ -1164,24 +1142,13 @@ func _card_text(u: NxUnit) -> String:
 		elif u.fast:
 			t += "Stands fast: nothing moves it until its next turn\n"
 		if u.via >= 0:
-			t += "Its next skill goes out from %s (Runner)\n" % b.units[u.via].name
-		if u.gripped >= 0:
-			t += "Has hold of %s: it comes along on every step\n" % b.units[u.gripped].name
+			t += "Its next skill goes out from %s\n" % b.units[u.via].name
 		if u.sprout:
 			t += "Came of a Split: it does not split again\n"
 		if u.bristling > 0:
 			t += "An enemy that comes beside it takes 1 damage, until its next turn\n"
-		var next: Array[String] = []            # what its next Surge has besides
-		if u.risen:
-			next.append("1 size larger")
 		if u.stoked > 0:
-			next.append("%d larger" % u.stoked)
-		if u.barbed > 0:
-			next.append("%d more damage to who runs into it" % u.barbed)
-		if u.ebbing > 0:
-			next.append("%d free step after it is announced" % u.ebbing)
-		if not next.is_empty():
-			t += "Its next attack: %s\n" % ", ".join(next)
+			t += "Its next attack: %d larger\n" % u.stoked
 		if u.bloomed > 0:
 			t += "Its Surge is %d larger\n" % u.bloomed
 		if u.grown > 0:
@@ -1192,9 +1159,11 @@ func _card_text(u: NxUnit) -> String:
 		t += "[color=#%s]Announced: %s, %s%s%s[/color]\n" % [col, u.skills[u.pending.skill].name, "it faces the way its side says as it acts" if u.skills[u.pending.skill].also == &"late" else "facing " + NxBattle.DIR_NAMES[u.pending.dir],
 				" · acts a turn later" if int(u.pending.get("wait", 0)) > 0 else "", " · stays on its squares" if u.pending.has("at") else ""]
 	var name := "[color=#%s][b]%%s[/b][/color]" % UiTheme.ACCENT.to_html(false)      # the names stand out from what they do
-	if not u.traits.is_empty():
+	var free := CardLines.free_traits(u)
+	if not u.masteries.is_empty() or not free.is_empty():
 		t += "\n"
-	for id in u.traits:
+	t += CardLines.masteries_text(u, UiTheme.GOOD)
+	for id in free:
 		t += name % BattleTerms.TRAITS[id][0] + " · %s\n" % CardLines.trait_text(id)
 	if not u.skills.is_empty():
 		t += "\n"

@@ -15,4 +15,4 @@ signature = &"constrict"
 speed = 49
 first = &"strike"
 first_mark = &"elem"
-masteries = Array[Dictionary]([{"name": "Death Roll", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}], "speed": -3}, {"name": "Cold Blood", "effect": "trait", "value": "steadfast"}])
+masteries = Array[Dictionary]([{"name": "Death Roll", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}]}, {"name": "Cold Blood", "effect": "trait", "value": "steadfast"}])

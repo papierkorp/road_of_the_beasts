@@ -15,4 +15,4 @@ shape = &"ring"
 reach = 0
 lays = &"flow"
 also = &"moat"
-upgrades = Array[Dictionary]([{"name": "Wide Lily Moat", "effect": "shape", "value": "ring2"}])
+upgrades = Array[Dictionary]([{"name": "Wide Lily Moat", "effect": "shape", "value": "ring2", "speed": -1}])

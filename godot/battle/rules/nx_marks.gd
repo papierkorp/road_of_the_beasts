@@ -85,7 +85,7 @@ static func fits(card: Dictionary, fx: Dictionary, mark := false) -> bool:
 			return false
 		if key in MODES and MODES.any(func(mode: String) -> bool: return mode != key and has(card, mode) > 0):
 			return false
-	if fx.has("relay") and has(card, "again") > 0 or fx.has("again") and has(card, "relay") > 0:      # either gives a second use
+	if fx.has("gain") and has(card, "gain") > 0:      # one is counted, the other is not
 		return false
 	if fx.has("trade") and (card.push > 1 or has(card, "throw") > 0 or has(card, "behind") > 0) and card.basic == &"push":
 		return false
@@ -109,28 +109,15 @@ static func reaches(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, at: Vect
 	return false
 
 
-## It was used in this turn already and may be once more, from another own Copy.
-static func relayed(u: NxUnit, card: Dictionary) -> bool:
-	return has(card, "relay") > 0 and has(card, "again") == 0 and u.used.any(func(i: int) -> bool: return u.skills[i].id == card.id)
-
-
-## How often a turn it may be used.
+## How often a turn it may be used, each time for its AP.
 static func times(card: Dictionary) -> int:
-	return 2 if has(card, "again") > 0 or has(card, "relay") > 0 else 1
+	return 1 + has(card, "again")
 
 
 ## The own body a skill goes out from, by its index; -1: its own Copy.
-static func source(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, at := NxBattle.NOWHERE) -> int:
+static func source(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> int:
 	if card.has("source"):
 		return card.source
-	if relayed(u, card):
-		var t := b.unit_at(at) if at != NxBattle.NOWHERE else null
-		if t == null or t == u or t.side != u.side:
-			t = null
-			for o in b.living(u.side):
-				if o != u and (t == null or not reaches(b, u, card, dir, t.pos) and reaches(b, u, card, dir, o.pos)):
-					t = o
-		return t.index if t != null else -1
 	if has(card, "rooted") == 0 or card.kind == &"move" or reaches(b, u, card, dir, u.pos):
 		return -1
 	var st := b._statue_of(u)
@@ -202,7 +189,7 @@ static func _go(b: NxBattle, u: NxUnit, to: Vector2i, over: bool) -> void:
 
 # ---------------------------------------------------------------- the squares its side chooses
 
-## As `NxBattle.picks`: a Block beside its Copy · another own Copy for the second use · where a Move begins or ends.
+## As `NxBattle.picks`: a Block beside its Copy · where a Move begins or ends.
 static func picks(b: NxBattle, u: NxUnit, card: Dictionary) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if card.kind == &"move":
@@ -220,11 +207,6 @@ static func picks(b: NxBattle, u: NxUnit, card: Dictionary) -> Array[Vector2i]:
 		if out.size() < 2:
 			out.clear()
 		return out
-	if relayed(u, card):
-		for o in b.living(u.side):
-			if o != u:
-				out.append(o.pos)
-		return out
 	if has(card, "wall") > 0:
 		for k in NxBattle.BESIDE:
 			if b._bare(u.pos + NxBattle.DIRS[k]):
@@ -236,7 +218,7 @@ static func picks(b: NxBattle, u: NxUnit, card: Dictionary) -> Array[Vector2i]:
 
 ## A skill begins: what it goes out from is settled, its Copy runs. The card as it goes on from here.
 static func begin(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, at: Vector2i) -> Dictionary:
-	var out := card.merged({start = u.pos, side = at, source = _source_now(b, u, card, dir, at)})
+	var out := card.merged({start = u.pos, side = at, source = source(b, u, card, dir)})
 	if card.kind == &"move":
 		out.goes = true
 		var st := b._statue_of(u)
@@ -252,13 +234,6 @@ static func begin(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, at: Vector
 		_go(b, u, to, has(card, "over") > 0)
 	out.ran = true
 	return out
-
-
-## As `use_skill` has written its use down already, a second use is told by the count.
-static func _source_now(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, at: Vector2i) -> int:
-	if has(card, "relay") > 0 and has(card, "again") == 0 and u.used.filter(func(i: int) -> bool: return u.skills[i].id == card.id).size() < 2:
-		return source(b, u, card.merged({marks = card.marks.merged({relay = 0}, true)}, true), dir)
-	return source(b, u, card, dir, at)
 
 
 ## An announced attack acts: with Onrush its Copy runs first.
@@ -412,7 +387,9 @@ static func struck(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, cells: Ar
 		u.free_steps += has(card, "stepafter")
 		return
 	_give(b, u, card)
-	if has(card, "gain") > 0:
+	if has(card, "gain") > 0 and (has(card, "gain_uses") == 0 or _left(b, u, card.id + "/gain", has(card, "gain_uses")) > 0):
+		if has(card, "gain_uses") > 0:
+			_spend(b, u, card.id + "/gain")
 		u.boost += has(card, "gain")
 	if has(card, "root") > 0:
 		b._root(u)

@@ -15,4 +15,4 @@ signature = &"mitebite"
 speed = 74
 first = &"strike"
 first_mark = &"kin"
-masteries = Array[Dictionary]([{"name": "Pincer", "effect": "twist", "value": "pincer", "more": [{"effect": "larger", "value": 1}], "speed": -2}, {"name": "Teeming Hive", "effect": "copies", "value": 1, "more": [{"effect": "twist", "value": "splash"}]}])
+masteries = Array[Dictionary]([{"name": "Pincer", "effect": "twist", "value": "pincer", "more": [{"effect": "larger", "value": 1}]}, {"name": "Teeming Hive", "effect": "copies", "value": 1, "more": [{"effect": "twist", "value": "splash"}]}])

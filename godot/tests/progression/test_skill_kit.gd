@@ -72,7 +72,7 @@ func test_the_screen_opens_and_takes_a_choice() -> void:
 	var screen: Control = auto_free(load("res://progression/screens/kit/skill_kit.tscn").instantiate())
 	add_child(screen)
 	assert_str(screen._name.text).is_equal("▲ Charging Strike")
-	var b: Button = screen.find_children("*", "Button", true, false).filter(func(x: Button) -> bool: return x.text == "Tear")[0]
+	var b: Button = screen.find_children("*", "Button", true, false).filter(func(x: Button) -> bool: return x.text.begins_with("Tear"))[0]
 	b.pressed.emit()
 	assert_str(screen._text.text).contains("2 dmg")
 	for s: Dictionary in [SkillKit.start(&"move"), SkillKit.start(SkillKit.OWN), SkillKit.start(SkillKit.OWN).merged({species = &"kilnguard"}, true)]:

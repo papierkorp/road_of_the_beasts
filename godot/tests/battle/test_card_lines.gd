@@ -12,7 +12,6 @@ func test_every_word_has_a_short_line_and_no_line_is_without_a_word() -> void:
 	for word: StringName in CardLines.ALSO:
 		assert_bool(BattleTerms.ALSO.has(word)).override_failure_message(word).is_true()
 		_fits(word, CardLines.ALSO[word])
-	assert_array(CardLines.AIDS.keys()).is_equal(BattleTerms.AIDS.keys())
 	for shape: StringName in BattleTerms.SHAPES:
 		assert_bool(CardLines.SHAPES.has(shape)).override_failure_message(shape).is_true()
 	for id: StringName in CardLines.TRAITS:
@@ -32,14 +31,11 @@ func test_every_skill_of_the_game_has_facts_and_short_lines() -> void:
 			for line in CardLines.extras(c):
 				_fits(c.name, line)
 				assert_bool(line.contains("{") or line.contains("%")).override_failure_message(line).is_false()
-			if c.kind == &"aid":
-				assert_bool(CardLines.AIDS.has(c.also)).override_failure_message(c.also).is_true()
-			elif not c.kind in [&"strike", &"surge", &"dash", &"leap", &"jump", &"terrain", &"tide", &"passive", &"move"]:
+			if not c.kind in [&"strike", &"surge", &"dash", &"leap", &"jump", &"terrain", &"tide", &"passive", &"move"]:
 				assert_bool(CardLines.KINDS.has(c.kind)).override_failure_message(c.kind).is_true()
 
 
 func test_the_facts_stand_in_one_order() -> void:
 	var c := {kind = &"surge", cost = 2, damage = 3, push = 1, shape = &"wide", reach = 0, hits = 2, also = &"flowon", speed = -2}
 	assert_str(CardLines.text(c)).is_equal("2 AP · announced · 3 dmg · 2 Power · push 1 · 3×2 ahead\n   + leaves Flows the way it faces\n   + −2 Speed")
-	assert_str(CardLines.text(NxContent.card(&"tremor"))).is_equal("1 AP · push 1 · 4 around")
-	assert_str(CardLines.text(NxContent.card(&"graft"))).is_equal("1 AP · 2× a battle · square ahead\n   + an own Copy there: +1 HP, for good")
+	assert_str(CardLines.text(NxContent.card(&"nourish"))).is_equal("2 AP · 2× a battle\n   + every other own Copy +1 HP, for good")

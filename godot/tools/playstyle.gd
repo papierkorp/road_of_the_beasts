@@ -269,7 +269,7 @@ func _fuzz(until: int, seed: int) -> void:
 					at = choice[rng.randi_range(0, choice.size() - 1)]
 				var id: StringName = card.id
 				var row: Array = idle.get_or_add(id, [0, 0])
-				var quick: bool = not b.aiming and not card.kind in [&"surge", &"leap", &"usurp", &"runner"]
+				var quick: bool = not b.aiming and not card.kind in [&"surge", &"leap", &"usurp"]
 				var shown: Array = []
 				if quick:
 					row[0] += 1

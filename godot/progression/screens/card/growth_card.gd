@@ -267,7 +267,7 @@ func _done(g: Dictionary) -> void:
 ## Who it is, what it has left, and its stats or the parts of the tamer's tree.
 func _side(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	var col := VBoxContainer.new()
-	col.custom_minimum_size.x = 440
+	col.custom_minimum_size.x = 420
 	col.add_theme_constant_override("separation", 10)
 	parent.add_child(col)
 	var top := _row(col, 16)
@@ -361,7 +361,12 @@ func _stats(parent: Control, g: Dictionary) -> void:
 		skill.mouse_filter = Control.MOUSE_FILTER_STOP
 		skill.tooltip_text = "\n".join([CardLines.text(c)] + c.get("sources", []))
 		parent.add_child(skill)
-	for id in u.traits:
+	for its in u.masteries:
+		var mastery := UiTheme.label("Mastery · " + its.name, UiTheme.SMALL, UiTheme.GOOD, true)
+		mastery.mouse_filter = Control.MOUSE_FILTER_STOP
+		mastery.tooltip_text = its.text
+		parent.add_child(mastery)
+	for id in CardLines.free_traits(u):
 		if own.gives.get("trait", "") == String(id):
 			continue
 		var trait_label := UiTheme.label(BattleTerms.TRAITS[id][0], UiTheme.SMALL, UiTheme.GOOD, true)
@@ -374,9 +379,15 @@ func _stats(parent: Control, g: Dictionary) -> void:
 func _drawn_tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 	var rows := _scroll(parent)
 	_tree_scroll = rows.get_parent()
+	var under := _row(parent, 24)
+	under.custom_minimum_size.y = 126
 	var info := UiTheme.label("Point to an entry to see its effect.", UiTheme.SMALL, UiTheme.TEXT, true)
-	info.custom_minimum_size.y = 150
-	parent.add_child(info)
+	var then := UiTheme.label("", UiTheme.SMALL, UiTheme.TEXT, true)      # the card an upgrade makes, beside what it does
+	for l: Label in [info, then]:
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		under.add_child(l)
+	parent.add_child(SkillSigns.legend(true))
 	var stages := _row(rows, 12)
 	for stage in COLUMNS:
 		var column := VBoxContainer.new()
@@ -394,7 +405,7 @@ func _drawn_tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 			var taken: bool = index < g.choices.size()
 			var panel := PanelContainer.new()
 			var edge := UiTheme.ACCENT if current else UiTheme.GOOD if taken else Color(UiTheme.BRONZE, 0.35)
-			panel.add_theme_stylebox_override("panel", UiTheme.tile(UiTheme.LACQUER_LIGHT, edge, 9.0))
+			panel.add_theme_stylebox_override("panel", UiTheme.tile(UiTheme.LACQUER_LIGHT, edge, 7.0))
 			column.add_child(panel)
 			var col := VBoxContainer.new()
 			col.add_theme_constant_override("separation", 3)
@@ -425,8 +436,12 @@ func _drawn_tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 				b.add_theme_color_override("font_disabled_color", ink)
 				_signs(b, entry, ink if b.disabled else UiTheme.ACCENT)
 				var detail := _tree_detail(g, entry, locked, why if why != "" or needs == "" else "needs " + needs)
-				b.mouse_entered.connect(func() -> void: info.text = detail)
-				b.tooltip_text = detail
+				var card := _changed(g, entry)
+				var made := "" if card.is_empty() else "Then %s: %s" % [card.name, CardLines.text(card)]
+				b.mouse_entered.connect(func() -> void:
+					info.text = detail
+					then.text = made)
+				b.tooltip_text = detail + ("" if made == "" else "\n" + made)
 
 
 ## Less air above and below the name than the look gives a button.
@@ -438,16 +453,34 @@ func _flat(b: Button) -> void:
 		b.add_theme_stylebox_override(state, box)
 
 
-## The signs of what an entry is for, at the right end of its button; the detail names them. A stat has none.
+## The Speed an entry brings and its signs, at the right end of its button; the detail names them. A stat has none.
 func _signs(b: Button, entry: Dictionary, ink: Color) -> void:
-	var row := _row(b, 6)
+	var row := SkillSigns.row(_categories_of(entry), 22, ink, ink if b.disabled else UiTheme.WARN)
+	b.add_child(row)
 	row.alignment = BoxContainer.ALIGNMENT_END
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	row.offset_left = 10
-	row.offset_right = -10
-	for c in _categories_of(entry):
-		row.add_child(UiTheme.icon_rect(BattleTerms.category_icon(c), 24, ink))
+	row.offset_right = -8
+	var speed := NxContent.node_speed(entry.node)
+	if speed != 0:
+		var l := UiTheme.label(BattleTerms.speed_text(speed).trim_suffix(" Speed"), 16, ink)
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		l.tooltip_text = BattleTerms.speed_text(speed) + " for its monster"
+		row.add_child(l)
+		row.move_child(l, 0)
+	_fit_name(b, row.get_combined_minimum_size().x)
+
+
+## A long name is written smaller, so that it ends before what stands at the right.
+func _fit_name(b: Button, taken: float) -> void:
+	await get_tree().process_frame              # once the button knows its width
+	if not is_instance_valid(b):
+		return
+	var room := b.size.x - taken - 22.0
+	var size := UiTheme.SMALL
+	while size > 13 and b.get_theme_font("font").get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
+		size -= 1
+	b.add_theme_font_size_override("font_size", size)
 
 
 static func _categories_of(entry: Dictionary) -> Array[StringName]:
@@ -467,6 +500,8 @@ static func _changed(g: Dictionary, entry: Dictionary) -> Dictionary:
 static func _entry_name(entry: Dictionary) -> String:
 	if entry.kind != "change" or entry.on == &"" or entry.name.contains(NxDrawnTree.card_name(entry)):
 		return entry.name
+	if entry.name.ends_with(" II"):               # the second step of the mark the card is named after
+		return NxDrawnTree.card_name(entry) + " II"
 	return entry.name + " · " + NxDrawnTree.card_name(entry)
 
 
@@ -480,9 +515,6 @@ func _tree_detail(g: Dictionary, entry: Dictionary, locked: bool, why: String) -
 		detail += " — " + ", ".join(_categories_of(entry).map(BattleTerms.category_text))
 	if not entry.node.is_empty():
 		detail += "\n" + NxContent.node_text(entry.node)
-	var card := _changed(g, entry)
-	if not card.is_empty():
-		detail += "\nThen %s: %s" % [card.name, CardLines.text(card)]
 	if why != "":
 		detail += "\n" + why
 	return detail
@@ -595,7 +627,7 @@ func _categories(parent: Control, all: Array[StringName]) -> void:
 	for c in all:
 		var one := _row(flow, 6)
 		one.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		one.add_child(UiTheme.icon_rect(BattleTerms.category_icon(c), 18, UiTheme.ACCENT))
+		one.add_child(SkillSigns.icon(BattleTerms.sign_of(c), 18))
 		one.add_child(UiTheme.label(BattleTerms.category_text(c), UiTheme.SMALL, UiTheme.ACCENT))
 
 

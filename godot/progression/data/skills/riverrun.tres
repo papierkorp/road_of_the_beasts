@@ -14,4 +14,4 @@ push = 0
 shape = &"line3"
 reach = 0
 also = &"river"
-upgrades = Array[Dictionary]([{"name": "Quick River Run", "effect": "cost", "value": 1, "speed": 2}, {"name": "Freezing River Run", "effect": "twist", "value": "hold"}, {"name": "Fierce River Run", "effect": "damage", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Quick River Run", "effect": "cost", "value": 1, "speed": 2}, {"name": "Freezing River Run", "effect": "twist", "value": "hold"}, {"name": "Fierce River Run", "effect": "damage", "value": 1, "speed": -2}])

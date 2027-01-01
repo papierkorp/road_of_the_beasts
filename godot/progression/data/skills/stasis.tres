@@ -14,4 +14,4 @@ push = 0
 shape = &"arc"
 reach = 0
 lays = &"block"
-upgrades = Array[Dictionary]([{"name": "Fierce Stasis", "effect": "damage", "value": 1}, {"name": "Wide Stasis", "effect": "shape", "value": "wide"}])
+upgrades = Array[Dictionary]([{"name": "Fierce Stasis", "effect": "damage", "value": 1}, {"name": "Wide Stasis", "effect": "shape", "value": "wide", "speed": -1}])

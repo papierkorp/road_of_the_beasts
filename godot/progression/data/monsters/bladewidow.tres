@@ -15,4 +15,4 @@ signature = &"bladelegs"
 speed = 43
 first = &"strike"
 first_mark = &"kin"
-masteries = Array[Dictionary]([{"name": "Web", "effect": "twist", "value": "hold", "more": [{"effect": "larger", "value": 1}], "speed": -2}, {"name": "Slip Away", "effect": "twist", "value": "switch", "more": [{"effect": "twist", "value": "ward"}]}])
+masteries = Array[Dictionary]([{"name": "Web", "effect": "twist", "value": "hold", "more": [{"effect": "larger", "value": 1}]}, {"name": "Slip Away", "effect": "twist", "value": "switch", "more": [{"effect": "twist", "value": "ward"}]}])

@@ -15,7 +15,7 @@ func _monster(name: String, speed: int, skills: Array, copies: int) -> NxUnit:
 	u.copies = copies
 	u.power = 2
 	for id: StringName in skills:
-		u.skills.append(NxContent.card(id))
+		u.skills.append(Shapes.card(id))
 	u.skills[0].own = true
 	return u
 
@@ -30,7 +30,7 @@ func _duel(skills: Array, also: StringName = &"", copies := 1, traits: Array = [
 	if also != &"":
 		a.skills[0].also = also
 	a.traits.assign(traits)
-	var b := _monster("B", 1, [&"shove", &"lash"], 2)
+	var b := _monster("B", 1, [&"shove", &"late_hp"], 2)
 	Shapes.small(a)
 	Shapes.small(b)
 	NxBattle._mould(a, 0)

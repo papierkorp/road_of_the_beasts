@@ -10,6 +10,6 @@ special = "It has no Element: it holds a waiting attack back, takes it over or n
 apart = true
 mark = {"name": "Nailing", "on": {"strike": {"nail": 1}, "surge": {"nail": 1}, "push": {"nail": 1}, "pull": {"nail": 1}, "move": {"through": 1}}}
 second = {"name": "Nailing II", "on": {"strike": {"shape": "long"}, "surge": {"shape": "long"}, "push": {"shape": "long"}, "pull": {"shape": "long"}, "move": {"reach": 1}}}
-extras = Array[Dictionary]([{"name": "Rift", "on": {"strike": {"damage": 1}}}, {"name": "Abyss", "on": {"surge": {"damage": 1}}}, {"name": "Repel", "on": {"push": {"push": 1}}}, {"name": "Gravity", "on": {"pull": {"pull": 1}}}, {"name": "Still Point", "on": {"strike": {"root": 1}, "push": {"root": 1}, "pull": {"root": 1}, "move": {"root": 1}}}, {"name": "Swallowed Time", "on": {"strike": {"gain": 1}, "surge": {"gain": 1}}}])
+extras = Array[Dictionary]([{"name": "Rift", "on": {"strike": {"damage": 1}}, "speed": -2}, {"name": "Abyss", "on": {"surge": {"damage": 1}}, "speed": -2}, {"name": "Repel", "on": {"push": {"push": 1}}, "speed": 1}, {"name": "Gravity", "on": {"pull": {"pull": 1}}, "speed": 1}, {"name": "Still Point", "on": {"strike": {"root": 1}, "push": {"root": 1}, "pull": {"root": 1}, "move": {"root": 1}}}, {"name": "Swallowed Time", "on": {"strike": {"gain": 1}, "surge": {"gain": 1}}, "speed": 2}])
 cards = Array[StringName]([&"stasis", &"usurp"])
 passives = Array[StringName]([&"lastcall"])

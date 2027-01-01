@@ -10,6 +10,7 @@ const EXTRA := UiTheme.ACCENT
 var state := {}
 var _rows: VBoxContainer
 var _name: Label
+var _signs: HBoxContainer
 var _text: Label
 var _whole: Label
 var _plate: Control
@@ -34,7 +35,7 @@ func _ready() -> void:
 	page.add_child(bar)
 	_button(bar, "Back", func() -> void: PauseMenu.to_main_menu(get_tree()))
 	bar.add_child(UiTheme.title("Skill Kit"))
-	var note := UiTheme.label("The cards of the game to try out: nothing here is kept.", 20, UiTheme.DIM)
+	var note := UiTheme.label("The cards of the game to try out: nothing here is kept. A number behind an upgrade is its Speed.", 20, UiTheme.DIM)
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bar.add_child(note)
@@ -61,6 +62,10 @@ func show_state(s: Dictionary) -> void:
 	_fill_rows()
 	var c := SkillKit.card(state)
 	_name.text = BattleTerms.skill_name(c)
+	for old in _signs.get_children():
+		_signs.remove_child(old)
+		old.queue_free()
+	_signs.add_child(SkillSigns.row(c.category, 30))
 	_text.text = CardLines.text(c)
 	_whole.text = BattleTerms.card_text(c)
 	var sources: Array = c.get("sources", []) + SkillKit.own_nodes(state).filter(func(n: Dictionary) -> bool: return n.id in state.own).map(NxContent.node_text)
@@ -104,7 +109,7 @@ func _fill_rows() -> void:
 
 
 func _upgrade(row: Control, pool: StringName, up: Dictionary) -> Button:
-	return _tile(row, up.name, up.on, up.why, up.text, func() -> void: show_state(SkillKit.turn(state, pool, up.name)))
+	return _tile(row, up.name + ("" if up.speed == 0 else "  " + BattleTerms.speed_text(up.speed).trim_suffix(" Speed")), up.on, up.why, up.text, func() -> void: show_state(SkillKit.turn(state, pool, up.name)))
 
 
 ## An own thing: whose it is, its own upgrades, and every part of it to set by hand.
@@ -159,7 +164,12 @@ func _make_card(columns: Control) -> void:
 	var col := _box(panel, 10)
 	_name = UiTheme.title("", 32)
 	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(_name)
+	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var head := HBoxContainer.new()
+	head.add_child(_name)
+	_signs = HBoxContainer.new()
+	head.add_child(_signs)
+	col.add_child(head)
 	_text = UiTheme.label("", 23, UiTheme.TEXT, true)
 	_text.custom_minimum_size.y = 190
 	col.add_child(_text)

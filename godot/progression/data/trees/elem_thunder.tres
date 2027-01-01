@@ -6,9 +6,9 @@
 script = ExtResource("1")
 id = &"elem_thunder"
 display_name = "Thunder"
-special = "Sooner."
-mark = {"name": "Quick", "on": {"strike": {"again": 1}, "push": {"again": 1}, "pull": {"again": 1}, "move": {"again": 1}, "surge": {"haste": 20}}}
-second = {"name": "Quick II", "on": {"strike": {"haste": 20}, "push": {"haste": 20}, "pull": {"haste": 20}, "move": {"haste": 20}, "surge": {"hasteshare": 1}}}
-extras = Array[Dictionary]([{"name": "Charge", "on": {"strike": {"gain": 1}, "surge": {"gain": 1}}}, {"name": "Jolt", "on": {"strike": {"damage": 1}}}, {"name": "Bolt", "on": {"surge": {"damage": 1}}}, {"name": "Clap", "on": {"push": {"shape": "around"}}}, {"name": "Arc", "on": {"pull": {"shape": "long"}}}])
+special = "It stores AP and is sooner."
+mark = {"name": "Crackling", "on": {"strike": {"gain": 1, "gain_uses": 2}, "push": {"gain": 1, "gain_uses": 2}, "pull": {"gain": 1, "gain_uses": 2}, "move": {"gain": 1, "gain_uses": 2}, "surge": {"haste": 20}}, "speed": 2}
+second = {"name": "Crackling II", "on": {"strike": {"haste": 20}, "push": {"haste": 20}, "pull": {"haste": 20}, "move": {"haste": 20}, "surge": {"hasteshare": 1}}, "speed": 2}
+extras = Array[Dictionary]([{"name": "Charge", "on": {"surge": {"gain": 1}}, "speed": 2}, {"name": "Jolt", "on": {"strike": {"damage": 1}}, "speed": -2}, {"name": "Bolt", "on": {"surge": {"damage": 1}}, "speed": -2}, {"name": "Clap", "on": {"push": {"shape": "around"}}, "speed": -1}, {"name": "Arc", "on": {"pull": {"shape": "long"}}, "speed": -1}])
 passives = Array[StringName]([&"warmup"])
 masteries = Array[Dictionary]([{"name": "Charged Storm", "text": "every Surge gives 2 AP in the turn it acts", "on": {"surge": {"gain": 2}}}, {"name": "Storm Front", "text": "20 Speed more in every round", "effect": "trait", "value": "stormspeed"}])

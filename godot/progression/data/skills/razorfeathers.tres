@@ -13,4 +13,4 @@ damage = 1
 push = 0
 shape = &"line2"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Long Razor Feathers", "effect": "shape", "value": "line3"}, {"name": "Quick Razor Feathers", "effect": "cost", "value": 1, "speed": 2}])
+upgrades = Array[Dictionary]([{"name": "Long Razor Feathers", "effect": "shape", "value": "line3", "speed": -1}, {"name": "Quick Razor Feathers", "effect": "cost", "value": 1, "speed": 2}])

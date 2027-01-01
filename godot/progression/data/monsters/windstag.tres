@@ -15,4 +15,4 @@ signature = &"stagrush"
 speed = 54
 first = &"strike"
 first_mark = &"kin"
-masteries = Array[Dictionary]([{"name": "Free Run", "effect": "trait", "value": "stride"}, {"name": "Crowning Blow", "effect": "twist", "value": "triumph", "more": [{"effect": "larger", "value": 1}], "speed": -2}])
+masteries = Array[Dictionary]([{"name": "Free Run", "effect": "trait", "value": "stride"}, {"name": "Crowning Blow", "effect": "twist", "value": "triumph", "more": [{"effect": "larger", "value": 1}]}])

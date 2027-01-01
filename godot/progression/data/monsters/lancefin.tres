@@ -15,4 +15,4 @@ signature = &"lancerun"
 speed = 44
 first = &"strike"
 first_mark = &"kin"
-masteries = Array[Dictionary]([{"name": "Piercing Lance", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}], "speed": -3}, {"name": "Keen Snout", "effect": "trait", "value": "bloodscent"}])
+masteries = Array[Dictionary]([{"name": "Piercing Lance", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}]}, {"name": "Keen Snout", "effect": "trait", "value": "bloodscent"}])

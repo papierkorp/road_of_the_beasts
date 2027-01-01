@@ -5,8 +5,8 @@ extends Resource
 @export var id: StringName
 @export var display_name := ""
 ## strike: acts at once · surge: announced, acts at the start of the user's next turn · dash: the user rushes in a
-## line · leap: an announced rush · terrain: lays `lays` · swap:
-## changes places · passive: no card at all, what the monster is by itself (`gives`). All kinds: `BattleTerms.card_text`.
+## line · leap: an announced rush · terrain: lays `lays` ·
+## exchange: changes places with an own Copy · passive: no card at all, what the monster is by itself (`gives`). All kinds: `BattleTerms.card_text`.
 @export var kind: StringName = &"strike"
 ## What it is for, the main thing first, at most a second: “group/part” of `BattleTerms.CATEGORIES` (`NxCategory`).
 @export var category: Array[StringName] = []
@@ -35,7 +35,7 @@ extends Resource
 @export var own_surge := false
 ## Tamer skills (docs/battle/tamer.md) have kinds of their own: terrain, nudge, rally, now, break, bolt, guard, trade,
 ## still; `damage` is then also what a Rally gives.
-## The upgrades of an own skill, three at most: {name, effect, value}; `category` only where it gives something else than its effect says.
+## The upgrades of an own skill, three at most: {name, effect, value, speed (−3 to +3, where it changes that of its monster)}; `category` only where it gives something else than its effect says.
 @export var upgrades: Array[Dictionary] = []
 ## A tamer skill: the stage of the tamer from which it can be learned.
 @export var tier := 1

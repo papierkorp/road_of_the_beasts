@@ -19,7 +19,7 @@ func _field(species: StringName, foe := Vector2i(3, 3), ids: Array = [], own := 
 	var a := NxBuild.unit(sp, stage, Shapes.own(species, ids))
 	var b := NxUnit.new()
 	b.name = "B"
-	b.skills = [NxContent.card(&"mitebite"), NxContent.card(&"shove")] as Array[Dictionary]
+	b.skills = [NxContent.card(&"mitebite"), Shapes.card(&"shove")] as Array[Dictionary]
 	for m: NxUnit in [a, b]:
 		m.max_hp = 5
 		m.max_ap = 9

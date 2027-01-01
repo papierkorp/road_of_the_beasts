@@ -13,4 +13,4 @@ damage = 2
 push = 0
 shape = &"halo"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Quick Moon Ring", "effect": "cost", "value": 1, "speed": 2}, {"name": "Full Moon Ring", "effect": "shape", "value": "moon", "speed": -1}, {"name": "Fierce Moon Ring", "effect": "damage", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Quick Moon Ring", "effect": "cost", "value": 1, "speed": 2}, {"name": "Full Moon Ring", "effect": "shape", "value": "moon", "speed": -1}, {"name": "Fierce Moon Ring", "effect": "damage", "value": 1, "speed": -2}])

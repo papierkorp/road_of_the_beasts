@@ -7,14 +7,12 @@ const SOUTH := 2
 
 const CARDS := {
 	&"gust": {kind = &"strike", cost = 1, damage = 0, push = 1, shape = &"far"},
-	&"hook": {kind = &"strike", cost = 1, damage = 0, push = -1, shape = &"far", also = &"flowunder"},
 	&"shove": {kind = &"strike", cost = 1, damage = 0, push = 1, shape = &"front"},
 	&"claw": {kind = &"strike", cost = 1, damage = 1, push = 0, shape = &"front", strike = true},
 	&"rush": {kind = &"dash", cost = 1, damage = 1, push = 0, shape = &"front", reach = 3, strike = true},
 	&"rend": {kind = &"surge", cost = 1, damage = 2, push = 0, shape = &"front"},
 	&"brook": {kind = &"terrain", cost = 1, damage = 0, push = 0, shape = &"front", lays = &"flow"},
 	&"tug": {kind = &"strike", cost = 1, damage = 0, push = -1, shape = &"far"},
-	&"passage": {kind = &"castle", cost = 1, damage = 0, push = 0, shape = &"front", reach = 4},
 	&"roots": {kind = &"walk", cost = 1, damage = 0, push = 0, shape = &"front", reach = 1},
 	&"wall": {kind = &"terrain", cost = 1, damage = 0, push = 0, shape = &"front"},
 }
@@ -155,12 +153,7 @@ func _stands_plain(x: NxBattle, at: Vector2i) -> void:
 
 func test_a_flow_vanishes_where_a_statue_comes_to_stand() -> void:
 	for flow in 4:
-		var x := _duel([&"passage"], Vector2i(3, 4), Vector2i(0, 0))
-		x.terrain[x._at(Vector2i(3, 4))] = NxBattle.FLOW_N + flow
-		x.use_skill(0, NORTH)
-		_stands_plain(x, Vector2i(3, 4))
-		assert_that(x.units[2].pos).is_equal(Vector2i(3, 5))
-		x = _duel([&"roots"], Vector2i(0, 4), Vector2i(0, 0))
+		var x := _duel([&"roots"], Vector2i(0, 4), Vector2i(0, 0))
 		x.terrain[x._at(Vector2i(2, 5))] = NxBattle.FLOW_N + flow
 		x.use_skill(0, NORTH, Vector2i(2, 5))
 		_stands_plain(x, Vector2i(2, 5))
@@ -252,15 +245,3 @@ func test_the_screen_warns_of_a_skill_that_hits_nobody_and_keeps_skills_apart() 
 	assert_str(screen._card_text(screen.b.units[2])).contains(CardLines.text(screen.b.units[2].skills[0]) + "\n")
 	assert_str(screen._square_text(Vector2i(3, 1))).contains("a ghost")
 	screen.free()
-
-
-func test_rain_hook_lays_a_flow_the_way_it_pulled_and_none_on_a_ghost() -> void:
-	var x := _duel([&"hook"], Vector2i(3, 6), Vector2i(3, 4))              # pulled onto the ghost of A
-	x.use_skill(0, NORTH)
-	assert_that(x.units[3].pos).is_equal(Vector2i(3, 5))
-	assert_int(x.ground(Vector2i(3, 5))).is_equal(NxBattle.PLAIN)
-	x = _duel([&"hook"], Vector2i(5, 5), Vector2i(5, 3))                   # a Flow carries it round a corner
-	x.terrain[x._at(Vector2i(5, 4))] = NxBattle.FLOW_N + EAST
-	x.use_skill(0, NORTH)
-	assert_that(x.units[3].pos).is_equal(Vector2i(6, 4))
-	assert_int(x.ground(Vector2i(6, 4))).is_equal(NxBattle.FLOW_N + SOUTH)

@@ -22,11 +22,10 @@ const SHAPES := {
 }
 
 ## Kinds whose `damage` is no damage but what they give or ask for.
-const GIVING: Array[StringName] = [&"gnaw", &"swallow", &"aid"]
+const GIVING: Array[StringName] = [&"gnaw", &"swallow"]
 
 ## What a kind of skill does, where the facts do not say it: `{d}` its damage, `{r}` its reach.
 const KINDS := {
-	&"swap": "changes places with the first monster there",
 	&"cord": "hits enemies between it and its Statue or an own Copy",
 	&"flood": "hits every enemy Copy on a Flow",
 	&"rockburst": "breaks a Block within {r} ahead, hits 8 around it, own Copies too",
@@ -35,33 +34,18 @@ const KINDS := {
 	&"usurp": "takes over the first enemy attack waiting there; ends the turn",
 	&"hold": "enemies there are held",
 	&"shot": "the first monster only",
-	&"throw": "throws the Copy ahead onto the free square behind itself",
-	&"drive": "pushes the one ahead up to {r} and follows",
-	&"shed": "moves up to {r} ahead and leaves a Block",
-	&"grip": "takes the Copy there along on its steps this turn",
-	&"castle": "changes places with its Statue, {r} apart at most",
-	&"join": "goes beside another own Copy or its Statue",
-	&"runner": "next skill goes out from its Statue or an own Copy; no rush or leap",
 	&"breakoff": "breaks off the first enemy attack waiting there",
 	&"blast": "its Copy falls; hits own Copies too",
 	&"stand": "nothing moves it until its next turn",
 	&"split": "becomes two Copies with {d} HP and {r} Movement, from next round",
 	&"nourish": "every other own Copy +{d} HP, for good",
-	&"stoke": "next ◆ Surge {d} size larger",
-	&"barb": "next ◆ Surge while it waits: +{d} dmg to who comes into it",
-	&"ebb": "next ◆ Surge: {d} free step after announcing",
 	&"quills": "until its next turn: {d} dmg to enemies that come beside it",
 	&"grow": "+{d} HP, for good",
-	&"usher": "the nearest other own Copy goes up to {r} the way it faces",
 	&"exchange": "changes places with an own Copy, wherever it stands",
-	&"ward": "the next skill that hits it deals nothing",
 	&"tailwind": "+{d} Movement",
-	&"quicken": "+{d} Speed next round",
-	&"gather": "+{d} AP next turn",
 	&"toll": "moves every other Copy on the board",
 	&"slip": "runs past the Copy ahead and pushes it the other way",
 	&"flight": "every own Copy flies up to {r} the way it faces",
-	&"wake": "runs up to {r} ahead and leaves Flows behind it",
 	&"whirl": "other Copies there go a quarter turn round it, clockwise",
 	&"gate": "then lays Blocks on the free squares there",
 	&"swallow": "swallows an enemy Copy with {d} HP or less, 3 rounds at most",
@@ -72,40 +56,15 @@ const KINDS := {
 	&"walk": "its Statue goes to a free square within {r}",
 }
 
-## What an `aid` gives the own Copy it is aimed at (`BattleTerms.AIDS`).
-const AIDS := {
-	&"stoke": "an own Copy there: next ◆ Surge {d} size larger",
-	&"hp": "an own Copy there: +{d} HP, for good",
-	&"shield": "an own Copy there: the next skill that hits it deals nothing",
-	&"pace": "an own Copy there: +{d} Movement next turn",
-	&"root": "an own Copy there: nothing moves it until its next turn",
-}
-
 ## What a skill does besides (`BattleTerms.ALSO`); `{n}`: its reach.
 const ALSO := {
 	&"fromstatue": "its next skill this turn goes out from its Statue",
-	&"rise": "once it has acted: next ◆ Surge 1 size larger, does not add up",
-	&"quickens": "on announcing: +10 Speed next round",
-	&"shroud": "on announcing: the next skill that hits its Copy deals nothing",
-	&"share": "own Copies beside its Copy get the same",
-	&"flowfar": "its Flows reach 1 square further",
-	&"sharper": "while it waits: +1 dmg to who comes into it",
-	&"rootfast": "then nothing moves its Copy until its next turn",
 	&"lead": "then the nearest other own Copy: +1 Movement next turn",
-	&"tow": "takes the enemy Copy it hits along on its steps this turn",
-	&"trade": "then changes places with the enemy Copy hit on the square ahead",
-	&"riposte": "while it waits: 1 dmg to enemies that come into it, once a turn",
 	&"sap": "on announcing: +1 HP, 2 at most",
-	&"cover": "on announcing: a Block beside its Copy, side of your choice",
-	&"cover2": "on announcing: Blocks on two opposite sides of its Copy",
-	&"follow": "its Copy follows",
-	&"toward": "the Flow carries toward its Copy",
 	&"glide": "then +1 Movement",
 	&"moat": "around its Statue, not its Copy",
-	&"flowunder": "leaves a Flow under the target, the way it was pulled",
 	&"hold": "enemies hit are held",
 	&"block": "leaves Blocks on its free squares",
-	&"flow": "leaves Flows toward its Copy",
 	&"gather": "+2 AP in the turn it acts",
 	&"rouse": "+1 AP in the turn it acts",
 	&"flowon": "leaves Flows the way it faces",
@@ -113,10 +72,7 @@ const ALSO := {
 	&"held": "+1 dmg to who is held already",
 	&"through": "runs through everyone, onto the last free square",
 	&"onward": "runs on over who falls",
-	&"back": "then runs back",
-	&"veer": "after a hit on an enemy Copy: 1 free step",
 	&"ward": "then the next skill that hits its Copy deals nothing",
-	&"pyre": "around every own Copy, own side unhurt; then all own Copies fall",
 	&"fury": "fells an enemy Copy: extra turn at the end of the round",
 	&"swallow": "swallows the first enemy Copy hit with 2 HP or less, 3 rounds at most",
 	&"twice": "twice a turn, the second time for 0 AP",
@@ -127,7 +83,6 @@ const ALSO := {
 	&"both": "ahead and behind",
 	&"switch": "then changes places with the nearest own Copy",
 	&"early": "−1 AP while it acts first in the round, 1 at least",
-	&"firm": "cannot be turned or broken off",
 	&"bigger": "+1 dmg to who has more HP than its Copy",
 	&"advance": "then its Copy goes to its furthest free square, straight ahead first",
 	&"home": "then its Copy returns beside its Statue",
@@ -393,33 +348,25 @@ static func extras(c: Dictionary) -> Array[String]:
 		return out
 	if KINDS.has(c.kind):
 		out.append(_filled(KINDS[c.kind], c))
-	elif c.kind == &"aid":
-		out.append(_filled(AIDS[c.also], c))
 	match c.kind:
 		&"terrain":
-			out.append("lays Blocks" if c.get("lays", &"block") == &"block" else ("lays Flows" if c.get("also", &"") == &"toward" else ("lays Flows toward the square between them" if c.shape == &"cup" else "lays Flows the way it faces")))
+			out.append("lays Blocks" if c.get("lays", &"block") == &"block" else ("lays Flows toward the square between them" if c.shape == &"cup" else "lays Flows the way it faces"))
 			if int(c.damage) > 0:
 				out.append("dmg to enemies that stand there")
 		&"jump":
 			if int(c.damage) > 0:
 				out.append("hits Copies on the 4 squares around where it lands, own ones too")
 		&"tide": out.append("%surns every Flow the way it faces" % ("lays a Flow ahead, then t" if int(c.reach) > 0 else "t"))
-		&"grip", &"runner":
-			if int(c.reach) > 0:
-				out.append("%+d Movement this turn" % c.reach)
 		&"stand":
 			if int(c.damage) > 0:
 				out.append("−1 dmg taken until then")
 		&"split": out.append("needs more than %d Power" % NxBattle.FALL_POWER)
-		&"ward":
-			if int(c.damage) > 0:
-				out.append("%+d AP next turn" % c.damage)
 	for word: StringName in [c.get("also", &"")] + c.get("twists", []):
 		if ALSO.has(word):
 			out.append(String(ALSO[word]).replace("{n}", str(int(c.reach))))
 	out.append_array(BattleTerms.mark_texts(c))
 	if int(c.get("speed", 0)) != 0:
-		out.append(("%+d Speed" % c.speed).replace("-", "−"))
+		out.append(BattleTerms.speed_text(c.speed))
 	return out
 
 
@@ -430,3 +377,14 @@ static func _filled(text: String, c: Dictionary) -> String:
 ## The whole card: the facts, and under them what it does besides.
 static func text(c: Dictionary) -> String:
 	return "\n   + ".join([facts(c)] + extras(c))
+
+
+## The masteries of a monster by name with what they do, a line each, in BBCode: on the Copy, on the Statue and in the team before the battle.
+static func masteries_text(u: NxUnit, color: Color) -> String:
+	return "".join(u.masteries.map(func(its: Dictionary) -> String:
+		return "[color=#%s][b]Mastery · %s[/b][/color] · %s\n" % [color.to_html(false), its.name, its.text]))
+
+
+## Its passives without those a mastery gives: the mastery says what they do.
+static func free_traits(u: NxUnit) -> Array[StringName]:
+	return u.traits.filter(func(id: StringName) -> bool: return not u.masteries.any(func(its: Dictionary) -> bool: return its.traits.has(id)))

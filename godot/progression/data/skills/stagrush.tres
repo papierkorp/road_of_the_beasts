@@ -14,4 +14,4 @@ push = 0
 shape = &"front"
 reach = 3
 also = &"strider"
-upgrades = Array[Dictionary]([{"name": "Forceful Stag Rush", "effect": "push", "value": 1}, {"name": "Long Stag Rush", "effect": "reach", "value": 1, "speed": 1}, {"name": "Fierce Stag Rush", "effect": "damage", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Forceful Stag Rush", "effect": "push", "value": 1, "speed": 1}, {"name": "Long Stag Rush", "effect": "reach", "value": 1, "speed": 1}, {"name": "Fierce Stag Rush", "effect": "damage", "value": 1, "speed": -2}])

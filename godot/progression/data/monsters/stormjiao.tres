@@ -15,4 +15,4 @@ signature = &"dragonbolt"
 speed = 14
 first = &"strike"
 first_mark = &"kin"
-masteries = Array[Dictionary]([{"name": "Forked Tongue", "effect": "twist", "value": "chain", "more": [{"effect": "larger", "value": 1}], "speed": -2}, {"name": "Dragon Pearl", "effect": "power", "value": 2, "more": [{"effect": "trait", "value": "clamshut"}]}])
+masteries = Array[Dictionary]([{"name": "Forked Tongue", "effect": "twist", "value": "chain", "more": [{"effect": "larger", "value": 1}]}, {"name": "Dragon Pearl", "effect": "power", "value": 2, "more": [{"effect": "trait", "value": "clamshut"}]}])

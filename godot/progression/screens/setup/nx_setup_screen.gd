@@ -188,25 +188,18 @@ func _column(i: int) -> Control:
 	card.add_theme_font_size_override("bold_font_size", 18)
 	var t := "[b]HP[/b] %d   [b]AP[/b] %d   [b]Movement[/b] %d   [b]Speed[/b] %d\n" % [u.max_hp, u.max_ap, u.movement, u.speed]
 	t += "[b]Statue[/b] · %d Power · a fallen Copy is back %s\n" % [u.power, "in the next round" if u.copy_rounds == 1 else "after %d rounds" % u.copy_rounds]
-	for id in u.traits:
-		t += "%s[b]Passive · %s[/b]: %s\n" % [_signs(NxCategory.of({effect = "trait", target = String(id)})), BattleTerms.TRAITS[id][0], CardLines.trait_text(id)]
+	t += CardLines.masteries_text(u, UiTheme.GOOD)
+	for id in CardLines.free_traits(u):
+		t += "%s[b]Passive · %s[/b]: %s\n" % [SkillSigns.text(NxCategory.of({effect = "trait", target = String(id)})), BattleTerms.TRAITS[id][0], CardLines.trait_text(id)]
 	t += "[b]Cards · %d[/b]\n" % u.skills.size()
 	if NxContent.skill(sp.signature).kind == &"passive":
-		t += "%s[b]%s[/b] · its own: %s\n" % [_signs(NxContent.skill(sp.signature).category), BattleTerms.skill_name(NxContent.card(sp.signature)), CardLines.text(NxContent.card(sp.signature))]
+		t += "%s[b]%s[/b] · its own: %s\n" % [SkillSigns.text(NxContent.skill(sp.signature).category), BattleTerms.skill_name(NxContent.card(sp.signature)), CardLines.text(NxContent.card(sp.signature))]
 	for c in u.skills:
-		t += "%s[b]%s[/b]%s: %s\n" % [_signs(c.category), BattleTerms.skill_name(c), " · its own" if c.has("own") else "", CardLines.text(c)]
+		t += "%s[b]%s[/b]%s: %s\n" % [SkillSigns.text(c.category), BattleTerms.skill_name(c), " · its own" if c.has("own") else "", CardLines.text(c)]
 	card.text = t.strip_edges()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list_box(col).add_child(card)
 	return panel
-
-
-## The signs of what a skill or passive is for, with the words of the first, for a text.
-static func _signs(all: Array) -> String:
-	var t := ""
-	for c: StringName in all:
-		t += "[img=18x18]%s[/img] " % (UiTheme.ICONS % BattleTerms.category_icon(c))
-	return t + ("" if all.is_empty() else "[color=#%s]%s[/color]  " % [UiTheme.ACCENT.to_html(false), BattleTerms.category_text(all[0])])
 
 
 ## Opens the card for this individual.
@@ -264,8 +257,7 @@ func _tamer_column() -> Control:
 		var card := NxBuild.tamer_card(g, id)
 		var row := HBoxContainer.new()
 		list.add_child(row)
-		for c: StringName in card.category:
-			row.add_child(UiTheme.icon_rect(BattleTerms.category_icon(c), 22, UiTheme.ACCENT))
+		row.add_child(SkillSigns.row(card.category, 22))
 		var head := Label.new()
 		head.text = card.name
 		head.tooltip_text = ", ".join(card.category.map(BattleTerms.category_text))

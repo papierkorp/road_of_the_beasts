@@ -213,7 +213,7 @@ static func _bound(knot: Dictionary, firsts: Array, cards: Dictionary, sp: NxMon
 static func _entry(n: Dictionary, side: String, on: StringName = &"") -> Dictionary:
 	var kind := "active" if n.effect in ["learn", "card"] and not n.get("mastery", false) else "passive" if n.effect == "trait" and on == &"" else "change"
 	return {id = String(n.id), name = n.name, kind = kind, side = side, node = n, on = on,
-			cats = NxCategory.of(n).map(func(c: StringName) -> String: return String(NxCategory.group(c)))}
+			cats = NxCategory.of(n).map(func(c: StringName) -> String: return String(BattleTerms.sign_of(c)))}
 
 
 ## Offer two different stats each time, by the weights of the species and none so often that natural growth, its body and the steps

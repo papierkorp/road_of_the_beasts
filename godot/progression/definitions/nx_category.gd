@@ -71,21 +71,19 @@ const TRAITS := {
 ## What a skill does besides (`BattleTerms.ALSO`) → its categories; empty: more of what the skill itself is.
 const ALSO := {
 	&"fromstatue": "statue/guard",
-	&"rise": "attack/larger", &"quickens": "tempo/speed", &"shroud": "protection/immune", &"share": "", &"flowfar": "terrain/flow",
-	&"sharper": "attack/damage", &"rootfast": "protection/unmoved", &"lead": "movement/steps", &"tow": "others/pull", &"trade": "others/places",
-	&"riposte": "attack/damage", &"sap": "protection/hp", &"cover": "terrain/block", &"cover2": "terrain/block", &"follow": "movement/steps", &"toward": "terrain/flow",
+	&"lead": "movement/steps",
+	&"sap": "protection/hp",
 	&"glide": "movement/steps",
 	&"moat": "terrain/flow",
-	&"flowunder": "terrain/flow", &"hold": "hindering/hold", &"block": "terrain/block", &"flow": "terrain/flow",
+	&"hold": "hindering/hold", &"block": "terrain/block",
 	&"gather": "tempo/ap", &"rouse": "tempo/ap", &"flowon": "terrain/flow", &"embers": "attack/damage",
-	&"held": "attack/damage", &"through": "attack/larger", &"onward": "attack/larger", &"back": "movement/runs", &"veer": "movement/steps",
-	&"ward": "protection/immune", &"pyre": "attack/larger",
+	&"held": "attack/damage", &"through": "attack/larger", &"onward": "attack/larger",
+	&"ward": "protection/immune",
 	&"fury": "tempo/uses", &"swallow": "hindering/hold", &"twice": "tempo/uses",
 	&"pilfer": "hindering/steal", &"flarefall": "attack/damage",
 	&"chain": "attack/damage",
 	&"wallin": "terrain/block", &"both": "attack/larger",
 	&"switch": "movement/leaps", &"early": "tempo/cheaper",
-	&"firm": "attack/announced",
 	&"bigger": "attack/damage", &"advance": "movement/leaps", &"home": "movement/leaps", &"reverse": "hindering/attacks",
 	&"hasten": "tempo/speed", &"undertow": "terrain/flow", &"slow": "hindering/slow", &"triumph": "tempo/ap",
 	&"late": "attack/announced", &"column": "attack/larger", &"river": "attack/larger", &"conduct": "attack/larger",
@@ -116,16 +114,18 @@ const EFFECTS := {
 	"copies": "statue/copies", "copy_rounds": "statue/sooner", "power": "statue/guard", "statue_moves": "statue/guard",
 }
 ## Skills whose `damage` is no damage but how much of their own thing they give.
-const NO_DAMAGE: Array[StringName] = BattleTerms.SELF_KINDS + ([&"gnaw", &"swallow", &"aid", &"rally"] as Array[StringName])
+const NO_DAMAGE: Array[StringName] = BattleTerms.SELF_KINDS + ([&"gnaw", &"swallow", &"rally"] as Array[StringName])
 
 
-## The categories of a node of a monster's or the tamer's tree, one or two; empty only when something is not sorted.
+## The categories of a node of a monster's or the tamer's tree, one or two, each with another sign; empty only when something is not
+## sorted. An upgrade of an own skill has the sign of that skill first, as those of the basic skills have.
 static func of(n: Dictionary) -> Array[StringName]:
 	var out: Array[StringName] = []
+	var on := NxContent.skill(StringName(n.get("on", n.get("target", "")))) if not n.get("effect", "") in ["learn", "trait"] or n.has("on") else null
+	if on != null and on.kind != &"passive" and not on.category.is_empty():
+		out.append(on.category[0])
 	for part: Dictionary in [n] + n.get("more", []).filter(func(m: Dictionary) -> bool: return not (m.get("value") is int and m.value < 0)):      # what it costs is no category
-		for c in _part(part):
-			if out.is_empty() or out.size() < 2 and group(c) != group(out[0]):
-				out.append(c)
+		out = BattleTerms.joined(out, _part(part))
 	return out
 
 
@@ -195,12 +195,3 @@ static func everything() -> Array[Array]:
 		if not String(n.id).begins_with("seal"):
 			out.append([n, "Tamer", true])
 	return out
-
-
-## What a node does in words, of a monster or the tamer (`everything`).
-static func text(row: Array) -> String:
-	if not row[2]:
-		return NxContent.node_text(row[0])
-	if row[0].effect == "learn":
-		return BattleTerms.tamer_card_text(NxContent.tamer_card(StringName(row[0].target)))
-	return NxContent.tamer_node_text(row[0])

@@ -15,4 +15,4 @@ signature = &"cinderbreath"
 speed = 9
 first = &"strike"
 first_mark = &"elem"
-masteries = Array[Dictionary]([{"name": "Full Lungs", "effect": "uses", "value": 2}, {"name": "Dragon Fire", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}], "speed": -3}])
+masteries = Array[Dictionary]([{"name": "Full Lungs", "effect": "uses", "value": 2}, {"name": "Dragon Fire", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}]}])

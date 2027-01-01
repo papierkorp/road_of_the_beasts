@@ -9,6 +9,6 @@ display_name = "Fire"
 special = "Wider."
 mark = {"name": "Wide", "on": {"strike": {"shape": "wide"}, "surge": {"shape": "wide"}, "push": {"shape": "wide"}, "pull": {"shape": "wide"}, "move": {"stoke": 1}}}
 second = {"name": "Wide II", "on": {"strike": {"shape": "wide"}, "surge": {"shape": "wide"}, "push": {"shape": "wide"}, "pull": {"shape": "wide"}, "move": {"stoke": 1}}}
-extras = Array[Dictionary]([{"name": "Heat", "on": {"strike": {"stoke": 1}, "surge": {"stoke": 1}, "push": {"stoke": 1}, "pull": {"stoke": 1}}}, {"name": "Sear", "on": {"strike": {"damage": 1}}}, {"name": "Heavy Blaze", "on": {"surge": {"heavy": 1}}}, {"name": "Blast", "on": {"push": {"shape": "around"}}}, {"name": "Firewalk", "on": {"move": {"reach": 1}}}])
+extras = Array[Dictionary]([{"name": "Heat", "on": {"strike": {"stoke": 1}, "surge": {"stoke": 1}, "push": {"stoke": 1}, "pull": {"stoke": 1}}, "speed": 2}, {"name": "Sear", "on": {"strike": {"damage": 1}}, "speed": -2}, {"name": "Heavy Blaze", "on": {"surge": {"heavy": 1}}, "speed": -3}, {"name": "Blast", "on": {"push": {"shape": "around"}}, "speed": -1}, {"name": "Firewalk", "on": {"move": {"reach": 1}}, "speed": 1}])
 passives = Array[StringName]([&"firstspark"])
 masteries = Array[Dictionary]([{"name": "Wildfire", "text": "every Strike and every Surge is one size larger", "on": {"strike": {"bigger": 1}, "surge": {"bigger": 1}}}, {"name": "Furnace", "text": "every Surge deals 1 damage more", "on": {"surge": {"damage": 1}}}])

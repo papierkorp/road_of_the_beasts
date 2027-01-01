@@ -13,4 +13,4 @@ damage = 0
 push = 0
 shape = &"ring"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Wide Tail Whirl", "effect": "shape", "value": "ring2"}, {"name": "Quick Tail Whirl", "effect": "cost", "value": 1, "speed": 2}])
+upgrades = Array[Dictionary]([{"name": "Wide Tail Whirl", "effect": "shape", "value": "ring2", "speed": -1}, {"name": "Quick Tail Whirl", "effect": "cost", "value": 1, "speed": 2}])

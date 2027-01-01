@@ -441,8 +441,6 @@ static func _choices(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> Arra
 		var st := b._statue_of(u)
 		var out: Array[Vector2i] = all.filter(func(c: Vector2i) -> bool: return c == u.pos or st != null and c == st.pos)
 		return out + _nearest(b, u, all.filter(func(c: Vector2i) -> bool: return not out.has(c))).slice(0, 2 if dir == 0 else 0)
-	if NxMarks.relayed(u, card):              # from the own Copies that reach somebody
-		return all.filter(func(c: Vector2i) -> bool: return NxMarks.reaches(b, u, card, dir, c))
 	if card.also in BattleTerms.PICK_ALSO:    # where the attack would hold an enemy
 		return _choices_held(b, u, card, dir, all)
 	if b._forks(u, card) and u.traits.has(&"ball"):      # it will stand there: near an enemy Statue
@@ -450,7 +448,7 @@ static func _choices(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> Arra
 	if b._forks(u, card):                     # where an enemy Copy stands
 		var held := all.filter(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c).side != u.side and not b.unit_at(c).statue)
 		return held if not held.is_empty() else all.slice(0, 1)
-	if all.size() > 2 and card.kind != &"runner":      # Blocks and a new place: nearest to an enemy
+	if all.size() > 2:      # a new place: nearest to an enemy
 		return _nearest(b, u, all).slice(0, 2 if card.kind == &"surge" else 4)
 	return all
 
@@ -473,7 +471,7 @@ const GIVE_AHEAD: Array[String] = ["run", "send", "sendall", "gather"]
 
 ## Skips what can do nothing: a strike with nobody in it, an announcement or terrain nobody stands near.
 static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
-	if card.kind in BattleTerms.SELF_KINDS or card.kind in BattleTerms.PICK_KINDS or card.kind in [&"castle", &"blast"]:
+	if card.kind in BattleTerms.SELF_KINDS or card.kind in BattleTerms.PICK_KINDS or card.kind == &"blast":
 		return dir == 0                       # they face nowhere
 	if card.also in BattleTerms.PICK_ALSO:
 		return dir == 0 and not b.picks(u, card, dir).is_empty()
@@ -484,24 +482,16 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 	var squares := b.area(u, card, dir)
 	if squares.is_empty():
 		return false
-	if card.kind == &"strike" and card.has("marks") and not NxMarks.relayed(u, card) \
+	if card.kind == &"strike" and card.has("marks") \
 			and (GIVE_AHEAD.any(func(word: String) -> bool: return NxMarks.has(card, word) > 0) or dir == 0 and GIVE.any(func(word: String) -> bool: return NxMarks.has(card, word) > 0)):
 		return true
-	if dir > 0 and card.kind == &"surge" and card.push == 0 and card.shape in BattleTerms.OUTWARD and card.also in [&"", &"twin", &"shroud", &"turnround"] and not ["run", "rush", "send", "flow", "follow"].any(func(word: String) -> bool: return NxMarks.has(card, word) > 0):
+	if dir > 0 and card.kind == &"surge" and card.push == 0 and card.shape in BattleTerms.OUTWARD and card.also in [&"", &"twin", &"turnround"] and not ["run", "rush", "send", "flow", "follow"].any(func(word: String) -> bool: return NxMarks.has(card, word) > 0):
 		return false                            # the same squares whatever way it faces
 	if card.kind in BattleTerms.BOARD_KINDS or card.also in [&"cloud", &"cloud2", &"gate", &"gate2"]:      # around, or not aimed at all: once
 		return (dir == 0 or card.kind == &"rockburst") and squares.any(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c).side != u.side and not b.unit_at(c).statue)
-	if dir > 0 and card.kind == &"surge" and card.also in [&"cover", &"cover2"] and not NxBattle.does(card, &"stoop"):
-		return false                            # around it, whatever way it faces
 	if card.kind == &"breakoff":
 		return b._waiting_in(u, card, dir) != null
-	if card.kind == &"shed":
-		return b._open(squares[0])
-	if card.kind == &"aid":                   # an own Copy stands there
-		return squares.any(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c) != u and b.unit_at(c).side == u.side)
-	if card.kind == &"usher":
-		return true
-	if card.kind in [&"throw", &"drive", &"grip", &"shot"]:
+	if card.kind == &"shot":
 		return squares.any(func(c: Vector2i) -> bool:
 			var t := b.unit_at(c)
 			return t != null and t != u and (not t.statue or card.get("strike", false) and t.side != u.side and b.exposed(t)))
@@ -513,7 +503,7 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 		return squares.any(func(c: Vector2i) -> bool: return b.unit_at(c) != null and b.unit_at(c) != u and not b.unit_at(c).pending.is_empty())
 	for c in squares:
 		var t := b.unit_at(c)
-		if card.kind == &"strike" or card.kind == &"swap" or card.kind == &"hold":
+		if card.kind == &"strike" or card.kind == &"hold":
 			if t != null and t != u:
 				return true
 			if card.kind == &"strike" and int(card.push) != 0 and b.ground(c) == NxBattle.BLOCK:      # a Block to shove into an enemy
@@ -557,7 +547,7 @@ static func _key(b: NxBattle) -> Array:
 			used = x.used.duplicate()
 			used.sort()
 		key.append([x.index, x.alive, x.pos, x.hp, x.max_hp, x.max_ap, x.movement, x.speed, x.guard, x.still, x.boost, x.stride, x.held, x.haste, x.haste_next, x.pace_next,
-			x.grown, x.free_steps, x.chased, x.gripped, x.gained if x.gained else null, x.stoked, x.risen, x.barbed, x.ebbing, x.bristling, x.via, x.bloomed, x.pending if x.pending else null,
+			x.grown, x.free_steps, x.chased, x.gained if x.gained else null, x.stoked, x.bristling, x.via, x.bloomed, x.pending if x.pending else null,
 			x.delayed, x.shoved, x.ward, x.brace, x.flown, x.rooted, x.stepped, mini(x.walked, 2), x.fast, x.robbed,
 			x.sapped, x.cut, x.inside, x.spent if x.spent else null, x.graves if x.graves else null, x.next_copy, x.lost, x.ashes, x.sprout, used, 0 if x == u else x.ap, 0 if x == u else x.pace])
 	return key
@@ -607,7 +597,7 @@ static func score(b: NxBattle, side: int) -> float:
 		total += (BODY + HEALTH * u.hp + 0.5 * u.pace_next + 1.2 * u.boost) * sign
 		total -= _danger(risk[u.index], u.hp, _blows[1 - u.side]) * _keen(b, u, side) * sign
 		total += (0.08 * u.haste_next + 1.5 * u.grown + (2.0 if u.ward else 0.0) + (1.0 if u.brace else 0.0)) * sign
-		total += (1.5 * u.bloomed + 1.2 * u.stoked + (0.8 if u.risen else 0.0) + 0.8 * u.barbed + 0.6 * u.ebbing + 0.6 * u.bristling + (0.8 if u.fast else 0.0)) * sign
+		total += (1.5 * u.bloomed + 1.2 * u.stoked + 0.6 * u.bristling + (0.8 if u.fast else 0.0)) * sign
 		if not u.traits.is_empty():                 # what its body will give it here, and what it gave for good
 			total += (0.8 * b.place_ap(u) + 1.5 * int(u.gained.get(&"strucktree", 0))) * sign
 		if edge_near and b.on_edge(u.pos):
@@ -625,7 +615,7 @@ static func score(b: NxBattle, side: int) -> float:
 			var dmg := b.skill_damage(u, card)
 			for c in b.pending_area(u):
 				for t: NxUnit in [on.get(c), ghosts.get(c)]:
-					if t == null or t == u or (card.also == &"pyre" and t.side == u.side):
+					if t == null or t == u:
 						continue
 					total += _held(b, t, dmg, side, u.index, when, risk, int(card.get("hits", 1))) * (1.0 if t.side != side else -1.0) * (0.5 if int(u.pending.get("wait", 0)) > 0 else 1.0)
 			for c in b.light_area(u, card, u.pending.dir):

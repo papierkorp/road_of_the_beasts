@@ -13,4 +13,4 @@ damage = 2
 push = 0
 shape = &"zigzag"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Quick Dragon Bolt", "effect": "cost", "value": 1, "speed": 2}, {"name": "Long Dragon Bolt", "effect": "shape", "value": "longzigzag", "speed": -1}, {"name": "Fierce Dragon Bolt", "effect": "damage", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Quick Dragon Bolt", "effect": "cost", "value": 1, "speed": 2}, {"name": "Long Dragon Bolt", "effect": "shape", "value": "longzigzag", "speed": -1}, {"name": "Fierce Dragon Bolt", "effect": "damage", "value": 1, "speed": -2}])

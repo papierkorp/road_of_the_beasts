@@ -57,26 +57,22 @@ var stepped := false
 var guard := 0
 ## It sits out its next turn (Stillness): 1, and 2 when its announced attack lapses with it.
 var still := 0
-## What a change of Speed adds in this round and in the next (Quicken, a strike of Thunder).
+## What a change of Speed adds in this round and in the next (haste by a mark, a slow).
 var haste := 0
 var haste_next := 0
 ## Steps its own skill is wider for the rest of the battle (`grows`).
 var grown := 0
 ## Sizes its Surge is larger for the rest of the battle (Forked Crown), and what its next one has besides: sizes larger
-## (Stoke), one size larger than its basic shape because one has acted (Rise), damage to who runs into it (Barbs), free
-## steps after it is announced (Hover).
+## by a mark.
 var bloomed := 0
 var stoked := 0
-var risen := false
-var barbed := 0
-var ebbing := 0
 ## Until its next turn an enemy Copy that comes onto a square beside it takes so much damage (Thorns, Quills).
 var bristling := 0
 ## HP it has got by announcing the attack of Wood.
 var sapped := 0
 ## Nothing moves it until its next turn begins (Root).
 var fast := false
-## Where its next skill goes out from (Runner): the index of an own Copy or its Statue; -1: from itself.
+## Where its next skill goes out from (Take Root): the index of an own Copy or its Statue; -1: from itself.
 var via := -1
 ## It came of a Split and does not split again.
 var sprout := false
@@ -88,10 +84,8 @@ var ward := false
 var brace := false
 ## AP were stolen from it since its last turn began: no more than 1 a turn.
 var robbed := false
-## In this turn: the free step of Pursuit was given · who comes along on its steps (Drag;
-## the index, -1: nobody) · a Kin skill went out from its Statue (Roots) · the free step of Fly-by was given.
+## In this turn: the free step of Pursuit was given · a Kin skill went out from its Statue (Roots) · the free step of Fly-by was given.
 var chased := false
-var gripped := -1
 var rooted := false
 var flown := false
 ## Squares it has stepped in this turn.
@@ -108,6 +102,8 @@ var graves: Array[Vector2i] = []
 var ashes := false
 var lost := 0
 var spent: Array[StringName] = []
+## The masteries of its monster, for the texts alone: {name, text, traits: the passives it has by them}.
+var masteries: Array[Dictionary] = []
 ## A Statue: the goal of its monster. It has no turn, is not moved (but by the Plinth), calls the Copies of its monster and
 ## falls when its Power is gone.
 var statue := false
@@ -160,6 +156,7 @@ func copy_to(u: NxUnit) -> NxUnit:
 	u.held = held
 	u.traits = traits            # never changed during a battle
 	u.skills = skills          # never changed during a battle
+	u.masteries = masteries    # never changed during a battle
 	if not (used.is_empty() and u.used.is_empty()):
 		u.used = used.duplicate()
 	if not (pending.is_empty() and u.pending.is_empty()):
@@ -184,9 +181,6 @@ func copy_to(u: NxUnit) -> NxUnit:
 	u.grown = grown
 	u.bloomed = bloomed
 	u.stoked = stoked
-	u.risen = risen
-	u.barbed = barbed
-	u.ebbing = ebbing
 	u.bristling = bristling
 	u.sapped = sapped
 	u.fast = fast
@@ -197,7 +191,6 @@ func copy_to(u: NxUnit) -> NxUnit:
 	u.brace = brace
 	u.robbed = robbed
 	u.chased = chased
-	u.gripped = gripped
 	u.rooted = rooted
 	u.flown = flown
 	u.walked = walked

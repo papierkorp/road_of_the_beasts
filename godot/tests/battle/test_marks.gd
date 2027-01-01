@@ -253,25 +253,26 @@ func test_spirit() -> void:
 	_same([_a(x).pos, x.picks(_a(x), _a(x).skills[0], N).size()], [Vector2i(3, 4), 0], "Passage, once a battle")
 
 
-func test_swarm_sends_and_goes_on_from_another_own_copy() -> void:
+func test_swarm_uses_its_cards_more_than_once() -> void:
 	for b in NxMarks.BASIC:
-		var x := _board([_card(b, &"kin_swarm")], Vector2i(3, 2) if b == &"pull" else Vector2i(3, 3), Vector2i(0, 4))
-		_use(x)
-		_same(_c(x).pos, Vector2i(0, 3), "Sending %s" % b)
-	# Relay: the second use goes out from another own Copy, and then the card is spent
-	var card := _card(&"strike", &"kin_swarm", {&"kin_swarm": ["Relay"]})
-	card.marks.erase("send")
-	var x := _board([card], Vector2i(3, 3), Vector2i(2, 3))
+		var at := Vector2i(3, 2) if b == &"pull" else Vector2i(3, 3) if b != &"move" else Vector2i(0, 0)
+		if b == &"surge":                      # an announcement ends the turn: there a friend goes 1
+			var y := _board([_card(b, &"kin_swarm")], at, Vector2i(0, 4))
+			_use(y)
+			_same(_c(y).pos, Vector2i(0, 3), "Swarming Surge")
+			continue
+		for more: Array in [[], ["Swarming II"]]:      # alone on the board: it asks for nobody
+			var y := _board([_card(b, &"kin_swarm", {&"kin_swarm": more})], at)
+			_a(y).ap = 9
+			for k in 2 + more.size():
+				_b(y).pos = at
+				_a(y).pos = Vector2i(3, 4)
+				assert_bool(y.can_use(0)).override_failure_message("%s, use %d" % [b, k + 1]).is_true()
+				_use(y)
+			_same([y.can_use(0), _a(y).ap], [false, 9 - (2 + more.size()) * int(_a(y).skills[0].cost)], "Swarming %s" % b)
+	var x := _board([_card(&"push", &"kin_swarm", {&"kin_swarm": ["Sending"]})], Vector2i(3, 3), Vector2i(0, 4))
 	_use(x)
-	assert_bool(x.can_use(0)).is_true()
-	_b(x).pos = Vector2i(2, 2)
-	_same(x.picks(_a(x), _a(x).skills[0], N), [Vector2i(2, 3)] as Array[Vector2i], "Relay, from where")
-	_same(x.area(_a(x), _a(x).skills[0], N), [Vector2i(2, 2)] as Array[Vector2i], "Relay, its squares")
-	_use(x, Vector2i(2, 3))
-	_same([_b(x).hp, _a(x).ap, _a(x).pos, x.can_use(0)], [4, 5, Vector2i(3, 4), false], "Relay")
-	x = _board([_card(&"push", &"kin_swarm", {&"kin_swarm": ["Relay"]})])
-	_use(x)
-	assert_bool(x.can_use(0)).is_false()                           # alone it has nobody to go on from
+	_same(_c(x).pos, Vector2i(0, 3), "Sending")
 	x = _board([_card(&"pull", &"kin_swarm", {&"kin_swarm": ["Gather"]})], Vector2i(0, 0), Vector2i(3, 1))
 	_use(x)
 	_same(_c(x).pos, Vector2i(3, 3), "Gather")
@@ -399,13 +400,17 @@ func test_metal_and_thunder() -> void:
 		x = _board([_card(b, &"elem_thunder")], foe)
 		_use(x)
 		if b == &"surge":
-			_same(_a(x).haste_next, 20, "Quick Surge")
-		else:
-			_same([x.can_use(0), _a(x).ap], [true, 9 - int(_a(x).skills[0].cost)], "Quick %s" % b)
+			_same(_a(x).haste_next, 20, "Crackling Surge")
+			continue
+		var u := _a(x)
+		_same([u.boost, x.can_use(0)], [1, false], "Crackling %s" % b)
+		for k in 2:                             # twice a battle
+			u.used.clear()
+			u.ap = 9
 			_b(x).pos = foe
-			_a(x).pos = Vector2i(3, 4)
+			u.pos = Vector2i(3, 4)
 			_use(x)
-			assert_bool(x.can_use(0)).is_false()
+			_same(u.boost, 2, "Crackling %s, use %d" % [b, k + 2])
 	var x := _board([_card(&"push", &"elem_metal", {&"elem_metal": ["Thorned II"]})])
 	_use(x)
 	x._enter(_b(x), Vector2i(4, 4), "move")
@@ -555,3 +560,16 @@ func test_every_mastery_changes_what_it_says() -> void:
 		_a(x).ward = false
 		NxMarks._give(x, _a(x), _a(x).skills[0])
 		assert_bool(_a(x).ward).is_true()
+
+
+## What one monster has of its own works with the marks of its Kin and its Element: the Barbs of Metal, the Trading of Spirit.
+func test_impale_and_bewitch_go_with_the_marks() -> void:
+	var x := _board([_card(&"surge", &"elem_metal", {&"elem_metal": ["Barbs"]})], Vector2i(3, 3), Vector2i(-1, -1), [&"impale", &"impalehold"])
+	_use(x)
+	assert_bool(x.active() == _b(x)).is_true()
+	x.step(N)                                                      # out of the squares that wait
+	_same([_b(x).hp, _b(x).held], [5, 1], "Impale")
+	for basic: StringName in [&"strike", &"move"]:
+		x = _board([_card(basic, &"kin_spirit")], Vector2i(3, 3), Vector2i(-1, -1), [&"bewitch", &"witchstep", &"witchsteal"])
+		_use(x)
+		_same([_a(x).pos, _b(x).pos, _b(x).held, _b(x).boost, _a(x).free_steps], [Vector2i(3, 3), Vector2i(3, 4), 1, -1, 1], "Bewitch, %s" % basic)

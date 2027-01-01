@@ -15,4 +15,4 @@ signature = &"firespit"
 speed = 63
 first = &"strike"
 first_mark = &"kin"
-masteries = Array[Dictionary]([{"name": "Close Spit", "effect": "also", "value": "lobany", "more": [{"effect": "larger", "value": 1}], "speed": -2}, {"name": "Ember Wings", "effect": "twist", "value": "afterstep", "more": [{"effect": "trait", "value": "stride"}]}])
+masteries = Array[Dictionary]([{"name": "Close Spit", "effect": "also", "value": "lobany", "more": [{"effect": "larger", "value": 1}]}, {"name": "Ember Wings", "effect": "twist", "value": "afterstep", "more": [{"effect": "trait", "value": "stride"}]}])

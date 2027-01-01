@@ -14,4 +14,4 @@ push = 0
 shape = &"line2"
 reach = 0
 also = &"omen"
-upgrades = Array[Dictionary]([{"name": "Drifting Leaf Omen", "effect": "twist", "value": "afterstep"}, {"name": "Long Leaf Omen", "effect": "shape", "value": "line3", "speed": -1}, {"name": "Fierce Leaf Omen", "effect": "damage", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Drifting Leaf Omen", "effect": "twist", "value": "afterstep", "speed": 1}, {"name": "Long Leaf Omen", "effect": "shape", "value": "line3", "speed": -1}, {"name": "Fierce Leaf Omen", "effect": "damage", "value": 1, "speed": -2}])

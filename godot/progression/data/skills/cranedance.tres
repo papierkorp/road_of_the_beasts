@@ -13,4 +13,4 @@ damage = 0
 push = 0
 shape = &"arc"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Wide Crane Dance", "effect": "shape", "value": "wide"}, {"name": "Sweeping Crane Dance", "effect": "push", "value": 1}])
+upgrades = Array[Dictionary]([{"name": "Wide Crane Dance", "effect": "shape", "value": "wide", "speed": -1}, {"name": "Sweeping Crane Dance", "effect": "push", "value": 1, "speed": 1}])

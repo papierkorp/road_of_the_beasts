@@ -11,7 +11,7 @@ func _duel(skills: Array, traits: Array = [], copies := 1) -> NxBattle:
 	a.max_ap = 9
 	a.traits.assign(traits)
 	NxBattle.SIZE = 7
-	var b := _monster("B", 1, [&"shove", &"lash"], 2)
+	var b := _monster("B", 1, [&"shove", &"late_hp"], 2)
 	Shapes.small(a)
 	Shapes.small(b)
 	var x := NxBattle.new()
@@ -41,7 +41,7 @@ func _monster(name: String, speed: int, skills: Array, at_start: int) -> NxUnit:
 	u.copies = at_start
 	u.power = 2
 	for id: StringName in skills:
-		var c := NxContent.card(id)
+		var c := Shapes.card(id)
 		c.kin = false
 		c.elem = id in Shapes.SURGES
 		u.skills.append(c)
@@ -55,34 +55,34 @@ func _turn_of(x: NxBattle, u: NxUnit) -> void:
 
 
 func test_the_passives_that_act_as_it_announces() -> void:
-	var x := _duel([&"wail"], [&"grasp", &"grasphold"])
+	var x := _duel([&"late_around"], [&"grasp", &"grasphold"])
 	x.units[3].pos = Vector2i(3, 2)
 	x.use_skill(0, 0)
 	assert_that(x.units[3].pos).is_equal(Vector2i(3, 3))
 	assert_int(x.units[3].held).is_equal(2)                        # its turn has begun
-	x = _duel([&"wail"], [&"grasp", &"grasp3", &"graspap"])
+	x = _duel([&"late_around"], [&"grasp", &"grasp3", &"graspap"])
 	x.units[3].pos = Vector2i(0, 4)
 	x.use_skill(0, 0)
 	assert_that(x.units[3].pos).is_equal(Vector2i(2, 4))
 	assert_int(x.units[2].boost).is_equal(1)
-	x = _duel([&"blaze"], [&"haze", &"hazegain"])
+	x = _duel([&"late_wide"], [&"haze", &"hazegain"])
 	x.use_skill(0, 0)
 	assert_array([x.active().index, x.units[3].ap, x.units[2].boost]).is_equal([3, 2, 1])
-	x = _duel([&"thunderstrike"], [&"blind"])
+	x = _duel([&"late_far"], [&"blind"])
 	x.use_skill(0, 0, Vector2i(3, 3))                              # the light mark on who stands ahead
 	assert_int(x.units[3].held).is_equal(2)
-	x = _duel([&"thunderstrike"], [&"shock", &"shockstatue"])
+	x = _duel([&"late_far"], [&"shock", &"shockstatue"])
 	x.units[4].pos = Vector2i(2, 6)                                # beside the Statue of A
 	x.use_skill(0, 0)
 	assert_array([x.units[3].pos, x.units[4].pos]).is_equal([Vector2i(3, 2), Vector2i(1, 6)])
-	x = _duel([&"thunderstrike"], [&"shock"])                      # once for the attack, not again for its upgrade
+	x = _duel([&"late_far"], [&"shock"])                      # once for the attack, not again for its upgrade
 	x.units[2].skills[0].twists = [&"hasten"] as Array[StringName]
 	x.use_skill(0, 0)
 	assert_that(x.units[3].pos).is_equal(Vector2i(3, 2))
 
 
 func test_the_leap_before_the_attack_is_marked_and_a_body_in_the_way_stops_it() -> void:
-	var x := _duel([&"blaze"], [&"tigerpounce", &"tigerpouncefree"])
+	var x := _duel([&"late_wide"], [&"tigerpounce", &"tigerpouncefree"])
 	x.units[3].pos = Vector2i(6, 6)
 	x.units[3].hp = 2
 	x.use_skill(0, 0)
@@ -95,26 +95,26 @@ func test_the_leap_before_the_attack_is_marked_and_a_body_in_the_way_stops_it() 
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 3))
 	assert_int(x.units[3].hp).is_equal(0)
 	assert_int(x.units[2].free_steps).is_equal(3)
-	x = _duel([&"blaze"], [&"tigerpounce", &"tigerpounce2", &"tigerpounceover"])
+	x = _duel([&"late_wide"], [&"tigerpounce", &"tigerpounce2", &"tigerpounceover"])
 	x.use_skill(0, 0)
 	assert_bool(Vector2i(3, 0) in x.pending_area(x.units[2])).is_true()      # over who stands ahead
 
 
 func test_what_follows_once_the_attack_has_acted() -> void:
-	var x := _duel([&"windblade"], [&"sown", &"sownap"])
+	var x := _duel([&"late_step"], [&"sown", &"sownap"])
 	x.units[3].pos = Vector2i(6, 6)
 	x.use_skill(0, 0)
 	_turn_of(x, x.units[2])                                        # it leaves its free step
 	var new_one := x.units[-1]
 	assert_array([new_one.pos, new_one.copy_of, new_one.boost]).is_equal([Vector2i(3, 2), 0, 1])
 	assert_int(x.units[0].next_copy).is_equal(0)
-	x = _duel([&"thunderstrike"], [&"ball", &"ballpush"])
+	x = _duel([&"late_far"], [&"ball", &"ballpush"])
 	x.units[3].pos = Vector2i(5, 3)
 	x.use_skill(0, 0, Vector2i(4, 3))
 	while x.active().index != 2:
 		x.end_turn()
 	assert_array([x.units[2].pos, x.units[3].pos]).is_equal([Vector2i(4, 3), Vector2i(6, 3)])
-	x = _duel([&"wail"], [&"echo"])                                # it waits again, but the Copy has its turn
+	x = _duel([&"late_around"], [&"echo"])                                # it waits again, but the Copy has its turn
 	x.use_skill(0, 0)
 	x.units[3].hp = 2
 	_turn_of_again(x)
@@ -133,7 +133,7 @@ func _turn_of_again(x: NxBattle) -> void:
 
 
 func test_a_flame_acts_as_its_copy_falls_and_a_thread_catches_one() -> void:
-	var x := _duel([&"blaze"], [&"pyre"])
+	var x := _duel([&"late_wide"], [&"pyre"])
 	x.units[2].hp = 1
 	x.units[3].hp = 4
 	x.units[3].skills[0].damage = 1
@@ -142,7 +142,7 @@ func test_a_flame_acts_as_its_copy_falls_and_a_thread_catches_one() -> void:
 	x.use_skill(0, 2)                                              # B fells it
 	assert_bool(x.units[2].alive).is_false()
 	assert_int(x.units[3].hp).is_equal(2)
-	x = _duel([&"blaze"], [&"thread", &"threadhold"])
+	x = _duel([&"late_wide"], [&"thread", &"threadhold"])
 	x.end_turn()
 	x.units[2].hp = 1
 	x.units[3].skills[0].damage = 1
@@ -160,29 +160,17 @@ func test_what_an_enemy_brings_upon_itself() -> void:
 	x.end_turn()
 	x.use_skill(0, 2)
 	assert_array([x.units[3].ap, x.units[3].haste_next]).is_equal([0, -10])
-	x = _duel([&"clawgrip"], [&"snap"])
+	x = _duel([&"tug"], [&"snap"])
 	x.units[3].pos = Vector2i(3, 2)
 	x.use_skill(0, 0)
 	assert_int(x.units[3].held).is_equal(1)
 	x.units[4].pos = Vector2i(2, 3)
 	x._enter(x.units[4], Vector2i(2, 3))                           # on a diagonal: only with Bright Lure
 	assert_int(x.units[4].held).is_equal(0)
-	x = _duel([&"needles"], [&"impale", &"larder"])
-	x.units[3].hp = 1
-	x.use_skill(0, 0)
-	assert_int(x.active().index).is_equal(3)
-	x.step(0)
-	assert_bool(x.units[3].alive).is_false()
-	assert_int(x.units[2].boost).is_equal(2)
-	x = _duel([&"shift"], [&"bewitch", &"witchturn"])
-	x.units[3].pos = Vector2i(3, 2)
-	x.units[3].pending = {skill = 1, dir = 2}
-	x.use_skill(0, 0)
-	assert_array([x.units[3].pos, x.units[3].held, x.units[3].pending.dir]).is_equal([Vector2i(3, 4), 1, 0])
 
 
 func test_the_light_of_a_fairy_ring_hurts_enemies_beside_the_own_statue_alone() -> void:
-	var x := _duel([&"wail"], [&"fairyring"], 2)
+	var x := _duel([&"late_around"], [&"fairyring"], 2)
 	x.units[3].pos = Vector2i(2, 6)
 	x.units[5].pos = Vector2i(4, 6)
 	x.use_skill(0, 0)
@@ -245,11 +233,6 @@ func test_the_cards_that_move_its_own_side() -> void:
 	x.units[3].pos = Vector2i(5, 4)
 	x.use_skill(0, 1)
 	assert_array([x.units[2].pos, x.units[3].pos, x.units[3].haste_next]).is_equal([Vector2i(5, 4), Vector2i(6, 4), 20])
-	x = _duel([&"galewake"])
-	x.units[3].pos = Vector2i(6, 3)
-	x.use_skill(0, 1)
-	assert_that(x.units[2].pos).is_equal(Vector2i(5, 4))
-	assert_array([x.ground(Vector2i(3, 4)), x.ground(Vector2i(4, 4)), x.ground(Vector2i(5, 4))]).is_equal([NxBattle.FLOW_E, NxBattle.FLOW_E, NxBattle.PLAIN])
 	x = _duel([&"walkingroots"])                                   # out of the attack that holds the Statue
 	x.use_skill(0, 0, Vector2i(2, 6))
 	assert_that(x.units[0].pos).is_equal(Vector2i(2, 6))

@@ -31,8 +31,9 @@ static func card(basic: StringName, pool: StringName) -> Dictionary:
 	var mark: Dictionary = NxContent.tree(pool).mark
 	c.id = id_of(basic, pool)
 	c.name = "%s %s" % [mark.name, c.name]
-	c.category = categories(c.category, mark.on.get(String(basic), {}))
 	take(c, pool, mark)
+	c.speed = 0                                # its mark belongs to it: it brings Speed only as an upgrade of another card
+	c.sources = [c.sources[0].get_slice(" · " + BattleTerms.speed_text(speed(mark)), 0)] if speed(mark) != 0 else c.sources
 	return c
 
 
@@ -41,7 +42,13 @@ static func offered(pool: StringName) -> Array[StringName]:
 	return NxMarks.BASIC.filter(func(b: StringName) -> bool: return NxContent.tree(pool).mark.on.has(String(b)))
 
 
-## Every upgrade of a pool for basic skills: its mark, the second step of it, the others. {name, on}.
+## The Speed an upgrade of a pool gives the monster, −3 to +3: what makes an attack heavy, stronger or wider slows, what moves somebody
+## further or gives something for the next turn quickens (docs/battle/monsters.md §4).
+static func speed(up: Dictionary) -> int:
+	return int(up.get("speed", 0))
+
+
+## Every upgrade of a pool for basic skills: its mark, the second step of it, the others. {name, on, speed}.
 static func upgrades_of(pool: StringName) -> Array[Dictionary]:
 	var t := NxContent.tree(pool)
 	return [t.mark, t.second] + t.extras
@@ -53,7 +60,9 @@ static func take(c: Dictionary, pool: StringName, up: Dictionary) -> void:
 	var fx: Dictionary = up.on.get(String(c.basic), {})
 	NxMarks.put(c, fx)
 	c.ups.append(up.name)
-	c.sources.append("%s (%s): %s" % [up.name, t.display_name, BattleTerms.fx_text(String(c.basic), fx, t.mark.on.get(String(c.basic), {}) if up.name == t.second.name else {})])
+	c.speed = int(c.get("speed", 0)) + speed(up)
+	c.category = BattleTerms.joined(c.category, categories(fx))
+	c.sources.append("%s (%s): %s" % [up.name, t.display_name, upgrade_text(t, String(c.basic), up)])
 	if up.name == t.mark.name:
 		c.bears.append(pool)
 	elif up.name != t.second.name:
@@ -115,8 +124,14 @@ static func text(n: Dictionary) -> String:
 		"card": return BattleTerms.card_text(card(StringName(n.basic), StringName(n.pool)))
 		"fx":
 			var t := NxContent.tree(StringName(n.pool))
-			return BattleTerms.fx_text(n.basic, named(upgrades_of(t.id), n.name).on[n.basic], t.mark.on.get(n.basic, {}) if n.name == t.second.name else {})
+			return upgrade_text(t, n.basic, named(upgrades_of(t.id), n.name))
 	return named(NxContent.tree(StringName(n.pool)).masteries, n.name).text
+
+
+## What an upgrade of the pool `t` does for a basic skill, its Speed last.
+static func upgrade_text(t: NxTree, basic: String, up: Dictionary) -> String:
+	var text := BattleTerms.fx_text(basic, up.on[basic], t.mark.on.get(basic, {}) if up.name == t.second.name else {})
+	return text if speed(up) == 0 else "%s · %s" % [text, BattleTerms.speed_text(speed(up))]
 
 
 ## Whether what `n` names is still in the game.
@@ -138,29 +153,32 @@ const CATEGORY := {
 	"flow": "terrain/flow", "nail": "hindering/attacks", "gather": "movement/steps", "wall": "terrain/block", "thorns": "attack/damage", "barbs": "attack/damage", "hp": "protection/hp",
 	"hpshare": "protection/hp", "cover": "protection/immune", "coverfree": "protection/immune", "cover_uses": "protection/immune", "stoke": "attack/larger", "haste": "tempo/speed", "hasteshare": "tempo/speed",
 	"gain": "tempo/ap", "root": "protection/unmoved", "anchor": "protection/unmoved", "brace": "protection/less", "spare": "protection/immune", "send": "movement/steps", "sendall": "movement/steps",
-	"again": "tempo/uses", "relay": "tempo/uses", "along": "movement/steps",
+	"again": "tempo/uses", "along": "movement/steps",
 }
 
 
-## The categories of `fx` behind those of `first`, two at most and of different groups.
-static func categories(first: Array, fx: Dictionary) -> Array[StringName]:
+## The categories of what `fx` changes.
+static func categories(fx: Dictionary) -> Array[StringName]:
 	var out: Array[StringName] = []
-	out.assign(first)
 	for key: String in fx:
 		var c := StringName(CATEGORY.get(key.trim_prefix("more_").trim_prefix("least_").trim_prefix("if_hp_"), ""))
-		if c != &"" and out.size() < 2 and not out.any(func(o: StringName) -> bool: return NxCategory.group(o) == NxCategory.group(c)):
+		if c != &"" and not out.has(c):
 			out.append(c)
 	return out
 
 
+## Of a node: an upgrade has the sign of the basic skill it is for first, then what it adds.
 static func category(n: Dictionary) -> Array[StringName]:
 	match n.effect:
 		"card": return card(StringName(n.basic), StringName(n.pool)).category
-		"fx": return categories([], named(upgrades_of(StringName(n.pool)), n.name).on[n.basic])
+		"fx": return BattleTerms.joined(bare(StringName(n.basic)).category, categories(named(upgrades_of(StringName(n.pool)), n.name).on[n.basic]))
 	var m := named(NxContent.tree(StringName(n.pool)).masteries, n.name)
 	if m.has("effect"):
 		return NxCategory.of({effect = m.effect, target = str(m.value), value = m.value})
-	return categories([], m.on.values()[0])
+	var all: Array[StringName] = []
+	for fx: Dictionary in m.on.values():
+		all.append_array(categories(fx))
+	return BattleTerms.joined([], all)
 
 
 # ---------------------------------------------------------------- the start

@@ -25,8 +25,8 @@ func _field(card: Dictionary, copies := 1) -> NxBattle:
 		m.copies = 3
 		m.power = 2
 	a.speed = 9
-	a.skills = [own, NxContent.card(&"shove")] as Array[Dictionary]
-	b.skills = [NxContent.card(&"shove")] as Array[Dictionary]
+	a.skills = [own, Shapes.card(&"shove")] as Array[Dictionary]
+	b.skills = [Shapes.card(&"shove")] as Array[Dictionary]
 	NxBattle._mould(a, 0)
 	NxBattle._mould(b, 1)
 	x._raise_statue(0, 0, a, Vector2i(3, 6))

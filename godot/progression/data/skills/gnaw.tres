@@ -13,4 +13,4 @@ damage = 1
 push = 0
 shape = &"front"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Hungry Jaws", "effect": "trait", "value": "gnawap"}, {"name": "Long Gnaw", "effect": "shape", "value": "line2"}])
+upgrades = Array[Dictionary]([{"name": "Hungry Jaws", "effect": "trait", "value": "gnawap", "speed": 2}, {"name": "Long Gnaw", "effect": "shape", "value": "line2", "speed": -1}])

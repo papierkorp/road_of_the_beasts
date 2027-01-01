@@ -15,4 +15,4 @@ signature = &"skateshock"
 speed = 54
 first = &"strike"
 first_mark = &"kin"
-masteries = Array[Dictionary]([{"name": "Overload", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}], "speed": -3}, {"name": "Skimming", "effect": "trait", "value": "stride"}])
+masteries = Array[Dictionary]([{"name": "Overload", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}]}, {"name": "Skimming", "effect": "trait", "value": "stride"}])

@@ -16,4 +16,4 @@ speed = 50
 first = &"strike"
 first_mark = &"elem"
 stat_weights = Array[int]([15, 50, 20, 15])
-masteries = Array[Dictionary]([{"name": "Dust Cloud", "effect": "twist", "value": "block"}, {"name": "Carrion Feast", "effect": "twist", "value": "triumph", "more": [{"effect": "larger", "value": 1}], "speed": -2}])
+masteries = Array[Dictionary]([{"name": "Dust Cloud", "effect": "twist", "value": "block"}, {"name": "Carrion Feast", "effect": "twist", "value": "triumph", "more": [{"effect": "larger", "value": 1}]}])

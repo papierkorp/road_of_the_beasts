@@ -15,4 +15,4 @@ signature = &"tombcleave"
 speed = 33
 first = &"strike"
 first_mark = &"elem"
-masteries = Array[Dictionary]([{"name": "Grave Weight", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}], "speed": -3}, {"name": "Tomb Guard", "effect": "also", "value": "ward", "more": [{"effect": "damage", "value": 1}], "speed": -2}])
+masteries = Array[Dictionary]([{"name": "Grave Weight", "effect": "hits", "value": 1, "more": [{"effect": "larger", "value": 1}]}, {"name": "Tomb Guard", "effect": "also", "value": "ward", "more": [{"effect": "damage", "value": 1}]}])
