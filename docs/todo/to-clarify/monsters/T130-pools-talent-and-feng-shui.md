@@ -28,10 +28,10 @@ The large picture first, numbers after it (the user).
 ## For the user to decide
 
 0. **Basic skills for all, Kins and Elements as what changes them** (idea of the user, being talked over). The aim: 8 Kin and 8 Element pools that feel different, and room for 128 own things.
-   - One shared pool of basic skills (Strike, Surge, Push, Pull, Move, Wall, Flow …), plain: a Jab, 1 damage, no effect. Kins and Elements give no skills any more, each gives one or two ways to change a basic skill.
-   - A monster starts with a Strike or a Surge and one more basic skill by chance. Not every monster has both attacks; starts need not be equal; the own thing may be anything, a passive too.
-   - The agent's additions, drafts: the first attack carries the mark of its Kin or Element from the start; a skill takes at most one change of the Kin and one of the Element; a change is worded so that it fits nearly every basic skill; passives are Natures of the same kit, with “always” as one more trigger.
-   - Open: HP and Power at the start (the user decided 1 HP before; draft 2 HP and 1 Power, or 1 HP and 2 Power); whether the plain Surge deals 2.
+   - **Agreed:** “skill” means a basic skill, all that changes one is an upgrade. A shared pool of plain basic skills: Strike, Surge, Push, Pull, Move; others belong to single Kins or Elements or to own things. Strike and Surge belong to neither Kin nor Element. The plain Surge deals 2. General upgrades fit nearly every skill, special ones only certain skills; no fixed most of upgrades on a skill, to be tested. Up to 7 active skills are fine. A mastery may change several skills at once.
+   - **Start:** the species sets Strike or Surge and whose mark it bears (Kin or Element); a second basic skill by chance bears the other mark; the own thing may be anything.
+   - **Drafts of the agent:** the Kin changes who stands where, the Element what the effect is; each Kin and Element has one basic skill of its own, and every skill offered in a tree already bears a mark; passives (no card, weak, three at most) and buffs (a card for AP) are two things and stand in the same skill knots; path: skill, body, upgrade in the first three stages, then skill, upgrade, mastery.
+   - Open: HP and Power at the start (the user decided 1 HP before; draft 2 HP and 1 Power, or 1 HP and 2 Power).
 
 1. **What a neutral or negative home and a building give.** Decided: a positive home opens the ⌂ entries and a second build for its monster, and losing it costs the choices. Open: whether a negative home differs from a neutral one at all (draft: it rests, without a yield, once there is an economy, T90, T96).
 2. **What the overworld gives a tree:** an entry found, a knot drawn anew, a choice made anew, stats. Draft: the first three.
