@@ -18,7 +18,7 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 State of 2027-01-01 on `main`, nothing pushed. Read T132 first, then T131, T130 and T127, battle/battle.md §2, battle/monsters.md §3 to §6, inner_world/inner_world.md. The tag `fixpoint-2026-12-31` holds the state before the drawn tree.
 
-- **Goal:** tactical 3 vs 3 of 2–4 rounds, two ways to win, 128 distinct monsters and the Void, lasting growth with the inner world.
+- **Goal:** tactical 3 vs 3 (2–4 rounds are no longer a must), two ways to win, 128 distinct monsters and the Void, lasting growth with the inner world.
 - **Battle:** announce and push, 3 vs 3 on 7 × 7, no healing, auras or traps, Movement per turn, loss with the last Statue, Statues as ghosts, growth never adds a rule to the battle. One Copy and Kin/Element stay open.
 - **Basic skills and upgrades** (T130) are built for all 129 species, not played: five basic skills, 16 pools and the Void's, the draw of the tree, start with 2 HP and 2 Power as a trial. The old Techniques lie unused in the data.
 - **The drawn tree** is the only growth, for all 129 species, a trial (T127). Not played.
@@ -29,7 +29,7 @@ State of 2027-01-01 on `main`, nothing pushed. Read T132 first, then T131, T130 
 - **The overworld waits** until battle, growth and inner world stand.
 - **Without effect for now:** Training Ground, Lotus Pool and very good feng shui give a monster nothing (T127, T130).
 - **World:** eight regions as landscapes; seven apes, Emberscorpions and Dustcentipedes have stand-in bodies and pictures, their prompts are written (T128).
-- **Measured:** S091, ranks 0 to 12: 7.1 to 5.8 rounds in place of 2 to 4; 1 Power at the start takes about 1.5 to 2 off; marks are even (47 to 54); a second Copy is far too strong. Measured before the Swarm, Thunder and the Speed of upgrades changed.
+- **Measured:** S091, ranks 0 to 12: 7.1 to 5.8 rounds; 1 Power at the start takes about 1.5 to 2 off; marks are even (47 to 54); a second Copy is far too strong. Measured before the Swarm, Thunder and the Speed of upgrades changed.
 - **Godot 4.8 headless:** gdUnit 318 of 318, the board's new tests included.
 - **Next, in this order:**
   0. **Agent:** body steps of four kinds, Statue masteries and the guard of the kit; then the series the user ordered: start with 1 Power, with 1 HP, with both, Strikes of 2 damage, and why Surges miss (T130).
