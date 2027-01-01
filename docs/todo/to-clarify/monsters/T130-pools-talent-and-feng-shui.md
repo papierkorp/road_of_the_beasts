@@ -14,6 +14,11 @@ The large picture first, numbers after it (the user).
 - **Trees of one species stay alike:** the pools are too small; the damage and the mastery knot and both Techniques of the Element are the same in every tree. Three body knots and no damage knot will help.
 - **The new path and Heavy Surge** are being built in a copy, `/var/tmp/rotb_path/proj`.
 - Every tree offers 8 of the same 9 stat steps, so stats hardly make individuals ([review](../../../analyses/2027-01-01-independent-design-review.md#problem-3-the-draw-hardly-makes-individuals)): propose something once the trees are played.
+- **A third Technique for each Element** (decided), after the new path is in. 1 AP each, no damage, only what the battle knows:
+   - Fire: the waiting Surge of an own Copy, anywhere, grows 1 size · Metal: Thorns on the 4 squares around an own Copy ahead for a turn
+   - Water: a Flow under the first one on a line of 3, leading away · Wood: the next Copy of its Statue comes with 1 HP more, once a battle
+   - Wind: an enemy ahead has 1 Movement less in its next turn · Thunder: 10 Speed for an own Copy ahead
+   - Earth: a Block on its left and its right · Shadow: Cover for its own Statue, once a battle
 
 ## To confirm (chosen without the user)
 
@@ -25,10 +30,6 @@ The large picture first, numbers after it (the user).
 
 1. **What a neutral or negative home and a building give.** Decided: a positive home opens the ⌂ entries and a second build for its monster, and losing it costs the choices. Open: whether a negative home differs from a neutral one at all (draft: it rests, without a yield, once there is an economy, T90, T96).
 2. **What the overworld gives a tree:** an entry found, a knot drawn anew, a choice made anew, stats. Draft: the first three.
-3. **A third Technique for each Element.** The plan is four skills a Kin and four an Element (T127); the Elements have the Surge and two Techniques, one short. Draft, 1 AP each, no damage, only what the battle knows:
-   - Fire: the waiting Surge of an own Copy, anywhere, grows 1 size · Metal: Thorns on the 4 squares around an own Copy ahead for a turn
-   - Water: a Flow under the first one on a line of 3, leading away · Wood: the next Copy of its Statue comes with 1 HP more, once a battle
-   - Wind: an enemy ahead has 1 Movement less in its next turn · Thunder: 10 Speed for an own Copy ahead
-   - Earth: a Block on its left and its right · Shadow: Cover for its own Statue, once a battle
+3. **A fourth Technique for each Kin and Element to choose from?** Everyone has the Strike and the Surge, so three each stand in the pools. Draft: play with three first; four would be 16 more skills.
 
 **Done when:** the three points are decided and written into monsters.md and inner_world.md, and what is to be built has a task.
