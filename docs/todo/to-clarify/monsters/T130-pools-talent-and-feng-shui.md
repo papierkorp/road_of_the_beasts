@@ -25,6 +25,8 @@ The large picture first, numbers after it (the user).
 
 ## For the user to decide
 
+- **Body knots:** larger steps, two stats at once, one up and one down, or one up and a limit on another (ideas of the user; the agent's draft waits for the answer).
+
 0. **Basic skills for all, Kins and Elements as what changes them** (decided and built). The aim: 8 Kin and 8 Element pools that feel different, and room for 128 own things.
    - **Agreed:** “skill” means a basic skill, all that changes one is an upgrade. A shared pool of plain basic skills: Strike, Surge, Push, Pull, Move; others belong to single Kins or Elements or to own things. Strike and Surge belong to neither Kin nor Element. The plain Surge deals 2. General upgrades fit nearly every skill, special ones only certain skills; no fixed most of upgrades on a skill, to be tested. Up to 7 active skills are fine. A mastery may change several skills at once.
    - **Basic skills are few and bare:** Drive, Vault, Swap with a Copy and the like are no basic skills but a basic skill with an upgrade. Kins and Elements hold upgrades, not skills. Draft of the list: Strike, Surge, Push, Pull, Move for all; Place (a Block or a Flow) and Buff perhaps for some alone.
