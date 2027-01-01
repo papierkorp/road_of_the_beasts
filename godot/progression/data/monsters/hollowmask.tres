@@ -13,5 +13,5 @@ kin = &"kin_spirit"
 element = &"elem_shadow"
 speed = 51
 first = &"surge"
-marks = Array[Dictionary]([{"name": "Masked", "on": {"surge": {"announces": {"turn": 1}, "shape": "around"}}, "speed": -1}, {"name": "Mocking", "on": {"surge": {"announces": {"slow": 2}}}}])
-mastery = {"name": "Heavy Mask", "text": "as a Surge is announced, enemies in it are held", "on": {"surge": {"announces": {"hold": 1}}}}
+marks = Array[Dictionary]([{"name": "Masked", "on": {"surge": {"shape": "around", "cover": 1, "cover_uses": 2}}, "speed": -1}, {"name": "Mocking", "on": {"surge": {"announces": {"turn": 1}}}}])
+mastery = {"name": "Heavy Mask", "text": "who its Surge hits is held", "on": {"surge": {"hold": 1}}}

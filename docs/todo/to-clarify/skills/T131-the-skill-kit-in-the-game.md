@@ -7,6 +7,8 @@
 
 ## To do
 
+- Agent: choose the 32 species to test, the 27 with an own pool and 5 more, every Kin and Element four times ([decisions.md](../../../decisions.md)); own pools for the 5; Random Battle draws from the 32.
+
 0. **First T133:** the rebuild on marks; it replaces much of what stands below.
 One step, one commit; each leaves a game that runs.
 

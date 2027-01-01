@@ -13,5 +13,5 @@ kin = &"kin_stone"
 element = &"elem_wind"
 speed = 16
 first = &"surge"
-marks = Array[Dictionary]([{"name": "Tolling", "on": {"push": {"kind": "toll", "cost": 1, "uses": 1}}}, {"name": "Familiar", "on": {"push": {"spare": 1}}}, {"name": "Echoing", "on": {"push": {"uses": 1}}}])
+marks = Array[Dictionary]([{"name": "Tolling", "on": {"push": {"kind": "toll", "cost": 1, "uses": 1}}}, {"name": "Warding", "on": {"push": {"brace": 1}}}, {"name": "Echoing", "on": {"push": {"uses": 1}}}])
 mastery = {"name": "Stunning Toll", "text": "enemies its Push hits are held", "on": {"push": {"hold": 1}}}

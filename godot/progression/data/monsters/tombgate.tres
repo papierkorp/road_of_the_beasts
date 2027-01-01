@@ -13,5 +13,5 @@ kin = &"kin_stone"
 element = &"elem_shadow"
 speed = 35
 first = &"surge"
-marks = Array[Dictionary]([{"name": "Entombed", "on": {"strike": {"atstatue": 1, "shape": "around"}}, "speed": -1}, {"name": "Sealed", "on": {"strike": {"block": 1}}}])
+marks = Array[Dictionary]([{"name": "Entombed", "on": {"strike": {"atstatue": 1, "shape": "around"}}, "speed": -1}, {"name": "Drawing Gate", "effect": "trait", "value": "statuepull"}])
 mastery = {"name": "Sent Back", "text": "who fells a Copy of it goes back to its own Statue", "effect": "felled", "value": {"home": 1}}

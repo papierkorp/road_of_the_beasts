@@ -13,5 +13,5 @@ kin = &"kin_stone"
 element = &"elem_thunder"
 speed = 37
 first = &"surge"
-marks = Array[Dictionary]([{"name": "Drumming", "on": {"surge": {"announces": {"far": 1, "push": 1}}}, "speed": 1}, {"name": "Booming", "on": {"surge": {"announces": {"push": 1}}}, "speed": 1}, {"name": "Deafening", "on": {"surge": {"announces": {"slow": 1}}}}])
+marks = Array[Dictionary]([{"name": "Rousing", "on": {"surge": {"howl": 10}}, "speed": 2}, {"name": "Drumming", "on": {"surge": {"announces": {"far": 1, "push": 1}}}, "speed": 1}, {"name": "Deafening", "on": {"surge": {"slow": 10}}}])
 mastery = {"name": "Answering Drum", "text": "its Surges do on announcing the same from its Statue", "on": {"surge": {"announces": {"statue": 1}}}}

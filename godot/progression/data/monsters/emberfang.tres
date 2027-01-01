@@ -13,5 +13,5 @@ kin = &"kin_beast"
 element = &"elem_fire"
 speed = 49
 first = &"surge"
-marks = Array[Dictionary]([{"name": "Searing", "on": {"surge": {"shape": "wide"}}, "speed": -1, "effect": "felled", "value": {"damage": 1}}, {"name": "Terrifying", "on": {"surge": {"announces": {"slow": 1}}}}])
+marks = Array[Dictionary]([{"name": "Searing", "on": {"surge": {"shape": "wide"}}, "speed": -1, "effect": "felled", "value": {"damage": 1}}, {"name": "Terrifying", "on": {"surge": {"slow": 10}}}])
 mastery = {"name": "Terrible Roar", "text": "as it announces any attack, enemies beside it are pushed 2", "effect": "announce", "value": {"far": 1, "push": 2}}

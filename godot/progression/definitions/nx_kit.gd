@@ -136,10 +136,10 @@ const OWNER := {
 	"steps self once": &"kin_beast", "push way once": &"kin_beast", "push beside step once": &"kin_beast",
 	"origin self once": &"kin_flora", "leap statue once": &"kin_flora", "still ally next": &"kin_flora", "still self next": &"kin_flora",
 	"still self wait": &"kin_flora", "still self battle": &"kin_flora", "copy statue fall battle": &"kin_flora",
-	"run self round": &"kin_scaled", "run self act once": &"kin_scaled",
+	"run self round": &"kin_scaled", "run self act once": &"kin_scaled", "place target once": &"kin_scaled",
 	"place ally once": &"kin_spirit", "place way once": &"kin_spirit", "spare ally once": &"kin_spirit", "spare self battle": &"kin_spirit",
 	"push first once": &"kin_stone", "over target once": &"kin_stone", "attack self wait": &"kin_stone", "less self next": &"kin_stone",
-	"less self round": &"kin_stone",
+	"less self round": &"kin_stone", "statue statue once": &"kin_stone",
 	"copy self battle": &"kin_swarm", "pull ally once": &"kin_swarm", "steps ally once": &"kin_swarm", "place self call once": &"kin_swarm",
 	"leap ally once": &"kin_swarm", "uses self turn": &"kin_swarm",
 	"steps self turn": &"kin_winged", "steps self round": &"kin_winged", "over self once": &"kin_winged", "over self battle": &"kin_winged",
@@ -162,16 +162,11 @@ const OWNER := {
 	"cover self battle": &"reserved", "cover self round": &"reserved",
 }
 
-## Rows that more pools use today than their owner: row → who else may use it (all who may, where it has no owner), until it is decided
-## (a working list, not the aim).
+## Pools that still use a row of another owner, because rebuilding them would leave a word without a user (it would have to go from
+## the battle) or no word of their own rows fits: row → who else uses it, until the user decides (a working list, not the aim).
 const SHARED := {
-	"uses self turn": [&"duskviper", &"galehound", &"gatelion", &"raincrane", &"bladesoul", &"thundereel"],
-	"over self once": [&"kin_scaled", &"kin_spirit"], "over self battle": [&"general", &"kin_scaled", &"kin_spirit"],
-	"place target once": [&"kin_spirit", &"kin_scaled", &"kin_stone"], "statue statue once": [&"kin_aquatic", &"kin_stone"],
-	"steps self turn": [&"kin_beast"], "steps self call turn": [&"ashbloom", &"reedtoad"], "steps ally once": [&"galehound"],
-	"spare ally once": [&"bellwarden"], "speed ally round": [&"galehound"], "hp ally battle": [&"leechtide"],
-	"block square battle": [&"tombgate"], "origin self once": [&"tombgate"], "damage beside act once": [&"sparkflies"],
-	"push beside once": [&"dunecrawler"], "copy statue fall battle": [&"reedtoad"],
+	"over self once": [&"kin_scaled", &"kin_spirit"], "over self battle": [&"general", &"kin_spirit"],
+	"place target once": [&"kin_spirit", &"kin_stone"], "steps self turn": [&"kin_beast"], "origin self once": [&"tombgate"],
 }
 
 

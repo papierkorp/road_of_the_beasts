@@ -14,4 +14,4 @@ element = &"elem_earth"
 speed = 25
 first = &"surge"
 marks = Array[Dictionary]([{"name": "Gated", "on": {"push": {"block": 1}}}, {"name": "Slamming", "on": {"push": {"push": 1, "slow": 10}}, "speed": 1}])
-mastery = {"name": "Shut Out", "text": "every Push holds who it hits, and goes once more a turn", "on": {"push": {"hold": 1, "again": 1}}}
+mastery = {"name": "Shut Out", "text": "every Push holds who it hits", "on": {"push": {"hold": 1}}}

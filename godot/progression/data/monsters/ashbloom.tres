@@ -14,5 +14,5 @@ element = &"elem_fire"
 speed = 39
 first = &"surge"
 marks = Array[Dictionary]([{"name": "Ashen", "on": {"strike": {"price": 1, "cost": -1, "shape": "around"}}, "speed": 2}, {"name": "Scattering", "on": {"strike": {"push": 1, "bigger": 1}}}])
-mastery = {"name": "Ember Seeds", "text": "its Statue has a second Copy; its Copies have at most 3 HP and 1 AP less; later ones come with 2 Movement more", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "seedflight"}]}
+mastery = {"name": "Ember Seeds", "text": "its Statue has a second Copy; its Copies have at most 3 HP and 1 AP less; the first Surge of each is 2 sizes larger", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "everhot"}]}
 start = {"hp": 1, "power": 2}

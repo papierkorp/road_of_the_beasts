@@ -100,8 +100,6 @@ func test_every_owner_is_a_row_of_the_building_blocks_and_a_pool() -> void:
 const HOLD_SHARE := 8
 ## What an attack does as it is announced, of the words of `NxKit.ANNOUNCES`; far and statue only say where.
 const ANNOUNCED: Array[String] = ["pull", "push", "hold", "slow", "turn"]
-## Own pools built before the rule that have more than one effect on announcing or begin with one: to be rebuilt, none to be added.
-const BEFORE_THE_RULE: Array[StringName] = [&"abysskraken", &"emberfang", &"hollowmask", &"nightcoil", &"thunderdrum"]
 
 
 func test_hold_is_rare() -> void:
@@ -119,7 +117,7 @@ func test_an_own_pool_has_one_effect_on_announcing_at_most_and_never_first() -> 
 		var with := (sp.marks + [sp.mastery]).filter(func(m: Dictionary) -> bool: return _announces(m))
 		if with.size() > 1 or not first.is_empty() and _announces(first[0]):
 			over.append(id)
-	assert_array(over).contains_exactly_in_any_order(BEFORE_THE_RULE)
+	assert_array(over).is_empty()
 
 
 func _announces(m: Dictionary) -> bool:

@@ -14,4 +14,4 @@ element = &"elem_thunder"
 speed = 52
 first = &"strike"
 marks = Array[Dictionary]([{"name": "Discharging", "on": {"strike": {"shape": "around", "bigger": 1, "push": 1}}, "speed": -1}, {"name": "Numbing", "on": {"strike": {"slow": 20}, "surge": {"slow": 20}}}])
-mastery = {"name": "Overcharged", "text": "may use each of its skills twice in a turn", "effect": "trait", "value": "relentless"}
+mastery = {"name": "Overcharged", "text": "every Strike and every Surge gives 20 Speed more in the next round", "on": {"strike": {"haste": 20}, "surge": {"haste": 20}}}

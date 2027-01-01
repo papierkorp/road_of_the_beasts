@@ -13,5 +13,5 @@ kin = &"kin_aquatic"
 element = &"elem_shadow"
 speed = 12
 first = &"surge"
-marks = Array[Dictionary]([{"name": "Grasping", "on": {"surge": {"announces": {"far": 2, "pull": 1}}}, "speed": 1}, {"name": "Longarmed", "on": {"surge": {"announces": {"far": 1, "pull": 1}}}, "speed": 1}])
-mastery = {"name": "Crushing Arms", "text": "who it pulls or hits as a Surge is announced is held", "on": {"surge": {"announces": {"hold": 1}}}}
+marks = Array[Dictionary]([{"name": "Reaching", "on": {"surge": {"shape": "long", "pull": 1}}}, {"name": "Grasping", "on": {"surge": {"announces": {"far": 2, "pull": 1}}}, "speed": 1}])
+mastery = {"name": "Crushing Arms", "text": "who its Surge hits is held", "on": {"surge": {"hold": 1}}}

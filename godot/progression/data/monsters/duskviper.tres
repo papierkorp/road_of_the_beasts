@@ -14,4 +14,4 @@ element = &"elem_shadow"
 speed = 44
 first = &"strike"
 marks = Array[Dictionary]([{"name": "Lunging", "on": {"strike": {"kind": "dash", "reach": 2}}, "speed": 1}, {"name": "Stretched", "on": {"strike": {"reach": 1}}, "speed": 1}])
-mastery = {"name": "Twin Fangs", "text": "every Strike once more a turn", "on": {"strike": {"again": 1}}}
+mastery = {"name": "Venom", "text": "every Strike steals 1 AP of the next turn of who it hits", "on": {"strike": {"pilfer": 1}}}

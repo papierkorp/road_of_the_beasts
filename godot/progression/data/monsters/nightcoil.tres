@@ -13,5 +13,5 @@ kin = &"kin_scaled"
 element = &"elem_shadow"
 speed = 49
 first = &"surge"
-marks = Array[Dictionary]([{"name": "Constricting", "on": {"surge": {"announces": {"hold": 1}, "shape": "long"}}, "speed": -1}, {"name": "Crushing", "on": {"surge": {"payap": 1, "damage": 1, "hits": 1}}, "speed": -2}])
+marks = Array[Dictionary]([{"name": "Shrouded", "on": {"surge": {"cover": 1, "cover_uses": 2}}}, {"name": "Constricting", "on": {"surge": {"announces": {"hold": 1}, "shape": "long"}}, "speed": -1}, {"name": "Crushing", "on": {"surge": {"payap": 1, "damage": 1, "hits": 1}}, "speed": -2}])
 mastery = {"name": "Death Roll", "text": "every Surge takes 1 Power more and is one size larger", "on": {"surge": {"hits": 1, "bigger": 1}}}

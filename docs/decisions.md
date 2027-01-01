@@ -406,6 +406,9 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2027-01-01 | Over, through, behind and throw are defined once | battle.md §5 says once what each means | — | the user, from the kit review | [battle.md §5](battle/battle.md) |
 | 2027-01-01 | Rooted and Searing without a condition | Rooted (Flora): starts from its Statue; Searing (Emberfang): who fells its Copy takes 1, in the table “who fells it” | — | the user, from the kit review | the data |
 | 2027-01-01 | Signs on the board for hidden effects | Effects as an attack is announced as signs in its squares, Thorns and Barbs as a ring round the figure, effects on a fall at the red seal; drawn in code like the other states, no new pictures | — | the user, from the kit review | [architecture.md](architecture.md) |
+| 2027-01-01 | The rationing holds without exceptions | The five own pools that break it (Abysskraken, Emberfang, Hollowmask, Nightcoil, Thunderdrum) are aligned; no list of exceptions | a list of exceptions in the test | the user: one rule for all | [monsters.md §4](battle/monsters.md#4-pools-and-shapes) |
+| 2027-01-01 | Every row of the kit has one owner | The 16 rows used by more than one owner get one each; the other users are rebuilt | rows shared by several owners | the user: clearer Kins and Elements | [monsters.md §4](battle/monsters.md#4-pools-and-shapes) |
+| 2027-01-01 | Each Kin and Element four times in the test set | The 32 species to test are the 27 with an own pool and 5 more, so that every Kin and every Element stands exactly four times; where the 27 do not allow it, the fewest are swapped | two regions complete; the 32 members of the groups of fate | the user: it measures the balance best and builds on what is there | T131 |
 
 ## Overworld
 
@@ -570,7 +573,7 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2027-01-01 | Growth stays tied to feng shui | Each monster's own home opens its ⌂ entries | growth without the garden (independent review); ⌂ entries opened for all monsters by 2, 4, 6 and 8 homes positive at once | the user wants the bond between home and monster | T130, T132 |
 | 2027-01-01 | 2 AP at the start stay | As it is | 3 AP at the start, none by nature at Core (independent review) | the user | [monsters.md §6](battle/monsters.md#6-growth) |
 | 2027-01-01 | The slowest still places first | As it is | the fastest first (independent review) | later placing is the worth of Speed | [battle.md](battle/battle.md) |
-| 2027-01-01 | 32 species to test, 128 the goal | The kit is tried with 32 species; the goal stays 128 and the Void | 32 as the size of the game | the user | T131 |
+| 2027-01-01 | 32 species to test, 128 the goal *(the set settled by “Each Kin and Element four times in the test set”)* | The kit is tried with 32 species; the goal stays 128 and the Void | 32 as the size of the game | the user | T131 |
 | 2027-01-01 | Every knot a real choice | Never the same effect twice in a knot; late upgrade knots set different skills against each other | trees as drawn until now | the review found both; the user agrees | T130 |
 | 2027-01-01 | The overworld waits | Springs, wild groups and the like are not built while battle, growth and inner world are worked on | a first guarded spring now | the user: irrelevant for the present work | T132 |
 | 2027-01-01 | Crafts rest for now | Smithing, arrays and breeding are not built on for now; nothing is deleted | cutting them | the user agrees with the review: the amount is the largest risk | T88, T92, T93 |

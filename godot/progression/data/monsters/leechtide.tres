@@ -13,5 +13,5 @@ kin = &"kin_swarm"
 element = &"elem_water"
 speed = 78
 first = &"strike"
-marks = Array[Dictionary]([{"name": "Nourishing", "on": {"strike": {"feed": 1, "feed_uses": 2}, "surge": {"feed": 1, "feed_uses": 2}}}, {"name": "Rich", "on": {"strike": {"feed": 1}, "surge": {"feed": 1}}}])
-mastery = {"name": "Feeding Tide", "text": "feeds once more a battle, and 2 AP more in the first turn of each Copy", "on": {"strike": {"more_feed_uses": 1}, "surge": {"more_feed_uses": 1}}, "effect": "trait", "value": "eager"}
+marks = Array[Dictionary]([{"name": "Clinging", "on": {"strike": {"slow": 10}, "surge": {"slow": 10}}}, {"name": "Draining", "on": {"strike": {"hits": 1}, "surge": {"hits": 1}}}, {"name": "Tide", "on": {"move": {"kind": "flight", "cost": 1}}, "speed": 1}])
+mastery = {"name": "Feeding Frenzy", "text": "fells an enemy Copy at once: all AP and all skills again", "effect": "trait", "value": "hunt"}

@@ -8,5 +8,5 @@ id = &"kin_scaled"
 display_name = "Scaled"
 special = "It comes from afar, in a straight line, and lands others behind itself."
 marks = Array[Dictionary]([{"name": "Running", "on": {"strike": {"run": 2}, "surge": {"run": 2}, "push": {"run": 2}, "pull": {"run": 2}}, "speed": 1}, {"name": "Coiling", "on": {"strike": {"behind": 1}, "surge": {"behind": 1}, "pull": {"behind": 1}}, "speed": 1}, {"name": "Rushing", "on": {"surge": {"rush": 2}}, "speed": 1}, {"name": "Slithering", "on": {"move": {"through": 1}}, "speed": 1}])
-passives = Array[StringName]([&"runfirst", &"smooth"])
+passives = Array[StringName]([&"runfirst"])
 masteries = Array[Dictionary]([{"name": "Endless Coil", "text": "every Strike, Surge, Push and Pull first runs 1, and every run goes over others", "on": {"strike": {"least_run": 1, "over": 1}, "surge": {"least_run": 1, "over": 1}, "push": {"least_run": 1, "over": 1}, "pull": {"least_run": 1, "over": 1}}}, {"name": "Strike from the Grass", "text": "every Strike and every Surge runs 2 squares first, or 2 further", "on": {"strike": {"run": 2}, "surge": {"run": 2}}}])

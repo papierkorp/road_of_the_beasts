@@ -13,5 +13,5 @@ kin = &"kin_winged"
 element = &"elem_water"
 speed = 53
 first = &"surge"
-marks = Array[Dictionary]([{"name": "Dancing", "on": {"push": {"turn": 1, "shape": "wide"}}, "speed": -1}, {"name": "Encore", "on": {"push": {"again": 1}}}])
+marks = Array[Dictionary]([{"name": "Dancing", "on": {"push": {"turn": 1, "shape": "wide"}}, "speed": -1}, {"name": "Flocking", "effect": "trait", "value": "smooth"}])
 mastery = {"name": "Flock", "text": "its Statue has a second Copy; its Copies have at most 3 HP and 1 AP less; 10 Speed more", "effect": "copies", "value": 1, "more": [{"effect": "speed", "value": 10}]}

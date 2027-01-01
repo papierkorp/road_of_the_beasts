@@ -111,7 +111,7 @@ func test_a_heavy_surge_costs_3_ap_and_takes_2_power() -> void:
 func test_what_an_attack_does_as_it_is_announced() -> void:
 	for case: Array in [
 			[&"abysskraken", "Grasping", Vector2i(3, 2), Vector2i(3, 3), 0],       # within 2, 1 closer
-			[&"abysskraken", "Longarmed", Vector2i(4, 4), Vector2i(4, 4), 0],      # beside it: nowhere closer to go
+			[&"abysskraken", "Grasping", Vector2i(4, 4), Vector2i(4, 4), 0],       # beside it: nowhere closer to go
 			[&"thunderdrum", "Drumming", Vector2i(2, 4), Vector2i(1, 4), 0],        # beside it, pushed 1
 			[&"nightcoil", "Constricting", Vector2i(3, 3), Vector2i(3, 3), 1],     # in it and beside it: held
 			[&"nightcoil", "Constricting", Vector2i(3, 2), Vector2i(3, 2), 0]]:     # in it, not beside it: a hold reaches no further
