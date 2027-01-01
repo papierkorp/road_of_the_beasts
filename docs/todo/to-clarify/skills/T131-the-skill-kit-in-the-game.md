@@ -11,6 +11,8 @@ One step, one commit; each leaves a game that runs.
 
 1. **16 more monsters first,** so that 32 can be tested, chosen from the groups of one fate; then the other 97. In pairs, with their upgrades and masteries; the nine that do not fit the kit get another own thing, eight stay as exceptions.
 
+2. **A guard for the kit:** one closed list of what the battle knows (effects, whom, when, how long); a test reports every word in the data that is not on it, so that a new one cannot slip in. What stands outside today (many passives and side effects of the older own things) goes onto a list of exceptions that may only get shorter.
+
 ## For the user to decide
 
 - **HP of Wood and “nothing heals”:** Lash, Heartwood and Graft raise the most HP and the present HP alike, so a wounded Copy gets back what a heal would give. Draft: keep it; each is limited to twice.

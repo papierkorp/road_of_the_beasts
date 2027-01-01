@@ -65,6 +65,8 @@ The effects: [battle.md §5](battle.md#5-skills).
 
 ## 4. Pools and Shapes
 
+**Growth never adds a rule to the battle.** Every mark, upgrade, passive, mastery and own thing is put together from what the battle knows, and can be said as one line: **what** (an effect of [battle.md §5](battle.md#5-skills)) · **on whom** · **when** · **how long or how often**. What needs more than that is dropped, or argued first as a change of the battle.
+
 **A pool** is what one Kin or one Element holds. The tree of a monster is drawn from the two of its own, and from its own thing; **never from those it does not have.**
 
 | In a pool | What it is |
