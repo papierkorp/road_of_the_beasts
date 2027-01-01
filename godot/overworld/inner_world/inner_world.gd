@@ -5,7 +5,8 @@ extends Control
 ## Homes and buildings have wishes (`InnerFengShui`, by the rules of the qi garden); a positive home opens the ⌂ entries
 ## of its monster and a second build (`Growth`, `_fits_for`). Land, homes, buildings and decoration are free, to try it;
 ## what acts on the vein is counted (`_owned`, `_springs`). `inner_talk` beside a monster opens its card (`GrowthCard`),
-## beside the Heart the list of all. A change that costs the tamer a rise is asked about first (`_save`). Reached with
+## beside the Heart the list of all. Who loses its home or the Heart loses what it chose with it (`Growth.at_risk`): that
+## counts when the build view is left, or at once outside of it, and is asked about first (`_count`). Reached with
 ## `inner_world` (or the pause menu) from the map and from a house and left the same way, back to where the tamer was.
 ## The land the world starts with is the child `Map` of `inner_world.tscn`, laid out in the editor: its `Ground`
 ## (`inner_tiles.tres`, a tile per ground of `GROUNDS`) says which squares are land, `Start` the tamer's square.
@@ -275,7 +276,9 @@ var _hand := {}
 var _blueprint := 0
 var _card: GrowthCard
 var _hint: Label
-## The world as it was last kept, to go back to when a change is not wanted.
+## Says in the build view how many would lose something.
+var _danger: Label
+## The world as it last counted (`_count`), to go back to: while building that from before.
 var _kept := {}
 
 
@@ -333,7 +336,6 @@ func _ready() -> void:
 	var start: Node2D = map.get_node_or_null("Start")
 	var at := Vector2i((start.position / TILE).floor()) if start != null else Vector2i.ZERO
 	_ensure_heart(at)
-	Growth.at_home(_tamer, _fits_for(_tamer))
 	_ground.refresh(_ground_layer)
 	_walker = Walker.new(_player, _fits)
 	_walker.pos = Walker.feet_of(_free_square(at))
@@ -346,10 +348,8 @@ func _ready() -> void:
 		_offers.append(_new_piece())
 	_card = GrowthCard.new()
 	if random_seed == 0:
-		_card.spar = func(team: Array) -> void:
-			if _lost_rises() == 0:
-				_keep()
-				NxSession.spar(get_tree(), team, _tamer, scene_file_path)
+		_card.spar = func(team: Array) -> void: _count(func() -> void:
+			NxSession.spar(get_tree(), team, _tamer, scene_file_path))
 	_card.fits_of = _fits_for
 	_card.place_of = _place_of
 	_card.at_heart = func() -> Dictionary:
@@ -360,10 +360,15 @@ func _ready() -> void:
 	_card.changed.connect(_save)
 	add_child(_card)
 	_pause.busy = func() -> bool: return _card.visible or _tool.kind != ""
-	_kept = _state()
+	var building := not _kept.is_empty()          # closed in the middle of it, with somebody about to lose
+	if not building:
+		_spare()
+		_apply()
 	_build_ui()
-	_show_view(false)
+	_enter_view(building)
 	_build_cheats()
+	if building:
+		_say("You were still building.")
 	if carried:
 		_keep()
 		_say("Your world is taken over. Its arrays are gone; every monster with a home has one of its own.")
@@ -403,6 +408,8 @@ func _build_ui() -> void:
 	top.add_child(_view_button)
 	for b: Button in top.get_children():
 		b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_danger = _plate(top)
+	_danger.add_theme_color_override("font_color", UiTheme.WARN)
 	_tool_label = _plate(top)
 	_tool_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tool_label.get_parent_control().size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -730,10 +737,9 @@ func _plate(parent: Node) -> Label:
 
 
 func _leave() -> void:
-	if _lost_rises() == 0:
-		_keep()
-	random_seed = 0
-	get_tree().change_scene_to_file(back)
+	_count(func() -> void:
+		random_seed = 0
+		get_tree().change_scene_to_file(back))
 
 
 ## Debug aids in the cheat menu: a random world to look at, and one's own again.
@@ -765,8 +771,16 @@ func _say(text: String) -> void:
 
 # ---------------------------------------------------------------- views
 
-## Switches between the walk view and the build view, which opens on the whole land.
+## Switches between the walk view and the build view. What was built counts when that is left.
 func _show_view(build: bool) -> void:
+	if _building and not build:
+		_count(_enter_view.bind(false))
+	else:
+		_enter_view(build)
+
+
+## The build view opens on the whole land.
+func _enter_view(build: bool) -> void:
 	_building = build
 	_choose("", "")
 	_view_button.text = "%s (%s)" % ["Walk around" if build else "Build", UiTheme.key_text(&"inner_view")]
@@ -839,6 +853,9 @@ func _process(delta: float) -> void:
 	_show_ghosts()
 	_info.text = _info_at(_hovered()) if _building and not _over_ui() else ""
 	_info.get_parent_control().visible = _info.text != ""
+	var risks := _risks(_seen()).size() if _building else 0
+	_danger.text = "In danger: %d" % risks
+	_danger.get_parent_control().visible = risks > 0
 	var near := {} if _building or _card.visible else _talk_to()
 	_hint.get_parent_control().visible = not near.is_empty()
 	if not near.is_empty():
@@ -1265,6 +1282,7 @@ func _send_away(home: Dictionary) -> void:
 ## Lantern.
 func _settle(home: Dictionary, who: Dictionary) -> void:
 	home.own = who
+	_looks.clear()                                # they know who lives where
 	var element := InnerFengShui.element_of(home)
 	if element >= 0 and not _owned.has(QiVeinRules.LANTERN + element):
 		_gain(QiVeinRules.LANTERN + element)
@@ -1331,15 +1349,89 @@ func _roomy(home: Dictionary, p: Vector2) -> bool:
 
 # ---------------------------------------------------------------- growing
 
-## What helps `g` now (`fits` of `Growth`). The tamer has a rise by a Pavilion that stands, and another if one is positive.
-func _fits_for(g: Dictionary) -> Dictionary:
+## What helps `g` (`fits` of `Growth`) as everything stands in `look`. The tamer has a rise by a Pavilion that stands, and
+## another if one is positive.
+func _fits_for(g: Dictionary, look := _look()) -> Dictionary:
 	if Growth.is_tamer(g):
-		var pavilions := _things.filter(func(t: Dictionary) -> bool: return t.id == "pavilion")
-		return {harmony = int(not pavilions.is_empty()) + int(pavilions.any(_is_positive))}
+		var pavilions: Array = look.stand.filter(func(s: Dictionary) -> bool: return s.thing.id == "pavilion")
+		return {harmony = int(not pavilions.is_empty()) + int(pavilions.any(func(s: Dictionary) -> bool: return s.state.mood > 0))}
 	if g.get("heart", false):
 		return Growth.HEART_FITS
-	var home := _home_of(g)
-	return {home = not home.is_empty() and _is_positive(home)}
+	return {home = look.stand.any(func(s: Dictionary) -> bool: return is_same(s.thing.get("own"), g) and s.state.mood > 0)}
+
+
+## Who would lose something if all stayed as in `look`: {who, n (`Growth.at_risk`)}.
+func _risks(look := _look()) -> Array:
+	return _growing().map(func(g: Dictionary) -> Dictionary: return {who = g, n = Growth.at_risk(g, _fits_for(g, look))}).filter(
+			func(r: Dictionary) -> bool: return r.n > 0)
+
+
+## The world counts as it stands, and then `then` is done. Asks first if somebody loses something by it.
+func _count(then := Callable()) -> void:
+	var risks := _risks()
+	if not risks.is_empty():
+		_ask(risks, then)
+		return
+	_apply()
+	_keep()
+	if then.is_valid():
+		then.call()
+
+
+## What helps everyone now is what it has: who is at risk loses it.
+func _apply() -> void:
+	for g: Dictionary in _growing():
+		Growth.at_home(g, _fits_for(g))
+	_kept = _state()
+
+
+## Who is at risk in a world read that nobody was building learned before this rule, or its world was taken over from an older
+## build, and had no fair chance: it loses nothing until its home has helped it once.
+func _spare() -> void:
+	for r: Dictionary in _risks():
+		r.who.spared = true
+
+
+## Names who loses what: go on, go back to the world as it last counted, or, in the build view, build on.
+func _ask(risks: Array, then: Callable) -> void:
+	_painting = false
+	var lines: Array[String] = []
+	var who := risks.filter(func(r: Dictionary) -> bool: return not Growth.is_tamer(r.who)).map(func(r: Dictionary) -> String:
+		return "%s (%d)" % [Growth.name_of(r.who), r.n])
+	if not who.is_empty():
+		lines.append("Without a positive home or the Heart, all choices are lost and made anew:\n" + ", ".join(who))
+	if Growth.is_tamer(risks[0].who):
+		lines.append("Without its Pavilion the tamer loses %d %s, the last learned first." % [risks[0].n, "rise" if risks[0].n == 1 else "rises"])
+	var ask := ConfirmationDialog.new()
+	ask.theme = theme
+	ask.title = "Lose what was learned?"
+	ask.dialog_text = "\n\n".join(lines)
+	ask.dialog_autowrap = true
+	ask.min_size = Vector2i(860, 0)
+	ask.ok_button_text = "Go on"
+	ask.confirmed.connect(func() -> void:
+		ask.queue_free()
+		_card.close()
+		_apply()
+		_keep()
+		if then.is_valid():
+			then.call())
+	var undo := func() -> void:
+		ask.queue_free()
+		_card.close()
+		_lay_state(_kept)
+		_keep()
+		_enter_view(false)
+	if _building:
+		ask.cancel_button_text = "Keep building"
+		ask.canceled.connect(ask.queue_free)
+		ask.add_button("Take all changes back", true).pressed.connect(undo)
+	else:
+		ask.cancel_button_text = "Undo"
+		ask.canceled.connect(undo)
+	add_child(ask)
+	ask.popup_centered()
+	ask.get_cancel_button().grab_focus()          # the key that confirms loses nothing
 
 
 # ---------------------------------------------------------------- feng shui
@@ -1431,10 +1523,11 @@ func _show_who(g: Dictionary) -> void:
 
 ## Puts the tamer beside `g`.
 func _go_to(g: Dictionary) -> void:
-	var at := Vector2i((_home_of(g).figure.position / _t).floor())
-	_walker.pos = Walker.feet_of(_free_square(at + Vector2i.DOWN))
-	_player.position = Glide.on_pixels(_walker.pos * _t * _walk_zoom, get_viewport()) / _walk_zoom
-	_show_view(false)
+	_count(func() -> void:
+		var at := Vector2i((_home_of(g).figure.position / _t).floor())
+		_walker.pos = Walker.feet_of(_free_square(at + Vector2i.DOWN))
+		_player.position = Glide.on_pixels(_walker.pos * _t * _walk_zoom, get_viewport()) / _walk_zoom
+		_enter_view(false))
 
 
 func _place_of(g: Dictionary) -> String:
@@ -1471,38 +1564,6 @@ func _talk_to() -> Dictionary:
 
 func _open_heart() -> void:
 	_card.open_list("The Heart of the World", _growing())
-
-
-## How many rises already spent a change of the home would take from the tamer (its Pavilion). None: what the home gives now
-## is applied.
-func _lost_rises() -> int:
-	var fits := _fits_for(_tamer)
-	var lost := maxi(0, -Growth.left(_tamer, fits))
-	if lost == 0:
-		Growth.at_home(_tamer, fits)
-	return lost
-
-
-## Asks before the tamer loses rises. Undo restores the whole previous layout.
-func _ask(lost: int) -> void:
-	_painting = false
-	var ask := ConfirmationDialog.new()
-	ask.theme = theme
-	ask.title = "Change the home?"
-	ask.dialog_text = "The tamer loses %d spent Pavilion rise(s), the last learned first." % lost
-	ask.ok_button_text = "Go on"
-	ask.cancel_button_text = "Undo"
-	ask.confirmed.connect(func() -> void:
-		Growth.at_home(_tamer, _fits_for(_tamer))
-		_card.close()
-		_keep()
-		ask.queue_free())
-	ask.canceled.connect(func() -> void:
-		_card.close()
-		_lay_state(_kept)
-		ask.queue_free())
-	add_child(ask)
-	ask.popup_centered()
 
 
 ## The Heart stands from the start: where it is missing it is laid on the nearest squares with room.
@@ -1890,8 +1951,18 @@ func _draw_signs() -> void:
 		QiDrawing.card(_signs, Vector2.ZERO, qi.board, s.home, s.state)
 		QiDrawing.base = Transform2D.IDENTITY
 		_signs.draw_set_transform_matrix(QiDrawing.base)
+		var who: Dictionary = _tamer if s.thing.id == "pavilion" else s.thing.own
+		if not who.is_empty() and Growth.at_risk(who, _fits_for(who, qi)) > 0:
+			_draw_danger(middle + Vector2(r.size.x, -r.size.y) * QiDrawing.CELL / 2.0 + Vector2(20, 0))
 		var title: String = Growth.name_of(s.thing.own) if not s.thing.own.is_empty() else def_of(s.thing.id).name
 		QiDrawing.words(_signs, middle - Vector2(0, 41.0 * wide + 8.0), title, 30, UiTheme.INK)
+
+
+## The mark at a home whose monster would lose its choices, and at a Pavilion if the tamer would lose rises.
+func _draw_danger(at: Vector2) -> void:
+	_signs.draw_circle(at, 34.0, UiTheme.PAPER_LIGHT)
+	_signs.draw_circle(at, 29.0, UiTheme.CINNABAR)
+	QiDrawing.words(_signs, at + Vector2(0, 15), "!", 44, UiTheme.PAPER_LIGHT)
 
 
 ## Where a vein leaves: its way out with its strength, in the colour of its Element.
@@ -1983,6 +2054,9 @@ func _info_at(c: Vector2i) -> String:
 			out += "\nNobody lives here."
 		elif thing.id == "home":
 			out += "\n⌂ entries and a second build: %s. %d choices left." % ["open" if stand.state.mood > 0 else "shut", Growth.left(thing.own)]
+			var risk := Growth.at_risk(thing.own, _fits_for(thing.own, qi))
+			if risk > 0:
+				out += "\nIn danger: loses all %d choices when you stop building." % risk
 			if _learns(thing):
 				out += "\n%s in the list of the home." % _catch_up_text()
 		return out
@@ -2155,6 +2229,7 @@ func _load(path := SAVE, old_path := OLD_SAVE) -> bool:
 	var s := _read(path, SAVE_VERSION)
 	if not s.is_empty():
 		_lay_state(s)
+		_kept = s.get("before", {})
 		return true
 	s = _read(old_path, OLD_VERSION)
 	if s.is_empty():
@@ -2235,6 +2310,7 @@ func _kept_monster(g: Dictionary) -> Dictionary:
 ## Lays the world `s` (`_state`) in place of the one that is there.
 func _lay_state(s: Dictionary) -> void:
 	s = s.duplicate(true)
+	_looks.clear()
 	for t: Dictionary in _things.duplicate():
 		_drop(t)
 	for f in _fences:
@@ -2304,24 +2380,26 @@ func _state() -> Dictionary:
 	}.duplicate(true)
 
 
-## After every change: keeps the world, or asks first when the change costs the tamer a rise.
+## After every change: while building it is only written down, else it counts.
 func _save() -> void:
-	var lost := _lost_rises()
-	if lost == 0:
+	if _building:
 		_keep()
 	else:
-		_ask(lost)
+		_count()
 
 
-## Writes the world as it is; a random one is only remembered.
+## Writes the world as it is, but for a random one. While somebody would lose something, `before` holds the world as it last
+## counted: read again, it is still being built (`_ready`).
 func _keep() -> void:
-	_kept = _state()
 	if random_seed == 0:
 		_write()
 
 
 func _write(path := SAVE) -> void:
+	var s := _state()
+	if not _risks().is_empty():
+		s.before = _kept
 	var cfg := ConfigFile.new()
-	for key: String in _kept:
-		cfg.set_value("land", key, _kept[key])
+	for key: String in s:
+		cfg.set_value("land", key, s[key])
 	cfg.save(path)

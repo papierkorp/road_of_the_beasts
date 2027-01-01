@@ -160,7 +160,7 @@ func _fill_table(parent: Control, all: Array) -> void:
 		grid.add_child(UiTheme.label("" if tamer else _kind(g), UiTheme.SMALL))
 		grid.add_child(UiTheme.label(Growth.rank_of(g), UiTheme.SMALL))
 		grid.add_child(UiTheme.label("" if tamer else NxContent.TALENT_NAMES[g.talent - 1], UiTheme.SMALL))
-		grid.add_child(UiTheme.label("%d / %d" % [Growth.left(g, fits), Growth.total(g, fits)], UiTheme.TEXT_SIZE, UiTheme.ACCENT))
+		grid.add_child(UiTheme.label("%d / %d" % [maxi(0, Growth.left(g, fits)), Growth.total(g, fits)], UiTheme.TEXT_SIZE, UiTheme.ACCENT))
 		grid.add_child(UiTheme.label(_learned(g), UiTheme.SMALL))
 		var place := UiTheme.label(place_of.call(g), UiTheme.SMALL, UiTheme.DIM, true)
 		place.custom_minimum_size.x = 250
@@ -656,7 +656,7 @@ func _leaf(g: Dictionary, size: float) -> Control:
 
 ## What it has left: rises of the tamer, choices of a monster.
 func _rises(g: Dictionary, fits: Dictionary) -> String:
-	return "%d of %d %s left" % [Growth.left(g, fits), Growth.total(g, fits), "rises" if Growth.is_tamer(g) else "choices"]
+	return "%d of %d %s left" % [maxi(0, Growth.left(g, fits)), Growth.total(g, fits), "rises" if Growth.is_tamer(g) else "choices"]
 
 
 func _kind(g: Dictionary) -> String:

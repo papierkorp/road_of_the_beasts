@@ -7,9 +7,8 @@
 
 ## To do
 
-1. **Who loses its home loses its choices:** on leaving the build view, after a question; the Heart alike. Being built in a copy, `/var/tmp/rotb_homeloss/proj`. Until it is in, what was chosen stays.
-2. **Look through** T86, T90, T91, T93, T107 and T127: homes of 8 squares, arrays, zones, landmarks and the two keys of the ⌂ entries no longer hold.
-3. **Later, when the overworld is worked on:** a guarded spring that stands in the stock after the battle is won, and small finds that give strength.
+1. **Look through** T86, T90, T91, T93, T107 and T127: homes of 8 squares, arrays, zones, landmarks and the two keys of the ⌂ entries no longer hold.
+2. **Later, when the overworld is worked on:** a guarded spring that stands in the stock after the battle is won, and small finds that give strength.
 
 ## To confirm (chosen without the user)
 
@@ -20,12 +19,14 @@
 - **Stock:** each further home brings a Bend or a Fork, the first monster of an Element its Lantern, a home a missing Relic it likes.
 - **Controls:** in the build view a click lifts anything, `E` over a home says who lives there, over the Heart opens the list; a home set on another changes places with it.
 - **Wishes of a home cannot be drawn anew;** those of a building can, to test.
+- **Who loses its home:** only who holds a ⌂ entry in either build loses anything; both builds are emptied; “Take all changes back” also takes back finds and choices made since building began; worlds from before the rule are spared until the home has helped once.
 - **Void** likes the plain vein.
 
 ## Known weaknesses
 
 - Free test monsters give every Lantern soon, so little is scarce yet; a building brings no Lantern.
 - No undo and no legend of the signs, unlike the prototype; names and signs are small in a large world.
-- An old world taken over starts crowded, and its Pavilion, with wishes drawn anew, may lose the tamer its last rise without a question.
+- An old world taken over starts crowded.
+- **Ways round the loss of choices:** “Undo last choice” is free, so a monster can be built anew without ⌂ entries before it moves out; catching up works at a home that is positive only for a moment of building.
 
 **Done when:** the user has played it in the inner world, the points are confirmed or changed.

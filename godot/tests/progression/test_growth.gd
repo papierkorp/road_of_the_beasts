@@ -81,7 +81,7 @@ func test_an_upgrade_may_bring_speed() -> void:
 	assert_str(NxContent.node_text(e.node)).contains("-2 Speed")
 
 
-func test_the_home_opens_its_entries_and_what_was_chosen_stays() -> void:
+func test_the_home_opens_its_entries_and_without_it_all_choices_go() -> void:
 	var g := Growth.fresh(&"emberfang", _dice(), 12)
 	var homes := 0
 	for knot: Dictionary in g.tree:
@@ -97,8 +97,17 @@ func test_the_home_opens_its_entries_and_what_was_chosen_stays() -> void:
 		Growth.tree_take(g, chosen, Growth.HEART_FITS)
 	assert_array([homes, g.choices.size(), Growth.left(g)]).is_equal([4, 12, 0])
 	assert_int(NxBuild.monster(g).skills.size()).is_equal(4)
-	Growth.trim(g)
-	assert_int(g.choices.size()).is_equal(12)
+	Growth.change_build(g)                                         # either build counts, and both are lost
+	Growth.tree_take(g, g.tree[0].entries[0])
+	assert_array([Growth.at_risk(g, {home = true}), Growth.at_risk(g, {home = false})]).is_equal([0, 13])
+	g.spared = true                                                # learned before the rule
+	Growth.at_home(g, {home = false})
+	assert_int(g.other.choices.size()).is_equal(12)
+	Growth.at_home(g, {home = true})
+	Growth.at_home(g, {home = false})
+	assert_array([g.choices, g.has("other"), g.has("spared"), Growth.left(g)]).is_equal([[], false, false, 12])
+	Growth.follow(g, 0)                                            # no ⌂ entry: nothing to lose
+	assert_int(Growth.at_risk(g, {home = false})).is_equal(0)
 
 
 func test_two_builds_choose_in_one_tree_and_need_a_home_that_fits() -> void:

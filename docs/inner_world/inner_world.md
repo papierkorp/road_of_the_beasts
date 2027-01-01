@@ -106,12 +106,14 @@ How they are built and whether they have levels: not defined (T91).
 ### Growing at Home
 
 - **Speaking to a monster** opens its card with its stats and its [tree](../battle/monsters.md#6-growth), where its choices are made. **The Heart** lists the tamer and every monster, those on the pasture too, and leads to the card, to where a monster lives, or to its side. There one to three residents and the tamer can fight a practice battle against opponents of their ranks.
-- **A positive home** (a trial) opens every ⌂ entry of its monster's tree and a second build, changed at its card ([monsters.md §6](../battle/monsters.md#6-growth)). A neutral or negative one opens neither; what was chosen stays.
+- **A positive home** (a trial) opens every ⌂ entry of its monster's tree and a second build, changed at its card ([monsters.md §6](../battle/monsters.md#6-growth)). A neutral or negative one opens neither.
+- **Without a positive home or the Heart** a monster that holds a ⌂ entry in one of its builds loses all choices of both; its rank stays and it chooses anew. Going from one to the other loses nothing.
+- **It counts when the build view is left,** outside of it at once. Until then everything can be rearranged, and a mark shows who is in danger. The game names who would lose what and asks: go on, keep building, or take all changes back.
 - **Catch up:** a positive home brings its monster up to High of the stage before the tamer's, when the player says so; its choices stay to be made.
-- **The Heart binds one monster:** without any home it has every ⌂ entry and two builds.
+- **The Heart binds one monster:** without any home it has every ⌂ entry and two builds, until it is released.
 - **Trial hatching:** the species of one of the two monsters at a Pagoda at random. The hatchling goes to pasture.
 - **What a positive building gives** apart from the Pavilion: not defined (T91).
-- **The bond of the tamer:** without its Pavilion it forgets what it learned last. The game asks before, and the change can be undone.
+- **The bond of the tamer:** without its Pavilion it forgets what it learned last, at the same moment and after the same question.
 - **A building may stand several times,** at a price that does not rise.
 
 ## 6. What Opens When

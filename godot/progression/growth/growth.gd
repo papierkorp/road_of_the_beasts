@@ -7,6 +7,7 @@ extends RefCounted
 ## which of its two builds it has now, other: the other one {choices, preset}, heart: it is bound to the Heart of the World}.
 ## The tamer: {tamer = true, rank: its steps from 0, skills: learned, nodes: id → "", rises: both in the order learned, carried: the
 ## skills it takes into a battle, harmony: the rises its Pavilion gives}.
+## Both: spared: it loses nothing (`at_risk`) until its home has helped it once; for what was learned before that rule.
 ## `fits` is what helps now. A monster: `home`, whether it lives in a positive one or at the Heart; the tamer: `harmony`.
 ## {} where nobody asks for a home (the battle setup, wild ones).
 
@@ -128,6 +129,8 @@ static func tree_take(g: Dictionary, entry: Dictionary, fits := {}) -> void:
 	if tree_why(g, entry, fits) == "":
 		g.choices.append(entry)
 		g.erase("preset")                     # chosen by hand from here on
+		if entry.has("home"):
+			g.erase("spared")
 
 
 static func tree_undo(g: Dictionary) -> void:
@@ -191,6 +194,32 @@ static func random_monster(species: StringName, rank: int, rng: RandomNumberGene
 	return g
 
 
+# ---------------------------------------------------------------- without the home
+
+## How much `g` loses if what helps it stays at `fits`. A monster that holds a ⌂ entry in one of its builds loses every choice of
+## both without a positive home or the Heart; the tamer the rises it has spent beyond what its Pavilion gives.
+static func at_risk(g: Dictionary, fits: Dictionary) -> int:
+	if g.has("spared"):
+		return 0
+	if is_tamer(g):
+		return maxi(0, -left(g, fits))
+	var all: Array = g.choices + g.get("other", {choices = []}).choices
+	return 0 if fits.home or not all.any(func(e: Dictionary) -> bool: return e.has("home")) else all.size()
+
+
+## What helps `g` is `fits` from now on: takes what is `at_risk`, the last rises of the tamer first.
+static func at_home(g: Dictionary, fits: Dictionary) -> void:
+	if at_risk(g, fits) > 0 and not is_tamer(g):
+		g.choices.clear()
+		for key in ["preset", "other", "build"]:
+			g.erase(key)
+	if left(g, fits) >= 0 if is_tamer(g) else fits.home:
+		g.erase("spared")
+	if is_tamer(g) and not g.has("spared"):
+		g.harmony = fits.harmony
+		_trim_tamer(g)
+
+
 # ---------------------------------------------------------------- the tamer
 
 static func fresh_tamer(rank := 0) -> Dictionary:
@@ -250,15 +279,9 @@ static func learn_skill(t: Dictionary, id: StringName, fits := {}) -> void:
 ## Skills and upgrades share the Pavilion's budget. Remember their interleaved learning order.
 static func _record_rise(t: Dictionary, id: String, fits: Dictionary) -> void:
 	t.get_or_add("rises", []).append(id)
+	t.erase("spared")
 	if fits.has("harmony"):
 		t.harmony = fits.harmony
-
-
-## Without its Pavilion the tamer loses the rises it gave.
-static func at_home(t: Dictionary, fits: Dictionary) -> void:
-	t.harmony = fits.harmony
-	if left(t) < 0:
-		_trim_tamer(t)
 
 
 ## Forgets everything: every rise is free again.

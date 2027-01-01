@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Homes, buildings and the qi vein in the inner world, what a positive home opens, the stock, the question before the
-## tamer loses rises and keeping (docs/inner_world/inner_world.md), in the scene itself, on a bare land. A seed is set, so
+## Homes, buildings and the qi vein in the inner world, what a positive home opens and what is lost without it, the stock
+## and keeping (docs/inner_world/inner_world.md), in the scene itself, on a bare land. A seed is set, so
 ## that the player's own world is neither read nor kept.
 
 const FIRE := 0
@@ -151,16 +151,189 @@ func test_a_positive_home_opens_every_home_entry_and_the_second_build() -> void:
 	_piece(QiVeinRules.LANTERN + FIRE, Vector2i(4, 5))
 	assert_that(_w._fits_for(g)).is_equal({home = true})
 	assert_str(Growth.why_one_build(_w._fits_for(g))).is_empty()
-	for knot: Dictionary in g.tree:
-		var at_home: Array = knot.extra.filter(func(e: Dictionary) -> bool: return e.has("home"))
-		Growth.tree_take(g, at_home[0] if not at_home.is_empty() else knot.entries[0], _w._fits_for(g))
+	_choose_all(g)
 	assert_int(g.choices.filter(func(e: Dictionary) -> bool: return e.has("home")).size()).is_equal(4)
-	_move(h, Vector2i(15, 10))
-	assert_that(_w._fits_for(g)).is_equal({home = false})
-	assert_int(g.choices.size()).is_equal(12)                            # what was learned stays
 	_w._send_away(h)
+	assert_that(_w._fits_for(g)).is_equal({home = false})
 	g.heart = true
 	assert_that(_w._fits_for(g)).is_equal(Growth.HEART_FITS)
+
+
+# ---------------------------------------------------------------- what is lost without the home
+
+## Chooses all twelve, the ⌂ entries where there are any.
+func _choose_all(g: Dictionary) -> void:
+	for knot: Dictionary in g.tree:
+		var at_home: Array = knot.extra.filter(func(e: Dictionary) -> bool: return e.has("home"))
+		Growth.tree_take(g, at_home[0] if not at_home.is_empty() else knot.entries[0], Growth.HEART_FITS)
+
+
+## A positive home above the vein, whose monster has chosen all twelve there; it counts.
+func _good_home(x := 6) -> Dictionary:
+	if _w._thing_at(Vector2i(4, 5)).is_empty():
+		_piece(QiVeinRules.LANTERN + FIRE, Vector2i(4, 5))
+	var h := _home(Vector2i(x, 3), _wishes("strong", "foreign"))
+	assert_int(_state_of(h).mood).is_equal(1)
+	_choose_all(h.own)
+	_w._save()
+	return h
+
+
+func _answer(text: String) -> void:
+	var ask: ConfirmationDialog = _questions()[0]
+	var row := ask.get_ok_button().get_parent()
+	for b: Node in row.get_children():
+		if b is Button and b.text == text:
+			b.pressed.emit()
+			return
+	fail("no answer " + text)
+
+
+func test_a_lost_home_counts_when_the_build_view_is_left() -> void:
+	var h := _good_home()
+	var g: Dictionary = h.own
+	Growth.change_build(g)
+	Growth.tree_take(g, g.tree[0].entries[0])
+	_w._save()
+	_w._show_view(true)
+	_move(h, Vector2i(15, 10))
+	assert_array([_questions().size(), g.choices.size(), _w._risks().size()]).is_equal([0, 1, 1])
+	_w._process(0.0)
+	assert_str(_w._danger.text).is_equal("In danger: 1")
+	_w._show_view(false)
+	assert_int(_questions().size()).is_equal(1)
+	assert_str(_questions()[0].dialog_text).contains("%s (13)" % Growth.name_of(g))
+	_answer("Keep building")
+	assert_array([_w._building, _questions().size(), g.other.choices.size()]).is_equal([true, 0, 12])
+	_w._show_view(false)
+	_answer("Go on")
+	assert_array([_w._building, g.choices, g.has("other"), g.rank, Growth.left(g)]).is_equal([false, [], false, 12, 12])
+	assert_str(Growth.why_one_build(_w._fits_for(g))).is_not_empty()
+	_w._show_view(true)
+	_w._show_view(false)
+	assert_int(_questions().size()).is_equal(0)
+
+
+func test_the_changes_can_be_taken_back_to_where_building_began() -> void:
+	var h := _good_home()
+	var kept := _w._state()
+	_w._show_view(true)
+	_move(h, Vector2i(15, 10))
+	_w._put({id = "table"}, Vector2i(10, 9))
+	_w._save()
+	_w._send_away(h)
+	_w._save()
+	_w._show_view(false)
+	_answer("Take all changes back")
+	assert_bool(_w._state() == kept).is_true()
+	assert_array([_w._building, _w._risks().size(), _w._homes()[0].own.choices.size()]).is_equal([false, 0, 12])
+	assert_that(_w._fits_for(_w._homes()[0].own)).is_equal({home = true})
+
+
+func test_moving_freely_and_back_or_to_another_positive_home_costs_nothing() -> void:
+	var a := _good_home()
+	var g: Dictionary = a.own
+	_w._show_view(true)
+	_move(a, Vector2i(15, 10))
+	_move(a, Vector2i(6, 4))                                              # back
+	assert_that(a.at).is_equal(Vector2i(6, 3))
+	var b := _w._put({id = "home", wishes = _wishes("strong", "foreign")}, Vector2i(6, 6))
+	_choose(b, InnerWorld.FROM_HOME)
+	assert_bool(is_same(b.own, g)).is_true()
+	_w._show_view(false)
+	assert_array([_questions().size(), _w._building, g.choices.size()]).is_equal([0, false, 12])
+
+
+func test_heart_and_positive_home_follow_each_other_freely() -> void:
+	var h := _good_home()
+	var g: Dictionary = h.own
+	_w._show_view(true)                                                   # from the home to the Heart
+	g.heart = true
+	_w._save()
+	_choose(h, InnerWorld.SEND_AWAY)
+	_w._show_view(false)
+	assert_array([_questions().size(), g.choices.size()]).is_equal([0, 12])
+	_w._show_view(true)                                                   # and back, released first
+	g.erase("heart")
+	_w._save()
+	assert_int(_w._risks().size()).is_equal(1)
+	_choose(h, InnerWorld.FROM_PASTURE)
+	_w._show_view(false)
+	assert_array([_questions().size(), g.choices.size()]).is_equal([0, 12])
+
+
+func test_a_release_from_the_heart_asks_at_once_outside_the_build_view() -> void:
+	var g := Growth.fresh(&"emberfang", _w._rng, 12)
+	g.heart = true
+	_w._pasture.append(g)
+	_choose_all(g)
+	_w._save()
+	g.erase("heart")
+	_w._save()
+	_answer("Undo")
+	g = _w._pasture[0]
+	assert_array([g.heart, g.choices.size(), _questions().size()]).is_equal([true, 12, 0])
+	g.erase("heart")
+	_w._save()
+	_answer("Go on")
+	assert_array([g.choices.size(), g.rank]).is_equal([0, 12])
+
+
+func test_who_holds_no_home_entry_keeps_its_choices() -> void:
+	var h := _home(Vector2i(6, 3))
+	Growth.follow(h.own, 0)
+	_w._save()
+	_w._show_view(true)
+	_choose(h, InnerWorld.SEND_AWAY)
+	_w._show_view(false)
+	assert_array([_questions().size(), _w._pasture[0].choices.size()]).is_equal([0, 12])
+
+
+## Closed in the middle of building: nothing is lost, and the question still comes, with the way back.
+func test_a_world_closed_while_building_is_still_being_built() -> void:
+	var h := _good_home()
+	var counted := _w._state()
+	_w._show_view(true)
+	_move(h, Vector2i(15, 10))
+	var path := _file()
+	_w._write(path)
+	assert_bool(_w._load(path, "user://none.cfg")).is_true()
+	DirAccess.remove_absolute(path)
+	assert_bool(_w._kept == counted).is_true()
+	assert_array([_w._homes()[0].at, _w._homes()[0].own.choices.size(), _w._risks().size()]).is_equal([Vector2i(15, 9), 12, 1])
+	_w._show_view(false)
+	_answer("Take all changes back")
+	assert_bool(_w._state() == counted).is_true()
+	_w._write(path)                                                       # where nobody is in danger nothing is kept beside it
+	assert_bool(InnerWorld._read(path, InnerWorld.SAVE_VERSION).has("before")).is_false()
+	DirAccess.remove_absolute(path)
+
+
+## What was learned before the rule is spared until the home has helped once.
+func test_who_learned_before_the_rule_loses_only_what_it_had_since() -> void:
+	var h := _home(Vector2i(15, 9), _wishes("strong", "foreign"))
+	var g: Dictionary = h.own
+	_choose_all(g)
+	var t := _w._tamer
+	t.harmony = 2
+	Growth.learn_skill(t, &"nudge")
+	Growth.learn_skill(t, &"raise_rock")
+	_w._spare()
+	_w._count()
+	assert_array([_questions().size(), g.choices.size(), g.has("spared"), t.skills.size(), t.has("spared")]).is_equal([0, 12, true, 2, true])
+	_piece(QiVeinRules.LANTERN + FIRE, Vector2i(4, 5))
+	_w._show_view(true)
+	_move(h, Vector2i(6, 4))                                              # a positive home now, and a Pavilion
+	_w._put({id = "pavilion"}, Vector2i(15, 1))
+	_w._show_view(false)
+	assert_bool(g.has("spared") or t.has("spared")).is_false()
+	_w._show_view(true)
+	_move(h, Vector2i(15, 10))
+	_w._remove(Vector2i(15, 1))
+	_w._show_view(false)
+	assert_array(_w._risks().map(func(r: Dictionary) -> int: return r.n)).is_equal([1, 12])
+	_answer("Go on")
+	assert_array([g.choices.size(), t.skills]).is_equal([0, [&"nudge"]])
 
 
 func test_homes_change_places_and_residents_change_homes() -> void:
@@ -261,8 +434,12 @@ func test_a_lost_pavilion_rise_asks_before_trimming_the_tamer() -> void:
 	Growth.learn(g, NxContent.tamer_nodes().filter(func(n: Dictionary) -> bool: return n.id == "p_first")[0], fits)
 	_w._save()
 	assert_int(Growth.spent(g)).is_equal(3)
+	_w._show_view(true)
 	_move(b, Vector2i(15, 10))
+	assert_array([_questions().size(), Growth.spent(g)]).is_equal([0, 3])
+	_w._show_view(false)
 	assert_int(_questions().size()).is_equal(1)
+	assert_str(_questions()[0].dialog_text).contains("loses 1 rise,")
 	_questions()[0].confirmed.emit()
 	assert_int(Growth.spent(g)).is_equal(2)
 	assert_int(Growth.left(g)).is_equal(0)

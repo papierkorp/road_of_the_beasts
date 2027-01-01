@@ -25,14 +25,15 @@ State of 2027-01-01 on `main`, nothing pushed. Read T132 first, then T131, T130 
 - **The Qi Garden** is the feng shui of the inner world (T132), built, not played. “Find (trial)” stands for the overworld.
 - **Prototypes:** Qi Garden and qi vein (Overworld), Skill Kit (main menu); nothing reads them.
 - **An [independent review](analyses/2027-01-01-independent-design-review.md)** is answered: growth stays tied to the home, 32 species to test, 128 the goal ([decisions.md](decisions.md)).
-- **Being built, each in a copy outside the repo:** knots with real choices, upgrades of learned skills and talent 2, 3, 4 (`/var/tmp/rotb_knots`, T130); who loses its home loses its choices (`/var/tmp/rotb_homeloss`, T132).
+- **Who loses its home loses its choices** is built (T132), not played.
+- **Being built in a copy outside the repo:** knots with real choices, upgrades of learned skills and talent 2, 3, 4 (`/var/tmp/rotb_knots`, T130).
 - **The overworld waits** until battle, growth and inner world stand.
 - **Without effect for now:** Training Ground, Lotus Pool and very good feng shui give a monster nothing (T127, T130).
 - **World:** eight regions as landscapes; seven apes, Emberscorpions and Dustcentipedes have stand-in bodies and pictures, their prompts are written (T128).
 - **Measured:** S090, the effects of the kit on one Surge, in a copy. Nothing earlier compares with the present state.
-- **Godot 4.8 headless:** gdUnit 288 of 288.
+- **Godot 4.8 headless:** gdUnit 296 of 296.
 - **Next, in this order:**
-  1. **Agent:** check, join and bring over the two builds above (T130, T132).
+  1. **Agent:** check and bring over the build above (T130).
   2. **User:** about ten Random Battles, half at rank 3 and half at rank 12, several with the same team (T131, T127, T123); the inner world with the vein (T132).
   3. **User:** the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
   4. **Agent:** after the battles 16 more monsters for the test; the tamer for the new system, with the user; the free step after an announcement in the hint of the battle (T131, T127).
