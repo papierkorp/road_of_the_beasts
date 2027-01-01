@@ -7,6 +7,7 @@
 
 ## To do
 
+0. **Being built:** everything that changes a skill is a mark, three pots, eight basic skills, own things as marks; body knots with a choice; signs of states on the board; Skill Kit and Overview with them.
 One step, one commit; each leaves a game that runs.
 
 1. **Own things for the other 102 species,** in pairs, with upgrades and masteries, from the kit; the first ones until each Kin and Element stands four times.
@@ -14,6 +15,12 @@ One step, one commit; each leaves a game that runs.
 2. **Usurp** is the last exception of the kit (`progression/definitions/nx_kit.gd`, guarded by a test).
 
 3. **Species without an own thing:** the late upgrade knot has one open entry in about 64 % of Common trees.
+
+## For the user to decide
+
+- **Prices besides AP** for marks: 1 HP, Movement, AP of the next turn. Each a new rule of the battle; the own Copy is decided. Draft: 1 HP and AP of the next turn.
+- **A Surge that waits a turn longer** and is stronger for it: a new rule of the battle. Draft: yes; never one that waits less.
+- **At most three marks on a card:** a trial, to be decided after playing.
 
 ## To confirm (chosen without the user)
 
