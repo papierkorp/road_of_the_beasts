@@ -47,6 +47,9 @@ const LOOKS: Array[StringName] = [&"meadow", &"snow", &"desert", &"mountain"]
 ## The look of a board while a battle does not know its region, and of a look without a picture.
 const LOOK_DEFAULT := &"meadow"
 const BLOCK_SIZE := 0.84         # the width of the picture of a Block against a square
+## The depth round what is left of the board, and how long a ring takes to break and sink.
+const DEPTH := Color(0.045, 0.06, 0.058)
+const FALL_TIME := 1.1
 const FLOW_SIZE := 0.8        # the picture of a Flow against a square
 ## The size of the figure of a Statue against that of a Copy: it is small and grey, so that a Copy stands out.
 const STONE := Color(0.62, 0.58, 0.52)      # the disc under what stands and belongs to no side
@@ -73,6 +76,9 @@ var _art := {}
 var _glow := ShaderMaterial.new()      # the line of light round who acts
 var _frame := FretBox.make(UiTheme.LACQUER, UiTheme.BRONZE, 0.0, 0, 3.0)
 var _ground: Node2D
+var _rings := 0                # how many rings the ground shows as fallen
+var _fall_due := false         # a ring has fallen in the battle and waits for its moment in `play`
+var _falling := 2.0            # how far the last ring has sunk, 0 … 1; above: nothing falls
 var _top: Node2D
 var _pieces: Array[Node2D] = []
 var _headings := {}                # unit index -> the board direction it was last turned to
@@ -109,6 +115,7 @@ func build(p_battle: NxBattle) -> void:
 	_top.z_index = 50
 	_top.draw.connect(_draw_top)
 	add_child(_top)
+	_rings = battle.rings
 	_layout()
 	refresh()
 
@@ -216,6 +223,9 @@ func _shift(to: Vector2) -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	queue_redraw()                 # the announced attacks breathe
+	if _falling <= 1.0:
+		_falling += delta / FALL_TIME
+		_ground.queue_redraw()
 	if _hover != _named:
 		_named = _hover
 		for i in _pieces.size():
@@ -502,8 +512,14 @@ func play(events: Array[Dictionary]) -> float:
 	while _pieces.size() < battle.units.size():
 		_pieces.append(_make_monster(battle.units[_pieces.size()]))
 	var t := 0.0
+	_fall_due = battle.rings > _rings
 	for e in events:
 		var i: int = e.unit
+		if e.type == "round":
+			if _fall_due and e.text.begins_with("The edge") and not e.text.contains("next round"):
+				_later(t, _break_edge)
+				t += FALL_TIME * 0.8
+			continue
 		match e.type:
 			"use", "resolve", "announce":
 				var dir := Vector2(e.to - e.from)
@@ -574,6 +590,21 @@ func play(events: Array[Dictionary]) -> float:
 	return t
 
 
+## The ring breaks off: its ground sinks, and who stood on it with it.
+func _break_edge() -> void:
+	_rings = battle.rings
+	_fall_due = false
+	_falling = 0.0
+	for u in battle.units:
+		var piece := _pieces[u.index]
+		if not u.alive and piece.visible and not battle.inside(u.pos):
+			var tw := create_tween().set_parallel()
+			tw.tween_property(piece, "position:y", piece.position.y + _t * 0.5, FALL_TIME * 0.7).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+			tw.tween_property(piece, "scale", Vector2.ONE * 0.55, FALL_TIME * 0.7)
+			tw.tween_property(piece, "modulate", Color(0.2, 0.2, 0.2, 0.0), FALL_TIME * 0.7)
+	refresh()
+
+
 ## Notes that unit `i` turns to `dir` and says how many seconds a model or body needs for it before it acts
 ## (`MonsterBody.turn_time`); a paper figure needs none.
 func _turn(i: int, dir: Vector2) -> float:
@@ -617,6 +648,8 @@ func _floating(p: Vector2i, text: String, color: Color) -> void:
 func refresh() -> void:
 	if battle == null:
 		return
+	if not _fall_due:
+		_rings = battle.rings
 	while _pieces.size() < battle.units.size():
 		_pieces.append(_make_monster(battle.units[_pieces.size()]))
 	for y in NxBattle.SIZE:
@@ -638,7 +671,7 @@ func refresh() -> void:
 			if is_block:                          # a Block that was moved here may have another look
 				((_blocks[p] as Node2D).get_node("Sprite") as Sprite2D).texture = _block_picture(battle.look(p))
 				_place_block(_blocks[p])
-			if _blocks.has(p):
+			if _blocks.has(p) and (battle.inside(p) or not _fall_due):      # on the ring it stays until that breaks
 				(_blocks[p] as Node2D).visible = is_block
 	for i in _pieces.size():
 		var piece := _pieces[i]
@@ -761,6 +794,8 @@ func _draw() -> void:
 			var r := _rect(p)
 			if aimed.has(p):
 				draw_rect(r.grow(-2), aimed[p])
+			if p in (aim.get("ends", []) as Array):          # where a Move can end
+				_dots.append(p)
 			var note := ""
 			var note_color: Color = UiTheme.INK
 			for side in 2:
@@ -802,12 +837,41 @@ func _draw() -> void:
 			if note != "":
 				_notes[p] = [note, note_color, steps.has(p)]
 	_draw_ties()
+	_draw_ways()
 	var moves: Dictionary = aim.get("moves", {})
 	for i: int in moves:
 		draw_set_transform(_stand(moves[i]), 0.0, Vector2(1.0, 0.5))
 		draw_arc(Vector2.ZERO, _t * 0.36, 0.0, TAU, 40, UiTheme.INK, _t * 0.06, true)
 		draw_set_transform(Vector2.ZERO)
 	_top.queue_redraw()
+
+
+## Where an aimed skill goes out from, if not from its Copy, and where it can go (`aim.ways`: [from, start, end, whether it is the chosen
+## one]): a frame round the square it starts on, a dotted line from the Copy to it, an arrow on to each end.
+func _draw_ways() -> void:
+	var framed := {}
+	for way: Array in aim.get("ways", []):
+		var ink: Color = Color(UiTheme.OCHRE.lightened(0.25), 1.0 if way[3] else 0.7)
+		if way[1] != way[0] and not framed.has(way[1]):
+			framed[way[1]] = true
+			_dots_between(_centre(way[0]), _centre(way[1]), UiTheme.OCHRE.lightened(0.35))
+			var r := _rect(way[1]).grow(-_t * 0.02)
+			draw_rect(r, UiTheme.INK, false, _t * 0.075)
+			draw_rect(r, UiTheme.OCHRE.lightened(0.25), false, _t * 0.04)
+		if way[2] != way[1]:
+			var from := _centre(way[1])
+			var d := from.direction_to(_centre(way[2]))
+			var to := _centre(way[2]) - d * _t * 0.16
+			for pen: Array in [[Color(UiTheme.INK, ink.a), 0.1], [ink, 0.055]]:
+				draw_line(from + d * _t * 0.4, to, pen[0], _t * pen[1], true)
+
+
+func _dots_between(from: Vector2, to: Vector2, color: Color) -> void:
+	var gap := _t * 0.14
+	for k in range(0, int(from.distance_to(to) / gap) + 1):
+		var at := from + from.direction_to(to) * gap * k
+		draw_circle(at, _t * 0.04, Color(UiTheme.INK, 0.7))
+		draw_circle(at, _t * 0.027, color)
 
 
 ## What belongs together: a dotted line on the ground from a Statue to each of its Copies, for the monster under the pointer, and for the
@@ -825,13 +889,7 @@ func _draw_ties() -> void:
 		return
 	for u in battle.units:
 		if u.alive and u.copy_of == home.index and u.pos != home.pos:
-			var from := _centre(home.pos)
-			var to := _centre(u.pos)
-			var gap := _t * 0.14
-			for k in range(0, int(from.distance_to(to) / gap) + 1):
-				var at := from + from.direction_to(to) * gap * k
-				draw_circle(at, _t * 0.04, Color(UiTheme.INK, 0.7))
-				draw_circle(at, _t * 0.027, UiTheme.SIDE[home.side].lightened(0.35))
+			_dots_between(_centre(home.pos), _centre(u.pos), UiTheme.SIDE[home.side].lightened(0.35))
 
 
 ## The plate and the ground of the board: one sheet of paper under all squares, the squares as thin lines on it.
@@ -843,21 +901,126 @@ func _draw_ground() -> void:
 	var own := "ground_" + String(battle.board_look if battle.board_look != &"" else LOOK_DEFAULT)
 	var has_own := ResourceLoader.exists(ART_DIR + own + ".png")
 	var tex := _picture(own if has_own else "plain")
-	g.draw_texture_rect_region(tex, sheet, Rect2(Vector2.ZERO, Vector2(tex.get_size()) * n / PLAIN_SPAN), Color.WHITE if has_own else GROUND_TONE)
-	if battle.edge_round() > 0 and battle.edge_round() - battle.round_no <= 1:
-		for y in n:
-			for x in n:
-				if battle.on_edge(Vector2i(x, y)):
-					g.draw_rect(Rect2(_origin + Vector2(x, y) * _t, Vector2.ONE * _t), Color(UiTheme.INK, 0.28))
+	var tone: Color = Color.WHITE if has_own else GROUND_TONE
+	if _rings == 0:
+		g.draw_texture_rect_region(tex, sheet, Rect2(Vector2.ZERO, Vector2(tex.get_size()) * n / PLAIN_SPAN), tone)
+	else:
+		g.draw_rect(sheet, DEPTH)
+		if _falling <= 1.0:
+			_draw_sinking(tex, tone)
+		_draw_island(tex, tone)
+	if battle.edge_round() > 0 and battle.edge_round() - battle.round_no <= 1 and not _fall_due:
+		_draw_cracks()
 	for y in n:
 		for x in n:
 			if _is_flow(Vector2i(x, y)):
 				_draw_flow(Vector2i(x, y))
 	var line := GROUND_LINE
-	for k in range(1, n):
-		g.draw_line(_origin + Vector2(k * _t, 0), _origin + Vector2(k * _t, n * _t), line, maxf(1.5, _t * 0.014), true)
-		g.draw_line(_origin + Vector2(0, k * _t), _origin + Vector2(n * _t, k * _t), line, maxf(1.5, _t * 0.014), true)
+	for k in range(_rings + 1, n - _rings):
+		g.draw_line(_origin + Vector2(k, _rings) * _t, _origin + Vector2(k, n - _rings) * _t, line, maxf(1.5, _t * 0.014), true)
+		g.draw_line(_origin + Vector2(_rings, k) * _t, _origin + Vector2(n - _rings, k) * _t, line, maxf(1.5, _t * 0.014), true)
 	g.draw_rect(sheet, Color(UiTheme.INK, 0.85), false, 3.0)
+
+
+## A number from 0 to 1 that is always the same for the same place.
+static func _chance(a: int, b: int, c := 0) -> float:
+	return float(absi(hash(Vector3i(a, b, c))) % 1000) / 999.0
+
+
+## The line along which the board breaks when `rings` of them are gone, in pixels: round what is left, ragged, a little outward.
+func _break_line(rings: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var side := NxBattle.SIZE - 2 * rings
+	var steps := side * 5
+	var corner := _origin + Vector2.ONE * rings * _t
+	var along: Array[Vector2] = [Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP]
+	var at := corner
+	for k in 4:
+		for i in steps:
+			var ragged := 0.0 if i == 0 else lerpf(-0.015, 0.075, _chance(i, k, rings))
+			out.append(at + along[k] * _t * (i + (0.0 if i == 0 else 0.5 * _chance(k, i, rings + 9))) / 5.0 - along[(k + 1) % 4] * _t * ragged)
+		at += along[k] * side * _t
+	return out
+
+
+## A piece of the painted ground cut out along `points`, shown `shift` away from where it lay.
+func _draw_cut(points: PackedVector2Array, tex: Texture2D, tone: Color, shown := PackedVector2Array()) -> void:
+	var uvs := PackedVector2Array()
+	for p in points:
+		uvs.append((p - _origin) / (_t * PLAIN_SPAN))
+	_ground.draw_polygon(points if shown.is_empty() else shown, PackedColorArray([tone]), uvs, tex)
+
+
+## What is left of the board: an island with a broken, lit rim, its side going down into the depth.
+func _draw_island(tex: Texture2D, tone: Color) -> void:
+	var rim := _break_line(_rings)
+	for k in range(6, 0, -1):
+		var low := PackedVector2Array()
+		for p in rim:
+			low.append(p + Vector2(0, _t * 0.045 * k))
+		_ground.draw_colored_polygon(low, STONE.darkened(0.45 + 0.08 * k).lerp(DEPTH, k / 8.0))
+	_draw_cut(rim, tex, tone)
+	rim.append(rim[0])
+	_ground.draw_polyline(rim, Color(UiTheme.INK, 0.85), maxf(3.0, _t * 0.045), true)
+	_ground.draw_polyline(rim, STONE.lightened(0.45), maxf(1.5, _t * 0.018), true)
+
+
+## The ring that breaks off: each of its squares goes down by itself, turning, smaller and darker.
+func _draw_sinking(tex: Texture2D, tone: Color) -> void:
+	var ring := _rings - 1
+	for y in range(ring, NxBattle.SIZE - ring):
+		for x in range(ring, NxBattle.SIZE - ring):
+			if x != ring and y != ring and x != NxBattle.SIZE - 1 - ring and y != NxBattle.SIZE - 1 - ring:
+				continue
+			var late := 0.45 * _chance(x, y, 3)
+			var f := clampf((_falling - late) / 0.55, 0.0, 1.0)
+			if f >= 1.0:
+				continue
+			var middle := _centre(Vector2i(x, y))
+			var half := _t * 0.5
+			var cut := PackedVector2Array([middle + Vector2(-half, -half), middle + Vector2(half, -half), middle + Vector2(half, half), middle + Vector2(-half, half)])
+			var tremble := Vector2(sin(_time * 60.0 + x * 7.0), cos(_time * 53.0 + y * 5.0)) * _t * 0.012 * (1.0 if f == 0.0 else 0.0)
+			var to := Transform2D((_chance(y, x, 5) - 0.5) * 0.9 * f, Vector2.ONE * (1.0 - 0.5 * f * f), 0.0, middle + Vector2(0, _t * 0.45 * f * f) + tremble)
+			var shown := PackedVector2Array()
+			for p in cut:
+				shown.append(to * (p - middle))
+			_draw_cut(cut, tex, Color(tone.lerp(DEPTH, 0.42 + 0.58 * f), 1.0 - f * f * f), shown)
+			shown.append(shown[0])
+			_ground.draw_polyline(shown, Color(UiTheme.INK, 0.8 * (1.0 - f)), maxf(2.0, _t * 0.03), true)
+
+
+## The round before a ring falls: it lies in shadow, full of cracks, and the line along which it will break gapes already.
+func _draw_cracks() -> void:
+	var n := NxBattle.SIZE
+	for y in n:
+		for x in n:
+			var p := Vector2i(x, y)
+			if not battle.on_edge(p):
+				continue
+			_ground.draw_rect(Rect2(_origin + Vector2(p) * _t, Vector2.ONE * _t), Color(DEPTH, 0.42))
+			var middle := _centre(p) + Vector2(_chance(x, y) - 0.5, _chance(y, x) - 0.5) * _t * 0.3
+			for k in 5:                          # from one point to the sides of the square
+				var way := Vector2.from_angle(TAU * (k + 0.7 * _chance(x * 7 + k, y)) / 5.0)
+				var crack := PackedVector2Array([middle])
+				var at := middle
+				for i in 4:
+					at += (way + way.orthogonal() * (_chance(x + i, y * 5 + k, i) - 0.5) * 1.3) * _t * 0.15
+					var held := (at - _centre(p)).clamp(-Vector2.ONE * _t * 0.49, Vector2.ONE * _t * 0.49)
+					crack.append(_centre(p) + held)
+				_crack(crack, 0.03)
+	var seam := _break_line(battle.rings + 1) if n - 2 * battle.rings > 2 else PackedVector2Array()
+	if not seam.is_empty():
+		seam.append(seam[0])
+		_crack(seam, 0.075)
+
+
+## A gap in the ground: dark, its lower lip lit.
+func _crack(line: PackedVector2Array, wide: float) -> void:
+	var lip := PackedVector2Array()
+	for p in line:
+		lip.append(p + Vector2(0.4, 1.0) * _t * wide * 0.45)
+	_ground.draw_polyline(lip, Color(STONE.lightened(0.5), 0.7), _t * wide * 0.8, true)
+	_ground.draw_polyline(line, DEPTH, _t * wide, true)
 
 
 ## The picture of the Block of `look` (a region); a look without a picture, and a board without a look, take
@@ -921,6 +1084,10 @@ func _draw_top() -> void:
 	for p: Vector2i in _sources:
 		_top.draw_rect(_rect(p).grow(-3), UiTheme.INK, false, 6.0)
 		_top.draw_rect(_rect(p).grow(-3), GOLD, false, 3.0)
+	for way: Array in aim.get("ways", []):
+		if way[1] != way[0]:
+			_write(_top, _font, "starts here", _centre(way[1]) + Vector2(0, _t * (-0.55 if way[1].y > _rings else 0.68)), int(_t * 0.17), UiTheme.OCHRE.darkened(0.3))
+			break
 	for p in _dots:
 		_top.draw_circle(_rect(p).get_center(), _t * 0.11, UiTheme.OCHRE)
 		_top.draw_arc(_rect(p).get_center(), _t * 0.11, 0.0, TAU, 32, UiTheme.INK, 2.0, true)

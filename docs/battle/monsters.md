@@ -40,7 +40,7 @@ A mark is the same word on every card, and its second step (II) is more of the s
 | Winged | strikes and is gone | Flitting | then 1 free step | a free step after announcing | then 1 free step |
 | Scaled | comes from afar, in a line | Running | first runs up to 2 | first runs up to 2 | through others |
 | Stone | stays, shoves others off | Shoving | pushes 1, a Push 2; not on Pull | pushes 1 | pushes who is ahead at the end 1 |
-| Flora | acts from its Statue | Rooted | from its Statue, if it reaches no enemy from its own square | nothing moves its Copy while it waits | may begin at its Statue |
+| Flora | acts from its Statue | Rooted | from its Statue, if it reaches no enemy from its own square | nothing moves its Copy while it waits | may jump to its Statue first and go on from there |
 | Spirit | trades places | Trading | changes places with who it hits, a Push in place of pushing | the same as it acts | who stands where it ends goes to where it began |
 | Swarm | again and again | Swarming | twice a turn, each time for its AP; II: three times | the nearest other own Copy goes 1 as it announces | twice a turn; II: three times |
 | Aquatic | draws others in | Dragging | 1 square further, pulls 1 more; not on Push | 1 further, pulls 1 | who stands behind it comes along |

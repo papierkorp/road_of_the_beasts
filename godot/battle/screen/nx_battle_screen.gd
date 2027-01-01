@@ -30,6 +30,8 @@ var _aim_dir := -1
 ## a tap now chooses that square.
 var _aim_at := NxBattle.NOWHERE
 var _aim_fixed := false
+## The ways of a Move that may begin elsewhere than at its Copy: {end, start, dir, path} each, one for an end; empty: it is aimed by its side.
+var _ways: Array[Dictionary] = []
 ## The Seal is being aimed (against a wild monster); it takes `_aim_cells` like a tamer skill.
 var _aim_seal := false
 ## The tamer skill being aimed, and the squares chosen for it (a Nudge takes two).
@@ -460,6 +462,15 @@ func _on_cell(c: Vector2i) -> void:
 		else:
 			_cancel_aim()
 		return
+	if _aim_skill >= 0 and not _ways.is_empty():
+		var way := _way_to(c)
+		if way.is_empty():
+			_cancel_aim()
+		elif _aim_dir == way.dir and _aim_at == way.start:
+			_confirm_aim()
+		else:
+			_take_way(way)
+		return
 	if _aim_skill >= 0 and _aim_fixed:
 		if c == _aim_at and _skill_ready():
 			_confirm_aim()
@@ -490,7 +501,13 @@ func _on_cell(c: Vector2i) -> void:
 ## The pointer rests on a square: the panel tells what stands and lies there; while a skill is aimed, the skill
 ## turns to that side.
 func _on_hover(c: Vector2i) -> void:
-	if _aim_skill >= 0 and _aim_fixed and _my_turn():
+	if _aim_skill >= 0 and not _ways.is_empty() and _my_turn():
+		var way := _way_to(c)
+		if not way.is_empty() and not (_aim_dir == way.dir and _aim_at == way.start):
+			_look = c
+			_take_way(way)
+			return
+	elif _aim_skill >= 0 and _aim_fixed and _my_turn():
 		if c in _choices() and c != _aim_at:
 			_aim_at = c
 			_look = c
@@ -604,6 +621,11 @@ func _dir_for(c: Vector2i) -> int:
 	var here := _own_square(u.skills[_aim_skill])
 	if here.x >= 0:
 		return 0 if c == here else -1
+	var card: Dictionary = u.skills[_aim_skill]
+	if card.has("marks") and not b.aiming:          # its squares lie round its Statue or another own Copy
+		for dir in 4:
+			if NxMarks.source(b, u, card, dir) >= 0 and c in b.area(u, card, dir):
+				return dir
 	var d := c - u.pos
 	if d == Vector2i.ZERO:
 		return -1
@@ -631,6 +653,48 @@ func _choices() -> Array[Vector2i]:
 	return b.picks(b.active(), b.active().skills[_aim_skill], _aim_dir)
 
 
+## Every square a Move can end on, if it may begin elsewhere than at its Copy, each with one way there: from its Copy if that reaches it.
+func _find_ways(i: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var u := b.active()
+	var card: Dictionary = u.skills[i]
+	if card.kind != &"move" or not card.has("marks") or b.aiming:
+		return out
+	var st: NxUnit = b.units[u.copy_of] if u.copy_of >= 0 else null
+	for start in b.picks(u, card, 0):
+		var goes := start == u.pos or st != null and start == st.pos
+		for dir in 4 if goes else 1:                # beside another own Copy it only comes to stand
+			var p := b.preview(i, dir, start)
+			var end := p.units[u.index].pos
+			if not p.units[u.index].alive or end == u.pos or out.any(func(w: Dictionary) -> bool: return w.end == end):
+				continue
+			var path: Array[Vector2i] = []
+			var step := (end - start).sign()
+			if start != end and (step.x == 0 or step.y == 0):
+				var at := start + step
+				while at != end:
+					path.append(at)
+					at += step
+			out.append({end = end, start = start, dir = dir, path = path})
+	return out
+
+
+## The way that ends on `c`, or the only one that goes over it; {}: none.
+func _way_to(c: Vector2i) -> Dictionary:
+	for w in _ways:
+		if w.end == c:
+			return w
+	var over := _ways.filter(func(w: Dictionary) -> bool: return c in w.path)
+	return over[0] if over.size() == 1 else {}
+
+
+func _take_way(way: Dictionary) -> void:
+	_aim_dir = way.dir
+	_aim_at = way.start
+	_aim_fixed = true
+	_refresh()
+
+
 ## Everything the picked skill asks for is chosen.
 func _skill_ready() -> bool:
 	return _aim_skill >= 0 and _aim_dir >= 0 and (_choices().is_empty() or not _aim_fixed or _aim_at in _choices())
@@ -648,6 +712,7 @@ func _pick_skill(i: int) -> void:
 	_aim_fixed = b.active().skills[i].kind in BattleTerms.PICK_KINDS or b.active().skills[i].also in BattleTerms.PICK_ALSO      # a square alone, no direction
 	_aim_at = NxBattle.NOWHERE
 	_aim_dir = 0 if _aim_fixed or _own_square(b.active().skills[i]).x >= 0 else -1          # it faces nowhere
+	_ways = _find_ways(i)
 	_refresh()
 
 
@@ -1031,7 +1096,17 @@ func _refresh() -> void:
 		var here := _own_square(card)
 		for dir in 4:
 			aim.dirs.append([here] if here.x >= 0 and dir == 0 else ([] if here.x >= 0 else b.area(u, card, dir)))
-		if card.kind in BattleTerms.PICK_KINDS:
+		if not _ways.is_empty():
+			aim.dirs = []
+			aim.ends = _ways.map(func(w: Dictionary) -> Vector2i: return w.end)
+			aim.ways = []
+			for w in _ways:
+				var taken: bool = _aim_dir == w.dir and _aim_at == w.start
+				aim.ways.append([u.pos, w.start, w.end, taken])
+				if taken:
+					aim.cells = w.path + [w.end]
+					_foresee(b.preview(_aim_skill, _aim_dir, _aim_at), aim)
+		elif card.kind in BattleTerms.PICK_KINDS:
 			aim.dirs = [_choices()]
 			if _aim_at.x >= 0:
 				aim.cells = [_aim_at]
@@ -1045,6 +1120,12 @@ func _refresh() -> void:
 				aim.dirs = [_choices()]
 			if not card.also in BattleTerms.PICK_ALSO or _aim_at.x >= 0:
 				_foresee(b.preview(_aim_skill, _aim_dir, _aim_at), aim)
+		if card.has("marks") and card.kind != &"move" and not b.aiming:      # it goes out from its Statue or another own Copy
+			aim.ways = []
+			for dir in [_aim_dir] if _aim_dir >= 0 else range(4):
+				var from := NxMarks.source(b, u, card, dir)
+				if from >= 0:
+					aim.ways.append([u.pos, b.units[from].pos, b.units[from].pos + NxBattle.DIRS[dir], _aim_dir >= 0])
 		_view.aim = aim
 	var warned := false
 	if b.over:
@@ -1072,7 +1153,7 @@ func _refresh() -> void:
 		_hint.text = "Endless AP and Movement" if _setup.showcase else "%d AP · %d Movement" % [u.ap, u.pace]
 	else:
 		var picked: Dictionary = u.skills[_aim_skill]
-		_hint.text = "%s  %s\n%s" % [BattleTerms.skill_name(picked), CardLines.text(picked), "Tap the side it shall face." if _aim_dir < 0 else "Tap one of the marked squares." if _aim_fixed and _aim_at.x < 0 else ("Tap the marked square or confirm." if _own_square(picked).x >= 0 else "Tap again or confirm.")]
+		_hint.text = "%s  %s\n%s" % [BattleTerms.skill_name(picked), CardLines.text(picked), ("Tap the square it shall end on." if not _ways.is_empty() else "Tap the side it shall face.") if _aim_dir < 0 else "Tap one of the marked squares." if _aim_fixed and _aim_at.x < 0 else ("Tap the marked square or confirm." if _own_square(picked).x >= 0 else "Tap again or confirm.")]
 		if picked.kind in [&"surge", &"leap"] and not b.aiming and _aim_dir >= 0:
 			_hint.text += " Preview assumes no response."
 		if _aim_dir >= 0 and NxAi.idle(b, _aim_skill, _aim_dir):
