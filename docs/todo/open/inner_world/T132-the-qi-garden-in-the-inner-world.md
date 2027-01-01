@@ -7,8 +7,9 @@
 
 ## To do
 
-1. **A first spring in the overworld:** a place in the demo where Qi rises, with a guard; the battle won, the spring stands in the stock of the inner world. Then a small find that gives strength. Best after the user has seen what the [review](../../../analyses/2027-01-01-independent-design-review.md#6-feng-shui-the-plan-against-four-alternatives) says on feng shui (T130).
+1. **Who loses its home loses its choices:** on leaving the build view, after a question; the Heart alike. Being built in a copy, `/var/tmp/rotb_homeloss/proj`. Until it is in, what was chosen stays.
 2. **Look through** T86, T90, T91, T93, T107 and T127: homes of 8 squares, arrays, zones, landmarks and the two keys of the ⌂ entries no longer hold.
+3. **Later, when the overworld is worked on:** a guarded spring that stands in the stock after the battle is won, and small finds that give strength.
 
 ## To confirm (chosen without the user)
 
@@ -27,4 +28,4 @@
 - No undo and no legend of the signs, unlike the prototype; names and signs are small in a large world.
 - An old world taken over starts crowded, and its Pavilion, with wishes drawn anew, may lose the tamer its last rise without a question.
 
-**Done when:** the user has played it in the inner world, the points are confirmed or changed, and the overworld gives springs and strength.
+**Done when:** the user has played it in the inner world, the points are confirmed or changed.

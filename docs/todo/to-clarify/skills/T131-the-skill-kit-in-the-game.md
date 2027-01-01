@@ -9,7 +9,7 @@
 
 One step, one commit; each leaves a game that runs.
 
-1. **The other 113 monsters,** in pairs, with their upgrades and masteries; the nine that do not fit the kit get another own thing, eight stay as exceptions.
+1. **16 more monsters first,** so that 32 can be tested, chosen from the groups of one fate; then the other 97. In pairs, with their upgrades and masteries; the nine that do not fit the kit get another own thing, eight stay as exceptions.
 
 ## For the user to decide
 

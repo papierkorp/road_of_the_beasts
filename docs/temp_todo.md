@@ -24,17 +24,18 @@ State of 2027-01-01 on `main`, nothing pushed. Read T132 first, then T131, T130 
 - **The drawn tree** is the only growth, for all 129 species, a trial (T127). The new rule for talent (2, 3, 4 entries) and upgrades for learned skills are decided, not built (T130). Not played.
 - **The Qi Garden** is the feng shui of the inner world (T132), built, not played. “Find (trial)” stands for the overworld.
 - **Prototypes:** Qi Garden and qi vein (Overworld), Skill Kit (main menu); nothing reads them.
-- **An [independent review](analyses/2027-01-01-independent-design-review.md)** of battle, growth and inner world is written; nothing of it is decided. Its three first proposals: 32 species for now, the growth of monsters out of the feng shui puzzle, 3 AP at the start.
+- **An [independent review](analyses/2027-01-01-independent-design-review.md)** is answered: growth stays tied to the home, 32 species to test, 128 the goal ([decisions.md](decisions.md)).
+- **Being built, each in a copy outside the repo:** knots with real choices, upgrades of learned skills and talent 2, 3, 4 (`/var/tmp/rotb_knots`, T130); who loses its home loses its choices (`/var/tmp/rotb_homeloss`, T132).
+- **The overworld waits** until battle, growth and inner world stand.
 - **Without effect for now:** Training Ground, Lotus Pool and very good feng shui give a monster nothing (T127, T130).
 - **World:** eight regions as landscapes; seven apes, Emberscorpions and Dustcentipedes have stand-in bodies and pictures, their prompts are written (T128).
 - **Measured:** S090, the effects of the kit on one Surge, in a copy. Nothing earlier compares with the present state.
 - **Godot 4.8 headless:** gdUnit 288 of 288.
 - **Next, in this order:**
-  1. **User:** read the review and say which proposals to follow (T130, T132).
-  2. **User:** about ten Random Battles with the new cards, half at rank 3 and half at rank 12 (T131, T127, T123); the inner world with the vein (T132).
-  3. **Agent:** after point 1, a first guarded spring in the overworld (T132).
-  4. **User:** the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
-  5. **Agent:** the other 113 monsters, after the battles; show the free step after an announcement in the hint of the battle (T131, T127).
+  1. **Agent:** check, join and bring over the two builds above (T130, T132).
+  2. **User:** about ten Random Battles, half at rank 3 and half at rank 12, several with the same team (T131, T127, T123); the inner world with the vein (T132).
+  3. **User:** the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
+  4. **Agent:** after the battles 16 more monsters for the test; the tamer for the new system, with the user; the free step after an announcement in the hint of the battle (T131, T127).
 - **Not looked through:** T74. T86, T90, T91, T93 and T107 still speak of arrays, zones and homes of 8 squares; T87 and T96 may refer to older progression.
 
 ## Open Questions for the User
@@ -44,7 +45,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
 | 1 | Wood gives HP: a wounded Copy gets back what a heal would give, though nothing heals | keep it, each card works twice at most | T131 |
-| 2 | What positive, neutral and negative feng shui give, and whether that belongs to the growth of monsters | open again: as built, or as the review says: no growth of monsters, 3, 5 and 7 positive homes at once open something | T130 |
+| 2 | Whether a negative home differs from a neutral one | it rests, without a yield, once there is an economy | T130 |
 | 3 | What the overworld gives a tree: an entry found, a knot drawn anew, a choice made anew, stats | the first three | T130 |
 | 4 | Battle skills: Wail and Mite Bite announce 1 damage instead of 2 | keep 1 for Wail, look at Mite Bite | T123 |
 | 5 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; the rest once the Training Ground has a use again | T96 |
