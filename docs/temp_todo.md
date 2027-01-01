@@ -33,7 +33,7 @@ State of 2027-01-01 on `main`, nothing pushed. Read T132 first, then T131, T130 
 - **Measured:** S090, the effects of the kit on one Surge, in a copy. Nothing earlier compares with the present state.
 - **Godot 4.8 headless:** gdUnit 300 of 300.
 - **Next, in this order:**
-  1. **User:** the new path of the tree: no damage knot, three body knots, Heavy Surge, Kin against Element (T130). **Agent:** build what is decided.
+  1. **Agent:** check and bring over the new path of the tree and Heavy Surge, being built in `/var/tmp/rotb_path` (T130).
   2. **User:** about ten Random Battles, half at rank 3 and half at rank 12, several with the same team (T131, T127, T123); the inner world with the vein (T132).
   3. **User:** the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
   4. **Agent:** after the battles 16 more monsters for the test; the tamer for the new system, with the user; the free step after an announcement in the hint of the battle (T131, T127).
@@ -45,7 +45,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | The path of the tree: damage as one upgrade among others, a third upgrade for the fourth body knot, Heavy Surge, Kin against Element at the Technique knots | all four; 12 ranks stay | T130 |
+| 1 | Kin against Element at both Technique knots; a third Technique for each Element | both yes | T130 |
 | 2 | Wood gives HP: a wounded Copy gets back what a heal would give, though nothing heals | keep it, each card works twice at most | T131 |
 | 3 | Whether a negative home differs from a neutral one | it rests, without a yield, once there is an economy | T130 |
 | 4 | What the overworld gives a tree: an entry found, a knot drawn anew, a choice made anew, stats | the first three | T130 |

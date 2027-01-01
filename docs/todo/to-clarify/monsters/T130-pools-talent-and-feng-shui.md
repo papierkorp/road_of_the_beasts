@@ -11,7 +11,8 @@ The large picture first, numbers after it (the user).
 
 ## To do
 
-- **Trees of one species stay alike:** the pools are too small; the damage and the mastery knot and both Techniques of the Element are the same in every tree. Proposed to the user: no damage knot, damage as one upgrade among others; a third upgrade in place of the fourth body knot; an upgrade Heavy Surge (1 AP more, 1 damage more, 2 Power); one Technique of the Kin against one of the Element in both Technique knots.
+- **Trees of one species stay alike:** the pools are too small; the damage and the mastery knot and both Techniques of the Element are the same in every tree. Three body knots and no damage knot will help.
+- **The new path and Heavy Surge** are being built in a copy, `/var/tmp/rotb_path/proj`.
 - Every tree offers 8 of the same 9 stat steps, so stats hardly make individuals ([review](../../../analyses/2027-01-01-independent-design-review.md#problem-3-the-draw-hardly-makes-individuals)): propose something once the trees are played.
 
 ## To confirm (chosen without the user)
@@ -24,6 +25,7 @@ The large picture first, numbers after it (the user).
 
 1. **What a neutral or negative home and a building give.** Decided: a positive home opens the ⌂ entries and a second build for its monster, and losing it costs the choices. Open: whether a negative home differs from a neutral one at all (draft: it rests, without a yield, once there is an economy, T90, T96).
 2. **What the overworld gives a tree:** an entry found, a knot drawn anew, a choice made anew, stats. Draft: the first three.
-3. **An own entry at Foundation:** none now. Draft: the third upgrade of the signature skill at the damage knot (33 species have one).
+3. **Which Techniques stand against each other:** at both Technique knots one of the Kin against one of the Element (draft), in place of pairs by chance.
+4. **A third Technique for each Element** (draft: yes), so that not every tree holds the same two; the eight as a list before they are built.
 
-**Done when:** the three points are decided and written into monsters.md and inner_world.md, and what is to be built has a task.
+**Done when:** the four points are decided and written into monsters.md and inner_world.md, and what is to be built has a task.
