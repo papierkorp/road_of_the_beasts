@@ -47,14 +47,3 @@ func test_wishes_never_contradict_each_other() -> void:
 		assert_array(wishes.map(func(w: Dictionary) -> bool: return w.good)).is_equal([true, true, false])
 		assert_str(wishes[1].kind).is_not_equal(wishes[2].kind)
 		assert_bool(wishes[1].kind in ["strong", "gentle"] and wishes[2].kind in ["strong", "gentle"]).is_false()
-
-
-func test_a_solution_of_the_last_puzzle_holds() -> void:
-	var board: Dictionary = QiGardenRules.PUZZLES[-1].duplicate(true)
-	var places := [Vector2i(10, 6), Vector2i(8, 6), Vector2i(10, 4), Vector2i(9, 4), Vector2i(5, 4)]
-	for i in places.size():
-		board.homes[i].at = places[i]
-	board.things = {Vector2i(9, 3): "incense", Vector2i(10, 3): "bamboo", Vector2i(9, 6): "jar"}
-	var pieces := {Vector2i(5, 5): {kind = QiVeinRules.LANTERN + 3, turn = 0}, Vector2i(10, 5): {kind = QiVeinRules.LANTERN + 2, turn = 0},
-			Vector2i(9, 5): {kind = QiVeinRules.LANTERN + 5, turn = 0}}
-	assert_array(QiGardenRules.count(board, pieces, QiGardenRules.flow(board, pieces)).homes).is_equal([5, 0, 0])

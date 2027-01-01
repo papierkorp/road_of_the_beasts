@@ -40,7 +40,8 @@ func test_a_home_likes_its_element_beside_it_and_suffers_a_vein_head_on() -> voi
 	assert_int(QiVeinRules.home_state(ahead, vein).mood).is_equal(0)            # its own Element, but head-on
 	assert_int(QiVeinRules.home_state(opposite, vein).mood).is_equal(-1)
 	assert_int(QiVeinRules.home_state(far, vein).mood).is_equal(0)
-	assert_array(QiVeinRules.count(board, vein)).is_equal([1, 2, 1])
+	var moods: Array = board.homes.map(func(h: Dictionary) -> int: return QiVeinRules.home_state(h, vein).mood)
+	assert_array([moods.count(1), moods.count(0), moods.count(-1)]).is_equal([1, 2, 1])
 
 
 ## The arm that goes up and round (longer) comes down into the one that ran straight on.
@@ -67,12 +68,3 @@ func test_a_vein_cannot_feed_itself() -> void:
 	var cells: Dictionary = QiVeinRules.flow(_board([], 12), ring).cells
 	assert_int(cells[Vector2i(2, 4)].strength).is_equal(11)
 	assert_int(cells.size()).is_equal(5)
-
-
-func test_one_solution_of_the_last_puzzle_holds() -> void:
-	var board: Dictionary = QiVeinRules.PUZZLES[-1]
-	assert_array(QiVeinRules.count(board, QiVeinRules.flow(board, {}))).is_not_equal([4, 0, 0])
-	var pieces := {Vector2i(5, 6): _piece(QiVeinRules.FORK, 1), Vector2i(5, 7): _piece(QiVeinRules.BEND, 2),
-			Vector2i(4, 7): _piece(QiVeinRules.LANTERN + 2), Vector2i(3, 7): _piece(QiVeinRules.BEND, 3),
-			Vector2i(6, 6): _piece(QiVeinRules.LANTERN + WATER)}
-	assert_array(QiVeinRules.count(board, QiVeinRules.flow(board, pieces))).is_equal([4, 0, 0])

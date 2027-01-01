@@ -1,6 +1,6 @@
 class_name QiVeinRules
 extends RefCounted
-## The qi vein, a trial of a feng shui puzzle: a vein leaves the Heart in one direction and runs straight, one strength
+## The qi vein of the inner world: a vein leaves the Heart in one direction and runs straight, one strength
 ## less on every square, until it is used up or stopped. Bends turn it, Forks halve it, Lanterns colour it; a home is
 ## content when its Element passes beside it and suffers when a vein rushes into it. Every number and name is a draft.
 ##
@@ -12,47 +12,15 @@ extends RefCounted
 
 const SIZE := Vector2i(11, 8)
 const DIRS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
-const STRENGTHS: Array[int] = [8, 10, 12]
 const NONE := -1
 ## The Element of a home nobody lives in.
 const NOBODY := -3
 ## Opposites stand side by side, so that the opposite of an Element is `e ^ 1`.
 const ELEMENTS: Array[String] = ["Fire", "Water", "Wood", "Metal", "Earth", "Wind", "Thunder", "Shadow"]
 enum {BEND, FORK, LANTERN}
-## Changes of the course are followed this often at most; no board of the trial needs near as many.
+## Changes of the course are followed this often at most; no board needs near as many.
 const ROUNDS := 200
 const MOODS: Array[String] = ["negative", "neutral", "positive"]
-
-## The set puzzles; `stock` is kind → how many. A search of every arrangement (outside the game) found for each how many
-## there are that need all they use, and that none does with fewer pieces than given: 6, 2, 1, 1, 3, 1.
-const PUZZLES: Array[Dictionary] = [
-	{name = "First Turn", hint = "Colour the vein, then turn it past the home while it is still strong enough.",
-			heart = Vector2i(1, 5), turn = 0, strength = 8, rocks = [Vector2i(8, 5), Vector2i(3, 2)],
-			homes = [{at = Vector2i(5, 1), element = 0}], stock = {BEND: 1, LANTERN: 1}},
-	{name = "Two Arms", hint = "A Fork halves the strength: split late, but not too late.",
-			heart = Vector2i(1, 4), turn = 0, strength = 8, rocks = [Vector2i(3, 2), Vector2i(8, 5)],
-			homes = [{at = Vector2i(5, 2), element = 1}, {at = Vector2i(6, 3), element = 1}],
-			stock = {FORK: 1, LANTERN + 1: 1}},
-	{name = "Three of a Kind", hint = "One Lantern has to serve all three.",
-			heart = Vector2i(2, 2), turn = 0, strength = 8, rocks = [Vector2i(6, 6)],
-			homes = [{at = Vector2i(5, 3), element = 4}, {at = Vector2i(6, 2), element = 4}, {at = Vector2i(4, 4), element = 4}],
-			stock = {BEND: 2, FORK: 1, LANTERN + 4: 1}},
-	{name = "Bad Neighbours", hint = "Wood and Metal are opposites, and here they live side by side.",
-			heart = Vector2i(3, 2), turn = 0, strength = 8, rocks = [Vector2i(6, 2), Vector2i(8, 4), Vector2i(10, 1)],
-			homes = [{at = Vector2i(3, 4), element = 2}, {at = Vector2i(3, 5), element = 3}, {at = Vector2i(6, 3), element = 2}],
-			stock = {BEND: 1, FORK: 1, LANTERN + 2: 1, LANTERN + 3: 1}},
-	{name = "The Long Way Back", hint = "The nearest home need not be the first.",
-			heart = Vector2i(2, 2), turn = 0, strength = 8,
-			rocks = [Vector2i(8, 5), Vector2i(5, 5), Vector2i(6, 5), Vector2i(3, 4)],
-			homes = [{at = Vector2i(4, 5), element = 6}, {at = Vector2i(6, 4), element = 3}, {at = Vector2i(2, 3), element = 6}],
-			stock = {BEND: 2, FORK: 1, LANTERN + 3: 1, LANTERN + 6: 1}},
-	{name = "Four Corners", hint = "Two homes on the left, two on the right, the Heart in the middle.",
-			heart = Vector2i(4, 6), turn = 0, strength = 10, rocks = [Vector2i(7, 6), Vector2i(9, 6)],
-			homes = [{at = Vector2i(2, 7), element = 2}, {at = Vector2i(6, 7), element = 1}, {at = Vector2i(4, 5), element = 2},
-					{at = Vector2i(6, 5), element = 1}],
-			stock = {BEND: 2, FORK: 1, LANTERN + 1: 1, LANTERN + 2: 1}},
-]
-
 
 static func kind_name(kind: int) -> String:
 	return "Bend" if kind == BEND else "Fork" if kind == FORK else ELEMENTS[kind - LANTERN] + " Lantern"
@@ -253,45 +221,3 @@ static func cell_words(vein: Dictionary, at: Vector2i) -> String:
 	if cell.still:
 		return "Two veins just as strong meet at the same time and stop each other. A Bend here would lead them on."
 	return "%s vein, strength %d." % [element_name(cell.element), cell.strength]
-
-
-## [positive, neutral, negative] homes.
-static func count(board: Dictionary, vein: Dictionary) -> Array[int]:
-	var out: Array[int] = [0, 0, 0]
-	for h: Dictionary in board.homes:
-		out[1 - int(home_state(h, vein).mood)] += 1
-	return out
-
-
-## A free board with a few rocks, one home and the pieces to begin with; `stock` is kind → how many.
-static func free_board(rng: RandomNumberGenerator) -> Dictionary:
-	var board := {heart = Vector2i(rng.randi_range(1, 3), rng.randi_range(2, 5)), turn = 0, strength = 8, rocks = [],
-			homes = [], stock = {BEND: 1, FORK: 0}}
-	for i in 7:
-		var at := _random_square(board, {}, rng)
-		if at != board.heart + DIRS[0]:
-			board.rocks.append(at)
-	add_home(board, {}, rng)
-	return board
-
-
-## Puts one more home on the free board. It brings a Bend, every second one a Fork, and the Lantern of its Element if
-## there is none yet: homes of one Element have to share it.
-static func add_home(board: Dictionary, pieces: Dictionary, rng: RandomNumberGenerator) -> void:
-	var at := _random_square(board, pieces, rng)
-	if at == Vector2i(-1, -1):
-		return
-	var element := rng.randi_range(0, ELEMENTS.size() - 1)
-	board.homes.append({at = at, element = element})
-	board.stock[BEND] += 1
-	if board.homes.size() % 2 == 0:
-		board.stock[FORK] += 1
-	board.stock[LANTERN + element] = 1
-
-
-static func _random_square(board: Dictionary, pieces: Dictionary, rng: RandomNumberGenerator) -> Vector2i:
-	for i in 200:
-		var at := Vector2i(rng.randi_range(0, SIZE.x - 1), rng.randi_range(0, SIZE.y - 1))
-		if is_free(board, pieces, at):
-			return at
-	return Vector2i(-1, -1)

@@ -23,7 +23,7 @@ State of 2027-01-01 on `main`, nothing pushed. Read T132 first, then T131, T130 
 - **The skill kit** (T131) is built for the Elements, the Kins, their Techniques and the 16 monsters of Random Battle; the other 113 keep their old own skills. Not played.
 - **The drawn tree** is the only growth, for all 129 species, a trial (T127). Not played.
 - **The Qi Garden** is the feng shui of the inner world (T132), built, not played. “Find (trial)” stands for the overworld.
-- **Prototypes:** Qi Garden and qi vein (Overworld), Skill Kit (main menu); nothing reads them.
+- **Prototype:** Skill Kit (main menu); nothing reads it.
 - **An [independent review](analyses/2027-01-01-independent-design-review.md)** is answered: growth stays tied to the home, 32 species to test, 128 the goal ([decisions.md](decisions.md)).
 - **Who loses its home loses its choices** is built (T132), not played.
 - **The knots of the tree** are built (T130), not played: no effect twice, late upgrades of different skills, upgrades of learned Techniques (●), talent as 2, 3 or 4 entries.

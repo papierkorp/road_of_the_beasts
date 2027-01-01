@@ -211,20 +211,6 @@ layout_mode = 2
 tooltip_text = "A prototype to try: making an array part by closing a circle of qi with flags."
 text = "Arrays (prototype)"
 
-[node name="QiVeinButton" type="Button" parent="Center/Col/WorldMenu"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(420, 68)
-layout_mode = 2
-tooltip_text = "A prototype to try: leading the vein of the Heart past the homes of monsters, a puzzle of feng shui."
-text = "Qi Vein (prototype)"
-
-[node name="QiGardenButton" type="Button" parent="Center/Col/WorldMenu"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(420, 68)
-layout_mode = 2
-tooltip_text = "A prototype to try: the qi vein with homes that have wishes; everything can be moved."
-text = "Qi Garden (prototype)"
-
 [node name="WorldBackButton" type="Button" parent="Center/Col/WorldMenu"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(420, 68)
