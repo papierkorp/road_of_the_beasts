@@ -32,6 +32,7 @@ State of 2027-01-01 on `main`, nothing pushed. Read T132 first, then T131, T130 
 - **Measured:** S091, ranks 0 to 12: 7.1 to 5.8 rounds in place of 2 to 4; 1 Power at the start takes about 1.5 to 2 off; marks are even (47 to 54); a second Copy is far too strong. Measured before the Swarm, Thunder and the Speed of upgrades changed.
 - **Godot 4.8 headless:** gdUnit 318 of 318, the board's new tests included.
 - **Next, in this order:**
+  0. **Agent:** body steps of four kinds, Statue masteries and the guard of the kit; then the series the user ordered: start with 1 Power, with 1 HP, with both, Strikes of 2 damage, and why Surges miss (T130).
   1. **User:** about ten Random Battles, half at rank 3 and half at rank 12, several with the same team (T131, T127, T123); the inner world with the vein (T132).
   2. **User:** the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
   3. **Agent:** after the battles 16 more monsters for the test; the tamer for the new system, with the user, with a skill that moves the own Statue 1 square once a battle; the free step after an announcement in the hint of the battle (T131, T127).
@@ -43,16 +44,14 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Length of battles: a series with 1 Power at the start and Strikes of 2 damage, alone and together | yes, on the state with the new body steps | T130 |
-| 2 | May few species move an enemy Statue by 1 square as their own mastery (a new rule of the battle) | no, for now | T130 |
-| 3 | Wood gives HP: a wounded Copy gets back what a heal would give, though nothing heals | keep it, each card works twice at most | T131 |
-| 4 | Whether a negative home differs from a neutral one | it rests, without a yield, once there is an economy | T130 |
-| 5 | What the overworld gives a tree: an entry found, a knot drawn anew, a choice made anew, stats | the first three | T130 |
-| 6 | Battle skills: Wail and Mite Bite announce 1 damage instead of 2 | keep 1 for Wail, look at Mite Bite | T123 |
-| 7 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; the rest once the Training Ground has a use again | T96 |
-| 8 | Inner world: what a fitting home gives, time, yield and arrays of parts, the plain grounds, how breeding works, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 9 | Frame: the 16 parts of the milestones; skills for the overworld; what a piece of the legacy gives | the examples in the tasks | T67, T84 |
-| 10 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
+| 1 | Wood gives HP: a wounded Copy gets back what a heal would give, though nothing heals | keep it, each card works twice at most | T131 |
+| 2 | Whether a negative home differs from a neutral one | it rests, without a yield, once there is an economy | T130 |
+| 3 | What the overworld gives a tree: an entry found, a knot drawn anew, a choice made anew, stats | the first three | T130 |
+| 4 | Battle skills: Wail and Mite Bite announce 1 damage instead of 2 | keep 1 for Wail, look at Mite Bite | T123 |
+| 5 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; the rest once the Training Ground has a use again | T96 |
+| 6 | Inner world: what a fitting home gives, time, yield and arrays of parts, the plain grounds, how breeding works, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
+| 7 | Frame: the 16 parts of the milestones; skills for the overworld; what a piece of the legacy gives | the examples in the tasks | T67, T84 |
+| 8 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
 
 ## Waiting for the User
 
