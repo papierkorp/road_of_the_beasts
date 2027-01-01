@@ -390,6 +390,8 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2027-01-01 | Body knots always have a choice | At least two entries of a body knot can be taken, and one of the first two knots always offers Power | leaving it to chance (one open entry in 34 and 50 % of the second and third knots) | the user, from the [review](analyses/2027-01-01-progression-review.md) | [monsters.md](battle/monsters.md) |
 | 2027-01-01 | Bodiless does not go through others | It only takes no damage from its own side; going through belongs to Ghost Walk | the hidden second effect | the user, from the [review](analyses/2027-01-01-progression-review.md) | [monsters.md](battle/monsters.md) |
 | 2027-01-01 | Signs of states on the board | Cover, Thorns, rooted and held are shown at the figure | the text of the chosen monster alone | the user, from the [review](analyses/2027-01-01-progression-review.md) | T131 |
+| 2027-01-01 | A mark may cost 1 HP or 1 AP of the next turn | A new rule of the battle, decided singly: besides AP and the own Copy a mark may have one of these as its price *(that the last HP cannot be paid is a draft)* | Movement as a price (many have 1) | the user | [monsters.md](battle/monsters.md) |
+| 2027-01-01 | A Surge may wait a turn longer | A new rule of the battle, decided singly: a mark lets a Surge act one turn of its Copy later and makes it stronger *(by how much is a draft)* | a Surge that waits less: it takes away the answer | the user | [monsters.md](battle/monsters.md) |
 
 ## Overworld
 

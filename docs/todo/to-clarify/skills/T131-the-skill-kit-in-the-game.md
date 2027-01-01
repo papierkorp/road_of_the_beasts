@@ -18,8 +18,6 @@ One step, one commit; each leaves a game that runs.
 
 ## For the user to decide
 
-- **Prices besides AP** for marks: 1 HP, Movement, AP of the next turn. Each a new rule of the battle; the own Copy is decided. Draft: 1 HP and AP of the next turn.
-- **A Surge that waits a turn longer** and is stronger for it: a new rule of the battle. Draft: yes; never one that waits less.
 - **At most three marks on a card:** a trial, to be decided after playing.
 
 ## To confirm (chosen without the user)
