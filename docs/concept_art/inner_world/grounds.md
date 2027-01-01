@@ -7,7 +7,7 @@ Seven grounds of a Kin and two plain ones; each is a complete code block to copy
 ## 1. Forest Floor (Beast) · `inner_forest.png`
 
 ```text
-a seamless tileable ground texture of a forest floor, muted mid-brown earth with a thin layer of small fallen leaves in dull rust and olive, mid-value like an overcast day, very low contrast, a few tiny twigs and small patches of olive moss, all details tiny, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
+a seamless tileable ground texture of a forest floor, muted light mid-brown earth with a thin even layer of small fallen leaves in faded greyish rust and dull olive, the leaves barely lighter or darker than the earth, mid-value like an overcast day, very low contrast, strongly desaturated, a few tiny twigs, no moss patches, no clumps, all details tiny, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```
 
 ## 2. Flower Soil (Flora) · `inner_soil.png`
@@ -19,13 +19,13 @@ a seamless tileable ground texture of loose fertile garden soil in muted warm br
 ## 3. Warm Sand (Scaled) · `inner_sand.png`
 
 ```text
-a seamless tileable ground texture of fine sand in muted ochre and bone, mid-value like an overcast day, very low contrast, soft faint wind ripples, very few tiny reddish pebbles, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
+a seamless tileable ground texture of fine sand in muted mid ochre and dull tan, clearly darker than bone, not pale, mid-value like an overcast day, very low contrast, soft faint wind ripples, very few tiny reddish pebbles, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```
 
 ## 4. Scree (Stone) · `inner_scree.png`
 
 ```text
-a seamless tileable ground texture of scree, small angular broken stones in slate grey and grey-brown lying close together, mid-value like an overcast day, very low contrast, every stone smaller than a hand, narrow darker gaps, a little olive lichen, no large rocks, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
+a seamless tileable ground texture of scree, small angular broken stones in slate grey and grey-brown lying close together, mid-value like an overcast day, very low contrast, every stone smaller than a hand, stones and the narrow gaps between them of nearly the same brightness, no dark gaps, no outlines round the stones, a little olive lichen spread evenly, no groups of lighter stones, no large rocks, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```
 
 ## 5. Cliff Rock (Winged) · `inner_cliff.png`
@@ -37,7 +37,7 @@ a seamless tileable ground texture of bare mountain rock in light slate grey, wi
 ## 6. Heath in Bloom (Swarm) · `inner_heath.png`
 
 ```text
-a seamless tileable ground texture of a heath, a flat carpet of very small heather in muted sage green and dusty violet, mid-value like an overcast day, very low contrast, tiny flowers mixed evenly with the green, spread irregularly without clumps or rows, a little sandy earth between, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
+a seamless tileable ground texture of a heath, a flat carpet of very small heather in muted sage green and dusty violet, mid-value like an overcast day, very low contrast, soft and smooth, the tiny flowers of nearly the same brightness as the green, no dark green speckles, no single bright pixels, spread irregularly without clumps or rows, a little sandy earth between, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```
 
 ## 7. Mist Moss (Spirit) · `inner_moss.png`
@@ -55,5 +55,5 @@ a seamless tileable ground texture of courtyard paving, square slabs of worn mid
 ## 9. Gravel (plain) · `inner_gravel.png`
 
 ```text
-a seamless tileable ground texture of garden gravel, small rounded pebbles in muted warm grey and bone, about sixty pebbles across the image, mid-value like an overcast day, very low contrast, a little darker earth between the pebbles, all pebbles of similar size, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
+a seamless tileable ground texture of garden gravel, small rounded pebbles in muted warm grey and bone, about sixty pebbles across the image, mid-value like an overcast day, very low contrast, the pebbles packed close and of nearly the same brightness as the earth between them, no dark gaps, no outlines round the pebbles, all pebbles of similar size, no part that stands out, seen from straight above, flat evenly lit, no shadows, no objects, no horizon, fills the whole image edge to edge, detailed 32-bit pixel art, fine pixels, subtle dithering, calm and quiet, desaturated but not dark
 ```

@@ -14,6 +14,7 @@
 - A picture that is only too dark is lifted by the intake (`lift`) instead of made again; so far the dragon furnace and the Den under Roots.
 - The prompts not yet made are set to the rules: dark wood and black iron become warm brown or mid-grey; the top of a thing is its lightest part, lit from above, its foot darker; red things on cyan unless they also hold green or teal; a glow stays inside the thing with a hard edge and no halo; slender things are broadened to fill their squares (pagoda, Starfall and pill furnaces, mountain pine 2, snow fir 1). The furniture of the reception hall, chosen dark from a preview, and the dark lacquer of the trade and training rooms are lightened too.
 - The Cliff Aerie keeps 27 pixels of background in its nest.
+- The paving of the inner world is mended after the intake: its last row shifted by half a slab, the picture rolled by 32 px, so the rows alternate over the seam; the original lies in `raw/pictures/`.
 
 ## To do
 
