@@ -9,4 +9,4 @@ display_name = "Shadow"
 special = "Around, and covered: as its Surge is announced, the next skill that strikes its Copy deals nothing. Its Techniques cover itself or an own Copy beside it."
 skills = Array[StringName]([&"wail", &"shroud", &"cloak"])
 statue_trait = &"lastcall"
-upgrades = Array[Dictionary]([{"name": "Lasting Shadow", "effect": "twist", "value": "ward"}, {"name": "Vast Shadow", "effect": "wider", "value": 1}, {"name": "Fierce Shadow", "effect": "damage", "value": 1, "speed": -2}, {"name": "Strong Shadow", "effect": "damage", "value": 1, "tier": 2}])
+upgrades = Array[Dictionary]([{"name": "Lasting Shadow", "effect": "twist", "value": "ward"}, {"name": "Vast Shadow", "effect": "wider", "value": 1}, {"name": "Fierce Shadow", "effect": "damage", "value": 1, "speed": -2}, {"name": "Heavy Shadow", "effect": "heavy", "value": 1}])

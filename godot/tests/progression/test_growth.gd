@@ -229,6 +229,32 @@ func test_an_old_tree_is_kept_as_it_was_drawn() -> void:
 	assert_int(NxBuild.monster(g).skills.size()).is_greater(3)
 
 
+## A tree of before: four body knots, a damage knot with the second damage upgrade of the Surge, two upgrade knots.
+func test_an_old_path_loads_grows_to_the_end_and_fights_as_before() -> void:
+	var g := Growth.fresh(&"thornback", _dice(), 5)
+	var ups: Array = NxDrawnTree._pools(NxContent.species(&"thornback")).up
+	var strong: Dictionary = ups.filter(func(e: Dictionary) -> bool: return e.id == "elem_up4")[0].duplicate(true)
+	strong.name = "Strong Wood (◆)"
+	strong.node = {id = "elem_up4", name = "Strong Wood", effect = "damage", value = 1, tier = 2, target = "", pool = "elem"}
+	g.tree[5] = {stage = 1, kind = "strong", entries = [ups.filter(func(e: Dictionary) -> bool: return e.id == "strike_up3")[0], strong], extra = []}
+	g.tree[10] = {stage = 3, kind = "stat", entries = g.tree[1].entries.duplicate(true), extra = []}
+	g = str_to_var(var_to_str(g))
+	var tree: Array = g.tree.duplicate(true)
+	for i in 5:
+		Growth.tree_take(g, g.tree[i].entries[0])
+	g.rank = 12
+	Growth.trim(g)
+	Growth.tree_take(g, g.tree[5].entries[1])
+	var card: Dictionary = NxBuild.monster(g).skills.filter(func(c: Dictionary) -> bool: return c.has("elem"))[0]
+	assert_array([card.cost, card.damage, card.hits]).is_equal([2, 3, 1])
+	assert_str(NxContent.node_text(g.choices[5].node)).is_equal("its Surge: +1 damage to a Copy")
+	for way in 2:
+		Growth.follow(g, way)
+		assert_str(g.choices[5].id).is_equal(["strike_up3", "elem_up4"][way])
+		assert_int(g.choices.size()).is_equal(12)
+	assert_array(g.tree).is_equal(tree)
+
+
 # ---------------------------------------------------------------- the ways written down
 
 func test_a_way_takes_what_it_wants_most_of_what_was_offered() -> void:
@@ -245,7 +271,8 @@ func test_a_way_takes_what_it_wants_most_of_what_was_offered() -> void:
 			Growth.follow(g, k)
 			assert_int(g.choices.size()).is_equal(12)
 			assert_str(NxBuild.monster(g).rank).ends_with(" · " + sp.ways[k].name)
-			assert_str(g.choices[5].side).override_failure_message("%s %d" % [id, k]).is_equal("kin" if k == 0 else "elem")      # damage: for the Strike, for the announced attack
+			for e: Dictionary in g.choices.filter(func(c: Dictionary) -> bool: return c.has("on") and c.on == NxContent.strike(sp)):
+				assert_int(k).override_failure_message("%s: %s" % [id, e.name]).is_equal(0)      # the Strike grows on the first way alone
 			for i in 12:
 				var wants: Array = sp.ways[k].stats if g.tree[i].kind == "stat" else sp.ways[k].wants
 				var offered: Array = g.tree[i].entries.map(func(e: Dictionary) -> int: return wants.find(e.id)).filter(func(at: int) -> bool: return at >= 0)

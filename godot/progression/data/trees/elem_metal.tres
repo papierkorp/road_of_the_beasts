@@ -9,4 +9,4 @@ display_name = "Metal"
 special = "Broad, and nobody gets in unhurt: who runs or is moved into its Surge while it waits is hurt. Its Techniques sharpen that, or hurt who comes beside it."
 skills = Array[StringName]([&"needles", &"barbs", &"quills"])
 statue_trait = &"retaliation"
-upgrades = Array[Dictionary]([{"name": "Sharpened Steel", "effect": "twist", "value": "sharper"}, {"name": "Vast Steel", "effect": "wider", "value": 1, "speed": -1}, {"name": "Fierce Steel", "effect": "damage", "value": 1, "speed": -2}, {"name": "Strong Steel", "effect": "damage", "value": 1, "tier": 2}])
+upgrades = Array[Dictionary]([{"name": "Sharpened Steel", "effect": "twist", "value": "sharper"}, {"name": "Vast Steel", "effect": "wider", "value": 1, "speed": -1}, {"name": "Fierce Steel", "effect": "damage", "value": 1, "speed": -2}, {"name": "Heavy Steel", "effect": "heavy", "value": 1}])

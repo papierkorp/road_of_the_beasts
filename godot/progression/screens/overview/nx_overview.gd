@@ -317,7 +317,7 @@ static func _growth() -> String:
 	for s in 4:
 		rows.append([NxContent.STAGES[s]] + NxDrawnTree.ORDER.slice(s * NxContent.STEPS, (s + 1) * NxContent.STEPS).map(func(kind: String) -> String: return NxDrawnTree.KNOTS[kind]))
 	t += _table(["Stage", "First knot", "Second knot", "Third knot"], rows)
-	t += "Each knot offers two entries that never do the same, and what the talent (★) or the home (⌂) adds. An upgrade knot sets the Strike against the Surge or the signature skill; the last two also hold an upgrade (●) of a Technique, open to who has chosen that. A signature skill that is a passive turns the first passive knot into an upgrade. The Void has no Element and so fewer entries: one at a skill knot and at the damage knot, and none for a home.\n"
+	t += "Each knot offers two entries that never do the same, and what the talent (★) or the home (⌂) adds. An upgrade knot sets the Strike against the Surge or the signature skill; the first of Core and of Immortal also hold an upgrade (●) of a Technique, open to who has chosen that. The heavy upgrade of the Surge (1 AP more) is offered from Core on. A signature skill that is a passive turns the first passive knot into an upgrade. The Void has no Element and so fewer entries: one at a skill knot, and none for a home.\n"
 	t += _head("The body") + "A body knot offers two different stats. A step is %s, %s, %s or %s. Nothing goes above %d HP, %d Movement, %d AP and %d Power, whatever gives it.\n" % (range(4).map(NxStats.step_text) + NxStats.MOST)
 	rows = []
 	for s in 4:

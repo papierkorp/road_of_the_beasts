@@ -5,9 +5,12 @@ extends RefCounted
 ## skill an upgrade changes, cats}; a stat has its `amount`. `extra` holds what stands beside the two, with a `mark`: ● an upgrade of a
 ## Technique, open to who has chosen that (`node.needs`), ★ what the talent adds, ⌂ with `home` (`kin` or `elem`), what opens it. A tree is kept with its monster, so what is written here stays readable.
 
-const ORDER := ["skill", "stat", "passive", "skill", "stat", "strong",
-		"up", "stat", "passive", "up", "stat", "mastery"]
+const ORDER := ["skill", "stat", "passive", "skill", "stat", "up",
+		"up", "stat", "passive", "up", "up", "mastery"]
+## The names of the kinds; `strong` stands only in trees drawn before damage was one upgrade among others.
 const KNOTS := {skill = "Technique", stat = "Body", passive = "Passive", strong = "Damage", up = "Upgrade", mastery = "Mastery"}
+## The first knot of Core: from here on every monster has the 3 AP a heavy Surge costs.
+const CORE := 6
 ## The skill knots, and the upgrade knot that offers an upgrade for one of the Techniques of each.
 const UPGRADED := {0: 6, 3: 9}
 ## How often a tree is drawn anew when what is left for a home does the same as what its knot offers.
@@ -43,7 +46,7 @@ static func _knots(sp: NxMonster, pool: Dictionary, rng: RandomNumberGenerator) 
 			entries = stats.pop_front()
 		elif kind == "up":                    # an upgrade of the Strike against one of another skill
 			for strike: bool in [true, false]:
-				entries.append(_take(pool.up.filter(func(e: Dictionary) -> bool: return (e.on == NxContent.strike(sp)) == strike), rng))
+				entries.append(_take(pool.up.filter(func(e: Dictionary) -> bool: return (e.on == NxContent.strike(sp)) == strike and opens(e, at)), rng))
 				pool.up.erase(entries[-1])
 		else:                                 # two; where the pool is too small (the Void) its entries are spread over the knots
 			for i in mini(2, ceili(float(pool[kind].size()) / order.slice(at).count(kind))):
@@ -54,14 +57,20 @@ static func _knots(sp: NxMonster, pool: Dictionary, rng: RandomNumberGenerator) 
 		var ups := []
 		for e: Dictionary in knots[at].entries:
 			for n in NxContent.technique_upgrade(StringName(e.node.target)):
-				ups.append(_entry(n, e.side, StringName(n.target)).merged({mark = "●"}))
+				ups.append(_entry(n, e.side, StringName(n.target)))
 		if not ups.is_empty():
-			knots[UPGRADED[at]].extra.append(_take(ups, rng))
+			knots[UPGRADED[at]].extra.append(_take(ups, rng).merged({mark = "●"}))
+		pool.rest.append_array(ups)
 	return knots
 
 
 static func _take(items: Array, rng: RandomNumberGenerator) -> Variant:
 	return items.pop_at(rng.randi_range(0, items.size() - 1))
+
+
+## Whether an entry can stand at knot `at`: a heavy Surge from Core on, the upgrade of a Technique after both skill knots.
+static func opens(e: Dictionary, at: int) -> bool:
+	return at >= CORE if e.node.get("effect") == "heavy" else at > 3 or not e.node.has("needs")
 
 
 ## Takes an entry that does something else than each of `beside`, in an array; empty if there is none.
@@ -101,7 +110,7 @@ static func knot_of(n: Dictionary) -> String:
 		return "skill"
 	if not _traits(n).is_empty() or n.effect == "gift":
 		return "passive"
-	return "strong" if n.get("tier", 1) > 1 else "up"
+	return "up"
 
 
 ## The passives a node gives.
@@ -118,10 +127,10 @@ static func _entry(n: Dictionary, side: String, on: StringName = &"") -> Diction
 			cats = NxCategory.of(n).map(func(c: StringName) -> String: return String(NxCategory.group(c)))}
 
 
-## What the knots of a species draw from, by kind of knot, the skills by `kin` and `elem`; `given`: the passives it has by itself
-## or can get here, so that none is offered twice.
+## What the knots of a species draw from, by kind of knot, the skills by `kin` and `elem`; `rest`: the upgrades of Techniques no ● took;
+## `given`: the passives it has by itself or can get here, so that none is offered twice.
 static func _pools(sp: NxMonster) -> Dictionary:
-	var pool := {kin = [], elem = [], skill = [], up = [], passive = [], strong = [], mastery = [], given = []}
+	var pool := {kin = [], elem = [], skill = [], up = [], passive = [], mastery = [], rest = [], given = []}
 	var gives: Dictionary = NxContent.skill(sp.signature).gives
 	if gives.has("trait"):
 		pool.given.append(String(gives.trait))
@@ -137,11 +146,13 @@ static func _pools(sp: NxMonster) -> Dictionary:
 				continue
 			if n.effect == "learn":
 				pool[side].append(_entry(n, side))
-			elif not n.has("pool"):
+			elif n.effect == "trait":
 				pool.passive.append(_entry(n, side))
 				pool.given.append(n.target)
+			elif not n.has("pool"):           # Stasis of the Void
+				pool.up.append(_entry(n, side, StringName(n.target)))
 			elif NxContent.fits(n, NxContent.own_card(sp) if id == sp.signature else NxContent.card(id)):
-				pool[knot_of(n)].append(_entry(n, side, id))
+				pool.up.append(_entry(n, side, id))
 	for n in own:
 		if n.get("mastery", false) or _traits(n).any(func(t: String) -> bool: return t in pool.given):
 			continue
@@ -150,16 +161,17 @@ static func _pools(sp: NxMonster) -> Dictionary:
 	return pool
 
 
-## Offer two different stats each time. Keep enough different choices for the last
-## stages even if both entries of every earlier pair went to the same two stats.
+## Offer two different stats each time, by the weights of the species and none so often that natural growth, its body and the steps
+## offered pass its most. Keep enough different choices for the last knots.
 static func _stats(sp: NxMonster, rng: RandomNumberGenerator) -> Array:
 	var odds := NxStats.weights(sp)
 	var last := NxStats.natural(4)
+	var gives := NxContent.skill(sp.signature).gives
 	var room := []
 	for i in 4:
-		room.append((NxStats.MOST[i] - last[i]) / NxStats.STEP[i])
+		room.append((NxStats.MOST[i] - last[i] - int(gives.get(NxStats.FIELDS[i], 0))) / NxStats.STEP[i])
 	var pairs := []
-	for stage in 4:
+	for later in range(ORDER.count("stat") - 1, -1, -1):
 		var options := []
 		var weights := PackedFloat32Array()
 		for a in 4:
@@ -168,8 +180,8 @@ static func _stats(sp: NxMonster, rng: RandomNumberGenerator) -> Array:
 					continue
 				var left := 0
 				for i in 4:
-					left += mini(room[i] - int(i == a or i == b), 3 - stage)
-				if left >= (3 - stage) * 2:
+					left += mini(room[i] - int(i == a or i == b), later)
+				if left >= later * 2:
 					options.append([a, b])
 					weights.append(odds[a] * odds[b])
 		var pair := []
@@ -184,22 +196,25 @@ static func _stats(sp: NxMonster, rng: RandomNumberGenerator) -> Array:
 	return pairs
 
 
-## Serve the stages with the fewest options first. The key (Kin or Element) says
+## Serve the stages with the fewest options first; where all pools are empty an upgrade knot takes one of a Technique (`rest`). The key (Kin or Element) says
 ## which side the alternative counts for, not which pool supplied it; a positive home opens both.
 ## False when a stage goes without only because all that is left does what its knots offer already.
 static func _home(knots: Array, sp: NxMonster, pool: Dictionary, rng: RandomNumberGenerator) -> bool:
 	var keys := ["kin", "kin", "elem", "elem"]
-	for stage in [1, 3, 0, 2]:
-		var options := [stage * 3, stage * 3 + 2].filter(func(at: int) -> bool: return not pool[knots[at].kind].is_empty())
-		if options.is_empty():                # a passive signature with one upgrade less than the others: Qi Gathering goes without
-			continue
+	for stage: int in [3, 0, 1, 2] if knots[2].kind == "up" else [3, 1, 0, 2]:
 		var found := []
-		while found.is_empty() and not options.is_empty():
-			var knot: Dictionary = knots[_take(options, rng)]
-			found = _take_other(pool[knot.kind], knot.entries, sp, rng)
-			for e: Dictionary in found:
-				knot.extra.append(e.merged({mark = "⌂", home = _take(keys, rng)}))
-		if found.is_empty():
+		var alike := false
+		for from: Dictionary in [pool, {up = pool.rest}]:
+			var left := func(at: int) -> Array: return from.get(knots[at].kind, []).filter(opens.bind(at))
+			var options := range(stage * 3, stage * 3 + 3).filter(func(at: int) -> bool: return not left.call(at).is_empty())
+			while found.is_empty() and not options.is_empty():
+				var at: int = _take(options, rng)
+				found = _take_other(left.call(at), knots[at].entries, sp, rng)
+				alike = found.is_empty()
+				for e: Dictionary in found:
+					from[knots[at].kind].erase(e)
+					knots[at].extra.append(e.merged({mark = "⌂", home = _take(keys, rng)}))
+		if alike:                             # nothing at all left is another thing: a passive signature can go without, at Foundation mostly
 			return false
 	return true
 

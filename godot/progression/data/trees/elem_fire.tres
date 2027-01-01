@@ -9,4 +9,4 @@ display_name = "Fire"
 special = "Broad, and it rises: once its Surge has acted, the next one is 1 size larger. Its Techniques make the next Surge larger, its own or that of an own Copy beside it."
 skills = Array[StringName]([&"blaze", &"stoke", &"kindle"])
 statue_trait = &"ashes"
-upgrades = Array[Dictionary]([{"name": "Spreading Embers", "effect": "twist", "value": "share", "category": "attack/larger"}, {"name": "Vast Fire", "effect": "wider", "value": 1, "speed": -1}, {"name": "Fierce Fire", "effect": "damage", "value": 1, "speed": -2}, {"name": "Strong Fire", "effect": "damage", "value": 1, "tier": 2}])
+upgrades = Array[Dictionary]([{"name": "Spreading Embers", "effect": "twist", "value": "share", "category": "attack/larger"}, {"name": "Vast Fire", "effect": "wider", "value": 1, "speed": -1}, {"name": "Fierce Fire", "effect": "damage", "value": 1, "speed": -2}, {"name": "Heavy Fire", "effect": "heavy", "value": 1}])

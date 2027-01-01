@@ -191,12 +191,12 @@ static func learn_node(id: StringName) -> Dictionary:
 	return {id = "learn_%s" % id, name = skill(id).display_name, effect = "learn", target = String(id), value = 0, tier = 1}
 
 
-## The small pool of a monster itself: the first two upgrades of its own skill, its two masteries (a passive, a change to its
-## own skill or something for its Statue) and the passives anybody can have.
+## The small pool of a monster itself: the first two upgrades of its own skill (three of a passive, whose tree has an upgrade
+## knot more), its two masteries (a passive, a change to its own skill or something for its Statue) and the passives anybody can have.
 static func own_nodes(sp: NxMonster) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var ups := skill(sp.signature).upgrades
-	for k in mini(2, ups.size()):
+	for k in mini(3 if skill(sp.signature).kind == &"passive" else 2, ups.size()):
 		var up: Dictionary = ups[k]
 		var given: bool = up.effect == "trait"
 		out.append({id = "own_up%d" % (k + 1), name = up.name, effect = up.effect, target = String(up.value) if given else String(sp.signature), value = 0 if given else up.value})
@@ -237,7 +237,7 @@ static func technique_upgrade(id: StringName) -> Array[Dictionary]:
 	return out
 
 
-## The nodes of a pool. A Kin: its skills with their upgrades, its upgrades, those of its Strike, its passive. An Element: its two skills, its upgrades and what
+## The nodes of a pool. A Kin: its skills with their upgrades (of Stasis, which the Void knows from the start, the upgrades alone), its upgrades, those of its Strike, its passive. An Element: its two skills, its upgrades and what
 ## it does for the Statue. The special pool: the skills it holds, weaker (`gift`: what is no card).
 static func tree_nodes(id: StringName) -> Array[Dictionary]:
 	_ensure()
@@ -247,7 +247,10 @@ static func tree_nodes(id: StringName) -> Array[Dictionary]:
 	var t: NxTree = _trees[id]
 	if String(id).begins_with("kin_") or String(id).begins_with("elem_"):
 		var part := String(id).get_slice("_", 0)
-		for k in range(0 if part == "kin" and id != &"kin_void" else 1, t.skills.size()):
+		if t.apart:
+			for k in skill(t.skills[0]).upgrades.size():
+				out.append({id = "%s_up%d" % [t.skills[0], k + 1], target = String(t.skills[0])}.merged(skill(t.skills[0]).upgrades[k]))
+		for k in range(0 if part == "kin" and not t.apart else 1, t.skills.size()):
 			out.append(learn_node(t.skills[k]))
 			out.append_array(technique_upgrade(t.skills[k]))
 		for k in t.upgrades.size():
@@ -411,7 +414,7 @@ static func problems() -> Array[String]:
 		if (kin or String(id).begins_with("elem_")) and t.upgrades.size() != (2 if kin else 4):
 			out.append("pool %s: %d upgrades" % [id, t.upgrades.size()])
 		for up: Dictionary in t.upgrades:
-			if not up.effect in ["damage", "push", "wider", "twist"] or up.effect == "twist" and not BattleTerms.ALSO.has(StringName(up.value)):
+			if not up.effect in ["damage", "push", "wider", "twist", "heavy"] or up.effect == "twist" and not BattleTerms.ALSO.has(StringName(up.value)):
 				out.append("pool %s: the upgrade %s does the unknown %s %s" % [id, up.name, up.effect, up.value])
 		if kin and t.passive != &"" and not BattleTerms.TRAITS.has(t.passive):
 			out.append("Kin %s: its passive is not known" % id)
@@ -536,6 +539,7 @@ static func _upgrade_text(n: Dictionary) -> String:
 	var on: String = "its Surge" if n.pool == "elem" else "its Strike"
 	match n.effect:
 		"damage": return "%s: +%d damage to a Copy" % [on, n.value]
+		"heavy": return "%s: costs %d AP more, +%d damage to a Copy, takes %d Power more from a Statue" % [on, n.value, n.value, n.value]
 		"push": return "%s: moves who it strikes %d further" % [on, n.value]
 		"wider": return "%s: 1 size larger, or 1 square further" % on
 	return "%s: %s" % [on, BattleTerms.also_text(StringName(n.value))]

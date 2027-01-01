@@ -15,4 +15,4 @@ shape = &"front"
 reach = 0
 gives = {"trait": "blind"}
 lesser = {"speed": 10}
-upgrades = Array[Dictionary]([{"name": "Far Fork", "effect": "trait", "value": "farfork"}, {"name": "Dazed", "effect": "trait", "value": "blindslow"}])
+upgrades = Array[Dictionary]([{"name": "Far Fork", "effect": "trait", "value": "farfork"}, {"name": "Dazed", "effect": "trait", "value": "blindslow"}, {"name": "Bright Wings", "effect": "movement", "value": 1}])

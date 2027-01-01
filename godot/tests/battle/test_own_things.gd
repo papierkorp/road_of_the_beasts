@@ -17,7 +17,7 @@ func _field(species: StringName, foe := Vector2i(3, 3), ids: Array = [], own := 
 	x.edge_falls = false
 	var sp := NxContent.species(species)
 	var pools := NxDrawnTree._pools(sp)
-	var all: Array = pools.up + pools.strong + pools.passive + pools.mastery
+	var all: Array = pools.up + pools.passive + pools.mastery
 	var a := NxBuild.unit(sp, stage, ids.map(func(id: String) -> Dictionary: return all.filter(func(e: Dictionary) -> bool: return e.id == id)[0]))
 	var b := NxUnit.new()
 	b.name = "B"
@@ -88,10 +88,37 @@ func _what(u: NxUnit) -> Array:
 ## An upgrade of the Element goes on the Surge the monster has, also from a tree drawn while that was another.
 func test_the_upgrades_of_the_element_go_on_the_own_surge() -> void:
 	var sp := NxContent.species(&"sparkflies")
-	var e: Dictionary = NxDrawnTree._pools(sp).strong.filter(func(x: Dictionary) -> bool: return x.side == "elem")[0]
+	var e: Dictionary = NxDrawnTree._pools(sp).up.filter(func(x: Dictionary) -> bool: return x.id == "elem_up4")[0]
 	for on: StringName in [&"sparkdance", &"thunderstrike"]:
 		var u := NxBuild.unit(sp, 4, [e.merged({on = on}, true)])
-		assert_array([u.skills[0].id, u.skills[0].damage]).is_equal([&"sparkdance", 3])
+		assert_array([u.skills[0].id, u.skills[0].cost, u.skills[0].damage, u.skills[0].hits]).is_equal([&"sparkdance", 3, 3, 2])
+
+
+## A heavy Surge, with the 3 AP of Core: it strikes a Copy and a Statue, as its card and its preview say, and the AI announces it.
+func test_a_heavy_surge_costs_3_ap_and_takes_2_power() -> void:
+	for x: Array in [[&"thornback", &"lash"], [&"emberfang", &"roar"]]:      # the Surge of the Element, and an own one
+		var b := _field(x[0], Vector2i(3, 3), ["elem_up4"])
+		var a := b.units[2]
+		var i := a.skills.find_custom(func(c: Dictionary) -> bool: return c.has("elem"))
+		assert_that(a.skills[i].id).is_equal(x[1])
+		assert_str(CardLines.facts(a.skills[i])).starts_with("3 AP · announced · 3 dmg · 2 Power")
+		assert_str(BattleTerms.card_text(a.skills[i])).contains("takes 2 Power from a Statue")
+		b.units[1].pos = Vector2i(3, 2)
+		a.ap = 2
+		assert_bool(b.can_use(i)).is_false()
+		a.ap = 3
+		assert_bool(b.can_use(i)).is_true()
+		var p := b.preview(i, NORTH)
+		assert_str(BattleTerms.aim_outcome(b.units[3], p.units[3])).is_equal("HP 5→2")
+		assert_str(BattleTerms.aim_outcome(b.units[1], p.units[1])).is_equal("Power 3→1")
+		b.units[1].hp = 2                                          # what a plain Surge would leave standing
+		var plan := NxAi.plan(b)
+		assert_bool(plan.any(func(act: Dictionary) -> bool: return act.type == "skill" and act.i == i)).override_failure_message("%s: %s" % [x[0], plan]).is_true()
+		b.units[1].hp = 3
+		_use(b, "elem")
+		assert_array([a.ap, b.units[3].hp, b.units[1].hp]).is_equal([0, 5, 3])
+		_next_turn(b, a)
+		assert_array([b.units[3].hp, b.units[1].hp]).is_equal([2, 1])
 
 
 func test_an_own_surge_is_a_card_of_its_own_for_another_monster() -> void:

@@ -2,10 +2,6 @@ extends GdUnitTestSuite
 ## The drawn tree of every species (docs/battle/monsters.md §6): what stands at its knots, what a monster can come to by it,
 ## and that it can fight. No measurement.
 
-## A passive signature with one upgrade less than the others: no entry is left for a home at Qi Gathering.
-const THREE_HOMES: Array[StringName] = [&"abysskraken", &"deepangler", &"flashswift", &"galethistle", &"grovefox", &"silkbrood", &"sparkadder",
-		&"stormwisp", &"thunderdrum"]
-
 
 func _dice(seed := 127) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
@@ -25,7 +21,7 @@ func test_every_species_draws_a_sound_tree_with_every_talent() -> void:
 			var tree := NxDrawnTree.draw(sp, _dice(talent), talent)
 			assert_bool(tree == NxDrawnTree.draw(sp, _dice(talent), talent)).is_true()
 			assert_array(tree.map(func(k: Dictionary) -> String: return k.kind)).override_failure_message(id).is_equal(["skill", "stat", "up" if _is_body(sp) else "passive",
-					"skill", "stat", "strong", "up", "stat", "passive", "up", "stat", "mastery"])
+					"skill", "stat", "up", "up", "stat", "passive", "up", "up", "mastery"])
 			var skills: Array = NxContent.innate(sp) + [sp.signature]
 			var traits: Array = [String(NxContent.skill(sp.signature).gives.get("trait", ""))]
 			var seen := []
@@ -37,7 +33,7 @@ func test_every_species_draws_a_sound_tree_with_every_talent() -> void:
 				var knot: Dictionary = tree[i]
 				var where := "%s, talent %d, knot %d" % [id, talent, i + 1]
 				assert_int(knot.stage).is_equal(floori(i / 3.0))
-				assert_int(knot.entries.size()).override_failure_message(where).is_equal(1 if void_one and knot.kind in ["skill", "strong"] else 2)
+				assert_int(knot.entries.size()).override_failure_message(where).is_equal(1 if void_one and knot.kind == "skill" else 2)
 				if knot.kind == "stat":
 					assert_str(knot.entries[0].id).is_not_equal(knot.entries[1].id)
 					assert_array(knot.extra).is_empty()
@@ -60,16 +56,25 @@ func test_every_species_draws_a_sound_tree_with_every_talent() -> void:
 						traits += gives
 					if e.has("mark") and e.mark == "●":
 						continue
+					if e.node.effect == "heavy":                       # from Core on, when its AP are there by nature
+						assert_array([e.id, e.side]).is_equal(["elem_up4", "elem"])
+						var u := NxBuild.monster({species = id, rank = i, choices = [e]})
+						assert_int(i).override_failure_message(where).is_greater_equal(NxDrawnTree.CORE)
+						assert_int(u.skills.filter(func(c: Dictionary) -> bool: return c.id == e.on)[0].cost).override_failure_message(where).is_less_equal(u.max_ap)
 					if e.node.has("pool"):
 						assert_that(e.on).is_equal(NxContent.strike(sp) if e.side == "kin" else NxContent.attack(sp))
 				for e: Dictionary in knot.extra:
 					match e.mark:
-						"⌂": homes.append([knot.stage, e.home])
+						"⌂":
+							homes.append([knot.stage, e.home])
+							if e.node.has("needs"):                    # only where nothing else is left: of a Technique offered before
+								assert_str(knot.kind).override_failure_message(where).is_equal("up")
+								assert_bool(tree.slice(0, i).any(func(k: Dictionary) -> bool: return k.entries.any(func(o: Dictionary) -> bool: return o.id == e.node.needs))).is_true()
 						"●": waiting.append([i, e.node.needs])
 						_:
 							assert_array([e.mark, e.side, e.kind, knot.kind]).is_equal(["★", "foreign", "active", "skill"])
 							stars[i] = stars.get(i, 0) + 1
-				var does: Array = (knot.entries + knot.extra).filter(func(e: Dictionary) -> bool: return e.get("mark", "") != "●").map(NxDrawnTree.does.bind(sp))
+				var does: Array = (knot.entries + knot.extra).filter(func(e: Dictionary) -> bool: return not e.node.has("needs")).map(NxDrawnTree.does.bind(sp))
 				for k in does.size():
 					assert_int(does.find(does[k])).override_failure_message("%s: the same twice" % where).is_equal(k)
 				if knot.kind == "up":                                  # the Strike against another skill
@@ -81,8 +86,13 @@ func test_every_species_draws_a_sound_tree_with_every_talent() -> void:
 				var can: Array = tree[at].entries.filter(func(e: Dictionary) -> bool: return not NxContent.technique_upgrade(StringName(e.node.target)).is_empty())
 				assert_int(its.size()).override_failure_message(id).is_equal(mini(1, can.size()))
 				assert_bool(its.all(func(w: Array) -> bool: return can.any(func(e: Dictionary) -> bool: return e.id == w[1]))).is_true()
-			var stages: Array = [] if void_one else [1, 2, 3] if id in THREE_HOMES else [0, 1, 2, 3]
-			assert_array(homes.map(func(h: Array) -> int: return h[0])).override_failure_message(id).is_equal(stages)
+			var stages := homes.map(func(h: Array) -> int: return h[0])
+			if void_one:
+				assert_array(stages).is_empty()
+			elif _is_body(sp):                                         # one upgrade knot more: some go without at Foundation or Immortal
+				assert_array(stages).override_failure_message(id).contains([0, 2])
+			else:
+				assert_array(stages).override_failure_message(id).is_equal([0, 1, 2, 3])
 			if stages.size() == 4:
 				assert_int(homes.map(func(h: Array) -> String: return h[1]).count("kin")).is_equal(2)
 
@@ -106,6 +116,31 @@ func test_no_choices_lead_beyond_the_limits() -> void:
 			assert_int(u.speed).is_between(1, 100)
 			assert_int(u.skills.size()).override_failure_message(id).is_less_equal(5)
 			assert_int(int(_is_body(sp)) + g.choices.filter(func(e: Dictionary) -> bool: return e.kind == "passive").size()).override_failure_message(id).is_less_equal(3)
+
+
+## Two different stats a knot, six of the nine steps there are, by the weights of the species and never past the most.
+func test_the_body_knots_differ_and_follow_the_weights() -> void:
+	var rng := _dice()
+	for id in NxContent.species_ids():
+		var sp := NxContent.species(id)
+		var weights := NxStats.weights(sp)
+		var gives := NxContent.skill(sp.signature).gives
+		var sum := [0, 0, 0, 0]
+		var kinds := {}
+		for i in 60:
+			var offers := [0, 0, 0, 0]
+			for pair: Array in NxDrawnTree._stats(sp, rng):
+				assert_str(pair[0].id).is_not_equal(pair[1].id)
+				for e: Dictionary in pair:
+					offers[NxStats.FIELDS.find(e.id)] += 1
+			for k in 4:
+				sum[k] += offers[k]
+				assert_int(NxStats.natural(4)[k] + int(gives.get(NxStats.FIELDS[k], 0)) + offers[k] * NxStats.STEP[k]).override_failure_message(id).is_less_equal(NxStats.MOST[k])
+			assert_int(offers.reduce(func(a: int, b: int) -> int: return a + b)).is_equal(6)
+			kinds[offers] = true
+		assert_int(kinds.size()).override_failure_message(id).is_greater(4)
+		if NxContent.skill(sp.signature).kind != &"passive":           # a body may leave less room for what it favours
+			assert_float(sum[weights.find(weights.max())] / 60.0).override_failure_message("%s %s %s" % [id, weights, sum]).is_greater(1.5)
 
 
 ## Judged by the data, not by the name.

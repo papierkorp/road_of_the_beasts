@@ -14,4 +14,4 @@ push = 0
 shape = &"front"
 reach = 0
 gives = {"trait": "shock"}
-upgrades = Array[Dictionary]([{"name": "Heavy Beat", "effect": "trait", "value": "shock2"}, {"name": "Deafening Beat", "effect": "trait", "value": "shockslow"}])
+upgrades = Array[Dictionary]([{"name": "Heavy Beat", "effect": "trait", "value": "shock2"}, {"name": "Deafening Beat", "effect": "trait", "value": "shockslow"}, {"name": "Thick Drumskin", "effect": "hp", "value": 1}])

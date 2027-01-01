@@ -76,12 +76,16 @@ static func _apply_node(u: NxUnit, n: Dictionary) -> void:
 		"trait":
 			if not u.traits.has(StringName(n.target)):
 				u.traits.append(StringName(n.target))
-		"damage", "push", "cost", "reach", "shape", "hits", "also", "twist", "uses", "larger", "wider":
+		"damage", "push", "cost", "reach", "shape", "hits", "also", "twist", "uses", "larger", "wider", "heavy":
 			for c in u.skills:
 				if String(c.id) != String(n.get("target", "")):
 					continue
 				match n.effect:
 					"damage": c.damage += int(n.value)
+					"heavy":
+						c.cost += int(n.value)
+						c.damage += int(n.value)
+						c.hits += int(n.value)
 					"push": c.push += int(n.value) * (-1 if c.push < 0 else 1)
 					"cost": c.cost = maxi(1, c.cost - int(n.value))
 					"reach": c.reach += int(n.value)

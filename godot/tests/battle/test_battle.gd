@@ -1129,7 +1129,7 @@ func test_wind_steps_on_after_it_is_announced_and_its_squares_go_along() -> void
 ## A monster as it grows, at Foundation, with the entries `ids` of its pools learned, against one that stands in the corner.
 func _grown(species: StringName, ids: Array) -> NxBattle:
 	var pools := NxDrawnTree._pools(NxContent.species(species))
-	var all: Array = pools.up + pools.strong + pools.passive + pools.mastery
+	var all: Array = pools.up + pools.passive + pools.mastery
 	var choices := ids.map(func(id: String) -> Dictionary: return all.filter(func(e: Dictionary) -> bool: return e.id == id)[0])
 	var a := NxBuild.monster({species = species, rank = 3, choices = choices})
 	a.speed = 100

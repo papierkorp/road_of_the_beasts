@@ -65,8 +65,8 @@ func test_the_overview_shows_the_tree_and_no_upgrade_nobody_is_offered() -> void
 	for page: Array in load("res://progression/screens/overview/nx_overview.gd").pages():
 		pages[page[0]] = page[1]
 		assert_int(page[1].length()).override_failure_message(page[0]).is_greater(200)
-	for kind: String in NxDrawnTree.KNOTS.values():
-		assert_str(pages["Growth"]).contains(kind)
+	for kind: String in NxDrawnTree.ORDER:
+		assert_str(pages["Growth"]).contains(NxDrawnTree.KNOTS[kind])
 	assert_str(pages["Shapes"]).contains("[b]By an upgrade:[/b] ")
 	var later := ""
 	for part in pages["Shapes"].split("[b]By an upgrade:[/b] ").slice(1):

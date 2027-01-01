@@ -9,6 +9,6 @@ display_name = "Stone"
 special = "Pushes: one far away, all around it at once, or it throws who is ahead behind itself."
 passive = &"planted"
 strike = &"stonefist"
-strike_upgrades = Array[Dictionary]([{"name": "Long Fist", "effect": "wider", "value": 1}, {"name": "Crushing Fist", "effect": "damage", "value": 1, "speed": -2}, {"name": "Hard Fist", "effect": "damage", "value": 1, "tier": 2}])
+strike_upgrades = Array[Dictionary]([{"name": "Long Fist", "effect": "wider", "value": 1}, {"name": "Crushing Fist", "effect": "damage", "value": 1, "speed": -2}, {"name": "Hard Fist", "effect": "damage", "value": 1}])
 skills = Array[StringName]([&"shove", &"tremor", &"throw"])
 upgrades = Array[Dictionary]([{"name": "Heavy Stone", "effect": "push", "value": 1, "speed": -2}, {"name": "Broad Stone", "effect": "wider", "value": 1, "speed": -1}])

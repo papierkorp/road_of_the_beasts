@@ -137,7 +137,7 @@ static func _part(n: Dictionary) -> Array[StringName]:
 		"passive": return _list(TAMER_PASSIVES.get(StringName(n.value), ""))
 	if n.has("pool"):                         # it belongs to no skill
 		match n.effect:
-			"damage": return _list("attack/damage")
+			"damage", "heavy": return _list("attack/damage")
 			"push": return _list("others/push")
 			"wider": return _list("attack/larger")
 		return _list(ALSO.get(StringName(n.value), ""))

@@ -9,6 +9,6 @@ display_name = "Swarm"
 special = "Moves its own Copies: it sends one ahead, gathers at once, and one becomes two."
 passive = &"brood"
 strike = &"stings"
-strike_upgrades = Array[Dictionary]([{"name": "Spreading Stings", "effect": "wider", "value": 1}, {"name": "Venomous Stings", "effect": "damage", "value": 1, "speed": -2}, {"name": "Sharp Stings", "effect": "damage", "value": 1, "tier": 2}])
+strike_upgrades = Array[Dictionary]([{"name": "Spreading Stings", "effect": "wider", "value": 1}, {"name": "Venomous Stings", "effect": "damage", "value": 1, "speed": -2}, {"name": "Sharp Stings", "effect": "damage", "value": 1}])
 skills = Array[StringName]([&"usher", &"regroup", &"split"])
 upgrades = Array[Dictionary]([{"name": "Dense Swarm", "effect": "wider", "value": 1, "speed": 1}, {"name": "Leading Stings", "effect": "twist", "value": "lead"}])

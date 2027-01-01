@@ -9,4 +9,4 @@ display_name = "Earth"
 special = "Around, behind a Block it lays as its Surge is announced. Its Techniques lay Blocks, close by or further ahead."
 skills = Array[StringName]([&"upheaval", &"wall", &"menhir"])
 statue_trait = &"splinter"
-upgrades = Array[Dictionary]([{"name": "Walling Earth", "effect": "twist", "value": "wallin", "speed": -1}, {"name": "Vast Earth", "effect": "wider", "value": 1, "speed": -2}, {"name": "Fierce Earth", "effect": "damage", "value": 1, "speed": -2}, {"name": "Strong Earth", "effect": "damage", "value": 1, "tier": 2}])
+upgrades = Array[Dictionary]([{"name": "Walling Earth", "effect": "twist", "value": "wallin", "speed": -1}, {"name": "Vast Earth", "effect": "wider", "value": 1, "speed": -2}, {"name": "Fierce Earth", "effect": "damage", "value": 1, "speed": -2}, {"name": "Heavy Earth", "effect": "heavy", "value": 1}])

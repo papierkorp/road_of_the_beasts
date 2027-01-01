@@ -449,11 +449,12 @@ func _offers(id: StringName, rank: int) -> Dictionary:
 	var pools := NxDrawnTree._pools(sp)
 	pools.skill = pools.kin + pools.elem
 	pools.stat = NxStats.FIELDS.map(func(f: String) -> Dictionary: return {id = f})
-	pools.up += pools.skill.reduce(func(all: Array, e: Dictionary) -> Array: return all + NxContent.technique_upgrade(StringName(e.node.target)), [])
+	var ups: Array = pools.skill.reduce(func(all: Array, e: Dictionary) -> Array: return all + NxContent.technique_upgrade(StringName(e.node.target)), [])
 	pools.skill += NxContent.foreign_skills(sp)
 	var out := {}
-	for knot: Dictionary in NxDrawnTree.draw(sp, RandomNumberGenerator.new(), 1).slice(0, rank):
-		for e: Dictionary in pools[knot.kind]:
+	var tree := NxDrawnTree.draw(sp, RandomNumberGenerator.new(), 1)
+	for at in rank:
+		for e: Dictionary in pools[tree[at].kind].filter(func(x: Dictionary) -> bool: return not x.has("node") or NxDrawnTree.opens(x, at)) + (ups if at in NxDrawnTree.UPGRADED.values() else []):
 			out[e.id] = true
 	offers[[id, rank]] = out
 	return out

@@ -9,4 +9,4 @@ display_name = "Wind"
 special = "Far, and it moves on: a free step after its Surge is announced, and the squares go with it. Its Techniques give Movement to itself or to an own Copy beside it."
 skills = Array[StringName]([&"windblade", &"tailwind", &"fairwind"])
 statue_trait = &"farcall"
-upgrades = Array[Dictionary]([{"name": "Gliding Wind", "effect": "twist", "value": "glide", "speed": 2}, {"name": "Vast Wind", "effect": "wider", "value": 1}, {"name": "Fierce Wind", "effect": "damage", "value": 1, "speed": -2}, {"name": "Strong Wind", "effect": "damage", "value": 1, "tier": 2}])
+upgrades = Array[Dictionary]([{"name": "Gliding Wind", "effect": "twist", "value": "glide", "speed": 2}, {"name": "Vast Wind", "effect": "wider", "value": 1}, {"name": "Fierce Wind", "effect": "damage", "value": 1, "speed": -2}, {"name": "Heavy Wind", "effect": "heavy", "value": 1}])

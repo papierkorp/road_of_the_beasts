@@ -15,4 +15,4 @@ shape = &"front"
 reach = 0
 gives = {"trait": "bewitch"}
 lesser = {"movement": 1}
-upgrades = Array[Dictionary]([{"name": "Fox Steps", "effect": "trait", "value": "witchstep"}, {"name": "Sly Paws", "effect": "trait", "value": "witchsteal"}])
+upgrades = Array[Dictionary]([{"name": "Fox Steps", "effect": "trait", "value": "witchstep"}, {"name": "Sly Paws", "effect": "trait", "value": "witchsteal"}, {"name": "Light Paws", "effect": "movement", "value": 1}])

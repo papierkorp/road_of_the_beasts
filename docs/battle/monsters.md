@@ -78,13 +78,13 @@ The tree of a monster is drawn from four pools ([Growth](#6-growth)).
 
 | Pool | Entries | What stands in it |
 |---|---|---|
-| **Its own** | up to 8 | two upgrades of its signature skill · its two masteries, of which it takes one (Immortal) |
+| **Its own** | up to 9 | two or three upgrades of its signature skill · its two masteries, of which it takes one |
 | **Kin** | 9 | three Techniques · five upgrades of its Strike · its passive |
 | **Element** | 7 | two Techniques · four upgrades of its Surge · a trait for its Statue ([§5](#5-the-statue)) |
 | **Foreign** | 0, 2 or 4 | signature skills of other monsters ([§7](#7-talent-and-foreign-skills)); one at most is taken |
 
-- **The upgrades of a Strike:** one size larger or 1 square further, two of damage ([§6](#6-growth)), and two of the movement of its Kin or a second size.
-- **The upgrades of a Surge:** one more of its own effect, one size larger (Water: a Flow under who it strikes), two of damage. The card names them.
+- **The upgrades of a Strike:** one size larger or 1 square further, two of damage, and two of the movement of its Kin or a second size.
+- **The upgrades of a Surge:** one more of its own effect, one size larger (Water: a Flow under who it strikes), one of damage; from Core on a heavy one: 1 AP and 1 damage more, 2 Power.
 - **A mastery** changes how the monster is played. Each species has two and takes one.
 
 **Twelve shapes in four families of three,** each a ladder: a shape upgrade is the next step and holds the squares of the one before.
@@ -109,12 +109,12 @@ The pool of the Element holds one trait for the Statue ([§3](#3-elements)). It 
 - **It starts with** its Strike, its Surge and its signature skill, which may be that Surge. These and its Techniques take upgrades.
 - **Twelve ranks, one choice each,** in the order of the table. All that is chosen counts in battle.
 
-| Stage | Minor | Body | Major |
+| Stage | First | Second | Third |
 |---|---|---|---|
 | Qi Gathering | Technique | stat | passive |
-| Foundation | Technique | stat | more damage |
+| Foundation | Technique | stat | upgrade |
 | Core | upgrade | stat | passive |
-| Immortal | upgrade | stat | mastery |
+| Immortal | upgrade | upgrade | mastery |
 
 - **Growth never adds a rule to the battle:** it chooses only among what the battle knows.
 - **Each knot offers two entries** that never do the same, and what the talent (★) or the home (⌂) adds.
@@ -127,7 +127,7 @@ The pool of the Element holds one trait for the Statue ([§3](#3-elements)). It 
 - **Speed** has no knot. Some upgrades add or take up to 3.
 - **The home** opens the ⌂ entries, one a stage where the pools have enough, when it is positive. Who holds one and loses its positive home or the Heart loses all its choices ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)).
 
-**Voidgazer** has no Element: it starts with Void Gaze, Rift and Stasis, its two skill knots and its damage knot offer one entry each, and it has no ⌂ entries.
+**Voidgazer** has no Element: it starts with Void Gaze, Rift and Stasis, its two skill knots offer one entry each, and it has no ⌂ entries.
 
 **Two builds:** a monster whose home is positive, or that is bound to the Heart, keeps two sets of choices in its one tree and changes between them.
 

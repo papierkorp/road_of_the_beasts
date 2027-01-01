@@ -9,6 +9,6 @@ display_name = "Scaled"
 special = "Runs: straight into others, straight through them, and out of its skin, which stays as a Block."
 passive = &"runup"
 strike = &"fangrush"
-strike_upgrades = Array[Dictionary]([{"name": "Long Rush", "effect": "wider", "value": 1, "speed": 1}, {"name": "Deep Fangs", "effect": "damage", "value": 1, "speed": -2}, {"name": "Sharp Fangs", "effect": "damage", "value": 1, "tier": 2}])
+strike_upgrades = Array[Dictionary]([{"name": "Long Rush", "effect": "wider", "value": 1, "speed": 1}, {"name": "Deep Fangs", "effect": "damage", "value": 1, "speed": -2}, {"name": "Sharp Fangs", "effect": "damage", "value": 1}])
 skills = Array[StringName]([&"ram", &"slither", &"shed"])
 upgrades = Array[Dictionary]([{"name": "Long Body", "effect": "wider", "value": 1, "speed": 1}, {"name": "Unstopped Scales", "effect": "twist", "value": "onward"}])

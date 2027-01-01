@@ -14,4 +14,4 @@ push = 0
 shape = &"front"
 reach = 0
 gives = {"trait": "grasp"}
-upgrades = Array[Dictionary]([{"name": "Long Arms", "effect": "trait", "value": "grasp3"}, {"name": "Dark Feast", "effect": "trait", "value": "graspap"}])
+upgrades = Array[Dictionary]([{"name": "Long Arms", "effect": "trait", "value": "grasp3"}, {"name": "Dark Feast", "effect": "trait", "value": "graspap"}, {"name": "Thick Arms", "effect": "hp", "value": 1}])

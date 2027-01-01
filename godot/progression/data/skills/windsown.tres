@@ -14,4 +14,4 @@ push = 0
 shape = &"front"
 reach = 0
 gives = {"trait": "sown"}
-upgrades = Array[Dictionary]([{"name": "Strong Seed", "effect": "trait", "value": "sownap"}, {"name": "Many Seeds", "effect": "trait", "value": "sownall"}])
+upgrades = Array[Dictionary]([{"name": "Strong Seed", "effect": "trait", "value": "sownap"}, {"name": "Many Seeds", "effect": "trait", "value": "sownall"}, {"name": "Floating Seed", "effect": "movement", "value": 1}])
