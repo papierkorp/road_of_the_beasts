@@ -2,7 +2,8 @@ class_name InnerWorld
 extends Control
 ## The tamer's inner world (docs/inner_world/inner_world.md): land grown by pieces, grounds for the look, a home for each
 ## monster, buildings laid from blueprints, and the qi vein that runs from the Heart and from springs past all of them.
-## Homes and buildings have wishes (`InnerFengShui`, by the rules of the qi garden); a positive home opens the ⌂ entries
+## Homes and buildings have wishes (`InnerFengShui`, by the rules of the qi garden), which the Qi Relics of the Kins and the
+## arrays help to meet; a positive home opens the ⌂ entries
 ## of its monster and a second build (`Growth`, `_fits_for`). Land, homes, buildings and decoration are free, to try it;
 ## what acts on the vein is counted (`_owned`, `_springs`). `inner_talk` beside a monster opens its card (`GrowthCard`),
 ## beside the Heart the list of all. Who loses its home or the Heart loses what it chose with it (`Growth.at_risk`): that
@@ -19,7 +20,7 @@ extends Control
 
 const SAVE := "user://inner_world_garden.cfg"
 ## The version of what is kept; a file of another one is not read. Raise it whenever what is kept changes its form.
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
 const PERSON_MODEL := "res://overworld/player/tamer.glb"
 ## Pixels of a square of the tiles in `inner_tiles.tres` and of the positions in the scene `Map`.
 const TILE := 64.0
@@ -51,7 +52,7 @@ const GROUNDS: Array[Dictionary] = [
 	{id = "moss", name = "Mist moss"},
 ]
 ## The pictures of the grounds, laid as on the map: three are those of the map, the others `inner_<id>.png`. A ground, a
-## building, a landmark or a decoration without its picture shows a `Placeholder`; a picture put into the
+## building, a Qi Relic or a decoration without its picture shows a `Placeholder`; a picture put into the
 ## folder takes its place.
 const PICTURES := "res://overworld/inner_world/pictures/"
 const MEADOW := "res://overworld/map/pictures/"
@@ -87,16 +88,17 @@ const HAND_MOST := 6
 const TALK := 1.3
 ## How far from its home a monster roams, in squares.
 const ROAM := 2.0
-## What a home looks like by the Kin that lives there.
-const LANDMARKS: Array[Dictionary] = [
-	{id = "kin_flora", name = "Ancient Spirit Tree", color = Color(0.3, 0.55, 0.25)},
-	{id = "kin_winged", name = "Cliff Aerie", color = Color(0.6, 0.65, 0.75)},
-	{id = "kin_stone", name = "Rock Arch", color = Color(0.5, 0.45, 0.4)},
-	{id = "kin_aquatic", name = "Spring Basin", color = Color(0.3, 0.5, 0.75)},
-	{id = "kin_swarm", name = "Hive Mound", color = Color(0.8, 0.65, 0.3)},
-	{id = "kin_beast", name = "Den under Roots", color = Color(0.45, 0.32, 0.2)},
-	{id = "kin_spirit", name = "Stone Gate Shrine", color = Color(0.7, 0.75, 0.85)},
-	{id = "kin_scaled", name = "Sunning Stones", color = Color(0.8, 0.6, 0.4)},
+## The Qi Relics, one for each Kin (`QiGardenRules.THINGS`): a monster wants that of its Kin beside its home. They are counted;
+## their pictures are `landmark_<kin>.png`.
+const RELICS: Array[Dictionary] = [
+	{id = "kin_flora", name = "Ancient Spirit Tree", size = Vector2i(2, 2), color = Color(0.3, 0.55, 0.25)},
+	{id = "kin_winged", name = "Cliff Aerie", size = Vector2i(2, 2), color = Color(0.6, 0.65, 0.75)},
+	{id = "kin_stone", name = "Rock Arch", size = Vector2i(2, 2), color = Color(0.5, 0.45, 0.4)},
+	{id = "kin_aquatic", name = "Spring Basin", size = Vector2i(2, 2), color = Color(0.3, 0.5, 0.75)},
+	{id = "kin_swarm", name = "Hive Mound", size = Vector2i(2, 2), color = Color(0.8, 0.65, 0.3)},
+	{id = "kin_beast", name = "Den under Roots", size = Vector2i(2, 2), color = Color(0.45, 0.32, 0.2)},
+	{id = "kin_spirit", name = "Stone Gate Shrine", size = Vector2i(2, 2), color = Color(0.7, 0.75, 0.85)},
+	{id = "kin_scaled", name = "Sunning Stones", size = Vector2i(2, 2), color = Color(0.8, 0.6, 0.4)},
 ]
 ## The buildings, any number of each but the Heart; one without a picture in `PICTURES` is a `Placeholder`. `element`:
 ## whose vein every blueprint of it wants (else each wants one of its own). The Pavilion gives the tamer a rise, a positive
@@ -116,19 +118,31 @@ const BUILDINGS: Array[Dictionary] = [
 ]
 ## Buildings that give nothing yet, and say so.
 const IDLE: Array[String] = ["training_ground", "lotus_pool"]
-## What belongs to the qi vein: a home for one monster, a spring, and a piece of the vein (Bend, Fork, Lantern), which lies
-## flat: it stops neither the vein nor the feet.
+## What belongs to the qi vein: a home for one monster, a spring, a piece of the vein (Bend, Fork, Lantern), which lies
+## flat: it stops neither the vein nor the feet; and an array, whose four anchors mark an area in which everything else
+## may stand, but for the squares of the anchors.
 const FLOWING: Array[Dictionary] = [
 	{id = "home", name = "Home", size = Vector2i(2, 2), color = Color(0.62, 0.6, 0.55)},
 	{id = "spring", name = "Spring", size = Vector2i(1, 1), wide = 0.8, high = 0.3, color = Color(0.7, 0.75, 0.8)},
 	{id = "piece", name = "Piece of the vein", size = Vector2i(1, 1)},
+	{id = "array", name = "Array", size = Vector2i(6, 6)},
 ]
+## What lies flat.
+const FLAT: Array[String] = ["piece", "array"]
+## An array: the squares wide and high an anchor stands, its base, how much it takes of the colour of the Element, and the
+## colour of the lines of one without an Element.
+const ANCHOR_WIDE := 0.55
+const ANCHOR_HIGH := 0.5
+const ANCHOR_BASE := Vector2(0.4, 0.3)
+const ANCHOR_TINT := 0.5
+const UNLIT := Color(0.30, 0.31, 0.34)
+## What is at hand in a new world: kind of a piece or id → number.
+const STOCK := {QiVeinRules.BEND: 1, "array": 1}
 ## How much is seen of a thing where it stood while it is moved.
 const HELD := 0.35
 ## The stone of the pieces of the vein.
 const STONE := Color(0.56, 0.57, 0.52)
-## Decoration, any number of each and for the look alone, and the Qi Relics (those of `QiGardenRules.THINGS`), which are
-## counted. `wide` is how many squares wide its picture stands (else as its footprint); `turn`
+## Decoration, any number of each and for the look alone. `wide` is how many squares wide its picture stands (else as its footprint); `turn`
 ## is the id it becomes when turned (`inner_rotate`), a turned one is not in the menu. One with `edge` takes no square:
 ## it stands on the line between two (`_lay_fence`).
 const DECO: Array[Dictionary] = [
@@ -137,13 +151,10 @@ const DECO: Array[Dictionary] = [
 	{id = "bench", name = "Stone Bench", size = Vector2i(2, 1), wide = 1.5, high = 0.4, color = Color(0.85, 0.8, 0.7), turn = "bench_side"},
 	{id = "bench_side", name = "Stone Bench", size = Vector2i(1, 2), wide = 0.75, high = 0.4, color = Color(0.85, 0.8, 0.7),
 			turn = "bench", turned = true},
-	{id = "incense", name = "Incense Burner", size = Vector2i(1, 1), wide = 0.52, color = Color(0.65, 0.5, 0.2)},
 	{id = "table", name = "Stone Table", size = Vector2i(2, 2), high = 0.45, color = Color(0.8, 0.7, 0.55)},
 	{id = "rock", name = "Scholar's Rock", size = Vector2i(1, 1), wide = 0.58, color = Color(0.6, 0.65, 0.7)},
-	{id = "bamboo", name = "Bamboo Clump", size = Vector2i(1, 1), high = 2.0, wide = 2.06, color = Color(0.3, 0.6, 0.25)},
 	{id = "plum_tree", name = "Plum Tree", size = Vector2i(2, 2), high = 1.2, color = Color(0.85, 0.5, 0.6)},
 	{id = "bonsai", name = "Potted Pine", size = Vector2i(1, 1), wide = 0.41, color = Color(0.25, 0.5, 0.3)},
-	{id = "jar", name = "Flower Jar", size = Vector2i(1, 1), wide = 0.43, color = Color(0.5, 0.6, 0.8)},
 	{id = "stele", name = "Stele", size = Vector2i(1, 1), wide = 0.64, color = Color(0.55, 0.55, 0.5)},
 	{id = "fence", name = "Bamboo Fence", size = Vector2i(1, 1), color = Color(0.6, 0.65, 0.25), edge = true},
 ]
@@ -166,14 +177,12 @@ const SHADOW_WIDE := 0.92
 const SUN_DIR := Vector2(0.94, 0.34)
 const SUN_REACH := 0.30
 const SUN_DARK := 1.0
-## The dark line round every placed building, landmark and decoration, in screen pixels (`thing_outline.gdshader`; a working
+## The dark line round every placed building, Qi Relic and decoration, in screen pixels (`thing_outline.gdshader`; a working
 ## value, to look at).
 const OUTLINE_WIDTH := 1.5
 ## Motion of a thing's picture, by its id: `kind` of an effect of `Effects` and the uniforms of its shader. A thing with
 ## motion draws its own rim line (the effect does), so it does not use the shared outline material.
 const MOTION := {
-	"jar": {kind = "wind", strength = 0.03, speed = 1.1, stiff = 0.38},
-	"bamboo": {kind = "wind", strength = 0.03, speed = 1.3, stiff = 0.95},
 	"plum_tree": {kind = "wind", strength = 0.014, speed = 0.9, stiff = 0.8},
 	"bonsai": {kind = "wind", strength = 0.02, speed = 1.0, stiff = 0.8},
 	"lantern": {kind = "flicker", amount = 0.9, speed = 5.0},
@@ -250,12 +259,12 @@ var _offer := -1
 var _turns := 0
 ## Everything that stands or lies, each {id, at: Vector2i (its upper left square), node, wishes ([] for what has none), own (who
 ## lives in a home, one who grows (`Growth`), or {})}. The Heart and a spring also have {turn, strength}, a spring its
-## `element` (an index of `QiVeinRules.ELEMENTS`), a piece of the vein {kind, turn} (`QiVeinRules`), a home with somebody the
-## `figure` and its `roam` (`Roamer`, or {}).
+## `element` (an index of `QiVeinRules.ELEMENTS`), a piece of the vein {kind, turn} (`QiVeinRules`), an array `lit`, the Element
+## it is shown in, a home with somebody the `figure` and its `roam` (`Roamer`, or {}).
 var _things: Array[Dictionary] = []
-## How many are owned, laid or not: the kind of a piece or the id of a Qi Relic → number; the springs not laid; the most
+## How many are owned, laid or not: the kind of a piece, the id of a Qi Relic or "array" → number; the springs not laid; the most
 ## homes there ever were; the finds offered.
-var _owned := {QiVeinRules.BEND: 1}
+var _owned := STOCK.duplicate()
 var _springs: Array[Dictionary] = []
 var _most_homes := 0
 var _finds := []
@@ -430,7 +439,7 @@ func _build_ui() -> void:
 	_tool_button(bottom, "Qi", "qi", "")
 	_tool_menu(bottom, "Buildings", "building", BUILDINGS.slice(1).map(func(b: Dictionary) -> Array: return [b.id, b.name]))
 	_tool_menu(bottom, "Decoration", "deco", DECO.filter(func(b: Dictionary) -> bool:
-		return not b.get("turned", false) and not QiGardenRules.THINGS.has(b.id)).map(func(b: Dictionary) -> Array: return [b.id, b.name]))
+		return not b.get("turned", false)).map(func(b: Dictionary) -> Array: return [b.id, b.name]))
 	_tool_button(bottom, "Find (trial)", "find", "")
 	_offers_box = HBoxContainer.new()
 	_offers_box.theme = theme
@@ -541,7 +550,7 @@ func _sync_tool() -> void:
 		"home":
 			text = "Home: %s lays one for one monster, or on a home says who lives there." % place
 		"qi":
-			text = "Qi: choose below; %s lays it, %s turns it. Bends, Forks and Lanterns lie on the vein, a %s stands beside a home." % [place, turn, QiGardenRules.THING_WORD]
+			text = "Qi: choose below; %s lays it, %s turns it. Bends, Forks and Lanterns lie on the vein, a %s stands beside homes, an array gives all in it the Element of its vein." % [place, turn, QiGardenRules.THING_WORD]
 		"find":
 			text = "Find: three things the overworld might give. Take one." if _tool.id == "" else "Which source becomes stronger?"
 		"building":
@@ -636,6 +645,8 @@ func _take_find(find: Dictionary) -> void:
 			_gain(find.n)
 		"relic":
 			_gain(find.id)
+		"array":
+			_gain("array")
 	_found("Found: " + InnerFengShui.find_text(find).replace("\n", ", "))
 
 
@@ -680,11 +691,11 @@ func _has_blueprints(kind: String) -> bool:
 
 # ---------------------------------------------------------------- what is at hand
 
-## What a thing of limited number is counted by in `_owned`: the kind of a piece, the id of a Qi Relic; else null.
+## What a thing of limited number is counted by in `_owned`: the kind of a piece, the id of a Qi Relic or an array; else null.
 static func _key_of(thing: Dictionary) -> Variant:
 	if thing.get("id", "") == "piece":
 		return thing.kind
-	return thing.id if QiGardenRules.THINGS.has(thing.get("id", "")) else null
+	return thing.id if QiGardenRules.THINGS.has(thing.get("id", "")) or thing.get("id", "") == "array" else null
 
 
 func _gain(key: Variant) -> void:
@@ -696,24 +707,20 @@ func _left(key: Variant) -> int:
 	return _owned.get(key, 0) - _things.filter(func(t: Dictionary) -> bool: return str(_key_of(t)) == str(key)).size()
 
 
-## What a home laid brings: from the second on a Fork or a Bend by turns, if there were never so many before, and the Qi
-## Relic it likes if there is none.
-func _home_brings(home: Dictionary) -> void:
+## What a home laid brings: from the second on a Fork or a Bend by turns, if there were never so many before.
+func _home_brings() -> void:
 	var homes := _homes().size()
 	if homes > _most_homes:
 		_most_homes = homes
 		if homes > 1:
 			_gain(QiVeinRules.FORK if homes % 2 == 0 else QiVeinRules.BEND)
-	for wish: Dictionary in home.wishes:
-		if wish.good and wish.kind == "thing" and not _owned.has(wish.id):
-			_gain(wish.id)
 
 
 ## Draws blueprints of building `id` until HAND are there, in the game found, won or bought; of a home one.
 func _fill_hand(id: String) -> void:
 	var hand: Array = _hand.get_or_add(id, [])
 	while hand.size() < (1 if id == "home" else HAND):
-		hand.append(InnerFengShui.roll(def_of(id), _rng, _homes().is_empty()))
+		hand.append(InnerFengShui.roll(def_of(id), _rng))
 
 
 ## A label on a plate of its own; the plate is its parent.
@@ -848,6 +855,7 @@ func _process(delta: float) -> void:
 	var risks := _risks(_seen()).size() if _building else 0
 	_danger.text = "In danger: %d" % risks
 	_danger.get_parent_control().visible = risks > 0
+	_light_arrays()
 	var near := {} if _building or _card.visible else _talk_to()
 	_hint.get_parent_control().visible = not near.is_empty()
 	if not near.is_empty():
@@ -1193,7 +1201,7 @@ func _learns(home: Dictionary) -> bool:
 
 
 ## Opens the list of a home: who lives there, to speak to or to be sent to the pasture; who comes from there or from
-## another home; and a new monster of every species, those first whose Element flows beside it.
+## another home; and a new monster of every species, those first for whom the vein and the Qi Relic are there.
 func _open_residents(home: Dictionary) -> void:
 	_choosing = home
 	var menu := _species_menu
@@ -1215,20 +1223,25 @@ func _open_residents(home: Dictionary) -> void:
 		menu.add_separator("From another home" + ("" if home.own.is_empty() else ": the two change places"))
 	for k in others.size():
 		menu.add_item("%s  (%s)" % [Growth.name_of(others[k].own), _place_of(others[k].own).trim_prefix("Home: ")], FROM_HOME + k)
-	var beside := {}
-	var qi := _look()
-	for c in QiVeinRules.ring({at = home.at, size = def_of("home").size}):
-		if qi.vein.cells.has(c):
-			beside[qi.vein.cells[c].element] = true
+	var beside := {}                              # the Elements and the Qi Relics that are there already
+	var stand := _stand_of(home, _look())
+	if stand.home.under >= 0:
+		beside[stand.home.under] = true
+	for c in QiVeinRules.ring(stand.home):
+		if _look().vein.cells.has(c):
+			beside[_look().vein.cells[c].element] = true
+		beside[_look().board.things.get(c, "")] = true
 	var rows: Array = []
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		rows.append([beside.has(InnerFengShui.element_of({id = "home", own = {species = id}})), sp.display_name, sp])
-	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] and not b[0] or (a[0] == b[0] and a[1] < b[1]))
+		var vein := beside.has(InnerFengShui.element_of({id = "home", own = {species = id}}))
+		var relic := beside.has(InnerFengShui.wishes_of({id = "home", wishes = home.wishes, own = {species = id}})[1].id)
+		rows.append([-int(vein) - int(relic), sp.display_name, sp, "  its vein ✓" if vein else "", "  its %s ✓" % QiGardenRules.THING_WORD if relic else ""])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
 	menu.add_separator("A new monster (test)")
 	for n in rows.size():
 		var sp: NxMonster = rows[n][2]
-		menu.add_item("%s  (%s, %s)%s" % [sp.display_name, _kin_name(sp.kin), _element_name(sp.id), "  its vein is here ✓" if rows[n][0] else ""], n)
+		menu.add_item("%s  (%s, %s)%s%s" % [sp.display_name, _kin_name(sp.kin), _element_name(sp.id), rows[n][3], rows[n][4]], n)
 		menu.set_item_metadata(menu.item_count - 1, sp.id)
 	menu.position = Vector2i(get_viewport().get_mouse_position()) + Vector2i(12, 12)
 	menu.reset_size()
@@ -1271,13 +1284,16 @@ func _send_away(home: Dictionary) -> void:
 
 
 ## Lets `who` (`Growth`) live in `home`, in place of the one there; with {} nobody. The first of its Element brings its
-## Lantern.
+## Lantern, the first of its Kin its Qi Relic (one of the Void the one it likes).
 func _settle(home: Dictionary, who: Dictionary) -> void:
 	home.own = who
 	_looks.clear()                                # they know who lives where
 	var element := InnerFengShui.element_of(home)
 	if element >= 0 and not _owned.has(QiVeinRules.LANTERN + element):
 		_gain(QiVeinRules.LANTERN + element)
+	var relic: String = InnerFengShui.wishes_of(home)[1].id
+	if relic != "" and not _owned.has(relic):
+		_gain(relic)
 	_show_thing(home)
 
 
@@ -1587,13 +1603,20 @@ func _heart() -> Dictionary:
 ## The upper left square of thing `id` with its middle under `c`.
 func _corner(id: String, c: Vector2i) -> Vector2i:
 	var s: Vector2i = def_of(id).size
+	if id == "array":
+		return c - s / 2
 	return c - Vector2i((s.x - 1) / 2, s.y - 1)
 
 
 ## Whether thing `id` may stand with its upper left square at `at`: on land, on no water, on nothing else but `mine` and
-## not on the tamer. A piece of the vein is flat: it may lie in water and under the tamer.
+## not on the tamer. A piece of the vein is flat: it may lie in water and under the tamer. An array needs that for its
+## four anchors alone, and overlaps no other.
 func _finds_room(id: String, at: Vector2i, mine := {}) -> bool:
 	var r := Rect2i(at, def_of(id).size)
+	if id == "array":
+		return _anchors(r).all(func(c: Vector2i) -> bool:
+			return _is_land(c) and _ground_index(c) != WATER and (_thing_at(c).is_empty() or is_same(_thing_at(c), mine))) and not _things.any(
+			func(t: Dictionary) -> bool: return t.id == "array" and not is_same(t, mine) and _rect_of(t).intersects(r))
 	var flat := id == "piece"
 	if not flat and _tamer_on(r):
 		return false
@@ -1638,7 +1661,7 @@ func _lay(c: Vector2i) -> void:
 	elif _key_of(thing) != null and _left(_key_of(thing)) < 1:
 		_qi_hand = {}
 	if laid.id == "home":
-		_home_brings(laid)
+		_home_brings()
 	_sync_tool()
 	_save()
 	if laid.id == "home":
@@ -1650,8 +1673,8 @@ func _put(thing: Dictionary, at: Vector2i) -> Dictionary:
 	var t := _at(thing.duplicate(true), at)
 	if t.id == "heart":
 		t.merge({turn = 0, strength = InnerFengShui.HEART})
-	elif t.wishes.is_empty() and (t.id == "home" or not def_of(t.id) in DECO + FLOWING):
-		t.wishes = InnerFengShui.roll(def_of(t.id), _rng, _homes().is_empty())
+	elif t.wishes.is_empty() and (t.id == "home" or not def_of(t.id) in DECO + FLOWING + RELICS):
+		t.wishes = InnerFengShui.roll(def_of(t.id), _rng)
 	_things.append(t)
 	_show_thing(t)
 	return t
@@ -1673,8 +1696,8 @@ func _name_of(t: Dictionary) -> String:
 	return def_of(t.id).name
 
 
-## Makes the picture of a thing anew where it stands, and the figure of who lives in it. A home shows the landmark of
-## the Kin that lives there. A piece of the vein has none: it is drawn with the ground.
+## Makes the picture of a thing anew where it stands, and the figure of who lives in it: every home looks alike, the
+## figure before it tells whose it is. A piece of the vein has none: it is drawn with the ground.
 func _show_thing(t: Dictionary) -> void:
 	if t.has("node"):
 		t.node.queue_free()
@@ -1682,6 +1705,9 @@ func _show_thing(t: Dictionary) -> void:
 		t.node = Node2D.new()
 		_stage.add_child(t.node)
 		_overlay.queue_redraw()
+		return
+	if t.id == "array":
+		_show_array(t, _array_element(t, _look()))
 		return
 	var def := def_of(t.id)
 	var kind := "deco" if DECO.has(def) else "building"
@@ -1692,11 +1718,9 @@ func _show_thing(t: Dictionary) -> void:
 		color = QiDrawing.tone(t.element)
 		title = _name_of(t)
 	elif t.id == "home" and not t.own.is_empty():
-		for l in LANDMARKS:
-			if StringName(l.id) == NxContent.species(t.own.species).kin:
-				picture = "landmark_" + l.id.trim_prefix("kin_")
-				color = l.color
-				title = l.name
+		title = "Home of %s" % Growth.name_of(t.own)
+	elif RELICS.has(def):
+		picture = "landmark_" + t.id.trim_prefix("kin_")
 	var wide: float = def.get("wide", float(def.size.x))
 	var made := _has_picture(picture)
 	if not made:
@@ -1712,6 +1736,46 @@ func _show_thing(t: Dictionary) -> void:
 	_stage.add_child(t.node)
 	if t.id == "home":
 		_show_figure(t)
+
+
+## The Element of the array `t` as all stands in `look`; NONE too where it is another place there.
+func _array_element(t: Dictionary, look: Dictionary) -> int:
+	for a: Dictionary in look.arrays:
+		if a.area.position == t.at:
+			return a.element
+	return QiVeinRules.NONE
+
+
+## Shows every array in the Element it has now, or would have with what the pointer carries set down.
+func _light_arrays() -> void:
+	var look := _seen()
+	for t in _things:
+		if t.id == "array" and t.lit != _array_element(t, look):
+			_show_array(t, _array_element(t, look))
+
+
+## Puts up an array: its four anchors and, with an Element, its sky over the area. Its lines lie on the ground
+## (`_draw_overlay`).
+func _show_array(t: Dictionary, element: int) -> void:
+	if t.has("node"):
+		t.node.queue_free()
+	t.lit = element
+	t.node = Node2D.new()
+	t.node.y_sort_enabled = true                  # its anchors sort with everything else
+	t.node.modulate.a = HELD if is_same(t, _held) else 1.0
+	_stage.add_child(t.node)
+	for c in _anchors(_rect_of(t)):
+		var anchor := _picture_node(Vector2i.ONE, _picture("array_anchor", Vector2(ANCHOR_WIDE, ANCHOR_WIDE), ANCHOR_HIGH, Color(0.7, 0.7, 0.68)), c, ANCHOR_WIDE)
+		anchor.modulate = Color.WHITE.lerp(_array_tone(element), ANCHOR_TINT)
+		t.node.add_child(anchor)
+	if element >= 0:
+		var frame := _frame_of(_rect_of(t))
+		t.node.add_child(InnerSky.make(QiVeinRules.ELEMENTS[element].to_lower(), Rect2(frame.position * _t, frame.size * _t), _t))
+	_overlay.queue_redraw()
+
+
+static func _array_tone(element: int) -> Color:
+	return QiDrawing.tone(element) if element >= 0 else UNLIT
 
 
 ## A soft shadow under a picture node, `wide` pixels wide and with its middle `middle` pixels right of the node's
@@ -1862,11 +1926,22 @@ func _turn(thing: Dictionary) -> void:
 		_save()
 
 
+## What stands or lies on `c`; an array only where it has an anchor.
 func _thing_at(c: Vector2i) -> Dictionary:
 	for t in _things:
-		if _rect_of(t).has_point(c):
+		if _rect_of(t).has_point(c) and (t.id != "array" or _anchors(_rect_of(t)).has(c)):
 			return t
 	return {}
+
+
+## The squares of the anchors of an array over `r`.
+static func _anchors(r: Rect2i) -> Array[Vector2i]:
+	return [r.position, Vector2i(r.end.x - 1, r.position.y), Vector2i(r.position.x, r.end.y - 1), r.end - Vector2i.ONE]
+
+
+## The frame of an array over `r` in squares: it runs through the bases of its anchors.
+static func _frame_of(r: Rect2i) -> Rect2:
+	return Rect2(Vector2(r.position) + Vector2(0.5, 0.9 - ANCHOR_BASE.y / 2.0), Vector2(r.size) - Vector2.ONE)
 
 
 static func _rect_of(t: Dictionary) -> Rect2i:
@@ -1875,14 +1950,34 @@ static func _rect_of(t: Dictionary) -> Rect2i:
 
 # ---------------------------------------------------------------- drawing
 
-## The edge of the land in the build view, the pieces of the vein in the walk view, over the grounds.
+## The lines of the arrays, the edge of the land in the build view, the pieces of the vein in the walk view, over the grounds.
 func _draw_overlay() -> void:
+	for t in _things:
+		if t.id == "array":
+			_draw_array(t)
 	if _building:
 		_draw_edge(_overlay, _ground_layer.get_used_cells(), UiTheme.INK, 3.0)
 		return
 	for t in _things:
 		if t.id == "piece":
 			_draw_stone(t)
+
+
+## The area of an array: lines of light round it, in the build view a very faint tint over it; a bright core with soft halos of falling strength
+## towards the inside. Without an Element the lines are dark.
+func _draw_array(t: Dictionary) -> void:
+	var tone := _array_tone(t.lit)
+	var w := _t / TILE
+	var frame := _frame_of(_rect_of(t))
+	var box := Rect2(frame.position * _t, frame.size * _t)
+	if _building:
+		_overlay.draw_rect(box, Color(tone, 0.10))
+	if t.lit < 0:
+		_overlay.draw_rect(box, Color(tone, 0.85), false, 2.5 * w)
+		return
+	for k in 4:
+		_overlay.draw_rect(box.grow(-float(k) * 3.0 * w), Color(tone.lightened(0.3), 0.07 * (4 - k)), false, 3.0 * w)
+	_overlay.draw_rect(box, Color(tone.lightened(0.6), 0.85), false, 1.5 * w)
 
 
 ## A piece of the vein as it lies in the ground: a flat round stone with the arrow of its course cut in, or a Lantern's
@@ -1910,7 +2005,7 @@ func _draw_stone(t: Dictionary) -> void:
 	_overlay.draw_set_transform(Vector2.ZERO)
 
 
-## In the build view: the vein, its pieces and springs and the Qi Relics, and the wishes of homes and buildings, as they
+## In the build view: the vein, its pieces and springs, the Qi Relics and the arrays, and the wishes of homes and buildings, as they
 ## would stand with what the pointer carries set down. Drawn in squares of `QiDrawing.CELL`.
 func _draw_signs() -> void:
 	if not _building:
@@ -1923,10 +2018,11 @@ func _draw_signs() -> void:
 		QiDrawing.piece(_signs, at, qi.pieces[at], 1.0)
 	for at: Vector2i in qi.vein.cells:
 		QiDrawing.figure(_signs, qi.vein, at)
-	for at: Vector2i in qi.board.things:
-		_signs.draw_circle(QiDrawing.center(at), 40.0, UiTheme.PAPER_LIGHT)
-		_signs.draw_arc(QiDrawing.center(at), 40.0, 0.0, TAU, 40, UiTheme.INK, 3.0, true)
-		QiDrawing.thing(_signs, QiDrawing.center(at), qi.board.things[at], 1.0, 1.0)
+	for relic: Dictionary in qi.relics:
+		var middle := (Vector2(relic.at) + Vector2.ONE) * QiDrawing.CELL
+		_signs.draw_circle(middle, 62.0, UiTheme.PAPER_LIGHT)
+		_signs.draw_arc(middle, 62.0, 0.0, TAU, 40, UiTheme.INK, 4.0, true)
+		QiDrawing.thing(_signs, middle, relic.id, 1.6, 1.0)
 	for s: Dictionary in qi.stand:
 		var r := QiVeinRules.rect_of(s.home)
 		var middle := (Vector2(r.position) + Vector2(r.size) / 2.0) * QiDrawing.CELL
@@ -1941,6 +2037,16 @@ func _draw_signs() -> void:
 			_draw_danger(middle + Vector2(r.size.x, -r.size.y) * QiDrawing.CELL / 2.0 + Vector2(20, 0))
 		var title: String = Growth.name_of(s.thing.own) if not s.thing.own.is_empty() else def_of(s.thing.id).name
 		QiDrawing.words(_signs, middle - Vector2(0, 41.0 * wide + 8.0), title, 30, UiTheme.INK)
+	for a: Dictionary in qi.arrays:
+		var frame := _frame_of(a.area)
+		var box := Rect2(frame.position * QiDrawing.CELL, frame.size * QiDrawing.CELL)
+		for over: Array in [[9.0, UiTheme.INK], [5.0, _array_tone(a.element).lightened(0.25)]]:
+			_signs.draw_rect(box, over[1], false, over[0])
+		QiDrawing.words(_signs, box.position + Vector2(box.size.x / 2.0, -10), _array_words(a.element), 34, UiTheme.INK)
+
+
+static func _array_words(element: int) -> String:
+	return "Array of %s" % QiVeinRules.ELEMENTS[element] if element >= 0 else "Array without an Element"
 
 
 ## The mark at a home whose monster would lose its choices, and at a Pavilion if the tamer would lose rises.
@@ -2033,6 +2139,8 @@ func _info_at(c: Vector2i) -> String:
 	if not stand.is_empty():
 		var out := "%s: %s, harmony %d." % [_name_of(thing).left(1).to_upper() + _name_of(thing).substr(1), QiVeinRules.MOODS[stand.state.mood + 1], stand.state.harmony]
 		out += QiGardenRules.report(qi.board, stand.home, stand.state)
+		if stand.home.under >= 0:
+			out += "\nIn an array of %s: that counts as a vein of it beside it." % QiVeinRules.ELEMENTS[stand.home.under]
 		if thing.id in IDLE:
 			out += "\nGives a monster nothing yet."
 		elif thing.id == "home" and thing.own.is_empty():
@@ -2050,16 +2158,21 @@ func _info_at(c: Vector2i) -> String:
 	var words: Array[String] = []
 	if thing.has("strength"):
 		words.append("%s: a vein leaves it with strength %d." % [_name_of(thing), thing.strength])
-	elif not thing.is_empty():
+	elif not thing.is_empty() and thing.id != "array":
 		words.append(_name_of(thing) + (", a %s: it stops the vein." % QiGardenRules.THING_WORD if QiGardenRules.THINGS.has(thing.id) else "."))
 	words.append(QiVeinRules.cell_words(qi.vein, c))
+	for a: Dictionary in qi.arrays:
+		if a.area.has_point(c) and thing.get("id", "") != "array":
+			words.append("In an " + _array_words(a.element).to_lower() + ".")
+		elif a.area.has_point(c):
+			words.append(_array_words(a.element) + (": all in it stands under it." if a.element >= 0 else ": no vein of one Element leads in it."))
 	words.append(GROUNDS[_ground_index(c)].name)
 	return "\n".join(words.filter(func(w: String) -> bool: return w != ""))
 
 
 # ---------------------------------------------------------------- figures behind things
 
-## Every figure with a model that stands behind a building or a landmark shows through it as an outline, as in the
+## Every figure with a model that stands behind a building or a Qi Relic shows through it as an outline, as in the
 ## overworld (the shader and the look are those of `WorldDemo`).
 func _show_ghosts() -> void:
 	_covers = _covers.filter(func(c: Dictionary) -> bool: return is_instance_valid(c.sprite))
@@ -2133,11 +2246,11 @@ func _walkable(c: Vector2i) -> bool:
 
 
 ## The bases of what stands, in squares: its feet stop at them, not at the whole footprint, so that one walks close
-## round a thing and behind it. The pieces of the vein lie flat.
+## round a thing and behind it. The pieces of the vein and the arrays lie flat.
 func _solids() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for t in _things:
-		if t.id != "piece":
+		if not t.id in FLAT:
 			out.append(_base_of(_rect_of(t)))
 	for f in _fences:
 		out.append(_fence_base(f.at, f.flat))
@@ -2200,7 +2313,7 @@ func _element_name(species: StringName) -> String:
 
 
 static func def_of(id: String) -> Dictionary:
-	for b in BUILDINGS + FLOWING + DECO:
+	for b in BUILDINGS + FLOWING + RELICS + DECO:
 		if b.id == id:
 			return b
 	return {}
@@ -2258,7 +2371,7 @@ func _lay_state(s: Dictionary) -> void:
 	_pasture.assign(s.get("pasture", []))
 	_tamer = s.get("tamer", Growth.fresh_tamer())
 	_hand = s.get("blueprints", {})
-	_owned = s.get("owned", {QiVeinRules.BEND: 1})
+	_owned = s.get("owned", STOCK.duplicate())
 	_springs.assign(s.get("springs", []))
 	_finds = s.get("finds", [])
 	_most_homes = s.get("most_homes", 0)
@@ -2279,7 +2392,7 @@ func _lay_state(s: Dictionary) -> void:
 ## A thing without its nodes, as it is kept.
 static func _bare(t: Dictionary) -> Dictionary:
 	var out := t.duplicate()
-	for key in ["node", "figure", "roam"]:
+	for key in ["node", "figure", "roam", "lit"]:
 		out.erase(key)
 	return out
 

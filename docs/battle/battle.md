@@ -30,7 +30,7 @@ A Statue has one Copy. Split and a few masteries allow a second. For Split the S
 - Nothing else takes its Power; the falling edge fells it at once.
 - **It calls its Copy** after placement. One fallen in round 3 returns in round 5.
 - **When it falls, its Copies vanish** and their attacks lapse. A fallen Statue never calls replacements.
-- **Starting Power** is 2 for a new monster, a trial, and increases with growth ([monsters.md §6](monsters.md#6-growth)).
+- **Starting Power** is 1 for a new monster, so its Statue falls with its first Copy, and increases with growth ([monsters.md §6](monsters.md#6-growth)).
 
 **A Copy** is the monster as it fights: its skills, its passives and four stats.
 
@@ -124,7 +124,7 @@ A Statue has one Copy. Split and a few masteries allow a second. For Split the S
 - **Nothing else hurts,** no push, no ground, but a few passives and masteries do.
 - **Stealing:** AP and Movement are missing in the next turn of the struck, AP 1 a turn at most.
 - **From elsewhere:** a few skills go out from the own Statue, from Copy and Statue, or from every own Copy; an announced one follows that body and lapses when either falls.
-- **The own Copy as the price:** once the skill has acted, its Copy falls, which takes 1 Power as any fall. It needs a Statue with more than that.
+- **The own Copy as the price:** once the skill has acted, its Copy falls, which takes 1 Power as any fall. It needs a Statue with more than that, so not with the starting Power; the card says so.
 - **Once a battle** counts for all Copies of a monster together.
 - **One size larger** is the next shape of the ladder, for a rush 1 square. Beyond the largest shape an own attack deals 1 more damage, a basic skill gains nothing.
 

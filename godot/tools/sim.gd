@@ -39,7 +39,7 @@ extends SceneTree
 #                     `instant:1`, `announced:2` (damage of all such skills)
 #   both=what+what    the same gifts, to both sides in every battle: a way to try another base value
 #   Another base value for both sides, to try it; without them the rules as they stand:
-#   hp=n power=n      the HP and the Power a monster starts with (2, 2), 1 at least; its tree is drawn for that start
+#   hp=n power=n      the HP and the Power a monster starts with (2, 1), 1 at least; its tree is drawn for that start
 #   fall=n            the Power a fallen Copy takes from its Statue (1)
 #   strike=n          the damage of every Strike and every own attack at once before its upgrades (1)
 #   replace=n         the rounds until the next Copy comes (2)

@@ -16,7 +16,7 @@ const CARDS := {
 	&"rend": {name = "Rend", kind = &"surge", cost = 2, damage = 4, push = 0, shape = &"front", reach = 0, lays = &"block", hits = 1, also = &""},
 	&"roar": {name = "Searing Roar", kind = &"surge", cost = 2, damage = 3, push = 0, shape = &"arc", reach = 0, lays = &"block", hits = 1, also = &"rouse"},
 	&"shove": {name = "Shove", kind = &"strike", cost = 1, damage = 0, push = 2, shape = &"front", reach = 0, lays = &"block", hits = 1, also = &""},
-	&"snare": {name = "Snare", kind = &"hold", cost = 2, damage = 0, push = 0, shape = &"reach23", reach = 0, lays = &"block", hits = 1, also = &""},
+	&"snare": {name = "Snare", kind = &"strike", cost = 2, damage = 0, push = 0, shape = &"reach23", reach = 0, lays = &"block", hits = 1, also = &"hold"},
 	&"turnabout": {name = "Turnabout", kind = &"turn", cost = 1, damage = 0, push = 0, shape = &"line2", reach = 0, lays = &"block", hits = 1, also = &""},
 }
 
@@ -271,9 +271,6 @@ func test_the_passives_of_scaled_winged_flora_and_spirit() -> void:
 	x.terrain[0 * NxBattle.SIZE + 5] = NxBattle.FLOW_E
 	x._enter(foe2, Vector2i(5, 0))
 	assert_that(foe2.pos).is_equal(Vector2i(5, 0))
-	a.traits.append(&"bloodscent")                                 # Blood Scent: 1 more to a Copy that has lost HP
-	assert_int(x._damage_to(a, a.skills[2], foe2)).is_equal(2)
-	assert_int(x._damage_to(a, a.skills[2], ally)).is_equal(1)
 	ally.pos = Vector2i(4, 2)                                      # Bite east: an ally without and with Bodiless
 	x.use_skill(2, 1)
 	assert_int(ally.hp).is_equal(2)
@@ -726,7 +723,7 @@ func test_every_skill_can_be_used_every_way_and_leaves_a_sound_board() -> void:
 		if NxContent.skill(id).kind == &"passive":
 			continue
 		for dir in 4:
-			var x := _duel([id], [&"brood", &"suction", &"pursuit", &"burstout", &"relight", &"monolith", &"hunt", &"firstblow", &"trample"], 2)
+			var x := _duel([id], [&"brood", &"suction", &"pursuit", &"burstout", &"relight", &"hunt", &"trample"], 2)
 			x.units[5].pending = {skill = 1, dir = 2}
 			x.units[3].pos = Vector2i(2, 4)
 			x.units[4].pos = Vector2i(3, 3)
@@ -942,10 +939,7 @@ func test_the_techniques_of_water_earth_and_metal_that_are_new() -> void:
 
 
 func test_masteries_that_lengthen_what_a_kin_does() -> void:
-	var x := _duel([&"push"], [&"monolith"])
-	x.end_turn()
-	assert_bool(x.units[2].brace).is_true()
-	x = _duel([&"push"], [&"hunt"])
+	var x := _duel([&"push"], [&"hunt"])
 	x.units[3].hp = 1
 	x.use_skill(0, 0)
 	assert_bool(x.units[3].alive).is_false()

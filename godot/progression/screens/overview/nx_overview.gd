@@ -406,7 +406,7 @@ static func _growth() -> String:
 	for s in 4:
 		var v := NxStats.natural(s + 1)
 		rows.append([NxContent.STAGES[s], v[0], v[1], v[2], v[3]])
-	t += _head("Natural growth") + "The same for all, before choices and the bonus of a body. The start of 2 HP and 2 Power is a trial.\n" + _table(["Stage"] + NxStats.LABELS, rows)
+	t += _head("Natural growth") + "The same for all, before choices and the bonus of a body.\n" + _table(["Stage"] + NxStats.LABELS, rows)
 	t += _head("Speed") + "Every species has its own Speed, and the upgrades of its cards change it, each by −3 to +3 and many not at all. It is no choice of its own: what makes an attack heavy slows, what sets somebody in motion quickens.\n" \
 			+ _table(["An upgrade that gives", "Speed"], [["a heavy attack: dearer, stronger, more Power", "−3"], ["1 damage more", "−2"], ["a larger shape", "−1"], ["a push, a pull, a step or a run, or 1 square more of it", "+1"],
 			["a cheaper card, or something for the next turn: AP, Speed, a larger attack", "+2"], ["a leap: over Blocks, to its Statue, beside an own Copy", "+3"], ["everything else, and the marks that widen or lengthen", "0"]])

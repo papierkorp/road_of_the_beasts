@@ -13,7 +13,7 @@ Prompts of the pictures of the inner world ([rules](../../inner_world/inner_worl
 | Order | File | What |
 |---|---|---|
 | 1 | [grounds.md](grounds.md) | 9 grounds |
-| 2 | [landmarks.md](landmarks.md) | 8 landmarks |
-| 3 | [arrays.md](arrays.md) | the plain array anchor; one for each of the ten zones later |
-| 4 | [buildings.md](buildings.md) | 14 buildings |
-| 5 | [deco.md](deco.md) | 13 decorations |
+| 2 | [landmarks.md](landmarks.md) | 8 landmarks: the Qi Relic of each Kin |
+| 3 | [arrays.md](arrays.md) | the plain array anchor; the others are not in the game |
+| 4 | [buildings.md](buildings.md) | 11 buildings and the home |
+| 5 | [deco.md](deco.md) | 10 decorations |

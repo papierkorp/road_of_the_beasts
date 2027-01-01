@@ -4,9 +4,9 @@ extends RefCounted
 
 const FIELDS := ["hp", "movement", "ap", "power"]
 const LABELS := ["HP", "Movement", "AP", "Power"]
-## The start, a trial: 2 HP and 2 Power; the whole start is changed here (`tools/sim.gd` tries others), 1 HP and 1 Power at least. Then the most a stat can be, whatever gives it, and the least a
+## The start: 2 HP and 1 Power; the whole start is changed here (`tools/sim.gd` tries others), 1 HP and 1 Power at least. Then the most a stat can be, whatever gives it, and the least a
 ## body knot leaves of it.
-static var LEAST: Array = [2, 1, 2, 2]
+static var LEAST: Array = [2, 1, 2, 1]
 const MOST := [10, 3, 5, 4]
 const FLOOR := [1, 0, 2, 1]
 ## What a body knot offers. kind: how it gives (`KINDS`) · favours: the stat it is for, two entries of a knot never the same · gives: what each
@@ -22,7 +22,7 @@ const BODY: Array[Dictionary] = [
 	{id = "body_move2", kind = "trade", favours = "movement", gives = {movement = 2, hp = -1}},
 	{id = "body_power2", kind = "trade", favours = "power", gives = {power = 2, hp = -1}},
 	{id = "body_ap1_move1", kind = "trade", favours = "ap", gives = {ap = 1, movement = 1, hp = -2}},
-	{id = "body_ap2_limit", kind = "limit", favours = "ap", gives = {ap = 2}, most = {hp = 4}},
+	{id = "body_ap2_limit", kind = "limit", favours = "ap", gives = {ap = 2}, most = {hp = 5}},
 ]
 ## How often each kind stands at a body knot, before the weights of the species. A limit stands apart: in so many of 100 trees, at the
 ## last body knot.

@@ -8,7 +8,7 @@ Alchemy, smithing and arrays: what each makes, how, and from what.
 ## 1. The Three Crafts
 
 - **Crafts are made in the overworld,** in the halls of the guilds; a workshop in the inner world is not needed, it lets the tamer practise the craft anywhere, as the inner world is entered anywhere.
-- **Each craft has one job:** alchemy makes what is used up for growth, smithing what is worn, arrays places (seals in the overworld; in the inner world not defined, T93). What each makes rises with the stages and is added piece by piece.
+- **Each craft has one job:** alchemy makes what is used up for growth, smithing what is worn, arrays places (seals in the overworld; in the inner world they give an area the Element of the vein, [inner_world.md §3](inner_world.md#arrays)). What each makes rises with the stages and is added piece by piece.
 - **Grade and quality are two things:** the grade (1 to 4, one a tamer stage) is that of the material; the quality (Mortal, Earth, Heaven) is how well the puzzle of any of the three crafts went.
 - **Alchemy** makes pills that make monsters and the tamer stronger; its recipes are found by trying (T87).
 - **A pill is brewed turn by turn:** each turn an ingredient goes into the cauldron or one waits, then all in it cook; each is ripe for some turns only; a property two ripe ingredients share becomes the pill. Only what was seen is known. The level of the craft adds the fire, a third ingredient, further properties (harmful ones among them) and ingredients that change the fire.

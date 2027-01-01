@@ -98,7 +98,6 @@ const ALSO := {
 	&"hold": "an enemy Copy it strikes cannot step in its next turn",
 	&"block": "leaves a Block on every free square it took",
 	&"rouse": "its Copy has 1 AP more in the turn it acts",
-	&"held": "1 more damage to who is held already",
 	&"through": "strikes everyone in its way and stops on the last free square",
 	&"ward": "then the next skill that strikes its Copy deals nothing",
 	&"atstatue": "goes out from its Statue",
@@ -167,6 +166,10 @@ static func felled_sign(what: Dictionary) -> StringName:
 	return &"strike" if what.has("damage") else &"places"
 
 
+## On a card whose price the Statue cannot bear now.
+const PRICE_SHUT := "Statue needs more Power"
+
+
 ## The price of a skill: the own Copy.
 static func price_text(brief := false) -> String:
 	return "its Copy falls for it; needs more than %d Power" % NxBattle.FALL_POWER if brief else "its own Copy falls for it; its Statue needs more than %d Power" % NxBattle.FALL_POWER
@@ -184,7 +187,7 @@ const TRAITS := {
 	&"cairn": ["Cairn", "with every new Copy a Block comes on a free square beside its Statue"],
 	&"sapling": ["Sapling", "every Copy of it after the first comes with 1 HP more"],
 	&"burrs": ["Burrs", "once a battle, as it announces an attack: until its next turn an enemy that comes onto a square beside it takes 1 damage"],
-	&"warmup": ["Static", "has 20 Speed more in round 2"],
+	&"warmup": ["Static", "has 10 Speed more"],
 	&"dusk": ["Dusk", "every Copy of it after the first comes with Cover: the next skill that strikes it deals nothing"],
 	&"opensky": ["Open Sky", "its steps go over who or what stands in the way, Blocks too"],
 	&"ghostwalk": ["Ghost Walk", "its steps go through who stands in the way onto the square behind"],
@@ -201,22 +204,17 @@ const TRAITS := {
 	&"burstout": ["Burst Out", "when a Copy of it is given up, enemy Copies on the 4 squares around take 1 damage and everything there is pushed 2 outward"],
 	&"lastcall": ["Last Call", "its Statue: when an enemy announces an attack on it, it calls a Copy it misses at once, and that Copy takes a turn at the end of the round, in which it announces nothing"],
 	&"bodiless": ["Bodiless", "takes no damage from the skills of the Copies of its own side"],
-	&"bloodscent": ["Blood Scent", "its skills deal double damage to a Copy that has already lost HP"],
-	&"grip": ["Barbed Grip", "an enemy Copy that a skill at once of it pulls takes 1 damage"],
 	&"evasive": ["Evasive", "skills that act at once deal it no damage"],
 	&"steadfast": ["Steadfast", "announced attacks deal it no damage"],
 	&"relentless": ["Relentless", "may use each of its skills twice in a turn"],
 	&"sure": ["Surefooted", "a Flow does not carry it"],
 	&"eager": ["Eager", "each of its Copies has 2 AP more in its first turn"],
-	&"monolith": ["Monolith", "after a turn in which it has stepped 1 square at most it takes 2 less damage until its next turn"],
 	&"hunt": ["Hunt", "when an enemy Copy falls by a skill at once of it, it has all its AP again and may use every skill again"],
-	&"firstblow": ["First Blow", "when it acts first in the round it has another turn at the end of it, in which it announces nothing"],
 	&"restless": ["Restless", "may use its own card twice in a turn"],
 	&"overgrowth": ["Wild Growth", "its own card grows for all its Copies at once, those that come later too"],
 	&"bankedheat": ["Heavy Hearth", "as it announces an attack, nothing moves it until its next turn"],
 	&"kilnwall": ["Kiln Wall", "as it announces an attack, it takes 1 less damage until its next turn"],
 	&"everhot": ["Furnace Heart", "the first Surge of each of its Copies is 2 sizes larger"],
-	&"anchored": ["Anchored", "after a turn without a step nothing moves it until its next turn"],
 	&"trample": ["Walking Crag", "a step against a Copy or a Block pushes it on 1 square"],
 	&"seedflight": ["Seed Flight", "a Copy called after the start comes with 2 Movement more"],
 	&"wellspring": ["Wellspring", "has 1 AP more in the first turn of each of its Copies"],
@@ -526,7 +524,6 @@ static func _card_parts(c: Dictionary, brief: bool) -> Array[String]:
 		&"turn": parts.append("at once · an announced attack of a monster there now faces the way this skill faces")
 		&"delay": parts.append("at once · an announced attack of an enemy there acts a turn later, once")
 		&"usurp": parts.append("takes over the announced attack of the first enemy there: it is its own now, announced the way this skill faces; ends the turn")
-		&"hold": parts.append("at once · an enemy there cannot step in its next turn; it can still be moved")
 		&"breakoff": parts.append("at once · breaks off the waiting attack of every enemy there")
 		&"gate": parts.append("at once · then lays a Block there where it is free")
 		&"tide": parts.append("at once · %severy Flow on the board turns the way it faces" % ("lays a Flow on the square ahead, then " if int(c.reach) > 0 else ""))

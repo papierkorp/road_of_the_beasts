@@ -288,7 +288,7 @@ static func problems() -> Array[String]:
 			out.append("skill %s: more than 1 as damage at once (`BLOW` sets what that is)" % id)
 		if s.kind == &"passive" and s.gives.is_empty() and s.announces.is_empty():
 			out.append("skill %s: is no card and gives nothing" % id)
-		if not s.kind in [&"strike", &"surge", &"dash", &"terrain", &"turn", &"hold", &"tide", &"delay", &"usurp", &"exchange", &"breakoff", &"gate", &"burrow", &"toll",
+		if not s.kind in [&"strike", &"surge", &"dash", &"terrain", &"turn", &"tide", &"delay", &"usurp", &"exchange", &"breakoff", &"gate", &"burrow", &"toll",
 				&"flight", &"passive", &"move"] + BattleTerms.SELF_KINDS + BattleTerms.BOARD_KINDS:
 			out.append("skill %s: unknown kind %s" % [id, s.kind])
 	for n in tamer_nodes():

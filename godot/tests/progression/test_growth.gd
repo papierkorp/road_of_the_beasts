@@ -41,7 +41,7 @@ func test_every_species_begins_alike_and_gets_body_stats_at_foundation() -> void
 		assert_array(_stats(u) + [u.speed]).override_failure_message(id).is_equal([
 			mini(10, grown[0] + int(body.get("hp", 0))), mini(3, grown[1] + int(body.get("movement", 0))), mini(5, grown[2] + int(body.get("ap", 0))),
 			mini(4, grown[3] + int(body.get("power", 0))), mini(100, sp.speed + int(body.get("speed", 0)))])
-	assert_array(range(1, 5).map(NxStats.natural)).is_equal([[2, 1, 2, 2], [3, 1, 2, 2], [4, 1, 3, 2], [5, 1, 3, 2]])      # the start is a trial: `NxStats.LEAST`
+	assert_array(range(1, 5).map(NxStats.natural)).is_equal([[2, 1, 2, 1], [3, 1, 2, 1], [4, 1, 3, 1], [5, 1, 3, 1]])      # the start is a trial: `NxStats.LEAST`
 	assert_array(NxStats.weights(NxContent.species(&"cragboar"))).is_equal([50, 20, 10, 20])
 	assert_array(NxStats.weights(NxContent.species(&"dustvulture"))).is_equal([15, 50, 20, 15])
 

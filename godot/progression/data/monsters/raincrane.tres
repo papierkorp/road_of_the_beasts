@@ -15,4 +15,4 @@ signature = &"cranedance"
 speed = 53
 first = &"surge"
 first_mark = &"elem"
-masteries = Array[Dictionary]([{"name": "Flock", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "grip"}]}, {"name": "Patient Hunter", "effect": "trait", "value": "evasive"}])
+masteries = Array[Dictionary]([{"name": "Flock", "effect": "copies", "value": 1, "more": [{"effect": "speed", "value": 10}]}, {"name": "Patient Hunter", "effect": "trait", "value": "evasive"}])

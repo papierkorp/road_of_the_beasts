@@ -310,6 +310,21 @@ static func body_why(sp: NxMonster, e: Dictionary, at: int, had: Dictionary) -> 
 	return ""
 
 
+## Whether an entry teaches a card whose price is the own Copy.
+static func costs_copy(e: Dictionary) -> bool:
+	var id: String = e.node.get("target", "") if e.node.get("effect", "") == "learn" else ""
+	if e.node.get("effect", "") == "mastery":
+		var m := NxBasics.named(NxContent.tree(StringName(e.node.pool)).masteries, e.node.name)
+		id = str(m.get("value", "")) if m.get("effect", "") == "learn" else ""
+	return id != "" and NxContent.skill(StringName(id)).price
+
+
+## Why one who has changed by `had` at the body knots cannot take such a card, or "": its Statue would never bear the price.
+static func price_why(sp: NxMonster, had: Dictionary) -> String:
+	var least := NxBattle.FALL_POWER + 1
+	return "" if NxStats.natural(4)[3] + int(_given(sp).get("power", 0)) + int(had.get("power", 0)) >= least else "needs %d Power" % least
+
+
 ## One entry more a stage for who has a positive home, of what is left: a skill or a mastery, else an upgrade for a card of the start, at last for
 ## one of an earlier knot, open to who has chosen that. The key
 ## (Kin or Element) says which side it counts for, not which pool it is from; a positive home opens both.

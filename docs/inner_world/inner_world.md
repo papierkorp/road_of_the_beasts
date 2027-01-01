@@ -10,9 +10,8 @@ The tamer's own world, beside the overworld.
 
 - **Only the tamer and its own monsters** enter it; no other person.
 - **Every monster the tamer has caught lives there.** A monster with a home roams the land near it, seen; the others live on a pasture (or in a hall) and are not on the land.
-- **A home** is a thing of 2 × 2 squares for one monster, set anywhere on free land and moved freely. Its look is the landmark of the Kin that lives in it.
+- **A home** is a thing of 2 × 2 squares for one monster, set anywhere on free land and moved freely. All homes look the same, plain; the monster near it and its sign in the build view tell who lives there.
 - **Any monster may live in any home.** A home has wishes ([§3](#3-feng-shui)); what a positive one gives: [§5](#growing-at-home).
-- **The landmarks:** an ancient spirit tree (Flora), a cliff aerie (Winged), a rock arch (Stone), a spring basin (Aquatic), a hive mound (Swarm), a den under roots (Beast), a stone gate shrine (Spirit), sunning stones (Scaled).
 - **Breeding:** two monsters, by a certain building; not worked out (T92).
 
 ## 2. Building It Out
@@ -47,7 +46,7 @@ A puzzle that is made better and better: the qi vein has to pass every home and 
 
 - **The vein leaves the Heart** on the side it is turned to and runs straight on, over the single squares of the land. It starts with strength 12 and loses 1 a square. The vein of the Heart is plain, without an Element.
 - **A spring** is a further source of 1 × 1 with an Element, a strength (10) and a direction. The Heart and the springs are moved and turned freely.
-- **It is stopped** by the edge of the land and by whatever stands on squares of its own: homes, buildings, springs, Qi Relics, decoration. Grounds, water too, and fences do not stop it. Feet walk over it.
+- **It is stopped** by the edge of the land and by whatever stands on squares of its own: homes, buildings, springs, Qi Relics, decoration. Grounds (water too), fences and arrays do not stop it. Feet walk over it.
 - **Three pieces** lie flat on a square and act on the vein that crosses it:
 
 | Piece | What it does |
@@ -60,9 +59,15 @@ A puzzle that is made better and better: the qi vein has to pass every home and 
 
 ### Wishes and Harmony
 
-- **Every home and every building but the Heart has three wishes:** the vein of its Element beside it, one more thing it likes, one it dislikes. Beside means touching an edge, not only a corner.
-- **The Element** of a home is that of the monster that lives in it; one without an Element likes the plain vein. That of a building stands in §5 or is drawn with its blueprint.
-- **The other two wishes are drawn** when a home or a blueprint is new and stay with it: a strong vein (8 or more), a gentle one (4 or less), a vein of another Element, a home, a certain Qi Relic (only liked), a Bend, Fork or Lantern (only disliked). They never contradict each other.
+- **Every home and every building but the Heart has three wishes:** two likes and one dislike. Beside means touching an edge, not only a corner.
+
+| | Likes first | Likes second | Dislikes |
+|---|---|---|---|
+| Home | the vein of its monster's Element beside it; without an Element the plain vein | the Qi Relic of its monster's Kin beside it; for the Void, which has no Kin, one that is drawn | one thing drawn |
+| Building | the vein of its Element (§5, or drawn with its blueprint) beside it | one thing drawn | one thing drawn |
+
+- **What is drawn** is drawn when the home or the blueprint is new and stays with it: a strong vein (8 or more), a gentle one (4 or less), a vein of another Element, a home, a certain Qi Relic, or a Bend, Fork or Lantern (only disliked). Like and dislike never contradict each other: a home that would dislike the Qi Relic it likes dislikes the next one.
+- **The likes of a home change with who lives in it.** An empty one has neither Element nor Kin, so neither like can be met.
 - **Harmony** is the likes met less the dislikes met, and 1 less for each harm: a vein that runs straight into it, the opposite of its Element beside it.
 
 | Harmony | It is |
@@ -72,14 +77,21 @@ A puzzle that is made better and better: the qi vein has to pass every home and 
 | less | negative |
 
 - **Harmony gives choice and help, never a stat or a skill directly** (§5).
-- **A Qi Relic** is a thing of 1 × 1 that wishes name: Bamboo Clump, Flower Jar, Incense Burner.
+- **A Qi Relic** is a thing of 2 × 2 that wishes name, one for each Kin: Ancient Spirit Tree (Flora), Cliff Aerie (Winged), Rock Arch (Stone), Spring Basin (Aquatic), Hive Mound (Swarm), Den under Roots (Beast), Stone Gate Shrine (Spirit), Sunning Stones (Scaled). One serves every home that touches it.
 - **While something is carried,** all shows how it would stand if that were set down.
+
+### Arrays
+
+- **An array** is one movable thing: four anchors at the corners of an area of 6 × 6 squares. Areas never overlap. Everything else may stand inside, but for the squares of the anchors; neither its border nor its anchors stop the vein or the feet.
+- **It takes the Element of the vein that runs in it:** of several the strongest. If only the plain vein runs there, or two Elements are just as strong, it has none, and is dark and still.
+- **Every home and building wholly inside** counts as having a vein of that Element beside it: the like of its own Element is met, and its opposite harms it. A strong or a gentle vein has to touch it all the same.
+- **It does nothing else:** no breeding, no garden, no qi.
 
 ### What Is at Hand
 
 - **Pieces, Qi Relics and springs are limited,** so that homes have to share them. What is taken up is at hand again.
-- **At the start** 1 Bend. Every further home brings a Fork or a Bend by turns, the first monster of an Element its Lantern, a home that likes a Qi Relic the player has none of that Relic.
-- **Everything else comes from the overworld:** new springs, which are rare, guarded and of the Element of their region, strength (+2) for the Heart or a spring, pieces and Qi Relics. Where, how often and for what price: not defined (T132).
+- **At the start** 1 Bend and 1 array. Every further home brings a Fork or a Bend by turns, the first monster of an Element its Lantern, the first of a Kin its Qi Relic (one of the Void the one it likes, if the player has none).
+- **Everything else comes from the overworld:** new springs, which are rare, guarded and of the Element of their region, strength (+2) for the Heart or a spring, pieces, Qi Relics and arrays. Where, how often and for what price: not defined (T132).
 
 ## 4. Crafts
 
@@ -97,7 +109,7 @@ How they are built and whether they have levels: not defined (T91).
 | Lotus Pool | by blueprint | nothing for a monster for now: not defined (T127) |
 | Alchemy Cauldron | Fire | pills made at home (T87) |
 | Forging Furnace | Metal | worn pieces made at home (T88) |
-| Array Workshop | Metal | parts of arrays and talismans made at home; what arrays do in the inner world: not defined (T93) |
+| Array Workshop | Metal | parts of arrays and talismans made at home; whether the arrays of the land (§3) are made here: not defined (T93) |
 | Spirit Field | Wood | herbs grown from seeds (T92) |
 | Wind Gate | Wind | travel back to a place visited in the overworld |
 | Incubation Pagoda | Fire | trial hatching with two homes touching it, somebody living in both (T92) |
@@ -120,9 +132,9 @@ How they are built and whether they have levels: not defined (T91).
 
 | Tamer stage | Opens |
 |---|---|
-| Qi Gathering | pieces of land, homes, the qi vein with its pieces and Qi Relics, the pavilion, the cauldron and the forging furnace with plain materials |
+| Qi Gathering | pieces of land, homes, the qi vein with its pieces, Qi Relics and arrays, the pavilion, the cauldron and the forging furnace with plain materials |
 | Foundation | Spirit Fields and planting; the second grade of materials |
 | Core | the Incubation Pagoda; the third grade |
 | Immortal | the fourth grade; the strongest upgrade pairs |
 
-**The upgrades of the inner world** at a stage rise, one of two each: Wide Heaven (2 pieces of land) or Deep Roots (every home yields one more). The further pairs: not defined, as there are neither arrays nor homes by squares (T91, T93).
+**The upgrades of the inner world** at a stage rise, one of two each: Wide Heaven (2 pieces of land) or Deep Roots (every home yields one more). The further pairs: not defined (T91, T93).

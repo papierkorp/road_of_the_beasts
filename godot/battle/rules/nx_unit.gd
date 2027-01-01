@@ -51,8 +51,6 @@ var pending := {}
 var delayed := false
 ## The turn (`NxBattle.serial`) in which it last ran into a waiting attack of Metal.
 var cut := 0
-## It has stepped in this turn.
-var stepped := false
 ## Guarded by the tamer until its next turn begins: 1 takes no damage, 2 is not moved either.
 var guard := 0
 ## It sits out its next turn (Stillness): 1, and 2 when its announced attack lapses with it.
@@ -80,14 +78,12 @@ var sprout := false
 var born := 0
 ## The next skill that strikes it deals nothing (Cover).
 var ward := false
-## Takes 1 less damage until its next turn begins (Monolith, Kiln Wall).
+## Takes 1 less damage until its next turn begins (Kiln Wall).
 var brace := false
 ## AP were stolen from it since its last turn began: no more than 1 a turn.
 var robbed := false
 ## In this turn: the free step of Pursuit was given.
 var chased := false
-## Squares it has stepped in this turn.
-var walked := 0
 ## A Statue: the squares its Copies fell on and which wait for the next ones (Brood), the Copies it has lost, and the
 ## skills its Copies may use no more in this battle.
 var graves: Array[Vector2i] = []
@@ -148,7 +144,6 @@ func copy_to(u: NxUnit) -> NxUnit:
 		u.used = used.duplicate()
 	if not (pending.is_empty() and u.pending.is_empty()):
 		u.pending = pending.duplicate()
-	u.stepped = stepped
 	u.delayed = delayed
 	u.cut = cut
 	u.guard = guard
@@ -174,7 +169,6 @@ func copy_to(u: NxUnit) -> NxUnit:
 	u.brace = brace
 	u.robbed = robbed
 	u.chased = chased
-	u.walked = walked
 	if not (graves.is_empty() and u.graves.is_empty()):
 		u.graves = graves.duplicate()
 	u.lost = lost

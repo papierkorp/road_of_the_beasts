@@ -15,4 +15,4 @@ signature = &"cragtrunk"
 speed = 6
 first = &"surge"
 first_mark = &"elem"
-masteries = Array[Dictionary]([{"name": "Deep Roots", "effect": "power", "value": 1}, {"name": "Crag Bark", "effect": "trait", "value": "monolith"}])
+masteries = Array[Dictionary]([{"name": "Deep Roots", "effect": "power", "value": 1}, {"name": "Crag Bark", "effect": "hp", "value": 3}])

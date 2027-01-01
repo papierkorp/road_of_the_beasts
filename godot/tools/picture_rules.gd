@@ -244,13 +244,13 @@ static func _map_wide(name: String) -> float:
 static func _inner_wide(name: String) -> float:
 	var consts: Dictionary = (load("res://overworld/inner_world/inner_world.gd") as GDScript).get_script_constant_map()
 	if name == "array_anchor":
-		return 0.55                               # prompts are there, nothing lays one now
+		return consts.ANCHOR_WIDE
 	if name.begins_with("deco_fence"):
 		return consts.FENCE_WIDE
 	var id := name.get_slice("_", 0)
 	id = name.trim_prefix(id + "_")
 	if name.begins_with("landmark_"):
-		return 2.0 if consts.LANDMARKS.any(func(l: Dictionary) -> bool: return l.id == "kin_" + id) else 0.0
+		return 2.0 if consts.RELICS.any(func(l: Dictionary) -> bool: return l.id == "kin_" + id) else 0.0
 	for d: Dictionary in (consts.DECO if name.begins_with("deco_") else consts.BUILDINGS + consts.FLOWING):
 		if d.id == ("forge" if id == "furnace" else id):
 			return d.get("wide", float(d.size.x))

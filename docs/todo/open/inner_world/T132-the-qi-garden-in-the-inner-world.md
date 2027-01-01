@@ -5,27 +5,26 @@
 **Prerequisites:** none. What a positive home gives a monster for good: T130.
 **Sources:** T86, T90, T91, T93, [inner_world.md §3](../../../inner_world/inner_world.md#3-feng-shui).
 
-## For the user to decide
-
-- **Kin and Element in the wishes** (idea of the user): the 8 Elements change the vein as now, 8 things, one for each Kin, take the place of the three Qi Relics. Draft: a monster likes its Element and the thing of its Kin and dislikes one drawn thing; the things are few, so that homes share one; the 8 landmarks become these things, all homes get one plain picture.
-- **Arrays again, with a use** (ideas of the user): breeding only in an array, a garden only in an array, 10 % more Qi for who lives in one. Draft: an array takes the Element of the vein that runs into it, and all in it stands under that Element; the young one has the Kin of one parent and the Element of the array, which one parent must have (each pair of Kin and Element has exactly two species); Qi for residents that did not fight in place of 10 %. Only written down; the garden waits for a use of plants (T90, T92, T93).
-
 ## To do
 
+0. **Pictures:** the 8 Qi Relics, the plain home and the anchors are placeholders; the prompts stand in concept_art/inner_world.
+   Later ideas for arrays: breeding (the Kin of one parent, the Element of the array, which one parent must have), a garden, Qi for residents that did not fight.
 1. **Look through** T86, T90, T91, T93, T107 and T127: homes of 8 squares, arrays, zones, landmarks and the two keys of the ⌂ entries no longer hold.
 2. **Later, when the overworld is worked on:** a guarded spring that stands in the stock after the battle is won, and small finds that give strength.
 
 ## To confirm (chosen without the user)
 
-- **Homes** of 2 × 2, one monster each, looking by its Kin; the Element wished for is that of the monster; empty a home is neutral. Arrays, zones and landmarks as extra things are gone; grounds are look alone.
+- **Homes** of 2 × 2, one monster each, all alike; likes follow who lives there, the dislike stays; empty a home is neutral. Grounds are look alone.
+- **Arrays:** 6 × 6, one at the start, more by finds; all wholly inside counts as beside the vein of its Element, with the harm of the opposite; anchors take squares; a tie or the plain vein leaves it dark.
+- **Sharing a Qi Relic is weakly rewarded:** in 60 random worlds of 7 homes 3.2 were positive (0 to 6); of 63 shared Relics 6 served more than one positive home, as two of a Kin mostly differ in Element.
 - **Buildings** have the same three wishes.
 - **A positive home** opens every ⌂ entry and the second build (T130).
 - **Numbers:** Heart 12, spring 10, strong from 8, gentle up to 4, a find adds 2; finds weighted spring 1, strength 2, Relic 3, piece 4.
-- **Stock:** each further home brings a Bend or a Fork, the first monster of an Element its Lantern, a home a missing Relic it likes.
+- **Stock:** each further home brings a Bend or a Fork, the first monster of an Element its Lantern, the first monster of a Kin its Relic.
 - **Controls:** in the build view a click lifts anything, `E` over a home says who lives there, over the Heart opens the list; a home set on another changes places with it.
 - **Wishes of a home cannot be drawn anew;** those of a building can, to test.
 - **Who loses its home:** only who holds a ⌂ entry in either build loses anything; both builds are emptied; “Take all changes back” also takes back finds and choices made since building began.
-- **Void** likes the plain vein.
+- **Void** likes the plain vein and one drawn Relic.
 
 ## Known weaknesses
 

@@ -483,7 +483,6 @@ static func _worth(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> bool:
 		&"breakoff": return others.any(func(c: Vector2i) -> bool: return b.unit_at(c).side != u.side and not b.unit_at(c).pending.is_empty())
 		&"usurp": return b._waiting_in(u, card, dir) != null
 		&"turn", &"delay": return others.any(func(c: Vector2i) -> bool: return not b.unit_at(c).pending.is_empty())      # only where an announced attack stands
-		&"hold": return not others.is_empty()
 		&"strike":
 			if not others.is_empty():
 				return true
@@ -534,7 +533,7 @@ static func _key(b: NxBattle) -> Array:
 			used.sort()
 		key.append([x.index, x.alive, x.pos, x.hp, x.max_hp, x.max_ap, x.movement, x.speed, x.guard, x.still, x.boost, x.held, x.haste, x.haste_next, x.pace_next,
 			x.grown, x.free_steps, x.chased, x.stoked, x.bristling, x.via, x.pending if x.pending else null,
-			x.delayed, x.shoved, x.ward, x.brace, x.stepped, mini(x.walked, 2), x.fast, x.robbed,
+			x.delayed, x.shoved, x.ward, x.brace, x.fast, x.robbed,
 			x.cut, x.spent if x.spent else null, x.graves if x.graves else null, x.next_copy, x.lost, x.sprout, used, 0 if x == u else x.ap, 0 if x == u else x.pace])
 	return key
 

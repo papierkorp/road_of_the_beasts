@@ -208,6 +208,8 @@ static func home_state(home: Dictionary, vein: Dictionary) -> Dictionary:
 		good.append("%s passes beside it" % ELEMENTS[home.element])
 	if other:
 		bad.append("%s, its opposite, passes beside it" % ELEMENTS[home.element ^ 1])
+	elif home.element >= 0 and home.get("under", NONE) == home.element ^ 1:
+		bad.append("it stands in an array of %s, its opposite" % ELEMENTS[home.element ^ 1])
 	return {mood = int(not good.is_empty()) - int(not bad.is_empty()), good = good, bad = bad}
 
 

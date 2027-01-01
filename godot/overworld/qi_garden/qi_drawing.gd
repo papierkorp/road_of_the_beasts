@@ -1,7 +1,7 @@
 class_name QiDrawing
 extends RefCounted
-## How the qi vein, its pieces, the things and the wishes are drawn on a board with squares of `CELL` pixels: by the
-## prototypes of the qi vein and the qi garden, and by the build view of the inner world.
+## How the qi vein, its pieces, the Qi Relics and the wishes are drawn in the build view of the inner world, on squares of
+## `CELL` pixels.
 
 const CELL := 88.0
 const PLAIN := Color(1.0, 0.82, 0.3)
@@ -200,35 +200,63 @@ static func wish_sign(canvas: CanvasItem, at: Vector2, wish: Dictionary, board :
 						at + Vector2.from_angle(a + TAU / 8) * 11.0, at + Vector2.from_angle(a + TAU / 4) * 11.0]), COLORS[[0, 1, 2, 6][i]])
 
 
-## A thing, 56 pixels high at a scale of 1.
+## The sign of a Qi Relic, 56 pixels high at a scale of 1; of one not known yet (`id` "") a dashed ring.
 static func thing(canvas: CanvasItem, at: Vector2, id: String, scale: float, alpha: float) -> void:
 	var ink := Color(UiTheme.INK, alpha)
+	var stone := Color(0.62, 0.62, 0.58, alpha)
+	var brown := Color(0.45, 0.30, 0.17, alpha)
 	canvas.draw_set_transform_matrix(base * Transform2D(0.0, Vector2(scale, scale), 0.0, at))
 	match id:
-		"bamboo":
-			for x: float in [-14.0, 0.0, 14.0]:
-				canvas.draw_line(Vector2(x, 26), Vector2(x * 1.2, -26 + absf(x) * 0.6), ink, 11.0)
-				canvas.draw_line(Vector2(x, 25), Vector2(x * 1.2, -25 + absf(x) * 0.6), Color(0.42, 0.66, 0.27, alpha), 7.0)
-				canvas.draw_line(Vector2(x - 4, 5 + x * 0.3), Vector2(x + 5, 5 + x * 0.3), ink, 2.5)
-			for leaf: Vector2 in [Vector2(-28, -8), Vector2(28, -4), Vector2(-20, -24), Vector2(22, -22)]:
-				canvas.draw_colored_polygon(PackedVector2Array([leaf * 0.3 + Vector2(0, -8), leaf + Vector2(0, -5), leaf * 1.15, leaf + Vector2(0, 6)]),
-						Color(0.20, 0.45, 0.18, alpha))
-		"jar":
-			for x: float in [-11.0, 0.0, 11.0]:
-				canvas.draw_line(Vector2(0, -4), Vector2(x, -19), Color(0.20, 0.45, 0.18, alpha), 3.0)
-				canvas.draw_circle(Vector2(x, -20 - 3 * float(x == 0.0)), 7.5, Color(0.85, 0.38, 0.52, alpha))
-			var body := PackedVector2Array([Vector2(-10, -7), Vector2(10, -7), Vector2(20, 6), Vector2(17, 20), Vector2(9, 27),
-					Vector2(-9, 27), Vector2(-17, 20), Vector2(-20, 6)])
-			canvas.draw_colored_polygon(body, Color(0.30, 0.47, 0.72, alpha))
-			canvas.draw_line(Vector2(-18, 9), Vector2(18, 9), Color(UiTheme.PAPER_LIGHT, alpha), 4.0)
-			canvas.draw_polyline(body + PackedVector2Array([body[0]]), ink, 3.0, true)
-		"incense":
-			for x: float in [-8.0, 0.0, 8.0]:
-				canvas.draw_polyline(PackedVector2Array([Vector2(x, -4), Vector2(x - 4, -12), Vector2(x + 3, -19), Vector2(x - 1, -27)]),
-						Color(UiTheme.INK_SOFT, alpha), 3.0, true)
-			var bowl := PackedVector2Array([Vector2(-24, -3), Vector2(24, -3), Vector2(18, 15), Vector2(-18, 15)])
-			canvas.draw_line(Vector2(-13, 14), Vector2(-16, 27), ink, 6.0)
-			canvas.draw_line(Vector2(13, 14), Vector2(16, 27), ink, 6.0)
-			canvas.draw_colored_polygon(bowl, Color(0.80, 0.58, 0.18, alpha))
-			canvas.draw_polyline(bowl + PackedVector2Array([bowl[0]]), ink, 3.0, true)
+		"":
+			for i in 6:
+				canvas.draw_arc(Vector2.ZERO, 20.0, i * TAU / 6, (i + 0.55) * TAU / 6, 6, ink, 4.0, true)
+		"kin_flora":                                     # a tree with a wide crown
+			canvas.draw_line(Vector2(0, 27), Vector2(0, 0), ink, 13.0)
+			canvas.draw_line(Vector2(0, 26), Vector2(0, 0), brown, 8.0)
+			for grow: Array in [[3.0, ink], [0.0, Color(0.27, 0.53, 0.24, alpha)]]:
+				for c: Vector3 in [Vector3(-14, -6, 11), Vector3(14, -6, 11), Vector3(0, -15, 13)]:
+					canvas.draw_circle(Vector2(c.x, c.y), c.z + grow[0], grow[1])
+		"kin_winged":                                    # a nest on a crag
+			_shape(canvas, [Vector2(-11, 27), Vector2(-7, -4), Vector2(7, -4), Vector2(13, 27)], stone, ink)
+			_shape(canvas, [Vector2(-24, -14), Vector2(24, -14), Vector2(14, 0), Vector2(-14, 0)], brown, ink)
+			for x: float in [-7.0, 7.0]:
+				canvas.draw_circle(Vector2(x, -17), 7.5, ink)
+				canvas.draw_circle(Vector2(x, -17), 5.0, Color(UiTheme.PAPER_LIGHT, alpha))
+		"kin_stone":                                     # an arch
+			_shape(canvas, [Vector2(-26, 27), Vector2(-22, -12), Vector2(-9, -25), Vector2(11, -24), Vector2(23, -10), Vector2(26, 27),
+					Vector2(11, 27), Vector2(8, 0), Vector2(0, -7), Vector2(-9, 0), Vector2(-11, 27)], stone, ink)
+		"kin_aquatic":                                   # a basin with its water
+			_shape(canvas, [Vector2(-26, 2), Vector2(26, 2), Vector2(17, 26), Vector2(-17, 26)], stone, ink)
+			canvas.draw_line(Vector2(-23, 2), Vector2(23, 2), COLORS[1].lightened(0.2), 8.0)
+			for x: float in [-10.0, 10.0]:
+				canvas.draw_arc(Vector2(x, -6), 10.0, PI, TAU, 12, COLORS[1], 4.0, true)
+		"kin_swarm":                                     # a mound with holes
+			_shape(canvas, [Vector2(-24, 27), Vector2(-20, -2), Vector2(-9, -24), Vector2(9, -24), Vector2(20, -2), Vector2(24, 27)],
+					Color(0.85, 0.64, 0.25, alpha), ink)
+			for c: Vector2 in [Vector2(0, -11), Vector2(-9, 5), Vector2(9, 5), Vector2(0, 18)]:
+				canvas.draw_circle(c, 4.5, ink)
+		"kin_beast":                                     # a dark mouth under a mound
+			_shape(canvas, [Vector2(-28, 25), Vector2(-21, -5), Vector2(-7, -19), Vector2(9, -18), Vector2(22, -3), Vector2(28, 25)], brown, ink)
+			canvas.draw_circle(Vector2(0, 11), 11.0, ink)
+			canvas.draw_rect(Rect2(-11, 11, 22, 13), ink)
+		"kin_spirit":                                    # a gate
+			for x: float in [-15.0, 15.0]:
+				canvas.draw_line(Vector2(x, 27), Vector2(x, -12), ink, 11.0)
+				canvas.draw_line(Vector2(x, 26), Vector2(x, -12), stone, 6.0)
+			_shape(canvas, [Vector2(-29, -11), Vector2(-20, -24), Vector2(20, -24), Vector2(29, -11)], Color(0.38, 0.45, 0.52, alpha), ink)
+			canvas.draw_circle(Vector2(0, 7), 6.0, Color(0.45, 0.85, 0.85, alpha))
+		"kin_scaled":                                    # flat stones, the sun on the top one
+			for y: float in [20.0, 7.0, -6.0]:
+				var half := 17.0 + (y + 6.0) * 0.4
+				canvas.draw_rect(Rect2(-half, y - 6, half * 2, 12), Color(0.80, 0.60, 0.38, alpha))
+				canvas.draw_rect(Rect2(-half, y - 6, half * 2, 12), ink, false, 3.0)
+			canvas.draw_circle(Vector2(0, -19), 7.0, ink)
+			canvas.draw_circle(Vector2(0, -19), 4.5, Color(0.95, 0.72, 0.2, alpha))
 	canvas.draw_set_transform_matrix(base)
+
+
+static func _shape(canvas: CanvasItem, points: Array, color: Color, ink: Color) -> void:
+	var closed := PackedVector2Array(points)
+	canvas.draw_colored_polygon(closed, color)
+	closed.append(points[0])
+	canvas.draw_polyline(closed, ink, 3.0, true)

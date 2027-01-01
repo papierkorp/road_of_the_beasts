@@ -126,15 +126,18 @@ static func tree_needs(g: Dictionary, entry: Dictionary) -> String:
 	return "" if id == "" or g.choices.any(func(e: Dictionary) -> bool: return e.id == id) else entry.node.asks
 
 
-## Why what it chose at the body knots before shuts the entry of the knot `at`, or "".
+## Why what it chose at the body knots before shuts the entry of the knot `at`, or "". A card that costs the own Copy is shut only once
+## all choices before it are made, as Power may still come.
 static func body_shuts(g: Dictionary, entry: Dictionary, at: int) -> String:
-	if not entry.has("gives"):
+	var priced := NxDrawnTree.costs_copy(entry)
+	if not entry.has("gives") and not (priced and g.choices.size() >= at):
 		return ""
 	var had := {}
 	for e: Dictionary in g.choices.slice(0, at):
 		if e.kind == "stat":
 			had = NxDrawnTree.with_body(had, e)
-	return NxDrawnTree.body_why(NxContent.species(g.species), entry, at, had)
+	var sp := NxContent.species(g.species)
+	return NxDrawnTree.price_why(sp, had) if priced else NxDrawnTree.body_why(sp, entry, at, had)
 
 
 ## Why `entry` cannot be taken now, or "".

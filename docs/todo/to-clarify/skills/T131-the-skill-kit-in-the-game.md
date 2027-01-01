@@ -15,17 +15,12 @@ One step, one commit; each leaves a game that runs.
 
 3. **Species without an own thing:** the late upgrade knot has one open entry in about 64 % of Common trees.
 
-## For the user to decide
-
-- **Conditions still in the game,** against “no conditions for now”. Hard to read: Thorn Strike (Thornback, 1 more on who is held), Blood Meadow (Razorgrass, double on who lost HP), Flock (Raincrane, damage if it pulls), Charged (Thundereel, a turn more if first), Anchored and Crag Bark (Rootcrag, few steps), Static (Thunder, round 2 only). Draft: replace these. To be seen on the board or a simple trigger: gains for felling somebody, Thorns, Barbs, Undertow, Wet Feet, Deep Soil, Rubble, first use in a turn. Draft: keep.
-
-- **HP of Wood and “nothing heals”:** Lash, Heartwood and Graft raise the most HP and the present HP alike, so a wounded Copy gets back what a heal would give. Draft: keep it; each is limited to twice.
-
 ## To confirm (chosen without the user)
 
 - **New own things:** Crushing Arms, Quagmire, Quicksand, Shut Out, Plague and Heavy Mask hold; Thick Arms, Thick Drumskin, Stout Frame 1 HP; Ashbloom pushes 1; Gale Front pushes 2; Sand Coat gives Cover; Terrible Roar pushes 2, one square further; Wide Spark Dance; Long Stream for the Move of Water; masteries of the Void Unblinking and Event Horizon.
+- **In place of the conditions:** Thorn Strike 2 AP, 1 damage and hold; Flock a second Copy and 10 Speed; Charged every skill twice a turn (close to the Swarm); Anchored: no Flow carries it; Static 10 Speed; Blood Meadow 1 damage more; Crag Bark 3 HP.
 - **Who fells it:** Spiked Shell 2 damage; Tombgate sends back to the Statue, Kitespirit brings onto the square of the fallen; Thorns and Barbs count, the edge, tamer skills and the price do not; the corner cases in [battle.md](../../../battle/battle.md).
-- **The price** needs a Statue with more than 1 Power: with 1 Power at the start Ash Burst, Snuff Out and Split cannot be used until a body knot gives Power.
+- **The price** needs a Statue with more than 1 Power: as all start with 1 Power, Ashbloom and Wicklight cannot use their own thing until a body knot gives Power. Draft: these two start with 2 Power and 1 HP. Split is shut in the tree without 2 Power.
 - **Blocks** are pushed 1 square, then carried by Flows like a Copy. What happens as an attack is announced meets enemy Copies alone. A species without an own thing gets one mastery more of its pools.
 - **The 16:** Rootcrag (its steps push who stands in the way) and Kilnguard (nothing moves it from announcing until its next turn) got a new Nature, as the old ones equalled Flora and Fire; Reedtoad a Nature that brings its Copy sooner; Leechtide no longer gives up its Copy; Hollowmask turns attacks round and deals 1 damage.
 - **Still too alike:** Grass Blades of Razorgrass and Discharge of Thundereel (1 damage around, Cover against a push).

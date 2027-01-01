@@ -14,4 +14,4 @@ push = 0
 shape = &"front"
 reach = 0
 gives = {"hp": 1, "trait": "trample"}
-upgrades = Array[Dictionary]([{"name": "Thick Crag Trunk", "effect": "hp", "value": 1}, {"name": "Anchored Crag", "effect": "trait", "value": "anchored"}])
+upgrades = Array[Dictionary]([{"name": "Thick Crag Trunk", "effect": "hp", "value": 1}, {"name": "Anchored Crag", "effect": "trait", "value": "sure"}])

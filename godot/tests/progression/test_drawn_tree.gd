@@ -178,6 +178,25 @@ func test_no_more_than_three_passives() -> void:
 	assert_str(Growth.tree_why(g, g.tree[9].entries[0])).is_equal("it has 3 passives")
 
 
+## A card that costs the own Copy can be taken only with the Power for it, and nobody who chooses by itself takes it without.
+func test_a_card_that_costs_the_copy_needs_2_power() -> void:
+	var seen := {}
+	for id in NxContent.species_ids().filter(func(s: StringName) -> bool: return NxContent.species(s).kin == &"kin_swarm"):
+		for i in 12:
+			var g := Growth.random_monster(id, 11, _dice(i))
+			g.rank = 12
+			var split: Array = (g.tree[11].entries + g.tree[11].extra).filter(func(e: Dictionary) -> bool: return e.name == "Split" and not e.has("home"))
+			if split.is_empty():
+				continue
+			var rich: bool = NxBuild.monster(g).power >= 2
+			seen[rich] = true
+			assert_str(Growth.tree_why(g, split[0])).is_equal("" if rich else "needs 2 Power")
+			for way in Growth.WAYS.size():
+				Growth.follow(g, way)
+				assert_bool(g.choices[11].name == "Split" and NxBuild.monster(g).power < 2).is_false()
+	assert_int(seen.size()).is_equal(2)
+
+
 ## Whatever is chosen: eight cards, three passives and the most of a stat at most.
 func test_no_choices_lead_beyond_the_limits() -> void:
 	var rng := _dice()
@@ -273,14 +292,14 @@ func test_a_limit_holds() -> void:
 	var sp := NxContent.species(&"emberfang")
 	var entry := func(id: String) -> Dictionary: return NxStats.BODY.filter(func(e: Dictionary) -> bool: return e.id == id)[0].merged({kind = "stat", node = {}}, true)
 	var u := NxBuild.unit(sp, 4, [entry.call("body_hp3"), entry.call("body_ap2_limit")])
-	assert_array([u.max_hp, u.hp, u.max_ap]).is_equal([4, 4, 5])
+	assert_array([u.max_hp, u.hp, u.max_ap]).is_equal([5, 5, 5])
 	var x := NxBattle.create([u] as Array[NxUnit], [NxBuild.unit(sp, 4)] as Array[NxUnit], 3)
 	while not x.placing.is_empty():
 		x.place(NxAi.place(x))
 	x.start()
 	var copy := x.living(0)[0]
 	x._more_hp(copy, 2, "test")
-	assert_int(copy.max_hp).is_equal(4)
+	assert_int(copy.max_hp).is_equal(5)
 	u = NxBuild.unit(sp, 4, [entry.call("body_ap2")])
 	assert_array([u.max_hp, u.movement, u.max_ap]).is_equal([4, 0, 5])
 

@@ -314,7 +314,7 @@ func _bench_tap(c: Vector2i) -> void:
 
 
 ## What a skill button shows: its signs (`SkillSigns`; the one of an announced attack is red), its name and its AP.
-func _skill_face(card: Dictionary, cost: int, faded: bool, picked := false, left := -1) -> Control:
+func _skill_face(card: Dictionary, cost: int, faded: bool, picked := false, left := -1, shut := "") -> Control:
 	var row := HBoxContainer.new()
 	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -330,7 +330,22 @@ func _skill_face(card: Dictionary, cost: int, faded: bool, picked := false, left
 		name.add_theme_color_override("font_color", UiTheme.LACQUER)
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(name)
+	if shut == "":
+		row.add_child(name)
+	else:                                     # why the card cannot be used stands under its name
+		var both := VBoxContainer.new()
+		both.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		both.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		both.add_theme_constant_override("separation", -4)
+		both.add_child(name)
+		var why := Label.new()
+		why.text = shut
+		why.clip_text = true
+		why.add_theme_font_size_override("font_size", 15)
+		why.self_modulate.a = 2.0             # the card is faded, its reason is not
+		why.add_theme_color_override("font_color", UiTheme.WARN)
+		both.add_child(why)
+		row.add_child(both)
 	var price := Label.new()
 	price.text = "%d AP" % cost + ("" if left < 0 else " ×%d" % left)
 	price.add_theme_font_size_override("font_size", 17)
@@ -1001,7 +1016,7 @@ func _refresh() -> void:
 	for i in u.skills.size():
 		var card: Dictionary = u.skills[i]
 		var x := Button.new()
-		x.add_child(_skill_face(card, b.cost_of(u, i), not mine or not b.can_use(i), i == _aim_skill, b.uses_left(u, card)))
+		x.add_child(_skill_face(card, b.cost_of(u, i), not mine or not b.can_use(i), i == _aim_skill, b.uses_left(u, card), "" if b.can_pay(u) or not card.get("price", false) else BattleTerms.PRICE_SHUT))
 		x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		x.custom_minimum_size = Vector2(0, 60)
 		x.toggle_mode = true

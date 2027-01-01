@@ -2,7 +2,7 @@
 
 What a monster is, the mould of [Statue and Copies](battle.md#2-statue-and-copies), and how it grows.
 
-- **Status:** built; all of it working values that can change until played (T130). **The start of 2 HP and 2 Power is a trial.**
+- **Status:** built; all of it working values that can change until played (T130).
 
 ## 1. A Monster
 
@@ -17,7 +17,7 @@ What a monster is, the mould of [Statue and Copies](battle.md#2-statue-and-copie
 - **129 monsters:** two for each pair of Kin and Element, and Voidgazer of the Void, which has no Element.
 - **Few basic skills for all** (below). A Kin and an Element hold no attacks, only what goes onto the basic skills: marks and upgrades; besides passives, masteries, for some a card.
 - **Its own thing** is a ◆ announced attack, another ● card or a ○ passive. It bears no mark and has its own upgrades.
-- **Every species begins with** 2 HP, 2 AP, 1 Movement, 2 Power. Its Speed, 1 to 100, is its own.
+- **Every species begins with** 2 HP, 2 AP, 1 Movement, 1 Power. Its Speed, 1 to 100, is its own.
 - **One Statue, one Copy.** Only a few masteries bring a second.
 
 **The five basic skills,** without a mark; no monster has one so:
@@ -119,7 +119,7 @@ A few masteries give the Statue more Power, a second Copy, or Copies sooner.
 
 - **Skill:** basic skills with a mark of its Kin or Element, the cards and passives of both, and Flow Step. Never the same basic skill with the same mark twice in a tree; never the same basic skill twice or two passives in one knot. At most three passives are taken.
 - **Upgrade:** two for two of the things it starts with, always open; and one (●) for each entry of one earlier skill knot, open if that was chosen. Where that one takes none, one more for a thing of the start. A knot has five entries at most: where it is full, an entry added by the talent goes without its ●, and says so.
-- **Mastery:** its own one, always, and some of the four of its Kin and Element ([§7](#7-talent)); without an own one, one more of these.
+- **Mastery:** its own one, always, and some of the four of its Kin and Element ([§7](#7-talent)); without an own one, one more of these. A card that costs the own Copy (Split) needs 2 Power.
 - **Body:** two entries that favour different stats, weighted by species ([below](#body-entries)).
 - **Nothing empty:** one that changes nothing on its card, or what needs a Surge without one, is not offered.
 - **Natural growth,** the same for all: Foundation 1 HP, Core 1 HP and 1 AP, Immortal 1 HP. Stat bonuses of an own passive start at Foundation.
@@ -133,7 +133,7 @@ A few masteries give the Statue more Power, a second Copy, or Copies sooner.
 | One stat | +3 HP · +1 AP |
 | Two stats | +1 Movement and +1 HP · +1 Power and +1 HP |
 | Trade, the usual kind | +2 AP for 1 Movement and 1 HP · +5 HP for 1 Movement · +2 Movement for 1 HP · +2 Power for 1 HP · +1 AP and +1 Movement for 2 HP |
-| Limit, in a quarter of the trees, at the last body knot | +2 AP, and from then on at most 4 HP, whatever else would raise them |
+| Limit, in a quarter of the trees, at the last body knot | +2 AP, and from then on at most 5 HP, whatever else would raise them |
 
 - **In full or not at all:** an entry that would pass the most of a stat, leave less than 1 HP, 0 Movement, 2 AP or 1 Power, or whose limit would take nothing, is shut and says why. A choice before can shut one of the two, never both; at the first body knot both are open.
 

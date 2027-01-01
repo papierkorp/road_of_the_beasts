@@ -220,16 +220,12 @@ func test_razorgrass_cuts_all_around_and_is_covered() -> void:
 	assert_int(x.area(a, a.skills[0], NORTH).size()).is_equal(8)
 
 
-func test_thornback_holds_and_hurts_who_is_held() -> void:
+func test_thornback_holds_who_it_hurts() -> void:
 	var x := _field(&"thornback")
-	var a := x.units[2]
 	_use(x, "own")
-	assert_array([x.units[3].hp, x.units[3].held]).is_equal([5, 1])
+	assert_array([x.units[3].hp, x.units[3].held]).is_equal([4, 1])
 	x.end_turn()
 	assert_bool(range(4).any(x.can_step)).is_false()
-	_next_turn(x, a)
-	_use(x, "own")                                                 # a turn later it is still held, and hurt
-	assert_int(x.units[3].hp).is_equal(4)
 	x = _field(&"thornback", Vector2i(3, 3), ["own_up1"])          # pushed out of reach it is held all the same
 	_use(x, "own")
 	assert_array([x.units[3].pos, x.units[3].held]).is_equal([Vector2i(3, 2), 1])

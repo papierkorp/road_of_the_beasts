@@ -129,12 +129,6 @@ func test_split_cannot_spend_the_last_power() -> void:
 
 
 func test_only_the_card_of_a_strike_raises_its_damage() -> void:
-	for traits: Array in [[&"bloodscent"]]:      # passives that would make it more
-		var x := _duel(&"hit_dash", [Vector2i(3, 3)], traits)
-		x.units[3].hp = 6
-		x.units[3].held = 1
-		x.use_skill(0, NORTH)
-		assert_int(x.units[3].hp).override_failure_message(str(traits)).is_equal(5)
 	var x := _duel(&"hit_line", [Vector2i(3, 3)])
 	x.units[2].skills[0].damage = 4
 	x.use_skill(0, NORTH)

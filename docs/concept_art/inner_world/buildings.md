@@ -1,6 +1,6 @@
 # The Inner World: Buildings
 
-The buildings of [inner_world.md §5](../../inner_world/inner_world.md#5-buildings); each is a complete code block to copy, nothing to fill in. How to make them: [README.md](README.md).
+The buildings of [inner_world.md §5](../../inner_world/inner_world.md#5-buildings), and the home; each is a complete code block to copy, nothing to fill in. How to make them: [README.md](README.md).
 
 **Status: draft, untried** in the look of [pixel_style.md](../pixel_style.md); the game shows placeholders until they are made. The sizes are drafts.
 
@@ -90,4 +90,12 @@ a single slender pagoda of three storeys in old Chinese style, four times as tal
 
 ```text
 a single solemn hall in old Chinese style, three times as tall as a person, dark umber wood and stone on a low terrace with three steps, a very large curved roof of dark slate tiles with dull bronze ridge ornaments, a great bronze bell hanging in the open doorway, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the building faces the camera straight on and is not rotated, the roof is large and the front wall is a short strip, no side walls, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, umber and dull bronze palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+## 12. Home · `building_home.png`
+
+2 × 2 squares. The one picture of every home, whatever Kin lives there, so nothing on it belongs to a Kin or an Element.
+
+```text
+a single small plain shelter for a tame beast, a little less than twice as tall as a person and as wide as it is tall, low walls of stacked mid-grey field stones, one wide round open entrance in the middle of the front without a door, warm brown inside with a bed of pale straw visible, two stout weathered wooden posts beside the entrance, a simple low roof of grey-brown wooden shingles with gently upturned corners, one small blank wooden plaque hanging above the entrance, no ornaments, no animals, no plants, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, grey-brown and straw palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
 ```

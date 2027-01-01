@@ -9,9 +9,8 @@
 To be talked over in this order; each recommendation is a draft.
 
 1. **The first quest:** what it is; what it gives is set ([overworld.md §1](../../../overworld/overworld.md#1-what-is-set)).
-2. **Qi of a battle:** whether the tamer and each monster of the team get all of it or share it. Draft: each all of it.
-3. **The amounts of Qi and spirit stones:** what a battle gives, what a step costs, prices in towns. No draft yet.
-4. **The Training Ground in the first stage:** what it costs; it is missing in [overworld.md §2](../../../overworld/overworld.md#2-the-materials-of-the-first-stage). Draft: 6 wood, 4 stone.
+2. **The amounts of Qi and spirit stones:** what a battle gives, what a step costs, prices in towns. No draft yet.
+3. **The Training Ground in the first stage:** what it costs; it is missing in [overworld.md §2](../../../overworld/overworld.md#2-the-materials-of-the-first-stage). Draft: 6 wood, 4 stone.
 
 ## To do
 

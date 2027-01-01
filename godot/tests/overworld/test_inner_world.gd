@@ -34,8 +34,9 @@ func _lay_bare() -> void:
 	_w._kept = _w._state()
 
 
-func _wishes(like := "home", dislike := "piece", id := "") -> Array:
-	return [{good = true, kind = "element", id = ""}, {good = true, kind = like, id = id}, {good = false, kind = dislike, id = ""}]
+## The wishes of a home: what it likes follows who lives there, `relic` is for the Void alone.
+func _wishes(dislike := "piece", relic := "kin_flora") -> Array:
+	return [{good = true, kind = "element", id = ""}, {good = true, kind = "thing", id = relic}, {good = false, kind = dislike, id = ""}]
 
 
 func _piece(kind: int, at: Vector2i, turn := 0) -> Dictionary:
@@ -106,10 +107,11 @@ func test_what_stands_stops_the_vein_but_no_ground_fence_or_piece() -> void:
 
 func test_a_home_counts_what_touches_its_footprint() -> void:
 	_piece(QiVeinRules.LANTERN + FIRE, Vector2i(4, 5))
-	var h := _home(Vector2i(7, 3), _wishes("strong", "home"))             # its lower edge touches the vein of 8 and 7
-	assert_array(_state_of(h).met).is_equal([true, true, false])
-	assert_int(_state_of(h).mood).is_equal(1)
-	_w._put({id = "home"}, Vector2i(9, 2))                                # beside it by one edge
+	var h := _home(Vector2i(7, 3), _wishes("home"))                       # its lower edge touches the vein
+	assert_array(_state_of(h).met).is_equal([true, false, false])
+	_w._put({id = "kin_beast"}, Vector2i(9, 2))                           # beside it by one edge
+	assert_array([_state_of(h).met, _state_of(h).mood]).is_equal([[true, true, false], 1])
+	_w._put({id = "home"}, Vector2i(5, 2))
 	assert_int(_state_of(h).harmony).is_equal(1)
 	_move(h, Vector2i(9, 6))                                              # the vein runs into its upper square
 	assert_that(h.at).is_equal(Vector2i(9, 5))
@@ -120,9 +122,57 @@ func test_a_home_counts_what_touches_its_footprint() -> void:
 	assert_array(_state_of(wet).harm).is_equal(["Fire, its opposite, passes beside it"])
 
 
-func test_an_empty_home_is_neutral_and_the_void_likes_the_plain_vein() -> void:
-	var h := _w._put({id = "home", wishes = _wishes("strong", "home")}, Vector2i(3, 3))
-	assert_array([_state_of(h).met[0], _state_of(h).mood]).is_equal([false, 0])
+func test_homes_of_one_kin_share_its_relic() -> void:
+	_w._put({id = "kin_beast"}, Vector2i(9, 7))
+	var homes := [Vector2i(7, 7), Vector2i(11, 8), Vector2i(8, 9), Vector2i(10, 9)].map(func(at: Vector2i) -> Dictionary: return _home(at))
+	assert_array(homes.map(func(h: Dictionary) -> bool: return _state_of(h).met[1])).is_equal([true, true, true, true])
+	_w._settle(homes[0], Growth.fresh(&"stoneward", _w._rng))             # the likes follow who lives there
+	assert_array([InnerFengShui.wishes_of(homes[0])[1].id, _state_of(homes[0]).met[1]]).is_equal(["kin_stone", false])
+	homes[0].wishes[2] = {good = false, kind = "thing", id = "kin_stone"}   # never likes and dislikes the same
+	assert_str(InnerFengShui.wishes_of(homes[0])[2].id).is_equal("kin_aquatic")
+
+
+func test_an_array_has_the_element_of_the_strongest_vein_in_it() -> void:
+	var a := _w._put({id = "array"}, Vector2i(12, 5))                     # the plain vein of the Heart runs through it
+	var of := func() -> int: return _w._array_element(a, _w._look())
+	assert_int(of.call()).is_equal(QiVeinRules.NONE)
+	var fire := _w._put(_w._new_spring(FIRE, 1), Vector2i(14, 7))
+	assert_int(of.call()).is_equal(FIRE)
+	_w._put(_w._new_spring(EARTH, 1), Vector2i(16, 7))
+	assert_int(of.call()).is_equal(QiVeinRules.NONE)                      # two just as strong
+	fire.strength += InnerFengShui.MORE
+	_w._light_arrays()
+	assert_array([of.call(), a.lit]).is_equal([FIRE, FIRE])
+
+
+func test_all_in_an_array_stands_under_its_element() -> void:
+	_w._put(_w._new_spring(FIRE, 0), Vector2i(4, 10))
+	var a := _w._put({id = "array"}, Vector2i(5, 6))                      # the vein runs along (5, 10) to (10, 10)
+	var h := _home(Vector2i(7, 6))
+	assert_array(_state_of(h).met).is_equal([true, false, false])
+	var of_water: StringName = NxContent.species_ids().filter(func(id: StringName) -> bool: return NxContent.species(id).element == &"elem_water")[0]
+	_w._settle(h, Growth.fresh(of_water, _w._rng))
+	assert_array(_state_of(h).harm).is_equal(["it stands in an array of Fire, its opposite"])
+	_w._settle(h, Growth.fresh(&"emberfang", _w._rng))
+	_w._put({id = "kin_beast"}, Vector2i(7, 8))                           # shared by two homes
+	assert_array([h, _home(Vector2i(5, 8), _wishes("foreign"))].map(func(x: Dictionary) -> int: return _state_of(x).mood)).is_equal([1, 1])
+	_move(a, Vector2i(17, 3))                                             # away from the vein and the home
+	assert_array([a.at, _state_of(h).met[0]]).is_equal([Vector2i(14, 0), false])
+
+
+func test_an_array_lies_flat_and_keeps_only_its_anchors_and_other_arrays_off() -> void:
+	_w._put({id = "array"}, Vector2i(5, 2))
+	assert_int(_w._look().vein.cells.size()).is_equal(InnerFengShui.HEART)
+	assert_int(_w._solids().size()).is_equal(1)                           # the Heart
+	assert_array([_w._finds_room("table", Vector2i(7, 3)), _w._finds_room("table", Vector2i(4, 2)), _w._finds_room("array", Vector2i(10, 4)),
+			_w._finds_room("array", Vector2i(11, 2))]).is_equal([true, false, false, true])
+	assert_array([_w._thing_at(Vector2i(5, 2)).id, _w._thing_at(Vector2i(7, 3))]).is_equal(["array", {}])
+
+
+func test_an_empty_home_is_neutral_and_the_void_likes_the_plain_vein_and_the_relic_drawn() -> void:
+	var h := _w._put({id = "home", wishes = _wishes("home", "kin_flora")}, Vector2i(3, 3))
+	_w._put({id = "kin_flora"}, Vector2i(5, 2))
+	assert_array([_state_of(h).met, _state_of(h).mood]).is_equal([[false, false, false], 0])
 	var void_one: StringName = NxContent.species_ids().filter(func(id: StringName) -> bool: return NxContent.species(id).element == &"")[0]
 	_w._settle(h, Growth.fresh(void_one, _w._rng))
 	assert_array([_state_of(h).met[0], _state_of(h).mood]).is_equal([true, 1])
@@ -139,12 +189,13 @@ func test_a_blueprint_wants_the_element_of_its_building() -> void:
 			elif def.id == "lotus_pool":
 				drawn[wishes[0].id] = true
 	assert_int(drawn.size()).is_greater(4)
-	for d in InnerWorld.DECO:                                             # only Qi Relics are ever wished for
-		assert_bool(QiGardenRules.THINGS.has(d.id)).is_equal(d.id in ["bamboo", "jar", "incense"])
+	assert_array(InnerWorld.RELICS.map(func(r: Dictionary) -> Array: return [r.id, r.name])).is_equal(
+			QiGardenRules.THINGS.keys().map(func(id: String) -> Array: return [id, QiGardenRules.THINGS[id]]))
 
 
 func test_a_positive_home_opens_every_home_entry_and_the_second_build() -> void:
-	var h := _home(Vector2i(6, 3), _wishes("strong", "home"))
+	var h := _home(Vector2i(6, 3), _wishes("home"))
+	_w._put({id = "kin_beast"}, Vector2i(6, 1))
 	var g: Dictionary = h.own
 	assert_that(_w._fits_for(g)).is_equal({home = false})
 	assert_str(Growth.why_one_build(_w._fits_for(g))).is_equal("needs a positive home")
@@ -172,7 +223,8 @@ func _choose_all(g: Dictionary) -> void:
 func _good_home(x := 6) -> Dictionary:
 	if _w._thing_at(Vector2i(4, 5)).is_empty():
 		_piece(QiVeinRules.LANTERN + FIRE, Vector2i(4, 5))
-	var h := _home(Vector2i(x, 3), _wishes("strong", "foreign"))
+	_w._put({id = "kin_beast"}, Vector2i(x + 2, 3))
+	var h := _home(Vector2i(x, 3), _wishes("foreign"))
 	assert_int(_state_of(h).mood).is_equal(1)
 	_choose_all(h.own)
 	_w._save()
@@ -237,7 +289,8 @@ func test_moving_freely_and_back_or_to_another_positive_home_costs_nothing() -> 
 	_move(a, Vector2i(15, 10))
 	_move(a, Vector2i(6, 4))                                              # back
 	assert_that(a.at).is_equal(Vector2i(6, 3))
-	var b := _w._put({id = "home", wishes = _wishes("strong", "foreign")}, Vector2i(6, 6))
+	_w._put({id = "kin_beast"}, Vector2i(8, 6))
+	var b := _w._put({id = "home", wishes = _wishes("foreign")}, Vector2i(6, 6))
 	_choose(b, InnerWorld.FROM_HOME)
 	assert_bool(is_same(b.own, g)).is_true()
 	_w._show_view(false)
@@ -324,30 +377,31 @@ func test_homes_change_places_and_residents_change_homes() -> void:
 	assert_bool(is_same(b.own, who[1]) and is_same(_w._pasture[0], who[0])).is_true()
 
 
-func test_what_acts_on_the_vein_is_counted() -> void:
-	assert_array([_w._left(QiVeinRules.BEND), _w._left(QiVeinRules.FORK), _w._left("jar")]).is_equal([1, 0, 0])
+func test_what_acts_on_vein_and_wishes_is_counted() -> void:
+	var left := func() -> Array: return [QiVeinRules.BEND, QiVeinRules.FORK, "kin_beast", "array"].map(_w._left)
+	assert_array(left.call()).is_equal([1, 0, 0, 1])
 	_w._choose("home", "home")
 	for i in 3:
-		_w._hand.home = [_wishes("thing", "gentle", "jar")]
 		_w._lay(Vector2i(5 + i * 4, 1))
-	assert_int(_w._homes().size()).is_equal(3)
-	assert_array([_w._left(QiVeinRules.BEND), _w._left(QiVeinRules.FORK), _w._left("jar")]).is_equal([2, 1, 1])
+	assert_array([_w._homes().size(), left.call()]).is_equal([3, [2, 1, 0, 1]])
 	var wishes: Array = _w._homes()[2].wishes
 	assert_bool(_w._remove(Vector2i(13, 1))).is_true()
 	assert_array(_w._hand.home[0]).is_equal(wishes)                       # the wishes of a home cannot be drawn anew
 	_w._blueprint = 0
 	_w._lay(Vector2i(13, 1))
 	assert_int(_w._left(QiVeinRules.BEND)).is_equal(2)                    # no more than the most homes ever brought
-	_w._settle(_w._homes()[0], Growth.fresh(&"emberfang", _w._rng))
+	_w._settle(_w._homes()[0], Growth.fresh(&"emberfang", _w._rng))      # the first of its Kin and its Element brings them
 	_w._settle(_w._homes()[1], Growth.fresh(&"emberfang", _w._rng))
-	assert_int(_w._left(QiVeinRules.LANTERN + FIRE)).is_equal(1)
+	assert_array([_w._left(QiVeinRules.LANTERN + FIRE), _w._left("kin_beast")]).is_equal([1, 1])
 	_w._choose("qi", "")
-	_w._qi_hand = {id = "jar"}
-	_w._lay(Vector2i(3, 9))
-	_w._lay(Vector2i(5, 9))
-	assert_array([_w._left("jar"), _w._thing_at(Vector2i(5, 9))]).is_equal([0, {}])
-	_w._remove(Vector2i(3, 9))
-	assert_int(_w._left("jar")).is_equal(1)
+	for row: Array in [["kin_beast", Vector2i(3, 10), Vector2i(6, 10), Vector2i(3, 10)], ["array", Vector2i(13, 7), Vector2i(7, 7), Vector2i(10, 4)]]:
+		_w._qi_hand = {id = row[0]}
+		_w._lay(row[1])
+		_w._lay(row[2])
+		assert_int(_w._left(row[0])).is_equal(0)
+		assert_int(_w._things.filter(func(t: Dictionary) -> bool: return t.id == row[0]).size()).is_equal(1)
+		_w._remove(row[3])
+		assert_int(_w._left(row[0])).is_equal(1)
 
 
 func test_a_find_is_one_of_three_and_waits_until_it_is_taken() -> void:
@@ -377,7 +431,8 @@ func test_a_find_is_one_of_three_and_waits_until_it_is_taken() -> void:
 
 func test_catch_up_needs_a_positive_home_and_leaves_every_choice_open() -> void:
 	_piece(QiVeinRules.LANTERN + FIRE, Vector2i(4, 5))
-	var h := _home(Vector2i(6, 3), _wishes("strong", "home"))
+	var h := _home(Vector2i(6, 3), _wishes("home"))
+	_w._put({id = "kin_beast"}, Vector2i(6, 1))
 	var far := _home(Vector2i(16, 8))
 	h.own.rank = 0
 	far.own.rank = 0
@@ -441,6 +496,7 @@ func test_a_kept_world_is_read_back_as_it_was() -> void:
 	_w._send_away(_home(Vector2i(12, 1), _wishes(), &"stoneward"))
 	_w._put({id = "pavilion"}, Vector2i(9, 7))
 	_w._put(_w._new_spring(EARTH, 2), Vector2i(15, 7))
+	_w._put({id = "array"}, Vector2i(12, 4))
 	_piece(QiVeinRules.BEND, Vector2i(6, 5), 3)
 	_w._springs.append(_w._new_spring(WATER))
 	_w._lay_fence(Vector2i(9, 2), true, true)
@@ -449,7 +505,7 @@ func test_a_kept_world_is_read_back_as_it_was() -> void:
 	_w._choose("find", "")
 	_w._turn(_w._heart())
 	var kept := _w._state()
-	assert_array([kept.version, kept.things.size(), kept.springs.size(), kept.fences.size(), kept.pasture.size()]).is_equal([InnerWorld.SAVE_VERSION, 6, 1, 1, 1])
+	assert_array([kept.version, kept.things.size(), kept.springs.size(), kept.fences.size(), kept.pasture.size()]).is_equal([InnerWorld.SAVE_VERSION, 7, 1, 1, 1])
 	var path := _file()
 	_w._write(path)
 	_w._lay_state(bare)

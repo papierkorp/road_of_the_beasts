@@ -15,4 +15,4 @@ signature = &"discharge"
 speed = 52
 first = &"surge"
 first_mark = &"kin"
-masteries = Array[Dictionary]([{"name": "Charged", "effect": "trait", "value": "firstblow"}, {"name": "Jolt Start", "effect": "trait", "value": "eager"}])
+masteries = Array[Dictionary]([{"name": "Charged", "effect": "trait", "value": "relentless"}, {"name": "Jolt Start", "effect": "trait", "value": "eager"}])

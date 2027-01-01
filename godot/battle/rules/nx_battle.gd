@@ -564,8 +564,6 @@ func _begin_turn() -> void:
 	u.pace = maxi(0, u.movement + u.pace_next)
 	u.pace_next = 0
 	u.used.clear()
-	u.stepped = false
-	u.walked = 0
 	u.held = [0, 2, 3, 0][u.held]             # held for this turn; after it one turn in which nothing can hold it
 	u.free_steps = 0
 	u.chased = false
@@ -645,20 +643,12 @@ func _begin_turn() -> void:
 func _advance() -> void:
 	if over:
 		return
-	var done := active()
-	if done != null and done.alive and done.traits.has(&"monolith") and done.walked <= 1:
-		done.brace = true
-	if done != null and done.alive and done.traits.has(&"anchored") and not done.stepped:
-		_root(done)
 	if turn < queue.size() and again == queue[turn] and units[again].alive:
 		again = -1                              # Again!: the same Copy takes another turn at once
 		_log("round", null, "%s acts again" % units[queue[turn]].name)
 		_begin_turn()
 		return
 	again = -1
-	if turn == 0 and done != null and done.alive and done.traits.has(&"firstblow"):      # First Blow
-		queue.append(done.index)
-		_log("round", null, "%s has another turn at the end of the round (First Blow)" % done.name)
 	turn += 1
 	while turn < queue.size() and not units[queue[turn]].alive:
 		turn += 1
@@ -743,8 +733,6 @@ func step(dir: int) -> bool:
 	u.ap -= paying[0]
 	u.pace -= paying[1]
 	u.free_steps = maxi(0, u.free_steps - 1)
-	u.stepped = true
-	u.walked += 1
 	_new_action()
 	var to := step_square(dir)
 	_tread(u, to, DIRS[dir])
@@ -788,7 +776,7 @@ func can_use(i: int) -> bool:
 	var twice: bool = u.traits.has(&"relentless") or does(card, &"twice") or (u.traits.has(&"restless") and card.get("own", false))
 	if u.used.count(i) >= maxi(2 if twice else 1, NxMarks.times(card)) or uses_left(u, card) == 0:
 		return false
-	if card.get("price", false) and not _can_pay(u):
+	if card.get("price", false) and not can_pay(u):
 		return false
 	match card.kind:
 		&"exchange", &"burrow": return not picks(u, card).is_empty()
@@ -799,7 +787,7 @@ func can_use(i: int) -> bool:
 
 
 ## Whether the own Copy can be given up for a skill: its fall must not take the last Power of its Statue.
-func _can_pay(u: NxUnit) -> bool:
+func can_pay(u: NxUnit) -> bool:
 	return u.copy_of < 0 or u.sprout or _statue_of(u) != null and _statue_of(u).hp > FALL_POWER
 
 
@@ -1748,18 +1736,6 @@ static func blow(card: Dictionary) -> int:
 	return mini(int(card.damage), most(card))
 
 
-## What a skill of `u` deals to `t`: more by what the skill does besides and by Blood Scent.
-func _damage_to(u: NxUnit, card: Dictionary, t: NxUnit) -> int:
-	var d := skill_damage(u, card)
-	if t.statue:
-		return d
-	if does(card, &"held") and t.held in [1, 2] and t.side != u.side:
-		d += 1
-	if t.hp < t.max_hp and u.traits.has(&"bloodscent"):
-		d *= 2
-	return d
-
-
 ## The blow of a skill itself, held to what a skill at once may deal (`most`); what comes of it besides is not.
 func _blow(t: NxUnit, amount: int, u: NxUnit, card: Dictionary) -> void:
 	if t.statue and card.get("strike", false):
@@ -1810,8 +1786,6 @@ func _after_strike(u: NxUnit, card: Dictionary) -> void:
 		if (int(card.push) != 0 or card.kind == &"move") and moved and not u.chased and u.traits.has(&"pursuit"):
 			u.chased = true
 			u.free_steps += 1
-		if t.alive and int(card.push) < 0 and moved and u.traits.has(&"grip"):
-			_damage(t, 1, "%s of %s" % [BattleTerms.TRAITS[&"grip"][0], u.name], &"skill")
 	if u.alive and u.traits.has(&"hunt") and foes.any(func(x: Array) -> bool: return not x[0].alive):
 		u.ap = maxi(u.ap, u.max_ap)
 		u.used.clear()
@@ -1901,10 +1875,6 @@ func _apply_skill(u: NxUnit, card: Dictionary, dir: int) -> void:
 					_log("hold", t, "%s: %s is broken off" % [t.name, t.skills[t.pending.skill].name])
 					events[-1].kind = &"lapse"
 					t.pending = {}
-		&"hold":
-			_strike(u, card, dir)
-			for x: Array in _foes_struck(u):
-				_hold_one(x[0])
 		&"tide":
 			var ahead := u.pos + DIRS[dir]
 			if int(card.reach) > 0 and inside(ahead) and _layable(ahead):
@@ -2014,7 +1984,7 @@ func _strike(u: NxUnit, card: Dictionary, dir: int) -> void:
 	for t in targets:
 		if t.side == u.side and t.traits.has(&"bodiless"):      # Bodiless: the own side's Copies do not hurt it
 			continue
-		var amount := _damage_to(u, card, t)
+		var amount := skill_damage(u, card)
 		if amount > 0:
 			_blow(t, amount, u, card)
 	_hits = 1
@@ -2059,7 +2029,7 @@ func _dash(u: NxUnit, card: Dictionary, dir: int) -> void:
 		for c in area(u, card, dir):
 			for t in _met(u, card, c):
 				_struck.append([t, c])
-				_blow(t, _damage_to(u, card, t), u, card)
+				_blow(t, skill_damage(u, card), u, card)
 			if stander_at(c) == null:
 				last = c
 		if last != u.pos and u.alive:
@@ -2073,7 +2043,7 @@ func _dash(u: NxUnit, card: Dictionary, dir: int) -> void:
 		var met := _met(u, card, c)
 		for t in met:
 			_struck.append([t, c])
-			_blow(t, _damage_to(u, card, t), u, card)
+			_blow(t, skill_damage(u, card), u, card)
 			if t.alive and int(card.push) != 0:
 				_push(t, DIRS[dir], absi(int(card.push)))
 		if not met.is_empty():
@@ -2250,7 +2220,7 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"", by :
 	elif not sure and not _announced and not _uncapped:
 		loss = mini(loss, held_to)
 	if not sure and not t.statue and t.brace:
-		loss = maxi(0, loss - (2 if t.traits.has(&"monolith") else 1))
+		loss = maxi(0, loss - 1)
 	loss = mini(loss, t.hp)
 	t.hp -= loss
 	if t.statue:
@@ -2509,7 +2479,7 @@ func _body_called(u: NxUnit) -> void:
 
 ## What its passives add to the Speed a Copy acts by, as the round begins.
 func _body_speed(u: NxUnit) -> int:
-	return 20 * int(u.traits.has(&"stormspeed")) + 20 * int(u.traits.has(&"warmup") and round_no == 2)
+	return 20 * int(u.traits.has(&"stormspeed")) + 10 * int(u.traits.has(&"warmup"))
 
 
 ## It announces an attack: the free steps it may take after it.

@@ -500,9 +500,7 @@ func test_the_passives_of_the_pools() -> void:
 	x._call_copy(x.units[0])
 	_same([_a(x).hp, _a(x).ward, _a(x).stoked], [7, true, 0], "Sapling, Dusk")
 	x = _board([], Vector2i(0, 0), Vector2i(-1, -1), [&"warmup"])
-	_same(x._body_speed(_a(x)), 0, "Static in round 1")
-	x.round_no = 2
-	_same(x._body_speed(_a(x)), 20, "Static in round 2")
+	_same(x._body_speed(_a(x)), 10, "Static")
 	x = _board([_card(&"push", &"elem_metal")], Vector2i(3, 3), Vector2i(-1, -1), [&"irongarden"])
 	_use(x)
 	x._begin_turn()

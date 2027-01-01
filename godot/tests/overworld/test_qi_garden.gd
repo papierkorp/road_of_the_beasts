@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The wishes of the qi garden, a trial puzzle (`QiGardenRules`).
+## The wishes of homes and buildings (`QiGardenRules`).
 
 const FIRE := 0
 const WATER := 1
@@ -34,7 +34,7 @@ func test_a_vein_head_on_and_the_opposite_beside_it_do_harm() -> void:
 
 
 func test_a_thing_stops_the_vein_and_meets_a_wish() -> void:
-	var board := _board([_home(Vector2i(5, 3), WATER, "thing", "gentle", "jar")], {Vector2i(5, 4): "jar"})
+	var board := _board([_home(Vector2i(5, 3), WATER, "thing", "gentle", "kin_stone")], {Vector2i(5, 4): "kin_stone"})
 	assert_int(QiGardenRules.flow(board, {}).cells.size()).is_equal(4)
 	assert_bool(_state(board, {}).met[1]).is_true()
 
@@ -45,5 +45,14 @@ func test_wishes_never_contradict_each_other() -> void:
 	for i in 200:
 		var wishes := QiGardenRules.draw_wishes(rng)
 		assert_array(wishes.map(func(w: Dictionary) -> bool: return w.good)).is_equal([true, true, false])
-		assert_str(wishes[1].kind).is_not_equal(wishes[2].kind)
+		assert_str(wishes[1].kind + wishes[1].id).is_not_equal(wishes[2].kind + wishes[2].id)
 		assert_bool(wishes[1].kind in ["strong", "gentle"] and wishes[2].kind in ["strong", "gentle"]).is_false()
+
+
+func test_the_element_of_the_array_counts_as_a_vein_beside_the_home() -> void:
+	for row: Array in [[FIRE, FIRE, [true, false], 1], [WATER, FIRE, [false, true], 0], [FIRE, QiVeinRules.NONE, [false, false], 0],
+			[2, FIRE, [false, true], 1]]:
+		var home := _home(Vector2i(8, 0), row[0], "foreign", "piece")
+		home.under = row[1]
+		var state := _state(_board([home]), {})
+		assert_array([state.met.slice(0, 2), state.harmony]).is_equal([row[2], row[3]])

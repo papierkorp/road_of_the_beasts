@@ -21,8 +21,8 @@ Each prompt is complete: copy the block, nothing to fill in, no reference pictur
 | 2 | Previews of the other rooms | [rooms/previews.md](overworld/rooms/previews.md) |
 | 3 | Grounds of the inner world | [inner_world/grounds.md](inner_world/grounds.md), 1 to 9 |
 | 4 | Landmarks, and the plain array anchor | [inner_world/landmarks.md](inner_world/landmarks.md), 1 to 8; [inner_world/arrays.md](inner_world/arrays.md), 1 |
-| 5 | Buildings of the inner world | [inner_world/buildings.md](inner_world/buildings.md), 1 to 14 |
-| 6 | Decorations | [inner_world/deco.md](inner_world/deco.md), 1 to 13 |
+| 5 | Buildings of the inner world | [inner_world/buildings.md](inner_world/buildings.md), 1 to 12 |
+| 6 | Decorations | [inner_world/deco.md](inner_world/deco.md), 1 to 10 |
 | 7 | The things of a living room, for a hermit's hut at most | [meadow/interior.md](overworld/meadow/interior.md), 1 to 14 |
 | 8 | Buildings outside, signs of guilds, sects and cities, stalls; then the single things of trade and training | [buildings/outside.md](overworld/meadow/buildings/outside.md), [signs.md](overworld/meadow/buildings/signs.md), [stalls.md](overworld/meadow/buildings/stalls.md); [trade.md](overworld/rooms/trade.md), [training.md](overworld/rooms/training.md) |
 | 9 | The other regions | [mountain](overworld/mountain/outside.md), [desert](overworld/desert/outside.md), [snow](overworld/snow/outside.md) |

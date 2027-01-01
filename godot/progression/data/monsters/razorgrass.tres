@@ -15,4 +15,4 @@ signature = &"grassblades"
 speed = 27
 first = &"surge"
 first_mark = &"elem"
-masteries = Array[Dictionary]([{"name": "Wild Growth", "effect": "twist", "value": "spreads", "more": [{"effect": "trait", "value": "overgrowth"}]}, {"name": "Blood Meadow", "effect": "trait", "value": "bloodscent"}])
+masteries = Array[Dictionary]([{"name": "Wild Growth", "effect": "twist", "value": "spreads", "more": [{"effect": "trait", "value": "overgrowth"}]}, {"name": "Blood Meadow", "effect": "damage", "value": 1}])

@@ -91,16 +91,6 @@ func test_who_takes_no_damage_can_always_be_moved() -> void:
 	assert_that(w.units[2].pos).is_equal(Vector2i(3, 4))
 
 
-## A monster whose own things hold it where it stands gets no mastery that would undo them.
-func test_no_monster_undoes_its_own_hold() -> void:
-	for id in NxContent.species_ids():
-		var sp := NxContent.species(id)
-		if str(NxContent.own_card(sp).get("gives", {}).get("trait", "")) != "anchored":
-			continue
-		for m: Dictionary in sp.masteries:
-			assert_bool(str(m.value) in ["steadfast", "evasive"]).override_failure_message(id).is_false()
-
-
 func test_a_step_pushes_on_what_is_in_the_way() -> void:
 	var x := _duel([&"trample"])
 	x.step(0)
@@ -139,17 +129,7 @@ func test_masteries_that_let_nothing_hurt_or_move_it() -> void:
 
 
 func test_masteries_that_give_turns_and_ap() -> void:
-	var x := _duel([&"firstblow"])                                 # faster: first in the round, so last in it too
-	x.end_turn()
-	x.end_turn()
-	assert_array([x.active().index, x.round_no, x.can_use(0), x.can_use(3)]).is_equal([2, 1, true, false])
-	x.end_turn()
-	assert_int(x.round_no).is_equal(2)
-	x = _duel([], [&"firstblow"])                                  # the slower one is not first
-	x.end_turn()
-	x.end_turn()
-	assert_int(x.round_no).is_equal(2)
-	x = _duel([&"eager"])
+	var x := _duel([&"eager"])
 	assert_int(x.active().ap).is_equal(5)
 	_until_turn_of(x, x.units[2])
 	assert_int(x.units[2].ap).is_equal(3)
