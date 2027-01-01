@@ -1,85 +1,110 @@
 class_name InnerFengShui
 extends RefCounted
-## The wishes of a building (docs/inner_world/inner_world.md §3). A blueprint is a single thing with wishes of its own,
-## drawn when it is found: a zone it likes, something beside it that it likes and something beside it that it does
-## not. A building with a `zone` in `InnerWorld.BUILDINGS` always likes that one.
-## A wish is {good: bool, kind: "zone" | "ground" | "thing", id}.
+## The feng shui of the inner world (docs/inner_world/inner_world.md §3): makes of the things that stand in it a board of
+## the qi garden (`QiGardenRules`, `QiVeinRules`), where veins run and every home and building has three wishes: the vein
+## of its Element, one thing more it likes and one it does not. Every number is a draft.
+## The squares are half as large as those of the prototype, where a home is one square, so strengths are twice as high.
+
+const HEART := 12
+const SPRING := 10
+## What a find adds to the strength of a source.
+const MORE := 2
+const STRONG := 8
+const GENTLE := 4
+## How often a find is of a kind, against the others.
+const FINDS := {"spring": 1, "strength": 2, "piece": 4, "relic": 3}
 
 
-static func roll(def: Dictionary, rng: RandomNumberGenerator) -> Array:
-	var zone: String = def.get("zone", InnerWorld.ZONES[rng.randi() % InnerWorld.ZONES.size()].id)
-	var pool: Array = []
-	for g in InnerWorld.GROUNDS:
-		if g.id != "garden":                      # the ground everything starts on: liked or not, it says nothing
-			pool.append({kind = "ground", id = g.id})
-	for d in InnerWorld.DECO:
-		if not d.has("edge") and not d.get("turned", false):
-			pool.append({kind = "thing", id = d.id})
-	var out: Array = [{good = true, kind = "zone", id = zone}]
-	for good: bool in [true, false]:
-		var wish: Dictionary = pool.pop_at(rng.randi() % pool.size())
-		out.append({good = good, kind = wish.kind, id = wish.id})
+## The wishes of a new home or building `def`; those of a building name its Element. The first home is alone.
+static func roll(def: Dictionary, rng: RandomNumberGenerator, first := false) -> Array:
+	var wishes := QiGardenRules.draw_wishes(rng)
+	while first and wishes[1].kind in ["home", "foreign"]:
+		wishes = QiGardenRules.draw_wishes(rng)
+	if def.id != "home":
+		wishes[0].id = def.get("element", QiVeinRules.ELEMENTS[rng.randi() % QiVeinRules.ELEMENTS.size()].to_lower())
+	return wishes
+
+
+## The Element a thing wants beside it, as an index of `QiVeinRules.ELEMENTS`: that of a building, or of who lives in a
+## home; for one of the Void the plain vein (NONE), NOBODY for an empty home.
+static func element_of(thing: Dictionary) -> int:
+	if thing.id != "home":
+		return element_index(thing.wishes[0].id)
+	if thing.own.is_empty():
+		return QiVeinRules.NOBODY
+	return element_index(String(NxContent.species(thing.own.species).element).trim_prefix("elem_"))
+
+
+static func element_index(id: String) -> int:
+	return QiVeinRules.ELEMENTS.find(id.capitalize())
+
+
+## The square a vein leaves from: that of a spring, of the Heart the middle of the side it is turned to.
+static func mouth(thing: Dictionary) -> Vector2i:
+	return thing.at if thing.id == "spring" else thing.at + Vector2i.ONE + QiVeinRules.DIRS[thing.turn]
+
+
+## How everything stands with these `things` of `InnerWorld` on the squares `land`: {board, pieces, vein, stand: for each
+## that has wishes {thing, home (on the board), state (`QiGardenRules.home_state`)}}.
+static func look(things: Array, land: Array) -> Dictionary:
+	var board := {sources = {}, open = {}, homes = [], things = {}, strong = STRONG, gentle = GENTLE}
+	var pieces := {}
+	var stand: Array[Dictionary] = []
+	for c: Vector2i in land:
+		board.open[c] = true
+	for t: Dictionary in things:
+		if t.id == "piece":
+			pieces[t.at] = {kind = t.kind, turn = t.turn}
+			continue
+		var size: Vector2i = InnerWorld.def_of(t.id).size
+		for y in size.y:
+			for x in size.x:
+				board.open.erase(t.at + Vector2i(x, y))
+		if t.has("turn"):
+			board.sources[mouth(t)] = {turn = t.turn, strength = t.strength, element = t.get("element", QiVeinRules.NONE)}
+		elif QiGardenRules.THINGS.has(t.id):
+			board.things[t.at] = t.id
+		elif not t.wishes.is_empty():
+			var home := {at = t.at, size = size, element = element_of(t), wishes = t.wishes}
+			if t.id != "home":
+				home.building = true
+			board.homes.append(home)
+			stand.append({thing = t, home = home})
+	var vein := QiVeinRules.flow(board, pieces)
+	for s in stand:
+		s.state = QiGardenRules.home_state(board, pieces, vein, s.home)
+		if s.home.element == QiVeinRules.NOBODY:
+			s.state.mood = 0
+	return {board = board, pieces = pieces, vein = vein, stand = stand}
+
+
+## The wishes of a thing not laid yet, a line each.
+static func wishes_text(thing: Dictionary) -> String:
+	var home := {element = element_of(thing)}
+	if thing.id != "home":
+		home.building = true
+	return "\n".join(thing.wishes.map(func(w: Dictionary) -> String:
+		return ("+ " if w.good else "− ") + QiGardenRules.wish_words({strong = STRONG, gentle = GENTLE}, home, w)))
+
+
+## Three different things the overworld might give, one of which is taken: {kind, n} or {kind, id}.
+static func finds(rng: RandomNumberGenerator) -> Array:
+	var out := []
+	while out.size() < 3:
+		var kind: String = FINDS.keys()[rng.rand_weighted(FINDS.values())]
+		var find := {kind = kind}
+		match kind:
+			"spring": find.n = rng.randi() % QiVeinRules.ELEMENTS.size()
+			"piece": find.n = [QiVeinRules.BEND, QiVeinRules.FORK, QiVeinRules.LANTERN + rng.randi() % 8, QiVeinRules.LANTERN + rng.randi() % 8][rng.randi() % 4]
+			"relic": find.id = QiGardenRules.THINGS.keys()[rng.randi() % QiGardenRules.THINGS.size()]
+		if not out.has(find):
+			out.append(find)
 	return out
 
 
-static func text(w: InnerWorld, wish: Dictionary) -> String:
-	var sign := "+ " if wish.good else "− "
-	match wish.kind:
-		"zone": return sign + "%s zone" % w._zone_def(wish.id).name
-		"ground": return sign + "%s beside it" % w._ground_def(wish.id).name
-	return sign + "%s beside it" % w._building_def(wish.id).name
-
-
-## The squares that touch `r` by an edge.
-static func ring(r: Rect2i) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	for x in range(r.position.x, r.end.x):
-		out.append(Vector2i(x, r.position.y - 1))
-		out.append(Vector2i(x, r.end.y))
-	for y in range(r.position.y, r.end.y):
-		out.append(Vector2i(r.position.x - 1, y))
-		out.append(Vector2i(r.end.x, y))
-	return out
-
-
-## The squares by which `wish` is met for a building on `r`; empty where it is not.
-static func met(w: InnerWorld, wish: Dictionary, r: Rect2i) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	if wish.kind == "zone":
-		for y in range(r.position.y, r.end.y):
-			for x in range(r.position.x, r.end.x):
-				if w._zone_at(Vector2i(x, y)) != wish.id:
-					return []
-				out.append(Vector2i(x, y))
-		return out
-	for c in ring(r):
-		if wish.kind == "ground":
-			if w._is_land(c) and InnerWorld.GROUNDS[w._ground_index(c)].id == wish.id:
-				out.append(c)
-		else:
-			var b := w._building_at(c)
-			if b != {} and w._building_def(b.id).name == w._building_def(wish.id).name:      # a turned bench is a bench
-				out.append(c)
-	return out
-
-
-## The likes met less the dislikes met.
-static func harmony(w: InnerWorld, wishes: Array, r: Rect2i) -> int:
-	var sum := 0
-	for wish: Dictionary in wishes:
-		if not met(w, wish, r).is_empty():
-			sum += 1 if wish.good else -1
-	return sum
-
-
-## Good feng shui: everything it likes is there and nothing it does not.
-static func is_good(w: InnerWorld, wishes: Array, r: Rect2i) -> bool:
-	return not wishes.is_empty() and harmony(w, wishes, r) == wishes.filter(func(x: Dictionary) -> bool: return x.good).size()
-
-
-## The wishes in lines, each marked if met on `r`, and the harmony.
-static func report(w: InnerWorld, wishes: Array, r: Rect2i) -> String:
-	var out := ""
-	for wish: Dictionary in wishes:
-		out += "%s%s\n" % [text(w, wish), "" if met(w, wish, r).is_empty() else ("  ✓" if wish.good else "  ✗")]
-	return out + "Harmony %d%s" % [harmony(w, wishes, r), ": good feng shui" if is_good(w, wishes, r) else ""]
+static func find_text(find: Dictionary) -> String:
+	match find.kind:
+		"spring": return "A spring of %s\nstrength %d" % [QiVeinRules.ELEMENTS[find.n], SPRING]
+		"strength": return "+%d strength\nfor the Heart or a spring" % MORE
+		"piece": return "%s\nfor the vein" % QiVeinRules.kind_name(find.n)
+	return "%s\n%s" % [QiGardenRules.THINGS[find.id], QiGardenRules.THING_WORD]

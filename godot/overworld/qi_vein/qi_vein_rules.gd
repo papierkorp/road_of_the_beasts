@@ -6,16 +6,22 @@ extends RefCounted
 ##
 ## A board is {heart, turn, strength, rocks, homes: [{at, element}]}; the pieces laid are a Dictionary, square →
 ## {kind, turn}. A kind is BEND, FORK or LANTERN + an Element; a turn is an index of DIRS.
+## The inner world (`InnerFengShui`) plays by the same rules on a board of its own shape: it names instead of heart and
+## rocks `sources`, square → {turn, strength, element}, and `open`, the squares the vein may run on (a Dictionary used as
+## a set), and its homes have a `size`.
 
 const SIZE := Vector2i(11, 8)
 const DIRS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 const STRENGTHS: Array[int] = [8, 10, 12]
 const NONE := -1
+## The Element of a home nobody lives in.
+const NOBODY := -3
 ## Opposites stand side by side, so that the opposite of an Element is `e ^ 1`.
 const ELEMENTS: Array[String] = ["Fire", "Water", "Wood", "Metal", "Earth", "Wind", "Thunder", "Shadow"]
 enum {BEND, FORK, LANTERN}
 ## Changes of the course are followed this often at most; no board of the trial needs near as many.
-const ROUNDS := 80
+const ROUNDS := 200
+const MOODS: Array[String] = ["negative", "neutral", "positive"]
 
 ## The set puzzles; `stock` is kind → how many. A search of every arrangement (outside the game) found for each how many
 ## there are that need all they use, and that none does with fewer pieces than given: 6, 2, 1, 1, 3, 1.
@@ -52,6 +58,10 @@ static func kind_name(kind: int) -> String:
 	return "Bend" if kind == BEND else "Fork" if kind == FORK else ELEMENTS[kind - LANTERN] + " Lantern"
 
 
+static func element_name(element: int) -> String:
+	return "Plain" if element == NONE else "Empty" if element == NOBODY else ELEMENTS[element]
+
+
 static func inside(at: Vector2i) -> bool:
 	return Rect2i(Vector2i.ZERO, SIZE).has_point(at)
 
@@ -59,9 +69,31 @@ static func inside(at: Vector2i) -> bool:
 ## The home on a square, or an empty Dictionary.
 static func home_at(board: Dictionary, at: Vector2i) -> Dictionary:
 	for h: Dictionary in board.homes:
-		if h.at == at:
+		if rect_of(h).has_point(at):
 			return h
 	return {}
+
+
+static func rect_of(home: Dictionary) -> Rect2i:
+	return Rect2i(home.at, home.get("size", Vector2i.ONE))
+
+
+## The squares that touch a home by an edge.
+static func ring(home: Dictionary) -> Array[Vector2i]:
+	var r := rect_of(home)
+	var out: Array[Vector2i] = []
+	for x in range(r.position.x, r.end.x):
+		out.append(Vector2i(x, r.position.y - 1))
+		out.append(Vector2i(x, r.end.y))
+	for y in range(r.position.y, r.end.y):
+		out.append(Vector2i(r.position.x - 1, y))
+		out.append(Vector2i(r.end.x, y))
+	return out
+
+
+## Where veins leave from, square → {turn, strength, element}: the Heart alone, unless the board names its `sources`.
+static func sources(board: Dictionary) -> Dictionary:
+	return board.sources if board.has("sources") else {board.heart: {turn = board.turn, strength = board.strength, element = NONE}}
 
 
 ## Whether a piece or a home may be put on a square.
@@ -75,15 +107,11 @@ static func is_free(board: Dictionary, pieces: Dictionary, at: Vector2i) -> bool
 ## met at once and stopped, `quenched` one where opposites put each other out.
 ## The vein grows by one square a round. The first vein on a square keeps its course, a later one flows into it.
 static func flow(board: Dictionary, pieces: Dictionary) -> Dictionary:
-	var links := {board.heart + DIRS[board.turn]: [DIRS[board.turn]]}       # square → directions, in order of arrival
-	if not _open(board, board.heart + DIRS[board.turn]):
-		links = {}
+	var from := sources(board)
+	var links := {}                                      # square → directions, in order of arrival
 	var still := {}
 	var cells := {}
 	var hits := {}
-	var first: Vector2i = board.heart + DIRS[board.turn]
-	if not home_at(board, first).is_empty():
-		hits[first] = [DIRS[board.turn]]
 	for i in ROUNDS:
 		cells = {}
 		for at: Vector2i in links:
@@ -96,6 +124,10 @@ static func flow(board: Dictionary, pieces: Dictionary) -> Dictionary:
 			else:
 				links[at] = cells[at].ins.duplicate()
 		var fresh: Array[Dictionary] = []
+		for at: Vector2i in from:
+			var dir := DIRS[from[at].turn]
+			if _open(board, at + dir) and not (links.get(at + dir, []) as Array).has(dir):
+				fresh.append({to = at + dir, dir = dir, from = at, strength = from[at].strength})
 		for at: Vector2i in cells:
 			for dir: Vector2i in cells[at].outs:
 				var to := at + dir
@@ -117,15 +149,15 @@ static func flow(board: Dictionary, pieces: Dictionary) -> Dictionary:
 			grown = true
 		if not grown:
 			break
-	for at: Vector2i in cells:
-		for dir: Vector2i in cells[at].outs:
+	for at: Vector2i in cells.keys() + from.keys():
+		for dir: Vector2i in cells[at].outs if cells.has(at) else [DIRS[from[at].turn]]:
 			if not home_at(board, at + dir).is_empty():
 				hits.get_or_add(at + dir, []).append(dir)
 	return {cells = cells, hits = hits}
 
 
 static func _open(board: Dictionary, at: Vector2i) -> bool:
-	return is_free(board, {}, at)
+	return board.open.has(at) if board.has("open") else is_free(board, {}, at)
 
 
 static func _is_upstream(links: Dictionary, at: Vector2i, of: Vector2i) -> bool:
@@ -142,15 +174,19 @@ static func _fill(board: Dictionary, pieces: Dictionary, links: Dictionary, stil
 		at: Vector2i) -> Dictionary:
 	if cells.has(at):
 		return cells[at]
+	var from := sources(board)
 	var ins: Array[Vector2i] = []
 	var strength := 0
 	var element := NONE
 	var strongest := 0
 	var quenched := false
 	for dir: Vector2i in links.get(at, []):
-		var s: int = board.strength
+		var s := 0
 		var e := NONE
-		if at - dir != board.heart:
+		if from.has(at - dir):
+			s = from[at - dir].strength
+			e = from[at - dir].element
+		else:
 			var source := _fill(board, pieces, links, still, cells, at - dir)
 			if source.is_empty() or not (source.outs as Array).has(dir):
 				continue
@@ -190,20 +226,33 @@ static func _fill(board: Dictionary, pieces: Dictionary, links: Dictionary, stil
 static func home_state(home: Dictionary, vein: Dictionary) -> Dictionary:
 	var good: Array[String] = []
 	var bad: Array[String] = []
-	if vein.hits.has(home.at):
+	var r := rect_of(home)
+	if vein.hits.keys().any(func(at: Vector2i) -> bool: return r.has_point(at)):
 		bad.append("a vein rushes straight into it")
 	var own := false
 	var other := false
-	for dir in DIRS:
-		var cell: Dictionary = vein.cells.get(home.at + dir, {})
+	for at in ring(home):
+		var cell: Dictionary = vein.cells.get(at, {})
 		if not cell.is_empty() and not cell.quenched:
 			own = own or cell.element == home.element
-			other = other or cell.element == home.element ^ 1
+			other = other or cell.element >= 0 and home.element >= 0 and cell.element == home.element ^ 1
 	if own:
 		good.append("%s passes beside it" % ELEMENTS[home.element])
 	if other:
 		bad.append("%s, its opposite, passes beside it" % ELEMENTS[home.element ^ 1])
 	return {mood = int(not good.is_empty()) - int(not bad.is_empty()), good = good, bad = bad}
+
+
+## What flows on a square, in words; "" where nothing does.
+static func cell_words(vein: Dictionary, at: Vector2i) -> String:
+	var cell: Dictionary = vein.cells.get(at, {})
+	if cell.is_empty():
+		return ""
+	if cell.quenched:
+		return "Two opposites meet and put each other out."
+	if cell.still:
+		return "Two veins just as strong meet at the same time and stop each other. A Bend here would lead them on."
+	return "%s vein, strength %d." % [element_name(cell.element), cell.strength]
 
 
 ## [positive, neutral, negative] homes.

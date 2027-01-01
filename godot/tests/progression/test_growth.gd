@@ -88,11 +88,9 @@ func test_the_home_opens_its_entries_and_what_was_chosen_stays() -> void:
 		var chosen: Dictionary = knot.entries[0]
 		for e: Dictionary in knot.extra:
 			if e.has("home"):
-				var its := {kin = [], elem = []}
-				assert_str(Growth.tree_why(g, e, its)).is_equal("needs " + Growth.HOME[e.home][1])
+				assert_str(Growth.tree_why(g, e, {home = false})).is_equal("needs a positive home")
 				assert_bool(Growth.tree_locked(e, {})).is_true()
-				its[e.home] = [Growth.HOME[e.home][0]]                 # one help opens it
-				assert_str(Growth.tree_why(g, e, its)).is_empty()
+				assert_str(Growth.tree_why(g, e, {home = true})).is_empty()
 				assert_bool(Growth.tree_locked(e, Growth.HEART_FITS)).is_false()
 				chosen = e
 				homes += 1
@@ -106,8 +104,7 @@ func test_the_home_opens_its_entries_and_what_was_chosen_stays() -> void:
 func test_two_builds_choose_in_one_tree_and_need_a_home_that_fits() -> void:
 	assert_str(Growth.why_one_build(Growth.HEART_FITS)).is_empty()
 	assert_str(Growth.why_one_build({})).is_empty()                # the setup has no home to ask
-	assert_str(Growth.why_one_build({kin = ["ground", "landmark"], elem = ["zone"]})).is_equal("needs a zone of grade 2 or more")
-	assert_str(Growth.why_one_build({kin = ["landmark"], elem = ["zone", "grade"]})).is_equal("needs a home on the ground of its Kin")
+	assert_str(Growth.why_one_build({home = false})).is_equal("needs a positive home")
 	var g := Growth.fresh(&"emberfang", _dice(), 3)
 	Growth.follow(g, 0)
 	var tree: Array = g.tree.duplicate(true)

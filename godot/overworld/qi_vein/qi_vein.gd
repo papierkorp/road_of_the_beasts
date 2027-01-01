@@ -4,12 +4,7 @@ extends Control
 ## and turns one that lies, `inner_rotate` turns too, `inner_remove` takes one up; on the free board `inner_place`
 ## also lifts and sets down a home and turns the Heart. Nothing is kept but the puzzles solved, until the game closes.
 
-const CELL := 88.0
-const PLAIN := Color(1.0, 0.82, 0.3)
-const COLORS: Array[Color] = [Color(0.86, 0.27, 0.13), Color(0.16, 0.42, 0.82), Color(0.30, 0.58, 0.20),
-		Color(0.62, 0.66, 0.74), Color(0.58, 0.41, 0.20), Color(0.38, 0.76, 0.70), Color(0.62, 0.34, 0.82),
-		Color(0.25, 0.20, 0.36)]
-const MOODS: Array[String] = ["negative", "neutral", "positive"]
+const CELL := QiDrawing.CELL
 const HOW := """The vein runs straight from the Heart. Every square costs 1 strength; rocks, homes and the edge stop it.
 A Bend turns it the way of its arrow; a Fork sends half on and half the way of its arrow; a Lantern gives it an Element.
 A home is positive when its Element passes beside it.
@@ -280,7 +275,7 @@ func _words_for(at: Vector2i) -> String:
 	if not home.is_empty():
 		var state := QiVeinRules.home_state(home, _vein)
 		var why: Array = state.good + state.bad
-		return "A home of %s: %s.\n%s." % [QiVeinRules.ELEMENTS[home.element], MOODS[state.mood + 1],
+		return "A home of %s: %s.\n%s." % [QiVeinRules.ELEMENTS[home.element], QiVeinRules.MOODS[state.mood + 1],
 				"No vein of its Element passes beside it" if why.is_empty() else ", but ".join(why) if state.mood == 0
 				else " and ".join(why)]
 	if (_board.rocks as Array).has(at):
@@ -288,14 +283,10 @@ func _words_for(at: Vector2i) -> String:
 	var words := ""
 	if _pieces.has(at):
 		words = QiVeinRules.kind_name(_pieces[at].kind) + ".\n"
-	var cell: Dictionary = _vein.cells.get(at, {})
-	if cell.is_empty():
-		return words + ("The vein does not reach this square." if QiVeinRules.inside(at) else "Point at a home, a rock or the vein.")
-	if cell.quenched:
-		return words + "Two opposites meet and put each other out."
-	if cell.still:
-		return words + "Two veins just as strong meet at the same time and stop each other. A Bend here would lead them on."
-	return words + "%s vein, strength %d." % ["Plain" if cell.element < 0 else QiVeinRules.ELEMENTS[cell.element], cell.strength]
+	var flowing := QiVeinRules.cell_words(_vein, at)
+	if flowing == "":
+		flowing = "The vein does not reach this square." if QiVeinRules.inside(at) else "Point at a home, a rock or the vein."
+	return words + flowing
 
 
 func _plate_input(event: InputEvent) -> void:
@@ -357,10 +348,6 @@ func _center(at: Vector2i) -> Vector2:
 	return (Vector2(at) + Vector2(0.5, 0.5)) * CELL
 
 
-func _color(element: int) -> Color:
-	return PLAIN if element < 0 else COLORS[element]
-
-
 func _draw_plate() -> void:
 	var whole := Rect2(Vector2.ZERO, Vector2(QiVeinRules.SIZE) * CELL)
 	_plate.draw_rect(whole, UiTheme.PAPER_SHADE)
@@ -369,14 +356,14 @@ func _draw_plate() -> void:
 	for y in range(1, QiVeinRules.SIZE.y):
 		_plate.draw_line(Vector2(0, y * CELL), Vector2(whole.size.x, y * CELL), Color(UiTheme.INK_SOFT, 0.3), 1.5)
 	_plate.draw_rect(whole, UiTheme.BRONZE, false, 4.0)
-	_draw_vein()
+	QiDrawing.course(_plate, _board, _vein, _time)
 	for r: Vector2i in _board.rocks:
 		_draw_rock(_center(r))
 	_draw_heart()
 	for at: Vector2i in _pieces:
-		_draw_piece(at, _pieces[at], 1.0)
+		QiDrawing.piece(_plate, at, _pieces[at], 1.0)
 	for at: Vector2i in _vein.cells:
-		_draw_strength(at)
+		QiDrawing.figure(_plate, _vein, at)
 	for i in _board.homes.size():
 		var home: Dictionary = _board.homes[i]
 		_draw_home(_center(home.at), home, 0.35 if i == _held else 1.0)
@@ -384,80 +371,7 @@ func _draw_plate() -> void:
 		if _held >= 0:
 			_draw_home(_center(_pointer), _board.homes[_held], 0.7)
 		elif _left(_kind) > 0:
-			_draw_piece(_pointer, {kind = _kind, turn = _turn}, 0.5)
-
-
-## The ways of the vein: into every square and out of it, first all the dark edges, then the qi, then what drifts.
-func _draw_vein() -> void:
-	var ways: Array[Dictionary] = []
-	for at: Vector2i in _vein.cells:
-		var cell: Dictionary = _vein.cells[at]
-		for dir: Vector2i in cell.ins:
-			var source: Dictionary = _vein.cells.get(at - dir, {})
-			var from_heart: bool = at - dir == _board.heart
-			ways.append({from = _center(at) - Vector2(dir) * CELL / 2, to = _center(at), into = true,
-					strength = _board.strength if from_heart else source.arm,
-					color = PLAIN if from_heart else _color(source.element)})
-		for dir: Vector2i in cell.outs:
-			var to := at + dir
-			if _vein.cells.has(to) and (_vein.cells[to].ins as Array).has(dir):
-				ways.append({from = _center(at), to = _center(at) + Vector2(dir) * CELL / 2, into = false,
-						strength = cell.arm, color = _color(cell.element)})
-	for w in ways:
-		_plate.draw_line(w.from, w.to, UiTheme.INK, _width(w.strength) + 6.0)
-		_plate.draw_circle(w.to, _width(w.strength) / 2 + 3.0, UiTheme.INK)
-	for w in ways:
-		_plate.draw_line(w.from, w.to, w.color, _width(w.strength))
-	for at: Vector2i in _vein.cells:
-		var cell: Dictionary = _vein.cells[at]
-		if not cell.quenched:
-			_plate.draw_circle(_center(at), _width(cell.strength if cell.outs.size() < 2 else cell.arm) / 2, _color(cell.element))
-	for w in ways:
-		for phase: float in [0.0, 0.5]:
-			var t := fposmod(_time * 0.7 + phase, 1.0) * 2.0 - (0.0 if w.into else 1.0)
-			if t >= 0.0 and t < 1.0:
-				_draw_chevron((w.from as Vector2).lerp(w.to, t), (w.to - w.from).normalized(), 4.0 + _width(w.strength) * 0.3)
-	for at: Vector2i in _vein.cells:
-		var cell: Dictionary = _vein.cells[at]
-		if cell.quenched or cell.still:
-			_plate.draw_circle(_center(at), 24.0, UiTheme.PAPER)
-			_plate.draw_arc(_center(at), 24.0, 0, TAU, 32, UiTheme.CINNABAR, 5.0, true)
-			_draw_cross(_center(at), 10.0, UiTheme.CINNABAR)
-	for at: Vector2i in _vein.hits:
-		for dir: Vector2i in _vein.hits[at]:
-			var tip := _center(at) - Vector2(dir) * CELL * 0.42
-			var side := Vector2(dir).orthogonal() * 17.0
-			_plate.draw_colored_polygon(PackedVector2Array([tip, tip - Vector2(dir) * 24.0 + side,
-					tip - Vector2(dir) * 24.0 - side]), UiTheme.CINNABAR)
-
-
-func _width(strength: int) -> float:
-	return 5.0 + 2.2 * minf(strength, 12)
-
-
-func _draw_chevron(at: Vector2, dir: Vector2, size: float) -> void:
-	var side := dir.orthogonal() * size
-	_plate.draw_polyline(PackedVector2Array([at - dir * size + side, at, at - dir * size - side]), UiTheme.PAPER_LIGHT, 3.0, true)
-
-
-func _draw_cross(at: Vector2, size: float, color: Color) -> void:
-	for d: Vector2 in [Vector2(1, 1), Vector2(1, -1)]:
-		_plate.draw_line(at - d * size, at + d * size, color, 5.0, true)
-
-
-func _draw_strength(at: Vector2i) -> void:
-	var cell: Dictionary = _vein.cells[at]
-	if not cell.quenched:
-		_words(Vector2(at) * CELL + Vector2(14, 21), str(cell.strength), 22, UiTheme.INK)
-
-
-## A word centred on a point of its base line.
-func _words(at: Vector2, text: String, font_size: int, color: Color) -> void:
-	var font := UiTheme.text_font(700)
-	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	_plate.draw_string_outline(font, at - Vector2(width / 2, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 7,
-			Color(UiTheme.PAPER_LIGHT, color.a))
-	_plate.draw_string(font, at - Vector2(width / 2, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+			QiDrawing.piece(_plate, _pointer, {kind = _kind, turn = _turn}, 0.5)
 
 
 func _draw_rock(at: Vector2) -> void:
@@ -472,34 +386,12 @@ func _draw_rock(at: Vector2) -> void:
 func _draw_heart() -> void:
 	var at := _center(_board.heart)
 	var dir := Vector2(QiVeinRules.DIRS[_board.turn])
-	_plate.draw_line(at, at + dir * CELL / 2, UiTheme.INK, _width(_board.strength) + 6.0)
-	_plate.draw_line(at, at + dir * CELL / 2, PLAIN, _width(_board.strength))
+	_plate.draw_line(at, at + dir * CELL / 2, UiTheme.INK, QiDrawing.thick(_board.strength) + 6.0)
+	_plate.draw_line(at, at + dir * CELL / 2, QiDrawing.PLAIN, QiDrawing.thick(_board.strength))
 	_plate.draw_circle(at, 34.0 + 1.5 * sin(_time * 2.0), UiTheme.INK)
 	_plate.draw_circle(at, 30.0, UiTheme.CINNABAR)
-	_plate.draw_circle(at, 21.0, PLAIN)
-	_words(at + Vector2(0, 9), str(_board.strength), 26, UiTheme.INK)
-
-
-func _draw_piece(at: Vector2i, piece: Dictionary, alpha: float) -> void:
-	var c := _center(at)
-	if piece.kind >= QiVeinRules.LANTERN:
-		var element: int = piece.kind - QiVeinRules.LANTERN
-		_plate.draw_circle(c, 25.0, Color(UiTheme.INK, alpha))
-		_plate.draw_circle(c, 21.0, Color(COLORS[element], alpha))
-		_plate.draw_arc(c, 13.0, 0, TAU, 32, Color(UiTheme.PAPER_LIGHT, alpha), 3.0, true)
-		_words(c + Vector2(0, 40), QiVeinRules.ELEMENTS[element], 19, Color(UiTheme.INK, alpha))
-		return
-	var dir := Vector2(QiVeinRules.DIRS[piece.turn])
-	var side := dir.orthogonal()
-	var fork: bool = piece.kind == QiVeinRules.FORK
-	var tile := Rect2(c - Vector2(22, 22), Vector2(44, 44))
-	_plate.draw_rect(tile, Color(UiTheme.JADE if fork else UiTheme.INK_SOFT, alpha))
-	_plate.draw_rect(tile, Color(UiTheme.INK, alpha), false, 3.0)
-	var light := Color(UiTheme.PAPER_LIGHT, alpha)
-	_plate.draw_line(c - dir * (0.0 if fork else 16.0), c + dir * 6.0, light, 6.0)
-	if fork:
-		_plate.draw_line(c - side * 18.0, c + side * 18.0, light, 6.0)
-	_plate.draw_colored_polygon(PackedVector2Array([c + dir * 20.0, c + dir * 4.0 + side * 12.0, c + dir * 4.0 - side * 12.0]), light)
+	_plate.draw_circle(at, 21.0, QiDrawing.PLAIN)
+	QiDrawing.words(_plate, at + Vector2(0, 9), str(_board.strength), 26, UiTheme.INK)
 
 
 func _draw_home(at: Vector2, home: Dictionary, alpha: float) -> void:
@@ -508,12 +400,12 @@ func _draw_home(at: Vector2, home: Dictionary, alpha: float) -> void:
 	var tile := Rect2(at - Vector2(39, 39), Vector2(78, 78))
 	_plate.draw_rect(tile, Color(UiTheme.PAPER_LIGHT, alpha))
 	_plate.draw_rect(tile, Color(ring, alpha), false, 6.0)
-	var color := Color(COLORS[home.element], alpha)
+	var color := Color(QiDrawing.COLORS[home.element], alpha)
 	_plate.draw_rect(Rect2(at + Vector2(-19, -8), Vector2(38, 20)), color)
 	_plate.draw_colored_polygon(PackedVector2Array([at + Vector2(-31, -6), at + Vector2(-12, -26), at + Vector2(12, -26),
 			at + Vector2(31, -6)]), color.darkened(0.25))
 	_plate.draw_rect(Rect2(at + Vector2(-6, -2), Vector2(12, 14)), Color(UiTheme.PAPER_LIGHT, alpha))
-	_words(at + Vector2(0, 31), QiVeinRules.ELEMENTS[home.element], 19, Color(UiTheme.INK, alpha))
+	QiDrawing.words(_plate, at + Vector2(0, 31), QiVeinRules.ELEMENTS[home.element], 19, Color(UiTheme.INK, alpha))
 	var badge := at + Vector2(31, -31)
 	_plate.draw_circle(badge, 14.0, Color(ring, alpha))
 	var white := Color(UiTheme.PAPER_LIGHT, alpha)
@@ -522,4 +414,4 @@ func _draw_home(at: Vector2, home: Dictionary, alpha: float) -> void:
 	elif mood == 0:
 		_plate.draw_line(badge - Vector2(7, 0), badge + Vector2(7, 0), white, 4.0)
 	else:
-		_draw_cross(badge, 5.0, white)
+		QiDrawing.cross(_plate, badge, 5.0, white)

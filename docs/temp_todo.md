@@ -22,16 +22,17 @@ State of 2027-01-01 on `main`, nothing pushed. Read T132 first, then T131, T130 
 - **Battle:** announce and push, 3 vs 3 on 7 × 7, no healing, auras or traps, Movement per turn, loss with the last Statue, Statues as ghosts, growth never adds a rule to the battle. One Copy and Kin/Element stay open.
 - **The skill kit** (T131) is built for the Elements, the Kins, their Techniques and the 16 monsters of Random Battle; the other 113 keep their old own skills. Not played.
 - **The drawn tree** is the only growth, for all 129 species, a trial (T127). The new rule for talent (2, 3, 4 entries) and upgrades for learned skills are decided, not built (T130). Not played.
-- **The Qi Garden** is liked by the user and goes into the inner world (T132). The build is begun in `/var/tmp/rotb_garden/proj`, outside the repo; the repo still holds the inner world with arrays and homes of 8 squares, and inner_world.md describes that.
-- **Prototypes beside it:** Qi Garden and the qi vein (Overworld), Skill Kit (main menu); nothing reads them.
+- **The Qi Garden** is the feng shui of the inner world (T132), built, not played. “Find (trial)” stands for the overworld.
+- **Prototypes:** Qi Garden and qi vein (Overworld), Skill Kit (main menu); nothing reads them.
+- **An [independent review](analyses/2027-01-01-independent-design-review.md)** of battle, growth and inner world is written; nothing of it is decided. Its three first proposals: 32 species for now, the growth of monsters out of the feng shui puzzle, 3 AP at the start.
 - **Without effect for now:** Training Ground, Lotus Pool and very good feng shui give a monster nothing (T127, T130).
 - **World:** eight regions as landscapes; seven apes, Emberscorpions and Dustcentipedes have stand-in bodies and pictures, their prompts are written (T128).
 - **Measured:** S090, the effects of the kit on one Surge, in a copy. Nothing earlier compares with the present state.
-- **Godot 4.8 headless:** gdUnit 284 of 284 at commit `37b7f5d2`; since then only documents.
+- **Godot 4.8 headless:** gdUnit 288 of 288.
 - **Next, in this order:**
-  1. **Agent:** finish the Qi Garden in the inner world (T132, step 1). In a session of its own, if the user starts it: an independent review of battle, growth and inner world, written to `docs/analyses/`; it changes no rule.
-  2. **User:** about ten Random Battles with the new cards, half at rank 3 and half at rank 12 (T131, T127, T123); then the inner world with the vein (T132).
-  3. **Agent:** a first guarded spring in the overworld (T132, step 2), once the vein is in the inner world.
+  1. **User:** read the review and say which proposals to follow (T130, T132).
+  2. **User:** about ten Random Battles with the new cards, half at rank 3 and half at rank 12 (T131, T127, T123); the inner world with the vein (T132).
+  3. **Agent:** after point 1, a first guarded spring in the overworld (T132).
   4. **User:** the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
   5. **Agent:** the other 113 monsters, after the battles; show the free step after an announcement in the hint of the battle (T131, T127).
 - **Not looked through:** T74. T86, T90, T91, T93 and T107 still speak of arrays, zones and homes of 8 squares; T87 and T96 may refer to older progression.
@@ -43,7 +44,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
 | 1 | Wood gives HP: a wounded Copy gets back what a heal would give, though nothing heals | keep it, each card works twice at most | T131 |
-| 2 | What positive, neutral and negative feng shui give, and whether that belongs to the growth of monsters | choice, never strength: positive opens the ⌂ entries and a second build, negative only rests the home | T130 |
+| 2 | What positive, neutral and negative feng shui give, and whether that belongs to the growth of monsters | open again: as built, or as the review says: no growth of monsters, 3, 5 and 7 positive homes at once open something | T130 |
 | 3 | What the overworld gives a tree: an entry found, a knot drawn anew, a choice made anew, stats | the first three | T130 |
 | 4 | Battle skills: Wail and Mite Bite announce 1 damage instead of 2 | keep 1 for Wail, look at Mite Bite | T123 |
 | 5 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; the rest once the Training Ground has a use again | T96 |
@@ -61,7 +62,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | The city (Overworld → a look, the path to the east) | Whether it feels like a great city; whether one finds the way by the grid, the canal and the arches; its size, whether streets are too wide or too empty; walking over the bridges, through gate and arches, onto the arena; the size of the halls against the houses; whether the houses repeat too much; whether it runs smoothly | T74, T73 |
 | The previews of the other rooms | Whether each feels of a wuxia world; whether the pictures stay straight | T74 |
 | The first new pictures in the inner world | Whether the look holds there too, whether a landmark of 2 × 2 fits a home | T101, T98, T104 |
-| The inner world, second build (Overworld → map, key I or pause menu) | What else is to change (the user has more, not yet named); laying land, painting grounds, arrays, homes with a monster | T86 |
+| The inner world with the qi vein (main menu → Overworld → Inner World, `B` to build) | Is the vein read at a glance; does one keep moving things from about eight homes on; do finds make one want to go out; is the old world taken over well | T132, T86 |
 | Growing at home (E by a monster or the Heart) | Whether the ⌂ entries make one build for a goal; catching up; practice battles from the Heart | T91 |
 | Catching with the Seal (Battle → Wild Monster) | The Seal button in the right panel: whether 1 square for one turn catches at all, whether a catch asks for more than a win, the wild side keeping off it | T97 |
 | Keys in the settings (Settings → Keys) | Binding a key twice: whether the warning is seen and understood | T89 |

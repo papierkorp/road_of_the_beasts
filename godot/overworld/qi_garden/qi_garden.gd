@@ -198,17 +198,6 @@ func _tray_button(kind: int, title: String) -> void:
 
 # --- words
 
-static func _wish_words(home: Dictionary, wish: Dictionary) -> String:
-	match wish.kind:
-		"element": return "a vein of %s beside it" % QiVeinRules.ELEMENTS[home.element]
-		"strong": return "a vein of strength %d or more beside it" % QiGardenRules.STRONG
-		"gentle": return "a vein of strength %d or less beside it" % QiGardenRules.GENTLE
-		"home": return "another home beside it"
-		"piece": return "a Bend, Fork or Lantern beside it"
-		"foreign": return "a vein of another Element beside it"
-	return "the %s beside it" % QiGardenRules.THINGS[wish.id]
-
-
 func _words_for(at: Vector2i) -> String:
 	if _held >= 0:
 		return "%s\nSet it down on a free square, or on another home to change places." % _home_words(_board.homes[_held])
@@ -224,14 +213,8 @@ func _home_words(home: Dictionary) -> String:
 	var i: int = _board.homes.find(home)
 	home = board.homes[i]
 	var state := QiGardenRules.home_state(board, _pieces, QiGardenRules.flow(board, _pieces), home)
-	var out := "A home of %s: %s, harmony %d." % [QiVeinRules.ELEMENTS[home.element], MOODS[state.mood + 1], state.harmony]
-	for w in home.wishes.size():
-		var wish: Dictionary = home.wishes[w]
-		out += "\n%s %s %s" % ["✓" if state.met[w] == wish.good else "○" if wish.good else "▲",
-				"likes" if wish.good else "dislikes", _wish_words(home, wish)]
-	for harm: String in state.harm:
-		out += "\n▲ " + harm
-	return out
+	var out := "A home of %s: %s, harmony %d." % [QiVeinRules.ELEMENTS[home.element], QiVeinRules.MOODS[state.mood + 1], state.harmony]
+	return out + QiGardenRules.report(board, home, state)
 
 
 # --- input
@@ -312,131 +295,18 @@ func _draw_plate() -> void:
 	super()
 	_kind = hand
 	for at: Vector2i in _board.things:
-		_draw_thing(_plate, _center(at), _board.things[at], 1.0, 1.0)
-		_words(_center(at) + Vector2(0, 40), (QiGardenRules.THINGS[_board.things[at]] as String).get_slice(" ", 0), 19, UiTheme.INK)
+		QiDrawing.thing(_plate, _center(at), _board.things[at], 1.0, 1.0)
+		QiDrawing.words(_plate, _center(at) + Vector2(0, 40), (QiGardenRules.THINGS[_board.things[at]] as String).get_slice(" ", 0), 19, UiTheme.INK)
 	if _held >= 0:
 		_plate.draw_rect(Rect2(_center(_board.homes[_held].at) - Vector2(44, 44), Vector2(88, 88)), UiTheme.OCHRE, false, 5.0)
 	elif _kind >= THING and _left(_kind) > 0 and QiGardenRules.is_free(_board, _pieces, _pointer):
-		_draw_thing(_plate, _center(_pointer), _thing(_kind), 1.0, 0.5)
+		QiDrawing.thing(_plate, _center(_pointer), _thing(_kind), 1.0, 0.5)
 	_board = board
 	_vein = vein
 
 
-## A home as a card: its Element on top, below what it likes and what it dislikes; what is met is filled and marked.
 func _draw_home(at: Vector2, home: Dictionary, _alpha: float) -> void:
-	var state := QiGardenRules.home_state(_board, _pieces, _vein, home)
-	var ring: Color = [UiTheme.CINNABAR, UiTheme.INK_SOFT, UiTheme.JADE][state.mood + 1]
-	var tile := Rect2(at - Vector2(41, 41), Vector2(82, 82))
-	_plate.draw_rect(tile, UiTheme.PAPER_LIGHT)
-	var color := COLORS[home.element]
-	var band := Rect2(at + Vector2(-39, -39), Vector2(78, 30))
-	if state.met[0]:
-		_plate.draw_rect(band, color)
-	else:
-		_plate.draw_rect(Rect2(band.position, Vector2(78, 7)), color)
-	var marked: bool = state.met[0] or not state.harm.is_empty()
-	_words(at + Vector2(-9 if marked else 0, -16), QiVeinRules.ELEMENTS[home.element], 17, UiTheme.INK)
-	if not state.harm.is_empty():
-		_mark(at + Vector2(29, -23), false)
-	elif state.met[0]:
-		_mark(at + Vector2(29, -23), true)
-	for i: int in [1, 2]:
-		var wish: Dictionary = home.wishes[i]
-		var box := Rect2(at + Vector2(-37 if i == 1 else 2, -5), Vector2(35, 41))
-		var tone := UiTheme.JADE if wish.good else UiTheme.CINNABAR
-		_plate.draw_rect(box, Color(tone, 0.45 if state.met[i] else 0.10))
-		var words: bool = wish.kind in ["strong", "gentle"]            # figures stay readable over the stroke
-		if words:
-			_draw_stroke(box, wish)
-		_draw_sign(_plate, box.get_center(), wish)
-		if not words:
-			_draw_stroke(box, wish)
-		_plate.draw_rect(box, tone, false, 2.5)
-		if state.met[i]:
-			_mark(box.end - Vector2(7, 7), wish.good)
-	_plate.draw_rect(tile, ring, false, 6.0)
-
-
-## The stroke through a dislike.
-func _draw_stroke(box: Rect2, wish: Dictionary) -> void:
-	if not wish.good:
-		_plate.draw_line(box.position + Vector2(3, 38), box.position + Vector2(32, 3), UiTheme.CINNABAR, 3.5, true)
-
-
-## A tick for a like that is met, a cross for a dislike.
-func _mark(at: Vector2, good: bool) -> void:
-	_plate.draw_circle(at, 9.5, UiTheme.JADE if good else UiTheme.CINNABAR)
-	if good:
-		_plate.draw_polyline(PackedVector2Array([at + Vector2(-5, 0), at + Vector2(-1, 4), at + Vector2(5, -4)]), UiTheme.PAPER_LIGHT, 3.0, true)
-	else:
-		for d: Vector2 in [Vector2(3.5, 3.5), Vector2(3.5, -3.5)]:
-			_plate.draw_line(at - d, at + d, UiTheme.PAPER_LIGHT, 3.0, true)
-
-
-## The sign of a wish, about 30 pixels wide.
-func _draw_sign(canvas: CanvasItem, at: Vector2, wish: Dictionary) -> void:
-	var ink := UiTheme.INK
-	match wish.kind:
-		"thing":
-			_draw_thing(canvas, at, wish.id, 0.55, 1.0)
-		"strong", "gentle":
-			var strong: bool = wish.kind == "strong"
-			var thick := 11.0 if strong else 4.0
-			canvas.draw_line(at + Vector2(-14, 9), at + Vector2(14, 9), ink, thick + 4.0)
-			canvas.draw_line(at + Vector2(-14, 9), at + Vector2(14, 9), PLAIN, thick)
-			var text := "4+" if strong else "1–2"
-			var font := UiTheme.text_font(700)
-			var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-			canvas.draw_string(font, at + Vector2(-wide / 2, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ink)
-		"home":
-			canvas.draw_rect(Rect2(at + Vector2(-9, -1), Vector2(18, 11)), ink)
-			canvas.draw_colored_polygon(PackedVector2Array([at + Vector2(-15, 0), at + Vector2(-6, -11), at + Vector2(6, -11), at + Vector2(15, 0)]), ink)
-			canvas.draw_rect(Rect2(at + Vector2(-3, 3), Vector2(6, 7)), UiTheme.PAPER_LIGHT)
-		"piece":
-			canvas.draw_rect(Rect2(at - Vector2(12, 12), Vector2(24, 24)), UiTheme.INK_SOFT)
-			canvas.draw_rect(Rect2(at - Vector2(12, 12), Vector2(24, 24)), ink, false, 2.0)
-			canvas.draw_line(at + Vector2(-8, 0), at + Vector2(2, 0), UiTheme.PAPER_LIGHT, 4.0)
-			canvas.draw_colored_polygon(PackedVector2Array([at + Vector2(10, 0), at + Vector2(1, 7), at + Vector2(1, -7)]), UiTheme.PAPER_LIGHT)
-		"foreign":
-			canvas.draw_circle(at, 13.0, ink)
-			for i in 4:
-				var a := i * TAU / 4
-				canvas.draw_colored_polygon(PackedVector2Array([at, at + Vector2.from_angle(a) * 11.0,
-						at + Vector2.from_angle(a + TAU / 8) * 11.0, at + Vector2.from_angle(a + TAU / 4) * 11.0]), COLORS[[0, 1, 2, 6][i]])
-
-
-## A thing, 56 pixels high at a scale of 1.
-func _draw_thing(canvas: CanvasItem, at: Vector2, id: String, scale: float, alpha: float) -> void:
-	var ink := Color(UiTheme.INK, alpha)
-	canvas.draw_set_transform(at, 0.0, Vector2(scale, scale))
-	match id:
-		"bamboo":
-			for x: float in [-14.0, 0.0, 14.0]:
-				canvas.draw_line(Vector2(x, 26), Vector2(x * 1.2, -26 + absf(x) * 0.6), ink, 11.0)
-				canvas.draw_line(Vector2(x, 25), Vector2(x * 1.2, -25 + absf(x) * 0.6), Color(0.42, 0.66, 0.27, alpha), 7.0)
-				canvas.draw_line(Vector2(x - 4, 5 + x * 0.3), Vector2(x + 5, 5 + x * 0.3), ink, 2.5)
-			for leaf: Vector2 in [Vector2(-28, -8), Vector2(28, -4), Vector2(-20, -24), Vector2(22, -22)]:
-				canvas.draw_colored_polygon(PackedVector2Array([leaf * 0.3 + Vector2(0, -8), leaf + Vector2(0, -5), leaf * 1.15, leaf + Vector2(0, 6)]),
-						Color(0.20, 0.45, 0.18, alpha))
-		"jar":
-			for x: float in [-11.0, 0.0, 11.0]:
-				canvas.draw_line(Vector2(0, -4), Vector2(x, -19), Color(0.20, 0.45, 0.18, alpha), 3.0)
-				canvas.draw_circle(Vector2(x, -20 - 3 * float(x == 0.0)), 7.5, Color(0.85, 0.38, 0.52, alpha))
-			var body := PackedVector2Array([Vector2(-10, -7), Vector2(10, -7), Vector2(20, 6), Vector2(17, 20), Vector2(9, 27),
-					Vector2(-9, 27), Vector2(-17, 20), Vector2(-20, 6)])
-			canvas.draw_colored_polygon(body, Color(0.30, 0.47, 0.72, alpha))
-			canvas.draw_line(Vector2(-18, 9), Vector2(18, 9), Color(UiTheme.PAPER_LIGHT, alpha), 4.0)
-			canvas.draw_polyline(body + PackedVector2Array([body[0]]), ink, 3.0, true)
-		"incense":
-			for x: float in [-8.0, 0.0, 8.0]:
-				canvas.draw_polyline(PackedVector2Array([Vector2(x, -4), Vector2(x - 4, -12), Vector2(x + 3, -19), Vector2(x - 1, -27)]),
-						Color(UiTheme.INK_SOFT, alpha), 3.0, true)
-			var bowl := PackedVector2Array([Vector2(-24, -3), Vector2(24, -3), Vector2(18, 15), Vector2(-18, 15)])
-			canvas.draw_line(Vector2(-13, 14), Vector2(-16, 27), ink, 6.0)
-			canvas.draw_line(Vector2(13, 14), Vector2(16, 27), ink, 6.0)
-			canvas.draw_colored_polygon(bowl, Color(0.80, 0.58, 0.18, alpha))
-			canvas.draw_polyline(bowl + PackedVector2Array([bowl[0]]), ink, 3.0, true)
-	canvas.draw_set_transform(Vector2.ZERO)
+	QiDrawing.card(_plate, at, _board, home, QiGardenRules.home_state(_board, _pieces, _vein, home))
 
 
 func _draw_legend(legend: Control) -> void:
@@ -444,6 +314,6 @@ func _draw_legend(legend: Control) -> void:
 		@warning_ignore("integer_division")
 		var at := Vector2(18 + 208 * (i % 2), 20 + 40 * (i / 2))
 		legend.draw_rect(Rect2(at - Vector2(18, 18), Vector2(36, 36)), UiTheme.PAPER_LIGHT)
-		_draw_sign(legend, at, SIGNS[i])
+		QiDrawing.wish_sign(legend, at, SIGNS[i])
 		var text: String = QiGardenRules.THINGS[SIGNS[i].id] if SIGNS[i].kind == "thing" else SIGN_WORDS[SIGNS[i].kind]
 		legend.draw_string(UiTheme.text_font(), at + Vector2(24, 7), text, HORIZONTAL_ALIGNMENT_LEFT, 164, 18, UiTheme.TEXT)

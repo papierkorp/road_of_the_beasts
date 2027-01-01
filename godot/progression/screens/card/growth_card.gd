@@ -439,7 +439,7 @@ static func _categories_of(entry: Dictionary) -> Array[StringName]:
 func _tree_detail(entry: Dictionary, locked: bool, why: String) -> String:
 	var detail := String(entry.name)
 	if entry.has("home"):
-		detail += " · " + ("Kin ground" if entry.home == "kin" else "Element zone") + (" (locked)" if locked else " (open)")
+		detail += " · Positive home" + (" (locked)" if locked else " (open)")
 	elif entry.get("mark", "") == "★":
 		detail += " · Foreign"
 	if entry.get("on", &"") != &"":

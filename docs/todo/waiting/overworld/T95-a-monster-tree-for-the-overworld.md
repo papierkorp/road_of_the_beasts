@@ -1,6 +1,6 @@
 # T95 · A Monster Tree for the Overworld
 
-**Decided:** held back as a working value: what a monster yields in the inner world comes from its Kin and Element ([inner_world.md §2](../../../inner_world/inner_world.md#grounds-habitats-and-landmarks)), not from a tree of its own.
+**Decided:** held back as a working value: what a monster yields in the inner world comes from its Kin and Element ([inner_world.md §2](../../../inner_world/inner_world.md#yield)), not from a tree of its own.
 **Waiting for:** the overworld designed and built (T67, T73), and a reason from playing: more things a monster could do outside a battle.
 **Prerequisites:** none.
 

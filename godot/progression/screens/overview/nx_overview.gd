@@ -324,7 +324,7 @@ static func _growth() -> String:
 		var v := NxStats.natural(s + 1)
 		rows.append([NxContent.STAGES[s], v[0], v[1], v[2], v[3]])
 	t += _head("Natural growth") + "The same for all, before choices and the bonus of a body.\n" + _table(["Stage"] + NxStats.LABELS, rows)
-	t += _head("At home") + "⌂ entries open at home, %s or %s; what was chosen there stays. A second build, another set of choices in the same tree, needs both, and %s and %s. The Heart gives all of it to the one monster bound to it.\n" % [Growth.HOME.kin[1], Growth.HOME.elem[1], Growth.TWO_BUILDS[0][2], Growth.TWO_BUILDS[1][2]]
+	t += _head("At home") + "⌂ entries open with %s, one whose wishes are met; what was chosen there stays. So does a second build, another set of choices in the same tree. The Heart gives all of it to the one monster bound to it.\n" % Growth.HOME
 	rows = []
 	for k in 3:
 		rows.append(["[b]%s[/b]" % NxContent.TALENT_NAMES[k], k + 1, "%d of 100" % NxContent.TALENT_ODDS[k]])

@@ -31,7 +31,7 @@ static func draw(sp: NxMonster, rng: RandomNumberGenerator, talent: int) -> Arra
 				entries.append(_take(pool[kind], rng))
 		knots.append({stage = floori(at / float(NxContent.STEPS)), kind = kind, entries = entries, extra = []})
 	pool.skill = pool.kin + pool.elem
-	if sp.element != &"":                     # no ground and no zone is that of the Void
+	if sp.element != &"":                     # the Void has no entry of a home
 		_home(knots, pool, rng)
 	_talent(knots, sp, pool.given, rng, talent)
 	return knots
@@ -130,8 +130,8 @@ static func _stats(sp: NxMonster, rng: RandomNumberGenerator) -> Array:
 	return pairs
 
 
-## Serve the stages with the fewest options first. The ground or zone is the key,
-## independent of which pool supplied that alternative.
+## Serve the stages with the fewest options first. The key (Kin or Element) says
+## which side the alternative counts for, not which pool supplied it; a positive home opens both.
 static func _home(knots: Array, pool: Dictionary, rng: RandomNumberGenerator) -> void:
 	var keys := ["kin", "kin", "elem", "elem"]
 	for stage in [1, 3, 0, 2]:

@@ -23,7 +23,7 @@ The game around the battle.
 
 ## 2. The Materials of the First Stage
 
-Working values, to be tried in the game. The first stage needs about 194 materials from outside; the 20 Kin materials for arrays and landmarks come from the homes. What materials are: [crafts.md](../inner_world/crafts.md).
+Working values, to be tried in the game. The first stage needs about 194 materials from outside; 20 are Kin materials; whether homes give them is not defined (T90). What materials are: [crafts.md](../inner_world/crafts.md).
 
 | What is made | How many | Materials for each |
 |---|---|---|

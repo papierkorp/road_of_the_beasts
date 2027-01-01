@@ -6,6 +6,7 @@ extends RefCounted
 ##
 ## A board is one of `QiVeinRules` whose homes also have `wishes`, and besides {things: square → its id in
 ## `THINGS`, things_stock: id → how many}. A wish is {good, kind, id}; `id` names the thing of the kind "thing".
+## A board may set its own limits `strong` and `gentle`. What is no home but has wishes (a building) is marked `building`.
 
 ## The word for the things that act on the vein and on wishes, in every text of the screen. A decoration is something
 ## only looked at; the trial has none.
@@ -112,16 +113,17 @@ static func flow(board: Dictionary, pieces: Dictionary) -> Dictionary:
 
 ## Whether a wish is met for a home.
 static func is_met(board: Dictionary, pieces: Dictionary, vein: Dictionary, home: Dictionary, wish: Dictionary) -> bool:
-	for dir in QiVeinRules.DIRS:
-		var at: Vector2i = home.at + dir
+	for at in QiVeinRules.ring(home):
 		var cell: Dictionary = vein.cells.get(at, {})
 		var runs: bool = not cell.is_empty() and not cell.quenched
 		var met := false
 		match wish.kind:
 			"element": met = runs and cell.element == home.element
-			"strong": met = runs and cell.strength >= STRONG
-			"gentle": met = runs and cell.strength <= GENTLE
-			"home": met = not QiVeinRules.home_at(board, at).is_empty()
+			"strong": met = runs and cell.strength >= board.get("strong", STRONG)
+			"gentle": met = runs and cell.strength <= board.get("gentle", GENTLE)
+			"home":
+				var other := QiVeinRules.home_at(board, at)
+				met = not other.is_empty() and not other.has("building")
 			"thing": met = board.things.get(at, "") == wish.id
 			"piece": met = pieces.has(at)
 			"foreign": met = runs and cell.element >= 0 and cell.element != home.element
@@ -142,6 +144,32 @@ static func home_state(board: Dictionary, pieces: Dictionary, vein: Dictionary, 
 	var harm: Array = QiVeinRules.home_state(home, vein).bad
 	harmony -= harm.size()
 	return {met = met, harm = harm, harmony = harmony, mood = 1 if harmony >= 2 else 0 if harmony >= 0 else -1}
+
+
+static func wish_words(board: Dictionary, home: Dictionary, wish: Dictionary) -> String:
+	match wish.kind:
+		"element":
+			if home.element == QiVeinRules.NOBODY:
+				return "a vein of its resident's Element beside it"
+			return "a plain vein beside it" if home.element == QiVeinRules.NONE else "a vein of %s beside it" % QiVeinRules.ELEMENTS[home.element]
+		"strong": return "a vein of strength %d or more beside it" % board.get("strong", STRONG)
+		"gentle": return "a vein of strength %d or less beside it" % board.get("gentle", GENTLE)
+		"home": return "a home beside it" if home.has("building") else "another home beside it"
+		"piece": return "a Bend, Fork or Lantern beside it"
+		"foreign": return "a vein of another Element beside it"
+	return "the %s beside it" % THINGS[wish.id]
+
+
+## The wishes and harms of a home in lines, as it stands by `state` (`home_state`); each begins with a line break.
+static func report(board: Dictionary, home: Dictionary, state: Dictionary) -> String:
+	var out := ""
+	for w in home.wishes.size():
+		var wish: Dictionary = home.wishes[w]
+		out += "\n%s %s %s" % ["✓" if state.met[w] == wish.good else "○" if wish.good else "▲",
+				"likes" if wish.good else "dislikes", wish_words(board, home, wish)]
+	for harm: String in state.harm:
+		out += "\n▲ " + harm
+	return out
 
 
 ## {homes: [positive, neutral, negative], harmony: that of all homes together}.

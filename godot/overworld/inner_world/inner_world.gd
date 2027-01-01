@@ -1,23 +1,27 @@
 class_name InnerWorld
 extends Control
-## The tamer's inner world, a second build (docs/inner_world/inner_world.md): land grown by pieces, grounds, arrays
-## that lay zones, homes of 8 squares or more with a monster for every 8, landmarks and buildings laid from blueprints
-## with wishes of their own (`InnerFengShui`). Everything is laid for free, to try it. The home opens the ⌂ entries of
-## its monsters and a second build (`Growth`, `_fits_for`). `inner_talk` beside a monster opens its card
-## (`GrowthCard`), beside the Heart the list of all. A change that costs the tamer a rise is asked about first (`_save`). Reached with `inner_world` (or the pause menu) from the map and from
-## a house and left the same way, back to where the tamer was.
+## The tamer's inner world (docs/inner_world/inner_world.md): land grown by pieces, grounds for the look, a home for each
+## monster, buildings laid from blueprints, and the qi vein that runs from the Heart and from springs past all of them.
+## Homes and buildings have wishes (`InnerFengShui`, by the rules of the qi garden); a positive home opens the ⌂ entries
+## of its monster and a second build (`Growth`, `_fits_for`). Land, homes, buildings and decoration are free, to try it;
+## what acts on the vein is counted (`_owned`, `_springs`). `inner_talk` beside a monster opens its card (`GrowthCard`),
+## beside the Heart the list of all. A change that costs the tamer a rise is asked about first (`_save`). Reached with
+## `inner_world` (or the pause menu) from the map and from a house and left the same way, back to where the tamer was.
 ## The land the world starts with is the child `Map` of `inner_world.tscn`, laid out in the editor: its `Ground`
 ## (`inner_tiles.tres`, a tile per ground of `GROUNDS`) says which squares are land, `Start` the tamer's square.
 ## What the tamer changes is kept in `SAVE` and laid over it. The bar at the bottom chooses what is laid;
-## `inner_place` lays it, `inner_remove` takes away what is under the pointer, `inner_rotate` turns a piece of land.
+## `inner_place` lays it or lifts what stands, `inner_remove` takes away what is under the pointer, `inner_rotate` turns.
 ## It has two views, switched with `inner_view`: in the walk view, entered first, the tamer walks as outside
 ## (`Walker`) and the camera follows; in the build view the land is seen whole, the tools lie at the bottom and the
 ## walk keys or `camera_drag` move the view. Both zoom with `camera_zoom_in` and `camera_zoom_out`. Nobody else
 ## comes here.
 
-const SAVE := "user://inner_world_paths.cfg"
+const SAVE := "user://inner_world_garden.cfg"
 ## The version of what is kept; a file of another one is not read.
-const SAVE_VERSION := 6
+const SAVE_VERSION := 1
+## What the build before the qi vein kept: read once, while there is no file `SAVE`, and never written.
+const OLD_SAVE := "user://inner_world_paths.cfg"
+const OLD_VERSION := 6
 const PERSON_MODEL := "res://overworld/player/tamer.glb"
 ## Pixels of a square of the tiles in `inner_tiles.tres` and of the positions in the scene `Map`.
 const TILE := 64.0
@@ -32,24 +36,24 @@ const PAN_SPEED := 900.0
 ## Room kept free for the bar at the top and the one at the bottom, in pixels.
 const BARS := 230.0
 ## Squares round the land kept in view, so that a piece can be laid beside it.
-const MARGIN := 5
-## The grounds, by the column of their tile in `Ground`: four plain ones, then one for each Kin.
+const MARGIN := 2
+## The grounds, by the column of their tile in `Ground`; they are for the look, only water does more.
 const GROUNDS: Array[Dictionary] = [
-	{id = "garden", name = "Garden grass", kin = &""},
-	{id = "path", name = "Path", kin = &""},
-	{id = "paving", name = "Paving", kin = &""},
-	{id = "gravel", name = "Gravel", kin = &""},
-	{id = "water", name = "Water", kin = &"kin_aquatic"},
-	{id = "cliff", name = "Cliff rock", kin = &"kin_winged"},
-	{id = "scree", name = "Scree", kin = &"kin_stone"},
-	{id = "soil", name = "Flower soil", kin = &"kin_flora"},
-	{id = "heath", name = "Heath in bloom", kin = &"kin_swarm"},
-	{id = "forest", name = "Forest floor", kin = &"kin_beast"},
-	{id = "sand", name = "Warm sand", kin = &"kin_scaled"},
-	{id = "moss", name = "Mist moss", kin = &"kin_spirit"},
+	{id = "garden", name = "Garden grass"},
+	{id = "path", name = "Path"},
+	{id = "paving", name = "Paving"},
+	{id = "gravel", name = "Gravel"},
+	{id = "water", name = "Water"},
+	{id = "cliff", name = "Cliff rock"},
+	{id = "scree", name = "Scree"},
+	{id = "soil", name = "Flower soil"},
+	{id = "heath", name = "Heath in bloom"},
+	{id = "forest", name = "Forest floor"},
+	{id = "sand", name = "Warm sand"},
+	{id = "moss", name = "Mist moss"},
 ]
 ## The pictures of the grounds, laid as on the map: three are those of the map, the others `inner_<id>.png`. A ground, a
-## building, a landmark, a decoration or the anchor without its picture shows a `Placeholder`; a picture put into the
+## building, a landmark or a decoration without its picture shows a `Placeholder`; a picture put into the
 ## folder takes its place.
 const PICTURES := "res://overworld/inner_world/pictures/"
 const MEADOW := "res://overworld/map/pictures/"
@@ -59,55 +63,33 @@ const MAP_GROUNDS := {"garden": MEADOW + "ground_grass.png", "path": MEADOW + "g
 const GROUND_COLORS := {"cliff": Color(0.56, 0.62, 0.68), "scree": Color(0.45, 0.43, 0.42), "soil": Color(0.42, 0.29, 0.2),
 		"heath": Color(0.55, 0.44, 0.6), "forest": Color(0.38, 0.4, 0.22), "sand": Color(0.78, 0.65, 0.42),
 		"moss": Color(0.38, 0.62, 0.55), "paving": Color(0.68, 0.66, 0.6), "gravel": Color(0.55, 0.54, 0.5)}
-## How high the placeholder of a landmark, a building, a decoration and an anchor stands, in squares, if it names no `high`.
-const HIGH := {"landmark": 1.6, "building": 1.4, "deco": 0.8, "anchor": 0.5}
+## How high the placeholder of a building and a decoration stands, in squares, if it names no `high`.
+const HIGH := {"building": 1.4, "deco": 0.8}
 ## On which side of the uneven line between two grounds each lies; no two are equal.
 const PRIORITY := {"water": 0, "cliff": 1, "scree": 2, "sand": 3, "gravel": 4, "paving": 5, "path": 6, "forest": 7,
 		"moss": 8, "soil": 9, "heath": 10, "garden": 11}
 ## The column of water in `GROUNDS`: nobody walks on it, nothing stands on it.
 const WATER := 4
-## The zones an array can lay: the eight Elements and two other kinds; their tint over the land.
-const ZONES: Array[Dictionary] = [
-	{id = "fire", name = "Fire", element = &"elem_fire", color = Color(0.95, 0.35, 0.15)},
-	{id = "water", name = "Water", element = &"elem_water", color = Color(0.2, 0.45, 0.95)},
-	{id = "wood", name = "Wood", element = &"elem_wood", color = Color(0.25, 0.75, 0.25)},
-	{id = "earth", name = "Earth", element = &"elem_earth", color = Color(0.75, 0.55, 0.25)},
-	{id = "metal", name = "Metal", element = &"elem_metal", color = Color(0.85, 0.88, 0.95)},
-	{id = "wind", name = "Wind", element = &"elem_wind", color = Color(0.55, 0.9, 0.8)},
-	{id = "thunder", name = "Thunder", element = &"elem_thunder", color = Color(0.75, 0.45, 0.95)},
-	{id = "shadow", name = "Shadow", element = &"elem_shadow", color = Color(0.15, 0.1, 0.3)},
-	{id = "time", name = "Time", element = &"", color = Color(0.95, 0.85, 0.35)},
-	{id = "seclusion", name = "Seclusion", element = &"", color = Color(0.95, 0.7, 0.85)},
-]
-## The sides of an array's rectangle, in squares, drafts.
-const ARRAY_MIN := 3
-const ARRAY_MAX := 8
 ## What stops the feet of a thing: its base is this share of the depth of its footprint, at most BASE_MOST squares
-## deep, and BASE_INSET narrower on each side; an anchor's base in squares.
+## deep, and BASE_INSET narrower on each side.
 const BASE_DEPTH := 0.55
 const BASE_MOST := 1.6
 const BASE_INSET := 0.15
-const ANCHOR_BASE := Vector2(0.4, 0.3)
-## The squares wide the picture of an anchor stands, and how much of its zone's colour it takes.
-const ANCHOR_WIDE := 0.55
-const ANCHOR_TINT := 0.5
-## Ids of the home's list from here on send a monster to the pasture, or bring one from there.
+## Ids of the list of a home from here on, beside the new monsters.
 const SEND_AWAY := 1000
 const FROM_PASTURE := 2000
 const FROM_HOME := 3000
-const LARGER := 4000
 const CATCH_UP := 4001
-## The grades of an array, and the one from which its zone allows a second build.
-const GRADES := 4
-const HIGH_GRADE := 2
+const HATCH := 5000
+const OPEN_CARD := 5001
 ## The blueprints offered of a kind of building, and the most kept of it.
 const HAND := 3
 const HAND_MOST := 6
 ## How near the tamer has to be to speak to a monster or to the Heart, in squares.
 const TALK := 1.3
-## The least squares of a home, and the squares each of its monsters needs.
-const HOME_SIZE := 8
-## The landmark of each Kin, 2 x 2.
+## How far from its home a monster roams, in squares.
+const ROAM := 2.0
+## What a home looks like by the Kin that lives there.
 const LANDMARKS: Array[Dictionary] = [
 	{id = "kin_flora", name = "Ancient Spirit Tree", color = Color(0.3, 0.55, 0.25)},
 	{id = "kin_winged", name = "Cliff Aerie", color = Color(0.6, 0.65, 0.75)},
@@ -118,25 +100,37 @@ const LANDMARKS: Array[Dictionary] = [
 	{id = "kin_spirit", name = "Stone Gate Shrine", color = Color(0.7, 0.75, 0.85)},
 	{id = "kin_scaled", name = "Sunning Stones", color = Color(0.8, 0.6, 0.4)},
 ]
-## The buildings, any number of each but the Heart; one without a picture in `PICTURES` is a `Placeholder`. `zone`: the
-## one every blueprint of it likes (else each likes one of its own). The Pavilion gives the tamer a rise, another with good
-## feng shui; those of `IDLE` give nothing yet.
+## The buildings, any number of each but the Heart; one without a picture in `PICTURES` is a `Placeholder`. `element`:
+## whose vein every blueprint of it wants (else each wants one of its own). The Pavilion gives the tamer a rise, a positive
+## one another; those of `IDLE` give nothing yet.
 const BUILDINGS: Array[Dictionary] = [
 	{id = "heart", name = "Heart of the World", size = Vector2i(3, 3), color = Color(0.85, 0.75, 0.45)},
-	{id = "pavilion", name = "Meditation Pavilion", size = Vector2i(2, 2), zone = "shadow", color = Color(0.45, 0.35, 0.65)},
+	{id = "pavilion", name = "Meditation Pavilion", size = Vector2i(2, 2), element = "shadow", color = Color(0.45, 0.35, 0.65)},
 	{id = "training_ground", name = "Training Ground", size = Vector2i(3, 2), high = 0.5, color = Color(0.72, 0.6, 0.42)},
 	{id = "lotus_pool", name = "Lotus Pool", size = Vector2i(2, 2), high = 0.2, color = Color(0.4, 0.65, 0.8)},
-	{id = "cauldron", name = "Alchemy Cauldron", size = Vector2i(2, 2), zone = "fire", color = Color(0.66, 0.36, 0.27)},
-	{id = "forge", name = "Forging Furnace", size = Vector2i(2, 2), zone = "metal", color = Color(0.45, 0.48, 0.55)},
-	{id = "array_workshop", name = "Array Workshop", size = Vector2i(2, 2), zone = "metal", color = Color(0.4, 0.45, 0.6)},
-	{id = "spirit_field", name = "Spirit Field", size = Vector2i(2, 2), high = 0.2, zone = "wood", color = Color(0.4, 0.6, 0.3)},
-	{id = "wind_gate", name = "Wind Gate", size = Vector2i(2, 1), zone = "wind", color = Color(0.8, 0.8, 0.75)},
-	{id = "pagoda", name = "Incubation Pagoda", size = Vector2i(2, 2), zone = "fire", color = Color(0.8, 0.45, 0.25)},
-	{id = "legacy_hall", name = "Hall of the Legacy", size = Vector2i(4, 3), zone = "earth", color = Color(0.35, 0.25, 0.2)},
+	{id = "cauldron", name = "Alchemy Cauldron", size = Vector2i(2, 2), element = "fire", color = Color(0.66, 0.36, 0.27)},
+	{id = "forge", name = "Forging Furnace", size = Vector2i(2, 2), element = "metal", color = Color(0.45, 0.48, 0.55)},
+	{id = "array_workshop", name = "Array Workshop", size = Vector2i(2, 2), element = "metal", color = Color(0.4, 0.45, 0.6)},
+	{id = "spirit_field", name = "Spirit Field", size = Vector2i(2, 2), high = 0.2, element = "wood", color = Color(0.4, 0.6, 0.3)},
+	{id = "wind_gate", name = "Wind Gate", size = Vector2i(2, 1), element = "wind", color = Color(0.8, 0.8, 0.75)},
+	{id = "pagoda", name = "Incubation Pagoda", size = Vector2i(2, 2), element = "fire", color = Color(0.8, 0.45, 0.25)},
+	{id = "legacy_hall", name = "Hall of the Legacy", size = Vector2i(4, 3), element = "earth", color = Color(0.35, 0.25, 0.2)},
 ]
 ## Buildings that give nothing yet, and say so.
 const IDLE: Array[String] = ["training_ground", "lotus_pool"]
-## Decoration, any number of each. `wide` is how many squares wide its picture stands (else as its footprint); `turn`
+## What belongs to the qi vein: a home for one monster, a spring, and a piece of the vein (Bend, Fork, Lantern), which lies
+## flat: it stops neither the vein nor the feet.
+const FLOWING: Array[Dictionary] = [
+	{id = "home", name = "Home", size = Vector2i(2, 2), color = Color(0.62, 0.6, 0.55)},
+	{id = "spring", name = "Spring", size = Vector2i(1, 1), wide = 0.8, high = 0.3, color = Color(0.7, 0.75, 0.8)},
+	{id = "piece", name = "Piece of the vein", size = Vector2i(1, 1)},
+]
+## How much is seen of a thing where it stood while it is moved.
+const HELD := 0.35
+## The stone of the pieces of the vein.
+const STONE := Color(0.56, 0.57, 0.52)
+## Decoration, any number of each and for the look alone, and the Qi Relics (those of `QiGardenRules.THINGS`), which are
+## counted. `wide` is how many squares wide its picture stands (else as its footprint); `turn`
 ## is the id it becomes when turned (`inner_rotate`), a turned one is not in the menu. One with `edge` takes no square:
 ## it stands on the line between two (`_lay_fence`).
 const DECO: Array[Dictionary] = [
@@ -221,8 +215,10 @@ var _view_button: Button
 var _ground_layer: TileMapLayer
 var _world: Node2D
 var _ground: InnerGround
+var _stream: InnerStream
 var _overlay: Node2D
 var _stage: Node2D
+var _signs: Node2D
 var _cursor: Node2D
 var _player: Node2D
 ## The pictures a figure behind them shows through, each {sprite, foot}; the outlines, over everything.
@@ -241,31 +237,36 @@ var _offers_box: HBoxContainer
 var _species_menu: PopupMenu
 var _note_serial := 0
 var _rng := RandomNumberGenerator.new()
-## What is chosen: {kind: "" (walk) | "land" | "ground" | "array" | "home" | "landmark" | "building" | "deco" | "move", id}.
+## What is chosen: {kind: "" (the pointer) | "land" | "ground" | "home" | "qi" | "building" | "deco" | "find" | "move", id}.
 var _tool := {kind = "", id = ""}
 var _painting := false
-## What is being moved, a thing of `_buildings` or of `_landmarks` (which has a `kin`), or {}.
+## What is being moved, one of `_things`, or {}.
 var _held := {}
-## The one the Heart was asked to show: marked in the build view until a tool is chosen or the view changes.
+## The piece, Qi Relic or spring chosen in the tool "qi", as it would stand in `_things`.
+var _qi_hand := {}
+## The home the Heart was asked to show: marked in the build view until a tool is chosen or the view changes.
 var _shown := {}
-## An array begun: its first corner, or (-1, -1).
-var _array_from := Vector2i(-1, -1)
 ## The three pieces offered, each an Array of cells (Vector2i); the one chosen, and how often it is turned.
 var _offers: Array = []
 var _offer := -1
 var _turns := 0
-## Each {id, at: Vector2i (its upper left square), node, wishes (`InnerFengShui`; none for the Heart and decoration)}.
-var _buildings: Array[Dictionary] = []
+## Everything that stands or lies, each {id, at: Vector2i (its upper left square), node, wishes ([] for what has none), own (who
+## lives in a home, one who grows (`Growth`), or {})}. The Heart and a spring also have {turn, strength}, a spring its
+## `element` (an index of `QiVeinRules.ELEMENTS`), a piece of the vein {kind, turn} (`QiVeinRules`), a home with somebody the
+## `figure` and its `roam` (`Roamer`, or {}).
+var _things: Array[Dictionary] = []
+## How many are owned, laid or not: the kind of a piece or the id of a Qi Relic → number; the springs not laid; the most
+## homes there ever were; the finds offered.
+var _owned := {QiVeinRules.BEND: 1}
+var _springs: Array[Dictionary] = []
+var _most_homes := 0
+var _finds := []
+## The last results of `_look_at`.
+var _looks := {}
 ## The fences, each {at, flat, node}: `flat` on the upper line of the square `at`, else on its left line.
 var _fences: Array[Dictionary] = []
-## Each {zone: id of ZONES, grade, rect: Rect2i, nodes: its four anchors}.
-var _arrays: Array[Dictionary] = []
-## Each {squares: Array[Vector2i], monsters: Array of {own: one who grows (`Growth`), node, roam: Dictionary (Roamer state) or {}}}.
-var _homes: Array[Dictionary] = []
-## Each {kin, at: Vector2i (upper left), node}.
-var _landmarks: Array[Dictionary] = []
-## The home whose monsters are being chosen.
-var _choosing := -1
+## The home whose list is open.
+var _choosing := {}
 ## The monsters without a home, each one who grows; the tamer as one.
 var _pasture: Array[Dictionary] = []
 var _tamer := Growth.fresh_tamer()
@@ -299,6 +300,9 @@ func _ready() -> void:
 	_ground.setup(GROUNDS.map(func(g: Dictionary) -> Dictionary: return {id = g.id, image = _ground_image(g.id),
 			priority = PRIORITY[g.id], water = g.id == "water"}), _t, WorldMap.GROUND_SPAN)
 	_world.add_child(_ground)
+	_stream = InnerStream.new()
+	_stream.setup(_t)
+	_world.add_child(_stream)
 	_overlay = Node2D.new()
 	_overlay.draw.connect(_draw_overlay)
 	_world.add_child(_overlay)
@@ -308,18 +312,24 @@ func _ready() -> void:
 	_ghosts = Node2D.new()
 	_ghosts.z_index = 4
 	_world.add_child(_ghosts)
+	_signs = Node2D.new()
+	_signs.z_index = 4
+	_signs.scale = Vector2.ONE * (_t / QiDrawing.CELL)
+	_signs.draw.connect(_draw_signs)
+	_world.add_child(_signs)
 	_cursor = Node2D.new()
 	_cursor.z_index = 5
 	_cursor.draw.connect(_draw_cursor)
 	_world.add_child(_cursor)
 	_player = BodyFigure.of_model(load(PERSON_MODEL), _t * WorldMeasure.PERSON_SIZE, WorldMeasure.VIEW_PITCH, WorldMeasure.VIEW_YAW, true)
 	_stage.add_child(_player)
+	var carried := false
 	if random_seed == InnerWorldGenerator.SHOWCASE:
 		InnerWorldGenerator.showcase(self)
 	elif random_seed != 0:
 		InnerWorldGenerator.fill(self, random_seed)
 	else:
-		_load()
+		carried = _load() and not FileAccess.file_exists(SAVE)
 	var start: Node2D = map.get_node_or_null("Start")
 	var at := Vector2i((start.position / TILE).floor()) if start != null else Vector2i.ZERO
 	_ensure_heart(at)
@@ -345,7 +355,7 @@ func _ready() -> void:
 	_card.at_heart = func() -> Dictionary:
 		var bound := _growing().filter(func(g: Dictionary) -> bool: return g.get("heart", false))
 		return {} if bound.is_empty() else bound[0]
-	var lives := func(g: Dictionary) -> bool: return not _figure_of(g).is_empty()
+	var lives := func(g: Dictionary) -> bool: return not _home_of(g).is_empty()
 	_card.visits.assign([{text = "Show", act = _show_who, able = lives}, {text = "Go there", act = _go_to, able = lives}])
 	_card.changed.connect(_save)
 	add_child(_card)
@@ -354,8 +364,11 @@ func _ready() -> void:
 	_build_ui()
 	_show_view(false)
 	_build_cheats()
+	if carried:
+		_keep()
+		_say("Your world is taken over. Its arrays are gone; every monster with a home has one of its own.")
 	if random_seed == InnerWorldGenerator.SHOWCASE:
-		_say("Everything once, without monsters, not kept.")
+		_say("Everything once, not kept.")
 	elif random_seed != 0:
 		_say("A random inner world (%d), not kept." % random_seed)
 
@@ -397,7 +410,7 @@ func _build_ui() -> void:
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var beside := _info.get_parent_control()
 	beside.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	beside.offset_left = -660
+	beside.offset_left = -540
 	beside.offset_right = -14
 	beside.offset_top = 124
 	beside.offset_bottom = 124
@@ -413,15 +426,13 @@ func _build_ui() -> void:
 	_bottom = bottom
 	_tool_button(bottom, "Pointer (%s)" % UiTheme.key_text(&"pause"), "", "")
 	_tool_button(bottom, "Land", "land", "")
-	_tool_menu(bottom, "Grounds", "ground", GROUNDS.map(func(g: Dictionary) -> Array:
-		return [g.id, g.name + ("" if g.kin == &"" else "  (%s)" % _kin_name(g.kin))]))
-	_tool_menu(bottom, "Arrays", "array", ZONES.map(func(z: Dictionary) -> Array: return [z.id, z.name]))
-	_tool_button(bottom, "Home", "home", "")
-	_tool_menu(bottom, "Landmarks", "landmark", LANDMARKS.map(func(l: Dictionary) -> Array:
-		return [l.id, "%s  (%s)" % [l.name, _kin_name(l.id)]]))
-	_tool_menu(bottom, "Buildings", "building", BUILDINGS.map(func(b: Dictionary) -> Array: return [b.id, b.name]))
-	_tool_menu(bottom, "Decoration", "deco", DECO.filter(func(b: Dictionary) -> bool: return not b.get("turned", false)).map(
-			func(b: Dictionary) -> Array: return [b.id, b.name]))
+	_tool_menu(bottom, "Grounds", "ground", GROUNDS.map(func(g: Dictionary) -> Array: return [g.id, g.name]))
+	_tool_button(bottom, "Home", "home", "home")
+	_tool_button(bottom, "Qi", "qi", "")
+	_tool_menu(bottom, "Buildings", "building", BUILDINGS.slice(1).map(func(b: Dictionary) -> Array: return [b.id, b.name]))
+	_tool_menu(bottom, "Decoration", "deco", DECO.filter(func(b: Dictionary) -> bool:
+		return not b.get("turned", false) and not QiGardenRules.THINGS.has(b.id)).map(func(b: Dictionary) -> Array: return [b.id, b.name]))
+	_tool_button(bottom, "Find (trial)", "find", "")
 	_offers_box = HBoxContainer.new()
 	_offers_box.theme = theme
 	_offers_box.add_theme_constant_override("separation", 12)
@@ -480,54 +491,70 @@ func _tool_menu(parent: Control, text: String, kind: String, entries: Array) -> 
 	_tool_buttons[kind] = b
 
 
+## What the chosen tool would lay, as it would stand in `_things`; {} where nothing is chosen.
+func _fresh_thing() -> Dictionary:
+	match _tool.kind:
+		"home", "building":
+			return {id = _tool.id, wishes = _hand[_tool.id][_blueprint]}
+		"deco":
+			return {id = _tool.id}
+		"qi":
+			return _qi_hand
+	return {}
+
+
+## What the pointer carries: the thing being moved, or the one about to be laid.
+func _carried() -> Dictionary:
+	return _held if _tool.kind == "move" else _fresh_thing()
+
+
 func _choose(kind: String, id: String) -> void:
 	_tool = {kind = kind, id = id}
+	if _held.has("node"):
+		_held.node.modulate.a = 1.0
 	_held = {}
 	_shown = {}
 	_blueprint = 0
-	if _has_blueprints(kind, id):
+	if _has_blueprints(kind):
 		_fill_hand(id)
-	_array_from = Vector2i(-1, -1)
+	if kind == "find" and _finds.is_empty():
+		_finds = InnerFengShui.finds(_rng)
 	_painting = false
 	if kind == "land" and _offer < 0:
 		_offer = 0
 	_sync_tool()
 
 
-## The label of the chosen tool and the pieces offered.
+## The label of the chosen tool and what it offers.
 func _sync_tool() -> void:
 	var keys := "%s %s %s %s" % [UiTheme.key_text(&"world_north"), UiTheme.key_text(&"world_west"),
 			UiTheme.key_text(&"world_south"), UiTheme.key_text(&"world_east")]
 	var zoom := "%s / %s zoom." % [UiTheme.key_text(&"camera_zoom_in"), UiTheme.key_text(&"camera_zoom_out")]
-	var text := "Build: choose below, or %s on a home speaks to its monster, on a building or a landmark moves it. %s or %s moves the view, %s" % [UiTheme.key_text(&"inner_place"), keys, UiTheme.key_text(&"camera_drag"), zoom]
 	var place := UiTheme.key_text(&"inner_place")
+	var turn := UiTheme.key_text(&"inner_rotate")
+	var text := "Build: %s lifts a thing, %s turns the Heart, a spring, a Bend or a Fork, %s on a home says who lives there. %s or %s moves the view, %s" % [
+			place, turn, UiTheme.key_text(&"inner_talk"), keys, UiTheme.key_text(&"camera_drag"), zoom]
 	match _tool.kind:
 		"land":
-			text = "Land: choose a piece below; %s lays it touching the land, %s turns it." % [place, UiTheme.key_text(&"inner_rotate")]
+			text = "Land: choose a piece below; %s lays it touching the land, %s turns it." % [place, turn]
 		"ground":
 			text = "Ground: %s, held, paints %s." % [place, _ground_def(_tool.id).name]
-		"array":
-			text = "Array of %s: %s on one corner, then on the opposite one (%d to %d squares a side); on an anchor it raises the grade." % [
-					_zone_def(_tool.id).name, place, ARRAY_MIN, ARRAY_MAX]
-			if _zone_def(_tool.id).element != &"":
-				text += " Grade %d is part of what a second build needs." % HIGH_GRADE
 		"home":
-			text = "Home: %s on 8 or more connected Kin or Element squares. On a home, choose residents, catch up or expand." % place
-		"landmark":
-			text = "Landmark: %s lays the %s on a home without one. That of its Kin is part of what a second build needs." % [place, _landmark_def(_tool.id).name]
+			text = "Home: %s lays one for one monster, or on a home says who lives there." % place
+		"qi":
+			text = "Qi: choose below; %s lays it, %s turns it. Bends, Forks and Lanterns lie on the vein, a %s stands beside a home." % [place, turn, QiGardenRules.THING_WORD]
+		"find":
+			text = "Find: three things the overworld might give. Take one." if _tool.id == "" else "Which source becomes stronger?"
 		"building":
-			text = "Building: choose a blueprint below; %s lays the %s and uses it up." % [place, _building_def(_tool.id).name]
-			if _tool.id == "heart":
-				text = "Building: %s moves the Heart of the World." % place
-			elif _tool.id in IDLE:
-				text = "%s lays the %s. It gives a monster nothing yet." % [place, _building_def(_tool.id).name]
+			text = "Building: choose a blueprint below; %s lays the %s and uses it up." % [place, def_of(_tool.id).name]
+			if _tool.id in IDLE:
+				text += " It gives a monster nothing yet."
 		"move":
-			text = "Move: %s sets the %s down in its new place; what it helps keeps its help where it still fits." % [place, _thing_def(_held).name]
+			text = "Move: %s sets the %s down%s." % [place, _name_of(_held), ", on another home the two change places" if _held.id == "home" else ""]
 		"deco":
-			var turn := ", %s turns it" % UiTheme.key_text(&"inner_rotate") if _building_def(_tool.id).has("turn") else ""
-			text = "Decoration: %s lays the %s%s." % [place, _building_def(_tool.id).name, turn]
-			if _building_def(_tool.id).has("edge"):
-				text = "Decoration: %s near a line between two squares sets the %s on it." % [place, _building_def(_tool.id).name]
+			text = "Decoration: %s lays the %s%s." % [place, def_of(_tool.id).name, ", %s turns it" % turn if def_of(_tool.id).has("turn") else ""]
+			if def_of(_tool.id).has("edge"):
+				text = "Decoration: %s near a line between two squares sets the %s on it." % [place, def_of(_tool.id).name]
 	if _tool.kind == "move":
 		text += "  %s or %s leaves it where it is." % [UiTheme.key_text(&"inner_remove"), UiTheme.key_text(&"pause")]
 	elif _tool.kind != "":
@@ -540,21 +567,88 @@ func _sync_tool() -> void:
 	_tool_label.text = text if _building else "%s or a click walks, %s" % [keys, zoom]
 	for c in _offers_box.get_children():
 		c.queue_free()
-	_offers_box.visible = _tool.kind == "land" or _has_blueprints(_tool.kind, _tool.id)
-	if _has_blueprints(_tool.kind, _tool.id):
-		for i in _hand[_tool.id].size():
-			_offers_box.add_child(_blueprint_button(i))
-		var others := Button.new()
-		others.text = "Others\n(test)"
-		others.focus_mode = Control.FOCUS_NONE
-		others.pressed.connect(func() -> void:
-			_hand.erase(_tool.id)
-			_choose(_tool.kind, _tool.id))
-		_offers_box.add_child(others)
-	if _tool.kind == "land":
-		for i in _offers.size():
-			_offers_box.add_child(_offer_button(i))
+	_offers_box.visible = _tool.kind in ["land", "qi", "find"] or _has_blueprints(_tool.kind)
+	match _tool.kind:
+		"home", "building":
+			for i in _hand[_tool.id].size():
+				_offer_text(InnerFengShui.wishes_text({id = _tool.id, wishes = _hand[_tool.id][i], own = {}}), i == _blueprint, func() -> void:
+					_blueprint = i
+					_sync_tool())
+			if _tool.kind == "building":
+				_offer_text("Others\n(test)", false, func() -> void:
+					_hand.erase(_tool.id)
+					_choose(_tool.kind, _tool.id))
+		"land":
+			for i in _offers.size():
+				_offers_box.add_child(_offer_button(i))
+		"qi":
+			_offer_qi()
+		"find":
+			_offer_finds()
 	_cursor.queue_redraw()
+
+
+## A button with words among what the tool offers.
+func _offer_text(text: String, chosen: bool, act: Callable) -> Button:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.toggle_mode = true
+	b.button_pressed = chosen
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT if text.begins_with("+ ") else HORIZONTAL_ALIGNMENT_CENTER
+	b.text = text
+	b.pressed.connect(act)
+	_offers_box.add_child(b)
+	return b
+
+
+## The pieces of the vein, the Qi Relics and the springs at hand.
+func _offer_qi() -> void:
+	var ways: Array[Dictionary] = []
+	for key: Variant in _owned:
+		ways.append({thing = {id = "piece", kind = key, turn = 0} if key is int else {id = key}, left = _left(key)})
+	for spring in _springs:
+		ways.append({thing = spring, left = 1})
+	for way in ways:
+		var b := _offer_text("%s\n%d left" % [_name_of(way.thing), way.left], is_same(way.thing, _qi_hand) or _key_of(way.thing) != null and str(_key_of(way.thing)) == str(_key_of(_qi_hand)), func() -> void:
+			_qi_hand = way.thing
+			_sync_tool())
+		b.disabled = way.left < 1
+
+
+func _offer_finds() -> void:
+	if _tool.id == "":
+		for find: Dictionary in _finds:
+			_offer_text(InnerFengShui.find_text(find), false, _take_find.bind(find)).custom_minimum_size.x = 300
+		return
+	for source in _things.filter(func(t: Dictionary) -> bool: return t.has("strength")) + _springs:
+		_offer_text("%s\n%d → %d" % [_name_of(source), source.strength, source.strength + InnerFengShui.MORE], false, func() -> void:
+			source.strength += InnerFengShui.MORE
+			_found("The %s is stronger." % _name_of(source)))
+
+
+func _take_find(find: Dictionary) -> void:
+	match find.kind:
+		"strength":
+			_choose("find", "strength")
+			return
+		"spring":
+			_springs.append(_new_spring(find.n))
+		"piece":
+			_gain(find.n)
+		"relic":
+			_gain(find.id)
+	_found("Found: " + InnerFengShui.find_text(find).replace("\n", ", "))
+
+
+func _found(text: String) -> void:
+	_finds = []
+	_choose("", "")
+	_say(text)
+	_save()
+
+
+func _new_spring(element: int, turn := 0) -> Dictionary:
+	return {id = "spring", element = element, strength = InnerFengShui.SPRING, turn = turn}
 
 
 ## A button showing piece `i` of the offer.
@@ -580,31 +674,47 @@ func _offer_button(i: int) -> Button:
 	return b
 
 
-## A blueprint at hand as a card: its wishes.
-func _blueprint_button(i: int) -> Button:
-	var b := Button.new()
-	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size.x = 330
-	b.toggle_mode = true
-	b.button_pressed = i == _blueprint
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.text = "\n".join(_hand[_tool.id][i].map(func(w: Dictionary) -> String: return InnerFengShui.text(self, w)))
-	b.pressed.connect(func() -> void:
-		_blueprint = i
-		_sync_tool())
-	return b
+## Whether the tool lays from a blueprint: a home and every building.
+func _has_blueprints(kind: String) -> bool:
+	return kind in ["home", "building"]
 
 
-## Whether the tool lays a building from a blueprint: every one but the Heart.
-func _has_blueprints(kind: String, id: String) -> bool:
-	return kind == "building" and id != "heart"
+# ---------------------------------------------------------------- what is at hand
+
+## What a thing of limited number is counted by in `_owned`: the kind of a piece, the id of a Qi Relic; else null.
+static func _key_of(thing: Dictionary) -> Variant:
+	if thing.get("id", "") == "piece":
+		return thing.kind
+	return thing.id if QiGardenRules.THINGS.has(thing.get("id", "")) else null
 
 
-## Draws blueprints of building `id` until HAND are there; in the game they are found, won or bought.
+func _gain(key: Variant) -> void:
+	_owned[key] = _owned.get(key, 0) + 1
+
+
+## How many of those owned are not laid.
+func _left(key: Variant) -> int:
+	return _owned.get(key, 0) - _things.filter(func(t: Dictionary) -> bool: return str(_key_of(t)) == str(key)).size()
+
+
+## What a home laid brings: from the second on a Fork or a Bend by turns, if there were never so many before, and the Qi
+## Relic it likes if there is none.
+func _home_brings(home: Dictionary) -> void:
+	var homes := _homes().size()
+	if homes > _most_homes:
+		_most_homes = homes
+		if homes > 1:
+			_gain(QiVeinRules.FORK if homes % 2 == 0 else QiVeinRules.BEND)
+	for wish: Dictionary in home.wishes:
+		if wish.good and wish.kind == "thing" and not _owned.has(wish.id):
+			_gain(wish.id)
+
+
+## Draws blueprints of building `id` until HAND are there, in the game found, won or bought; of a home one.
 func _fill_hand(id: String) -> void:
 	var hand: Array = _hand.get_or_add(id, [])
-	while hand.size() < HAND:
-		hand.append(InnerFengShui.roll(_building_def(id), _rng))
+	while hand.size() < (1 if id == "home" else HAND):
+		hand.append(InnerFengShui.roll(def_of(id), _rng, _homes().is_empty()))
 
 
 ## A label on a plate of its own; the plate is its parent.
@@ -667,6 +777,8 @@ func _show_view(build: bool) -> void:
 	else:
 		_place_camera()
 	_overlay.queue_redraw()
+	_stream.visible = not build
+	_stream.show_vein(_look().vein)
 
 
 ## The land with room round it, in pixels of the world.
@@ -723,6 +835,7 @@ func _zoom(factor: float) -> void:
 
 func _process(delta: float) -> void:
 	_cursor.queue_redraw()
+	_signs.queue_redraw()
 	_show_ghosts()
 	_info.text = _info_at(_hovered()) if _building and not _over_ui() else ""
 	_info.get_parent_control().visible = _info.text != ""
@@ -743,10 +856,9 @@ func _process(delta: float) -> void:
 		if dir != Vector2.ZERO and _walker.walk(dir, delta):
 			_player.position = Glide.on_pixels(_walker.pos * _t * _walk_zoom, get_viewport()) / _walk_zoom
 		_place_camera(delta)
-	for h in _homes:
-		for m: Dictionary in h.monsters:
-			if not m.roam.is_empty():
-				Roamer.roam(m.roam, delta, _rng, _t, func(p: Vector2, _w: Dictionary) -> bool: return _roomy(h, p))
+	for h in _homes():
+		if not h.own.is_empty() and not h.roam.is_empty():
+			Roamer.roam(h.roam, delta, _rng, _t, func(p: Vector2, _w: Dictionary) -> bool: return _roomy(h, p))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -775,30 +887,41 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _building and event is InputEventMouseMotion and Input.is_action_pressed(&"camera_drag"):
 		_build_mid -= (event as InputEventMouseMotion).relative / _build_scale
 		_place_camera()
-	elif event.is_action_pressed(&"inner_rotate") and _tool.kind == "deco" and _building_def(_tool.id).has("turn"):
-		_tool.id = _building_def(_tool.id).turn
+	elif event.is_action_pressed(&"inner_talk"):
+		var there := _thing_at(_hovered())
+		if there.get("id", "") == "heart":
+			_open_heart()
+		elif there.get("id", "") == "home":
+			_open_residents(there)
+	elif event.is_action_pressed(&"inner_rotate") and _tool.kind == "deco" and def_of(_tool.id).has("turn"):
+		_tool.id = def_of(_tool.id).turn
 		_cursor.queue_redraw()
 	elif event.is_action_pressed(&"inner_rotate") and _tool.kind == "land":
 		_turns = (_turns + 1) % 4
+	elif event.is_action_pressed(&"inner_rotate") and _building:
+		var turned := _thing_at(_hovered()) if _tool.kind != "move" else _held
+		if not turned.has("turn"):
+			turned = _carried()
+		if turned.has("turn"):
+			_turn(turned)
 	elif event.is_action_pressed(&"inner_place") and _tool.kind != "":
 		_place(_hovered())
 	elif event.is_action_pressed(&"inner_place") and _building:
-		_speak_at(_hovered())
+		if not _thing_at(_hovered()).is_empty():
+			_take_up(_thing_at(_hovered()))
 	elif event.is_action_released(&"inner_place"):
 		_painting = false
 	elif event.is_action_pressed(&"inner_remove") and _building:
-		if _array_from.x >= 0 or not _held.is_empty() or not _remove(_hovered()):
+		if not _held.is_empty() or not _remove(_hovered()):
 			_drop_tool()
 	else:
 		return
 	get_viewport().set_input_as_handled()
 
 
-## Back to the pointer; an array begun is dropped first.
+## Back to the pointer.
 func _drop_tool() -> void:
-	if _array_from.x >= 0:
-		_array_from = Vector2i(-1, -1)
-	elif _tool.kind != "":
+	if _tool.kind != "":
 		_choose("", "")
 
 
@@ -818,36 +941,18 @@ func _place(c: Vector2i) -> void:
 			_lay_piece(c)
 		"ground":
 			_painting = true
-		"array":
-			var old := _anchor_at(c)
-			if _array_from.x < 0 and old >= 0:
-				_arrays[old].grade = mini(_arrays[old].grade + 1, GRADES)
-				_say("%s array of grade %d." % [_zone_def(_arrays[old].zone).name, _arrays[old].grade])
-				_save()
-			elif _array_from.x < 0 or _array_from == c:
-				if _is_land(c):
-					_array_from = c
-			else:
-				_lay_array(_tool.id, _span(_array_from, c), false)
-				_array_from = Vector2i(-1, -1)
-		"home":
-			var at := _home_at(c)
-			if at >= 0:
-				_open_species(at)
-			else:
-				_lay_home(c)
-		"landmark":
-			_lay_landmark(_tool.id, c, false)
-		"deco" when _building_def(_tool.id).has("edge"):
+		"home" when _thing_at(c).get("id", "") == "home":
+			_open_residents(_thing_at(c))
+		"deco" when def_of(_tool.id).has("edge"):
 			var e := _hovered_edge()
 			_lay_fence(e.at, e.flat, false)
-		"building", "deco":
-			_place_building(_tool.id, _corner(_tool.id, c))
+		"home", "building", "deco", "qi":
+			_lay(c)
 		"move":
-			_set_down(_place_for(_held, c))
+			_set_down(c)
 
 
-## Takes away what is under `c`: a building, a landmark, an array by an anchor, a home.
+## Takes away what is under `c`: a fence or a thing. What is counted or a blueprint is at hand again.
 func _remove(c: Vector2i) -> bool:
 	var e := _hovered_edge()
 	var f := _fence_at(e.at, e.flat)
@@ -856,40 +961,23 @@ func _remove(c: Vector2i) -> bool:
 		_fences.remove_at(f)
 		_save()
 		return true
-	var b := _building_at(c)
-	if b != {}:
-		if b.id == "heart":
-			_say("The Heart always stands; choose it below to move it.")
-			return true
-		b.node.queue_free()
-		_buildings.erase(b)
-		if not b.wishes.is_empty():               # its blueprint comes back, with the same wishes
-			var hand: Array = _hand.get_or_add(b.id, [])
-			hand.push_front(b.wishes)
-			hand.resize(mini(hand.size(), HAND_MOST))
-			_sync_tool()
-	elif _landmark_at(c) >= 0:
-		var i := _landmark_at(c)
-		_landmarks[i].node.queue_free()
-		_landmarks.remove_at(i)
-	elif _anchor_at(c) >= 0:
-		var i := _anchor_at(c)
-		for n: Node in _arrays[i].nodes:
-			n.queue_free()
-		_arrays[i].sky.queue_free()
-		_arrays.remove_at(i)
-	elif _home_at(c) >= 0:
-		var i := _home_at(c)
-		var landmark := _landmark_of(i)
-		if landmark >= 0:
-			_landmarks[landmark].node.queue_free()
-			_landmarks.remove_at(landmark)
-		while not _homes[i].monsters.is_empty():
-			_send_away(_homes[i], 0)
-		_homes.remove_at(i)
-	else:
+	var t := _thing_at(c)
+	if t.is_empty():
 		return false
-	_overlay.queue_redraw()
+	if t.id == "heart":
+		_say("The Heart always stands; it can only be moved.")
+		return true
+	if t.id == "home":
+		_send_away(t)
+	_drop(t)
+	if t.id == "spring":
+		_springs.append(_bare(t))
+	elif not t.wishes.is_empty():                # its blueprint comes back, with the same wishes
+		var hand: Array = _hand.get_or_add(t.id, [])
+		hand.push_front(t.wishes)
+		if t.id != "home":
+			hand.resize(mini(hand.size(), HAND_MOST))
+	_sync_tool()
 	_save()
 	return true
 
@@ -931,8 +1019,8 @@ func _fits_fence(at: Vector2i, flat: bool) -> bool:
 	var on_land := func(c: Vector2i) -> bool: return _is_land(c) and _ground_index(c) != WATER
 	if not on_land.call(at) and not on_land.call(other):
 		return false
-	var building := _building_at(at)
-	if building != {} and building == _building_at(other):
+	var building := _thing_at(at)
+	if building != {} and building == _thing_at(other):
 		return false
 	return _fence_at(at, flat) < 0 and not _tamer_on_base(_fence_base(at, flat))
 
@@ -944,9 +1032,9 @@ func _lay_fence(at: Vector2i, flat: bool, quiet: bool) -> void:
 		return
 	var node: Node2D
 	if flat:
-		node = _picture_node(Vector2i.ONE, _picture("deco_fence", Vector2(FENCE_WIDE, 0.1), 0.7, _building_def("fence").color), at + Vector2i.UP, FENCE_WIDE)
+		node = _picture_node(Vector2i.ONE, _picture("deco_fence", Vector2(FENCE_WIDE, 0.1), 0.7, def_of("fence").color), at + Vector2i.UP, FENCE_WIDE)
 	else:
-		node = _picture_node(Vector2i.ONE, _picture("deco_fence_side", Vector2(0.1, 1.0), 0.7, _building_def("fence").color), at,
+		node = _picture_node(Vector2i.ONE, _picture("deco_fence_side", Vector2(0.1, 1.0), 0.7, def_of("fence").color), at,
 				FENCE_WIDE if _has_picture("deco_fence_side") else 0.1)
 		node.position.x -= _t / 2.0
 		# Sorted by its upper end, so that the post of a line across lies over it at a corner.
@@ -960,11 +1048,6 @@ func _lay_fence(at: Vector2i, flat: bool, quiet: bool) -> void:
 
 func _tamer_on_base(r: Rect2) -> bool:
 	return _walker != null and r.intersects(Walker.box(_walker.pos))
-
-
-## The rectangle of squares from `a` to `b`, both in it.
-func _span(a: Vector2i, b: Vector2i) -> Rect2i:
-	return Rect2i(a, Vector2i.ONE).merge(Rect2i(b, Vector2i.ONE))
 
 
 # ---------------------------------------------------------------- land
@@ -1046,224 +1129,47 @@ func _ground_index(c: Vector2i) -> int:
 	return _ground_layer.get_cell_atlas_coords(c).x if _is_land(c) else -1
 
 
-## The Kin whose ground lies on `c`, or empty.
-func _kin_on(c: Vector2i) -> StringName:
-	var g := _ground_index(c)
-	return GROUNDS[g].kin if g >= 0 else &""
-
-
-## Lays the chosen ground on `c`: not under a home, nor water under what stands or the tamer.
+## Lays the chosen ground on `c`: no water under what stands or the tamer.
 func _lay_ground(c: Vector2i) -> void:
 	var g := _ground_def(_tool.id)
-	if g == {} or not _is_land(c) or _ground_index(c) == GROUNDS.find(g) or _home_at(c) >= 0:
+	if g == {} or not _is_land(c) or _ground_index(c) == GROUNDS.find(g):
 		return
-	if GROUNDS.find(g) == WATER and (_blocked(c) or _tamer_on(Rect2i(c, Vector2i.ONE))):
+	if GROUNDS.find(g) == WATER and (_thing_at(c).get("id", "piece") != "piece" or _tamer_on(Rect2i(c, Vector2i.ONE))):
 		return
 	_ground_layer.set_cell(c, 0, Vector2i(GROUNDS.find(g), 0))
 	_ground.set_ground(c, GROUNDS.find(g))
 	_save()
 
 
-# ---------------------------------------------------------------- arrays and zones
-
-## The frame of a zone over `r` in pixels: it runs through the bases of its four anchors, so that it starts at them.
-func _zone_box(r: Rect2i) -> Rect2:
-	var from := Vector2(r.position.x + 0.5, r.position.y + 0.9 - ANCHOR_BASE.y / 2.0) * _t
-	var to := Vector2(r.end.x - 0.5, r.end.y - 1.0 + 0.9 - ANCHOR_BASE.y / 2.0) * _t
-	return Rect2(from, to - from)
-
-
-## Lays an array of `zone` over `r`, its anchors on the four corners.
-func _lay_array(zone: String, r: Rect2i, quiet: bool, grade := 1) -> void:
-	var why := _array_fault(r)
-	if why != "":
-		if not quiet:
-			_say(why)
-		return
-	var a := {zone = zone, grade = grade, rect = r, nodes = [], sky = InnerSky.make(zone, _zone_def(zone).color, _zone_box(r), _t)}
-	_stage.add_child(a.sky)
-	for c in _corners(r):
-		var n := _picture_node(Vector2i.ONE, _picture("array_anchor", Vector2(ANCHOR_WIDE, ANCHOR_WIDE), HIGH.anchor, Color(0.7, 0.7, 0.68)), c, ANCHOR_WIDE)
-		n.modulate = Color.WHITE.lerp(_zone_def(zone).color, ANCHOR_TINT)
-		a.nodes.append(n)
-		_stage.add_child(n)
-	_arrays.append(a)
-	_overlay.queue_redraw()
-	if not quiet:
-		_save()
-
-
-## Why an array cannot lie over `r`, or "".
-func _array_fault(r: Rect2i) -> String:
-	if mini(r.size.x, r.size.y) < ARRAY_MIN or maxi(r.size.x, r.size.y) > ARRAY_MAX:
-		return "An array spans %d to %d squares a side." % [ARRAY_MIN, ARRAY_MAX]
-	for a in _arrays:
-		if (a.rect as Rect2i).intersects(r):
-			return "The zones of two arrays never overlap."
-	for c in _corners(r):
-		if not _is_land(c) or _blocked(c) or _home_at(c) >= 0 or _ground_index(c) == WATER or _tamer_on(Rect2i(c, Vector2i.ONE)):
-			return "An anchor needs a free square of land, outside a home and the water."
-	return ""
-
-
-func _corners(r: Rect2i) -> Array[Vector2i]:
-	return [r.position, Vector2i(r.end.x - 1, r.position.y), r.end - Vector2i.ONE, Vector2i(r.position.x, r.end.y - 1)]
-
-
-## The id of the zone over `c`, or "".
-func _zone_at(c: Vector2i) -> String:
-	for a in _arrays:
-		if (a.rect as Rect2i).has_point(c) and _is_land(c):
-			return a.zone
-	return ""
-
-
-## The grade of the array over `c`, 0 where there is none.
-func _grade_at(c: Vector2i) -> int:
-	for a in _arrays:
-		if (a.rect as Rect2i).has_point(c):
-			return a.grade
-	return 0
-
-
-func _anchor_at(c: Vector2i) -> int:
-	for i in _arrays.size():
-		if _corners(_arrays[i].rect).has(c):
-			return i
-	return -1
-
-
 # ---------------------------------------------------------------- homes
 
-## The squares of the home that would be marked from `c`: all connected free squares of the ground of one Kin and
-## the zone of one Element, if they are HOME_SIZE or more; else of the ground alone; else of the zone alone. Empty
-## where none fits.
-func _home_from(c: Vector2i) -> Array[Vector2i]:
-	var none: Array[Vector2i] = []
-	if not _is_land(c) or _blocked(c) or _home_at(c) >= 0:
-		return none
-	var kin := _kin_on(c)
-	var zone := _zone_at(c)
-	var element: StringName = _zone_def(zone).element if zone != "" else &""
-	var tries: Array[Callable] = []
-	if kin != &"" and element != &"":
-		tries.append(func(s: Vector2i) -> bool: return _kin_on(s) == kin and _zone_at(s) == zone)
-	if kin != &"":
-		tries.append(func(s: Vector2i) -> bool: return _kin_on(s) == kin)
-	if element != &"":
-		tries.append(func(s: Vector2i) -> bool: return _zone_at(s) == zone)
-	for ok in tries:
-		var found := _gather([c], ok)
-		if found.size() >= HOME_SIZE:
-			return found
-	return none
+## Whether two can hatch here: a Pagoda touches this home and another, and somebody lives in both.
+func _can_hatch(home: Dictionary) -> bool:
+	return _partner(home) != {}
 
 
-## The squares `from` and every free square from them outward, each touching one before it by an edge and passing `ok`.
-func _gather(from: Array[Vector2i], ok: Callable) -> Array[Vector2i]:
-	var out: Array[Vector2i] = from.duplicate()
-	var seen := {}
-	for s in from:
-		seen[s] = true
-	var head := 0
-	while head < out.size():
-		var s := out[head]
-		head += 1
-		for d in Walker.DIRS:
-			var n := s + d
-			if not seen.has(n) and _is_land(n) and not _blocked(n) and _home_at(n) < 0 and ok.call(n):
-				seen[n] = true
-				out.append(n)
-	return out
+## Who lives in the other home at a Pagoda beside `home`, or {}.
+func _partner(home: Dictionary) -> Dictionary:
+	if home.own.is_empty():
+		return {}
+	for pagoda in _things.filter(func(t: Dictionary) -> bool: return t.id == "pagoda"):
+		var around := _homes().filter(func(h: Dictionary) -> bool: return not h.own.is_empty() and _touch(pagoda, h))
+		if around.any(func(h: Dictionary) -> bool: return is_same(h, home)) and around.size() > 1:
+			return around.filter(func(h: Dictionary) -> bool: return not is_same(h, home))[0].own
+	return {}
 
 
-func _lay_home(c: Vector2i, quiet := false) -> void:
-	var squares := _home_from(c)
-	if squares.is_empty():
-		_say("A home needs 8 or more connected free squares of a Kin's ground or of an Element's zone.")
-		return
-	_homes.append({squares = squares, monsters = []})
-	_overlay.queue_redraw()
-	if not quiet:
-		_save()
-		_open_species(_homes.size() - 1)
+func _touch(a: Dictionary, b: Dictionary) -> bool:
+	var r := _rect_of(b)
+	return QiVeinRules.ring({at = a.at, size = def_of(a.id).size}).any(func(c: Vector2i) -> bool: return r.has_point(c))
 
 
-## The squares home `h` would have if it took all free ones that join it and are as it is: of its Kin's ground, in its
-## Element's zone.
-func _larger(h: Dictionary) -> Array[Vector2i]:
-	var kin := _home_kin(h)
-	var zone := _home_zone(h)
-	var squares: Array[Vector2i] = []
-	squares.assign(h.squares)
-	if kin == &"" and zone == "":
-		return squares
-	return _gather(squares, func(s: Vector2i) -> bool: return (kin == &"" or _kin_on(s) == kin) and (zone == "" or _zone_at(s) == zone))
+func _hatch(home: Dictionary) -> void:
+	_pasture.append(Growth.fresh([home.own, _partner(home)][_rng.randi_range(0, 1)].species, _rng))
 
 
-func _home_at(c: Vector2i) -> int:
-	for i in _homes.size():
-		if (_homes[i].squares as Array).has(c):
-			return i
-	return -1
-
-
-## The Kin of a home's ground, if all its squares lie on it; else empty.
-func _home_kin(h: Dictionary) -> StringName:
-	var kin := _kin_on(h.squares[0])
-	for s: Vector2i in h.squares:
-		if _kin_on(s) != kin:
-			return &""
-	return kin
-
-
-## The Element zone of a home, if all its squares lie in it; else "".
-func _home_zone(h: Dictionary) -> String:
-	var zone := _zone_at(h.squares[0])
-	for s: Vector2i in h.squares:
-		if _zone_at(s) != zone:
-			return ""
-	return zone if zone != "" and _zone_def(zone).element != &"" else ""
-
-
-## The landmark standing on home `i`, or -1.
-func _landmark_of(i: int) -> int:
-	for n in _landmarks.size():
-		if _landmark_home(Rect2i(_landmarks[n].at, Vector2i(2, 2))) == i:
-			return n
-	return -1
-
-
-## How many monsters home `h` holds: one for every HOME_SIZE squares.
-func _room_of(h: Dictionary) -> int:
-	return (h.squares as Array).size() / HOME_SIZE
-
-
-## Who lives in another home than `i`: [home, which of its monsters] each.
-func _elsewhere(i: int) -> Array:
-	var out := []
-	for n in _homes.size():
-		if n != i:
-			for k in _homes[n].monsters.size():
-				out.append([n, k])
-	return out
-
-
-## Test hatch from a pair sharing a home beside a Pagoda.
-const HATCH := 5000
-
-
-func _can_hatch(h: Dictionary) -> bool:
-	return h.monsters.size() >= 2 and _buildings.any(func(b: Dictionary) -> bool:
-		return b.id == "pagoda" and _touches(Rect2i(b.at, _building_def(b.id).size), h))
-
-
-func _hatch(h: Dictionary) -> void:
-	_pasture.append(Growth.fresh(h.monsters[_rng.randi_range(0, 1)].own.species, _rng))
-
-
-## A fitting home brings its residents to the last step before their next breakthrough. The breakthrough and
-## all the choices earned along the way are still the player's to make.
+## A positive home brings its monster to the last step before its next breakthrough. The breakthrough and all the choices
+## earned along the way are still the player's to make.
 func _catch_up_rank() -> int:
 	return maxi(0, (Growth.stage_of(_tamer) - 1) * NxContent.STEPS - 1)
 
@@ -1272,132 +1178,117 @@ func _catch_up_text() -> String:
 	return "Catch up to " + Growth.rank_of({rank = _catch_up_rank()})
 
 
-func _learners(h: Dictionary) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	var kin := _home_kin(h)
-	var zone := _home_zone(h)
-	for m: Dictionary in h.monsters:
-		var sp := NxContent.species(m.own.species)
-		if m.own.rank < _catch_up_rank() and (sp.kin == kin or zone != "" and sp.element == _zone_def(zone).element):
-			out.append(m.own)
-	return out
+## Whether who lives in `home` can catch up: the home is positive and it is behind.
+func _learns(home: Dictionary) -> bool:
+	return not home.own.is_empty() and home.own.rank < _catch_up_rank() and _is_positive(home)
 
 
-## Opens the list of home `i`: to make it larger; who lives there, to be sent to the pasture; who comes from there or
-## from another home; and a new monster of every species, those it fits first.
-func _open_species(i: int) -> void:
-	_choosing = i
-	var h := _homes[i]
-	var kin := _home_kin(h)
-	var zone := _home_zone(h)
-	var element: StringName = _zone_def(zone).element if zone != "" else &""
+## Opens the list of a home: who lives there, to speak to or to be sent to the pasture; who comes from there or from
+## another home; and a new monster of every species, those first whose Element flows beside it.
+func _open_residents(home: Dictionary) -> void:
+	_choosing = home
+	var menu := _species_menu
+	menu.clear()
+	if not home.own.is_empty():
+		menu.add_separator(Growth.name_of(home.own))
+		menu.add_item("Its tree", OPEN_CARD)
+		if _learns(home):
+			menu.add_item(_catch_up_text(), CATCH_UP)
+		if _can_hatch(home):
+			menu.add_item("Hatch to pasture (test)", HATCH)
+		menu.add_item("To the pasture", SEND_AWAY)
+	menu.add_separator("From the pasture")
+	for k in _pasture.size():
+		var g := _pasture[k]
+		menu.add_item("%s  (%s, %s, %s, %d choices left)" % [Growth.name_of(g), _element_name(g.species), NxContent.TALENT_NAMES[g.talent - 1], Growth.rank_of(g), Growth.left(g)], FROM_PASTURE + k)
+	var others := _elsewhere(home)
+	if not others.is_empty():
+		menu.add_separator("From another home" + ("" if home.own.is_empty() else ": the two change places"))
+	for k in others.size():
+		menu.add_item("%s  (%s)" % [Growth.name_of(others[k].own), _place_of(others[k].own).trim_prefix("Home: ")], FROM_HOME + k)
+	var beside := {}
+	var qi := _look()
+	for c in QiVeinRules.ring({at = home.at, size = def_of("home").size}):
+		if qi.vein.cells.has(c):
+			beside[qi.vein.cells[c].element] = true
 	var rows: Array = []
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		rows.append([int(sp.kin == kin) + int(element != &"" and sp.element == element), sp.display_name, sp])
-	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0] or (a[0] == b[0] and a[1] < b[1]))
-	_species_menu.clear()
-	var room := _room_of(h)
-	_species_menu.add_separator("%d squares, %d of %d monsters" % [h.squares.size(), h.monsters.size(), room])
-	var more := _larger(h).size()
-	if more > h.squares.size():
-		_species_menu.add_item("Make it larger: %d squares" % more, LARGER)
-	var learners := _learners(h)
-	if not learners.is_empty():
-		_species_menu.add_item("%s · %d eligible" % [_catch_up_text(), learners.size()], CATCH_UP)
-	for k in h.monsters.size():
-		_species_menu.add_item("To the pasture: %s" % Growth.name_of(h.monsters[k].own), SEND_AWAY + k)
-	if _can_hatch(h):
-		_species_menu.add_item("Hatch to pasture (test)", HATCH)
-	_species_menu.add_separator("From the pasture")
-	# a home for one swaps its monster; a full larger one first sends one away
-	var full: bool = room > 1 and h.monsters.size() >= room
-	for k in _pasture.size():
-		var g := _pasture[k]
-		_species_menu.add_item("%s  (%s, %s, %d choices left)" % [Growth.name_of(g), NxContent.TALENT_NAMES[g.talent - 1], Growth.rank_of(g), Growth.left(g)], FROM_PASTURE + k)
-		_species_menu.set_item_disabled(_species_menu.item_count - 1, full)
-	var others := _elsewhere(i)
-	if not others.is_empty():
-		_species_menu.add_separator("From another home" + ("" if room > 1 or h.monsters.is_empty() else ": the two change places"))
-	for k in others.size():
-		var g: Dictionary = _homes[others[k][0]].monsters[others[k][1]].own
-		_species_menu.add_item("%s  (%s)" % [Growth.name_of(g), _place_of(g).trim_prefix("Home: ")], FROM_HOME + k)
-		_species_menu.set_item_disabled(_species_menu.item_count - 1, full)
-	_species_menu.add_separator("A new monster (test)")
+		rows.append([beside.has(InnerFengShui.element_of({id = "home", own = {species = id}})), sp.display_name, sp])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[0] and not b[0] or (a[0] == b[0] and a[1] < b[1]))
+	menu.add_separator("A new monster (test)")
 	for n in rows.size():
 		var sp: NxMonster = rows[n][2]
-		var marks := ("Kin ✓  " if sp.kin == kin else "") + ("Element ✓" if element != &"" and sp.element == element else "")
-		_species_menu.add_item("%s  (%s, %s)  %s" % [sp.display_name, _kin_name(sp.kin), _kin_name(sp.element) if sp.element != &"" else "no Element", marks], n)
-		var at := _species_menu.item_count - 1
-		_species_menu.set_item_metadata(at, sp.id)
-		_species_menu.set_item_disabled(at, full)
-	_species_menu.position = Vector2i(get_viewport().get_mouse_position()) + Vector2i(12, 12)
-	_species_menu.reset_size()
-	_species_menu.popup()
+		menu.add_item("%s  (%s, %s)%s" % [sp.display_name, _kin_name(sp.kin), _element_name(sp.id), "  its vein is here ✓" if rows[n][0] else ""], n)
+		menu.set_item_metadata(menu.item_count - 1, sp.id)
+	menu.position = Vector2i(get_viewport().get_mouse_position()) + Vector2i(12, 12)
+	menu.reset_size()
+	menu.popup()
 
 
 func _species_chosen(id: int) -> void:
-	if _choosing < 0 or _choosing >= _homes.size():
+	var home := _choosing
+	if id == OPEN_CARD:
+		_card.open(home.own)
 		return
-	var h := _homes[_choosing]
-	if id == HATCH:
-		_hatch(h)
+	elif id == HATCH:
+		_hatch(home)
 	elif id == CATCH_UP:
-		for g in _learners(h):
-			g.rank = _catch_up_rank()
-	elif id == LARGER:
-		h.squares = _larger(h)
-		_overlay.queue_redraw()
+		if _learns(home):
+			home.own.rank = _catch_up_rank()
+	elif id == SEND_AWAY:
+		_send_away(home)
 	elif id >= FROM_HOME:
-		var from: Array = _elsewhere(_choosing)[id - FROM_HOME]
-		_move_home(_homes[from[0]], from[1], h)
-	elif id >= SEND_AWAY and id < FROM_PASTURE:
-		_send_away(h, id - SEND_AWAY)
+		var from: Dictionary = _elsewhere(home)[id - FROM_HOME]
+		var other: Dictionary = home.own
+		_settle(home, from.own)
+		_settle(from, other)
 	else:
 		var who: Dictionary
 		if id >= FROM_PASTURE:
 			who = _pasture.pop_at(id - FROM_PASTURE)
 		else:
 			who = Growth.fresh(_species_menu.get_item_metadata(_species_menu.get_item_index(id)), _rng)
-		if _room_of(h) == 1 and not h.monsters.is_empty():
-			_send_away(h, 0)
-		_add_monster(h, who)
+		_send_away(home)
+		_settle(home, who)
 	_save()
 
 
-## Monster `k` of home `from` moves into home `to`; where there is room for one alone, the two change places.
-func _move_home(from: Dictionary, k: int, to: Dictionary) -> void:
-	var who: Dictionary = from.monsters[k].own
-	_free_monster(from.monsters[k])
-	from.monsters.remove_at(k)
-	if _room_of(to) == 1 and not to.monsters.is_empty():
-		var other: Dictionary = to.monsters[0].own
-		_free_monster(to.monsters[0])
-		to.monsters.clear()
-		_add_monster(from, other)
-	_add_monster(to, who)
+## Who lives in `home` goes to the pasture.
+func _send_away(home: Dictionary) -> void:
+	if not home.own.is_empty():
+		_pasture.append(home.own)
+		_settle(home, {})
 
 
-## Monster `k` of home `h` goes to the pasture.
-func _send_away(h: Dictionary, k: int) -> void:
-	_free_monster(h.monsters[k])
-	_pasture.append(h.monsters[k].own)
-	h.monsters.remove_at(k)
+## Lets `who` (`Growth`) live in `home`, in place of the one there; with {} nobody. The first of its Element brings its
+## Lantern.
+func _settle(home: Dictionary, who: Dictionary) -> void:
+	home.own = who
+	var element := InnerFengShui.element_of(home)
+	if element >= 0 and not _owned.has(QiVeinRules.LANTERN + element):
+		_gain(QiVeinRules.LANTERN + element)
+	_show_thing(home)
 
 
 ## Takes the figure of a monster off the land, with the outline that shows it behind things.
-func _free_monster(m: Dictionary) -> void:
-	if _ghost_of.has(m.node):
-		_ghost_of[m.node].queue_free()
-		_ghost_of.erase(m.node)
-	m.node.queue_free()
-
-
-## Lets the monster `who` (`Growth`) live in home `h`, on one of its free squares.
-func _add_monster(h: Dictionary, who: Dictionary) -> void:
-	if h.monsters.size() >= _room_of(h):
+func _free_figure(home: Dictionary) -> void:
+	var node: Node2D = home.get("figure")
+	if node == null:
 		return
-	var species: StringName = who.species
+	if _ghost_of.has(node):
+		_ghost_of[node].queue_free()
+		_ghost_of.erase(node)
+	node.queue_free()
+	home.figure = null
+
+
+## Puts the figure of who lives in `home` beside it.
+func _show_figure(home: Dictionary) -> void:
+	_free_figure(home)
+	if home.own.is_empty():
+		return
+	var species: StringName = home.own.species
 	var f: Node2D
 	var size: float = WorldMeasure.SIZES[WorldMeasure.SPECIES_SIZE.get(species, "medium")]
 	if BodyFigure.has_model(species):
@@ -1410,91 +1301,129 @@ func _add_monster(h: Dictionary, who: Dictionary) -> void:
 		for part: Node in f.get_children():            # a figure stands on its middle, a block on its corner
 			part.position.x -= _t / 2.0
 	_stage.add_child(f)
-	var free := _home_free(h)
-	# spread over the home, each in its own part
-	var spot: int = (2 * h.monsters.size() + 1) * free.size() / (2 * _room_of(h))
-	var square: Vector2i = free[spot] if not free.is_empty() else h.squares[0]
-	f.position = Walker.feet_of(square) * _t
+	home.figure = f
+	f.position = (Vector2(home.at) + Vector2(1.0, 2.35)) * _t          # before its door, where nothing else has room
+	var spots := QiVeinRules.ring({at = home.at, size = def_of("home").size}).map(func(c: Vector2i) -> Vector2: return Walker.feet_of(c) * _t)
+	spots.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(f.position) < b.distance_to(f.position))
+	for spot: Vector2 in spots:
+		if _roomy(home, spot):
+			f.position = spot
+			break
 	if f.has_method("face"):
 		f.face(Vector2(0, 1), true)
-	var m := {own = who, node = f, roam = {}}
+	home.roam = {}
 	if f is BodyFigure:
-		m.roam = Roamer.fresh(_rng)
-		m.roam.node = f
-	h.monsters.append(m)
+		home.roam = Roamer.fresh(_rng)
+		home.roam.node = f
 
 
-## The squares of a home not under a landmark.
-func _home_free(h: Dictionary) -> Array[Vector2i]:
-	var out: Array[Vector2i] = []
-	for s: Vector2i in h.squares:
-		if _landmark_at(s) < 0:
-			out.append(s)
-	return out
-
-
-## Whether a monster of home `h` may stand at the point `p` (pixels): on a free square of its home.
-func _roomy(h: Dictionary, p: Vector2) -> bool:
-	var c := Vector2i((p / _t).floor())
-	return (h.squares as Array).has(c) and _landmark_at(c) < 0
+## Whether who lives in `home` may stand at the point `p` (pixels): on land near its home, clear of what stands; on
+## water only one of the Aquatic Kin.
+func _roomy(home: Dictionary, p: Vector2) -> bool:
+	var at := p / _t
+	var c := Vector2i(at.floor())
+	if not Rect2(_rect_of(home)).grow(ROAM).has_point(at) or not _is_land(c):
+		return false
+	if _ground_index(c) == WATER and NxContent.species(home.own.species).kin != &"kin_aquatic":
+		return false
+	return not _solids().any(func(base: Rect2) -> bool: return base.grow(0.15).has_point(at))
 
 
 # ---------------------------------------------------------------- growing
 
-## What helps `g` now (`fits` of `Growth`). The tamer has a rise by a Pavilion that stands, and another if one has good feng
-## shui.
+## What helps `g` now (`fits` of `Growth`). The tamer has a rise by a Pavilion that stands, and another if one is positive.
 func _fits_for(g: Dictionary) -> Dictionary:
 	if Growth.is_tamer(g):
-		var pavilions := _buildings.filter(func(b: Dictionary) -> bool: return b.id == "pavilion")
-		return {harmony = int(not pavilions.is_empty()) + int(pavilions.any(_harmonic))}
+		var pavilions := _things.filter(func(t: Dictionary) -> bool: return t.id == "pavilion")
+		return {harmony = int(not pavilions.is_empty()) + int(pavilions.any(_is_positive))}
 	if g.get("heart", false):
 		return Growth.HEART_FITS
-	var out := {kin = [], elem = []}
-	var i := _home_of(g)
-	if i < 0:
-		return out
-	var h := _homes[i]
-	var sp := NxContent.species(g.species)
-	if _home_kin(h) == sp.kin:
-		out.kin.append("ground")
-	var l := _landmark_of(i)
-	if l >= 0 and StringName(_landmarks[l].kin) == sp.kin:
-		out.kin.append("landmark")
-	var zone := _home_zone(h)
-	if zone != "" and _zone_def(zone).element == sp.element:
-		out.elem.append("zone")
-		if h.squares.all(func(c: Vector2i) -> bool: return _grade_at(c) >= HIGH_GRADE):
-			out.elem.append("grade")
+	var home := _home_of(g)
+	return {home = not home.is_empty() and _is_positive(home)}
+
+
+# ---------------------------------------------------------------- feng shui
+
+## How everything stands (`InnerFengShui.look`).
+func _look() -> Dictionary:
+	return _look_at(_things, [])
+
+
+## The same with other things, or with more land; worked out once for each.
+func _look_at(things: Array, more: Array) -> Dictionary:
+	var land := _ground_layer.get_used_cells()
+	var key := hash([land.size(), more, things.map(func(t: Dictionary) -> Array:
+		return [t.id, t.at, t.wishes, t.get("turn", 0), t.get("strength", 0), t.get("element", 0), t.get("kind", 0), t.get("own", {}).get("species", "")])])
+	if not _looks.has(key):
+		if _looks.size() > 30:
+			_looks.clear()
+		_looks[key] = InnerFengShui.look(things, land + more)
+	return _looks[key]
+
+
+## How everything would stand if what the pointer carries were set down under it; as it is where it has no room there.
+func _seen() -> Dictionary:
+	if not _building or _over_ui():
+		return _look()
+	var c := _hovered()
+	if _tool.kind == "land":
+		var squares := _piece_squares(c)
+		return _look_at(_things, squares if _piece_fits(squares) else [])
+	var thing := _carried()
+	if thing.is_empty() or def_of(thing.id).has("edge") or not _can_drop(thing, c):
+		return _look()
+	var other := _swap_with(thing, c)
+	var things := _things.filter(func(t: Dictionary) -> bool: return not is_same(t, thing) and (other.is_empty() or not is_same(t, other)))
+	if not other.is_empty():
+		things.append(_at(other, thing.at))
+	things.append(_at(thing, _drop_square(thing, c)))
+	return _look_at(things, [])
+
+
+## A thing as it would be at another place.
+func _at(thing: Dictionary, at: Vector2i) -> Dictionary:
+	var out := {wishes = [], own = {}}
+	out.merge(thing, true)
+	out.at = at
 	return out
 
 
-func _harmonic(b: Dictionary) -> bool:
-	return InnerFengShui.is_good(self, b.wishes, Rect2i(b.at, _building_def(b.id).size))
+func _stand_of(thing: Dictionary, look: Dictionary) -> Dictionary:
+	for s: Dictionary in look.stand:                     # the thing there may be a copy: no two are at one place
+		if s.thing.id == thing.get("id") and s.thing.at == thing.get("at"):
+			return s
+	return {}
 
 
-func _touches(r: Rect2i, h: Dictionary) -> bool:
-	return InnerFengShui.ring(r).any(func(c: Vector2i) -> bool: return h.squares.has(c))
+func _is_positive(thing: Dictionary) -> bool:
+	return _stand_of(thing, _look()).state.mood > 0
 
 
-func _home_of(g: Dictionary) -> int:
-	for i in _homes.size():
-		for m: Dictionary in _homes[i].monsters:
-			if is_same(m.own, g):
-				return i
-	return -1
+# ---------------------------------------------------------------- who lives where
 
 
-## The one with a home as it stands there ({own, node, roam}), or {}.
-func _figure_of(g: Dictionary) -> Dictionary:
-	var i := _home_of(g)
-	return {} if i < 0 else _homes[i].monsters.filter(func(m: Dictionary) -> bool: return is_same(m.own, g))[0]
+## The home `g` lives in, or {}.
+func _home_of(g: Dictionary) -> Dictionary:
+	for h in _homes():
+		if is_same(h.own, g):
+			return h
+	return {}
+
+
+func _homes() -> Array[Dictionary]:
+	return _things.filter(func(t: Dictionary) -> bool: return t.id == "home")
+
+
+## The other homes where somebody lives.
+func _elsewhere(home: Dictionary) -> Array[Dictionary]:
+	return _homes().filter(func(h: Dictionary) -> bool: return not is_same(h, home) and not h.own.is_empty())
 
 
 ## Shows in the build view where `g` lives.
 func _show_who(g: Dictionary) -> void:
 	_show_view(true)
-	_shown = _figure_of(g)
-	_build_mid = _shown.node.position
+	_shown = _home_of(g)
+	_build_mid = Vector2(_rect_of(_shown).get_center()) * _t
 	_build_scale = maxf(_fit_scale(), BUILD_ZOOM_MOST * 0.5)
 	_place_camera()
 	_say("%s lives here." % Growth.name_of(g))
@@ -1502,7 +1431,7 @@ func _show_who(g: Dictionary) -> void:
 
 ## Puts the tamer beside `g`.
 func _go_to(g: Dictionary) -> void:
-	var at := Vector2i((_figure_of(g).node.position / _t).floor())
+	var at := Vector2i((_home_of(g).figure.position / _t).floor())
 	_walker.pos = Walker.feet_of(_free_square(at + Vector2i.DOWN))
 	_player.position = Glide.on_pixels(_walker.pos * _t * _walk_zoom, get_viewport()) / _walk_zoom
 	_show_view(false)
@@ -1513,59 +1442,35 @@ func _place_of(g: Dictionary) -> String:
 		return "The tamer of this world"
 	if g.get("heart", false):
 		return "Bound to the Heart of the World"
-	var i := _home_of(g)
-	if i < 0:
+	var home := _home_of(g)
+	if home.is_empty():
 		return "On the pasture, without a home"
-	var kin := _home_kin(_homes[i])
-	var zone := _home_zone(_homes[i])
-	return "Home: %s, %s, %d squares" % ["%s ground" % _kin_name(kin) if kin != &"" else "no Kin's ground",
-			"%s zone" % _zone_def(zone).name if zone != "" else "no Element's zone", _homes[i].squares.size()]
+	return "Home: %s, harmony %d" % [QiVeinRules.MOODS[_stand_of(home, _look()).state.mood + 1], _stand_of(home, _look()).state.harmony]
 
 
 ## Everyone who grows: the tamer, the monsters with a home, those on the pasture.
 func _growing() -> Array:
-	var out: Array = [_tamer]
-	for h in _homes:
-		for m: Dictionary in h.monsters:
-			out.append(m.own)
-	return out + _pasture
+	return [_tamer] + _homes().map(func(h: Dictionary) -> Dictionary: return h.own).filter(func(g: Dictionary) -> bool: return not g.is_empty()) + _pasture
 
 
 ## Whom the tamer can speak to where it stands: {own} the nearest monster, {heart}, or {}.
 func _talk_to() -> Dictionary:
 	var best := {}
 	var near := TALK
-	for h in _homes:
-		for m: Dictionary in h.monsters:
-			var d: float = (m.node.position / _t).distance_to(_walker.pos)
-			if d < near:
-				near = d
-				best = {own = m.own}
-	var heart := _standing("heart")
-	if best.is_empty() and heart != {} and Rect2(heart.at, _building_def("heart").size).grow(TALK / 2.0).has_point(_walker.pos):
+	for h in _homes():
+		if h.own.is_empty():
+			continue
+		var d: float = (h.figure.position / _t).distance_to(_walker.pos)
+		if d < near:
+			near = d
+			best = {own = h.own}
+	if best.is_empty() and Rect2(_rect_of(_heart())).grow(TALK / 2.0).has_point(_walker.pos):
 		return {heart = true}
 	return best
 
 
 func _open_heart() -> void:
 	_card.open_list("The Heart of the World", _growing())
-
-
-## In the build view, without a tool: a click on a home opens the card of its monster, on the Heart the list of all, on
-## another building, a decoration or a landmark takes it up to move it.
-func _speak_at(c: Vector2i) -> void:
-	var i := _home_at(c)
-	var thing := _building_at(c)
-	if thing == {} and _landmark_at(c) >= 0:
-		thing = _landmarks[_landmark_at(c)]
-	if thing.get("id", "") == "heart":
-		_open_heart()
-	elif thing != {}:
-		_take_up(thing)
-	elif i >= 0 and _homes[i].monsters.size() == 1:
-		_card.open(_homes[i].monsters[0].own)
-	elif i >= 0 and _homes[i].monsters.size() > 1:
-		_card.open_list("A home", _homes[i].monsters.map(func(m: Dictionary) -> Dictionary: return m.own))
 
 
 ## How many rises already spent a change of the home would take from the tamer (its Pavilion). None: what the home gives now
@@ -1602,99 +1507,49 @@ func _ask(lost: int) -> void:
 
 ## The Heart stands from the start: where it is missing it is laid on the nearest squares with room.
 func _ensure_heart(near: Vector2i) -> void:
-	if _standing("heart") != {}:
+	if not _heart().is_empty():
 		return
 	var best := Vector2i.ZERO
 	var dist := INF
 	for c in _ground_layer.get_used_cells():
-		if Vector2(c - near).length() < dist and _fits_building("heart", c):
+		if Vector2(c - near).length() < dist and _finds_room("heart", c):
 			dist = Vector2(c - near).length()
 			best = c
 	if dist < INF:
-		_place_building("heart", best, true)
+		_put({id = "heart"}, best)
+		_turn_to_room()
 
 
-# ---------------------------------------------------------------- landmarks
-
-## Lays the landmark of `kin` with its upper left square at `at`: on squares of exactly one home without one.
-func _lay_landmark(kin: String, at: Vector2i, quiet: bool) -> void:
-	if not _landmark_ok(at):
-		if not quiet:
-			_say("A landmark stands on one home without one, on free squares.")
-		return
-	var home := _landmark_home(Rect2i(at, Vector2i(2, 2)))
-	var def := _landmark_def(kin)
-	var picture := "landmark_%s" % kin.trim_prefix("kin_")
-	var node := _picture_node(Vector2i(2, 2), _picture(picture, Vector2(2, 2), HIGH.landmark, def.color), at, 0.0, true)
-	if not _has_picture(picture):
-		Placeholder.name_it(node, node.get_child(0), def.name, _t)
-	_put_shadow(node, _t, 2.0 * _t)
-	_stage.add_child(node)
-	_landmarks.append({kin = kin, at = at, node = node})
-	var h: Dictionary = _homes[home]
-	var free := _home_free(h)
-	for m: Dictionary in h.monsters:
-		if not _roomy(h, m.node.position) and not free.is_empty():
-			m.node.position = Walker.feet_of(free[_rng.randi() % free.size()]) * _t
-	if not quiet:
-		_save()
+## Turns a Heart laid without the player to where its vein runs longest.
+func _turn_to_room() -> void:
+	var turns := range(4).map(func(turn: int) -> Array:
+		_heart().turn = turn
+		return [-_look().vein.cells.size(), turn])
+	_heart().turn = turns.min()[1]
 
 
-func _landmark_ok(at: Vector2i) -> bool:
-	var r := Rect2i(at, Vector2i(2, 2))
-	var home := _landmark_home(r)
-	if home < 0 or _landmark_of(home) >= 0:
-		return false
-	for y in range(r.position.y, r.end.y):
-		for x in range(r.position.x, r.end.x):
-			var c := Vector2i(x, y)
-			if not _is_land(c) or _blocked(c) or (_home_at(c) >= 0 and _home_at(c) != home) or _tamer_on(Rect2i(c, Vector2i.ONE)):
-				return false
-	return true
+func _heart() -> Dictionary:
+	for t in _things:
+		if t.id == "heart":
+			return t
+	return {}
 
 
-## The one home whose squares rectangle `r` covers, -1 if none or more than one.
-func _landmark_home(r: Rect2i) -> int:
-	var found := -1
-	for y in range(r.position.y, r.end.y):
-		for x in range(r.position.x, r.end.x):
-			var i := _home_at(Vector2i(x, y))
-			if i >= 0:
-				if found >= 0 and found != i:
-					return -1
-				found = i
-	return found
+# ---------------------------------------------------------------- what stands
 
 
-func _landmark_at(c: Vector2i) -> int:
-	for i in _landmarks.size():
-		if Rect2i(_landmarks[i].at, Vector2i(2, 2)).has_point(c):
-			return i
-	return -1
-
-
-# ---------------------------------------------------------------- buildings
-
-## The upper left square of building `id` with its middle under `c`.
+## The upper left square of thing `id` with its middle under `c`.
 func _corner(id: String, c: Vector2i) -> Vector2i:
-	var s: Vector2i = _building_def(id).size
+	var s: Vector2i = def_of(id).size
 	return c - Vector2i((s.x - 1) / 2, s.y - 1)
 
 
-## Whether building `id` may stand with its upper left square at `at`: on land, on no water, no home, nothing else and
-## not on the tamer. The Heart, which stands once, may be moved onto its own squares.
-func _fits_building(id: String, at: Vector2i) -> bool:
-	var old := _standing(id) if id == "heart" else {}
-	_buildings.erase(old)
-	var ok := _finds_room(id, at)
-	if old != {}:
-		_buildings.append(old)
-	return ok
-
-
-func _finds_room(id: String, at: Vector2i) -> bool:
-	var r := Rect2i(at, _building_def(id).size)
-	if _tamer_on(r):
+## Whether thing `id` may stand with its upper left square at `at`: on land, on no water, on nothing else but `mine` and
+## not on the tamer. A piece of the vein is flat: it may lie in water and under the tamer.
+func _finds_room(id: String, at: Vector2i, mine := {}) -> bool:
+	var r := Rect2i(at, def_of(id).size)
+	var flat := id == "piece"
+	if not flat and _tamer_on(r):
 		return false
 	for f in _fences:
 		# a fence inside the footprint, not one along its edge
@@ -1703,47 +1558,114 @@ func _finds_room(id: String, at: Vector2i) -> bool:
 	for y in range(r.position.y, r.end.y):
 		for x in range(r.position.x, r.end.x):
 			var c := Vector2i(x, y)
-			if not _is_land(c) or _ground_index(c) == WATER or _blocked(c) or _home_at(c) >= 0:
+			if not _is_land(c) or _ground_index(c) == WATER and not flat:
+				return false
+			var there := _thing_at(c)
+			if not there.is_empty() and not is_same(there, mine):
 				return false
 	return true
 
 
-## Lays building or decoration `id`. Laid by the player a building takes the chosen blueprint; laid quietly, `wishes`,
-## or new ones.
-func _place_building(id: String, at: Vector2i, quiet := false, wishes: Array = []) -> void:
-	if not _fits_building(id, at):
-		if not quiet:
-			_say("It does not fit there.")
+## Lays what the tool has in hand, with the pointer on `c`. A click on a piece of the vein turns it instead.
+func _lay(c: Vector2i) -> void:
+	var thing := _fresh_thing()
+	if _tool.kind == "qi" and _thing_at(c).get("id", "") == "piece":
+		_turn(_thing_at(c))
 		return
-	var def := _building_def(id)
+	if thing.is_empty():
+		_say("Choose below what to lay.")
+		return
+	if not _finds_room(thing.id, _corner(thing.id, c)):
+		_say("It does not fit there.")
+		return
+	if _key_of(thing) != null and _left(_key_of(thing)) < 1:
+		_say("None left.")
+		return
+	var laid := _put(thing, _corner(thing.id, c))
+	if _has_blueprints(_tool.kind):
+		_hand[_tool.id].remove_at(_blueprint)
+		_fill_hand(_tool.id)
+		_blueprint = 0
+	elif thing.id == "spring":
+		_springs.erase(thing)
+		_qi_hand = {}
+	elif _key_of(thing) != null and _left(_key_of(thing)) < 1:
+		_qi_hand = {}
+	if laid.id == "home":
+		_home_brings(laid)
+	_sync_tool()
+	_save()
+	if laid.id == "home":
+		_open_residents(laid)
+
+
+## Puts `thing` ({id and what it keeps}) with its upper left square at `at`; whether it has room is asked before.
+func _put(thing: Dictionary, at: Vector2i) -> Dictionary:
+	var t := _at(thing.duplicate(true), at)
+	if t.id == "heart":
+		t.merge({turn = 0, strength = InnerFengShui.HEART})
+	elif t.wishes.is_empty() and (t.id == "home" or not def_of(t.id) in DECO + FLOWING):
+		t.wishes = InnerFengShui.roll(def_of(t.id), _rng, _homes().is_empty())
+	_things.append(t)
+	_show_thing(t)
+	return t
+
+
+## Takes a thing off the land.
+func _drop(t: Dictionary) -> void:
+	_things.remove_at(_things.find_custom(func(x: Dictionary) -> bool: return is_same(x, t)))
+	_free_figure(t)
+	t.node.queue_free()
+
+
+## The name of a thing, with what tells it from others of its kind.
+func _name_of(t: Dictionary) -> String:
+	match t.id:
+		"piece": return QiVeinRules.kind_name(t.kind)
+		"spring": return "%s Spring" % QiVeinRules.ELEMENTS[t.element]
+		"home" when not t.get("own", {}).is_empty(): return "home of %s" % Growth.name_of(t.own)
+	return def_of(t.id).name
+
+
+## Makes the picture of a thing anew where it stands, and the figure of who lives in it. A home shows the landmark of
+## the Kin that lives there. A piece of the vein has none: it is drawn with the ground.
+func _show_thing(t: Dictionary) -> void:
+	if t.has("node"):
+		t.node.queue_free()
+	if t.id == "piece":
+		t.node = Node2D.new()
+		_stage.add_child(t.node)
+		_overlay.queue_redraw()
+		return
+	var def := def_of(t.id)
 	var kind := "deco" if DECO.has(def) else "building"
-	var picture := "%s_%s" % [kind, "furnace" if id == "forge" else id]
+	var picture := "%s_%s" % [kind, "furnace" if t.id == "forge" else t.id]
+	var color: Color = def.color
+	var title: String = def.name
+	if t.id == "spring":
+		color = QiDrawing.tone(t.element)
+		title = _name_of(t)
+	elif t.id == "home" and not t.own.is_empty():
+		for l in LANDMARKS:
+			if StringName(l.id) == NxContent.species(t.own.species).kin:
+				picture = "landmark_" + l.id.trim_prefix("kin_")
+				color = l.color
+				title = l.name
 	var wide: float = def.get("wide", float(def.size.x))
 	var made := _has_picture(picture)
 	if not made:
 		wide = minf(wide, def.size.x)
 	var deep := minf(wide, def.size.y) if def.has("wide") else float(def.size.y)
-	if id == "bench_side":
-		deep = _building_def("bench").wide
-	var node := _picture_node(def.size, _picture(picture, Vector2(wide, deep), def.get("high", HIGH[kind]), def.color), at, wide, true,
-			MOTION.get(id, {}) if made else {})
+	if t.id == "bench_side":
+		deep = def_of("bench").wide
+	t.node = _picture_node(def.size, _picture(picture, Vector2(wide, deep), def.get("high", HIGH[kind]), color), t.at, wide, true,
+			MOTION.get(t.id, {}) if made else {})
 	if not made:
-		Placeholder.name_it(node, node.get_child(0), def.name, _t)
-	_put_shadow(node, def.size.x * _t / 2.0, wide * _t)
-	if id == "heart" and _standing(id) != {}:
-		_standing(id).node.queue_free()
-		_buildings.erase(_standing(id))
-	if _has_blueprints(kind, id) and wishes.is_empty():
-		wishes = InnerFengShui.roll(def, _rng) if quiet else _hand[id].pop_at(_blueprint)
-	var b := {id = id, at = at, node = node, wishes = wishes}
-	_buildings.append(b)
-	_stage.add_child(b.node)
-	if _has_blueprints(kind, id) and not quiet:
-		_fill_hand(id)
-		_blueprint = 0
-		_sync_tool()
-	if not quiet:
-		_save()
+		Placeholder.name_it(t.node, t.node.get_child(0), title, _t)
+	_put_shadow(t.node, def.size.x * _t / 2.0, wide * _t)
+	_stage.add_child(t.node)
+	if t.id == "home":
+		_show_figure(t)
 
 
 ## A soft shadow under a picture node, `wide` pixels wide and with its middle `middle` pixels right of the node's
@@ -1772,18 +1694,14 @@ func _put_shadow(holder: Node2D, middle: float, wide: float) -> void:
 	_cast(shadow)
 
 
-## Sets the shadow of the sun on every building, landmark and decoration: `dir` the screen direction the shadows fall
+## Sets the shadow of the sun on everything that stands: `dir` the screen direction the shadows fall
 ## to, `reach` how far beyond their round part (a share of the picture's width), `dark` how dark (1 is by day).
 func _set_sun(dir: Vector2, reach: float, dark: float) -> void:
 	_sun_dir = dir.normalized()
 	_sun_reach = reach
 	_sun_dark = dark
-	for b: Dictionary in _buildings:
-		var shadow := (b.node as Node2D).get_node_or_null("Shadow") as Sprite2D
-		if shadow != null:
-			_cast(shadow)
-	for l: Dictionary in _landmarks:
-		var shadow := (l.node as Node2D).get_node_or_null("Shadow") as Sprite2D
+	for t: Dictionary in _things:
+		var shadow := (t.node as Node2D).get_node_or_null("Shadow") as Sprite2D
 		if shadow != null:
 			_cast(shadow)
 
@@ -1848,98 +1766,145 @@ func _ground_image(id: String) -> Image:
 	return (load(picture) as Texture2D).get_image() if ResourceLoader.exists(picture) else Placeholder.ground(GROUND_COLORS[id])
 
 
-func _thing_def(thing: Dictionary) -> Dictionary:
-	return _landmark_def(thing.kin) if thing.has("kin") else _building_def(thing.id)
+## The home that changes places with the home `thing` if that is set down on `c`, or {}.
+func _swap_with(thing: Dictionary, c: Vector2i) -> Dictionary:
+	var there := _thing_at(c)
+	return there if thing.id == "home" and is_same(thing, _held) and there.get("id", "") == "home" and not is_same(there, thing) else {}
 
 
-func _thing_size(thing: Dictionary) -> Vector2i:
-	return Vector2i(2, 2) if thing.has("kin") else _building_def(thing.id).size
+## The upper left square `thing` gets if it is set down with the pointer on `c`.
+func _drop_square(thing: Dictionary, c: Vector2i) -> Vector2i:
+	var other := _swap_with(thing, c)
+	return _corner(thing.id, c) if other.is_empty() else other.at
 
 
-## The upper left square of a thing that is moved, with the pointer on `c`, as when it is laid.
-func _place_for(thing: Dictionary, c: Vector2i) -> Vector2i:
-	return c if thing.has("kin") else _corner(thing.id, c)
+func _can_drop(thing: Dictionary, c: Vector2i) -> bool:
+	return not _swap_with(thing, c).is_empty() or _finds_room(thing.id, _corner(thing.id, c), thing)
 
 
-## Whether a building, a decoration or a landmark that stands may stand at `at` instead; its own squares are free for it.
-func _can_move(thing: Dictionary, at: Vector2i) -> bool:
-	var all := _landmarks if thing.has("kin") else _buildings
-	var n := all.find_custom(func(x: Dictionary) -> bool: return is_same(x, thing))
-	all.remove_at(n)
-	var ok := _landmark_ok(at) if thing.has("kin") else _finds_room(thing.id, at)
-	all.insert(n, thing)
-	return ok
-
-
-## Takes up a building, a decoration or a landmark; it stands where it is until it is set down.
+## Takes up a thing; it stands where it is until it is set down.
 func _take_up(thing: Dictionary) -> void:
 	_choose("", "")
 	_tool.kind = "move"
 	_held = thing
+	_held.node.modulate.a = HELD
 	_sync_tool()
 
 
-## Sets down what is held at `at`: one step, after which it is looked at once what the change costs.
-func _set_down(at: Vector2i) -> void:
+## Sets down what is held, with the pointer on `c`: one step, after which it is looked at once what the change costs.
+func _set_down(c: Vector2i) -> void:
 	var thing := _held
-	if not _can_move(thing, at):
+	if not _can_drop(thing, c):
 		_say("It does not fit there.")
 		return
+	var other := _swap_with(thing, c)
+	var from: Vector2i = thing.at
+	thing.at = _drop_square(thing, c)
+	if not other.is_empty():
+		other.at = from
+		_show_thing(other)
+	_show_thing(thing)
 	_choose("", "")
-	var all := _landmarks if thing.has("kin") else _buildings
-	all.remove_at(all.find_custom(func(x: Dictionary) -> bool: return is_same(x, thing)))
-	thing.node.queue_free()
-	if thing.has("kin"):
-		_lay_landmark(thing.kin, at, true)
-	else:
-		_place_building(thing.id, at, true, thing.wishes)
 	_save()
 
 
-func _standing(id: String) -> Dictionary:
-	for b in _buildings:
-		if b.id == id:
-			return b
+## Turns what has a direction: the Heart, a spring, a Bend or a Fork.
+func _turn(thing: Dictionary) -> void:
+	thing.turn = (int(thing.turn) + 1) % 4
+	_overlay.queue_redraw()
+	if thing.has("node"):
+		_save()
+
+
+func _thing_at(c: Vector2i) -> Dictionary:
+	for t in _things:
+		if _rect_of(t).has_point(c):
+			return t
 	return {}
 
 
-func _building_at(c: Vector2i) -> Dictionary:
-	for b in _buildings:
-		if Rect2i(b.at, _building_def(b.id).size).has_point(c):
-			return b
-	return {}
-
-
-## Whether something stands on `c`: a building, a landmark or an anchor.
-func _blocked(c: Vector2i) -> bool:
-	return _building_at(c) != {} or _landmark_at(c) >= 0 or _anchor_at(c) >= 0
+static func _rect_of(t: Dictionary) -> Rect2i:
+	return Rect2i(t.at, def_of(t.id).size)
 
 
 # ---------------------------------------------------------------- drawing
 
-## The zones, the homes and the edge of the land, over the grounds.
+## The edge of the land in the build view, the pieces of the vein in the walk view, over the grounds.
 func _draw_overlay() -> void:
-	for a in _arrays:
-		var color: Color = _zone_def(a.zone).color
-		var r: Rect2i = a.rect
-		var w := _t / TILE
-		if _building:
-			for y in range(r.position.y, r.end.y):
-				for x in range(r.position.x, r.end.x):
-					if _is_land(Vector2i(x, y)):
-						var tint := Rect2(Vector2(x, y) * _t, Vector2(_t, _t)).intersection(_zone_box(r))
-						if tint.has_area():
-							_overlay.draw_rect(tint, Color(color, 0.1))
-		# Lines of light: a bright core with soft halos of falling strength towards the inside.
-		var box := _zone_box(r)
-		for k in 4:
-			_overlay.draw_rect(box.grow(-float(k) * 3.0 * w), Color(color.lightened(0.3), 0.07 * (4 - k)), false, 3.0 * w)
-		_overlay.draw_rect(box, Color(color.lightened(0.6), 0.85), false, 1.5 * w)
-	if _building:
-		for h in _homes:
-			_draw_edge(_overlay, h.squares, Color(UiTheme.INK, 0.85), 5.0)
 	if _building:
 		_draw_edge(_overlay, _ground_layer.get_used_cells(), UiTheme.INK, 3.0)
+		return
+	for t in _things:
+		if t.id == "piece":
+			_draw_stone(t)
+
+
+## A piece of the vein as it lies in the ground: a flat round stone with the arrow of its course cut in, or a Lantern's
+## with the colour of its Element.
+func _draw_stone(t: Dictionary) -> void:
+	var at := (Vector2(t.at) + Vector2(0.5, 0.5)) * _t
+	var flat := Vector2(1.0, 0.72)
+	_overlay.draw_set_transform(at, 0.0, flat * _t)
+	_overlay.draw_circle(Vector2(0, 0.05), 0.25, Color(0.13, 0.14, 0.13, 0.55))
+	_overlay.draw_circle(Vector2.ZERO, 0.24, STONE.darkened(0.35))
+	_overlay.draw_circle(Vector2(0, -0.02), 0.215, STONE)
+	if t.kind >= QiVeinRules.LANTERN:
+		var tone := QiDrawing.COLORS[t.kind - QiVeinRules.LANTERN].lerp(InnerStream.GREY, InnerStream.MUTED)
+		_overlay.draw_circle(Vector2(0, -0.02), 0.14, tone.darkened(0.3))
+		_overlay.draw_circle(Vector2(0, -0.02), 0.10, tone.lightened(0.25))
+	else:
+		var cut := STONE.darkened(0.55)
+		var dir := Vector2(QiVeinRules.DIRS[t.turn])
+		var side := dir.orthogonal()
+		var mid := Vector2(0, -0.02)
+		if t.kind == QiVeinRules.FORK:
+			_overlay.draw_line(mid - side * 0.15, mid + side * 0.15, cut, 0.045)
+		_overlay.draw_line(mid - dir * (0.0 if t.kind == QiVeinRules.FORK else 0.15), mid + dir * 0.06, cut, 0.045)
+		_overlay.draw_colored_polygon(PackedVector2Array([mid + dir * 0.17, mid + dir * 0.03 + side * 0.09, mid + dir * 0.03 - side * 0.09]), cut)
+	_overlay.draw_set_transform(Vector2.ZERO)
+
+
+## In the build view: the vein, its pieces and springs and the Qi Relics, and the wishes of homes and buildings, as they
+## would stand with what the pointer carries set down. Drawn in squares of `QiDrawing.CELL`.
+func _draw_signs() -> void:
+	if not _building:
+		return
+	var qi := _seen()
+	QiDrawing.course(_signs, qi.board, qi.vein, Time.get_ticks_msec() / 1000.0)
+	for at: Vector2i in qi.board.sources:
+		_draw_source(at, qi.board.sources[at])
+	for at: Vector2i in qi.pieces:
+		QiDrawing.piece(_signs, at, qi.pieces[at], 1.0)
+	for at: Vector2i in qi.vein.cells:
+		QiDrawing.figure(_signs, qi.vein, at)
+	for at: Vector2i in qi.board.things:
+		_signs.draw_circle(QiDrawing.center(at), 40.0, UiTheme.PAPER_LIGHT)
+		_signs.draw_arc(QiDrawing.center(at), 40.0, 0.0, TAU, 40, UiTheme.INK, 3.0, true)
+		QiDrawing.thing(_signs, QiDrawing.center(at), qi.board.things[at], 1.0, 1.0)
+	for s: Dictionary in qi.stand:
+		var r := QiVeinRules.rect_of(s.home)
+		var middle := (Vector2(r.position) + Vector2(r.size) / 2.0) * QiDrawing.CELL
+		var wide := minf(2.0, minf(r.size.x, r.size.y))
+		QiDrawing.base = Transform2D(0.0, Vector2(wide, wide), 0.0, middle)
+		_signs.draw_set_transform_matrix(QiDrawing.base)
+		QiDrawing.card(_signs, Vector2.ZERO, qi.board, s.home, s.state)
+		QiDrawing.base = Transform2D.IDENTITY
+		_signs.draw_set_transform_matrix(QiDrawing.base)
+		var title: String = Growth.name_of(s.thing.own) if not s.thing.own.is_empty() else def_of(s.thing.id).name
+		QiDrawing.words(_signs, middle - Vector2(0, 41.0 * wide + 8.0), title, 30, UiTheme.INK)
+
+
+## Where a vein leaves: its way out with its strength, in the colour of its Element.
+func _draw_source(at: Vector2i, source: Dictionary) -> void:
+	var c := QiDrawing.center(at)
+	var dir := Vector2(QiVeinRules.DIRS[source.turn])
+	var tone := QiDrawing.tone(source.element)
+	for over: Array in [[6.0, UiTheme.INK], [0.0, tone]]:
+		_signs.draw_line(c, c + dir * QiDrawing.CELL / 2.0, over[1], QiDrawing.thick(source.strength) + over[0])
+	_signs.draw_circle(c, 36.0, UiTheme.INK)
+	_signs.draw_circle(c, 32.0, tone)
+	_signs.draw_circle(c, 22.0, UiTheme.PAPER_LIGHT)
+	QiDrawing.words(_signs, c + Vector2(0, 10), str(int(source.strength)), 28, UiTheme.INK)
 
 
 ## The outer edge of a set of squares, drawn on `on`.
@@ -1958,133 +1923,79 @@ func _draw_edge(on: Node2D, squares: Array, color: Color, width: float) -> void:
 ## What would be laid under the pointer: light where it may lie, red where it may not.
 func _draw_cursor() -> void:
 	if not _shown.is_empty() and _building:
-		var i := _home_of(_shown.own)
-		if i >= 0:
-			var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 220.0)
-			_draw_edge(_cursor, _homes[i].squares, Color(UiTheme.ACCENT, 0.6 + 0.4 * beat), 7.0)
-			_cursor.draw_arc(_shown.node.position - Vector2(0, _t * 0.4), _t * (0.8 + 0.15 * beat), 0.0, TAU, 48, UiTheme.ACCENT, _t * 0.07)
+		var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 220.0)
+		_draw_edge(_cursor, _squares_of("home", _shown.at), Color(UiTheme.ACCENT, 0.6 + 0.4 * beat), 7.0)
 	if _over_ui():
 		return
 	var c := _hovered()
 	var squares: Array[Vector2i] = []
 	var ok := false
+	var thing := _carried()
 	match _tool.kind:
-		"":
-			return
 		"land":
 			squares = _piece_squares(c)
 			ok = _piece_fits(squares)
 		"ground":
 			squares = [c]
-			ok = _is_land(c) and _home_at(c) < 0
-		"array":
-			var r := Rect2i(c, Vector2i.ONE) if _array_from.x < 0 else _span(_array_from, c)
-			for y in range(r.position.y, r.end.y):
-				for x in range(r.position.x, r.end.x):
-					squares.append(Vector2i(x, y))
-			ok = _is_land(c) if _array_from.x < 0 else _array_fault(r) == ""
-		"home":
-			if _home_at(c) >= 0:
-				squares.assign(_homes[_home_at(c)].squares)
-				ok = true
-			else:
-				squares = _home_from(c)
-				ok = not squares.is_empty()
-				if squares.is_empty():
-					squares = [c]
-		"landmark":
-			for y in 2:
-				for x in 2:
-					squares.append(c + Vector2i(x, y))
-			ok = _landmark_ok(c)
-		"deco" when _building_def(_tool.id).has("edge"):
+			ok = _is_land(c)
+		"deco" when def_of(_tool.id).has("edge"):
 			var e := _hovered_edge()
 			var line := Color(1, 1, 0.85, 0.9) if _fits_fence(e.at, e.flat) else Color(0.85, 0.15, 0.1, 0.9)
 			var end := Vector2(e.at) + (Vector2.RIGHT if e.flat else Vector2.DOWN)
 			_cursor.draw_line(Vector2(e.at) * _t, end * _t, line, 8.0)
 			return
-		"building", "deco":
-			var at := _corner(_tool.id, c)
-			var size: Vector2i = _building_def(_tool.id).size
-			for y in size.y:
-				for x in size.x:
-					squares.append(at + Vector2i(x, y))
-			ok = _fits_building(_tool.id, at)
-			if _has_blueprints(_tool.kind, _tool.id):
-				_draw_wishes(_hand[_tool.id][_blueprint], Rect2i(at, size), _tool.id)
-		"move":
-			var at := _place_for(_held, c)
-			var size := _thing_size(_held)
-			for y in size.y:
-				for x in size.x:
-					squares.append(at + Vector2i(x, y))
-			ok = _can_move(_held, at)
-			if _held.has("wishes"):
-				_draw_wishes(_held.wishes, Rect2i(at, size), _held.id)
+		"qi" when _thing_at(c).get("id", "") == "piece":         # a click turns it
+			return
+		_ when not thing.is_empty():
+			squares = _squares_of(thing.id, _drop_square(thing, c))
+			ok = _can_drop(thing, c)
 	var color := Color(1, 1, 0.85, 0.9) if ok else Color(0.85, 0.15, 0.1, 0.9)
 	for s in squares:
 		_cursor.draw_rect(Rect2(Vector2(s) * _t, Vector2(_t, _t)), Color(color, 0.22))
 	_draw_edge(_cursor, squares, color, 4.0)
 
 
-## What a blueprint finds on `r`: an arrow to each neighbour a wish names, green for a liked one and red for the other,
-## its zone framed, and the homes building `id` would touch.
-func _draw_wishes(wishes: Array, r: Rect2i, id: String) -> void:
-	for wish: Dictionary in wishes:
-		var found := InnerFengShui.met(self, wish, r)
-		var color := UiTheme.JADE if wish.good else UiTheme.CINNABAR
-		if wish.kind == "zone" and not found.is_empty():
-			_cursor.draw_rect(Rect2(Vector2(r.position) * _t, Vector2(r.size) * _t).grow(-_t * 0.12), color, false, 6.0)
-		elif not found.is_empty():
-			var to := (Vector2(found[0]) + Vector2(0.5, 0.5)) * _t
-			var from := (Vector2(r.position) + Vector2(r.size) / 2.0) * _t
-			var way := (to - from).normalized()
-			_cursor.draw_line(from, to, color, 8.0)
-			_cursor.draw_colored_polygon(PackedVector2Array([to + way * _t * 0.3, to + way.orthogonal() * _t * 0.22, to - way.orthogonal() * _t * 0.22]), color)
-	if id == "pagoda":
-		for h in _homes:
-			if _touches(r, h):
-				_draw_edge(_cursor, h.squares, UiTheme.JADE, 7.0)
+func _squares_of(id: String, at: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for y in def_of(id).size.y:
+		for x in def_of(id).size.x:
+			out.append(at + Vector2i(x, y))
+	return out
 
 
-## What lies on `c`, in words: its ground, its zone, the building there or being laid with its wishes, and the home
-## there with how its monsters fit and what the home offers.
+## What is carried or lies on `c`, in words: how it stands, or would stand, with its wishes; the vein there, the ground.
 func _info_at(c: Vector2i) -> String:
+	var qi := _seen()
+	var thing := _carried()
+	if thing.is_empty():
+		thing = _thing_at(c)
+	else:
+		for s: Dictionary in qi.stand:                   # the one carried is a copy there, at the end
+			if s.thing.id == thing.id and s.thing.at == _drop_square(thing, c):
+				thing = s.thing
+	var stand := _stand_of(thing, qi)
+	if not stand.is_empty():
+		var out := "%s: %s, harmony %d." % [_name_of(thing).left(1).to_upper() + _name_of(thing).substr(1), QiVeinRules.MOODS[stand.state.mood + 1], stand.state.harmony]
+		out += QiGardenRules.report(qi.board, stand.home, stand.state)
+		if thing.id in IDLE:
+			out += "\nGives a monster nothing yet."
+		elif thing.id == "home" and thing.own.is_empty():
+			out += "\nNobody lives here."
+		elif thing.id == "home":
+			out += "\n⌂ entries and a second build: %s. %d choices left." % ["open" if stand.state.mood > 0 else "shut", Growth.left(thing.own)]
+			if _learns(thing):
+				out += "\n%s in the list of the home." % _catch_up_text()
+		return out
 	if not _is_land(c):
 		return ""
-	if _has_blueprints(_tool.kind, _tool.id):
-		return InnerFengShui.report(self, _hand[_tool.id][_blueprint], Rect2i(_corner(_tool.id, c), _building_def(_tool.id).size))
-	if not _held.get("wishes", []).is_empty():
-		return InnerFengShui.report(self, _held.wishes, Rect2i(_place_for(_held, c), _thing_size(_held)))
-	var b := _building_at(c)
-	if b != {} and not b.wishes.is_empty():
-		return "%s%s\n%s" % [_building_def(b.id).name, " · gives a monster nothing yet" if b.id in IDLE else "", InnerFengShui.report(self, b.wishes, Rect2i(b.at, _building_def(b.id).size))]
-	var g: Dictionary = GROUNDS[_ground_index(c)]
-	var text: String = g.name + ("" if g.kin == &"" else " (%s)" % _kin_name(g.kin))
-	var zone := _zone_at(c)
-	text += "  ·  " + ("%s zone, grade %d" % [_zone_def(zone).name, _grade_at(c)] if zone != "" else "no zone")
-	var i := _home_at(c)
-	if i < 0:
-		return text
-	var h := _homes[i]
-	var kin := _home_kin(h)
-	var hz := _home_zone(h)
-	text += "\nA home: " + ("%s ground" % _kin_name(kin) if kin != &"" else "no Kin") + ", " + (
-			"%s zone" % _zone_def(hz).name if hz != "" else "no Element")
-	var l := _landmark_of(i)
-	if l >= 0:
-		text += "; %s%s" % [_landmark_def(_landmarks[l].kin).name, " ✓" if StringName(_landmarks[l].kin) == kin else ""]
-	text += "\n%d squares, %d of %d monsters" % [h.squares.size(), h.monsters.size(), _room_of(h)]
-	var element: StringName = _zone_def(hz).element if hz != "" else &""
-	for m: Dictionary in h.monsters:
-		var sp := NxContent.species(m.own.species)
-		var fits := _fits_for(m.own)
-		text += "\n%s · Learning tree · %d choices left" % [sp.display_name, Growth.left(m.own)]
-		text += "\n⌂ Kin ground %s · Element zone %s" % ["✓" if fits.kin.has("ground") else "✗", "✓" if fits.elem.has("zone") else "✗"]
-	var learners := _learners(h)
-	if not learners.is_empty():
-		text += "\n%s in the home menu" % _catch_up_text()
-	return text
+	var words: Array[String] = []
+	if thing.has("strength"):
+		words.append("%s: a vein leaves it with strength %d." % [_name_of(thing), thing.strength])
+	elif not thing.is_empty():
+		words.append(_name_of(thing) + (", a %s: it stops the vein." % QiGardenRules.THING_WORD if QiGardenRules.THINGS.has(thing.id) else "."))
+	words.append(QiVeinRules.cell_words(qi.vein, c))
+	words.append(GROUNDS[_ground_index(c)].name)
+	return "\n".join(words.filter(func(w: String) -> bool: return w != ""))
 
 
 # ---------------------------------------------------------------- figures behind things
@@ -2094,9 +2005,9 @@ func _info_at(c: Vector2i) -> String:
 func _show_ghosts() -> void:
 	_covers = _covers.filter(func(c: Dictionary) -> bool: return is_instance_valid(c.sprite))
 	var figures: Array[Node2D] = [_player]
-	for h in _homes:
-		for m: Dictionary in h.monsters:
-			figures.append(m.node)
+	for h in _homes():
+		if not h.own.is_empty():
+			figures.append(h.figure)
 	for f in figures:
 		if not f is BodyFigure or not is_instance_valid(f):
 			continue
@@ -2163,18 +2074,14 @@ func _walkable(c: Vector2i) -> bool:
 
 
 ## The bases of what stands, in squares: its feet stop at them, not at the whole footprint, so that one walks close
-## round a thing and behind it.
+## round a thing and behind it. The pieces of the vein lie flat.
 func _solids() -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	for b in _buildings:
-		out.append(_base_of(Rect2i(b.at, _building_def(b.id).size)))
-	for l in _landmarks:
-		out.append(_base_of(Rect2i(l.at, Vector2i(2, 2))))
+	for t in _things:
+		if t.id != "piece":
+			out.append(_base_of(_rect_of(t)))
 	for f in _fences:
 		out.append(_fence_base(f.at, f.flat))
-	for a in _arrays:
-		for c in _corners(a.rect):
-			out.append(Rect2(Vector2(c) + Vector2(0.5 - ANCHOR_BASE.x / 2.0, 0.9 - ANCHOR_BASE.y), ANCHOR_BASE))
 	return out
 
 
@@ -2228,22 +2135,13 @@ func _ground_def(id: String) -> Dictionary:
 	return {}
 
 
-func _zone_def(id: String) -> Dictionary:
-	for z in ZONES:
-		if z.id == id:
-			return z
-	return {}
+func _element_name(species: StringName) -> String:
+	var element := NxContent.species(species).element
+	return "no Element" if element == &"" else _kin_name(element)
 
 
-func _landmark_def(id: String) -> Dictionary:
-	for l in LANDMARKS:
-		if l.id == id:
-			return l
-	return {}
-
-
-func _building_def(id: String) -> Dictionary:
-	for b in BUILDINGS + DECO:
+static func def_of(id: String) -> Dictionary:
+	for b in BUILDINGS + FLOWING + DECO:
 		if b.id == id:
 			return b
 	return {}
@@ -2251,15 +2149,72 @@ func _building_def(id: String) -> Dictionary:
 
 # ---------------------------------------------------------------- keeping
 
-## Lays what was kept in the file over the land of the scene.
-func _load(path := SAVE) -> void:
+## Lays what was kept in the file over the land of the scene; without one, what the build before kept in `OLD_SAVE`, which
+## is only read. Whether anything was laid.
+func _load(path := SAVE, old_path := OLD_SAVE) -> bool:
+	var s := _read(path, SAVE_VERSION)
+	if not s.is_empty():
+		_lay_state(s)
+		return true
+	s = _read(old_path, OLD_VERSION)
+	if s.is_empty():
+		return false
+	_lay_old(s)
+	return true
+
+
+static func _read(path: String, version: int) -> Dictionary:
 	var cfg := ConfigFile.new()
-	if cfg.load(path) != OK or cfg.get_value("land", "version", 0) != SAVE_VERSION:
-		return
+	if cfg.load(path) != OK or cfg.get_value("land", "version", 0) != version:
+		return {}
 	var s := {}
 	for key in cfg.get_section_keys("land"):
 		s[key] = cfg.get_value("land", key)
-	_lay_state(s)
+	return s
+
+
+## Lays a world of the build before the qi vein: the land, what stood on it and who lives there. Its arrays are gone, its
+## blueprints keep their Element and draw the other wishes, and every monster with a home gets one of its own on the
+## squares of the old one, or goes to the pasture where there is no room.
+func _lay_old(s: Dictionary) -> void:
+	var anew := func(id: String, wishes: Array) -> Array:
+		var out := InnerFengShui.roll(def_of(id), _rng)
+		if not wishes.is_empty() and InnerFengShui.element_index(str(wishes[0].id)) >= 0:
+			out[0].id = str(wishes[0].id)
+		return out
+	var things := []
+	var owned := {QiVeinRules.BEND: 1}
+	for b: Dictionary in s.get("buildings", []):
+		var t := {id = str(b.id), at = b.at}
+		if not b.get("wishes", []).is_empty() and not def_of(t.id).is_empty():
+			t.wishes = anew.call(t.id, b.wishes)
+		if QiGardenRules.THINGS.has(t.id):
+			owned[t.id] = owned.get(t.id, 0) + 1
+		things.append(t)
+	var hand := {}
+	for id: String in s.get("blueprints", {}):
+		if not def_of(id).is_empty():
+			hand[id] = s.blueprints[id].map(func(wishes: Array) -> Array: return anew.call(id, wishes))
+	_lay_state({grounds = s.get("grounds", {}), things = things, owned = owned, blueprints = hand, fences = s.get("fences", []),
+			pasture = s.get("pasture", []), tamer = s.get("tamer", Growth.fresh_tamer())})
+	if not _heart().is_empty():
+		_turn_to_room()
+	var homes: Array = s.get("homes", [])
+	var monsters: Array = s.get("monsters", [])
+	for i in mini(homes.size(), monsters.size()):
+		var squares: Array = homes[i].squares
+		for kept: Dictionary in monsters[i]:
+			var g := _kept_monster(kept)
+			if g.is_empty():
+				continue
+			var spots := squares.filter(func(c: Vector2i) -> bool:
+				return _squares_of("home", c).all(func(q: Vector2i) -> bool: return squares.has(q)) and _finds_room("home", c))
+			if spots.is_empty():
+				_pasture.append(g)
+			else:
+				var home := _put({id = "home"}, spots[0])
+				_home_brings(home)
+				_settle(home, g)
 
 
 ## A monster as it was kept, or {} where its species is no more. The first files of `SAVE_VERSION` are from
@@ -2277,23 +2232,14 @@ func _kept_monster(g: Dictionary) -> Dictionary:
 	return g
 
 
-## Lays the world `s` (`_state`) in place of the one that is there: the land and its grounds, the arrays, the homes, the
-## landmarks, the monsters, the buildings, the fences.
+## Lays the world `s` (`_state`) in place of the one that is there.
 func _lay_state(s: Dictionary) -> void:
 	s = s.duplicate(true)
-	for things: Array in [_buildings, _fences, _landmarks]:
-		for x: Dictionary in things:
-			x.node.queue_free()
-		things.clear()
-	for a in _arrays:
-		a.sky.queue_free()
-		for n: Node in a.nodes:
-			n.queue_free()
-	_arrays.clear()
-	for h in _homes:
-		for m: Dictionary in h.monsters:
-			_free_monster(m)
-	_homes.clear()
+	for t: Dictionary in _things.duplicate():
+		_drop(t)
+	for f in _fences:
+		f.node.queue_free()
+	_fences.clear()
 	var walker := _walker                         # the tamer may stand on the squares of a thing, beside its base
 	_walker = null
 	var grounds: Dictionary = s.get("grounds", {})
@@ -2304,37 +2250,38 @@ func _lay_state(s: Dictionary) -> void:
 		if g != {}:
 			_ground_layer.set_cell(c, 0, Vector2i(GROUNDS.find(g), 0))
 	_ground.refresh(_ground_layer)
-	for a: Dictionary in s.get("arrays", []):
-		if _zone_def(str(a.get("zone", ""))) != {}:
-			_lay_array(str(a.zone), a.get("rect", Rect2i()), true, a.get("grade", 1))
-	for h: Dictionary in s.get("homes", []):
-		var squares: Array[Vector2i] = []
-		squares.assign(h.get("squares", []))
-		if squares.size() >= HOME_SIZE:
-			_homes.append({squares = squares, monsters = []})
-	for l: Dictionary in s.get("landmarks", []):
-		if _landmark_def(str(l.get("kin", ""))) != {}:
-			_lay_landmark(str(l.kin), l.get("at", Vector2i.ZERO), true)
-	var monsters: Array = s.get("monsters", [])
-	for i in mini(monsters.size(), _homes.size()):
-		for kept: Dictionary in monsters[i]:
-			var g := _kept_monster(kept)
-			if g != {}:
-				_add_monster(_homes[i], g)
 	_pasture.assign(s.get("pasture", []).map(_kept_monster).filter(func(g: Dictionary) -> bool: return g != {}))
 	_tamer = s.get("tamer", Growth.fresh_tamer())
 	Growth.trim(_tamer)
 	_hand = s.get("blueprints", {})
-	for b: Dictionary in s.get("buildings", []):
-		var def := _building_def(str(b.get("id", "")))
-		if def != {} and not def.has("edge"):
-			_place_building(str(b.id), b.get("at", Vector2i.ZERO), true, b.get("wishes", []))
+	_owned = s.get("owned", {QiVeinRules.BEND: 1})
+	_springs.assign(s.get("springs", []))
+	_finds = s.get("finds", [])
+	_most_homes = s.get("most_homes", 0)
+	_qi_hand = {}
+	for t: Dictionary in s.get("things", []):
+		if t.has("own"):
+			t.own = {} if t.own.is_empty() else _kept_monster(t.own)
+		if def_of(t.id).is_empty() or def_of(t.id).has("edge"):
+			continue
+		if _finds_room(t.id, t.at):
+			_put(t, t.at)
+		elif not t.get("own", {}).is_empty():
+			_pasture.append(t.own)
 	for f: Dictionary in s.get("fences", []):
 		_lay_fence(f.get("at", Vector2i.ZERO), f.get("flat", true), true)
 	_walker = walker
 	_overlay.queue_redraw()
 	if _offers_box != null:
 		_choose("", "")
+
+
+## A thing without its nodes, as it is kept.
+static func _bare(t: Dictionary) -> Dictionary:
+	var out := t.duplicate()
+	for key in ["node", "figure", "roam"]:
+		out.erase(key)
+	return out
 
 
 ## The world as it is, to keep or to go back to (`_lay_state`).
@@ -2345,14 +2292,14 @@ func _state() -> Dictionary:
 	return {
 		version = SAVE_VERSION,
 		grounds = grounds,
-		arrays = _arrays.map(func(a: Dictionary) -> Dictionary: return {zone = a.zone, rect = a.rect, grade = a.grade}),
-		homes = _homes.map(func(h: Dictionary) -> Dictionary: return {squares = h.squares}),
-		monsters = _homes.map(func(h: Dictionary) -> Array: return h.monsters.map(func(m: Dictionary) -> Dictionary: return m.own)),
+		things = _things.map(_bare),
+		owned = _owned,
+		springs = _springs,
+		most_homes = _most_homes,
+		finds = _finds,
 		pasture = _pasture,
 		tamer = _tamer,
 		blueprints = _hand,
-		landmarks = _landmarks.map(func(l: Dictionary) -> Dictionary: return {kin = l.kin, at = l.at}),
-		buildings = _buildings.map(func(b: Dictionary) -> Dictionary: return {id = b.id, at = b.at, wishes = b.wishes}),
 		fences = _fences.map(func(f: Dictionary) -> Dictionary: return {at = f.at, flat = f.flat}),
 	}.duplicate(true)
 

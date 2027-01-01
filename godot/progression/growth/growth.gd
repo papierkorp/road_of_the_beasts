@@ -7,20 +7,15 @@ extends RefCounted
 ## which of its two builds it has now, other: the other one {choices, preset}, heart: it is bound to the Heart of the World}.
 ## The tamer: {tamer = true, rank: its steps from 0, skills: learned, nodes: id → "", rises: both in the order learned, carried: the
 ## skills it takes into a battle, harmony: the rises its Pavilion gives}.
-## `fits` is what helps now. A monster: `kin` and `elem` → the keys of `HOME` and `TWO_BUILDS` that are met; the tamer: `harmony`.
+## `fits` is what helps now. A monster: `home`, whether it lives in a positive one or at the Heart; the tamer: `harmony`.
 ## {} where nobody asks for a home (the battle setup, wild ones).
 
 const MAX_RANK := 12
 const TAMER_MAX_RANK := 15
-## What opens the ⌂ entries of a monster: [key, in words].
-const HOME := {
-	"kin": ["ground", "a home on the ground of its Kin"],
-	"elem": ["zone", "a home in the zone of its Element"],
-}
-## What a home needs for a second build: [of `HOME`, key, in words] each, beside what opens the entries.
-const TWO_BUILDS := [["kin", "landmark", "the landmark of its Kin"], ["elem", "grade", "a zone of grade 2 or more"]]
+## What opens the ⌂ entries of a monster and its second build, in words.
+const HOME := "a positive home"
 ## What the Heart gives the monster bound to it.
-const HEART_FITS := {"kin": ["ground", "landmark"], "elem": ["zone", "grade"]}
+const HEART_FITS := {"home": true}
 ## The rises of the tamer for each step.
 const TAMER_RISES := 1
 ## Skills a tamer carries into a battle and skills it may use in one, by stage.
@@ -105,7 +100,7 @@ static func random_talent(rng: RandomNumberGenerator) -> int:
 
 
 static func tree_locked(entry: Dictionary, fits: Dictionary) -> bool:
-	return entry.has("home") and not fits.get(entry.home, []).has(HOME[entry.home][0])
+	return entry.has("home") and not fits.get("home", false)
 
 
 ## Why `entry` cannot be taken now, or "".
@@ -116,7 +111,7 @@ static func tree_why(g: Dictionary, entry: Dictionary, fits := {}) -> String:
 	if not knot.entries.has(entry) and not knot.extra.has(entry):
 		return "choose at the next knot"
 	if tree_locked(entry, fits):
-		return "needs " + HOME[entry.home][1]
+		return "needs " + HOME
 	if entry.side == "foreign" and g.choices.any(func(e: Dictionary) -> bool: return e.side == "foreign"):
 		return "it has its foreign entry"
 	return ""
@@ -143,14 +138,7 @@ static func tree_undo(g: Dictionary) -> void:
 
 ## Why `g` cannot change between two builds now, or "". One who has no home to ask (`fits` is empty) can.
 static func why_one_build(fits: Dictionary) -> String:
-	if fits.is_empty():
-		return ""
-	for help: Array in TWO_BUILDS:
-		if not fits[help[0]].has(HOME[help[0]][0]):
-			return "needs %s" % HOME[help[0]][1]
-		if not fits[help[0]].has(help[1]):
-			return "needs %s" % help[2]
-	return ""
+	return "" if fits.is_empty() or fits.home else "needs " + HOME
 
 
 ## Changes to the other build: a second set of choices in the same tree.

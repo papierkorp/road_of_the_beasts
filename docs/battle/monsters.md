@@ -124,11 +124,11 @@ The pool of the Element holds one trait for the Statue ([§3](#3-elements)). It 
 - **Natural growth,** the same for all: Foundation 1 HP, Core 1 HP and 1 AP, Immortal 1 HP. Stat bonuses of an innate body start at Foundation; its other traits work from birth.
 - **At most** a monster has 10 HP, 3 Movement, 5 AP and 4 Power, whatever gives it.
 - **Speed** has no knot. Some upgrades add or take up to 3.
-- **The home** opens the ⌂ entries, one a stage where the pools have enough: two on the ground of its Kin, two in the zone of its Element ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)). What was chosen stays when the home goes.
+- **The home** opens the ⌂ entries, one a stage where the pools have enough, when it is positive ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)). What was chosen stays when the home goes.
 
 **Voidgazer** has no Element: it starts with Void Gaze, Rift and Stasis, its two skill knots and its damage knot offer one entry each, and it has no ⌂ entries.
 
-**Two builds:** a monster whose home fits ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)), or that is bound to the Heart, keeps two sets of choices in its one tree and changes between them.
+**Two builds:** a monster whose home is positive ([inner_world.md §5](../inner_world/inner_world.md#growing-at-home)), or that is bound to the Heart, keeps two sets of choices in its one tree and changes between them.
 
 ## 7. Talent and Foreign Skills
 

@@ -11,6 +11,8 @@ The large picture first, numbers after it (the user).
 
 ## For the user to decide
 
+The [review](../../../analyses/2027-01-01-independent-design-review.md) objects to point 1: what is chosen stays and the Heart opens every ⌂ entry, so the puzzle can be skipped, one monster after the other. Its proposal: the growth of monsters leaves the puzzle, and 3, 5 and 7 homes positive at the same time each open something once.
+
 1. **What feng shui gives, and whether it belongs to the growth of monsters.** Draft: yes, but it gives choice and never strength in battle, and most of it goes to the inner world itself.
 
    | State of a home | Its monster | The inner world |
