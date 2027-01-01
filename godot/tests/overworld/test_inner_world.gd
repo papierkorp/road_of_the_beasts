@@ -536,9 +536,13 @@ func test_a_file_of_another_version_is_not_read() -> void:
 	DirAccess.remove_absolute(path)
 
 
-func test_a_random_world_has_veins_springs_and_homes() -> void:
-	_lay_bare()
-	InnerWorldGenerator.fill(_w, 7)
-	assert_int(_w._homes().size()).is_greater(3)
-	assert_int(_w._look().board.sources.size()).is_equal(3)
-	assert_bool(_w._homes().any(func(h: Dictionary) -> bool: return _state_of(h).met[0])).is_true()
+func test_a_random_world_has_springs_and_a_monster_of_each_talent() -> void:
+	for seed_value in 12:
+		_lay_bare()
+		InnerWorldGenerator.fill(_w, seed_value)
+		assert_int(_w._look().board.sources.size()).is_equal(3)
+		var own := _w._homes().map(func(h: Dictionary) -> Dictionary: return h.own)
+		assert_array(own.slice(0, 3).map(func(g: Dictionary) -> int: return g.talent)).is_equal([1, 2, 3])
+		for g: Dictionary in own:
+			assert_bool(NxContent.drawn_ids().has(g.species)).is_true()
+			assert_int(own.filter(func(o: Dictionary) -> bool: return o.species == g.species).size()).is_equal(1)

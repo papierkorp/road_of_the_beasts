@@ -6,7 +6,9 @@ extends RefCounted
 ##   Land: 8 to 14 pieces, each laid where it touches the land.
 ##   Grounds: a path from the start, then 7 to 12 patches of a ground.
 ##   Buildings: the Heart and, each at a chance of 0.4, every other one; two springs; one of each Qi Relic.
-##   Homes: up to 7, each with a monster, mostly of an Element that flows, and some pieces on the vein; each thing takes the best of a few places.
+##   Homes: up to 7, each with another species of those Random Battle draws, and some pieces on the vein; each thing takes
+##   the best of a few places. The first three have one talent each, an Element that flows if there is one, a place beside
+##   its vein, and wishes drawn until the home is positive, if it can be.
 
 const PIECES := Vector2i(8, 14)
 const PATCHES := Vector2i(7, 12)
@@ -29,6 +31,7 @@ static func fill(w: InnerWorld, seed_value: int) -> void:
 	for element: int in [rng.randi() % 4, 4 + rng.randi() % 4]:
 		_best(w, rng, w._new_spring(element, rng.randi() % 4), 1)
 	_homes(w, rng)
+	_wishes(w, rng)
 	w._owned = {QiVeinRules.BEND: 1}
 	w._offer = -1
 	w._offers = []
@@ -134,17 +137,41 @@ static func _buildings(w: InnerWorld, rng: RandomNumberGenerator) -> void:
 
 
 static func _homes(w: InnerWorld, rng: RandomNumberGenerator) -> void:
-	var species := NxContent.species_ids()
+	var species := NxContent.drawn_ids()
 	for i in HOMES:
-		var flowing: Array = w._look().vein.cells.values().map(func(c: Dictionary) -> int: return c.element)
+		var fixed := i < NxContent.TALENT_NAMES.size()
+		var vein: Dictionary = w._look().vein.cells
+		var flowing: Array = vein.values().map(func(c: Dictionary) -> int: return c.element)
 		var fitting := species.filter(func(id: StringName) -> bool: return flowing.has(InnerFengShui.element_of({id = "home", own = {species = id}})))
-		var pool: Array = fitting if not fitting.is_empty() and rng.randf() < 0.7 else species
-		var who := Growth.fresh(pool[rng.randi() % pool.size()], rng, rng.randi_range(0, Growth.MAX_RANK))
-		_best(w, rng, {id = "home", wishes = InnerFengShui.roll(InnerWorld.def_of("home"), rng), own = who}, CHOICE)
+		var pool: Array = fitting if not fitting.is_empty() and (fixed or rng.randf() < 0.7) else species
+		var who := Growth.fresh(pool[rng.randi() % pool.size()], rng, rng.randi_range(0, Growth.MAX_RANK), i + 1 if fixed else 0)
+		species = species.filter(func(id: StringName) -> bool: return id != who.species)
+		var home := {id = "home", wishes = InnerFengShui.roll(InnerWorld.def_of("home"), rng), own = who}
+		var element := InnerFengShui.element_of(home)
+		if fixed:
+			var beside: Array[Vector2i] = []      # a home there touches the vein of its Element
+			for c: Vector2i in vein:
+				if vein[c].element == element:
+					for by in [Vector2i(0, 1), Vector2i(-1, 1), Vector2i(0, -2), Vector2i(-1, -2), Vector2i(1, 0), Vector2i(1, -1), Vector2i(-2, 0), Vector2i(-2, -1)]:
+						beside.append(c + by)
+			_best(w, rng, home, CHOICE, beside)
+		if w._homes().all(func(h: Dictionary) -> bool: return h.own != who):
+			_best(w, rng, home, CHOICE)
 		if i < LAID:
-			var element := InnerFengShui.element_of({id = "home", own = who})
 			var kind: int = [QiVeinRules.BEND, QiVeinRules.FORK, QiVeinRules.LANTERN + element][i % 3]
 			_best(w, rng, {id = "piece", kind = maxi(kind, 0), turn = rng.randi() % 4}, CHOICE, w._look().vein.cells.keys())
+
+
+## Draws the wishes of the first three homes anew until they are positive, as everything stands now.
+static func _wishes(w: InnerWorld, rng: RandomNumberGenerator) -> void:
+	var look := w._look()
+	for s: Dictionary in look.stand.filter(func(o: Dictionary) -> bool: return o.thing.id == "home").slice(0, NxContent.TALENT_NAMES.size()):
+		for i in TRIES:
+			if QiGardenRules.home_state(look.board, look.pieces, look.vein, s.home).mood > 0:
+				break
+			s.home.wishes = InnerFengShui.roll(InnerWorld.def_of("home"), rng)
+		s.thing.wishes = s.home.wishes
+	w._looks.clear()
 
 
 ## Puts `thing` on the best for all homes and buildings of the first `choice` squares that have room for it, tried at
