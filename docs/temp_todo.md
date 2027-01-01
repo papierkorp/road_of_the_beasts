@@ -33,7 +33,7 @@ State of 2027-01-01 on `main`, nothing pushed. Read T132 first, then T131, T130 
 - **Measured:** S090, the effects of the kit on one Surge, in a copy. Nothing earlier compares with the present state.
 - **Godot 4.8 headless:** gdUnit 303 of 303.
 - **Next, in this order:**
-  1. **User:** look at the [draft](analyses/2027-01-01-basic-skills-draft.md) of basic skills and 16 pools (T130), then **Agent:** build it; nothing of it is built before. Random Battles wait for it.
+  1. **Agent:** build the [draft](analyses/2027-01-01-basic-skills-draft.md) of basic skills and 16 pools (T130); start with 2 HP and 2 Power as a trial, not decided. Random Battles wait for it.
   2. **User:** about ten Random Battles, half at rank 3 and half at rank 12, several with the same team (T131, T127, T123); the inner world with the vein (T132).
   3. **User:** the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
   4. **Agent:** after the battles 16 more monsters for the test; the tamer for the new system, with the user; the free step after an announcement in the hint of the battle (T131, T127).
@@ -45,7 +45,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Basic skills: the [draft](analyses/2027-01-01-basic-skills-draft.md) with its six questions, HP and Power at the start first | 2 HP and 2 Power; the others in §11 of the draft | T130 |
+| 1 | Basic skills: may a skill knot also offer a basic skill with the mark of a Kin or Element that is not the monster's own | yes, one a knot, for Common too | T130 |
 | 2 | Wood gives HP: a wounded Copy gets back what a heal would give, though nothing heals | keep it, each card works twice at most | T131 |
 | 3 | Whether a negative home differs from a neutral one | it rests, without a yield, once there is an economy | T130 |
 | 4 | What the overworld gives a tree: an entry found, a knot drawn anew, a choice made anew, stats | the first three | T130 |

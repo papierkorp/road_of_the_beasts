@@ -18,7 +18,7 @@ A snapshot, no rules, nothing built or played. The direction is the user's ([dec
 | **Place** | 1 | at once | by its version | lays Flows or Blocks on free Plain squares | Water, Earth, own things |
 | **Buff** | 1 | at once | itself | strengthens its own Copy | Flora, Wind, Wood, Metal, own things |
 
-- **For all:** from the own Copy, in one of four directions, hits the own side too. Each card once a turn; **one Strike a turn,** however many Strike cards it has. *(The second half is a choice of the agent, not a rule yet: today only each card is once a turn. Without it, two Strike cards mean two Strikes for 4 AP; question 6.)*
+- **For all:** from the own Copy, in one of four directions, hits the own side too. Each card once a turn, each Strike card too.
 - **Pull needs distance.** On the square ahead the puller itself would be in the way, so the bare Pull begins at the second square.
 - **Shape:** a card grows in one direction only, the one of its first shape upgrade: longer, wider or around. It never takes a second one.
 - **Place and Buff** have one version a pool and take no upgrades. **A Buff must give more than a mark,** or something else: if a Push gives Cover besides, a card that gives only the same Cover for the same AP is dead. So Fire, Thunder and Shadow have none.
@@ -542,7 +542,7 @@ Twelve ideas the pools cannot do:
 
 | | What |
 |---|---|
-| **New** | basic skills and marks as data, a card put together from them with its text and picture · 16 pools · the draw of §6 · masteries that change several skills · several cards of one basic skill · one Strike a turn over all cards · a first attack for each species |
+| **New** | basic skills and marks as data, a card put together from them with its text and picture · 16 pools · the draw of §6 · masteries that change several skills · several cards of one basic skill · a first attack for each species |
 | **Changed** | the draw and its screen, the Overview, upgrade texts, the own things, the AI (up to 7 cards, 3 of them attacks), the tests of skills and trees, `monsters.md` §1–§7 |
 | **Dropped from use** (data stays) | the 40 Techniques, 16 Strikes and Surges with their upgrades, foreign signature skills, the third Techniques planned in T130, the word Nature |
 | **Not touched** | the battle: turn, board, Statues, announcing, pushing, the edge. Of the effects almost all exist |
@@ -562,7 +562,7 @@ Twelve ideas the pools cannot do:
 **Contradictions and weak points:**
 
 - **Many marks, one sentence?** Fire, Scaled, Spirit and Aquatic do something else on a Move, Beast goes backwards on a Pull. Five of 16 marks are two rules under one name.
-- **The same card again:** two Strikes of one monster share the one Strike a turn, and only one Surge can be announced. Learning a third attack is a weak choice; Push, Pull and Move gain most from “several times”.
+- **The same card again:** only one Surge can be announced, so a third Surge is a weak choice; a second Strike needs 4 AP; Push, Pull and Move gain most from “several times”.
 - **Board full of Blocks and Flows:** Earth and Water leave one with every card, perhaps three a turn. Perhaps 2 of each monster at a time, a new rule.
 - **Self-protection is cheap:** Wood and Shadow on 1 AP cards are worth more than a body knot early on.
 - **Damage climbs:** a Surge with its upgrade and Furnace deals 4, heavy the same with 2 Power, against 5 to 9 HP.
@@ -591,4 +591,3 @@ Twelve ideas the pools cannot do:
 | 3 | Thunder: Speed on every card, or Speed on the Surge and “twice a turn” on the others? | the second |
 | 4 | Must all 128 own things be one of a kind? | no: about 70 really different ones and siblings; decide after the 32 |
 | 5 | Protection on cheap cards: Shadow once a battle on cards of 1 AP, and Flora's Surge from the Copy, unmovable, instead of from the Statue? | yes to both |
-| 6 | One Strike a turn over all Strike cards, or each card once? | each card once, as the rule is now: it costs 2 AP each, and a second Strike card is worth learning |
