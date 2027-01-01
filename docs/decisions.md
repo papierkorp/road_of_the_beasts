@@ -412,6 +412,9 @@ What the user decided, what was rejected for it and why. Git knows what changed;
 | 2027-01-01 | Throw and through are rows of their own | Throw is one row of the kit, owned by the Stone; going through others is one row, owned by the Spirit; going over others stays the Winged's | throw read as place and over of two owners; deleting throw or Ghost Walk | the user | [monsters.md §4](battle/monsters.md#4-pools-and-shapes) |
 | 2027-01-01 | Entombed goes | Entombed (Tombgate) was Rooted a second time; Tombgate gets a mark from a row it may use, the word goes | keeping it as an exception | the user | the data |
 | 2027-01-01 | The last shared rows are rebuilt | Endless Coil, Flow Step, Pursuit and Trading get effects from rows of their owner, with a mark to spare where a knot would run dry; a word no longer used goes | leaving them shared | the user: one owner for every row | [monsters.md §4](battle/monsters.md#4-pools-and-shapes) |
+| 2027-01-02 | Pursuit follows the pushed | The Beast passive Pursuit: on the first Push of a turn that works at once, the monster follows the pushed (the rule of follow) | a free step (now the Winged's and the Wind's) | the user | the data |
+| 2027-01-02 | Flow Step gives way to a general passive | Flow Step goes; the general pool gets a passive from a general row (for example +1 HP for the battle); still stays the Flora's | Flow Step read as still in the general pool | the user: one owner for every row | the data |
+| 2027-01-02 | Farsighted and Stooping are not offered together | A leap of Stooping stays at most 2 squares; the draw never puts Farsighted on a card with Stooping, nor the other way round | Farsighted lengthening the leap to 3; a leap fixed at 2; a shorter Stooping | the user: a ring 3 squares off in four directions threatens too much | the data |
 
 ## Overworld
 

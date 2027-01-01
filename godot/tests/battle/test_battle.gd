@@ -1026,17 +1026,6 @@ func test_announced_attack_clears_a_flow_and_water_lays_a_fresh_one() -> void:
 	assert_int(x.ground(c)).is_equal(NxBattle.FLOW_N)
 
 
-func test_flow_step_only_protects_a_voluntary_step() -> void:
-	var x := _duel([&"rend"], [&"flowstep"])
-	var a := x.units[2]
-	x.put_ground(Vector2i(4, 4), NxBattle.FLOW_E)
-	assert_bool(x.step(1)).is_true()
-	assert_that(a.pos).is_equal(Vector2i(4, 4))
-	x.end_turn()
-	_until_turn_of(x, a)
-	assert_that(a.pos).is_equal(Vector2i(5, 4))
-
-
 func test_ai_levels_limit_combinations() -> void:
 	var x := _duel([&"shove", &"rend"])
 	_tamer(x, 0, &"bolt")

@@ -191,7 +191,7 @@ func test_a_mark_of_a_skill_waits_for_it() -> void:
 ## The most passives: a fourth is offered and cannot be taken.
 func test_no_more_than_three_passives() -> void:
 	var g := Growth.fresh(&"thornback", _dice(), 12)
-	var passive := {id = "p", name = "P", kind = "passive", side = "kin", node = {effect = "trait", target = "flowstep", value = 0}, on = &"", cats = []}
+	var passive := {id = "p", name = "P", kind = "passive", side = "kin", node = {effect = "trait", target = "hardy", value = 0}, on = &"", cats = []}
 	for knot: Dictionary in g.tree:
 		if knot.kind == "up":                  # something open that is no passive
 			knot.entries[0] = {id = "u", name = "U", kind = "stat", favours = "hp", gives = {}, node = {}, on = &""}
@@ -344,6 +344,13 @@ func test_a_limit_holds() -> void:
 	var copy := x.living(0)[0]
 	x._more_hp(copy, 2, "test")
 	assert_int(copy.max_hp).is_equal(5)
+
+
+## Hardy, the passive of everybody, gives 1 HP more for the battle.
+func test_hardy_gives_one_hp() -> void:
+	var sp := NxContent.species(&"emberfang")
+	var hardy := {kind = "passive", node = NxContent.trait_node(&"hardy")}
+	assert_int(NxBuild.unit(sp, 1, [hardy]).max_hp).is_equal(NxBuild.unit(sp, 1).max_hp + 1)
 
 
 ## The price of a second Copy, by every mastery that gives one, and it says so.

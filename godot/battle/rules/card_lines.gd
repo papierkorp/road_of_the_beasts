@@ -46,7 +46,7 @@ const TRAITS := {
 	&"stormspeed": "+20 Speed in every round",
 	&"shareddark": "own Copies beside it get its Cover too",
 	&"rubbled": "a Block its attack breaks: 1 dmg on the 4 squares around",
-	&"flowstep": "a normal step ignores Flows; one it starts on still carries it",
+	&"hardy": "+1 HP",
 	&"brood": "a new Copy comes where one fell, if free",
 	&"pursuit": "first push at once in a turn: goes after who it pushed",
 	&"suction": "enemy Copies beside it pay 1 more for a step",

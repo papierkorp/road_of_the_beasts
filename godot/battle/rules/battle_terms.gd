@@ -135,7 +135,7 @@ const TRAITS := {
 	&"stormspeed": ["Storm Front", "has 20 Speed more in every round"],
 	&"shareddark": ["Shared Dark", "the own Copies beside it get its Cover too"],
 	&"rubbled": ["Rubble", "a Block its attack breaks deals 1 damage to who stands on the 4 squares around it, itself apart"],
-	&"flowstep": ["Flow Step", "a normal step ignores Flows, but they still carry it at the start of its turn or when pushed"],
+	&"hardy": ["Hardy", "has 1 HP more"],
 	&"statuepush": ["Moving Mountain", "its pushes move own Statues too, 1 square per action"],
 	&"statuepull": ["Drifting Anchor", "its pulls move own Statues too, 1 square per action"],
 	&"brood": ["Brood", "a new Copy comes on the square where one of them fell, if that is free"],

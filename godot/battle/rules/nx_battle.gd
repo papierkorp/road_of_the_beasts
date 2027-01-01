@@ -110,7 +110,7 @@ var endless := false
 var rings := 0
 ## An announced attack is acting: only then a Statue takes a hit.
 var _announced := false
-## Whom no Flow carries in the action that is running: a step with Flow Step, where a leap ends, a Statue that has gone its square.
+## Whom no Flow carries in the action that is running: where a leap ends, a Statue that has gone its square.
 var _carried := {}
 ## The Flows each has been carried by in the action that is running, by the index of the unit: each Flow carries it once.
 var _ridden := {}
@@ -712,8 +712,7 @@ func step_square(dir: int) -> Vector2i:
 
 ## The squares the Flows carry the active Copy over after that step, the last one where it ends; empty: it stays.
 func step_drift(dir: int) -> Array[Vector2i]:
-	var none: Array[Vector2i] = []
-	return none if active().traits.has(&"flowstep") else drift(active(), step_square(dir))
+	return drift(active(), step_square(dir))
 
 
 func can_step(dir: int) -> bool:
@@ -736,8 +735,6 @@ func step(dir: int) -> bool:
 	var to := step_square(dir)
 	_tread(u, to, DIRS[dir])
 	if _open(to):
-		if u.traits.has(&"flowstep"):
-			_carried[u.index] = true
 		_enter(u, to, "move")
 	if not u.pending.is_empty() and not u.delayed:              # the last step after an announcement ends the turn
 		_settle_falls()

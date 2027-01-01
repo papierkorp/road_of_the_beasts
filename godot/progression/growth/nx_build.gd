@@ -81,6 +81,7 @@ static func _give(u: NxUnit, effect: String, value: Variant) -> void:
 		"trait":
 			if not u.traits.has(StringName(value)):
 				u.traits.append(StringName(value))
+				u.max_hp += int(StringName(value) == &"hardy")      # Hardy: 1 HP more for good
 		"hp": u.max_hp += int(value)
 		"ap": u.max_ap += int(value)
 		"movement": u.movement += int(value)
