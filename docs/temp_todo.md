@@ -16,8 +16,9 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-State of 2027-01-01 on `main`, nothing pushed. Read T132 first, then T131, T130 and T127, battle/battle.md §2, battle/monsters.md §3 to §6, inner_world/inner_world.md. The tag `fixpoint-2026-12-31` holds the state before the drawn tree.
+State of 2027-01-01 on `main`, nothing pushed. **A rebuild lies unfinished and uncommitted in `godot/`: never reset, stash or discard it.** Read T133 first and its [handover](analyses/2027-01-01-marks-rebuild-handover.md), then T131, T130 and T127, battle/battle.md §2, battle/monsters.md §3 to §6, inner_world/inner_world.md. The tag `fixpoint-2026-12-31` holds the state before the drawn tree.
 
+- **The rebuild (T133):** everything that changes a skill is a mark; code and data are written and load, 13 test files do not compile, nothing has been run, the rule files still describe the model before it. The game in the working tree may not run; the last playable commit is `3de260f3`. The points below describe that commit.
 - **Goal:** tactical 3 vs 3 (2–4 rounds are no longer a must), two ways to win, 128 distinct monsters and the Void, lasting growth with the inner world.
 - **Battle:** announce and push, 3 vs 3 on 7 × 7, no healing, auras or traps, Movement per turn, loss with the last Statue, Statues as ghosts, growth never adds a rule to the battle. One Copy and Kin/Element stay open.
 - **Basic skills and upgrades** (T130) are built for all 129 species, not played: five basic skills, 16 pools and the Void's, the draw of the tree, start with 2 HP and 1 Power.
@@ -32,11 +33,12 @@ State of 2027-01-01 on `main`, nothing pushed. Read T132 first, then T131, T130 
 - **Without effect for now:** Training Ground, Lotus Pool and very good feng shui give a monster nothing (T127, T130).
 - **World:** eight regions as landscapes; seven apes, Emberscorpions and Dustcentipedes have stand-in bodies and pictures, their prompts are written (T128).
 - **Measured:** S092, before the rebuild above: 2 HP and 1 Power at the start take 1.6 rounds off at ranks 0 and 3 (7.2 to 5.6, 7.0 to 5.3); a second Copy with its price 54 %; Surges miss because the attacker is moved or falls. River Flows and the new own things are not measured.
-- **Godot 4.8 headless:** gdUnit 261 of 261.
+- **Godot 4.8 headless:** gdUnit 265 of 265 at `3de260f3`; the rebuild is not tested.
 - **Next, in this order:**
-  1. **User:** about ten Random Battles, half at rank 3 and half at rank 12, several with the same team (T131, T127, T123); the inner world with the vein (T132).
-  2. **User:** the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
-  3. **Agent:** after the battles own things for more species (T131); the tamer for the new system, with the user, with a skill that moves the own Statue 1 square once a battle; the free step after an announcement in the hint of the battle (T131, T127).
+  1. **Agent:** finish the rebuild on marks (T133), steps 1 to 7 of the task.
+  2. **User:** about ten Random Battles, half at rank 3 and half at rank 12, several with the same team (T131, T127, T123); the inner world with the vein (T132).
+  3. **User:** the pictures of the inner world from the [prompts](concept_art/inner_world/README.md), home and Heart first; the seven apes, the scorpions and the centipedes (T128).
+  4. **Agent:** after the battles own marks for more species, first the 12 twin pairs (T131); the tamer for the new system, with the user, with a skill that moves the own Statue 1 square once a battle; the free step after an announcement in the hint of the battle (T131, T127).
 - **Not looked through:** T74. T86, T90, T91, T93 and T107 still speak of arrays, zones and homes of 8 squares; T87 and T96 may refer to older progression.
 
 ## Open Questions for the User
@@ -45,12 +47,10 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | The pools are too small for Gifted and Blessed: a second mark and one passive more for each pool | yes, first as a draft on paper | T130 |
-| 2 | Ashbloom and Wicklight cannot use their own thing at the start | these two start with 2 Power and 1 HP | T131 |
-| 3 | Whether a negative home differs from a neutral one | it rests, without a yield, once there is an economy | T130 |
-| 4 | Progression and economy: what the first quest is; amounts; what a Training Ground costs | once the Training Ground has a use again | T96 |
-| 5 | Frame: the 16 parts of the milestones; skills for the overworld; what a piece of the legacy gives | the examples in the tasks | T67, T84 |
-| 6 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
+| 1 | Whether a negative home differs from a neutral one | it rests, without a yield, once there is an economy | T130 |
+| 2 | Progression and economy: what the first quest is; amounts; what a Training Ground costs | once the Training Ground has a use again | T96 |
+| 3 | Frame: the 16 parts of the milestones; skills for the overworld; what a piece of the legacy gives | the examples in the tasks | T67, T84 |
+| 4 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
 
 ## Waiting for the User
 
@@ -114,6 +114,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T63 | [The Look of the Screens and Figures](todo/waiting/project/T63-the-look-ink-on-paper.md) | waiting | project |
 | T72 | [The Rebuild in a New Repository](todo/waiting/project/T72-the-rebuild-in-a-new-repository.md) | waiting | project |
 | T89 | [Keys in the Settings](todo/waiting/project/T89-keys-in-the-settings.md) | waiting | project |
+| T133 | [Everything That Changes a Skill Is a Mark](todo/in-progress/skills/T133-skill-changes-are-marks.md) | in-progress | skills |
 | T99 | [Things move in the world](todo/open/inner_world/T99-things-move-in-the-world.md) | open | inner_world |
 | T101 | [The style of the world next to the monsters](todo/open/inner_world/T101-the-style-of-the-world-next-to-the-monsters.md) | open | inner_world |
 | T104 | [Every picture in the pixel look](todo/open/inner_world/T104-every-picture-in-the-pixel-look.md) | open | inner_world |

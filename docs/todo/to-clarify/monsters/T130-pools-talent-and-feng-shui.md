@@ -14,7 +14,7 @@ The large picture first, numbers after it (the user).
 - **What the overworld gives a tree,** once the overworld is worked on: an entry found, a knot drawn anew, a choice made anew, stats directly.
 - **Basic skills and upgrades are built** ([monsters.md](../../../battle/monsters.md)), not played. To look at in the battles: whether Swarm is still weak with two uses a turn, Thunder's stored AP, Shadow's Cover, whether 7 cards can be overlooked.
 - **A found entry from a foreign pool** (idea of the user, not worked out): what the overworld adds to a knot may come from another Kin or Element, perhaps one a monster.
-- **The pools are short for high talent:** counted over 3,840 trees: a monster has 11.4 entries for its skill knots, Gifted fills 79 % of them, Blessed 4 %, and a home adds 3.1 skills to a Common, 0.15 to a Gifted, none to a Blessed tree. Draft: a second mark and one passive more for each pool, simple effects in the pools, special ones for own things. Before: of 15,480 skill knots each, 2,406 of Gifted have 2 entries in place of 3, and only 578 of Blessed had 4, mostly 3 (now 4 of 100 Blessed knots). Drafts: cards that bear both own marks, or a second mark for each pool.
+- **The pools are short for high talent:** answered by the rebuild on marks (T133); count again with `tree_trial.gd` once it runs.
 
 - **An enemy Statue** stays put until all monsters are built; the tamer skill for the own one comes with the rework of the tamer.
 

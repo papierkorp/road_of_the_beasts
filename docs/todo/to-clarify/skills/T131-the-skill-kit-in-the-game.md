@@ -7,7 +7,7 @@
 
 ## To do
 
-0. **Being built:** everything that changes a skill is a mark, three pots, eight basic skills, own things as marks; body knots with a choice; signs of states on the board; Skill Kit and Overview with them.
+0. **First T133:** the rebuild on marks; it replaces much of what stands below.
 One step, one commit; each leaves a game that runs.
 
 1. **Own things for the other 102 species,** in pairs, with upgrades and masteries, from the kit; the first ones until each Kin and Element stands four times.
@@ -25,7 +25,7 @@ One step, one commit; each leaves a game that runs.
 - **New own things:** Crushing Arms, Quagmire, Quicksand, Shut Out, Plague and Heavy Mask hold; Thick Arms, Thick Drumskin, Stout Frame 1 HP; Ashbloom pushes 1; Gale Front pushes 2; Sand Coat gives Cover; Terrible Roar pushes 2, one square further; Wide Spark Dance; Long Stream for the Move of Water; masteries of the Void Unblinking and Event Horizon.
 - **In place of the conditions:** Thorn Strike 2 AP, 1 damage and hold; Flock a second Copy and 10 Speed; Charged every skill twice a turn (close to the Swarm); Anchored: no Flow carries it; Static 10 Speed; Blood Meadow 1 damage more; Crag Bark 3 HP.
 - **Who fells it:** Spiked Shell 2 damage; Tombgate sends back to the Statue, Kitespirit brings onto the square of the fallen; Thorns and Barbs count, the edge, tamer skills and the price do not; the corner cases in [battle.md](../../../battle/battle.md).
-- **The price** needs a Statue with more than 1 Power: as all start with 1 Power, Ashbloom and Wicklight cannot use their own thing until a body knot gives Power. Draft: these two start with 2 Power and 1 HP. Split is shut in the tree without 2 Power.
+- **The price** needs a Statue with more than 1 Power; Ashbloom and Wicklight start with 2 (T133). Split is shut in the tree without 2 Power.
 - **Blocks** are pushed 1 square, then carried by Flows like a Copy. What happens as an attack is announced meets enemy Copies alone. A species without an own thing gets one mastery more of its pools.
 - **The 16:** Rootcrag (its steps push who stands in the way) and Kilnguard (nothing moves it from announcing until its next turn) got a new Nature, as the old ones equalled Flora and Fire; Reedtoad a Nature that brings its Copy sooner; Leechtide no longer gives up its Copy; Hollowmask turns attacks round and deals 1 damage.
 - **Still too alike:** Grass Blades of Razorgrass and Discharge of Thundereel (1 damage around, Cover against a push).
