@@ -105,4 +105,5 @@ Der Ordner unter `docs/todo/` ist der Status und sagt, wer als Nächstes handeln
 - **Entwürfe:** neue Zahlen und Empfehlungen als Entwurf kennzeichnen; daraus keine Freigabe ableiten.
 - **Lücken:** fehlende Regeln und Widersprüche benennen und gebündelt vorlegen, keine Standardannahmen erfinden.
 - **Darstellung:** kurzer Überblick, präzise Regeln, Tabellen für Vergleiche und Referenzwerte; Bedingungen, Ausnahmen, Einheiten und Status vollständig erhalten; AP, Tempo, Rises und Tamer-Punkte trennen.
+- **Prüfen unterwegs:** Während der Arbeit laufen nur die betroffenen Testdateien (und bei Daten ein kurzes `tree_trial` der betroffenen Arten); die ganze gdUnit-Suite und `tree_trial -- 10 1` laufen einmal am Ende vor dem Bericht. `--import` nur nach einem neuen Skript mit `class_name` oder neuen Ressourcen.
 - **Abschluss:** Aufgaben erst bei erfüllter Abschlussbedingung nach `done/` verschieben. Vor dem Bericht Links, `git diff --check` und betroffene Tests prüfen und berichten, was tatsächlich geprüft wurde.
