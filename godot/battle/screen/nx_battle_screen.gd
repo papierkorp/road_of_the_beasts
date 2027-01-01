@@ -1129,6 +1129,7 @@ func _refresh() -> void:
 				card = card.merged(b.settled(u, card))
 			aim.cells = [here] if here.x >= 0 else b.area(u, card, _aim_dir)
 			aim.light = b.light_area(u, card, _aim_dir)
+			aim.announces = b.announce_reach(u, card, _aim_dir)      # what it does on announcing, as signs in the squares
 			if _aim_fixed:
 				aim.dirs = [_choices()]
 			_foresee(b.preview(_aim_skill, _aim_dir, _aim_at), aim)

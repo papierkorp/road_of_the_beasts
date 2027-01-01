@@ -149,9 +149,9 @@ func test_beast() -> void:
 	x = _board([_card(&"move", [[&"kin_beast", "Barging"]])])
 	_use(x)
 	_same([_b(x).pos, _a(x).pos], [Vector2i(3, 1), Vector2i(3, 2)], "Barging Move")
-	x = _board([_card(&"push", [[&"kin_beast", "Leading"]])], Vector2i(3, 3), Vector2i(2, 4))
+	x = _board([_card(&"move", [[&"kin_beast", "Trampling"]])], Vector2i(2, 3), Vector2i(4, 2))
 	_use(x)
-	_same([_b(x).pos, _c(x).pos], [Vector2i(3, 2), Vector2i(2, 3)], "Leading Push")
+	_same([_a(x).pos, _b(x).pos, _c(x).pos], [Vector2i(3, 2), Vector2i(1, 3), Vector2i(5, 2)], "Trampling Move: who stands beside its way is pushed off it")
 
 
 func test_winged() -> void:
@@ -163,9 +163,9 @@ func test_winged() -> void:
 		_same(_a(x).pos, Vector2i(4, 4) if b != &"move" else Vector2i(4, 2), "Flitting %s, the step" % b)
 		if b == &"surge":
 			assert_bool(x.active() == _a(x)).is_false()
-	var x := _board([_card(&"strike", [[&"kin_winged", "Swooping"]])], Vector2i(3, 1), Vector2i(3, 3))
+	var x := _board([_card(&"strike", [[&"kin_winged", "Strafing"]])])
 	_use(x)
-	_same([_b(x).hp, _a(x).pos], [5, Vector2i(3, 2)], "Swooping Strike")
+	_same([_b(x).hp, _a(x).pos], [5, Vector2i(3, 2)], "Strafing Strike: it strikes, then flies over who it struck")
 	x = _board([_card(&"move", [[&"kin_winged", "Soaring"]])])
 	_use(x)
 	_same(_a(x).pos, Vector2i(3, 2), "Soaring Move")
@@ -225,6 +225,10 @@ func test_stone() -> void:
 	_b(x).ap = 9
 	assert_bool(x.use_skill(1, S)).is_true()
 	_same(_a(x).hp, 6, "Braced Strike: −1 dmg taken")
+	x = _board([NxContent.card(&"strike")], Vector2i(3, 3), Vector2i(-1, -1), [&"surefoot"])
+	x._damage(_a(x), 1, "a test", &"skill")
+	x._damage(_a(x), 1, "a test", &"skill")
+	_same(_a(x).hp, 5, "Surefooted: the first hit of a round 1 less, the second not")
 
 
 func test_flora() -> void:
@@ -242,6 +246,9 @@ func test_flora() -> void:
 	_same(x.picks(_a(x), _a(x).skills[0]), [Vector2i(0, 3), Vector2i(3, 6)] as Array[Vector2i], "Rooted Move, where it may begin")
 	_use(x, Vector2i(3, 6))
 	_same(_a(x).pos, Vector2i(3, 4), "Rooted Move")
+	x = _board([_card(&"strike", [[&"kin_flora", "Rooted"]])], Vector2i(3, 3))
+	_use(x)
+	_same(_b(x).hp, 6, "Rooted Strike: from its Statue, though an enemy stands ahead of its Copy")
 	x = _board([_card(&"surge", [[&"kin_flora", "Steady"]])])
 	_use(x)
 	x._push(_a(x), Vector2i(1, 0), 1)
@@ -621,6 +628,15 @@ func test_every_mastery_changes_what_it_says() -> void:
 	_same(_c(x).pos, Vector2i(0, 3), "One Mind")
 	x = _board([card.call(&"rootcrag", &"kin_flora", "One Root", &"strike", [&"general", "Long"])])
 	_same(NxMarks.has(_a(x).skills[0], "rooted"), 1, "One Root")
+	x = _board([card.call(&"kilnguard", &"kin_stone", "Avalanche", &"strike", [&"kin_stone", "Shoving"])], Vector2i(3, 3), Vector2i(3, 2))
+	_use(x)
+	_same([_b(x).pos, _c(x).pos], [Vector2i(3, 1), Vector2i(3, 2)], "Avalanche: thrown over another, 1 further than pushed")
+	x = _board([card.call(&"galehound", &"elem_wind", "Tempest", &"strike", [&"general", "Fierce"])], Vector2i(3, 3), Vector2i(0, 4))
+	_use(x)
+	_same(_c(x).pace_next, 1, "Tempest: +1 Movement next turn for every other own Copy")
+	x = _board([card.call(&"leechtide", &"elem_water", "Flood", &"push", [&"general", "Far"])])
+	_use(x)
+	_same([_b(x).pos, x.terrain[x._at(Vector2i(3, 1))]], [Vector2i(3, 1), NxBattle.FLOW_N], "Flood: a Flow under who it pushed, the way it went")
 	x = _board([card.call(&"duskviper", &"kin_scaled", "Endless Coil", &"strike", [&"kin_scaled", "Running"])], Vector2i(3, 1), Vector2i(3, 3))
 	_use(x)
 	_same([_b(x).hp, _a(x).pos], [5, Vector2i(3, 2)], "Endless Coil")

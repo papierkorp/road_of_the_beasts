@@ -125,7 +125,7 @@ static func squares(c: Dictionary) -> Array[Vector2i]:
 static func further(c: Dictionary) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	var hit := squares(c)
-	for k in range(1, NxMarks.has(c, "run") + NxMarks.has(c, "fly") + NxMarks.has(c, "rush") + 1):
+	for k in range(1, NxMarks.has(c, "run") + NxMarks.has(c, "rush") + 1):
 		for o in hit:
 			if not hit.has(o + Vector2i(k, 0)) and not out.has(o + Vector2i(k, 0)) and o + Vector2i(k, 0) != Vector2i.ZERO:
 				out.append(o + Vector2i(k, 0))

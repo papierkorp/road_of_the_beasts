@@ -44,6 +44,7 @@ static func rules() -> Array:
 			"Split pays for the original Copy when it splits. Losing the resulting Copies costs no further Power.",
 			"An announced attack takes the Power on its card. A light mark deals 1 damage to Copies only. Pushes and ground alone deal no damage.",
 			"[b]Signs at a figure[/b] · " + " · ".join(SkillSigns.STATES.keys().map(func(s: StringName) -> String: return "%s %s: %s" % [SkillSigns.state_picture(s), SkillSigns.STATES[s][0], SkillSigns.STATES[s][1]])),
+			"A ring of points round a figure: it has Thorns (ink) or its waiting attack has Barbs (red). A red seal over its HP: it does something to who fells it. Red signs in the corners of an aimed Surge: what it does there as it is announced.",
 			"Aim to see HP and Power before → after. ✕ means the figure falls or vanishes. Announced attacks assume nobody intervenes.",
 		]],
 		["Skills", [

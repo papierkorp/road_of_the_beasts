@@ -36,12 +36,12 @@ func test_it_makes_the_cards_of_the_game() -> void:
 
 func test_what_does_not_go_together_is_dropped() -> void:
 	var s := SkillKit.start(&"strike")
-	var names: Array = NxBasics.marks_of(&"kin_beast").filter(func(m: Dictionary) -> bool: return not NxBasics.words(m, &"strike").is_empty()).map(func(m: Dictionary) -> String: return m.name)
+	var names: Array = NxBasics.marks_of(&"kin_flora").filter(func(m: Dictionary) -> bool: return not NxBasics.words(m, &"strike").is_empty()).map(func(m: Dictionary) -> String: return m.name)
 	for name: String in names:
-		s = SkillKit.turn(s, &"kin_beast", name)
+		s = SkillKit.turn(s, &"kin_flora", name)
 	var had: int = s.marks.size()
 	assert_int(had).is_between(2, NxBasics.MAX_MARKS)                # what does not go with the others stays off
-	s = SkillKit.turn(s, &"kin_beast", s.marks[0][1])                 # taken off
+	s = SkillKit.turn(s, &"kin_flora", s.marks[0][1])                 # taken off
 	assert_int(s.marks.size()).is_equal(had - 1)
 	s = SkillKit.on_basic(s, &"move")                             # on another skill only what goes on it stays
 	assert_bool(s.marks.all(func(its: Array) -> bool: return not NxBasics.words(NxBasics.mark(its[0], its[1]), &"move").is_empty())).is_true()

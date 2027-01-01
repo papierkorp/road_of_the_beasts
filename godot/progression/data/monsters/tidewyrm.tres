@@ -13,3 +13,6 @@ kin = &"kin_scaled"
 element = &"elem_water"
 speed = 10
 first = &"strike"
+start_pool = &"kin_scaled"
+second = &"place_flow"
+second_pool = &"elem_water"

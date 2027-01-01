@@ -49,8 +49,8 @@ func test_every_species_begins_by_its_data_and_gets_body_stats_at_foundation() -
 	assert_array(NxStats.weights(NxContent.species(&"dustvulture"))).is_equal([15, 50, 20, 15])
 
 
-## The start: its first attack and one other basic skill by chance, each with a mark; the first of its own pool where it has one, else one of
-## its Kin and one of its Element.
+## The start: its first attack and one other basic skill, each with a mark; the first of its own pool where it has one, the other skill by
+## chance. Without an own pool one of its Kin and one of its Element, the pool of the first and the other skill as its data says.
 func test_a_monster_begins_with_two_basic_skills_with_a_mark_each() -> void:
 	var rng := _dice()
 	for id in NxContent.species_ids():
@@ -68,12 +68,13 @@ func test_a_monster_begins_with_two_basic_skills_with_a_mark_each() -> void:
 				assert_bool(cards[0].base == sp.first or cards[1].marked[0].name == own[0].name).override_failure_message(id).is_true()
 			else:
 				assert_str(String(cards[0].base)).override_failure_message(id).is_equal(String(sp.first))
+				assert_array([String(g.start[0].pool), String(cards[1].base), String(g.start[1].pool)]).override_failure_message(id).is_equal([String(sp.start_pool), String(sp.second), String(sp.second_pool)])
 				if sp.element != &"":
 					assert_array(pools).override_failure_message(id).contains_exactly_in_any_order([sp.kin, sp.element])
 			for c in cards:
 				assert_int(c.marked.size()).is_equal(1)
 			second[cards[1].base if cards[0].base == sp.first else cards[0].base] = true
-		if own.is_empty() or NxBasics.begins(own[0], sp.first):         # else its own mark takes the second one
+		if not own.is_empty() and NxBasics.begins(own[0], sp.first):         # else its own mark takes the second one, or its data names it
 			assert_int(second.size()).override_failure_message(id).is_greater(1)
 
 

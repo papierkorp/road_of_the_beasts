@@ -14,3 +14,6 @@ element = &"elem_earth"
 speed = 16
 stat_weights = Array[int]([50, 20, 10, 20])
 first = &"strike"
+start_pool = &"elem_earth"
+second = &"move"
+second_pool = &"kin_beast"

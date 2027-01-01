@@ -13,3 +13,6 @@ kin = &"kin_spirit"
 element = &"elem_wind"
 speed = 48
 first = &"surge"
+start_pool = &"elem_wind"
+second = &"strike"
+second_pool = &"kin_spirit"

@@ -33,6 +33,7 @@ static func unit(sp: NxMonster, stage := 1, choices: Array = [], start: Array = 
 			_give(u, key, NxContent.gives_of(sp)[key])
 	for s: Dictionary in start if not start.is_empty() else NxBasics.start(sp):
 		u.skills.append(NxBasics.card(s.base, s.pool, s.mark))
+		_beside(u, NxBasics.mark(s.pool, s.mark))
 	for e: Dictionary in choices:
 		if e.kind == "stat":
 			var by := NxDrawnTree.with_body({}, e)
@@ -41,15 +42,25 @@ static func unit(sp: NxMonster, stage := 1, choices: Array = [], start: Array = 
 			u.hp_most = mini(u.hp_most, int(e.get("most", {}).get("hp", 99)))
 			continue
 		match e.node.effect:
-			"card": u.skills.append(NxBasics.card(StringName(e.node.base), StringName(e.node.pool), e.node.mark))
+			"card":
+				u.skills.append(NxBasics.card(StringName(e.node.base), StringName(e.node.pool), e.node.mark))
+				_beside(u, NxBasics.mark_of(e.node))
 			"mark":
 				for c in u.skills:
 					if String(c.id) == String(e.node.target):
 						NxBasics.take(c, StringName(e.node.pool), NxBasics.mark_of(e.node))
+				_beside(u, NxBasics.mark_of(e.node))
 			"mastery": _master(u, e.node)
 			_: _give(u, e.node.effect, e.node.target if e.node.effect == "trait" else e.node.value)
 	NxStats.cap(u)
 	return u
+
+
+## What a mark on a card gives the whole monster beside (Searing: something for who fells it).
+static func _beside(u: NxUnit, m: Dictionary) -> void:
+	if m.has("on"):
+		for part: Dictionary in NxBasics.parts(m):
+			_give(u, part.effect, part.value)
 
 
 ## A mastery: what it changes on every card it goes on, and what it gives the monster.

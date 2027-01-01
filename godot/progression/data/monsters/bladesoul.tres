@@ -13,5 +13,5 @@ kin = &"kin_spirit"
 element = &"elem_metal"
 speed = 41
 first = &"surge"
-marks = Array[Dictionary]([{"name": "Cleaving", "on": {"surge": {"shape": "wide", "advance": 1}}, "speed": -1}, {"name": "Shrouded", "on": {"strike": {"ward": 1}, "surge": {"ward": 1}}}])
+marks = Array[Dictionary]([{"name": "Cleaving", "on": {"surge": {"shape": "wide", "advance": 1}}, "speed": -1}, {"name": "Edged", "on": {"strike": {"thorns": 2}, "surge": {"thorns": 2}}}])
 mastery = {"name": "Soul Harvest", "text": "fells an enemy Copy at once: all AP and all skills again", "effect": "trait", "value": "hunt"}

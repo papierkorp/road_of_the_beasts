@@ -56,6 +56,7 @@ const TRAITS := {
 	&"overgrowth": "what a skill grows by being used counts for all its Copies",
 	&"everhot": "the first ◆ Surge of each Copy is 2 sizes larger",
 	&"trample": "steps push a Copy or Block in the way 1 on",
+	&"surefoot": "the first hit that would hurt it in a round: 1 dmg less",
 	&"relight": "a Copy given up: its missing Copies come next round",
 }
 

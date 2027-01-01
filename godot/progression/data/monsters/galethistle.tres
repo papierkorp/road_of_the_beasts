@@ -13,3 +13,6 @@ kin = &"kin_flora"
 element = &"elem_wind"
 speed = 38
 first = &"surge"
+start_pool = &"kin_flora"
+second = &"pull"
+second_pool = &"elem_wind"

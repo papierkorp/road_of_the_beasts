@@ -13,3 +13,6 @@ kin = &"kin_winged"
 element = &"elem_earth"
 speed = 47
 first = &"surge"
+start_pool = &"kin_winged"
+second = &"strike"
+second_pool = &"elem_earth"

@@ -13,3 +13,6 @@ kin = &"kin_scaled"
 element = &"elem_earth"
 speed = 38
 first = &"surge"
+start_pool = &"elem_earth"
+second = &"pull"
+second_pool = &"kin_scaled"

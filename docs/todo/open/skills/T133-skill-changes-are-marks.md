@@ -20,5 +20,8 @@
 - The draw: a passive does not count as safely open; where nothing is safely open, each first card gets an open mark, earlier offered marks come back, and the last ● entries give way; a mark may come back at a later knot; at talent 3 a skill knot may be short for want of pairs.
 - Card texts: “+N AP cost”, parts with the same opening joined, the shortened lines, “announced for N turns”; own-pool lines over 72 characters allowed (Banked, Immovable, Snuffing).
 - The Skill Kit goes back with Escape.
+- From the kit review: the names Gusting, Strafing, Trampling, Edged and Anchored Crag; High Tide only on Strike, Surge and Move; Sandcoated dropped; Flood with the word flow; the seed 20270101 of the fixed starts and the second cards set by hand (bladelynx push, cragboar move, moongibbon pull); the sorting of the leap rows (stalk, join, homeward); signs as an attack is announced only in the aiming preview.
+- Rationing: at most 1 of 8 species with hold as a working value; the list `BEFORE_THE_RULE` (abysskraken, emberfang, hollowmask, nightcoil, thunderdrum) in the test.
+- The owner table: 16 rows in `SHARED` (used by more than one owner) instead of a fixed owner.
 
 **Done when:** the screens are seen and their faults fixed, and the 23 words are compared.

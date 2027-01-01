@@ -49,5 +49,6 @@ func test_the_facts_stand_in_one_order() -> void:
 
 ## Parts of a mark that begin alike are said once.
 func test_alike_parts_of_a_mark_are_joined() -> void:
-	var c := NxBasics.card(&"strike", &"rootcrag", "Immovable")
-	assert_str(CardLines.mark_line(c.marked[0])).is_equal("Immovable: until its next turn: nothing moves it, −1 dmg taken")
+	var c := NxContent.card(&"strike")
+	NxBasics.take(c, &"general", {name = "Firm", on = {"strike": {"root": 1, "brace": 1}}})
+	assert_str(CardLines.mark_line(c.marked[0])).is_equal("Firm: until its next turn: nothing moves it, −1 dmg taken")

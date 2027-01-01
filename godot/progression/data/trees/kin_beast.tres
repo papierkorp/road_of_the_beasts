@@ -7,6 +7,6 @@ script = ExtResource("1")
 id = &"kin_beast"
 display_name = "Beast"
 special = "Its body goes along with whoever it moves, and it barges."
-marks = Array[Dictionary]([{"name": "Charging", "on": {"strike": {"push": 1, "follow": 1}, "surge": {"push": 1, "follow": 1}, "push": {"follow": 1}}, "speed": 1}, {"name": "Hauling", "on": {"strike": {"back": 1}, "surge": {"back": 1}, "pull": {"back": 1}}, "speed": 1}, {"name": "Barging", "on": {"move": {"barge": 1}}, "speed": 1}, {"name": "Leading", "on": {"strike": {"pack": 1}, "push": {"pack": 1}, "move": {"pack": 1}}, "speed": 1}])
+marks = Array[Dictionary]([{"name": "Charging", "on": {"strike": {"push": 1, "follow": 1}, "surge": {"push": 1, "follow": 1}, "push": {"follow": 1}}, "speed": 1}, {"name": "Hauling", "on": {"strike": {"back": 1}, "surge": {"back": 1}, "pull": {"back": 1}}, "speed": 1}, {"name": "Barging", "on": {"move": {"barge": 1}}, "speed": 1}, {"name": "Trampling", "on": {"move": {"trample": 1}}, "speed": 1}])
 passives = Array[StringName]([&"pursuit"])
 masteries = Array[Dictionary]([{"name": "Stampede", "text": "every push moves 1 further, and it goes along", "on": {"strike": {"more_push": 1, "along": 1}, "surge": {"more_push": 1, "along": 1}, "push": {"more_push": 1, "along": 1}, "pull": {"along": 1}}}, {"name": "Bloodlust", "text": "every Strike deals 1 damage more", "on": {"strike": {"damage": 1}}}])

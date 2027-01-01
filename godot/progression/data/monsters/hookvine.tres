@@ -13,3 +13,6 @@ kin = &"kin_flora"
 element = &"elem_wood"
 speed = 31
 first = &"strike"
+start_pool = &"kin_flora"
+second = &"strengthen_root"
+second_pool = &"elem_wood"

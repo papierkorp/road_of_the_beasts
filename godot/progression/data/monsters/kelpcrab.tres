@@ -13,3 +13,6 @@ kin = &"kin_aquatic"
 element = &"elem_wood"
 speed = 46
 first = &"surge"
+start_pool = &"elem_wood"
+second = &"move"
+second_pool = &"kin_aquatic"

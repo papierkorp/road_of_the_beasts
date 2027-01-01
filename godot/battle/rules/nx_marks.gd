@@ -20,13 +20,13 @@ static func has(card: Dictionary, word: String) -> int:
 
 ## Of each of these lists a card has one at most: ways a Move goes on over who stands there · where who is hit ends, and its own Copy with it ·
 ## where its own Copy goes at last · where it goes out from · what makes a Surge slow.
-const ONE_OF: Array[Array] = [["barge", "castle", "through", "vault"], ["follow", "back", "trade", "throw", "behind"], ["shift", "homeward", "advance"],
-		["run", "fly", "stalk", "rooted", "atstatue", "atcopies", "stoop"], ["heavy", "wait"]]
+const ONE_OF: Array[Array] = [["barge", "castle", "through", "vault"], ["follow", "back", "trade", "throw", "behind"], ["shift", "homeward", "advance", "strafe"],
+		["run", "stalk", "rooted", "atstatue", "atcopies", "stoop"], ["heavy", "wait"]]
 ## Words that may come twice and add up.
 const ADD_UP: Array[String] = ["damage", "push", "pull", "reach", "hits", "cost", "uses", "announces", "feed", "bigger"]
 ## What needs the usual way of a basic skill: a card of another kind (a rush, a line) takes none of it.
-const USUAL: Array[String] = ["shape", "first", "follow", "back", "trade", "throw", "behind", "run", "fly", "stalk", "rooted", "atstatue", "atcopies", "stoop", "gather",
-		"through", "vault", "castle", "tow", "ram", "join", "mirror", "pack", "bigger"]
+const USUAL: Array[String] = ["shape", "first", "follow", "back", "trade", "throw", "behind", "run", "stalk", "rooted", "atstatue", "atcopies", "stoop", "gather",
+		"through", "vault", "castle", "tow", "ram", "join", "mirror", "trample", "strafe", "bigger"]
 ## The kind of each basic skill before a mark makes another of it.
 const KIND_OF := {&"strike": &"strike", &"surge": &"surge", &"push": &"strike", &"pull": &"strike", &"move": &"move", &"swap": &"strike", &"place": &"terrain"}
 
@@ -158,16 +158,10 @@ static func times(card: Dictionary) -> int:
 static func source(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> int:
 	if card.has("source"):
 		return card.source
-	if has(card, "rooted") == 0 or card.kind == &"move" or reaches(b, u, card, dir, u.pos):
+	if has(card, "rooted") == 0 or card.kind == &"move":
 		return -1
 	var st := b._statue_of(u)
-	if st != null and reaches(b, u, card, dir, st.pos):
-		return st.index
-	if has(card, "rooted") > 1:
-		for o in b.living(u.side):
-			if o != u and reaches(b, u, card, dir, o.pos):
-				return o.index
-	return -1
+	return st.index if st != null else -1
 
 
 ## The square its squares are counted from, its runs and the Flows at the end of them behind it; `NOWHERE`: as for any other skill.
@@ -192,15 +186,15 @@ static func origin(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> Vector
 
 
 static func _run(b: NxBattle, u: NxUnit, card: Dictionary) -> int:
-	return has(card, "run") + has(card, "fly") + (2 if u.traits.has(&"runfirst") and _left(b, u, _this_round(b, "runfirst"), 1) > 0 else 0)
+	return has(card, "run") + (2 if u.traits.has(&"runfirst") and _left(b, u, _this_round(b, "runfirst"), 1) > 0 else 0)
 
 
 static func _runs(card: Dictionary) -> bool:
-	return has(card, "run") + has(card, "fly") > 0
+	return has(card, "run") > 0
 
 
 static func _flies(card: Dictionary) -> bool:
-	return has(card, "over") + has(card, "fly") > 0
+	return has(card, "over") > 0
 
 
 ## Where its Copy comes to stand that strikes from behind: the free square behind the first Copy within 2 ahead, if that is an enemy; `NOWHERE`: it stays.
@@ -344,7 +338,7 @@ static func begin(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, at: Vector
 		out.faces = (dir + 2) % 4
 	elif _runs(card) and out.source < 0 and u.via < 0:
 		var to := run_to(b, u, card, dir, u.pos, _run(b, u, card))
-		if to != u.pos and u.traits.has(&"runfirst") and NxBattle._squares_from(to, u.pos) > has(card, "run") + has(card, "fly"):
+		if to != u.pos and u.traits.has(&"runfirst") and NxBattle._squares_from(to, u.pos) > has(card, "run"):
 			_spend(b, u, _this_round(b, "runfirst"))
 		_go(b, u, to, _flies(card))
 	out.ran = true
@@ -385,12 +379,10 @@ static func path(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> Array[Ve
 static func move(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> void:
 	if not card.get("goes", true):              # it has gone elsewhere
 		return
-	var pack: Array[NxUnit] = []
-	if has(card, "pack") > 0:
-		pack = b._own_beside(u)
 	var d := NxBattle.DIRS[dir]
 	var start := u.pos
 	var behind := b.unit_at(start - d) if has(card, "tow") > 0 and b.inside(start - d) else null
+	var went: Array[Vector2i] = []               # the squares it goes over, for Trampling
 	if has(card, "castle") > 0:                 # who stands in its way goes to where it began
 		for k in range(1, int(card.reach) + 1):
 			var c := start + d * k
@@ -407,6 +399,7 @@ static func move(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> void:
 	if has(card, "through") > 0 or has(card, "vault") > 0:
 		var way := path(b, u, card, dir)
 		if not way.is_empty():
+			went = way
 			b._enter(u, way[-1], "dash")
 	else:
 		for k in int(card.reach):
@@ -419,6 +412,7 @@ static func move(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> void:
 				b._push(t, d, 1)
 			if b.stander_at(c) != null or not u.alive:
 				break
+			went.append(c)
 			b._enter(u, c, "dash")
 			if not u.alive:
 				return
@@ -439,7 +433,8 @@ static func move(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> void:
 				break
 			behind.shoved = true
 			b._enter(behind, behind.pos + d, "push")
-	_along(b, pack, d, NxBattle._squares_from(u.pos, start))
+	if has(card, "trample") > 0:
+		_trample(b, u, went, d)
 	if has(card, "ram") > 0:
 		var t := b.unit_at(u.pos + d) if b.inside(u.pos + d) else null
 		if t != null:
@@ -448,6 +443,16 @@ static func move(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> void:
 		else:
 			b._move_block(u.pos + d, d)
 	_leave(b, card, dir, start)
+
+
+## Who stands beside the squares it went over is pushed 1 away from them, the own side too.
+static func _trample(b: NxBattle, u: NxUnit, went: Array[Vector2i], d: Vector2i) -> void:
+	for c in went:
+		for side: Vector2i in [Vector2i(d.y, -d.x), Vector2i(-d.y, d.x)]:
+			var t := b.stander_at(c + side) if b.inside(c + side) else null
+			if t != null and t != u and t.alive:
+				b._struck.append([t, t.pos])
+				b._push(t, side, 1)
 
 
 ## What a Move leaves where it began.
@@ -513,6 +518,8 @@ static func struck(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, cells: Ar
 		return
 	if has(card, "advance") > 0:
 		_advance(b, u, cells, dir)
+	if has(card, "strafe") > 0:
+		_strafe(b, u, dir, has(card, "strafe"))
 	if has(card, "holdround") > 0:
 		for t in b._foes_beside(u):
 			b._hold_one(t)
@@ -534,8 +541,6 @@ static func struck(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, cells: Ar
 		_send(b, u, card, dir)
 		if has(card, "gather") > 0:
 			_gather(b, u, d)
-		if has(card, "pack") > 0 and card.kind != &"move":
-			_along(b, b._own_beside(u), d, 1)
 		if has(card, "eddy") > 0:
 			b._pulling = true
 			for way in NxBattle.DIRS:
@@ -566,11 +571,6 @@ static func _to_them(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, hit: Ar
 			continue
 		if has(card, "nail") > 0:
 			b._fix(t, x[1])
-		if has(card, "flarefall") > 0 and not t.alive:
-			for way in NxBattle.DIRS:
-				var o := b.stander_at(x[1] + way)
-				if o != null and o.side != u.side:
-					b._damage(o, 1, b._cause(u, card), &"skill")
 		if not t.alive:
 			continue
 		if has(card, "delay") > 0:
@@ -623,6 +623,22 @@ static func _advance(b: NxBattle, u: NxUnit, cells: Array[Vector2i], dir: int) -
 			best = c
 	if best != u.pos:
 		b._enter(u, best, "teleport")
+
+
+## Once it has struck its Copy flies up to `n` the way it faces, over others, onto the furthest free square before a Block or the edge.
+static func _strafe(b: NxBattle, u: NxUnit, dir: int, n: int) -> void:
+	var d := NxBattle.DIRS[dir]
+	var to := u.pos
+	for k in range(1, n + 1):
+		var c := u.pos + d * k
+		if not b.inside(c) or b.ground(c) == NxBattle.BLOCK:
+			break
+		if b.stander_at(c) != null:
+			continue
+		to = c
+		if b._is_flow(c) and b._flows(u):
+			break
+	_go(b, u, to, true)
 
 
 ## Every Flow on the line ahead leads the way it faces.
@@ -734,8 +750,6 @@ static func _give(b: NxBattle, u: NxUnit, card: Dictionary) -> void:
 		st.seeds += has(card, "seed")
 	if has(card, "cover") > 0 and (has(card, "coverfree") > 0 or _counted(b, u, card, "cover")):
 		cover(b, u)
-	if has(card, "ward") > 0:
-		cover(b, u)
 	if has(card, "veil") > 0 and not beside.is_empty() and _counted(b, u, card, "veil"):
 		for o in beside:
 			o.ward = true
@@ -759,6 +773,10 @@ static func _give(b: NxBattle, u: NxUnit, card: Dictionary) -> void:
 			b._hasten(o, has(card, "howl"))
 	if has(card, "lead") > 0 and b._nearest_own(u) != null:
 		b._give_pace(b._nearest_own(u), has(card, "lead"))
+	if has(card, "leadall") > 0:
+		for o in b.living(u.side):
+			if o != u:
+				b._give_pace(o, has(card, "leadall"))
 	if has(card, "heap") > 0 and st != null:
 		b._pile(st, card.name)
 	if has(card, "moat") > 0:                   # Flows that lead away from it
@@ -792,11 +810,9 @@ static func _wall(b: NxBattle, card: Dictionary, n: int) -> void:
 			n -= 1
 
 
-## The nearest other own Copy, or every one, goes the way the skill faces.
+## The nearest other own Copy goes the way the skill faces.
 static func _send(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> void:
-	if has(card, "sendall") > 0:
-		_along(b, b.living(u.side).filter(func(o: NxUnit) -> bool: return o != u), NxBattle.DIRS[dir], has(card, "sendall"))
-	elif has(card, "send") > 0 and b._nearest_own(u) != null:
+	if has(card, "send") > 0 and b._nearest_own(u) != null:
 		_along(b, [b._nearest_own(u)], NxBattle.DIRS[dir], has(card, "send"))
 
 

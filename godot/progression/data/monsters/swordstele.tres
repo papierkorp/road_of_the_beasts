@@ -13,3 +13,6 @@ kin = &"kin_stone"
 element = &"elem_metal"
 speed = 25
 first = &"strike"
+start_pool = &"kin_stone"
+second = &"strengthen_thorns"
+second_pool = &"elem_metal"

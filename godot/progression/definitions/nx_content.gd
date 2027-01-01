@@ -138,7 +138,7 @@ static func pool_nodes(id: StringName) -> Array[Dictionary]:
 ## What an own pool has that changes no card but the monster: a node each, a passive.
 static func own_changes(sp: NxMonster) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for m in sp.marks.filter(func(x: Dictionary) -> bool: return x.has("effect")):
+	for m in sp.marks.filter(func(x: Dictionary) -> bool: return x.has("effect") and not x.has("on")):
 		out.append({id = "%s/%s" % [sp.id, m.name], name = m.name}.merged(NxBasics.parts(m)[0]))
 	return out
 
@@ -257,6 +257,10 @@ static func problems() -> Array[String]:
 			if not key in NxStats.FIELDS:
 				out.append("monster %s: begins with the unknown %s" % [id, key])
 		out.append_array(_wrong(id, sp.marks, NxBasics.masteries_of(id), sp.basics, names))
+		if sp.marks.is_empty() and (not sp.start_pool in sp.trees or not sp.second_pool in sp.trees or sp.trees.size() > 1 and sp.second_pool == sp.start_pool
+				or not NxBasics.basics_of(sp).has(sp.second) or sp.second == sp.first or NxBasics._begins([sp.start_pool], [sp.first]).is_empty()
+				or NxBasics._begins([sp.second_pool], [sp.second]).is_empty()):
+			out.append("monster %s: how it begins (start_pool, second, second_pool) does not fit" % id)
 	return out
 
 

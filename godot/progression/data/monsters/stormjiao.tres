@@ -13,3 +13,6 @@ kin = &"kin_scaled"
 element = &"elem_thunder"
 speed = 14
 first = &"strike"
+start_pool = &"kin_scaled"
+second = &"surge"
+second_pool = &"elem_thunder"

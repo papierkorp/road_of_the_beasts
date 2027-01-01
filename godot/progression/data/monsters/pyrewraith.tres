@@ -13,3 +13,6 @@ kin = &"kin_spirit"
 element = &"elem_fire"
 speed = 57
 first = &"strike"
+start_pool = &"kin_spirit"
+second = &"pull"
+second_pool = &"elem_fire"

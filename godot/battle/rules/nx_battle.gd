@@ -900,22 +900,13 @@ func _as_announced(u: NxUnit, card: Dictionary, dir: int) -> void:
 ## attack or, with `far`, to those so many squares away in all 4 directions from its Copy, with `statue` from its Statue too.
 func _announce(u: NxUnit, card: Dictionary, dir: int, what: Dictionary) -> void:
 	var hit: Array = []                       # [who, the way away from where it goes out, how far off]
-	var take := func(c: Vector2i, away: Vector2i, far: int) -> void:
-		var t := stander_at(c)
+	for sq: Array in _announce_squares(u, card, dir, what):
+		var t := stander_at(sq[0])
 		if t != null and t.side != u.side and not hit.any(func(x: Array) -> bool: return x[0] == t):
-			hit.append([t, away, far])
-	var far := int(what.get("far", 0))
-	if far > 0:
-		for from: Vector2i in [u.pos] + ([_statue_of(u).pos] if what.has("statue") and _statue_of(u) != null else []):
-			for k in range(1, far + 1):
-				for d in DIRS:
-					take.call(from + d * k, d, k)
-	else:
-		for c in area(u, card, dir):
-			take.call(c, _way_out(u, card, dir, c), _squares_from(u.pos, c))
+			hit.append([t, sq[1], sq[2]])
 	for x: Array in hit:
 		var t: NxUnit = x[0]
-		if what.has("hold"):
+		if what.has("hold") and _squares_from(u.pos, t.pos) == 1:      # a hold on announcing reaches only the squares beside it
 			_hold_one(t)
 		if what.has("slow"):
 			_hasten(t, -10 * int(what.slow))
@@ -933,6 +924,39 @@ func _announce(u: NxUnit, card: Dictionary, dir: int, what: Dictionary) -> void:
 		for x: Array in hit:
 			if x[1] != Vector2i.ZERO:
 				_push(x[0], x[1], int(what.push))
+
+
+## The squares what an attack does as it is announced reaches: [square, the way away from where it goes out, how far off] each.
+func _announce_squares(u: NxUnit, card: Dictionary, dir: int, what: Dictionary) -> Array:
+	var out: Array = []
+	var far := int(what.get("far", 0))
+	if far > 0:
+		for from: Vector2i in [u.pos] + ([_statue_of(u).pos] if what.has("statue") and _statue_of(u) != null else []):
+			for k in range(1, far + 1):
+				for d in DIRS:
+					if inside(from + d * k):
+						out.append([from + d * k, d, k])
+	else:
+		for c in area(u, card, dir):
+			out.append([c, _way_out(u, card, dir, c), _squares_from(u.pos, c)])
+	return out
+
+
+## What `u` would do on announcing `card` facing `dir`, by its marks and by what it has for all its attacks: square → the words of what
+## it does to an enemy there (pull, push, hold, slow, turn), for the board. A hold reaches only the squares beside it.
+func announce_reach(u: NxUnit, card: Dictionary, dir: int) -> Dictionary:
+	var out := {}
+	if card.kind != &"surge":
+		return out
+	for what: Dictionary in [card.announces, u.announces]:
+		for sq: Array in _announce_squares(u, card, dir, what) if not what.is_empty() else []:
+			for word: String in what:
+				if word in ["far", "statue"] or word == "hold" and _squares_from(u.pos, sq[0]) != 1:
+					continue
+				var its: Array = out.get_or_add(sq[0], [])
+				if not its.has(word):
+					its.append(word)
+	return out
 
 
 ## HP it did not have before, also when it is hurt: it is no healing.
@@ -2027,6 +2051,8 @@ func _damage(t: NxUnit, amount: int, cause: String, kind: StringName = &"", by :
 		loss = mini(loss, held_to)
 	if not sure and not t.statue and t.brace:
 		loss = maxi(0, loss - 1)
+	if not sure and not t.statue and loss > 0 and t.traits.has(&"surefoot") and NxMarks.once_a_round(self, t, "surefoot"):      # the first hit of a round
+		loss -= 1
 	loss = mini(loss, t.hp)
 	t.hp -= loss
 	if t.statue:

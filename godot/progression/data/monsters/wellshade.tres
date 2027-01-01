@@ -13,3 +13,6 @@ kin = &"kin_spirit"
 element = &"elem_water"
 speed = 42
 first = &"surge"
+start_pool = &"kin_spirit"
+second = &"swap"
+second_pool = &"elem_water"

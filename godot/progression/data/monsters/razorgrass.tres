@@ -13,5 +13,5 @@ kin = &"kin_flora"
 element = &"elem_metal"
 speed = 27
 first = &"strike"
-marks = Array[Dictionary]([{"name": "Bladed", "on": {"strike": {"shape": "around", "ward": 1}}, "speed": -1}, {"name": "Reaping", "on": {"strike": {"payhp": 1, "damage": 1, "bigger": 1}}, "speed": -2}])
+marks = Array[Dictionary]([{"name": "Bladed", "on": {"strike": {"shape": "around"}}, "speed": -1}, {"name": "Reaping", "on": {"strike": {"payhp": 1, "damage": 1, "bigger": 1}}, "speed": -2}])
 mastery = {"name": "Wild Growth", "text": "every use makes its Strikes 1 size larger for the battle, for all its Copies", "on": {"strike": {"spreads": 1}}, "effect": "trait", "value": "overgrowth"}

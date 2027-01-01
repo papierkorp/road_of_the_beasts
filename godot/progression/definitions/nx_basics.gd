@@ -105,7 +105,7 @@ static func take(c: Dictionary, pool: StringName, m: Dictionary) -> void:
 	c.speed += speed(m)
 	var cats := categories(fx)
 	c.category = BattleTerms.joined(c.category, cats)
-	c.marked.append({name = m.name, pool = pool, text = BattleTerms.fx_text(String(c.basic), fx), cats = cats, speed = speed(m)})
+	c.marked.append({name = m.name, pool = pool, text = _said(m, String(c.basic), fx), cats = cats, speed = speed(m)})
 	c.name = " ".join(c.marked.slice(0, 2).map(func(its: Dictionary) -> String: return its.name) + [NxContent.skill(c.base).display_name])
 
 
@@ -168,8 +168,16 @@ static func text(n: Dictionary) -> String:
 	return mastery_of(n).text
 
 
+## What a mark does on a card, and what it gives the whole monster beside (Searing: who fells it takes damage).
+static func _said(m: Dictionary, basic: String, fx: Dictionary) -> String:
+	var out := BattleTerms.fx_text(basic, fx)
+	if m.get("effect", "") == "felled":
+		out += ("; " if out != "" else "") + BattleTerms.felled_text(m.value).replace("a Copy of it", "its Copy")
+	return out
+
+
 static func mark_text(m: Dictionary, base: StringName) -> String:
-	var out := BattleTerms.fx_text(String(basic_of(base)), words(m, base))
+	var out := _said(m, String(basic_of(base)), words(m, base))
 	return out if speed(m) == 0 else "%s · %s" % [out, BattleTerms.speed_text(speed(m))]
 
 
@@ -192,15 +200,15 @@ static func mark_lines(m: Dictionary) -> Array[Array]:
 const CATEGORY := {
 	"damage": "attack/damage", "heavy": "attack/damage", "hits": "attack/damage", "shape": "attack/larger", "bigger": "attack/larger", "further": "attack/larger", "push": "others/push", "pull": "others/pull",
 	"reach": "movement/runs", "cost": "tempo/cheaper", "uses": "tempo/uses", "wait": "attack/damage", "again": "tempo/uses", "spreads": "attack/larger",
-	"follow": "movement/steps", "back": "others/pull", "barge": "others/push", "pack": "movement/steps", "ram": "others/push", "step": "movement/steps", "stepafter": "movement/steps", "run": "movement/runs", "fly": "movement/runs",
+	"follow": "movement/steps", "back": "others/pull", "barge": "others/push", "ram": "others/push", "step": "movement/steps", "stepafter": "movement/steps", "run": "movement/runs", "strafe": "movement/runs", "trample": "others/push",
 	"over": "movement/runs", "rush": "movement/runs", "stoop": "movement/leaps", "stalk": "movement/leaps", "rooted": "statue/guard", "atstatue": "statue/guard", "atcopies": "attack/larger", "join": "movement/leaps",
 	"castle": "others/places", "trade": "others/places", "mirror": "others/places", "shift": "others/places", "burrow": "terrain/block", "homeward": "movement/leaps", "advance": "movement/leaps",
 	"through": "movement/runs", "vault": "movement/leaps", "tow": "others/pull", "shed": "terrain/block", "throw": "others/push", "behind": "others/pull", "eddy": "others/pull", "blast": "others/push",
 	"flow": "terrain/flow", "wake": "terrain/flow", "moat": "terrain/flow", "steer": "terrain/flow", "carries": "terrain/flow", "block": "terrain/block", "wall": "terrain/block", "heap": "terrain/block", "pen": "terrain/block",
 	"nail": "hindering/attacks", "delay": "hindering/attacks", "usurp": "hindering/attacks", "turn": "hindering/attacks", "breakoff": "hindering/attacks", "hold": "hindering/hold", "holdround": "hindering/hold",
-	"slow": "hindering/slow", "becalm": "hindering/slow", "pilfer": "hindering/steal", "flarefall": "attack/damage", "splash": "attack/larger", "crossed": "attack/larger",
-	"gather": "movement/steps", "send": "movement/steps", "sendall": "movement/steps", "thorns": "attack/damage", "barbs": "attack/damage", "thornshare": "attack/damage",
-	"hp": "protection/hp", "nurse": "protection/hp", "feed": "protection/hp", "seed": "protection/hp", "cover": "protection/immune", "coverfree": "protection/immune", "ward": "protection/immune", "veil": "protection/immune",
+	"slow": "hindering/slow", "becalm": "hindering/slow", "pilfer": "hindering/steal", "splash": "attack/larger", "crossed": "attack/larger",
+	"gather": "movement/steps", "send": "movement/steps", "leadall": "movement/steps", "thorns": "attack/damage", "barbs": "attack/damage", "thornshare": "attack/damage",
+	"hp": "protection/hp", "nurse": "protection/hp", "feed": "protection/hp", "seed": "protection/hp", "cover": "protection/immune", "coverfree": "protection/immune", "veil": "protection/immune",
 	"spare": "protection/immune", "stoke": "attack/larger", "fan": "attack/larger", "haste": "tempo/speed", "spur": "tempo/speed", "howl": "tempo/speed", "gain": "tempo/ap",
 	"root": "protection/unmoved", "rootshare": "protection/unmoved", "anchor": "protection/unmoved", "brace": "protection/less", "fleet": "movement/steps", "lead": "movement/steps", "along": "movement/steps",
 }
@@ -249,7 +257,9 @@ static func parts(m: Dictionary) -> Array:
 
 ## What a monster of a species begins with: its first attack and one more basic skill by chance, a mark on each (without `rng` the first there
 ## is). The first mark of its own pool comes on the first attack, or on the other skill where it does not go on that; the other card has one
-## of its Kin or its Element. Without an own pool one card has a mark of its Kin and the other of its Element. [{base, pool, mark}, …].
+## of its Kin or its Element. Without an own pool one card has a mark of its Kin and the other of its Element; which pool marks the first attack,
+## which basic skill is the second and whose mark it bears stand in the data of the species (`start_pool`, `second`, `second_pool`), and only
+## the marks are drawn. [{base, pool, mark}, …].
 static func start(sp: NxMonster, rng: RandomNumberGenerator = null) -> Array[Dictionary]:
 	var pick := func(items: Array) -> Variant: return items[rng.randi_range(0, items.size() - 1) if rng != null else 0]
 	var bases := basics_of(sp).filter(func(b: StringName) -> bool: return b != sp.first)
@@ -261,6 +271,10 @@ static func start(sp: NxMonster, rng: RandomNumberGenerator = null) -> Array[Dic
 		first = {base = sp.first, pool = sp.id, mark = own[0].name}
 	elif not own.is_empty():
 		second = {base = pick.call(bases.filter(func(b: StringName) -> bool: return begins(own[0], b))), pool = sp.id, mark = own[0].name}
+	if own.is_empty() and sp.start_pool != &"":      # its kind begins so: only the marks are drawn
+		first = pick.call(_begins([sp.start_pool], [sp.first]))
+		second = pick.call(_begins([sp.second_pool], [sp.second]).filter(func(s: Dictionary) -> bool: return s.mark != first.mark))
+		return [first, second]
 	if first.is_empty():
 		var options := _begins(sides, [sp.first])
 		first = pick.call(options)

@@ -13,3 +13,6 @@ kin = &"kin_void"
 element = &""
 speed = 17
 first = &"strike"
+start_pool = &"kin_void"
+second = &"pull"
+second_pool = &"kin_void"

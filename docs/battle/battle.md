@@ -88,13 +88,10 @@ A Statue has one Copy; Split and a few masteries allow a second.
 | **Moving many** | at once | every other Copy on the board, or every own one, the way it faces |
 | **Changing place** | at once | with the first other Copy in its squares; or with an own Copy or a Block, anywhere |
 | **Line, Flows** | at once | enemy Copies in a straight line between its Copy and its Statue or another own Copy; or every enemy Copy on a Flow |
-| **Turn** | at once | the announced attack of every Copy in its shape now faces the way of this skill |
-| **Delay** | at once | the announced attack of every enemy in its shape acts a turn later, once; its Copy has a turn meanwhile, but announces nothing |
-| **Take over** | at once | the announced attack of the first enemy in its shape is now the user's, facing its way; ends the turn |
+| **Waiting attacks** | at once | of every Copy in its shape: turned its way; of every enemy there: a turn later, once (its Copy has a turn but announces nothing), or broken off; of the first enemy: taken over, facing its way, which ends the turn |
 | **Hold** | at once | an enemy Copy in its shape cannot step in its next turn, but can be moved and use skills; of three turns at most one is held |
-| **Break off** | at once | the announced attack of every enemy in its shape is gone |
 | **Self** | at once | for its own Copy, or for every other own Copy: Movement, HP, Thorns or Roots; or two Copies in place of one |
-| **As it announces** | at once, as its Copy announces | with a marked Surge, or as a passive or mastery with any: enemy Copies in its squares are pushed, pulled, held, turned or slowed |
+| **As it announces** | at once, as its Copy announces | with a marked Surge, or as a passive or mastery with any: enemy Copies in its squares are pushed, pulled, held (only those beside its Copy), turned or slowed |
 
 **Effects:**
 
@@ -102,7 +99,6 @@ A Statue has one Copy; Split and a few masteries allow a second.
 - **Thorns** of a Copy, until its next turn: an enemy Copy that comes beside it, or is moved there, takes their damage, once a turn.
 - **Cover:** the next skill that strikes the Copy deals nothing.
 - **HP** given to a Copy raise what it has and its most.
-- **A free step** after announcing takes the squares along.
 
 **Roots:** nothing moves the Copy until its next turn.
 
@@ -129,7 +125,6 @@ A Statue has one Copy; Split and a few masteries allow a second.
 - Its squares show its damage until it acts, arrows the Flows it will leave.
 - **It belongs to its Copy, not to the squares:** it keeps its direction, moves with the Copy, whoever moves that, and lapses when it falls.
 - **Waiting longer:** a Surge with such a mark acts at the start of the turn after the next one of its Copy. In the turn between, its Copy has a turn but announces nothing, as when delayed.
-- Some skills turn it, even if its Copy cannot move, delay it, take it over or break it off.
 
 **Push and pull:**
 
@@ -140,7 +135,9 @@ A Statue has one Copy; Split and a few masteries allow a second.
 - **Who takes no damage can always be moved:** while a Copy takes none, from all skills or one kind, only the upgraded Guard holds it.
 - **Order inside a skill:** damage first, the fallen leave, then the others move, the one furthest along first.
 
-**Who fells it:** a few masteries strike back at the enemy Copy that fells one of theirs, by any skill, Thorns or Barbs: it takes damage · goes back to its Statue, or the first free square beside it · goes onto the square of the fallen, if free. A red seal over the HP shows it.
+**Over, through, behind, thrown:** a run, Move or step over or through others passes Copies and ends on a free square; Blocks stop it unless its card says so. Who lands behind its Copy goes onto the free square behind it; a skill from behind first puts its Copy on the free square behind the first enemy within 2 ahead, facing back. Who is thrown goes over all to the furthest free square within its throw, or stays.
+
+**Who fells it:** a few masteries and marks strike back at the enemy Copy that fells one of theirs, by any skill, Thorns or Barbs: it takes damage · goes back to its Statue, or the first free square beside it · goes onto the square of the fallen, if free.
 
 It happens once the skill has ended, in the order of falling, unless who felled is gone too. A held Copy is moved; one that nothing can move stays. A fall by the edge, a tamer skill or a price has nobody who felled.
 

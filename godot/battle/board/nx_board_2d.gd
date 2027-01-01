@@ -45,6 +45,9 @@ const FRAME_WIDTH := 18.0
 const GROUND_TONE := Color(0.80, 0.77, 0.67)
 const PLAIN_SPAN := 7.0          # squares one picture of the plain ground lies over: the largest board, so it never repeats
 const DISC_TEETH := 14            # the points of the disc under a figure of the opponent
+const THORNS := 12                # the points of the ring round a figure with Thorns or Barbs
+## The sign of what an aimed Surge does to an enemy as it is announced (`NxBattle.announce_reach`).
+const ANNOUNCE_SIGNS := {"push": &"push", "pull": &"pull", "hold": &"hindering", "slow": &"hindering", "turn": &"hindering"}
 ## The looks of a board, one per region, each with its Block `block_<look>.png` and its ground
 ## `ground_<look>.png`; a look without a ground of its own shows `plain.png`.
 const LOOKS: Array[StringName] = [&"meadow", &"snow", &"desert", &"mountain"]
@@ -376,12 +379,27 @@ func _draw_disc(n: Node2D, r: float, color: Color, teeth := 0) -> void:
 	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## A ring of points round the disc of a figure that hurts who comes near (Thorns, Barbs).
+func _draw_thorns(n: Node2D, r: float, color: Color) -> void:
+	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
+	n.draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, Color(UiTheme.PAPER_LIGHT, 0.9), _t * 0.03, true)
+	n.draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, color, _t * 0.015, true)
+	for k in THORNS:
+		var way := Vector2.from_angle(TAU * k / THORNS)
+		var side := way.orthogonal() * _t * 0.025
+		n.draw_colored_polygon(PackedVector2Array([way * r + side, way * r - side, way * (r + _t * 0.07)]), color)
+	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 ## The disc under a Copy, or the plinth of a Statue, in the colour of its side.
 func _draw_base(n: Node2D, u: NxUnit) -> void:
 	if not u.alive:
 		return
 	if not u.statue:
 		_draw_disc(n, _t * 0.33, UiTheme.SIDE[u.side], DISC_TEETH if u.side == 1 else 0)
+		var barbs := not u.pending.is_empty() and NxMarks.has(battle.pending_card(u), "barbs") > 0
+		if u.bristling > 0 or barbs:           # Thorns, in ink; Barbs of its waiting attack, in red
+			_draw_thorns(n, _t * 0.42, UiTheme.CINNABAR if barbs and u.bristling == 0 else UiTheme.INK)
 		return
 	var w := _t * 0.8                          # a plinth of stone with a slab in the colour of its side: square where
 	var top := Rect2(-w / 2.0, _y(SLAB.x), w, _y(SLAB.y) - _y(SLAB.x))      # everything else stands on a round disc
@@ -827,6 +845,12 @@ func _draw() -> void:
 			var r := _rect(p)
 			if aimed.has(p):
 				draw_rect(r.grow(-2), aimed[p])
+			var corner := r.position + Vector2.ONE * _t * 0.13
+			for word: String in aim.get("announces", {}).get(p, []):      # what the aimed Surge does here as it is announced
+				draw_circle(corner, _t * 0.09, UiTheme.PAPER_LIGHT)
+				draw_circle(corner, _t * 0.078, UiTheme.CINNABAR)
+				draw_texture_rect(_sign(BattleTerms.sign_icon(ANNOUNCE_SIGNS[word])), Rect2(corner - Vector2.ONE * _t * 0.055, Vector2.ONE * _t * 0.11), false, UiTheme.PAPER_LIGHT)
+				corner.x += _t * 0.2
 			if p in (aim.get("ends", []) as Array):          # where a Move can end
 				_dots.append(p)
 			var note := ""

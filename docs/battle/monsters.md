@@ -35,7 +35,6 @@ Eight basic skills; no monster has one without a mark.
 | ● **Strengthen** | Wood · Metal · Wind · Flora | 1 | itself | Wood: 2 HP, once a battle · Metal: Thorns 2 until its next turn · Wind: 2 Movement · Flora: nothing moves it until its next turn, and its next skill this turn goes out from its Statue |
 
 - A Kin or an Element adds one basic skill at most; a species may have one more by its own pool.
-- Hold, turn and break off are no basic skill: they come as marks of single monsters.
 
 ## 3. Marks
 
@@ -68,10 +67,13 @@ Eight basic skills; no monster has one without a mark.
 | Pot | What it holds |
 |---|---|
 | **General** | marks for all, each once: damage, a larger shape, distance, heavy (a Surge: 1 AP, 1 damage and 1 Power more; from Core on); one passive |
-| **Kin, Element** | at least four marks each that no other pool has; an effect belongs to one pool. Passives, two masteries |
-| **Own pool** | marks of a single species, the first of which it begins with; a few change the monster, not a card. One mastery |
+| **Kin, Element** | at least four marks each, passives, two masteries; only rows of its own and of all |
+| **Own pool** | marks of a single species, the first of which it begins with; a few change the monster, not a card. One mastery. Rows of its Kin, its Element, of all and the kept ones |
 
-- **Voidgazer** has the pool of the Void and the general one.
+- **Voidgazer** has the pool of the Void and the general one. **The Void is a meant exception** to what follows.
+- **Whose a row is** (working values): a row of the kit, what · on whom · how long (with its when where that tells it apart), belongs to one Kin or Element, to all, or is kept for own pools; what the five basic skills of all do is free.
+- **Own pools are rationed** (working values): a hold in 1 of 8 species at most; one effect as an attack is announced a pool, never its first mark.
+- **Own pools draw first** on rows little used (a working value): as it is struck (“the first hit each round deals nothing”), while its attack waits (“who steps into its squares is held”).
 
 **Shapes of a basic skill:** it grows in one direction only, that of its first mark that widens it: **wider** (3 squares side by side, then 3 × 2, then 3 × 3), **longer** (a line of 2, then 3) or **around** (the 4 squares, then 2 in each of the 4 directions, then every square within 2). A Pull does the same from the second square: further (the second and third, then the fourth too), wider (3 side by side, then 3 × 2) or around (the 4 squares at 2). The Overview draws all.
 
@@ -86,7 +88,7 @@ A few masteries give the Statue more Power, a second Copy, or Copies sooner.
 
 **Every monster has a tree of its own,** drawn once, when it spawns, and seen whole from the start.
 
-- **It starts with two cards:** the first attack of its species, a Strike or a Surge, with one mark · a second basic skill, by chance, with one mark. With an own pool its first mark goes on the card it fits, the first attack where it can, and the other card's is of its Kin or its Element; without one, one card bears a mark of its Kin and the other one of its Element.
+- **It starts with two cards:** the first attack of its species, a Strike or a Surge, and a second basic skill, one mark each. With an own pool its first mark goes on the card it fits, the first attack where it can, the second skill is drawn and its mark is of its Kin or its Element; without one, its data names the pool of the first attack's mark, the second skill and its pool, the other one; only the marks are drawn.
 - **The first attack always deals damage and can be used at once:** no first mark has a price in HP or AP, waits longer, is heavy or needs a fallen Copy.
 - **Twelve ranks, one choice each.** All that is chosen counts in battle.
 
@@ -98,7 +100,7 @@ A few masteries give the Statue more Power, a second Copy, or Copies sooner.
 | Immortal | skill | upgrade | mastery |
 
 - **Skill:** a basic skill with one mark of its pools on it. Of the first two entries one is of its Kin and one of its Element; of the others one at most is general. Another basic skill than the other entries of the knot where there is one; never the same basic skill with the same mark twice in a tree.
-- **Upgrade:** one more mark for a card it has. Open: the next mark of its own pool while it has one left, marks for the two cards it starts with, a passive (one a knot; at most three are taken). Besides (●) a mark for each entry of one earlier skill knot, open if that was chosen. A knot has five entries at most: where it is full, an entry added by the talent goes without its ●, and says so.
+- **Upgrade:** one more mark for a card it has. Open: the next mark of its own pool while it has one left, marks for the two cards it starts with, a passive (one a knot; at most three are taken). Besides (●) a mark for each entry of one earlier skill knot, open if that was chosen. A knot has five entries at most: where it is full, an entry added by the talent goes without its ●.
 - **Mastery:** a mark on many cards at once, or something for the Statue or the whole monster. Its own one always, if it has one, and some of its Kin and Element ([§7](#7-talent)); never two where one holds the other. A card that costs the own Copy (Split) needs 2 Power.
 - **Body:** two entries that favour different stats, weighted by species ([below](#body-entries)).
 - **Nothing empty:** one that changes nothing on its card, or what needs a Surge without one, is not offered.
@@ -131,11 +133,11 @@ Drawn when a monster spawns, seen when it is caught. It says how many entries a 
 
 ## 8. The Monsters
 
-The Overview shows each, its own pool with it. **An own mastery** changes its cards, its Statue, or what happens to who fells its Copy. Only species with an own pool have one.
+The Overview shows each, its own pool with it. **An own mastery** changes its cards, its Statue, or what happens to who fells its Copy.
 
 ## 9. Categories
 
-**Every skill and node has one or two categories, each shown by a sign:** what it is for, the same on every screen: first its basic skill (an attack at once has that of the Strike, an announced one that of the Surge), then what it does besides. A mark has the sign of its basic skill, then what it adds: “a push costs 1 AP less” is Push and Tempo. The sign of an announced attack is red.
+**Every skill and node has one or two categories, each shown by a sign,** the same on every screen: first its basic skill (an attack at once that of the Strike, an announced one that of the Surge), then what it does besides (“a push costs 1 AP less” is Push and Tempo). The sign of an announced attack is red.
 
 | Sign | Stands for |
 |---|---|

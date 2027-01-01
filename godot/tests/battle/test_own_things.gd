@@ -113,7 +113,8 @@ func test_what_an_attack_does_as_it_is_announced() -> void:
 			[&"abysskraken", "Grasping", Vector2i(3, 2), Vector2i(3, 3), 0],       # within 2, 1 closer
 			[&"abysskraken", "Longarmed", Vector2i(4, 4), Vector2i(4, 4), 0],      # beside it: nowhere closer to go
 			[&"thunderdrum", "Drumming", Vector2i(2, 4), Vector2i(1, 4), 0],        # beside it, pushed 1
-			[&"nightcoil", "Constricting", Vector2i(3, 2), Vector2i(3, 2), 1]]:     # in it: held
+			[&"nightcoil", "Constricting", Vector2i(3, 3), Vector2i(3, 3), 1],     # in it and beside it: held
+			[&"nightcoil", "Constricting", Vector2i(3, 2), Vector2i(3, 2), 0]]:     # in it, not beside it: a hold reaches no further
 		var x := _field(case[0], case[2], [_own(case[0], &"surge", case[1])])
 		assert_bool(x.use_skill(0, NORTH)).is_true()
 		var foe := x.units[3]
@@ -247,3 +248,22 @@ func test_a_species_without_an_own_pool_grows_and_fights() -> void:
 	assert_str(knot.kind).is_equal("mastery")
 	assert_int((knot.entries + knot.extra).size()).is_equal(4)
 	assert_bool((knot.entries + knot.extra).any(func(e: Dictionary) -> bool: return e.side == "own")).is_false()
+
+
+## Searing: a mark on a card may give its whole monster something beside, here for who fells it.
+func test_a_mark_on_a_card_may_give_its_monster_something_beside() -> void:
+	var a := NxBuild.unit(NxContent.species(&"emberfang"))
+	assert_str(String(a.skills[0].marked[0].name)).is_equal("Searing")
+	assert_dict(a.felled).is_equal({"damage": 1})
+	assert_str(String(a.skills[0].marked[0].text)).contains("who fells its Copy takes 1 damage")
+
+
+## The board is told where an aimed Surge does something as it is announced, and what: a hold only beside the monster.
+func test_the_board_is_told_what_an_aimed_surge_does_as_it_is_announced() -> void:
+	var x := _field(&"nightcoil", Vector2i(3, 2), [_own(&"nightcoil", &"surge", "Constricting")])
+	assert_dict(x.announce_reach(x.units[2], x.units[2].skills[0], NORTH)).is_equal({Vector2i(3, 3): ["hold"]})
+	x = _field(&"thunderdrum", Vector2i(3, 2), [_own(&"thunderdrum", &"surge", "Drumming")])
+	var reach := x.announce_reach(x.units[2], x.units[2].skills[0], NORTH)
+	assert_array(reach.keys()).contains_exactly_in_any_order([Vector2i(3, 3), Vector2i(4, 4), Vector2i(3, 5), Vector2i(2, 4)])
+	assert_array(reach[Vector2i(3, 3)]).is_equal(["push"])
+	assert_dict(x.announce_reach(x.units[2], NxContent.card(&"strike"), NORTH)).is_empty()

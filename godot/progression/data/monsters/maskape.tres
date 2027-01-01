@@ -13,3 +13,6 @@ kin = &"kin_beast"
 element = &"elem_shadow"
 speed = 54
 first = &"strike"
+start_pool = &"elem_shadow"
+second = &"surge"
+second_pool = &"kin_beast"

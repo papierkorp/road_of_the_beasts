@@ -13,3 +13,6 @@ kin = &"kin_aquatic"
 element = &"elem_shadow"
 speed = 49
 first = &"strike"
+start_pool = &"kin_aquatic"
+second = &"move"
+second_pool = &"elem_shadow"

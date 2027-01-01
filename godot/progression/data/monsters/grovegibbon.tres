@@ -13,3 +13,6 @@ kin = &"kin_beast"
 element = &"elem_wood"
 speed = 44
 first = &"strike"
+start_pool = &"elem_wood"
+second = &"pull"
+second_pool = &"kin_beast"

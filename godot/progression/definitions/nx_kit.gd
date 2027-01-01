@@ -48,7 +48,7 @@ const EFFECTS := {
 
 ## What an attack does as it is announced (`BattleTerms.announce_text`), or whom it does it to.
 const ANNOUNCES := {
-	&"pull": "pull enemy announce once", &"push": "push enemy announce once", &"hold": "hold enemy announce next",
+	&"pull": "pull enemy announce once", &"push": "push enemy announce once", &"hold": "hold beside announce next",
 	&"slow": "speed enemy announce round", &"turn": "attack enemy announce once", &"far": "squares self announce once",
 	&"statue": "origin self announce once",
 }
@@ -73,29 +73,29 @@ const MARKS := {
 	&"price": "price self use once", &"payhp": "price self use once", &"payap": "price self use next", &"wait": "attack self announce wait",
 	&"push": "push target use once", &"pull": "pull target use once", &"reach": "run self use once", &"shape": "squares self use once", &"bigger": "squares self use once",
 	&"further": "squares self use once", &"heavy": "damage target use once + power target use once", &"along": "steps self use once",
-	&"again": "uses self use turn", &"run": "run self use once", &"fly": "run self use once + over self use once", &"over": "over self use once",
-	&"rush": "run self act once", &"stoop": "leap self act once", &"stalk": "leap self use once",
+	&"again": "uses self use turn", &"run": "run self use once", &"over": "over self use once",
+	&"rush": "run self act once", &"stoop": "leap self act once", &"stalk": "leap first use once",
 	&"rooted": "origin self use once", &"atstatue": "origin self use once", &"atcopies": "origin ally use once",
-	&"join": "leap self use once", &"mirror": "place ally use once", &"burrow": "place self use once + block square use battle",
+	&"join": "leap ally use once", &"mirror": "place ally use once", &"burrow": "place self use once + block square use battle",
 	&"barge": "push way use once", &"castle": "place way use once", &"through": "over self use once", &"vault": "over self use once",
-	&"tow": "pull beside use once", &"ram": "push first use once", &"pack": "steps ally use once", &"shed": "block square use battle",
+	&"tow": "pull beside use once", &"ram": "push first use once", &"shed": "block square use battle",
 	&"first": "squares first use once", &"throw": "place target use once + over target use once", &"behind": "place target use once", &"trade": "place target use once",
-	&"shift": "place ally use once", &"homeward": "leap self use once", &"advance": "leap self use once",
+	&"shift": "place ally use once", &"homeward": "leap statue use once", &"advance": "leap self use once",
 	&"follow": "steps self use once", &"back": "steps self use once + pull target use once",
 	&"flow": "flow square use battle", &"wake": "flow square use battle", &"moat": "flow beside use battle", &"steer": "flow square use battle", &"carries": "push target use once",
 	&"wall": "block square use battle", &"heap": "block square use battle", &"pen": "block square use battle", &"block": "block square use battle",
 	&"blast": "push beside use once", &"eddy": "pull enemy use once",
 	&"nail": "attack target use once", &"delay": "attack target use once", &"usurp": "attack target use once", &"turn": "attack target use once", &"breakoff": "attack target use once",
 	&"hold": "hold target use next", &"holdround": "hold beside use next", &"slow": "speed target use round", &"becalm": "steps target use next", &"pilfer": "steal target use next",
-	&"flarefall": "damage beside fell once", &"splash": "damage beside act once", &"crossed": "squares self use once", &"spare": "spare ally use once",
-	&"gather": "pull ally use once", &"send": "steps ally use once", &"sendall": "steps ally use once",
+	&"splash": "damage beside act once", &"crossed": "squares self use once", &"spare": "spare ally use once",
+	&"gather": "pull ally use once", &"send": "steps ally use once", &"leadall": "steps ally use next",
 	&"thorns": "damage enemy enter next", &"barbs": "damage enemy enter wait", &"thornshare": "damage enemy enter next",
 	&"hp": "hp self use battle", &"nurse": "hp ally use battle", &"feed": "hp ally use battle", &"seed": "hp ally call battle",
-	&"cover": "cover self use next", &"coverfree": "uses self use battle", &"ward": "cover self use next", &"veil": "cover ally use next",
+	&"cover": "cover self use next", &"coverfree": "uses self use battle", &"veil": "cover ally use next",
 	&"stoke": "squares self use next", &"fan": "squares ally use next", &"spreads": "squares self use battle",
 	&"haste": "speed self use round", &"spur": "speed ally use round", &"howl": "speed ally use round", &"gain": "ap self use next",
 	&"root": "still self use next", &"rootshare": "still ally use next", &"anchor": "still self announce wait", &"brace": "less self use next",
-	&"step": "steps self use turn", &"stepafter": "steps self act turn", &"fleet": "steps self use next", &"lead": "steps ally use next",
+	&"step": "steps self use turn", &"stepafter": "steps self act turn", &"fleet": "steps self use next", &"lead": "steps ally use next", &"strafe": "run self use once + over self use once", &"trample": "push beside step once",
 }
 
 ## The passives.
@@ -110,7 +110,7 @@ const TRAITS := {
 	&"pursuit": "steps self use turn", &"suction": "steps enemy stand battle",
 	&"lastcall": "copy statue announce once + turn self call round", &"bodiless": "spare self always battle",
 	&"evasive": "cover self struck battle",
-	&"relentless": "uses self use turn", &"sure": "still self always battle", &"eager": "ap self call turn",
+	&"relentless": "uses self use turn", &"sure": "still self always battle", &"surefoot": "less self struck round", &"eager": "ap self call turn",
 	&"hunt": "ap self fell turn + uses self fell turn",
 	 &"overgrowth": "squares ally use battle",
 	 &"everhot": "squares self act few",
@@ -121,6 +121,71 @@ const TRAITS := {
 }
 
 const TABLES := {EFFECTS = EFFECTS, ANNOUNCES = ANNOUNCES, FELLED = FELLED, KINDS = KINDS, MARKS = MARKS, TRAITS = TRAITS}
+
+## Whose a row of the kit is (docs/battle/monsters.md §4, drafts): the row that tells an effect apart, “what on-whom how-long”, or with its
+## “when” between where that tells it apart (it counts first) → a Kin or an Element (the id of its pool), `general`, `reserved` for the
+## pools of single species, or `free`: what the basic skills of everybody do anyway. A Kin or an Element uses only its own rows, general
+## and free ones; the own pool of a species those of its Kin and its Element, general, free and reserved ones. The Void is left out.
+const OWNER := {
+	"damage target once": &"free", "push target once": &"free", "pull target once": &"free", "squares self once": &"free",
+	"squares first once": &"free", "run self once": &"free",
+	"ap self battle": &"general", "hp self always battle": &"general", "steps self battle": &"general", "speed self always battle": &"general",
+	"power statue battle": &"general", "power target once": &"general", "cost self once": &"general", "price self once": &"general",
+	"price self next": &"general", "uses self battle": &"general",
+	"pull beside once": &"kin_aquatic", "pull enemy once": &"kin_aquatic", "steps enemy battle": &"kin_aquatic",
+	"steps self once": &"kin_beast", "push way once": &"kin_beast", "push beside step once": &"kin_beast",
+	"origin self once": &"kin_flora", "leap statue once": &"kin_flora", "still ally next": &"kin_flora", "still self next": &"kin_flora",
+	"still self wait": &"kin_flora", "still self battle": &"kin_flora", "copy statue fall battle": &"kin_flora",
+	"run self round": &"kin_scaled", "run self act once": &"kin_scaled",
+	"place ally once": &"kin_spirit", "place way once": &"kin_spirit", "spare ally once": &"kin_spirit", "spare self battle": &"kin_spirit",
+	"push first once": &"kin_stone", "over target once": &"kin_stone", "attack self wait": &"kin_stone", "less self next": &"kin_stone",
+	"less self round": &"kin_stone",
+	"copy self battle": &"kin_swarm", "pull ally once": &"kin_swarm", "steps ally once": &"kin_swarm", "place self call once": &"kin_swarm",
+	"leap ally once": &"kin_swarm", "uses self turn": &"kin_swarm",
+	"steps self turn": &"kin_winged", "steps self round": &"kin_winged", "over self once": &"kin_winged", "over self battle": &"kin_winged",
+	"block square battle": &"elem_earth", "damage beside act once": &"elem_earth", "place self use once": &"elem_earth",
+	"squares self next": &"elem_fire", "squares ally next": &"elem_fire", "push beside once": &"elem_fire", "squares self round": &"elem_fire",
+	"squares self few": &"elem_fire",
+	"damage enemy next": &"elem_metal", "damage enemy wait": &"elem_metal", "damage enemy round": &"elem_metal", "damage enemy battle": &"elem_metal",
+	"cover self next": &"elem_shadow", "cover ally next": &"elem_shadow", "leap first once": &"elem_shadow", "steal target next": &"elem_shadow",
+	"ap self next": &"elem_thunder", "speed self round": &"elem_thunder", "speed ally round": &"elem_thunder",
+	"flow square battle": &"elem_water", "flow beside battle": &"elem_water", "steps self stand turn": &"elem_water",
+	"steps self next": &"elem_wind", "steps ally next": &"elem_wind", "steps target next": &"elem_wind", "steps self call turn": &"elem_wind",
+	"hp self use battle": &"elem_wood", "hp self call battle": &"elem_wood", "hp ally battle": &"elem_wood",
+	"ap self turn": &"reserved", "attack enemy once": &"reserved", "attack target once": &"reserved", "copy statue always battle": &"reserved",
+	"copy statue round": &"reserved", "copy statue once": &"reserved", "damage enemy once": &"reserved", "damage feller once": &"reserved",
+	"damage way once": &"reserved", "hold beside next": &"reserved", "hold target next": &"reserved", "hold enemy wait": &"reserved",
+	"line self once": &"reserved", "origin ally once": &"reserved", "origin self announce once": &"reserved", "place feller once": &"reserved",
+	"push all once": &"reserved", "push enemy once": &"reserved", "pull enemy announce once": &"reserved", "speed enemy round": &"reserved",
+	"speed target round": &"reserved", "squares self announce once": &"reserved", "squares self battle": &"reserved",
+	"squares ally battle": &"reserved", "turn self round": &"reserved", "leap self once": &"reserved", "push way step once": &"reserved",
+	"cover self battle": &"reserved", "cover self round": &"reserved",
+}
+
+## Rows that more pools use today than their owner: row → who else may use it (all who may, where it has no owner), until it is decided
+## (a working list, not the aim).
+const SHARED := {
+	"uses self turn": [&"duskviper", &"galehound", &"gatelion", &"raincrane", &"bladesoul", &"thundereel"],
+	"over self once": [&"kin_scaled", &"kin_spirit"], "over self battle": [&"general", &"kin_scaled", &"kin_spirit"],
+	"place target once": [&"kin_spirit", &"kin_scaled", &"kin_stone"], "statue statue once": [&"kin_aquatic", &"kin_stone"],
+	"steps self turn": [&"kin_beast"], "steps self call turn": [&"ashbloom", &"reedtoad"], "steps ally once": [&"galehound"],
+	"spare ally once": [&"bellwarden"], "speed ally round": [&"galehound"], "hp ally battle": [&"leechtide"],
+	"block square battle": [&"tombgate"], "origin self once": [&"tombgate"], "damage beside act once": [&"sparkflies"],
+	"push beside once": [&"dunecrawler"], "copy statue fall battle": [&"reedtoad"],
+}
+
+
+## The owner of a line of four building blocks, as `OWNER` has it; &"" where it has none.
+static func owner_of(line: PackedStringArray) -> StringName:
+	return OWNER.get("%s %s %s %s" % [line[0], line[1], line[2], line[3]], OWNER.get("%s %s %s" % [line[0], line[1], line[3]], &""))
+
+
+## Who else may use that line for now (`SHARED`).
+static func sharing(line: PackedStringArray) -> Array:
+	var key := "%s %s %s %s" % [line[0], line[1], line[2], line[3]]
+	if not OWNER.has(key) and not SHARED.has(key):
+		key = "%s %s %s" % [line[0], line[1], line[3]]
+	return SHARED.get(key, [])
 
 
 ## The word of a mark without what only counts it or asks for it (`NxMarks.put`).

@@ -124,10 +124,10 @@ func test_masteries_that_give_turns_and_ap() -> void:
 	assert_int(x.units[2].ap).is_equal(3)
 
 
-## A mastery that makes a Surge larger (Flood, Wildfire) grows its shape on the card.
+## A mastery that makes a Surge larger (Wildfire) grows its shape on the card.
 func test_a_mastery_makes_the_attack_larger() -> void:
 	var c := NxContent.card(&"surge")
 	var plain: StringName = c.shape
-	NxMarks.master(c, NxBasics.words(NxBasics.named(NxContent.tree(&"elem_water").masteries, "Flood"), &"surge"))
+	NxMarks.master(c, NxBasics.words(NxBasics.named(NxContent.tree(&"elem_fire").masteries, "Wildfire"), &"surge"))
 	assert_that(c.shape).is_not_equal(plain)
 	assert_that(c.shape).is_equal(BattleTerms.grown(plain, &"wide"))

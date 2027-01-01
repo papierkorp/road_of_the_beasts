@@ -17,7 +17,7 @@ const TRAITS := {
 	&"bodiless": "protection/immune",
 	&"evasive": "protection/immune", &"relentless": "tempo/uses",
 	&"flowstep": "movement/steps",
-	&"sure": "protection/unmoved", &"eager": "tempo/ap",
+	&"sure": "protection/unmoved", &"surefoot": "protection/less", &"eager": "tempo/ap",
 	&"hunt": "tempo/uses",
 	 &"overgrowth": "attack/larger",
 	 &"everhot": "attack/larger",

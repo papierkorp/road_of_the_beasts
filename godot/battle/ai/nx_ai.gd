@@ -456,9 +456,9 @@ static func _nearest(b: NxBattle, u: NxUnit, all: Array[Vector2i]) -> Array[Vect
 
 
 ## Words that do something though the card hits nobody: whatever way it faces, and the way it faces.
-const GIVE: Array[String] = ["hp", "nurse", "feed", "seed", "cover", "ward", "veil", "thorns", "thornshare", "stoke", "fan", "haste", "spur", "howl", "gain", "root", "rootshare", "brace", "step", "fleet", "lead",
+const GIVE: Array[String] = ["hp", "nurse", "feed", "seed", "cover", "veil", "thorns", "thornshare", "stoke", "fan", "haste", "spur", "howl", "gain", "root", "rootshare", "brace", "step", "fleet", "lead", "leadall",
 		"wall", "heap", "moat", "blast", "eddy", "holdround", "shift", "homeward"]
-const GIVE_AHEAD: Array[String] = ["run", "fly", "stalk", "send", "sendall", "pack", "gather", "wake", "steer", "block", "advance"]
+const GIVE_AHEAD: Array[String] = ["run", "stalk", "send", "gather", "wake", "steer", "block", "advance", "strafe"]
 
 
 ## Skips what can do nothing: a strike with nobody in it, an announcement or terrain nobody stands near.
@@ -725,7 +725,7 @@ static func _strikes(u: NxUnit) -> Array[int]:
 		if c.kind != &"dash":
 			for o: Vector2i in BattleTerms.SHAPES.get(c.shape, []):
 				reach = maxi(reach, absi(o.x) + absi(o.y))
-		reach += NxMarks.has(c, "run") + NxMarks.has(c, "fly") + NxMarks.has(c, "stalk")
+		reach += NxMarks.has(c, "run") + NxMarks.has(c, "stalk")
 		out[0] = maxi(out[0], blow)
 		out[1] = maxi(out[1], u.movement + u.max_ap - int(c.cost) + maxi(1, reach))
 	_biting[key] = out

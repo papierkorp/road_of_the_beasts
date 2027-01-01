@@ -16,6 +16,11 @@ extends Resource
 @export var speed := 45
 ## The attack every one of its kind begins with: `strike` or `surge`.
 @export var first: StringName = &"strike"
+## Without an own pool, how every one of its kind begins (`NxBasics.start`), drawn once for the species: the pool (its Kin or its Element)
+## whose mark its first attack bears, its second basic skill (an id of a card, like `push` or `strengthen_hp`) and the pool of that one's mark.
+@export var start_pool: StringName
+@export var second: StringName
+@export var second_pool: StringName
 ## Where it begins with another body than the rest (`NxStats.LEAST`): {hp, movement, ap, power}, what is missing as for everybody.
 @export var start := {}
 ## How often its body knots offer each stat (in the order of `NxStats.FIELDS`); empty: by its Kin and Speed (`NxStats.weights`).

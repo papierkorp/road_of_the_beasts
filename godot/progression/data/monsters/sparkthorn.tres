@@ -13,3 +13,6 @@ kin = &"kin_flora"
 element = &"elem_thunder"
 speed = 42
 first = &"surge"
+start_pool = &"elem_thunder"
+second = &"strengthen_root"
+second_pool = &"kin_flora"

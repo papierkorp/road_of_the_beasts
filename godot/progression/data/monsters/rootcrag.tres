@@ -14,5 +14,5 @@ element = &"elem_earth"
 speed = 6
 first = &"surge"
 passive = &"cragtrunk"
-marks = Array[Dictionary]([{"name": "Immovable", "on": {"strike": {"root": 1, "brace": 1}, "push": {"root": 1, "brace": 1}, "pull": {"root": 1, "brace": 1}, "surge": {"anchor": 1, "brace": 1}}}, {"name": "Anchored Crag", "effect": "trait", "value": "sure"}])
+marks = Array[Dictionary]([{"name": "Immovable", "on": {"strike": {"root": 1}, "push": {"root": 1}, "pull": {"root": 1}, "surge": {"anchor": 1}}}, {"name": "Anchored Crag", "effect": "trait", "value": "sure"}])
 mastery = {"name": "Deep Roots", "text": "1 Power more for its Statue", "effect": "power", "value": 1}

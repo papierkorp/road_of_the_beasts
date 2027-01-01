@@ -13,3 +13,6 @@ kin = &"kin_aquatic"
 element = &"elem_wind"
 speed = 44
 first = &"strike"
+start_pool = &"kin_aquatic"
+second = &"surge"
+second_pool = &"elem_wind"

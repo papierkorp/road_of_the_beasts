@@ -13,3 +13,6 @@ kin = &"kin_swarm"
 element = &"elem_water"
 speed = 79
 first = &"surge"
+start_pool = &"kin_swarm"
+second = &"push"
+second_pool = &"elem_water"

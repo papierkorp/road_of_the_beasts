@@ -13,3 +13,6 @@ kin = &"kin_swarm"
 element = &"elem_earth"
 speed = 72
 first = &"strike"
+start_pool = &"kin_swarm"
+second = &"push"
+second_pool = &"elem_earth"

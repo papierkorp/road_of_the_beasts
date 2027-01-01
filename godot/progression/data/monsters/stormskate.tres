@@ -13,3 +13,6 @@ kin = &"kin_aquatic"
 element = &"elem_thunder"
 speed = 54
 first = &"strike"
+start_pool = &"kin_aquatic"
+second = &"move"
+second_pool = &"elem_thunder"

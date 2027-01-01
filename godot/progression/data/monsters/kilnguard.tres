@@ -13,5 +13,5 @@ kin = &"kin_stone"
 element = &"elem_fire"
 speed = 42
 first = &"surge"
-marks = Array[Dictionary]([{"name": "Banked", "on": {"surge": {"anchor": 1, "brace": 1}}}, {"name": "Smoking", "on": {"surge": {"announces": {"far": 1, "slow": 1}}}}])
+marks = Array[Dictionary]([{"name": "Banked", "on": {"surge": {"brace": 1}}}, {"name": "Smoking", "on": {"surge": {"announces": {"far": 1, "slow": 1}}}}])
 mastery = {"name": "Furnace Heart", "text": "the first ◆ Surge of each Copy is 2 sizes larger", "effect": "trait", "value": "everhot"}
