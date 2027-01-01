@@ -18,9 +18,19 @@ signal cell_hovered(cell: Vector2i)
 const GAP := 0.03
 const STEP_TIME := 0.2
 const DASH_TIME := 0.12            # seconds for a square of a skill that carries its user (`dash`)
-const BODY := 0.86             # size of a figure against a square
+## How a square is divided, in squares from its upper edge: where feet and discs stand, the HP of a Copy (`BAR`; higher where a Statue
+## lies under it, `BAR_RAISED`, as the front of the plinth below it shows the Power), the plinth of a Statue (`SLAB` its top, `FRONT` its
+## front). Every figure is fitted into its square (`FigureRoom`): nothing that stands reaches into another one.
+const FEET := 0.74
+const BAR := 0.85
+const BAR_RAISED := 0.745
+const SLAB := Vector2(0.52, 0.86)
+const FRONT := Vector2(0.86, 0.975)
+const COPY_ROOM := Rect2(0.02, 0.02, 0.96, 0.88)
+const FLOAT_ROOM := Rect2(0.02, 0.02, 0.96, 0.78)       # what floats keeps some air under it
+const STATUE_ROOM := Rect2(0.1, 0.17, 0.8, 0.66)        # its name stands above it
+const BODY := 0.86             # the most a unit of a body measures against a square
 const VIEW_PX := BodyFigure.VIEW_PX
-const VIEW_UNITS := BodyFigure.VIEW_UNITS
 const CAM_PITCH := BodyFigure.CAM_PITCH
 const LOOK_Y := BodyFigure.LOOK_Y
 const GROUND_LINE := Color(0.2, 0.19, 0.17, 0.22)     # the lines between the squares, dark on the light ground
@@ -39,7 +49,6 @@ const LOOK_DEFAULT := &"meadow"
 const BLOCK_SIZE := 0.84         # the width of the picture of a Block against a square
 const FLOW_SIZE := 0.8        # the picture of a Flow against a square
 ## The size of the figure of a Statue against that of a Copy: it is small and grey, so that a Copy stands out.
-const STATUE_SIZE := 0.72
 const STONE := Color(0.62, 0.58, 0.52)      # the disc under what stands and belongs to no side
 const WATER := Color(0.45, 0.7, 0.9)
 const MUTE := Color(0.5, 0.45, 0.38)
@@ -61,6 +70,7 @@ var _t := 100.0                # a square in pixels
 var _origin := Vector2.ZERO
 var _stage: Node2D
 var _art := {}
+var _glow := ShaderMaterial.new()      # the line of light round who acts
 var _frame := FretBox.make(UiTheme.LACQUER, UiTheme.BRONZE, 0.0, 0, 3.0)
 var _ground: Node2D
 var _top: Node2D
@@ -68,7 +78,9 @@ var _pieces: Array[Node2D] = []
 var _headings := {}                # unit index -> the board direction it was last turned to
 var _blocks := {}
 var _hover := Vector2i(-1, -1)
+var _named := Vector2i(-1, -1)      # the square pointed at when the names were last drawn
 var _sources := {}             # positions of the Copies whose attacks are in focus
+var _dots: Array[Vector2i] = []   # squares to step on where a Statue stands
 var _notes := {}               # square -> [text, colour]
 var _font: Font
 var _title: Font
@@ -77,6 +89,7 @@ var _time := 0.0
 
 func build(p_battle: NxBattle) -> void:
 	battle = p_battle
+	_glow.shader = preload("res://battle/board/active_figure.gdshader")
 	_font = UiTheme.text_font() if UiTheme.text_font() != null else ThemeDB.fallback_font
 	_title = UiTheme.title_font() if UiTheme.title_font() != null else _font
 	var back := CanvasLayer.new()
@@ -115,10 +128,7 @@ func _layout() -> void:
 		(_blocks[p].get_child(0) as Node2D).queue_redraw()
 		(_blocks[p] as Node2D).position = _stand(p)
 	for piece in _pieces:
-		if piece.get_meta(&"size") > 0.0:
-			_place_sprite(piece, piece.get_meta(&"size"))
-		else:
-			(piece.get_meta(&"body") as SheetFigure).resize(_t)
+		_place_figure(piece)
 
 
 func _on_resized() -> void:
@@ -140,7 +150,12 @@ func _centre(p: Vector2i) -> Vector2:
 
 ## Where the feet of a figure are.
 func _stand(p: Vector2i) -> Vector2:
-	return _centre(p) + Vector2(0, 0.2 * _t)
+	return _centre(p) + Vector2(0, (FEET - 0.5) * _t)
+
+
+## A height in a square (`FEET`, `BAR` …) as seen from the node of a figure, in pixels.
+func _y(part: float) -> float:
+	return (part - FEET) * _t
 
 
 ## The square under a point of the board's own room.
@@ -201,6 +216,26 @@ func _shift(to: Vector2) -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	queue_redraw()                 # the announced attacks breathe
+	if _hover != _named:
+		_named = _hover
+		for i in _pieces.size():
+			if battle.units[i].statue:
+				(_pieces[i].get_node("Plate") as Node2D).queue_redraw()
+	var breath := 0.5 + 0.5 * sin(_time * 5.0)
+	for i in _pieces.size():       # and who acts glows
+		var now := _acts(battle.units[i])
+		var mark: Node2D = _pieces[i].get_node("Turn")
+		mark.visible = now
+		mark.modulate.a = 0.75 + 0.25 * breath
+		var s := _pieces[i].get_node_or_null("Sprite") as Sprite2D
+		if s != null and not battle.units[i].statue:
+			s.material = _glow if now else null
+	_glow.set_shader_parameter("strength", 0.75 + 0.25 * breath)
+
+
+## Whether it is the turn of `u`.
+func _acts(u: NxUnit) -> bool:
+	return u.alive and not battle.over and battle.round_no > 0 and battle.active() == u
 
 
 # ---------------------------------------------------------------- figures as pictures
@@ -215,12 +250,27 @@ func _place_block(holder: Node2D) -> void:
 	s.position = Vector2(0, _t * 0.1 - s.texture.get_height() * px / 2.0)
 
 
-## Lays a picture of a figure so that the feet of the figure lie on the node.
-func _place_sprite(holder: Node2D, size: float) -> void:
-	var s: Sprite2D = holder.get_node("Sprite")
-	var px := _t * BODY * size / (VIEW_PX / VIEW_UNITS)
-	s.scale = Vector2.ONE * px
-	s.position = Vector2(0, -LOOK_Y * cos(deg_to_rad(CAM_PITCH)) * _t * BODY * size)
+## Lays the picture of a figure into its square, as large as it has room there. One that raises itself while its attack waits is a little
+## smaller then; `slow`: it comes to that in a moment.
+func _place_figure(piece: Node2D, slow := false) -> void:
+	var room: Dictionary = piece.get_meta(&"waiting" if piece.get_meta(&"waits", false) else &"room")
+	var size := minf(room.size, BODY) * _t
+	var feet := _y(room.feet)
+	if piece.get_meta(&"body") is SheetFigure:
+		var figure: SheetFigure = piece.get_meta(&"body")
+		figure.resize(size)
+		figure.position.y = feet
+		return
+	var s: Sprite2D = piece.get_node("Sprite")
+	var to := Vector2.ONE * size * float(piece.get_meta(&"units")) / VIEW_PX
+	var at := Vector2(0, feet - LOOK_Y * cos(deg_to_rad(CAM_PITCH)) * size)
+	if not slow:
+		s.scale = to
+		s.position = at
+	elif not s.scale.is_equal_approx(to):
+		var tw := create_tween().set_parallel()
+		tw.tween_property(s, "scale", to, 0.2)
+		tw.tween_property(s, "position", at, 0.2)
 
 
 func _make_monster(u: NxUnit) -> Node2D:
@@ -239,22 +289,28 @@ func _make_monster(u: NxUnit) -> Node2D:
 		figure.fell.connect(func() -> void: root.visible = false)
 		root.add_child(figure)
 		root.set_meta(&"body", figure)
-		root.set_meta(&"size", 0.0)
+		root.set_meta(&"room", {size = 0.68, feet = FEET})
+		root.set_meta(&"waiting", {size = 0.68, feet = FEET})
 	else:
 		var look := u.look.duplicate()
 		look["color"] = STONE.lightened(0.15) if u.statue else Color(look.get("color", Color(0.6, 0.6, 0.6))).lerp(MUTE, 0.28)
 		var body := MonsterBody.of_look(look)          # a Statue: its monster in stone, on the plinth of its side
-		var size := STATUE_SIZE if u.statue else 1.0
+		var reach := FigureRoom.of(u.species)
+		var space := STATUE_ROOM if u.statue else FLOAT_ROOM if float(reach[2]) < 0.0 else COPY_ROOM
+		var units := maxf(BodyFigure.VIEW_UNITS, 2.0 * (maxf(float(reach.max()), float(FigureRoom.of(u.species, true).max())) + 0.1))     # a large one in a wider view, not cut off
 		body.view_yaw = deg_to_rad(BodyFigure.CAM_YAW)
 		body.face(facing, true)
 		body.fell.connect(func() -> void: root.visible = false)
-		var view := BodyFigure.make_view()
+		var view := BodyFigure.make_view(CAM_PITCH, BodyFigure.CAM_YAW, VIEW_PX, units)
 		view.add_child(body)
 		if not u.pending.is_empty():
 			body.charge()
 		root.add_child(view)
 		root.set_meta(&"body", body)
-		root.set_meta(&"size", size)
+		root.set_meta(&"units", units)
+		root.set_meta(&"room", FigureRoom.fit(u.species, space, FEET))
+		root.set_meta(&"waiting", FigureRoom.fit(u.species, space, FEET, true))
+		root.set_meta(&"waits", not u.pending.is_empty())
 		var s := Sprite2D.new()
 		s.name = "Sprite"
 		s.texture = view.get_texture()
@@ -265,7 +321,13 @@ func _make_monster(u: NxUnit) -> Node2D:
 			s.material = stone
 			body.still()
 		root.add_child(s)
-		_place_sprite(root, size)
+	_place_figure(root)
+	var turn := Node2D.new()
+	turn.name = "Turn"
+	turn.z_index = 19
+	turn.visible = false
+	turn.draw.connect(_draw_turn.bind(turn))
+	root.add_child(turn)
 	var plate := Node2D.new()
 	plate.name = "Plate"
 	plate.z_index = 20
@@ -299,85 +361,114 @@ func _draw_disc(n: Node2D, r: float, color: Color, teeth := 0) -> void:
 	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## The disc under a figure, in the colour of its side, and a gold ring when it acts.
+## The disc under a Copy, or the plinth of a Statue, in the colour of its side.
 func _draw_base(n: Node2D, u: NxUnit) -> void:
 	if not u.alive:
 		return
-	if u.statue:                              # a plinth of stone with a slab in the colour of its side: square where
-		var w := _t * 0.78                      # everything else stands on a round disc
-		var top := Rect2(-w / 2.0, -_t * 0.2, w, _t * 0.36)
-		var front := Rect2(-w / 2.0, top.end.y, w, _t * 0.13)
-		n.draw_rect(Rect2(front.position + Vector2(0, 5), front.size).grow(3), Color(UiTheme.INK, 0.3))
-		n.draw_rect(front, STONE.darkened(0.25))
-		n.draw_rect(top, STONE)
-		n.draw_rect(top.grow(-_t * 0.05), UiTheme.SIDE[u.side])
-		if u.side == 1:                         # the opponent's: a rim of points, as on its discs
-			var inner := top.grow(-_t * 0.05)
-			for k in 7:
-				var x := inner.position.x + inner.size.x * (k + 0.5) / 7.0
-				n.draw_colored_polygon(PackedVector2Array([Vector2(x - _t * 0.035, inner.position.y), Vector2(x + _t * 0.035, inner.position.y), Vector2(x, inner.position.y + _t * 0.05)]), STONE)
-				n.draw_colored_polygon(PackedVector2Array([Vector2(x - _t * 0.035, inner.end.y), Vector2(x + _t * 0.035, inner.end.y), Vector2(x, inner.end.y - _t * 0.05)]), STONE)
-		n.draw_rect(top, Color(UiTheme.INK, 0.8), false, 2.0)
-		n.draw_rect(front, Color(UiTheme.INK, 0.8), false, 2.0)
+	if not u.statue:
+		_draw_disc(n, _t * 0.33, UiTheme.SIDE[u.side], DISC_TEETH if u.side == 1 else 0)
 		return
-	var r := _t * 0.33
-	_draw_disc(n, r, UiTheme.SIDE[u.side], DISC_TEETH if u.side == 1 else 0)
-	if not battle.over and battle.active() == u:
-		n.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
-		n.draw_arc(Vector2.ZERO, r * 1.3, 0.0, TAU, 48, GOLD, _t * 0.06, true)
-		n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var w := _t * 0.8                          # a plinth of stone with a slab in the colour of its side: square where
+	var top := Rect2(-w / 2.0, _y(SLAB.x), w, _y(SLAB.y) - _y(SLAB.x))      # everything else stands on a round disc
+	var front := Rect2(-w / 2.0, _y(FRONT.x), w, _y(FRONT.y) - _y(FRONT.x))
+	n.draw_rect(front, STONE.darkened(0.4))
+	n.draw_rect(top, STONE)
+	n.draw_rect(top.grow(-_t * 0.05), UiTheme.SIDE[u.side])
+	if u.side == 1:                             # the opponent's: a rim of points, as on its discs
+		var inner := top.grow(-_t * 0.05)
+		for k in 7:
+			var x := inner.position.x + inner.size.x * (k + 0.5) / 7.0
+			n.draw_colored_polygon(PackedVector2Array([Vector2(x - _t * 0.035, inner.position.y), Vector2(x + _t * 0.035, inner.position.y), Vector2(x, inner.position.y + _t * 0.05)]), STONE)
+			n.draw_colored_polygon(PackedVector2Array([Vector2(x - _t * 0.035, inner.end.y), Vector2(x + _t * 0.035, inner.end.y), Vector2(x, inner.end.y - _t * 0.05)]), STONE)
+	n.draw_rect(top, Color(UiTheme.INK, 0.8), false, 2.0)
+	n.draw_rect(front, Color(UiTheme.INK, 0.8), false, 2.0)
 
 
-## HP at the feet of a figure, and what the aimed skill would do to it. The board shows no name: a Copy carries
-## its number in a tag at the head of its HP, and so does a monster with something announced (⚡). A Statue
-## carries the name of its monster in capitals.
+## Whose turn it is: four gold corners round its square, which go with it. The line of light round the figure is `_glow`.
+func _draw_turn(n: Node2D) -> void:
+	var r := Rect2(-_t / 2.0, _y(0.0), _t, _t).grow(-_t * 0.025)
+	var long := _t * 0.2
+	for pen: Array in [[UiTheme.INK, _t * 0.075], [GOLD.lightened(0.15), _t * 0.045]]:
+		for k in 4:
+			var at := Vector2(r.position.x if k % 2 == 0 else r.end.x, r.position.y if k < 2 else r.end.y)
+			var to := Vector2(1 if k % 2 == 0 else -1, 1 if k < 2 else -1) * long
+			n.draw_polyline(PackedVector2Array([at + Vector2(to.x, 0), at, at + Vector2(0, to.y)]), pen[0], pen[1], true)
+
+
+## The Power of a Statue: stones set into the front of its plinth, where no Copy on it hides them; exposed they are red, with a mark.
+## Above it the name of its monster in capitals, while no Copy stands there; under a Copy of another monster it shows when pointed at.
+func _draw_statue_plate(n: Node2D, u: NxUnit) -> void:
+	var exposed := battle.round_no > 0 and battle.exposed(u)
+	var on := battle.stander_at(u.pos)
+	var middle := _y((FRONT.x + FRONT.y) / 2.0)
+	var pip := Vector2(0.06, 0.076) * _t
+	var gap := minf(_t * 0.17, _t * 0.66 / maxi(1, u.hp))
+	for k in u.hp:
+		var at := Vector2((k - (u.hp - 1) / 2.0) * gap, middle)
+		var rim := PackedVector2Array([at + Vector2(0, -pip.y), at + Vector2(pip.x, 0), at + Vector2(0, pip.y), at + Vector2(-pip.x, 0)])
+		n.draw_colored_polygon(rim, UiTheme.WARN if exposed else UiTheme.PAPER_LIGHT)
+		rim.append(rim[0])
+		n.draw_polyline(rim, UiTheme.INK, 2.0, true)
+	if exposed:
+		_write(n, _title, "!", Vector2(_t * 0.355, middle + _t * 0.065), int(_t * 0.19), UiTheme.WARN)
+	if on == null or (on.copy_of != u.index and _hover == u.pos):
+		var text: String = u.mould.name.to_upper()
+		var fs := int(_t * 0.14)
+		var wide := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		if wide > _t * 0.92:
+			fs = int(fs * _t * 0.92 / wide)
+		_write(n, _font, text, Vector2(0, _y(0.15)), fs, UiTheme.SIDE[u.side].darkened(0.35))
+	_draw_aim_mark(n, u, _y(0.5 if on != null else 0.2))
+
+
+## A word with a light edge, its middle at `at.x`, its line at `at.y`.
+func _write(n: Node2D, font: Font, text: String, at: Vector2, size: int, color: Color, edge := 7) -> void:
+	at.x -= font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x / 2.0
+	n.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, edge, Color(UiTheme.PAPER_LIGHT, 0.95))
+	n.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+
+## HP at the feet of a Copy, and what the aimed skill would do to it. A Copy shows no name: it carries its number in a tag at the head of
+## its HP, and so does a monster with something announced (⚡).
 func _draw_plate(n: Node2D, u: NxUnit) -> void:
 	if not u.alive:
 		return
-	var w := _t * 0.8
-	var top := -_t * (0.7 - 0.17)          # the feet stand 0.2 below the middle of the square
-	var y := _t * 0.13
-	if u.statue:                              # no HP: its Power, a diamond each
-		var exposed := battle.round_no > 0 and battle.exposed(u)
-		var text := u.mould.name.to_upper() + (" !" if exposed else "")
-		var fs := int(_t * 0.15)
-		var tw := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var under := battle.stander_at(u.pos) != null
-		if under:                               # the Copy on it has the middle of the square: its Power goes to the side
-			text = "!" if exposed else ""
-		n.draw_string_outline(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 8, Color(UiTheme.PAPER_LIGHT, 0.95))
-		n.draw_string(_font, Vector2(-tw / 2.0, top), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.SIDE[u.side].darkened(0.35))
-		var pip := _t * minf(0.11, 0.6 / u.hp)      # many of them still stand on its square
-		for k in u.hp:
-			var at := Vector2(-_t * 0.42, top + pip * (1.2 + 2.1 * k)) if under else Vector2((k - (u.hp - 1) / 2.0) * pip * 1.5, y + pip * 0.9)
-			var rim := PackedVector2Array([at + Vector2(0, -pip), at + Vector2(pip * 0.7, 0), at + Vector2(0, pip), at + Vector2(-pip * 0.7, 0)])
-			n.draw_colored_polygon(rim, UiTheme.WARN if exposed else UiTheme.PAPER_LIGHT)
-			rim.append(rim[0])
-			n.draw_polyline(rim, UiTheme.INK, 2.0, true)
-		_draw_aim_mark(n, u, top + _t * (0.2 if under else -0.02))
+	if u.statue:
+		_draw_statue_plate(n, u)
 		return
+	var w := _t * 0.8
+	var y := _y(BAR if battle.statue_at(u.pos) == null else BAR_RAISED)
 	var tag := u.name.get_slice(" ", u.name.get_slice_count(" ") - 1)
 	if not tag.is_valid_int():
 		tag = ""
 	if not u.pending.is_empty():
 		tag += "⚡"
-	var bar := Rect2(-w / 2.0, y, w, _t * 0.11)
+	var bar := Rect2(-w / 2.0, y, w, _t * 0.1)
+	if _acts(u):                              # who acts: its HP in gold
+		n.draw_rect(bar.grow(5), UiTheme.INK)
+		n.draw_rect(bar.grow(3.5), GOLD)
 	if tag != "":
-		var ts := int(_t * 0.12)
-		var pill := Rect2(bar.position, Vector2(_font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, ts).x + _t * 0.05, bar.size.y))
-		bar.position.x += pill.size.x
-		bar.size.x -= pill.size.x
-		n.draw_rect(pill.grow(2), UiTheme.INK)
-		n.draw_string(_font, Vector2(pill.position.x + _t * 0.025, y + bar.size.y - 1), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, ts, UiTheme.PAPER_LIGHT)
+		var head := _draw_tag(n, tag, y)
+		bar.position.x += head
+		bar.size.x -= head
 	n.draw_rect(bar.grow(2), UiTheme.INK)
 	n.draw_rect(bar, UiTheme.PAPER_LIGHT)
 	n.draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(u.hp) / maxf(1.0, u.max_hp), 0.0, 1.0), bar.size.y)), UiTheme.SIDE[u.side].lerp(UiTheme.PAPER_LIGHT, 0.25))
 	var hp := "%d/%d" % [u.hp, u.max_hp]
-	var hs := int(_t * 0.12)
+	var hs := int(_t * 0.115)
 	var hw := _font.get_string_size(hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs).x
 	n.draw_string_outline(_font, Vector2(bar.get_center().x - hw / 2.0, y + bar.size.y - 1), hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs, 5, Color(UiTheme.PAPER_LIGHT, 0.9))
 	n.draw_string(_font, Vector2(bar.get_center().x - hw / 2.0, y + bar.size.y - 1), hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs, UiTheme.INK)
-	_draw_aim_mark(n, u, top - _t * 0.02)
+	_draw_aim_mark(n, u, _y(0.15))
+
+
+## The tag at the head of the HP; says how wide it is.
+func _draw_tag(n: Node2D, tag: String, y: float) -> float:
+	var ts := int(_t * 0.115)
+	var pill := Rect2(-_t * 0.4, y, _font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, ts).x + _t * 0.05, _t * 0.1)
+	n.draw_rect(pill.grow(2), UiTheme.INK)
+	n.draw_string(_font, Vector2(pill.position.x + _t * 0.025, y + pill.size.y - 1), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, ts, UiTheme.PAPER_LIGHT)
+	return pill.size.x
 
 
 ## What the aimed skill would do to a figure, above it.
@@ -551,9 +642,13 @@ func refresh() -> void:
 				(_blocks[p] as Node2D).visible = is_block
 	for i in _pieces.size():
 		var piece := _pieces[i]
-		if battle.units[i].statue:      # a ghost, all but gone under who stands on it
-			(piece.get_node("Sprite") as Node2D).modulate.a = 0.55 if battle.stander_at(battle.units[i].pos) == null else 0.15
+		if battle.units[i].statue:      # a ghost, gone under who stands on it: its plinth says enough
+			(piece.get_node("Sprite") as Node2D).modulate.a = 0.6 if battle.stander_at(battle.units[i].pos) == null else 0.0
+		elif piece.get_meta(&"waits", false) == battle.units[i].pending.is_empty():
+			piece.set_meta(&"waits", not battle.units[i].pending.is_empty())
+			_place_figure(piece, true)
 		(piece.get_node("Base") as Node2D).queue_redraw()
+		(piece.get_node("Turn") as Node2D).queue_redraw()
 		(piece.get_node("Plate") as Node2D).queue_redraw()
 	queue_redraw()
 	_ground.queue_redraw()
@@ -656,6 +751,7 @@ func _draw() -> void:
 	for c: Vector2i in aim.get("cells", []):
 		aimed[c] = Color(GOLD, 0.6)
 	_notes.clear()
+	_dots.clear()
 	var pulse := 0.8 + 0.2 * sin(_time * 4.0)
 	for y in n:
 		for x in n:
@@ -690,6 +786,8 @@ func _draw() -> void:
 			if arrows.has(p):
 				_arrow(r, arrows[p][0], Color(arrows[p][1], 0.9))
 			if steps.has(p):
+				if battle.statue_at(p) != null:      # before the Statue, not behind it
+					_dots.append(p)
 				draw_circle(r.get_center(), _t * 0.13, UiTheme.OCHRE)
 				draw_arc(r.get_center(), _t * 0.13, 0.0, TAU, 32, UiTheme.INK, 2.0, true)
 				if steps[p].get("movement", 0) > 0:
@@ -703,12 +801,37 @@ func _draw() -> void:
 					note_color = UiTheme.OCHRE.darkened(0.2)
 			if note != "":
 				_notes[p] = [note, note_color, steps.has(p)]
+	_draw_ties()
 	var moves: Dictionary = aim.get("moves", {})
 	for i: int in moves:
 		draw_set_transform(_stand(moves[i]), 0.0, Vector2(1.0, 0.5))
 		draw_arc(Vector2.ZERO, _t * 0.36, 0.0, TAU, 40, UiTheme.INK, _t * 0.06, true)
 		draw_set_transform(Vector2.ZERO)
 	_top.queue_redraw()
+
+
+## What belongs together: a dotted line on the ground from a Statue to each of its Copies, for the monster under the pointer, and for the
+## one that acts if it has several Copies.
+func _draw_ties() -> void:
+	var of := battle.unit_at(_hover) if battle.inside(_hover) else null
+	if of == null and battle.round_no > 0 and not battle.over:
+		of = battle.active()
+		if of != null and of.copy_of >= 0 and battle.copies_of(battle.units[of.copy_of]) < 2:
+			return
+	if of == null:
+		return
+	var home := of if of.statue else battle.units[of.copy_of] if of.copy_of >= 0 else null
+	if home == null or not home.alive:
+		return
+	for u in battle.units:
+		if u.alive and u.copy_of == home.index and u.pos != home.pos:
+			var from := _centre(home.pos)
+			var to := _centre(u.pos)
+			var gap := _t * 0.14
+			for k in range(0, int(from.distance_to(to) / gap) + 1):
+				var at := from + from.direction_to(to) * gap * k
+				draw_circle(at, _t * 0.04, Color(UiTheme.INK, 0.7))
+				draw_circle(at, _t * 0.027, UiTheme.SIDE[home.side].lightened(0.35))
 
 
 ## The plate and the ground of the board: one sheet of paper under all squares, the squares as thin lines on it.
@@ -798,10 +921,13 @@ func _draw_top() -> void:
 	for p: Vector2i in _sources:
 		_top.draw_rect(_rect(p).grow(-3), UiTheme.INK, false, 6.0)
 		_top.draw_rect(_rect(p).grow(-3), GOLD, false, 3.0)
+	for p in _dots:
+		_top.draw_circle(_rect(p).get_center(), _t * 0.11, UiTheme.OCHRE)
+		_top.draw_arc(_rect(p).get_center(), _t * 0.11, 0.0, TAU, 32, UiTheme.INK, 2.0, true)
 	for p: Vector2i in _notes:
 		var text: String = _notes[p][0]
 		var fs := int(_t * 0.21)
 		var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var at := _rect(p).position + Vector2((_rect(p).size.x - w) / 2.0, _t * (0.3 if _notes[p][2] else 0.52))
+		var at := _rect(p).position + Vector2((_rect(p).size.x - w) / 2.0, _t * (0.52 if not _notes[p][2] else 0.33 if battle.statue_at(p) != null else 0.3))
 		_top.draw_string_outline(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 9, Color(UiTheme.PAPER_LIGHT, 0.95))
 		_top.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _notes[p][1])
