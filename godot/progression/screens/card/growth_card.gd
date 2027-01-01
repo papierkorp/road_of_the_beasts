@@ -415,8 +415,6 @@ func _drawn_tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 			panel.add_child(col)
 			col.add_child(UiTheme.label("%02d   %s%s" % [index + 1, NxDrawnTree.KNOTS[knot.kind], " · Choose" if current else ""], UiTheme.SMALL, edge if current or taken else UiTheme.DIM))
 			var all: Array = knot.entries + knot.extra
-			var lines := maxi(all.size(), NxDrawnTree.MOST)      # every knot is as high as a full one; a tree of before can have more
-			var high := floorf((ENTRY_HIGH + ENTRY_GAP) * NxDrawnTree.MOST / lines - ENTRY_GAP)
 			for entry: Dictionary in all:
 				var learned: bool = taken and g.choices[index].id == entry.id
 				var needs := Growth.tree_needs(g, entry)
@@ -433,7 +431,7 @@ func _drawn_tree(parent: Control, g: Dictionary, fits: Dictionary) -> void:
 					_done(g))
 				b.clip_text = true
 				b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-				b.custom_minimum_size.y = high
+				b.custom_minimum_size.y = ENTRY_HIGH
 				_flat(b)
 				b.add_theme_font_size_override("font_size", UiTheme.SMALL)
 				b.disabled = not current or why != ""

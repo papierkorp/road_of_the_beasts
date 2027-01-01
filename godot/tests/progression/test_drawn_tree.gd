@@ -266,8 +266,8 @@ func test_a_choice_of_the_body_can_shut_a_later_one() -> void:
 		assert_array(Growth.tree_options(g)).is_equal([g.tree[4].entries[1 - k]] if k == 1 else [])      # with 0 Movement it has none to give
 
 
-## A chosen limit holds against growth, upgrades and passives, in the battle too; one a monster was kept with before still counts.
-func test_a_limit_and_an_entry_of_before_count() -> void:
+## A chosen limit holds against growth, upgrades and passives, in the battle too.
+func test_a_limit_holds() -> void:
 	var sp := NxContent.species(&"emberfang")
 	var entry := func(id: String) -> Dictionary: return NxStats.BODY.filter(func(e: Dictionary) -> bool: return e.id == id)[0].merged({kind = "stat", node = {}}, true)
 	var u := NxBuild.unit(sp, 4, [entry.call("body_hp3"), entry.call("body_ap2_limit")])
@@ -279,8 +279,6 @@ func test_a_limit_and_an_entry_of_before_count() -> void:
 	var copy := x.living(0)[0]
 	x._more_hp(copy, 2, "test")
 	assert_int(copy.max_hp).is_equal(4)
-	u = NxBuild.unit(sp, 4, [{id = "hp", name = "+2 HP", amount = 2, kind = "stat", side = "stat", cats = [], node = {}, on = &""}])
-	assert_int(u.max_hp).is_equal(7)
 	u = NxBuild.unit(sp, 4, [entry.call("body_ap2")])
 	assert_array([u.max_hp, u.movement, u.max_ap]).is_equal([4, 0, 5])
 

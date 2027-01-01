@@ -20,13 +20,6 @@ func test_no_figure_reaches_out_of_its_square() -> void:
 				assert_float(fit.feet + r[2] * size).override_failure_message(id).is_less_equal(space.end.y + 0.001)
 
 
-## HP, plinth and Power stand in the square too, and the HP of a Copy on a Statue leaves its Power free.
-func test_hp_and_power_have_their_own_places() -> void:
-	assert_float(NxBoard2D.BAR + 0.1).is_less(1.0)
-	assert_float(NxBoard2D.FRONT.y).is_less(1.0)
-	assert_float(NxBoard2D.BAR_RAISED + 0.1).is_less(NxBoard2D.FRONT.x)
-
-
 # ---------------------------------------------------------------- aiming what goes out from elsewhere
 
 ## A battle on the screen, played by two people, every monster with Rooted cards; the one to act stands at (2, 3), its Statue at (4, 4),

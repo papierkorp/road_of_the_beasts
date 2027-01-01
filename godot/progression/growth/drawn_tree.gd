@@ -279,9 +279,8 @@ static func _body_pairs(sp: NxMonster, rng: RandomNumberGenerator, limit: bool, 
 ## What the body has changed by, and by the entry `e` too.
 static func with_body(had: Dictionary, e: Dictionary) -> Dictionary:
 	var sum := had.duplicate()
-	var gives: Dictionary = e.gives if e.has("gives") else {e.id: e.get("amount", 0)}      # one of an older save has a single stat
-	for key: String in gives:
-		sum[key] = int(sum.get(key, 0)) + int(gives[key])
+	for key: String in e.gives:
+		sum[key] = int(sum.get(key, 0)) + int(e.gives[key])
 	return sum
 
 

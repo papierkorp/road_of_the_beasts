@@ -178,7 +178,8 @@ Its rules stand in [overworld.md](overworld/overworld.md). It is designed and bu
 ## 8. App and Save
 
 - `app/` and `main_menu/`: the main menu, the settings (autoload), the phone layout (autoload), and the flow between screens: menu → setup → battle → back; later menu → overworld → battle → overworld.
-- **Save:** `SaveGame`, a Resource with `version`, `Array[MonsterRecord]` and the `TamerRecord`, written with `ResourceSaver.save` and read with `ResourceLoader.load` in `user://`; an older version is rewritten on loading. `app` holds it (autoload); the battle never reads it. A `.tres` in `user://` can carry a script that runs on loading, accepted for an offline game.
+- **Save:** `SaveGame`, a Resource with `version`, `Array[MonsterRecord]` and the `TamerRecord`, written with `ResourceSaver.save` and read with `ResourceLoader.load` in `user://`; `app` holds it (autoload); the battle never reads it. A `.tres` in `user://` can carry a script that runs on loading, accepted for an offline game.
+- **No backward compatibility:** until the rules are settled, a save of another version, or one that names what is not in the game, is not read and a new game begins. Old files are deleted; there is no migration code. Whoever changes the form of what is kept raises its version.
 
 ## 9. Tests and Tools
 

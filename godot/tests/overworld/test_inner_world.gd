@@ -297,7 +297,7 @@ func test_a_world_closed_while_building_is_still_being_built() -> void:
 	_move(h, Vector2i(15, 10))
 	var path := _file()
 	_w._write(path)
-	assert_bool(_w._load(path, "user://none.cfg")).is_true()
+	assert_bool(_w._load(path)).is_true()
 	DirAccess.remove_absolute(path)
 	assert_bool(_w._kept == counted).is_true()
 	assert_array([_w._homes()[0].at, _w._homes()[0].own.choices.size(), _w._risks().size()]).is_equal([Vector2i(15, 9), 12, 1])
@@ -305,35 +305,8 @@ func test_a_world_closed_while_building_is_still_being_built() -> void:
 	_answer("Take all changes back")
 	assert_bool(_w._state() == counted).is_true()
 	_w._write(path)                                                       # where nobody is in danger nothing is kept beside it
-	assert_bool(InnerWorld._read(path, InnerWorld.SAVE_VERSION).has("before")).is_false()
+	assert_bool(InnerWorld._read(path).has("before")).is_false()
 	DirAccess.remove_absolute(path)
-
-
-## What was learned before the rule is spared until the home has helped once.
-func test_who_learned_before_the_rule_loses_only_what_it_had_since() -> void:
-	var h := _home(Vector2i(15, 9), _wishes("strong", "foreign"))
-	var g: Dictionary = h.own
-	_choose_all(g)
-	var t := _w._tamer
-	t.harmony = 2
-	Growth.learn_skill(t, &"nudge")
-	Growth.learn_skill(t, &"raise_rock")
-	_w._spare()
-	_w._count()
-	assert_array([_questions().size(), g.choices.size(), g.has("spared"), t.skills.size(), t.has("spared")]).is_equal([0, 12, true, 2, true])
-	_piece(QiVeinRules.LANTERN + FIRE, Vector2i(4, 5))
-	_w._show_view(true)
-	_move(h, Vector2i(6, 4))                                              # a positive home now, and a Pavilion
-	_w._put({id = "pavilion"}, Vector2i(15, 1))
-	_w._show_view(false)
-	assert_bool(g.has("spared") or t.has("spared")).is_false()
-	_w._show_view(true)
-	_move(h, Vector2i(15, 10))
-	_w._remove(Vector2i(15, 1))
-	_w._show_view(false)
-	assert_array(_w._risks().map(func(r: Dictionary) -> int: return r.n)).is_equal([1, 12])
-	_answer("Go on")
-	assert_array([g.choices.size(), t.skills]).is_equal([0, [&"nudge"]])
 
 
 func test_homes_change_places_and_residents_change_homes() -> void:
@@ -476,63 +449,35 @@ func test_a_kept_world_is_read_back_as_it_was() -> void:
 	_w._choose("find", "")
 	_w._turn(_w._heart())
 	var kept := _w._state()
-	assert_array([kept.version, kept.things.size(), kept.springs.size(), kept.fences.size(), kept.pasture.size()]).is_equal([1, 6, 1, 1, 1])
+	assert_array([kept.version, kept.things.size(), kept.springs.size(), kept.fences.size(), kept.pasture.size()]).is_equal([InnerWorld.SAVE_VERSION, 6, 1, 1, 1])
 	var path := _file()
 	_w._write(path)
 	_w._lay_state(bare)
 	assert_bool(_w._state() == kept).is_false()
-	assert_bool(_w._load(path, "user://none.cfg")).is_true()
+	assert_bool(_w._load(path)).is_true()
 	assert_bool(_w._state() == kept).is_true()
 	DirAccess.remove_absolute(path)
 
 
-## A world of the build before: grounds and what stood stay, the blueprints keep their Element, every monster gets a home
-## of its own on its old patch or goes to the pasture; the old file stays as it is.
-func test_the_world_of_the_build_before_is_taken_over() -> void:
-	var grounds := {}
-	for y in 12:
-		for x in 20:
-			grounds[Vector2i(x, y)] = "forest" if y > 8 else "garden"
-	var squares: Array = []
-	for x in 8:
-		squares.append(Vector2i(x, 10))
-		squares.append(Vector2i(x, 11))
-	var narrow: Array = range(8).map(func(x: int) -> Vector2i: return Vector2i(x + 10, 11))
-	var old := [{good = true, kind = "zone", id = "shadow"}, {good = true, kind = "ground", id = "moss"}, {good = false, kind = "thing", id = "stele"}]
-	var timeless := [{good = true, kind = "zone", id = "time"}, {good = true, kind = "ground", id = "moss"}, {good = false, kind = "thing", id = "stele"}]
-	var emberfang := {species = &"emberfang", talent = 3, rank = 6, nodes = {"stat_hp_1": ""}, carried = [&"blaze"]}
-	var path := _file()
-	_write(path, {version = 6, grounds = grounds, homes = [{squares = squares}, {squares = narrow}],
-			arrays = [{zone = "fire", rect = Rect2i(12, 0, 4, 4), grade = 2}], landmarks = [{kin = "kin_beast", at = Vector2i(0, 10)}],
-			monsters = [[emberfang, Growth.fresh(&"ashtiger", _w._rng, 3)], [Growth.fresh(&"stoneward", _w._rng)]],
-			pasture = [{species = &"stoneward", rank = 15, talent = 1}, {species = &"nobody", rank = 1}],
-			tamer = {tamer = true, skills = [], rank = 7, nodes = {}, bonds = {}, carried = []},
-			buildings = [{id = "heart", at = Vector2i(5, 3), wishes = []}, {id = "pavilion", at = Vector2i(10, 2), wishes = old},
-					{id = "jar", at = Vector2i(0, 0), wishes = []}, {id = "stele", at = Vector2i(1, 0), wishes = []}],
-			blueprints = {"lotus_pool": [timeless]}, fences = [{at = Vector2i(3, 3), flat = true}]})
-	var text := FileAccess.get_file_as_string(path)
-	assert_bool(_w._load("user://none.cfg", path)).is_true()
-	assert_array([_w._homes().size(), _w._homes()[0].own.species, _w._homes()[1].own.species]).is_equal([2, &"emberfang", &"ashtiger"])
-	assert_array([_w._homes()[0].own.rank, _w._homes()[0].own.tree.size()]).is_equal([6, 12])
-	for h in _w._homes():
-		assert_bool(squares.has(h.at)).is_true()
-	assert_array(_w._pasture.map(func(g: Dictionary) -> int: return g.rank)).is_equal([12, 0])
-	assert_that(_w._heart().at).is_equal(Vector2i(5, 3))
-	assert_str(_w._thing_at(Vector2i(10, 2)).wishes[0].id).is_equal("shadow")
-	assert_int(QiVeinRules.ELEMENTS.find(_w._hand.lotus_pool[0][0].id.capitalize())).is_greater_equal(0)
-	assert_array([_w._thing_at(Vector2i(0, 0)).id, _w._thing_at(Vector2i(1, 0)).id, _w._left("jar"), _w._fences.size(), _w._tamer.rank]).is_equal(["jar", "stele", 0, 1, 7])
-	assert_array([_w._left(QiVeinRules.FORK), _w._left(QiVeinRules.LANTERN + FIRE)]).is_equal([1, 1])
-	assert_str(FileAccess.get_file_as_string(path)).is_equal(text)
-	DirAccess.remove_absolute(path)
-
-
-func test_a_file_of_another_version_is_not_read() -> void:
+## Of another version, or naming a monster, an entry of a tree or a thing that is not in the game: a new world begins.
+func test_what_cannot_be_read_as_it_is_is_not_read() -> void:
+	_home(Vector2i(6, 1))
+	var kept := _w._state()
+	_lay_bare()
 	var before := _w._state()
 	var path := _file()
-	for version in [2, 5]:
-		_write(path, {version = version, grounds = {Vector2i.ZERO: "garden"}})
-		assert_bool(_w._load(path, path)).is_false()
+	for wrong: Callable in [func(s: Dictionary) -> void: s.version -= 1, func(s: Dictionary) -> void: s.version += 1,
+			func(s: Dictionary) -> void: s.things[1].own.species = &"nobody",
+			func(s: Dictionary) -> void: s.things[1].own.tree[0].entries[0].node = {id = "x", effect = "learn", target = "nothing"},
+			func(s: Dictionary) -> void: s.things.append({id = "nothing", at = Vector2i(9, 9)}),
+			func(s: Dictionary) -> void: s.tamer.skills.append(&"nothing")]:
+		var s := kept.duplicate(true)
+		wrong.call(s)
+		_write(path, s)
+		assert_bool(_w._load(path)).is_false()
 		assert_bool(_w._state() == before).is_true()
+	_write(path, kept)
+	assert_bool(_w._load(path)).is_true()
 	DirAccess.remove_absolute(path)
 
 

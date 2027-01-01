@@ -372,7 +372,7 @@ static func card(id: StringName) -> Dictionary:
 		category = s.category, shape = s.shape, reach = s.reach, lays = s.lays, hits = s.hits, also = s.also, uses = s.uses, gives = s.gives, twists = s.twists.duplicate()}
 
 
-## Whether everything a node names still exists: a monster keeps its tree, also when a skill or a word is gone since.
+## Whether everything a node names is in the game; a monster is kept with its tree.
 static func known(n: Dictionary) -> bool:
 	if n.has("pool"):
 		return NxBasics.known(n)
@@ -405,8 +405,6 @@ static func node_kind(n: Dictionary) -> String:
 
 ## What a node does; a node with a second thing says both.
 static func node_text(n: Dictionary) -> String:
-	if not known(n):
-		return "This is no longer in the game: it gives nothing"
 	var text := _node_text(n)
 	for more: Dictionary in n.get("more", []):      # a skill named before is not named again
 		text += " · " + _node_text(more)
@@ -440,7 +438,7 @@ static func mastery_traits(n: Dictionary) -> Array[StringName]:
 
 ## The Speed a node brings besides what it does; only upgrades of skills do.
 static func node_speed(n: Dictionary) -> int:
-	if n.get("effect", "") == "fx" and known(n):
+	if n.get("effect", "") == "fx":
 		return NxBasics.speed(NxBasics.named(NxBasics.upgrades_of(StringName(n.pool)), n.name))
 	return int(n.get("speed", 0))
 

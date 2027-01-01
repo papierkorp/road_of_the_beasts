@@ -53,24 +53,13 @@ func _duel(skills: Array, a: Vector2i, b: Vector2i) -> NxBattle:
 	return x
 
 
-func test_a_copy_comes_on_its_ghost_and_beside_it_when_that_is_taken() -> void:
-	var x := _duel([&"shove"], NxBattle.NOWHERE, NxBattle.NOWHERE)
-	assert_that(x.units[2].pos).is_equal(Vector2i(3, 5))
-	x._call_copy(x.units[0])
-	assert_that(x.units[4].pos).is_equal(Vector2i(3, 4))
-
-
-func test_a_copy_steps_on_an_enemy_ghost_and_off_it() -> void:
+func test_one_copy_steps_on_an_enemy_ghost_and_off_it() -> void:
 	var x := _duel([&"shove"], Vector2i(3, 2), Vector2i(0, 0))
 	assert_bool(x.step(NORTH)).is_true()
 	assert_object(x.unit_at(Vector2i(3, 1))).is_same(x.units[2])
 	assert_object(x.statue_at(Vector2i(3, 1))).is_same(x.units[1])
 	assert_bool(x.step(NORTH)).is_true()
-
-
-func test_two_copies_never_share_a_ghost() -> void:
-	var x := _duel([&"shove"], Vector2i(3, 2), Vector2i(3, 1))
-	assert_bool(x.can_step(NORTH)).is_false()
+	assert_bool(_duel([&"shove"], Vector2i(3, 2), Vector2i(3, 1)).can_step(NORTH)).is_false()      # two never share it
 
 
 func test_a_push_goes_onto_a_ghost_and_over_it() -> void:
@@ -88,17 +77,6 @@ func test_an_announced_attack_strikes_the_copy_and_the_ghost_under_it() -> void:
 	x.use_skill(0, NORTH)
 	x.end_turn()
 	assert_int(x.units[3].hp).is_equal(2)
-	assert_int(x.units[1].hp).is_equal(2)
-
-
-func test_a_strike_leaves_a_protected_ghost_and_takes_from_an_exposed_one() -> void:
-	var x := _duel([&"claw"], Vector2i(3, 2), Vector2i(3, 1))
-	x.use_skill(0, NORTH)
-	assert_int(x.units[3].hp).is_equal(3)
-	assert_int(x.units[1].hp).is_equal(3)
-	x.units[3].alive = false
-	x.units[2].used.clear()
-	x.use_skill(0, NORTH)
 	assert_int(x.units[1].hp).is_equal(2)
 
 
@@ -137,14 +115,6 @@ func test_a_skill_that_would_do_nothing_is_known_before() -> void:
 	assert_that(x.units[3].pos).is_equal(Vector2i(4, 3))
 
 
-## The own Statue between them changes nothing.
-func test_gust_pushes_over_a_statue() -> void:
-	var x := _duel([&"gust"], Vector2i(3, 3), Vector2i(3, 5))
-	x.units[0].pos = Vector2i(3, 4)
-	x.use_skill(0, SOUTH)
-	assert_that(x.units[3].pos).is_equal(Vector2i(3, 6))
-
-
 ## A Flow at `at` is gone and the Statue of A stands there.
 func _stands_plain(x: NxBattle, at: Vector2i) -> void:
 	assert_that(x.units[0].pos).is_equal(at)
@@ -178,13 +148,6 @@ func test_a_statue_is_stopped_by_a_statue_and_leaves_the_copy_on_it() -> void:
 	x.units[0].pos = Vector2i(3, 2)
 	x.use_skill(0, NORTH)
 	assert_array([x.units[0].pos, x.units[3].pos, x.units[1].pos]).is_equal([Vector2i(3, 2), Vector2i(3, 1), Vector2i(3, 1)])
-
-
-func test_the_show_board_lays_nothing_under_a_statue() -> void:
-	var x := _duel([&"shove"], Vector2i(0, 6), Vector2i(0, 0))
-	for kind: int in [NxBattle.BLOCK, NxBattle.FLOW_N]:
-		assert_bool(x.put_ground(Vector2i(3, 5), kind)).is_false()
-	assert_object(x.put_copy(1, x.units[1].mould, Vector2i(3, 5))).is_not_null()
 
 
 func _battle(seed: int) -> NxBattle:

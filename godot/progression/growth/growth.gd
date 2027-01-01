@@ -7,7 +7,6 @@ extends RefCounted
 ## which of its two builds it has now, other: the other one {choices, preset}, heart: it is bound to the Heart of the World}.
 ## The tamer: {tamer = true, rank: its steps from 0, skills: learned, nodes: id → "", rises: both in the order learned, carried: the
 ## skills it takes into a battle, harmony: the rises its Pavilion gives}.
-## Both: spared: it loses nothing (`at_risk`) until its home has helped it once; for what was learned before that rule.
 ## `fits` is what helps now. A monster: `home`, whether it lives in a positive one or at the Heart; the tamer: `harmony`.
 ## {} where nobody asks for a home (the battle setup, wild ones).
 
@@ -103,16 +102,13 @@ static func fresh(species: StringName, rng: RandomNumberGenerator, rank := 0, ta
 			rank = clampi(rank, 0, MAX_RANK), choices = []}
 
 
-## A monster as it was kept: one whose start or tree names what is no longer there (or that has none, from before the basic skills) gets both
-## drawn. Its rank (12 at most), its talent and its bond to the Heart stay, its choices are open.
-static func kept(g: Dictionary, rng: RandomNumberGenerator) -> Dictionary:
-	if g.has("start") and g.start.all(func(s: Dictionary) -> bool: return NxBasics.offered(s.pool).has(StringName(s.basic))) \
-			and g.tree.all(func(k: Dictionary) -> bool: return (k.entries + k.extra).all(func(e: Dictionary) -> bool: return e.node.is_empty() or NxContent.known(e.node))):
-		return g
-	var out := fresh(g.species, rng, g.get("rank", 0), g.get("talent", 0))
-	if g.get("heart", false):
-		out.heart = true
-	return out
+## Whether all that one who was kept names is in the game.
+static func known(g: Dictionary) -> bool:
+	if is_tamer(g):
+		var nodes := NxContent.tamer_nodes().map(func(n: Dictionary) -> String: return n.id)
+		return g.skills.all(func(id: StringName) -> bool: return NxContent.tamer_skill(id) != null) and g.nodes.keys().all(func(id: String) -> bool: return nodes.has(id))
+	return NxContent.species(g.species) != null and g.start.all(func(s: Dictionary) -> bool: return NxBasics.known(s.merged({effect = "card"}))) \
+			and g.tree.all(func(k: Dictionary) -> bool: return (k.entries + k.extra).all(func(e: Dictionary) -> bool: return e.node.is_empty() or NxContent.known(e.node)))
 
 
 ## The talent of a new monster: 1 to 3, the higher the rarer.
@@ -170,8 +166,6 @@ static func tree_take(g: Dictionary, entry: Dictionary, fits := {}) -> void:
 	if tree_why(g, entry, fits) == "":
 		g.choices.append(entry)
 		g.erase("preset")                     # chosen by hand from here on
-		if entry.has("home"):
-			g.erase("spared")
 
 
 static func tree_undo(g: Dictionary) -> void:
@@ -209,7 +203,7 @@ static func follow(g: Dictionary, k: int) -> void:
 ## The place of an entry among the wishes of a way, the lowest first.
 static func _wanted(e: Dictionary, way: Dictionary) -> int:
 	if e.kind == "stat":
-		return way.stats.find(e.get("favours", e.id))      # one of an older save is called by its stat
+		return way.stats.find(e.favours)
 	return way.wants.find("own" if e.side == "own" and e.kind != "passive" else e.kind if e.kind == "passive" else e.node.get("basic", "card"))
 
 
@@ -232,8 +226,6 @@ static func random_monster(species: StringName, rank: int, rng: RandomNumberGene
 ## How much `g` loses if what helps it stays at `fits`. A monster that holds a ⌂ entry in one of its builds loses every choice of
 ## both without a positive home or the Heart; the tamer the rises it has spent beyond what its Pavilion gives.
 static func at_risk(g: Dictionary, fits: Dictionary) -> int:
-	if g.has("spared"):
-		return 0
 	if is_tamer(g):
 		return maxi(0, -left(g, fits))
 	var all: Array = g.choices + g.get("other", {choices = []}).choices
@@ -246,9 +238,7 @@ static func at_home(g: Dictionary, fits: Dictionary) -> void:
 		g.choices.clear()
 		for key in ["preset", "other", "build"]:
 			g.erase(key)
-	if left(g, fits) >= 0 if is_tamer(g) else fits.home:
-		g.erase("spared")
-	if is_tamer(g) and not g.has("spared"):
+	if is_tamer(g):
 		g.harmony = fits.harmony
 		_trim_tamer(g)
 
@@ -312,7 +302,6 @@ static func learn_skill(t: Dictionary, id: StringName, fits := {}) -> void:
 ## Skills and upgrades share the Pavilion's budget. Remember their interleaved learning order.
 static func _record_rise(t: Dictionary, id: String, fits: Dictionary) -> void:
 	t.get_or_add("rises", []).append(id)
-	t.erase("spared")
 	if fits.has("harmony"):
 		t.harmony = fits.harmony
 
@@ -333,7 +322,7 @@ static func _trim_tamer(t: Dictionary) -> void:
 	var had: Array = t.nodes.keys()
 	t.nodes = {}
 	for id: String in had:                    # in the order it was learned
-		if known.has(id) and _holds(t, known[id]):
+		if _holds(t, known[id]):
 			t.nodes[id] = ""
 	while left(t) < 0 and not t.get("rises", []).is_empty():
 		var last: String = t.rises.pop_back()
@@ -341,7 +330,7 @@ static func _trim_tamer(t: Dictionary) -> void:
 			_forget(t, StringName(last.trim_prefix("skill:")))
 		else:
 			t.nodes.erase(last)
-	# Legacy saves did not record the order across skills and upgrades.
+	# a tamer drawn at random has no order across skills and upgrades
 	while left(t) < 0 and not t.nodes.is_empty():
 		t.nodes.erase(t.nodes.keys()[-1])
 	while left(t) < 0:

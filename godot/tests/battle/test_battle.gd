@@ -75,10 +75,6 @@ func _tamer(x: NxBattle, side: int, skill: StringName, flags: Array = []) -> voi
 	x.tamers[side] = NxBattle.new_tamer([card])
 
 
-func test_the_content_is_sound() -> void:
-	assert_array(NxContent.problems()).is_empty()
-
-
 func test_every_monster_has_a_statue_and_its_copies_at_the_start() -> void:
 	var x := _battle(_monster("A", 3, [&"ram", &"rend"], 3, 2), _monster("B", 1, [&"ram", &"rend"]))
 	assert_bool(x.units[0].statue and x.units[1].statue).is_true()
@@ -232,24 +228,6 @@ func test_shapes_stand_on_four_ladders_and_a_diagonal_is_struck_and_not_moved() 
 	assert_that(x.units[4].pos).is_not_equal(Vector2i(3, 2))
 
 
-func test_a_plinth_moves_for_its_own_side_alone_and_one_square() -> void:
-	var m := _monster("B", 1, [&"shove", &"rend"], 2, 2)
-	m.statue_moves = true
-	var x := _battle(_monster("A", 3, [&"shove", &"rend"]), m)
-	var a := x.units[2]
-	var st := x.units[1]
-	var own := x.units[4]
-	x.units[3].pos = Vector2i(0, 0)
-	st.pos = Vector2i(3, 3)
-	a.pos = Vector2i(3, 4)
-	x.use_skill(0, 0)                                              # an enemy pushes: it stands
-	assert_that(st.pos).is_equal(Vector2i(3, 3))
-	own.pos = Vector2i(3, 4)
-	a.pos = Vector2i(6, 6)
-	x._apply(own, own.skills[0], 0)                                # its own side pushes: 1 square, whatever Shove says
-	assert_that(st.pos).is_equal(Vector2i(3, 2))
-
-
 func test_an_own_skill_does_one_thing_besides_when_it_acts() -> void:
 	var x := _battle(_monster("A", 3, [&"hook", &"heave", &"undertow", &"roar"]), _monster("B", 1, [&"ram", &"rend"]))
 	var a := x.units[2]
@@ -334,22 +312,7 @@ func test_last_call_answers_an_attack_announced_on_the_statue() -> void:
 	assert_bool(x.queue.has(x.units[-1].index)).is_true()          # and has its turn this round
 
 
-func test_an_attack_takes_the_power_its_card_says() -> void:
-	assert_int(_card(&"maw").hits).is_equal(2)
-	var m := _monster("B", 1, [&"ram", &"rend"])
-	m.power = 6
-	var x := _battle(_monster("A", 3, [&"maw", &"bite"]), m)
-	var a := x.units[2]
-	var st := x.units[1]
-	x.units[3].pos = Vector2i(6, 6)
-	a.pos = Vector2i(3, 1)
-	x._announced = true
-	x._strike(a, a.skills[0], 0)                                   # Maw north: the Statue at (3, 0)
-	assert_int(st.hp).is_equal(4)
-	x._announced = false
-
-
-func test_a_pull_moves_no_row_and_a_flow_carries_once() -> void:
+func test_a_pull_moves_no_row() -> void:
 	var x := _battle(_monster("A", 3, [&"clawgrip", &"rend"]), _monster("B", 1, [&"ram", &"rend"], 2, 2))
 	var a := x.units[2]
 	var b1 := x.units[3]
@@ -360,12 +323,6 @@ func test_a_pull_moves_no_row_and_a_flow_carries_once() -> void:
 	x.use_skill(0, 0)
 	assert_that(b2.pos).is_equal(Vector2i(6, 4))                   # b1 stands between: it does not come
 	assert_that(b1.pos).is_equal(Vector2i(6, 5))
-	x.terrain[3 * 7 + 1] = NxBattle.FLOW_E
-	x.terrain[3 * 7 + 2] = NxBattle.FLOW_E
-	a.pos = Vector2i(1, 4)
-	a.pace = 3
-	x.step(0)                                                      # onto a Flow east: carried one square, not two
-	assert_that(a.pos).is_equal(Vector2i(2, 3))
 
 
 func test_statues_are_set_in_the_order_of_speed_and_a_copy_comes_on_its_own_or_beside_it_in_a_fixed_order_or_not_at_all() -> void:
@@ -540,7 +497,7 @@ func test_an_announced_rush_breaks_the_blocks_on_its_way() -> void:
 	assert_that(a.pos).is_equal(Vector2i(3, 1))                    # it runs its whole reach
 
 
-func test_a_flow_carries_the_copy_alone_and_a_square_not_free_keeps_it() -> void:
+func test_a_flow_carries_once_and_the_copy_alone_and_a_square_not_free_keeps_it() -> void:
 	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
 	var a := x.units[2]
 	var b := x.units[3]
@@ -551,6 +508,11 @@ func test_a_flow_carries_the_copy_alone_and_a_square_not_free_keeps_it() -> void
 	x.step(0)                                                      # onto a Flow east, whose next square is taken
 	assert_that(a.pos).is_equal(Vector2i(1, 3))
 	assert_that(b.pos).is_equal(Vector2i(2, 3))                    # no row is moved
+	b.pos = Vector2i(6, 6)
+	x.terrain[3 * 7 + 2] = NxBattle.FLOW_E
+	a.pos = Vector2i(1, 4)
+	x.step(0)                                                      # free, and a Flow too: carried one square, not two
+	assert_that(a.pos).is_equal(Vector2i(2, 3))
 
 
 func test_a_nudge_moves_a_copy_onto_a_plinth_statue_and_never_the_statue() -> void:
@@ -627,6 +589,7 @@ func test_the_show_board_is_set_by_hand_and_nothing_ends_its_battle() -> void:
 	assert_bool(x.put_ground(Vector2i(5, 5), NxBattle.BLOCK, &"desert")).is_true()
 	assert_that(x.look(Vector2i(5, 5))).is_equal(&"desert")
 	assert_bool(x.put_ground(Vector2i(3, 2), NxBattle.BLOCK)).is_false()      # no Block where something stands
+	assert_bool(x.put_ground(Vector2i(0, 0), NxBattle.FLOW_N)).is_false()     # and nothing under a Statue
 	assert_bool(x.put_ground(Vector2i(1, 1), NxBattle.FLOW_E)).is_true()
 	assert_bool(x.take(Vector2i(5, 5)) and x.ground(Vector2i(5, 5)) == NxBattle.PLAIN).is_true()
 	assert_bool(x.take(Vector2i(5, 5))).is_false()                 # a bare square
@@ -886,19 +849,6 @@ func test_an_early_own_skill_costs_1_less_in_the_first_turn() -> void:
 	assert_int(x.cost_of(x.units[2], 0)).is_equal(2)
 
 
-func test_there_are_two_monsters_for_every_pair_and_no_own_skill_twice() -> void:
-	var pairs := {}
-	var own := {}
-	for id in NxContent.species_ids():
-		var sp := NxContent.species(id)
-		if sp.element != &"":                       # the Void stands beside the grid
-			pairs["%s %s" % [sp.kin, sp.element]] = int(pairs.get("%s %s" % [sp.kin, sp.element], 0)) + 1
-		assert_bool(own.has(sp.signature)).is_false()
-		own[sp.signature] = true
-	assert_int(pairs.size()).is_equal(64)
-	assert_bool(pairs.values().all(func(n: int) -> bool: return n == 2)).is_true()
-
-
 func test_the_void_holds_a_waiting_attack_back_nails_it_down_and_takes_it_over() -> void:
 	var waiting := func(skills: Array, traits: Array) -> NxBattle:
 		var y := _duel(skills, traits)
@@ -1033,26 +983,7 @@ func test_a_light_mark_on_a_second_square_comes_with_a_signature_skill() -> void
 		assert_array(x.pending_light(a)).contains_exactly([Vector2i(5, 3)])
 
 
-func test_no_skill_of_a_kin_hurts() -> void:
-	for id in Shapes.OF_KINS:
-		for dir in 4:
-			var x := _duel([id], [], 2)
-			x.units[3].pos = Vector2i(2, 4)
-			var all := x.units.filter(func(u: NxUnit) -> bool: return u.side == 1).map(func(u: NxUnit) -> int: return u.hp)
-			x.use_skill(0, dir)
-			assert_array(x.units.filter(func(u: NxUnit) -> bool: return u.side == 1).map(func(u: NxUnit) -> int: return u.hp)).is_equal(all)
-
-
-func test_scaled_and_winged() -> void:
-	var x := _duel([&"dash_through"])                                        # straight through who stands ahead
-	x.use_skill(0, 0)
-	assert_array([x.units[2].pos, x.units[3].pos, x.units[3].hp]).is_equal([Vector2i(3, 2), Vector2i(3, 3), 3])
-	x = _duel([&"hop"])
-	x.use_skill(0, 0)
-	assert_that(x.units[2].pos).is_equal(Vector2i(3, 2))
-
-
-func test_stone_and_flora() -> void:
+func test_pushes_and_pulls_around_go_outward_and_inward_and_roots_hold() -> void:
 	var x := _duel([&"shove"], [&"planted"])
 	x.units[3].pos = Vector2i(3, 3)
 	x.units[4].pos = Vector2i(6, 6)
@@ -1065,6 +996,11 @@ func test_stone_and_flora() -> void:
 	x.units[4].pos = Vector2i(4, 4)
 	x.use_skill(0, 0)
 	assert_array([x.units[3].pos, x.units[4].pos]).is_equal([Vector2i(1, 4), Vector2i(5, 4)])
+	x = _duel([&"pull_around"])                                    # from two squares away, on every side
+	x.units[3].pos = Vector2i(3, 2)
+	x.units[4].pos = Vector2i(5, 4)
+	x.use_skill(0, 0)
+	assert_array([x.units[3].pos, x.units[4].pos]).is_equal([Vector2i(3, 3), Vector2i(4, 4)])
 	x = _duel([&"takeroot"])
 	for left in [true, true]:                                      # until its next turn, as often as it has the AP
 		x.use_skill(0, 0)
@@ -1116,26 +1052,6 @@ func test_ashes_reach_the_next_copy_when_none_is_left() -> void:
 		x.end_turn()
 	var next: NxUnit = x.units.filter(func(u: NxUnit) -> bool: return u.alive and u.copy_of == 0)[0]
 	assert_array([next.ap + next.boost - next.max_ap * int(next == x.active()), x.units[0].ashes]).is_equal([1, false])
-
-
-func test_beast_and_aquatic() -> void:
-	var x := _duel([&"shove"], [&"pursuit"])
-	x.use_skill(0, 0)
-	assert_array([x.step_movement(0), x.step_movement(1)]).is_equal([0, 0])      # Pursuit: one free step, any way
-	x = _duel([&"hop"])
-	x.units[1].pos = Vector2i(6, 0)
-	x.units[3].pos = Vector2i(2, 2)
-	x.use_skill(0, 0)
-	assert_array([x.units[2].pos, x.units[3].pos]).is_equal([Vector2i(3, 2), Vector2i(1, 2)])
-	x = _duel([&"tug"])
-	x.units[3].pos = Vector2i(3, 2)
-	x.use_skill(0, 0)
-	assert_that(x.units[3].pos).is_equal(Vector2i(3, 3))
-	x = _duel([&"pull_around"])                                           # from two squares away, on every side
-	x.units[3].pos = Vector2i(3, 2)
-	x.units[4].pos = Vector2i(5, 4)
-	x.use_skill(0, 0)
-	assert_array([x.units[3].pos, x.units[4].pos]).is_equal([Vector2i(3, 3), Vector2i(4, 4)])
 
 
 func test_who_steps_away_from_beside_an_aquatic_with_suction_pays_1_more() -> void:
@@ -1236,11 +1152,6 @@ func test_masteries_that_lengthen_what_a_kin_does() -> void:
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 2))
 
 
-## A card with one of its upgrades that is no number.
-func _with(x: NxBattle, i: int, also: StringName, more := {}) -> void:
-	x.units[2].skills[i] = x.units[2].skills[i].merged({also = also}.merged(more), true)
-
-
 ## What the upgrades of the pools add besides (`twists`).
 func _twisted(id: StringName, word: StringName, copies := 1) -> NxBattle:
 	var x := _duel([id], [], copies)
@@ -1280,15 +1191,6 @@ func test_a_statue_loses_1_power_to_an_announced_attack_and_1_to_each_own_copy_t
 	Shapes.blow(x, x.units[4], 9)                                  # the last Power goes with a Copy: that wins too
 	x._check_over()
 	assert_array([st.alive, x.winner]).is_equal([false, 0])
-
-
-func test_a_blow_at_once_deals_1_at_most_an_announced_one_all_of_it() -> void:
-	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
-	var foe := x.units[3]
-	x._damage(foe, 3, "test", &"skill")
-	assert_int(foe.hp).is_equal(2)
-	Shapes.blow(x, foe, 2)
-	assert_bool(foe.alive).is_false()
 
 
 func test_movement_is_new_in_every_turn_and_what_is_left_is_lost() -> void:

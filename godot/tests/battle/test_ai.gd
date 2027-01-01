@@ -102,7 +102,7 @@ func test_an_attack_on_a_statue_counts_more_when_nobody_can_answer() -> void:
 	assert_float(NxAi._held(x, x.units[1], 3, 0, 2, NxAi._turns(x), {})).is_greater(answered)
 
 
-func test_every_style_takes_the_win_by_the_fall_of_a_copy() -> void:
+func test_every_style_and_level_takes_the_win_by_the_fall_of_a_copy() -> void:
 	for style in 3:
 		for level in 3:
 			var x := _duel([_card.callv(REND), _card.callv(BITE)])
@@ -112,6 +112,16 @@ func test_every_style_takes_the_win_by_the_fall_of_a_copy() -> void:
 			x.units[1].hp = 1
 			_play(x, NxAi.plan(x, level, style))
 			assert_int(x.winner).override_failure_message("style %d, level %d" % [style, level]).is_equal(0)
+	for level in 3:                                              # no slip overlooks it
+		for hp in [1, 2, 3]:                                     # other positions, other draws
+			var x := _duel([_card.callv(BITE)])
+			x.units[1].hp = 1
+			x.units[2].pos = Vector2i(3, 2)
+			x.units[2].hp = hp
+			x.units[3].pos = Vector2i(3, 1)
+			x.units[3].hp = 1
+			_play(x, NxAi.plan(x, level))
+			assert_int(x.winner).override_failure_message("level %d" % level).is_equal(0)
 
 
 func test_the_styles_choose_their_own_target() -> void:
@@ -169,19 +179,6 @@ func test_easy_and_normal_slip_and_never_by_more_than_their_level_allows() -> vo
 	assert_int(slips[1]).is_greater(0)
 	assert_int(slips[0]).is_greater(0)
 	assert_float(NxAi.LEVELS[NxAi.HARD].slip).is_equal(0.0)
-
-
-func test_no_level_overlooks_a_win() -> void:
-	for level in 3:
-		for hp in [1, 2, 3]:                                       # other positions, other draws
-			var x := _duel([_card.callv(BITE)])
-			x.units[1].hp = 1
-			x.units[2].pos = Vector2i(3, 2)
-			x.units[2].hp = hp
-			x.units[3].pos = Vector2i(3, 1)
-			x.units[3].hp = 1
-			_play(x, NxAi.plan(x, level))
-			assert_int(x.winner).override_failure_message("level %d" % level).is_equal(0)
 
 
 func test_two_positions_that_differ_are_never_taken_for_one() -> void:

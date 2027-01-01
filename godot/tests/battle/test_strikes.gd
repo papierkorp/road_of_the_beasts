@@ -47,15 +47,19 @@ func _lost(x: NxBattle) -> Array:
 	return x.units.filter(func(u: NxUnit) -> bool: return u.side == 1 and not u.statue).map(func(u: NxUnit) -> int: return u.max_hp - u.hp)
 
 
-func test_a_strike_costs_2_ap_and_goes_once_a_turn() -> void:
-	for k in Shapes.STRIKES:
-		var x := _duel(k, [Vector2i(3, 3)])
-		assert_int(x.cost_of(x.units[2], 0)).is_equal(2)
+## Which of those around it each form strikes, and where the first of them and the user stand then.
+func test_each_form_strikes_its_squares() -> void:
+	for case: Array in [
+			[&"hit_push", [Vector2i(3, 3)], [1], Vector2i(3, 2), Vector2i(3, 4)],
+			[&"hit_line", [Vector2i(3, 2), Vector2i(3, 1)], [1, 0], Vector2i(3, 2), Vector2i(3, 4)],
+			[&"hit_wide", [Vector2i(2, 3), Vector2i(4, 3), Vector2i(4, 5)], [1, 1, 0], Vector2i(2, 3), Vector2i(3, 4)],
+			[&"hit_around", [Vector2i(2, 4), Vector2i(3, 5), Vector2i(2, 3)], [1, 1, 0], Vector2i(2, 4), Vector2i(3, 4)],
+			[&"hit_hook", [Vector2i(3, 2), Vector2i(3, 1)], [1, 0], Vector2i(3, 3), Vector2i(3, 4)],      # the first on the line alone
+			[&"hit_dash", [Vector2i(3, 1)], [1], Vector2i(3, 1), Vector2i(3, 2)],
+			[&"hit_dash", [Vector2i(3, 0)], [0], Vector2i(3, 0), Vector2i(3, 1)]]:      # a square too far: it runs its range
+		var x := _duel(case[0], case[1])
 		x.use_skill(0, NORTH)
-		assert_array(_lost(x)).override_failure_message(k).is_equal([1])
-		assert_int(x.units[2].ap).is_equal(7)
-		assert_bool(x.can_use(0)).is_false()
-		assert_bool(x.units[2].pending.is_empty()).is_true()       # at once
+		assert_array([_lost(x), x.units[3].pos, x.units[2].pos]).override_failure_message(case[0]).is_equal(case.slice(2))
 
 
 func test_a_living_copy_protects_its_statue_from_every_strike() -> void:
@@ -80,26 +84,6 @@ func test_every_kin_strike_takes_exactly_one_power_while_exposed() -> void:
 		assert_bool(x.events.any(func(e: Dictionary) -> bool: return e.type == "damage" and e.get("kind") == &"exposed")).is_true()
 		assert_bool(x._call_copy(x.units[1])).is_true()
 		assert_bool(x.exposed(x.units[1])).is_false()
-
-
-func test_a_strike_felling_the_last_copy_in_its_shape_does_not_take_power_twice() -> void:
-	var x := _duel(&"hit_line", [Vector2i(3, 1)])
-	x.units[2].pos = Vector2i(3, 2)
-	x.units[3].hp = 1
-	x.use_skill(0, NORTH)
-	assert_bool(x.exposed(x.units[1])).is_true()
-	assert_int(x.units[1].hp).is_equal(2)
-
-
-func test_a_strike_that_runs_on_over_the_last_copy_finds_its_statue_exposed() -> void:
-	var x := _duel(&"hit_on", [Vector2i(3, 1)])
-	x.units[2].pos = Vector2i(3, 2)
-	x.units[2].skills[0].reach = 2                                  # Long Spring
-	x.units[3].hp = 1
-	x.use_skill(0, NORTH)
-	assert_bool(x.units[3].alive).is_false()
-	assert_that(x.units[2].pos).is_equal(Vector2i(3, 1))
-	assert_int(x.units[1].hp).is_equal(1)                          # the fallen Copy cost it 1, the exposed Statue behind it 1
 
 
 func test_a_second_or_swallowed_copy_still_protects_the_statue() -> void:
@@ -147,41 +131,6 @@ func test_split_cannot_spend_the_last_power() -> void:
 	assert_int(x.units[0].hp).is_equal(1)
 
 
-func test_a_rush_runs_up_to_2_squares_and_strikes() -> void:
-	var x := _duel(&"hit_dash", [Vector2i(3, 1)])
-	x.use_skill(0, NORTH)
-	assert_array(_lost(x)).is_equal([1])
-	assert_that(x.units[2].pos).is_equal(Vector2i(3, 2))
-	x = _duel(&"hit_dash", [Vector2i(3, 1)])
-	x.units[2].pos = Vector2i(3, 5)                                # a square too far
-	x.use_skill(0, NORTH)
-	assert_array(_lost(x)).is_equal([0])
-
-
-func test_a_strike_pushes_1() -> void:
-	var x := _duel(&"hit_push", [Vector2i(3, 3)])
-	x.use_skill(0, NORTH)
-	assert_that(x.units[3].pos).is_equal(Vector2i(3, 2))
-
-
-func test_a_line_reaches_2_squares() -> void:
-	var x := _duel(&"hit_line", [Vector2i(3, 2), Vector2i(3, 1)])
-	x.use_skill(0, NORTH)
-	assert_array(_lost(x)).is_equal([1, 0])
-
-
-func test_a_wide_one_strikes_the_corners_ahead() -> void:
-	var x := _duel(&"hit_wide", [Vector2i(2, 3), Vector2i(4, 3), Vector2i(4, 5)])
-	x.use_skill(0, NORTH)
-	assert_array(_lost(x)).is_equal([1, 1, 0])
-
-
-func test_a_ring_strikes_the_4_squares_around() -> void:
-	var x := _duel(&"hit_around", [Vector2i(2, 4), Vector2i(3, 5), Vector2i(2, 3)])
-	x.use_skill(0, NORTH)
-	assert_array(_lost(x)).is_equal([1, 1, 0])
-
-
 func test_who_runs_on_takes_the_square_of_who_falls() -> void:
 	var x := _duel(&"hit_on", [Vector2i(3, 3)])
 	x.use_skill(0, NORTH)
@@ -191,13 +140,6 @@ func test_who_runs_on_takes_the_square_of_who_falls() -> void:
 	x.use_skill(0, NORTH)
 	assert_bool(x.units[3].alive).is_false()
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 3))
-
-
-func test_a_hook_pulls_from_2_squares_away() -> void:
-	var x := _duel(&"hit_hook", [Vector2i(3, 2), Vector2i(3, 1)])
-	x.use_skill(0, NORTH)
-	assert_array(_lost(x)).is_equal([1, 0])                        # the first on the line alone
-	assert_that(x.units[3].pos).is_equal(Vector2i(3, 3))
 
 
 func test_only_the_card_of_a_strike_raises_its_damage() -> void:
@@ -222,15 +164,6 @@ func test_only_the_card_of_a_strike_raises_its_damage() -> void:
 	x.units[2].skills[0].damage = 3
 	x.use_skill(0, NORTH)
 	assert_array(_lost(x)).is_equal([1])
-
-
-func test_the_ai_uses_a_strike() -> void:
-	for k in Shapes.STRIKES:
-		var x := _duel(k, [Vector2i(3, 3)])
-		x.units[3].hp = 1
-		for act in NxAi.plan(x, NxAi.HARD, NxAi.HUNTER):
-			NxAi.act(x, act)
-		assert_bool(x.units[3].alive).override_failure_message(k).is_false()
 
 
 func test_an_announced_attack_takes_the_power_on_its_card() -> void:

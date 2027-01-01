@@ -18,11 +18,8 @@ extends Control
 ## comes here.
 
 const SAVE := "user://inner_world_garden.cfg"
-## The version of what is kept; a file of another one is not read.
-const SAVE_VERSION := 1
-## What the build before the qi vein kept: read once, while there is no file `SAVE`, and never written.
-const OLD_SAVE := "user://inner_world_paths.cfg"
-const OLD_VERSION := 6
+## The version of what is kept; a file of another one is not read. Raise it whenever what is kept changes its form.
+const SAVE_VERSION := 2
 const PERSON_MODEL := "res://overworld/player/tamer.glb"
 ## Pixels of a square of the tiles in `inner_tiles.tres` and of the positions in the scene `Map`.
 const TILE := 64.0
@@ -326,13 +323,12 @@ func _ready() -> void:
 	_world.add_child(_cursor)
 	_player = BodyFigure.of_model(load(PERSON_MODEL), _t * WorldMeasure.PERSON_SIZE, WorldMeasure.VIEW_PITCH, WorldMeasure.VIEW_YAW, true)
 	_stage.add_child(_player)
-	var carried := false
 	if random_seed == InnerWorldGenerator.SHOWCASE:
 		InnerWorldGenerator.showcase(self)
 	elif random_seed != 0:
 		InnerWorldGenerator.fill(self, random_seed)
 	else:
-		carried = _load() and not FileAccess.file_exists(SAVE)
+		_load()
 	var start: Node2D = map.get_node_or_null("Start")
 	var at := Vector2i((start.position / TILE).floor()) if start != null else Vector2i.ZERO
 	_ensure_heart(at)
@@ -362,16 +358,12 @@ func _ready() -> void:
 	_pause.busy = func() -> bool: return _card.visible or _tool.kind != ""
 	var building := not _kept.is_empty()          # closed in the middle of it, with somebody about to lose
 	if not building:
-		_spare()
 		_apply()
 	_build_ui()
 	_enter_view(building)
 	_build_cheats()
 	if building:
 		_say("You were still building.")
-	if carried:
-		_keep()
-		_say("Your world is taken over. Its arrays are gone; every monster with a home has one of its own.")
 	if random_seed == InnerWorldGenerator.SHOWCASE:
 		_say("Everything once, not kept.")
 	elif random_seed != 0:
@@ -1385,13 +1377,6 @@ func _apply() -> void:
 	_kept = _state()
 
 
-## Who is at risk in a world read that nobody was building learned before this rule, or its world was taken over from an older
-## build, and had no fair chance: it loses nothing until its home has helped it once.
-func _spare() -> void:
-	for r: Dictionary in _risks():
-		r.who.spared = true
-
-
 ## Names who loses what: go on, go back to the world as it last counted, or, in the build view, build on.
 func _ask(risks: Array, then: Callable) -> void:
 	_painting = false
@@ -2223,82 +2208,32 @@ static func def_of(id: String) -> Dictionary:
 
 # ---------------------------------------------------------------- keeping
 
-## Lays what was kept in the file over the land of the scene; without one, what the build before kept in `OLD_SAVE`, which
-## is only read. Whether anything was laid.
-func _load(path := SAVE, old_path := OLD_SAVE) -> bool:
-	var s := _read(path, SAVE_VERSION)
-	if not s.is_empty():
-		_lay_state(s)
-		_kept = s.get("before", {})
-		return true
-	s = _read(old_path, OLD_VERSION)
+## Lays what was kept in the file over the land of the scene. Whether anything was laid.
+func _load(path := SAVE) -> bool:
+	var s := _read(path)
 	if s.is_empty():
 		return false
-	_lay_old(s)
+	_lay_state(s)
+	_kept = s.get("before", {})
 	return true
 
 
-static func _read(path: String, version: int) -> Dictionary:
+## What was kept in the file; {} where there is none, where it is of another version and where it names what is not in the game: then a new
+## world begins (docs/architecture.md §8).
+static func _read(path: String) -> Dictionary:
 	var cfg := ConfigFile.new()
-	if cfg.load(path) != OK or cfg.get_value("land", "version", 0) != version:
+	if cfg.load(path) != OK or cfg.get_value("land", "version", 0) != SAVE_VERSION:
 		return {}
 	var s := {}
 	for key in cfg.get_section_keys("land"):
 		s[key] = cfg.get_value("land", key)
-	return s
+	return s if _known(s) and (not s.has("before") or _known(s.before)) else {}
 
 
-## Lays a world of the build before the qi vein: the land, what stood on it and who lives there. Its arrays are gone, its
-## blueprints keep their Element and draw the other wishes, and every monster with a home gets one of its own on the
-## squares of the old one, or goes to the pasture where there is no room.
-func _lay_old(s: Dictionary) -> void:
-	var anew := func(id: String, wishes: Array) -> Array:
-		var out := InnerFengShui.roll(def_of(id), _rng)
-		if not wishes.is_empty() and InnerFengShui.element_index(str(wishes[0].id)) >= 0:
-			out[0].id = str(wishes[0].id)
-		return out
-	var things := []
-	var owned := {QiVeinRules.BEND: 1}
-	for b: Dictionary in s.get("buildings", []):
-		var t := {id = str(b.id), at = b.at}
-		if not b.get("wishes", []).is_empty() and not def_of(t.id).is_empty():
-			t.wishes = anew.call(t.id, b.wishes)
-		if QiGardenRules.THINGS.has(t.id):
-			owned[t.id] = owned.get(t.id, 0) + 1
-		things.append(t)
-	var hand := {}
-	for id: String in s.get("blueprints", {}):
-		if not def_of(id).is_empty():
-			hand[id] = s.blueprints[id].map(func(wishes: Array) -> Array: return anew.call(id, wishes))
-	_lay_state({grounds = s.get("grounds", {}), things = things, owned = owned, blueprints = hand, fences = s.get("fences", []),
-			pasture = s.get("pasture", []), tamer = s.get("tamer", Growth.fresh_tamer())})
-	if not _heart().is_empty():
-		_turn_to_room()
-	var homes: Array = s.get("homes", [])
-	var monsters: Array = s.get("monsters", [])
-	for i in mini(homes.size(), monsters.size()):
-		var squares: Array = homes[i].squares
-		for kept: Dictionary in monsters[i]:
-			var g := _kept_monster(kept)
-			if g.is_empty():
-				continue
-			var spots := squares.filter(func(c: Vector2i) -> bool:
-				return _squares_of("home", c).all(func(q: Vector2i) -> bool: return squares.has(q)) and _finds_room("home", c))
-			if spots.is_empty():
-				_pasture.append(g)
-			else:
-				var home := _put({id = "home"}, spots[0])
-				_home_brings(home)
-				_settle(home, g)
-
-
-## A monster as it was kept, or {} where its species is no more. One with a tree of before gets a new one (`Growth.kept`).
-func _kept_monster(g: Dictionary) -> Dictionary:
-	if NxContent.species(g.species) == null:
-		return {}
-	g = Growth.kept(g, _rng)
-	Growth.trim(g)
-	return g
+## Whether all that stands and lives in the world `s` is in the game.
+static func _known(s: Dictionary) -> bool:
+	return s.things.all(func(t: Dictionary) -> bool: return not def_of(t.id).is_empty() and (t.get("own", {}).is_empty() or Growth.known(t.own))) \
+			and s.pasture.all(Growth.known) and Growth.known(s.tamer)
 
 
 ## Lays the world `s` (`_state`) in place of the one that is there.
@@ -2320,9 +2255,8 @@ func _lay_state(s: Dictionary) -> void:
 		if g != {}:
 			_ground_layer.set_cell(c, 0, Vector2i(GROUNDS.find(g), 0))
 	_ground.refresh(_ground_layer)
-	_pasture.assign(s.get("pasture", []).map(_kept_monster).filter(func(g: Dictionary) -> bool: return g != {}))
+	_pasture.assign(s.get("pasture", []))
 	_tamer = s.get("tamer", Growth.fresh_tamer())
-	Growth.trim(_tamer)
 	_hand = s.get("blueprints", {})
 	_owned = s.get("owned", {QiVeinRules.BEND: 1})
 	_springs.assign(s.get("springs", []))
@@ -2330,10 +2264,6 @@ func _lay_state(s: Dictionary) -> void:
 	_most_homes = s.get("most_homes", 0)
 	_qi_hand = {}
 	for t: Dictionary in s.get("things", []):
-		if t.has("own"):
-			t.own = {} if t.own.is_empty() else _kept_monster(t.own)
-		if def_of(t.id).is_empty() or def_of(t.id).has("edge"):
-			continue
 		if _finds_room(t.id, t.at):
 			_put(t, t.at)
 		elif not t.get("own", {}).is_empty():

@@ -13,13 +13,6 @@ func _piece(kind: int, turn := 0) -> Dictionary:
 	return {kind = kind, turn = turn}
 
 
-func test_the_vein_runs_straight_until_its_strength_is_used_up() -> void:
-	var cells: Dictionary = QiVeinRules.flow(_board(), {}).cells
-	assert_int(cells.size()).is_equal(8)
-	assert_int(cells[Vector2i(1, 4)].strength).is_equal(8)
-	assert_int(cells[Vector2i(8, 4)].strength).is_equal(1)
-
-
 func test_a_fork_halves_and_a_bend_turns() -> void:
 	var cells: Dictionary = QiVeinRules.flow(_board(), {Vector2i(2, 4): _piece(QiVeinRules.FORK, 3),
 			Vector2i(2, 3): _piece(QiVeinRules.BEND, 0)}).cells

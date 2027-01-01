@@ -42,8 +42,6 @@ static func unit(sp: NxMonster, stage := 1, choices: Array = [], start: Array = 
 				_apply_node(u, {effect = key, value = by[key]})
 			u.hp_most = mini(u.hp_most, int(e.get("most", {}).get("hp", 99)))
 			continue
-		if not NxContent.known(e.node):       # from an older save: what is gone since gives nothing
-			continue
 		if e.node.get("mastery", false):
 			u.masteries.append({name = e.node.name, text = NxContent.mastery_text(e.node), traits = NxContent.mastery_traits(e.node)})
 		if e.node.has("pool"):

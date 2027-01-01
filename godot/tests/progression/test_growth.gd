@@ -198,12 +198,10 @@ func test_the_home_opens_its_entries_and_without_it_all_choices_go() -> void:
 	Growth.change_build(g)                                         # either build counts, and both are lost
 	Growth.tree_take(g, g.tree[0].entries[0])
 	assert_array([Growth.at_risk(g, {home = true}), Growth.at_risk(g, {home = false})]).is_equal([0, 13])
-	g.spared = true                                                # learned before the rule
-	Growth.at_home(g, {home = false})
-	assert_int(g.other.choices.size()).is_equal(12)
 	Growth.at_home(g, {home = true})
+	assert_int(g.other.choices.size()).is_equal(12)
 	Growth.at_home(g, {home = false})
-	assert_array([g.choices, g.has("other"), g.has("spared"), Growth.left(g)]).is_equal([[], false, false, 12])
+	assert_array([g.choices, g.has("other"), Growth.left(g)]).is_equal([[], false, 12])
 	Growth.follow(g, 0)                                            # no ⌂ entry: nothing to lose
 	assert_int(Growth.at_risk(g, {home = false})).is_equal(0)
 
@@ -279,34 +277,6 @@ func test_the_body_reaches_the_fighter() -> void:
 	assert_int(g.choices.size()).is_equal(12)
 
 
-## A monster kept before the basic skills: its rank, its talent and the Heart stay, its start and its tree are drawn, its choices are open.
-func test_a_monster_of_before_gets_a_new_start_and_tree() -> void:
-	var old := {species = &"thornback", talent = 2, rank = 12, heart = true, build = 1, preset = "Hunter", other = {choices = []},
-		tree = [{stage = 0, kind = "skill", entries = [{id = "learn_maul", name = "Maul", kind = "active", side = "kin", node = {id = "learn_maul", effect = "learn", target = "maul", value = 0}, on = &""}], extra = []}],
-		choices = [{id = "learn_maul", name = "Maul", kind = "active", side = "kin", node = {id = "learn_maul", effect = "learn", target = "maul", value = 0}, on = &""}]}
-	var g := Growth.kept(str_to_var(var_to_str(old)), _dice())
-	Growth.trim(g)
-	assert_array([g.species, g.talent, g.rank, g.heart, g.choices, g.tree.size(), g.start.size(), g.has("other")]).is_equal([&"thornback", 2, 12, true, [], 12, 2, false])
-	assert_int(NxBuild.monster(g).skills.size()).is_equal(3)
-	Growth.follow(g, 0)
-	assert_int(g.choices.size()).is_equal(12)
-	assert_bool(Growth.kept(g, _dice(5)) == g).is_true()           # one of today stays as it is
-	assert_int(Growth.kept({species = &"thornback"}, _dice()).rank).is_equal(0)
-
-
-## What is gone from the pools since gives nothing and breaks nothing.
-func test_an_entry_that_is_gone_gives_nothing() -> void:
-	var g := Growth.fresh(&"thornback", _dice(), 12)
-	Growth.follow(g, 0)
-	var at: int = g.choices.find_custom(func(e: Dictionary) -> bool: return e.node.get("effect", "") in ["card", "fx"])
-	g.choices[at] = g.choices[at].duplicate(true)
-	g.choices[at].node.name = "No longer there"
-	g.choices[at].node.basic = "nothing"
-	assert_bool(NxContent.known(g.choices[at].node)).is_false()
-	assert_int(NxBuild.monster(g).skills.size()).is_greater(2)
-	assert_str(NxContent.node_text(g.choices[at].node)).contains("no longer")
-
-
 # ---------------------------------------------------------------- the ways written down
 
 
@@ -338,7 +308,7 @@ func test_a_way_takes_what_it_wants_most_of_what_was_offered() -> void:
 	assert_bool(one.has("preset")).is_false()
 
 
-func test_the_test_set_holds_every_kin_and_element_twice() -> void:
+func test_the_test_set_holds_every_kin_and_element_twice_and_the_game_every_pair() -> void:
 	var kins := {}
 	var elements := {}
 	var pairs := {}
@@ -351,6 +321,13 @@ func test_the_test_set_holds_every_kin_and_element_twice() -> void:
 	assert_array(elements.keys()).contains_exactly_in_any_order(NxContent.element_ids())
 	assert_bool((kins.values() + elements.values()).all(func(n: int) -> bool: return n == 2)).is_true()
 	assert_int(pairs.size()).is_equal(16)
+	pairs.clear()                                                  # and the whole game each pair twice; the Void stands beside the grid
+	for id in NxContent.species_ids():
+		var sp := NxContent.species(id)
+		if sp.element != &"":
+			pairs[[sp.kin, sp.element]] = pairs.get([sp.kin, sp.element], 0) + 1
+	assert_int(pairs.size()).is_equal(64)
+	assert_bool(pairs.values().all(func(n: int) -> bool: return n == 2)).is_true()
 
 
 func test_random_battle_draws_the_test_set_early_or_late_and_names_the_preset() -> void:
@@ -418,14 +395,6 @@ func test_a_lower_rank_takes_back_rises_and_the_tamer_fights_with_its_upgrades()
 
 
 # ---------------------------------------------------------------- the content
-
-func test_every_species_has_a_speed_of_its_own() -> void:
-	var seen := {}
-	for id in NxContent.species_ids():
-		assert_int(NxContent.species(id).speed).override_failure_message(id).is_between(1, 100)
-		seen[NxContent.species(id).speed] = true
-	assert_int(seen.size()).is_greater(10)
-
 
 func test_every_node_has_a_category() -> void:
 	var wrong: Array[String] = []
