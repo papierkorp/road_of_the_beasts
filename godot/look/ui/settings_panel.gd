@@ -50,6 +50,14 @@ func _sync() -> void:
 	_volume.set_value_no_signal(GameSettings.volume)
 
 
+## Goes from the keys back to the other rows; false where they were not shown.
+func leave_keys() -> bool:
+	if not _keys.visible:
+		return false
+	_show_keys(false)
+	return true
+
+
 ## Shows the keys instead of the other rows, or the other rows again.
 func _show_keys(on: bool) -> void:
 	for c in get_children():

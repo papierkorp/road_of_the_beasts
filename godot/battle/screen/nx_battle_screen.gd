@@ -1223,7 +1223,7 @@ func _card_text(u: NxUnit) -> String:
 		if u.held == 3:
 			t += "Was held: cannot be held in its next turn\n"
 		elif u.held > 0:
-			t += "[color=#%s]Held: cannot step %s[/color]\n" % [UiTheme.WARN.to_html(false), "in this turn" if u.held == 2 else "in its next turn"]
+			t += SkillSigns.state_picture(&"held") + " [color=#%s]Held: cannot step %s[/color]\n" % [UiTheme.WARN.to_html(false), "in this turn" if u.held == 2 else "in its next turn"]
 		if u.guard > 0:
 			t += "Guarded until its next turn: takes no damage%s\n" % (" and is not moved" if u.guard == 2 else "")
 		if u.still > 0:
@@ -1231,19 +1231,19 @@ func _card_text(u: NxUnit) -> String:
 		if u.haste_next != 0:
 			t += "%+d Speed in the next round\n" % u.haste_next
 		if u.ward:
-			t += "The next skill that strikes it deals nothing\n"
+			t += SkillSigns.state_picture(&"cover") + " Cover: the next skill that strikes it deals nothing\n"
 		if u.brace:
 			t += "Takes 1 less damage until its next turn\n"
 		if b.unrooted(u):
 			t += "Takes no damage now, so it can be moved all the same\n"
 		elif u.fast:
-			t += "Stands fast: nothing moves it until its next turn\n"
+			t += SkillSigns.state_picture(&"rooted") + " Rooted: nothing moves it until its next turn\n"
 		if u.via >= 0:
 			t += "Its next skill goes out from %s\n" % b.units[u.via].name
 		if u.sprout:
 			t += "Came of a Split: it does not split again\n"
 		if u.bristling > 0:
-			t += "An enemy that comes beside it takes 1 damage, until its next turn\n"
+			t += SkillSigns.state_picture(&"thorns") + " Thorns: an enemy that comes beside it takes %d damage, until its next turn\n" % u.bristling
 		if u.stoked > 0:
 			t += "Its next attack: %d larger\n" % u.stoked
 		if u.grown > 0:

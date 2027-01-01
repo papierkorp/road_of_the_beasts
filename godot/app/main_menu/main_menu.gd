@@ -67,6 +67,15 @@ func _ready() -> void:
 	_show_menu(_battle_menu if _open == "battle" else _world_menu if _open == "world" else _buttons)
 
 
+## `pause` goes one menu back; in the main menu it does nothing. An open list and a key that is being bound take it before.
+func _unhandled_input(event: InputEvent) -> void:
+	if Engine.is_editor_hint() or not event.is_action_pressed(&"pause") or _buttons.visible:
+		return
+	get_viewport().set_input_as_handled()
+	if not (_settings.visible and _settings.leave_keys()):
+		_show_menu(_buttons)
+
+
 func _show_settings() -> void:
 	_show_menu(null)
 	_settings.visible = true

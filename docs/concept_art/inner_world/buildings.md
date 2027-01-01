@@ -1,6 +1,6 @@
 # The Inner World: Buildings
 
-The buildings of [inner_world.md §5](../../inner_world/inner_world.md#5-buildings), and the home; each is a complete code block to copy, nothing to fill in. How to make them: [README.md](README.md).
+The buildings of [inner_world.md §5](../../inner_world/inner_world.md#5-buildings), the home and the spring; each is a complete code block to copy, nothing to fill in. How to make them: [README.md](README.md).
 
 **Status: draft, untried** in the look of [pixel_style.md](../pixel_style.md); the game shows placeholders until they are made. The sizes are drafts.
 
@@ -38,7 +38,7 @@ a single small open pavilion in old Chinese style, two and a half times as tall 
 
 ## 5. Array Workshop · `building_array_workshop.png`
 
-3 × 2 squares.
+2 × 2 squares.
 
 ```text
 a single small workshop hall in old Chinese style, two and a half times as tall as a person, grey stone walls, a large curved roof of slate tiles, an open front showing a work table with a round bronze disc, carved star lines above the opening, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the building faces the camera straight on and is not rotated, the roof is large and the front wall is a short strip, no side walls, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, sage green and dull bronze palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
@@ -98,4 +98,12 @@ a single solemn hall in old Chinese style, three times as tall as a person, dark
 
 ```text
 a single small plain shelter for a tame beast, a little less than twice as tall as a person and as wide as it is tall, low walls of stacked mid-grey field stones, one wide round open entrance in the middle of the front without a door, warm brown inside with a bed of pale straw visible, two stout weathered wooden posts beside the entrance, a simple low roof of grey-brown wooden shingles with gently upturned corners, one small blank wooden plaque hanging above the entrance, no ornaments, no animals, no plants, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, it faces the camera straight on and is not rotated, its front edges exactly horizontal, no left or right side visible, no diagonal lines, no perspective, the whole thing centered with space around it, soft daylight from the upper left, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey, grey-brown and straw palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
+```
+
+## 13. Spring · `building_spring.png`
+
+1 × 1 square. Its water is pale, as the game is to tint it in the color of its Element, like the array anchor; that is not built yet.
+
+```text
+a single small natural spring, knee-high to a person, a low round ring of weathered mid-grey stones around a bubbling pool of milky white softly glowing water, a small jet of water rising in its middle, a little moss between the stones, only the water is bright, for a wuxia / xianxia game, orthographic high-angle view, fixed camera 60 degrees above the horizon looking north, as in Zelda A Link to the Past and Hyper Light Drifter, the whole thing centered with space around it, soft daylight from the upper left, the glow stays on the thing itself and does not color the background, on a plain flat uniform light magenta background, no ground, no shadow on the ground, no scenery, no characters, no text, no UI, detailed 32-bit pixel art, fine pixels, desaturated slate grey and sage green palette, mid-value like an overcast day, no black areas, subtle dithering, angular shapes, no thick outlines, mature and atmospheric, inspired by Eastward and Hyper Light Drifter
 ```

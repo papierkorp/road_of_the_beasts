@@ -10,10 +10,13 @@ Prompts of the pictures of the inner world ([rules](../../inner_world/inner_worl
 
 ## Files, in the Order to Make Them
 
-| Order | File | What |
+First what fills the most of the view: a home stands up to seven times in a random world, the Heart is the largest thing, a Qi Relic stands beside nearly every home.
+
+| Order | What | File |
 |---|---|---|
-| 1 | [grounds.md](grounds.md) | 9 grounds |
-| 2 | [landmarks.md](landmarks.md) | 8 landmarks: the Qi Relic of each Kin |
-| 3 | [arrays.md](arrays.md) | the plain array anchor; the others are not in the game |
-| 4 | [buildings.md](buildings.md) | 11 buildings and the home |
-| 5 | [deco.md](deco.md) | 10 decorations |
+| 1 | the home, the Heart of the World | [buildings.md](buildings.md), 12 and 3 |
+| 2 | the 8 landmarks: the Qi Relic of each Kin | [landmarks.md](landmarks.md) |
+| 3 | the plain array anchor; the others are not in the game | [arrays.md](arrays.md), 1 |
+| 4 | the spring, and the other buildings | [buildings.md](buildings.md), 13, then the rest |
+| 5 | 9 grounds | [grounds.md](grounds.md) |
+| 6 | 10 decorations | [deco.md](deco.md) |

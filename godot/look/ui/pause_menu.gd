@@ -85,7 +85,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if visible:
 		if _settings.visible:
-			_show_list()
+			if not _settings.leave_keys():
+				_show_list()
 		else:
 			close()
 	elif busy.call():

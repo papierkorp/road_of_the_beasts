@@ -22,7 +22,7 @@ static func rules() -> Array:
 			"[b]● Skill[/b] · every other card. [b]○ Passive[/b] · no card: it always works.",
 		]],
 		["Statues and Copies", [
-			"A new monster starts with 1 Power: its Statue falls with its first Copy. Growing gives it more. Statues take no turns.",
+			"A new monster starts with 1 Power: its Statue falls with its first Copy. Growing can give it more. Statues take no turns.",
 			"Before round 1 place Statues on free Plain, slowest first. Nothing moves a Statue; only masteries do, one square per action and for the own side alone: Moving Mountain, Drifting Anchor.",
 			"A Copy at 0 HP falls. Normally a fall in round 3 means a return at the start of round 5. Check the Statue for the next attempt.",
 			"All missing Copies try to return together. A Copy comes on its Statue. If a Copy stands there, try beside it: north, west, south, east in order. If blocked, retry each round.",
@@ -43,6 +43,7 @@ static func rules() -> Array:
 			"A Copy protects against a simultaneous hit even if it falls. A rush that continues past it checks protection again when it reaches the Statue.",
 			"Split pays for the original Copy when it splits. Losing the resulting Copies costs no further Power.",
 			"An announced attack takes the Power on its card. A light mark deals 1 damage to Copies only. Pushes and ground alone deal no damage.",
+			"[b]Signs at a figure[/b] · " + " · ".join(SkillSigns.STATES.keys().map(func(s: StringName) -> String: return "%s %s: %s" % [SkillSigns.state_picture(s), SkillSigns.STATES[s][0], SkillSigns.STATES[s][1]])),
 			"Aim to see HP and Power before → after. ✕ means the figure falls or vanishes. Announced attacks assume nobody intervenes.",
 		]],
 		["Skills", [

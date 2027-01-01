@@ -4,6 +4,36 @@ extends RefCounted
 ## Skill Kit and the overview. First the basic skill, then what it does besides; the one of an announced attack is red. Each says in its
 ## tooltip what it stands for.
 
+## What is in force on a Copy and shown at its figure: the name and what it means, for the help.
+const STATES := {
+	&"cover": ["Cover", "the next skill that strikes it deals nothing"],
+	&"thorns": ["Thorns", "hurts an enemy that comes beside it"],
+	&"rooted": ["Rooted", "nothing moves it"],
+	&"held": ["Held", "cannot step in its next turn, or in this one"],
+}
+
+
+## Those of `STATES` that are in force on `u`.
+static func states(b: NxBattle, u: NxUnit) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if u.statue or not u.alive:
+		return out
+	var home := b.statue_at(u.pos)
+	if u.ward:
+		out.append(&"cover")
+	if u.bristling > 0:
+		out.append(&"thorns")
+	if u.guard == 2 or (u.fast or u.traits.has(&"deepsoil") and home != null and home.index == u.copy_of) and not b.unrooted(u):
+		out.append(&"rooted")
+	if u.held in [1, 2]:
+		out.append(&"held")
+	return out
+
+
+## The sign of a state in a text with BBCode, on its own or in front of what it means.
+static func state_picture(state: StringName, size := 20) -> String:
+	return "[img width=%d height=%d color=#%s]%s[/img]" % [size, size, (UiTheme.WARN if state == &"held" else UiTheme.ACCENT).to_html(false), UiTheme.ICONS % ("state_%s" % state)]
+
 
 ## The signs of `categories` side by side, `size` pixels each.
 static func row(categories: Array, size := 24, ink := UiTheme.ACCENT, announced := UiTheme.WARN) -> HBoxContainer:

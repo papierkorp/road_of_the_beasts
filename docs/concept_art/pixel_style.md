@@ -19,9 +19,9 @@ Each prompt is complete: copy the block, nothing to fill in, no reference pictur
 | 1 | Map: made | [meadow/outside.md](overworld/meadow/outside.md), 1 to 11 |
 | 2 | Smithy, alchemy workshop, reception hall: first floor and walls, then furnaces and cauldrons, then the things | [rooms/smithy.md](overworld/rooms/smithy.md), [alchemy.md](overworld/rooms/alchemy.md), [reception.md](overworld/rooms/reception.md) |
 | 2 | Previews of the other rooms | [rooms/previews.md](overworld/rooms/previews.md) |
-| 3 | Grounds of the inner world | [inner_world/grounds.md](inner_world/grounds.md), 1 to 9 |
-| 4 | Landmarks, and the plain array anchor | [inner_world/landmarks.md](inner_world/landmarks.md), 1 to 8; [inner_world/arrays.md](inner_world/arrays.md), 1 |
-| 5 | Buildings of the inner world | [inner_world/buildings.md](inner_world/buildings.md), 1 to 12 |
+| 3 | The home and the Heart of the inner world, its landmarks, the plain array anchor, the spring | in the order of [inner_world/README.md](inner_world/README.md#files-in-the-order-to-make-them) |
+| 4 | Buildings of the inner world | [inner_world/buildings.md](inner_world/buildings.md) |
+| 5 | Grounds of the inner world | [inner_world/grounds.md](inner_world/grounds.md), 1 to 9 |
 | 6 | Decorations | [inner_world/deco.md](inner_world/deco.md), 1 to 10 |
 | 7 | The things of a living room, for a hermit's hut at most | [meadow/interior.md](overworld/meadow/interior.md), 1 to 14 |
 | 8 | Buildings outside, signs of guilds, sects and cities, stalls; then the single things of trade and training | [buildings/outside.md](overworld/meadow/buildings/outside.md), [signs.md](overworld/meadow/buildings/signs.md), [stalls.md](overworld/meadow/buildings/stalls.md); [trade.md](overworld/rooms/trade.md), [training.md](overworld/rooms/training.md) |

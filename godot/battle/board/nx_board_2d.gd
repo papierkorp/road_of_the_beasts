@@ -29,6 +29,10 @@ const FRONT := Vector2(0.86, 0.975)
 const COPY_ROOM := Rect2(0.02, 0.02, 0.96, 0.88)
 const FLOAT_ROOM := Rect2(0.02, 0.02, 0.96, 0.78)       # what floats keeps some air under it
 const STATUE_ROOM := Rect2(0.1, 0.17, 0.8, 0.66)        # its name stands above it
+## The signs of what is in force on a Copy stand under each other at the left edge of its square, beside the figure and above its HP:
+## the middle of the first and the way to the next, in squares.
+const STATES := Vector2(-0.4, 0.11)
+const STATE_STEP := 0.165
 const BODY := 0.86             # the most a unit of a body measures against a square
 const VIEW_PX := BodyFigure.VIEW_PX
 const CAM_PITCH := BodyFigure.CAM_PITCH
@@ -472,7 +476,20 @@ func _draw_plate(n: Node2D, u: NxUnit) -> void:
 	n.draw_string(_font, Vector2(bar.get_center().x - hw / 2.0, y + bar.size.y - 1), hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs, UiTheme.INK)
 	if not u.felled.is_empty():
 		_draw_felled(n, u, y)
+	var at := Vector2(STATES.x * _t, _y(STATES.y))
+	for state in SkillSigns.states(battle, u):
+		n.draw_circle(at, _t * 0.078, UiTheme.PAPER_LIGHT)
+		n.draw_circle(at, _t * 0.068, UiTheme.CINNABAR if state == &"held" else UiTheme.INK)
+		n.draw_texture_rect(_sign("state_%s" % state), Rect2(at - Vector2.ONE * _t * 0.048, Vector2.ONE * _t * 0.096), false, UiTheme.PAPER_LIGHT)
+		at.y += STATE_STEP * _t
 	_draw_aim_mark(n, u, _y(0.15))
+
+
+## The picture of a sign, kept here: what is drawn holds no picture alive.
+func _sign(name: String) -> Texture2D:
+	if not _art.has(name):
+		_art[name] = UiTheme.icon(name)
+	return _art[name]
 
 
 ## It does something to who fells it: the sign of that on a red seal over the end of its HP. Its card says what.
@@ -480,10 +497,7 @@ func _draw_felled(n: Node2D, u: NxUnit, y: float) -> void:
 	var at := Vector2(_t * 0.36, y - _t * 0.1)
 	n.draw_circle(at, _t * 0.13, UiTheme.INK)
 	n.draw_circle(at, _t * 0.115, UiTheme.CINNABAR)
-	var sign := BattleTerms.sign_icon(BattleTerms.felled_sign(u.felled))
-	if not _art.has(sign):                    # kept here: what is drawn holds no picture alive
-		_art[sign] = UiTheme.icon(sign)
-	n.draw_texture_rect(_art[sign], Rect2(at - Vector2.ONE * _t * 0.085, Vector2.ONE * _t * 0.17), false, UiTheme.PAPER_LIGHT)
+	n.draw_texture_rect(_sign(BattleTerms.sign_icon(BattleTerms.felled_sign(u.felled))), Rect2(at - Vector2.ONE * _t * 0.085, Vector2.ONE * _t * 0.17), false, UiTheme.PAPER_LIGHT)
 
 
 ## The tag at the head of the HP; says how wide it is.
