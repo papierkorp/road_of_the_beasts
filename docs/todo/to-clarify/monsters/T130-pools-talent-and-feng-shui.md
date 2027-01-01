@@ -13,7 +13,7 @@ The large picture first, numbers after it (the user).
 
 - **Trees of one species stay alike:** the pools are too small; the damage and the mastery knot and both Techniques of the Element are the same in every tree. Three body knots and no damage knot will help.
 - **The new path and Heavy Surge are built,** not played ([monsters.md §6](../../../battle/monsters.md#6-growth)). Stats differ more now (12.8 offers a species, before 3.8), but two trees of one species share 83 % of their entries (before 79 %): four upgrade knots use nearly every upgrade a species has, and the choice Strike or Surge is made four times.
-- **Build the [draft](../../../analyses/2027-01-01-basic-skills-draft.md) of basic skills and 16 pools.** Start stats as a trial: 2 HP and 2 Power, not decided. Thunder, Shadow and Flora at the agent's discretion.
+- **Build the [draft](../../../analyses/2027-01-01-basic-skills-draft.md) of basic skills and 16 pools.** Start stats as a trial: 2 HP and 2 Power, not decided. Thunder, Shadow and Flora at the agent's discretion. Swarm (draft): an upgrade that lets a card be used once more a turn, from another own Copy. If trees still look alike when played: a second mark for each pool (draft).
 
 ## To confirm (chosen without the user)
 
@@ -29,7 +29,7 @@ The large picture first, numbers after it (the user).
    - **Masteries:** each species has one of its own, always offered; each Kin and Element has two, of which the talent says how many are drawn (draft: 1, 2, 3).
    - **Start:** the species sets Strike or Surge and whose mark it bears (Kin or Element); a second basic skill by chance bears the other mark; the own thing may be anything.
    - **Drafts of the agent:** the Kin changes who stands where, the Element what the effect is; every skill offered in a tree already bears a mark, and the same basic skill may be learned more than once with other marks; passives (no card, weak, three at most) and buffs (a card for AP) are two things and stand in the same skill knots; path: skill, body, upgrade in the first three stages, then skill, upgrade, mastery.
-   - Open: HP and Power at the start, once played (trial: 2 HP and 2 Power; the user decided 1 HP before) · whether a skill knot also offers basic skills with the mark of a Kin or Element that is not the monster's own (draft: yes, one a knot).
+   - Open: HP and Power at the start, once played (trial: 2 HP and 2 Power; the user decided 1 HP before).
 
 1. **What a neutral or negative home and a building give.** Decided: a positive home opens the ⌂ entries and a second build for its monster, and losing it costs the choices. Open: whether a negative home differs from a neutral one at all (draft: it rests, without a yield, once there is an economy, T90, T96).
 2. **What the overworld gives a tree:** an entry found, a knot drawn anew, a choice made anew, stats. Draft: the first three.

@@ -45,15 +45,14 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Basic skills: may a skill knot also offer a basic skill with the mark of a Kin or Element that is not the monster's own | yes, one a knot, for Common too | T130 |
-| 2 | Wood gives HP: a wounded Copy gets back what a heal would give, though nothing heals | keep it, each card works twice at most | T131 |
-| 3 | Whether a negative home differs from a neutral one | it rests, without a yield, once there is an economy | T130 |
-| 4 | What the overworld gives a tree: an entry found, a knot drawn anew, a choice made anew, stats | the first three | T130 |
-| 5 | Battle skills: Wail and Mite Bite announce 1 damage instead of 2 | keep 1 for Wail, look at Mite Bite | T123 |
-| 6 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; the rest once the Training Ground has a use again | T96 |
-| 7 | Inner world: what a fitting home gives, time, yield and arrays of parts, the plain grounds, how breeding works, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 8 | Frame: the 16 parts of the milestones; skills for the overworld; what a piece of the legacy gives | the examples in the tasks | T67, T84 |
-| 9 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
+| 1 | Wood gives HP: a wounded Copy gets back what a heal would give, though nothing heals | keep it, each card works twice at most | T131 |
+| 2 | Whether a negative home differs from a neutral one | it rests, without a yield, once there is an economy | T130 |
+| 3 | What the overworld gives a tree: an entry found, a knot drawn anew, a choice made anew, stats | the first three | T130 |
+| 4 | Battle skills: Wail and Mite Bite announce 1 damage instead of 2 | keep 1 for Wail, look at Mite Bite | T123 |
+| 5 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; the rest once the Training Ground has a use again | T96 |
+| 6 | Inner world: what a fitting home gives, time, yield and arrays of parts, the plain grounds, how breeding works, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
+| 7 | Frame: the 16 parts of the milestones; skills for the overworld; what a piece of the legacy gives | the examples in the tasks | T67, T84 |
+| 8 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
 
 ## Waiting for the User
 
