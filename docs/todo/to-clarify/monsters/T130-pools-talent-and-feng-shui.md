@@ -14,6 +14,8 @@ The large picture first, numbers after it (the user).
 - **Basic skills and upgrades are built** ([monsters.md](../../../battle/monsters.md)), not played. To look at in the battles: whether Swarm is still weak (next step: Relay offered to every Swarm), Thunder, Shadow's Cover, whether 7 cards can be overlooked.
 - **The pools are short for high talent:** of 15,480 skill knots each, 2,406 of Gifted have 2 entries in place of 3, and only 578 of Blessed have 4, mostly 3. Drafts: cards that bear both own marks, or a second mark for each pool.
 
+- **Body knots of four kinds** (decided): a larger step, two stats, a trade (the usual kind), a limit (rare). Draft: +3 HP · +1 AP and +1 HP, +2 HP and +1 Movement · +2 AP and −2 HP, +4 HP and −1 Movement · +2 AP, at most 4 HP. Numbers after the measurement, then build.
+
 ## To confirm (chosen without the user)
 
 - New own things: Raincrane **Crane Dance** (1 AP, turns waiting attacks on the 3 squares ahead), Galehound **Pack Run** (2 AP, all own Copies run up to 2).
@@ -25,7 +27,6 @@ The large picture first, numbers after it (the user).
 
 ## For the user to decide
 
-- **Body knots:** larger steps, two stats at once, one up and one down, or one up and a limit on another (ideas of the user; the agent's draft waits for the answer).
 
 0. **Basic skills for all, Kins and Elements as what changes them** (decided and built). The aim: 8 Kin and 8 Element pools that feel different, and room for 128 own things.
    - **Agreed:** “skill” means a basic skill, all that changes one is an upgrade. A shared pool of plain basic skills: Strike, Surge, Push, Pull, Move; others belong to single Kins or Elements or to own things. Strike and Surge belong to neither Kin nor Element. The plain Surge deals 2. General upgrades fit nearly every skill, special ones only certain skills; no fixed most of upgrades on a skill, to be tested. Up to 7 active skills are fine. A mastery may change several skills at once.
