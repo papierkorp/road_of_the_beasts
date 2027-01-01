@@ -30,7 +30,7 @@ State of 2027-01-01 on `main`, nothing pushed. Read T132 first, then T131, T130 
 - **Without effect for now:** Training Ground, Lotus Pool and very good feng shui give a monster nothing (T127, T130).
 - **World:** eight regions as landscapes; seven apes, Emberscorpions and Dustcentipedes have stand-in bodies and pictures, their prompts are written (T128).
 - **Measured:** S090, the effects of the kit on one Surge, in a copy. Nothing earlier compares with the present state.
-- **Godot 4.8 headless:** gdUnit 318 of 318.
+- **Godot 4.8 headless:** gdUnit 318 of 318, the board's new tests included.
 - **Next, in this order:**
   1. **User:** about ten Random Battles, half at rank 3 and half at rank 12, several with the same team (T131, T127, T123); the inner world with the vein (T132).
   2. **User:** the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).

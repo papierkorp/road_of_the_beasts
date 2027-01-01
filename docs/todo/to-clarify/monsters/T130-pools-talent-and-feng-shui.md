@@ -11,7 +11,7 @@ The large picture first, numbers after it (the user).
 
 ## To do
 
-- **Basic skills and upgrades are built** ([monsters.md](../../../battle/monsters.md)), not played. To look at in the battles: whether Swarm is still weak (next step: Relay offered to every Swarm), Thunder, Shadow's Cover, whether 7 cards can be overlooked.
+- **Basic skills and upgrades are built** ([monsters.md](../../../battle/monsters.md)), not played. To look at in the battles: whether Swarm is still weak with two uses a turn, Thunder's stored AP, Shadow's Cover, whether 7 cards can be overlooked.
 - **The pools are short for high talent:** of 15,480 skill knots each, 2,406 of Gifted have 2 entries in place of 3, and only 578 of Blessed have 4, mostly 3. Drafts: cards that bear both own marks, or a second mark for each pool.
 
 - **Body knots of four kinds** (decided): a larger step, two stats, a trade (the usual kind), a limit (rare). Draft: +3 HP · +1 AP and +1 HP, +2 HP and +1 Movement · +2 AP and −2 HP, +4 HP and −1 Movement · +2 AP, at most 4 HP. Numbers after the measurement, then build.
@@ -21,11 +21,14 @@ The large picture first, numbers after it (the user).
 - New own things: Raincrane **Crane Dance** (1 AP, turns waiting attacks on the 3 squares ahead), Galehound **Pack Run** (2 AP, all own Copies run up to 2).
 - The first attack of each species and whose mark it bears: all four pairs are spread evenly, within a Kin the faster ones bear its mark.
 - Only the first own mastery of a species is offered. Own Surges no longer carry an effect of their Element. The Statue passives of the Elements are out of the trees, and Eager, Reserve and Long Stride too.
-- II only for cards that bore the mark when learned; Relay and “twice a turn” never on one card.
+- II only for cards that bore the mark when learned. The names Swarming, Sending, Crackling; Thunder's stored AP; the Speed of each upgrade by its rule ([monsters.md §4](../../../battle/monsters.md#4-pools-and-shapes)).
 - Instead of two ways for each species, “Hunter” and “Besieger” for all (what the AI and quick builds follow).
 - An old monster keeps rank, talent and bond, gets new first cards and a new tree, and chooses anew.
 
 ## For the user to decide
+
+- **Masteries that push or pull Statues,** own or enemy ones, and a teleport to the own Statue (ideas of the user: the falling edge decided a battle, and a badly placed Statue could not be helped). Now: a Statue is never moved but by Wandering Pearl of Boulderclam, which no tree offers any more; to the own Statue go Rooted Moves of the Flora and Passage of the Spirit. Draft: own Statue for Stone (push) and Aquatic (pull); an enemy one by 1 square, as an own mastery of few species; not for all, or every Statue steps out of a waiting Surge for 1 AP.
+- **From the user's play at rank 3:** Strikes deal too little; many cards reach only 1 square; the normal AI is good. To be held against the measurement.
 
 
 0. **Basic skills for all, Kins and Elements as what changes them** (decided and built). The aim: 8 Kin and 8 Element pools that feel different, and room for 128 own things.
