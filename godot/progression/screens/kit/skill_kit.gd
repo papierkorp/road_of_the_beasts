@@ -37,7 +37,7 @@ static func _own(state: Dictionary) -> Dictionary:
 	var c := BLANK.duplicate(true)
 	if state.species != &"":
 		var sp := NxContent.species(state.species)
-		if NxContent.skill(sp.signature).kind == &"passive":
+		if NxContent.own_skill(sp).kind == &"passive":
 			c = NxContent.own_card(sp)
 		else:
 			var taken := own_nodes(state).filter(func(n: Dictionary) -> bool: return n.id in state.own).map(NxDrawnTree._entry.bind("own", sp.signature))
@@ -59,7 +59,7 @@ static func own_nodes(state: Dictionary) -> Array[Dictionary]:
 	if state.species == &"":
 		return []
 	var sp := NxContent.species(state.species)
-	return NxContent.own_nodes(sp).filter(func(n: Dictionary) -> bool: return n.id != NxContent.MASTERY_IDS[1] and NxContent.skill(sp.signature).kind != &"passive")
+	return NxContent.own_nodes(sp).filter(func(n: Dictionary) -> bool: return n.id != NxContent.MASTERY_IDS[1] and NxContent.own_skill(sp).kind != &"passive")
 
 
 # ---------------------------------------------------------------- what goes on it

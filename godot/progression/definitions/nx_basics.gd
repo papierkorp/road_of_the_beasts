@@ -149,7 +149,7 @@ const CATEGORY := {
 	"damage": "attack/damage", "heavy": "attack/damage", "shape": "attack/larger", "bigger": "attack/larger", "further": "attack/larger", "push": "others/push", "pull": "others/pull", "reach": "movement/runs",
 	"follow": "movement/steps", "back": "others/pull", "barge": "others/push", "ram": "others/push", "step": "movement/steps", "stepafter": "movement/steps", "run": "movement/runs",
 	"over": "movement/runs", "rush": "movement/runs", "rooted": "statue/guard", "passage": "movement/leaps", "join": "movement/leaps", "castle": "others/places", "trade": "others/places",
-	"through": "movement/runs", "vault": "movement/leaps", "ride": "terrain/flow", "tow": "others/pull", "shed": "terrain/block", "first": "", "throw": "others/push", "behind": "others/pull",
+	"through": "movement/runs", "vault": "movement/leaps", "tow": "others/pull", "shed": "terrain/block", "first": "", "throw": "others/push", "behind": "others/pull",
 	"flow": "terrain/flow", "nail": "hindering/attacks", "gather": "movement/steps", "wall": "terrain/block", "thorns": "attack/damage", "barbs": "attack/damage", "hp": "protection/hp",
 	"hpshare": "protection/hp", "cover": "protection/immune", "coverfree": "protection/immune", "cover_uses": "protection/immune", "stoke": "attack/larger", "haste": "tempo/speed", "hasteshare": "tempo/speed",
 	"gain": "tempo/ap", "root": "protection/unmoved", "anchor": "protection/unmoved", "brace": "protection/less", "spare": "protection/immune", "send": "movement/steps", "sendall": "movement/steps",

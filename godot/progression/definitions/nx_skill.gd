@@ -5,7 +5,7 @@ extends Resource
 @export var id: StringName
 @export var display_name := ""
 ## strike: acts at once · surge: announced, acts at the start of the user's next turn · dash: the user rushes in a
-## line · leap: an announced rush · terrain: lays `lays` ·
+## line · terrain: lays `lays` ·
 ## exchange: changes places with an own Copy · passive: no card at all, what the monster is by itself (`gives`). All kinds: `BattleTerms.card_text`.
 @export var kind: StringName = &"strike"
 ## What it is for, the main thing first, at most a second: “group/part” of `BattleTerms.CATEGORIES` (`NxCategory`).
@@ -30,6 +30,12 @@ extends Resource
 @export var also: StringName = &""
 ## What it does on top of that, more words of `BattleTerms.ALSO`; upgrades add theirs behind.
 @export var twists: Array[StringName] = []
+## What it does to enemy Copies as it is announced; on a skill that is no card: as its monster announces any attack. {pull, push: so many
+## squares · hold, turn: 1 · slow: so many times 10 Speed}, to those in the squares of the attack, or with `far` to those so many squares
+## away in all 4 directions, with `statue` from its Statue too.
+@export var announces := {}
+## The own Copy falls for it, once it has acted.
+@export var price := false
 ## An own announced attack that is a Surge: what makes a Surge larger or stronger works on it, and it takes some of the upgrades of its Kin
 ## and its Element (`NxMarks.FOR_OWN`).
 @export var own_surge := false

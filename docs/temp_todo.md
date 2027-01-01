@@ -20,23 +20,24 @@ State of 2027-01-01 on `main`, nothing pushed. Read T132 first, then T131, T130 
 
 - **Goal:** tactical 3 vs 3 (2–4 rounds are no longer a must), two ways to win, 128 distinct monsters and the Void, lasting growth with the inner world.
 - **Battle:** announce and push, 3 vs 3 on 7 × 7, no healing, auras or traps, Movement per turn, loss with the last Statue, Statues as ghosts, growth never adds a rule to the battle. One Copy and Kin/Element stay open.
-- **Basic skills and upgrades** (T130) are built for all 129 species, not played: five basic skills, 16 pools and the Void's, the draw of the tree, start with 2 HP and 2 Power as a trial. The old Techniques lie unused in the data.
+- **Basic skills and upgrades** (T130) are built for all 129 species, not played: five basic skills, 16 pools and the Void's, the draw of the tree, start with 2 HP and 2 Power as a trial.
 - **The drawn tree** is the only growth, for all 129 species, a trial (T127). Not played.
 - **The Qi Garden** is the feng shui of the inner world (T132), built, not played. “Find (trial)” stands for the overworld.
-- **Body knots of four kinds,** masteries that move the own Statue, a price for a second Copy and the guard of the kit (`nx_kit.gd`, 31 exceptions that may only get fewer) are built (T130, T131), not played.
+- **The old own things are deleted** ([what they were](analyses/2027-01-01-old-skills.md)): 27 species have one, 102 none for now. New in the battle: Flows carry on like a river, the own Copy as a price, the line between two own bodies, “who fells it”, effects as an attack is announced. One exception of the kit is left, Usurp (T131). Not played.
+- **No backward compatibility of saves** ([architecture.md §8](architecture.md#8-app-and-save)).
 - **Skill Kit** (main menu) puts a card of the game together from the same data.
 - **An [independent review](analyses/2027-01-01-independent-design-review.md)** is answered: growth stays tied to the home, 32 species to test, 128 the goal ([decisions.md](decisions.md)).
 - **Who loses its home loses its choices** is built (T132), not played.
 - **The overworld waits** until battle, growth and inner world stand.
 - **Without effect for now:** Training Ground, Lotus Pool and very good feng shui give a monster nothing (T127, T130).
 - **World:** eight regions as landscapes; seven apes, Emberscorpions and Dustcentipedes have stand-in bodies and pictures, their prompts are written (T128).
-- **Measured:** S091, ranks 0 to 12: 7.1 to 5.8 rounds; 1 Power at the start takes about 1.5 to 2 off; marks are even (47 to 54); a second Copy is far too strong. Measured before the Swarm, Thunder and the Speed of upgrades changed.
-- **Godot 4.8 headless:** gdUnit 335 of 335.
+- **Measured:** S092, before the rebuild above: 2 HP and 1 Power at the start take 1.6 rounds off at ranks 0 and 3 (7.2 to 5.6, 7.0 to 5.3); a second Copy with its price 54 %; Surges miss because the attacker is moved or falls. River Flows and the new own things are not measured.
+- **Godot 4.8 headless:** gdUnit 256 of 256.
 - **Next, in this order:**
-  0. **Agent:** the series the user ordered: start with 1 Power, with 1 HP and 1 Power, Strikes of 2 damage, the body entries, and why Surges miss (T130).
+  0. **User:** the three first questions below.
   1. **User:** about ten Random Battles, half at rank 3 and half at rank 12, several with the same team (T131, T127, T123); the inner world with the vein (T132).
   2. **User:** the pictures of the seven apes, the scorpions and the centipedes from the prompts (T128).
-  3. **Agent:** after the battles 16 more monsters for the test; the tamer for the new system, with the user, with a skill that moves the own Statue 1 square once a battle; the free step after an announcement in the hint of the battle (T131, T127).
+  3. **Agent:** after the battles own things for more species (T131); the tamer for the new system, with the user, with a skill that moves the own Statue 1 square once a battle; the free step after an announcement in the hint of the battle (T131, T127).
 - **Not looked through:** T74. T86, T90, T91, T93 and T107 still speak of arrays, zones and homes of 8 squares; T87 and T96 may refer to older progression.
 
 ## Open Questions for the User
@@ -45,26 +46,27 @@ Only what can be decided today without a test. Every recommendation is a draft.
 
 | Rank | Question | Recommendation (draft) | Task |
 |---|---|---|---|
-| 1 | Wood gives HP: a wounded Copy gets back what a heal would give, though nothing heals | keep it, each card works twice at most | T131 |
-| 2 | Whether a negative home differs from a neutral one | it rests, without a yield, once there is an economy | T130 |
-| 3 | What the overworld gives a tree: an entry found, a knot drawn anew, a choice made anew, stats | the first three | T130 |
-| 4 | Battle skills: Wail and Mite Bite announce 1 damage instead of 2 | keep 1 for Wail, look at Mite Bite | T123 |
-| 5 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; the rest once the Training Ground has a use again | T96 |
-| 6 | Inner world: what a fitting home gives, time, yield and arrays of parts, the plain grounds, how breeding works, talked over together | ground the economy, zone the growth; arrays of parts with slots by grade | T90, T92, T93 |
-| 7 | Frame: the 16 parts of the milestones; skills for the overworld; what a piece of the legacy gives | the examples in the tasks | T67, T84 |
-| 8 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
+| 1 | Start of every monster, from the measurement | 2 HP, 1 Power, Strikes stay at 1 damage | T130 |
+| 2 | Conditions still in the game: replace the seven that are hard to read, keep those seen on the board | yes | T131 |
+| 3 | Inner world: 8 things, one for each Kin, in place of the three Qi Relics; the landmarks become these things, homes get one plain picture | yes; arrays with breeding afterwards | T132 |
+| 4 | Wood gives HP: a wounded Copy gets back what a heal would give, though nothing heals | keep it, each card works twice at most | T131 |
+| 5 | Whether a negative home differs from a neutral one | it rests, without a yield, once there is an economy | T130 |
+| 6 | What the overworld gives a tree: an entry found, a knot drawn anew, a choice made anew, stats | the first three | T130 |
+| 7 | Progression and economy: whether the tamer and each monster get all the Qi of a battle or share it; what the first quest is; amounts; what a Training Ground costs | each all of it; the rest once the Training Ground has a use again | T96 |
+| 8 | Frame: the 16 parts of the milestones; skills for the overworld; what a piece of the legacy gives | the examples in the tasks | T67, T84 |
+| 9 | Inner world: how decorations get variants | a key in the build mode, saved per thing | T100 |
 
 ## Waiting for the User
 
 | Event | What to watch | Tasks |
 |---|---|---|
-| **Random Battle with the 16 monsters, about ten battles, half at rank 3 and half at rank 12** | Three notes a battle: could I answer, why did I win or lose, what was unclear? Is the whole tree read at a glance, does each choice feel like one, do two trees of one species play differently, do both ways win? | T123, T127, T113 |
+| **Random Battle with the 27 monsters, about ten battles, half at rank 3 and half at rank 12** | Three notes a battle: could I answer, why did I win or lose, what was unclear? Is the whole tree read at a glance, does each choice feel like one, do two trees of one species play differently, do both ways win? | T123, T127, T113 |
 | Statues as ghosts, in every battle | Whether Statue and Copy on one square can be read; whether the Copy on its own Statue is a trap | T123 |
 | The screens of Random Battle | The short cards, skill marks, previews, help, arrows, Normal AI | T123 |
 | The city (Overworld → a look, the path to the east) | Whether it feels like a great city; whether one finds the way by the grid, the canal and the arches; its size, whether streets are too wide or too empty; walking over the bridges, through gate and arches, onto the arena; the size of the halls against the houses; whether the houses repeat too much; whether it runs smoothly | T74, T73 |
 | The previews of the other rooms | Whether each feels of a wuxia world; whether the pictures stay straight | T74 |
 | The first new pictures in the inner world | Whether the look holds there too, whether a landmark of 2 × 2 fits a home | T101, T98, T104 |
-| The inner world with the qi vein (main menu → Overworld → Inner World, `B` to build) | Is the vein read at a glance; does one keep moving things from about eight homes on; do finds make one want to go out; is the old world taken over well | T132, T86 |
+| The inner world with the qi vein (main menu → Overworld → Inner World, `B` to build) | Is the vein read at a glance; does one keep moving things from about eight homes on; do finds make one want to go out | T132, T86 |
 | Growing at home (E by a monster or the Heart) | Whether the ⌂ entries make one build for a goal; catching up; practice battles from the Heart | T91 |
 | Catching with the Seal (Battle → Wild Monster) | The Seal button in the right panel: whether 1 square for one turn catches at all, whether a catch asks for more than a win, the wild side keeping off it | T97 |
 | Keys in the settings (Settings → Keys) | Binding a key twice: whether the warning is seen and understood | T89 |
@@ -85,11 +87,11 @@ Only what can be decided today without a test. Every recommendation is a draft.
 <!-- tasks:start -->
 | ID | Task | Status | Epic |
 |---|---|---|---|
-| T123 | [The Battle as It Plays](todo/to-clarify/battle/T123-training-and-copy-hunting.md) | to-clarify | battle |
 | T90 | [Ground, Zone and Landmark: Who Does What](todo/to-clarify/inner_world/T90-grounds-and-feng-shui.md) | to-clarify | inner_world |
 | T92 | [Life in the Inner World](todo/to-clarify/inner_world/T92-life-in-the-inner-world.md) | to-clarify | inner_world |
 | T93 | [Arrays and Their Zones](todo/to-clarify/inner_world/T93-arrays.md) | to-clarify | inner_world |
 | T100 | [Variants of decorations](todo/to-clarify/inner_world/T100-variants-of-decorations.md) | to-clarify | inner_world |
+| T132 | [The Qi Garden in the Inner World](todo/to-clarify/inner_world/T132-the-qi-garden-in-the-inner-world.md) | to-clarify | inner_world |
 | T127 | [How a Monster Learns](todo/to-clarify/monsters/T127-how-a-monster-learns.md) | to-clarify | monsters |
 | T130 | [Pools, Talent and Feng Shui of the Tree](todo/to-clarify/monsters/T130-pools-talent-and-feng-shui.md) | to-clarify | monsters |
 | T67 | [The Frame of a Collection That Lasts](todo/to-clarify/overworld/T67-the-frame-of-a-collection-that-lasts.md) | to-clarify | overworld |
@@ -99,6 +101,7 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T70 | [The Statue Battle](todo/waiting/battle/T70-the-statue-battle.md) | waiting | battle |
 | T83 | [The Board of Each Region](todo/waiting/battle/T83-the-board-of-each-region.md) | waiting | battle |
 | T97 | [Catching With the Seal](todo/waiting/battle/T97-catching-with-the-seal.md) | waiting | battle |
+| T123 | [The Battle as It Plays](todo/waiting/battle/T123-training-and-copy-hunting.md) | waiting | battle |
 | T86 | [The Inner World](todo/waiting/inner_world/T86-the-inner-world.md) | waiting | inner_world |
 | T87 | [Alchemy](todo/waiting/inner_world/T87-alchemy.md) | waiting | inner_world |
 | T88 | [Smithing](todo/waiting/inner_world/T88-smithing.md) | waiting | inner_world |
@@ -119,7 +122,6 @@ Only what can be decided today without a test. Every recommendation is a draft.
 | T99 | [Things move in the world](todo/open/inner_world/T99-things-move-in-the-world.md) | open | inner_world |
 | T101 | [The style of the world next to the monsters](todo/open/inner_world/T101-the-style-of-the-world-next-to-the-monsters.md) | open | inner_world |
 | T104 | [Every picture in the pixel look](todo/open/inner_world/T104-every-picture-in-the-pixel-look.md) | open | inner_world |
-| T132 | [The Qi Garden in the Inner World](todo/open/inner_world/T132-the-qi-garden-in-the-inner-world.md) | open | inner_world |
 | T79 | [Motion Baked into the Model Files](todo/open/monsters/T79-motion-baked-into-the-models.md) | open | monsters |
 | T111 | [Pictures and Models of the 65 New Monsters](todo/open/monsters/T111-pictures-and-models-of-the-64-new-monsters.md) | open | monsters |
 | T121 | [The Shimmer Round the Arena](todo/open/overworld/T121-shimmer-round-the-arena.md) | open | overworld |

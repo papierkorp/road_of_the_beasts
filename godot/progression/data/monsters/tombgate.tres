@@ -15,4 +15,4 @@ signature = &"tombecho"
 speed = 35
 first = &"surge"
 first_mark = &"elem"
-masteries = Array[Dictionary]([{"name": "Open Tomb", "effect": "also", "value": "gate2"}, {"name": "Second Tomb", "effect": "trait", "value": "clamshut", "more": [{"effect": "twist", "value": "slow"}]}])
+masteries = Array[Dictionary]([{"name": "Sent Back", "effect": "felled", "value": {"home": 1}}, {"name": "Open Tomb", "effect": "also", "value": "atboth"}])

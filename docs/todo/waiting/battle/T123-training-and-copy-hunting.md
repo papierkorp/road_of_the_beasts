@@ -5,10 +5,6 @@
 **Prerequisites:** none.
 **Sources:** T127, T113, [battle](../../../battle/battle.md), [growth](../../../battle/monsters.md#6-growth).
 
-## For the user to decide
-
-1. **Announced attacks of 1 damage.** Wail and Mite Bite announce 1 instead of 2, against the even start. Draft: keep it for Wail, which does more besides; look at Mite Bite.
-
 ## Waiting for the user's battles, early and late
 
 - Could I answer an announced attack? Why did I win or lose? What was unclear? (three notes a battle)

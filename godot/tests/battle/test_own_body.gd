@@ -1,6 +1,5 @@
 extends GdUnitTestSuite
-## The own skills that are no card (bodies): what a Copy has by where it stands, by what it has done and by what befell it;
-## and the masteries several monsters share.
+## The own things that are no card (bodies), and the masteries several monsters share.
 
 const Shapes := preload("res://tests/battle/shapes.gd")
 
@@ -54,18 +53,6 @@ func _until_turn_of(x: NxBattle, u: NxUnit) -> void:
 		x.end_turn()
 
 
-## The AP the Copy of A begins its turn with from `at`, its enemy at `foe`.
-func _ap(x: NxBattle, at: Vector2i, foe: Vector2i, hp := 3) -> int:
-	var u := x.units[2]
-	u.pos = at
-	x.units[3].pos = foe
-	u.max_hp = maxi(hp, 3)
-	u.hp = hp
-	u.boost = 0
-	_until_turn_of(x, u)
-	return u.ap
-
-
 func _hurt(x: NxBattle, u: NxUnit, amount: int) -> int:
 	var before := u.hp
 	Shapes.blow(x, u, amount)
@@ -77,210 +64,28 @@ func test_every_body_is_sound() -> void:
 		var s := NxContent.skill(id)
 		if s.kind != &"passive":
 			continue
-		assert_str(BattleTerms.gives_text({gives = s.gives})).is_not_empty()
+		assert_str(BattleTerms.gives_text(NxContent.card(id))).is_not_empty()
 		var u := NxUnit.new()
 		NxBuild._give(u, s.gives)
-		assert_bool(not u.traits.is_empty() or u.max_hp + u.max_ap + u.movement + u.speed > NxUnit.new().max_hp + NxUnit.new().max_ap + NxUnit.new().movement + NxUnit.new().speed or u.copies > 1 or u.copy_rounds < 2).is_true()
-
-
-func test_ap_by_the_place_a_turn_begins_on() -> void:
-	var far := Vector2i(0, 0)
-	assert_int(_ap(_duel([&"pearl"]), Vector2i(2, 6), far)).is_equal(4)      # beside its Statue
-	assert_int(_ap(_duel([&"pearl"]), Vector2i(3, 4), far)).is_equal(3)
-	assert_int(_ap(_duel([&"pearl", &"pearl2"]), Vector2i(3, 4), far)).is_equal(4)
-	assert_int(_ap(_duel([&"bloodup"]), Vector2i(3, 4), Vector2i(3, 3))).is_equal(5)
-	assert_int(_ap(_duel([&"bloodup"]), Vector2i(3, 4), far)).is_equal(3)
-	assert_int(_ap(_duel([&"ambush"]), Vector2i(3, 4), far)).is_equal(5)
-	assert_int(_ap(_duel([&"ambush"]), Vector2i(3, 4), Vector2i(3, 2))).is_equal(3)
-	var x := _duel([&"choir"])
-	x._call_copy(x.units[0])
-	x.units[4].pos = Vector2i(1, 4)
-	assert_int(_ap(x, Vector2i(0, 4), far)).is_equal(5)
-
-
-func test_ap_by_hp_by_the_round_and_by_who_was_first() -> void:
-	var far := Vector2i(0, 0)
-	assert_array([2, 3, 6].map(func(hp: int) -> int: return _ap(_duel([&"strongback", &"greatbear"]), Vector2i(3, 4), far, hp))).is_equal([3, 4, 6])
-	var x := _duel([&"lastember"])
-	var pace := x.active().pace
-	_ap(x, Vector2i(3, 4), far, 1)
-	assert_int(x.units[2].pace).is_equal(pace + 2)
-	for early in [false, true]:                                    # from round 3 on, or from round 2 on
-		x = _duel([&"nightbloom", &"earlydusk"] if early else [&"nightbloom"])
-		var gets := [x.active().ap]
-		for k in 2:
-			gets.append(_ap(x, Vector2i(3, 4), far))
-		assert_array(gets).is_equal([3, 5, 5] if early else [3, 3, 4])
-	x = _duel([&"stormfront", &"stormeye", &"stormwing"])
-	assert_array([x.active().ap, x.active().pace, x.active().guard]).is_equal([4, 4, 1])
-	x.units[3].speed = 9                                           # now the enemy acts before it
-	_until_turn_of(x, x.units[2])
-	assert_int(x.units[2].ap).is_equal(3)
-
-
-func test_what_has_fallen_feeds_carrion_and_mourning() -> void:
-	var x := _duel([&"carrion", &"mourning", &"wake"])
-	x._call_copy(x.units[0])
-	Shapes.blow(x, x.units[4], 9)
-	assert_array([x.units[2].hp, x.units[2].boost]).is_equal([4, 1])
-	_until_turn_of(x, x.units[2])
-	assert_int(x.units[2].ap).is_equal(5)                          # Carrion and Wake
-	Shapes.blow(x, x.units[3], 9)                     # an enemy Copy: for Mourning alone
-	assert_int(x.units[2].hp).is_equal(5)
-	x = _duel([&"mourning", &"mournall"])
-	Shapes.blow(x, x.units[3], 9)
-	x._call_copy(x.units[0])
-	assert_int(x.units[-1].hp).is_equal(4)
-	x = _duel([&"feast"])
-	x.units[3].hp = 1
-	x.use_skill(0, 0)
-	assert_int(x.units[2].hp).is_equal(4)
-
-
-func test_free_steps_and_movement() -> void:
-	var x := _duel([&"firststep"])
-	var a := x.units[2]
-	x.step(1)
-	x.step(1)
-	assert_int(a.pace).is_equal(2)
-	x = _duel([&"prowl"])                                          # free as long as nobody is near
-	a = x.units[2]
-	a.pos = Vector2i(0, 6)
-	x.step(0)                                                      # (0, 5): 5 squares from the enemy
-	assert_int(a.pace).is_equal(3)
-	a.pos = Vector2i(2, 4)
-	x.step(3)
-	assert_int(a.pace).is_equal(2)
-	x = _duel([&"glide"])                                          # 1 in its next turn for each AP left
-	_until_turn_of(x, x.units[2])
-	assert_int(x.units[2].pace).is_equal(6)
-	x = _duel([&"deepwell", &"wellhp"])
-	x.end_turn()
-	assert_array([x.units[2].boost, x.units[2].hp]).is_equal([2, 4])
-	x = _duel([&"riptide"])
-	x.use_skill(1, 0)
-	assert_int(x.units[2].pace).is_equal(5)
-
-
-func test_flutter_steps_after_the_announcement() -> void:
-	var x := _duel([&"flutter", &"petalveil"])
-	var me := x.serial
-	x.use_skill(3, 1)
-	assert_int(x.serial).is_equal(me)
-	assert_bool(x.units[2].ward).is_true()
-	x.step(1)
-	assert_int(x.serial).is_equal(me + 1)
-	assert_array(x.pending_area(x.units[2])).contains_exactly([Vector2i(5, 4)])
-	x = _duel([&"flutter", &"flutter2"])
-	me = x.serial
-	x.use_skill(3, 1)
-	x.step(3)
-	assert_int(x.serial).is_equal(me)
-	x.step(3)
-	assert_that(x.units[2].pos).is_equal(Vector2i(1, 4))
-	assert_int(x.serial).is_equal(me + 1)
-
-
-func test_slipstream_counts_steps_and_runs() -> void:
-	var x := _duel([&"slipstream", &"slipstream2", &"mistbody"])
-	var a := x.units[2]
-	x.use_skill(2, 1)                                              # 2 squares for 1 AP, and 1 AP back
-	assert_array([a.ap, a.guard]).is_equal([3, 1])
-	x.step(1)
-	x.step(0)
-	assert_int(a.ap).is_equal(4)
-	_until_turn_of(x, a)
-	assert_int(a.gained.size()).is_equal(0)
-
-
-func test_flows() -> void:
-	var flows := {Vector2i(0, 0): NxBattle.FLOW_N, Vector2i(4, 4): NxBattle.FLOW_E, Vector2i(6, 6): NxBattle.FLOW_S}
-	var x := _duel([&"dowry", &"flowspeed", &"longveil"], [], flows)
-	assert_int(x.units[2].hp).is_equal(6)
-	assert_int(x.speed_of(x.units[2])).is_equal(33)
-	x.step(3)
-	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.FLOW_W)
-	x.step(0)                                                      # the first step alone
-	assert_int(x.ground(Vector2i(2, 4))).is_equal(NxBattle.PLAIN)
-	x = _duel([&"slide", &"riverborn", &"slickfur"], [], flows)
-	x.step(1)
-	assert_that(x.units[2].pos).is_equal(Vector2i(5, 4))
-	assert_array([x.units[2].pace, x.units[2].boost, x.units[2].guard]).is_equal([3, 2, 1])
-	x = _duel([&"slide", &"longslide"], [], flows)
-	x.step(1)
-	assert_that(x.units[2].pos).is_equal(Vector2i(6, 4))
-
-
-func test_blows() -> void:
-	var x := _duel([&"ironskin", &"onrush"])
-	assert_int(_hurt(x, x.units[2], 3)).is_equal(1)
-	assert_int(x.units[2].pace).is_equal(5)
-	x = _duel([&"strucktree", &"strucklarge", &"struckspeed"])
-	for k in 2:
-		_hurt(x, x.units[2], 1)
-	assert_array([x.units[2].max_ap, x.units[2].bloomed, x.units[2].haste_next]).is_equal([5, 2, 20])
-	x = _duel([&"ironmane"])
-	assert_int(_hurt(x, x.units[2], 1)).is_equal(0)                # the enemy stands beside it
-	x.units[3].pos = Vector2i(0, 0)
-	assert_int(_hurt(x, x.units[2], 1)).is_equal(1)
-	x = _duel([&"paperkite"])                                      # 1 Movement in place of each HP
-	assert_int(_hurt(x, x.units[2], 2)).is_equal(0)
-	assert_int(x.units[2].pace).is_equal(1)
-	x = _duel([&"undying"])
-	_hurt(x, x.units[2], 9)
-	assert_int(x.units[2].hp).is_equal(1)
-	_hurt(x, x.units[2], 9)
-	assert_bool(x.units[2].alive).is_false()
-	x = _duel([], [&"plate", &"ringing"])
-	x.use_skill(0, 0)
-	assert_array([x.units[3].hp, x.units[2].boost]).is_equal([3, -2])
-	x.units[2].used.clear()
-	x.use_skill(0, 0)
-	assert_int(x.units[3].hp).is_equal(2)
-	_until_turn_of(x, x.units[2])
-	assert_bool(x.units[3].ward).is_true()                         # a new round, a new plate
-
-
-func test_nothing_moves_who_stands_by_a_block_or_has_not_stepped() -> void:
-	var x := _duel([&"bouldered", &"boulderskin"], [], {Vector2i(2, 4): NxBattle.BLOCK})
-	x._push(x.units[2], Vector2i(1, 0), 2)
-	assert_that(x.units[2].pos).is_equal(Vector2i(3, 4))
-	assert_int(_hurt(x, x.units[2], 1)).is_equal(0)
-	x.put_ground(Vector2i(2, 4), NxBattle.PLAIN)
-	x._push(x.units[2], Vector2i(1, 0), 2)
-	assert_that(x.units[2].pos).is_equal(Vector2i(5, 4))
-	x = _duel([&"anchored", &"stillmind", &"insight", &"stillguard"])
-	x.end_turn()
-	x._push(x.units[2], Vector2i(1, 0), 2)
-	assert_that(x.units[2].pos).is_equal(Vector2i(3, 4))
-	assert_array([x.units[2].haste_next, x.units[2].boost, x.units[2].ward]).is_equal([10, 2, true])
-	x = _duel([&"anchored", &"stillmind"])
-	x.step(1)
-	x.end_turn()
-	assert_array([x.units[2].fast, x.units[2].haste_next]).is_equal([false, 0])
-	x = _duel([&"bearstand"])
-	x._push(x.units[2], Vector2i(1, 0), 3)
-	assert_that(x.units[2].pos).is_equal(Vector2i(4, 4))
+		u.announces = s.announces
+		assert_bool(not u.traits.is_empty() or not u.announces.is_empty() or u.max_hp + u.max_ap + u.movement + u.speed > NxUnit.new().max_hp + NxUnit.new().max_ap + NxUnit.new().movement + NxUnit.new().speed or u.copies > 1 or u.copy_rounds < 2).is_true()
 
 
 func test_who_takes_no_damage_can_always_be_moved() -> void:
-	var block := {Vector2i(2, 4): NxBattle.BLOCK}
-	for id: StringName in [&"braced", &"steadfast", &"evasive"]:
-		var x := _duel([&"bouldered", id], [], block)
-		if id == &"braced":                                        # only while its own attack waits
-			x._push(x.units[2], Vector2i(1, 0), 1)
-			assert_that(x.units[2].pos).is_equal(Vector2i(3, 4))
-			x.use_skill(3, 0)
-		assert_bool(x.unrooted(x.units[2])).is_true()
+	for id: StringName in [&"", &"steadfast", &"evasive"]:
+		var x := _duel([id])
+		x.units[2].fast = true                                     # Take Root and the like
+		assert_bool(x.unrooted(x.units[2])).is_equal(id != &"")
 		x._push(x.units[2], Vector2i(1, 0), 1)
-		assert_that(x.units[2].pos).override_failure_message(id).is_equal(Vector2i(4, 4))
-	var g := _duel([&"heavy"])
+		assert_that(x.units[2].pos).override_failure_message(id).is_equal(Vector2i(3, 4) if id == &"" else Vector2i(4, 4))
 	for guard in [1, 2]:                                           # the last upgrade of the tamer's Guard is the exception
-		g.units[2].pos = Vector2i(3, 4)
+		var g := _duel([])
+		g.units[2].fast = true
 		g.units[2].guard = guard
 		g._push(g.units[2], Vector2i(1, 0), 1)
 		assert_that(g.units[2].pos).is_equal(Vector2i(4, 4) if guard == 1 else Vector2i(3, 4))
-	var w := _duel([&"heavy"])                                     # cover against one blow does not count
+	var w := _duel([])                                             # cover against one blow does not count
+	w.units[2].fast = true
 	w.units[2].ward = true
 	w._push(w.units[2], Vector2i(1, 0), 1)
 	assert_that(w.units[2].pos).is_equal(Vector2i(3, 4))
@@ -290,10 +95,10 @@ func test_who_takes_no_damage_can_always_be_moved() -> void:
 func test_no_monster_undoes_its_own_hold() -> void:
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		if not str(NxContent.skill(sp.signature).gives.get("trait", "")) in ["bouldered", "anchored"]:
+		if str(NxContent.own_card(sp).get("gives", {}).get("trait", "")) != "anchored":
 			continue
 		for m: Dictionary in sp.masteries:
-			assert_bool(str(m.value) in ["steadfast", "evasive", "braced", "clamshut"]).override_failure_message(id).is_false()
+			assert_bool(str(m.value) in ["steadfast", "evasive"]).override_failure_message(id).is_false()
 
 
 func test_a_step_pushes_on_what_is_in_the_way() -> void:
@@ -311,34 +116,15 @@ func test_a_step_pushes_on_what_is_in_the_way() -> void:
 	assert_int(x.ground(Vector2i(5, 4))).is_equal(NxBattle.BLOCK)
 
 
-func test_what_grows_and_what_an_attack_leaves() -> void:
-	var x := _duel([&"overgrown", &"oldidol"])
+func test_heavy_hearth_and_kiln_wall_last_until_its_next_turn() -> void:
+	var x := _duel([&"bankedheat", &"kilnwall"])
 	var a := x.units[2]
-	for k in 5:
-		_until_turn_of(x, a)
-	assert_array([a.hp, a.ap]).is_equal([6, 5])
-	x = _duel([&"overgrown", &"oldmoss"])
-	_until_turn_of(x, x.units[2])
-	_until_turn_of(x, x.units[2])                                  # round 3, where its second Copy has come
-	assert_array(x.living(0).map(func(u: NxUnit) -> int: return u.hp)).is_equal([5, 5])
-	x = _duel([&"longsleep"])
-	x.end_turn()
-	assert_int(x.units[2].hp).is_equal(4)
-	x = _duel([&"bankedheat", &"kilnwall"])
-	a = x.units[2]
 	x.use_skill(3, 1)                                              # as it announces, until its next turn
 	assert_array([a.fast, a.brace]).is_equal([true, true])
 	_until_turn_of(x, a)
 	assert_array([a.fast, a.brace]).is_equal([false, false])
 	x.end_turn()                                                   # nothing announced
 	assert_array([a.fast, a.brace]).is_equal([false, false])
-	x = _duel([&"uncoil", &"uncoilap", &"uncoilpush"])
-	a = x.units[2]
-	x.use_skill(3, 1)
-	while x.active() != a:
-		x.end_turn()
-	assert_array([a.pace, a.ap]).is_equal([5, 5])
-	assert_that(x.units[3].pos).is_equal(Vector2i(3, 2))
 
 
 func test_masteries_that_let_nothing_hurt_or_move_it() -> void:
@@ -350,17 +136,6 @@ func test_masteries_that_let_nothing_hurt_or_move_it() -> void:
 		var before := x.units[3].hp
 		_until_turn_of(x, x.units[2])
 		assert_int(before - x.units[3].hp).is_equal(2 if id == &"evasive" else 0)
-	var x := _duel([&"braced"])
-	x.use_skill(3, 0)
-	assert_int(_hurt(x, x.units[2], 2)).is_equal(0)
-	x.units[2].pending = {}
-	assert_int(_hurt(x, x.units[2], 2)).is_equal(2)
-	x = _duel([], [&"heavy"])
-	x.units[3].pos = Vector2i(3, 3)
-	x.use_skill(1, 0)                                              # Push
-	x.put_ground(Vector2i(3, 3), NxBattle.FLOW_E)
-	_until_turn_of(x, x.units[2])
-	assert_that(x.units[3].pos).is_equal(Vector2i(3, 3))
 
 
 func test_masteries_that_give_turns_and_ap() -> void:
@@ -374,25 +149,10 @@ func test_masteries_that_give_turns_and_ap() -> void:
 	x.end_turn()
 	x.end_turn()
 	assert_int(x.round_no).is_equal(2)
-	x = _duel([&"raptor"])
-	x.units[3].pos = Vector2i(0, 0)
-	x.use_skill(2, 1)                                              # Run: 2 squares for 1 AP, and 1 AP back
-	assert_int(x.units[2].ap).is_equal(3)
-	x = _duel([&"reserve"])
-	_until_turn_of(x, x.units[2])
-	assert_int(x.units[2].ap).is_equal(6)
 	x = _duel([&"eager"])
 	assert_int(x.active().ap).is_equal(5)
 	_until_turn_of(x, x.units[2])
 	assert_int(x.units[2].ap).is_equal(3)
-	x = _duel([&"supple", &"flowfed"])
-	x._push(x.units[2], Vector2i(1, 0), 1)
-	_until_turn_of(x, x.units[2])
-	assert_array([x.units[2].ap, x.units[2].pace]).is_equal([5, 5])
-	x.put_ground(x.units[2].pos, NxBattle.FLOW_E)
-	var at := x.units[2].pos
-	_until_turn_of(x, x.units[2])
-	assert_array([x.units[2].ap, x.units[2].pos]).is_equal([5, at])
 
 
 func test_a_mastery_makes_the_attack_steps_larger() -> void:
@@ -400,14 +160,3 @@ func test_a_mastery_makes_the_attack_steps_larger() -> void:
 	var plain: Array = [x.widened(x.units[2], x.units[2].skills[3]).shape]
 	var card: Dictionary = x.units[2].skills[3].merged({larger = 1}, true)
 	assert_array(plain).not_contains([x.widened(x.units[2], card).shape])
-
-
-## Free steps give a turn no end of its own: the AI has to stop looking ahead by itself.
-func test_the_ai_ends_its_plan_with_free_steps_without_end() -> void:
-	var x := _duel([&"prowl", &"relentless", &"glide"])
-	var a := x.units[2]
-	a.pos = Vector2i(0, 6)
-	a.pace = 400
-	x.units[3].pos = Vector2i(6, 0)
-	x.units[3].traits.append(&"suction")
-	assert_int(NxAi.plan(x).size()).is_less_equal(NxAi.DEEPEST)

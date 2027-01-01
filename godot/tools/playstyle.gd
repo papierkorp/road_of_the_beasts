@@ -259,17 +259,17 @@ func _fuzz(until: int, seed: int) -> void:
 			var u := b.active()
 			var can: Array = range(u.skills.size()).filter(func(i: int) -> bool: return b.can_use(i))
 			var before := _hp(b)
-			if not can.is_empty() and (b.aiming or rng.randf() < 0.55):
+			if not can.is_empty() and rng.randf() < 0.55:
 				var i: int = can[rng.randi_range(0, can.size() - 1)]
 				var card: Dictionary = u.skills[i]
 				var dir := rng.randi_range(0, 3)
 				var at := NxBattle.NOWHERE
-				var choice := b.picks(u, card, dir)
+				var choice := b.picks(u, card)
 				if not choice.is_empty():
 					at = choice[rng.randi_range(0, choice.size() - 1)]
 				var id: StringName = card.id
 				var row: Array = idle.get_or_add(id, [0, 0])
-				var quick: bool = not b.aiming and not card.kind in [&"surge", &"leap", &"usurp"]
+				var quick: bool = not card.kind in [&"surge", &"usurp"]
 				var shown: Array = []
 				if quick:
 					row[0] += 1
@@ -296,7 +296,8 @@ func _fuzz(until: int, seed: int) -> void:
 					_check(b, before, &"(step)")
 	print("N|%d" % n)
 	for id in NxContent.species_ids():
-		idle.get_or_add(NxContent.species(id).signature, [0, 0])
+		if NxContent.species(id).signature != &"":
+			idle.get_or_add(NxContent.species(id).signature, [0, 0])
 	for k in idle:
 		print("Z|%s|%d|%d" % [k, idle[k][0], idle[k][1]])
 

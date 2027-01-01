@@ -28,9 +28,12 @@ static func unit(sp: NxMonster, stage := 1, choices: Array = [], start: Array = 
 	u.max_ap = base[2]
 	u.power = base[3]
 	u.speed = sp.speed
-	var own := NxContent.skill(sp.signature)
-	if own.kind == &"passive":            # no card: what it is by itself
+	var own := NxContent.own_skill(sp)
+	if own == null:
+		pass
+	elif own.kind == &"passive":          # no card: what it is by itself
 		_give(u, own.gives, stage < 2)
+		u.announces = own.announces.duplicate()
 	else:
 		u.skills.append(NxContent.own_card(sp))
 	for card: Dictionary in start if not start.is_empty() else NxBasics.start(sp):
@@ -95,7 +98,13 @@ static func _apply_node(u: NxUnit, n: Dictionary) -> void:
 			u.max_ap += NxStats.COPY_AP
 		"copy_rounds": u.copy_rounds = maxi(1, u.copy_rounds - int(n.value))
 		"power": u.power += int(n.value)
-		"statue_moves": u.statue_moves = true
+		"felled": u.felled = added(u.felled, n.value)
+		"announce":
+			var its := u.skills.filter(func(c: Dictionary) -> bool: return String(c.id) == String(n.target))
+			if its.is_empty():                # of an own thing that is no card: it goes with every attack
+				u.announces = added(u.announces, n.value)
+			for c: Dictionary in its:
+				c.announces = added(c.announces, n.value)
 		"trait":
 			if not u.traits.has(StringName(n.target)):
 				u.traits.append(StringName(n.target))
@@ -116,6 +125,14 @@ static func _apply_node(u: NxUnit, n: Dictionary) -> void:
 					"shape":
 						if not NxContent.shape_reaches(StringName(n.value), c.shape):      # the wider step stays, whichever was taken first
 							c.shape = StringName(n.value)
+
+
+## Two sets of words with a number each, added up.
+static func added(had: Dictionary, more: Dictionary) -> Dictionary:
+	var out := had.duplicate()
+	for key: String in more:
+		out[key] = int(out.get(key, 0)) + int(more[key])
+	return out
 
 
 ## Stats and passives a monster has by a skill that is no card.

@@ -5,22 +5,19 @@ const Shapes := preload("res://tests/battle/shapes.gd")
 
 ## The skills of these tests, their own: what the game's skills cost and deal may change without them.
 const CARDS := {
-	&"passthrough": {name = "Pass", kind = &"leap", cost = 2, damage = 3, push = 0, shape = &"front", reach = 4, lays = &"block", hits = 1, also = &"through"},
 	&"push": {name = "Push", kind = &"strike", cost = 2, damage = 1, push = 1, shape = &"front", reach = 0, lays = &"block", hits = 1, also = &""},
 	&"bite": {name = "Bite", kind = &"strike", cost = 1, damage = 1, push = 0, shape = &"front", reach = 0, lays = &"block", hits = 1, also = &""},
 	&"clawgrip": {name = "Claw Grip", kind = &"strike", cost = 2, damage = 1, push = -1, shape = &"far", reach = 0, lays = &"block", hits = 1, also = &""},
-	&"dive": {name = "Dive", kind = &"leap", cost = 2, damage = 3, push = 0, shape = &"front", reach = 4, lays = &"block", hits = 1, also = &""},
 	&"flare": {name = "Flare", kind = &"strike", cost = 1, damage = 0, push = 1, shape = &"ring", reach = 0, lays = &"block", hits = 1, also = &""},
 	&"heave": {name = "Heave", kind = &"surge", cost = 2, damage = 3, push = 0, shape = &"line2", reach = 0, lays = &"block", hits = 1, also = &"block"},
 	&"hook": {name = "Hook", kind = &"surge", cost = 2, damage = 2, push = 0, shape = &"reach23", reach = 0, lays = &"block", hits = 1, also = &"hold"},
 	&"maw": {name = "Maw", kind = &"surge", cost = 2, damage = 3, push = 0, shape = &"arc", reach = 0, lays = &"block", hits = 2, also = &""},
 	&"ram": {name = "Ram", kind = &"strike", cost = 2, damage = 1, push = 2, shape = &"front", reach = 0, lays = &"block", hits = 1, also = &""},
 	&"rend": {name = "Rend", kind = &"surge", cost = 2, damage = 4, push = 0, shape = &"front", reach = 0, lays = &"block", hits = 1, also = &""},
-	&"roar": {name = "Searing Roar", kind = &"surge", cost = 2, damage = 3, push = 0, shape = &"arc", reach = 0, lays = &"block", hits = 1, also = &"gather"},
+	&"roar": {name = "Searing Roar", kind = &"surge", cost = 2, damage = 3, push = 0, shape = &"arc", reach = 0, lays = &"block", hits = 1, also = &"rouse"},
 	&"shove": {name = "Shove", kind = &"strike", cost = 1, damage = 0, push = 2, shape = &"front", reach = 0, lays = &"block", hits = 1, also = &""},
 	&"snare": {name = "Snare", kind = &"hold", cost = 2, damage = 0, push = 0, shape = &"reach23", reach = 0, lays = &"block", hits = 1, also = &""},
 	&"turnabout": {name = "Turnabout", kind = &"turn", cost = 1, damage = 0, push = 0, shape = &"line2", reach = 0, lays = &"block", hits = 1, also = &""},
-	&"undertow": {name = "Undertow", kind = &"surge", cost = 2, damage = 3, push = 0, shape = &"line2", reach = 0, lays = &"block", hits = 1, also = &"flowon"},
 }
 
 
@@ -229,7 +226,7 @@ func test_shapes_stand_on_four_ladders_and_a_diagonal_is_struck_and_not_moved() 
 
 
 func test_an_own_skill_does_one_thing_besides_when_it_acts() -> void:
-	var x := _battle(_monster("A", 3, [&"hook", &"heave", &"undertow", &"roar"]), _monster("B", 1, [&"ram", &"rend"]))
+	var x := _battle(_monster("A", 3, [&"hook", &"heave", &"roar"]), _monster("B", 1, [&"ram", &"rend"]))
 	var a := x.units[2]
 	var foe := x.units[3]
 	a.pos = Vector2i(2, 4)
@@ -244,11 +241,9 @@ func test_an_own_skill_does_one_thing_besides_when_it_acts() -> void:
 	assert_int(x.ground(Vector2i(2, 3))).is_equal(NxBattle.BLOCK)
 	assert_int(x.ground(Vector2i(2, 2))).is_equal(NxBattle.BLOCK)
 	a.pos = Vector2i(5, 4)
-	x._apply_skill(a, a.skills[2], 0)                              # Undertow: Flows the way it faces
-	assert_int(x.ground(Vector2i(5, 3))).is_equal(NxBattle.FLOW_N)
 	var before := a.boost
-	x._apply_skill(a, a.skills[3], 0)                              # Searing Roar: 2 AP more in its next turn
-	assert_int(a.boost).is_equal(before + 2)
+	x._apply_skill(a, a.skills[2], 0)                              # Searing Roar: 1 AP more in its next turn
+	assert_int(a.boost).is_equal(before + 1)
 
 
 func test_the_passives_of_scaled_winged_flora_and_spirit() -> void:
@@ -263,9 +258,6 @@ func test_the_passives_of_scaled_winged_flora_and_spirit() -> void:
 	foe2.pos = Vector2i(6, 0)
 	foe.pending = {skill = 1, dir = 0}                             # Rend north: it marks the square of A
 	assert_int(x.step_cost()).is_equal(1)                          # a step out of it costs what any step costs
-	foe.traits.append(&"braced")                                   # its announced attack waits: no damage
-	Shapes.blow(x, foe, 2)
-	assert_int(foe.hp).is_equal(3)
 	foe.pending = {}
 	x._damage(foe, 1, "test", &"skill")
 	assert_int(foe.hp).is_equal(2)
@@ -275,13 +267,8 @@ func test_the_passives_of_scaled_winged_flora_and_spirit() -> void:
 	assert_int(foe2.held).is_equal(1)
 	assert_int(foe2.hp).is_equal(3)
 	foe2.hp = 2
-	foe2.held = 0
-	foe2.traits.append(&"aloft")                                   # Aloft: it cannot be held
-	a.used.clear()
-	a.ap = 3
-	x.use_skill(0, 0)
-	assert_int(foe2.held).is_equal(0)
-	x.terrain[0 * NxBattle.SIZE + 5] = NxBattle.FLOW_E          # and a Flow does not carry it
+	foe2.traits.append(&"sure")                                    # no Flow carries it
+	x.terrain[0 * NxBattle.SIZE + 5] = NxBattle.FLOW_E
 	x._enter(foe2, Vector2i(5, 0))
 	assert_that(foe2.pos).is_equal(Vector2i(5, 0))
 	a.traits.append(&"bloodscent")                                 # Blood Scent: 1 more to a Copy that has lost HP
@@ -485,19 +472,7 @@ func test_nothing_is_announced_in_an_extra_turn() -> void:
 	assert_bool(x.can_use(0)).is_true()                            # a skill at once still can
 
 
-func test_an_announced_rush_breaks_the_blocks_on_its_way() -> void:
-	var x := _battle(_monster("A", 3, [&"dive", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
-	var a := x.units[2]
-	a.pos = Vector2i(3, 5)
-	x.terrain[4 * 7 + 3] = NxBattle.BLOCK                          # a Block north of A, at (3, 4)
-	x._announced = true
-	x._apply(a, a.skills[0], 0)
-	x._announced = false
-	assert_int(x.ground(Vector2i(3, 4))).is_equal(NxBattle.PLAIN)
-	assert_that(a.pos).is_equal(Vector2i(3, 1))                    # it runs its whole reach
-
-
-func test_a_flow_carries_once_and_the_copy_alone_and_a_square_not_free_keeps_it() -> void:
+func test_a_flow_carries_the_copy_alone_and_a_square_not_free_keeps_it() -> void:
 	var x := _battle(_monster("A", 3, [&"ram", &"rend"]), _monster("B", 1, [&"ram", &"rend"]))
 	var a := x.units[2]
 	var b := x.units[3]
@@ -508,18 +483,48 @@ func test_a_flow_carries_once_and_the_copy_alone_and_a_square_not_free_keeps_it(
 	x.step(0)                                                      # onto a Flow east, whose next square is taken
 	assert_that(a.pos).is_equal(Vector2i(1, 3))
 	assert_that(b.pos).is_equal(Vector2i(2, 3))                    # no row is moved
-	b.pos = Vector2i(6, 6)
-	x.terrain[3 * 7 + 2] = NxBattle.FLOW_E
-	a.pos = Vector2i(1, 4)
-	x.step(0)                                                      # free, and a Flow too: carried one square, not two
-	assert_that(a.pos).is_equal(Vector2i(2, 3))
+
+
+## A river: Flow by Flow until it ends or something is in the way, each Flow once per action.
+func test_a_river_carries_on_until_it_ends() -> void:
+	var river := func(flows: Dictionary) -> NxBattle:
+		var x := _duel([&"rend", &"shove"])
+		x.units[3].pos = Vector2i(0, 6)
+		for c: Vector2i in flows:
+			x.put_ground(c, flows[c])
+		return x
+	var east := {Vector2i(3, 3): NxBattle.FLOW_E, Vector2i(4, 3): NxBattle.FLOW_E, Vector2i(5, 3): NxBattle.FLOW_S}
+	var x: NxBattle = river.call(east)
+	assert_array(x.step_drift(0)).is_equal([Vector2i(4, 3), Vector2i(5, 3), Vector2i(5, 4)])
+	x.step(0)
+	assert_that(x.units[2].pos).is_equal(Vector2i(5, 4))
+	x = river.call(east)                                           # something in the way: it stays before it
+	x.units[3].pos = Vector2i(5, 3)
+	assert_array(x.step_drift(0)).is_equal([Vector2i(4, 3)])
+	x.step(0)
+	assert_that(x.units[2].pos).is_equal(Vector2i(4, 3))
+	x = river.call({Vector2i(3, 3): NxBattle.FLOW_E, Vector2i(4, 3): NxBattle.FLOW_S, Vector2i(4, 4): NxBattle.FLOW_W, Vector2i(3, 4): NxBattle.FLOW_N})
+	var way := x.step_drift(0)                                     # a ring: once round
+	x.step(0)
+	assert_array([way.size(), x.units[2].pos]).is_equal([4, Vector2i(3, 3)])
+	_until_turn_of(x, x.units[2])                                  # and once round again as its turn begins
+	assert_that(x.units[2].pos).is_equal(Vector2i(3, 3))
+	x = river.call(east)                                           # an attack acts where the river has taken its Copy
+	x.units[2].pos = Vector2i(3, 3)
+	x.use_skill(0, 0)
+	assert_array(x.pending_area(x.units[2])).is_equal([Vector2i(5, 3)])
+	_until_turn_of(x, x.units[2])
+	assert_that(x.units[2].pos).is_equal(Vector2i(5, 4))
+	x = river.call(east)                                           # a Block goes along as a Copy does
+	x.put_ground(Vector2i(3, 3), NxBattle.BLOCK)
+	x.units[2].pos = Vector2i(2, 3)
+	x.use_skill(1, 1)
+	assert_array([x.ground(Vector2i(4, 3)), x.ground(Vector2i(5, 3)), x.ground(Vector2i(5, 4))]).is_equal([NxBattle.FLOW_E, NxBattle.FLOW_S, NxBattle.BLOCK])
 
 
 func test_a_nudge_moves_a_copy_onto_a_plinth_statue_and_never_the_statue() -> void:
 	var m := _monster("A", 3, [&"ram", &"rend"])
-	m.statue_moves = true
 	var n := _monster("B", 1, [&"ram", &"rend"])
-	n.statue_moves = true
 	var x := _battle(m, n)
 	_tamer(x, 0, &"nudge")
 	var own := x.units[0]
@@ -689,7 +694,6 @@ func _duel(skills: Array, traits: Array = [], copies := 1) -> NxBattle:
 	for id: StringName in skills:
 		m.skills.append(_card(id) if CARDS.has(id) and not Shapes.PLAIN.has(id) and NxContent.skill(id) == null or id == &"push" else Shapes.card(id))
 		m.skills[-1].merge({kin = id in Shapes.OF_KINS, elem = id in Shapes.SURGES}, true)
-	Shapes.small(m)
 	m.traits.assign(traits)
 	m.max_ap = 9
 	var x := _battle(m, _monster("B", 1, [&"ram", &"rend"], 2, 2))
@@ -697,41 +701,6 @@ func _duel(skills: Array, traits: Array = [], copies := 1) -> NxBattle:
 	x.units[2 + copies].pos = Vector2i(3, 3)
 	x.units[3 + copies].pos = Vector2i(0, 0)
 	return x
-
-
-func test_the_own_skills_of_the_first_eight_pairs() -> void:
-	var act := func(x: NxBattle) -> void:
-		x.use_skill(0, 0)
-		while not x.over and x.units[2].alive and not x.units[2].pending.is_empty():
-			x.end_turn()
-	var x := _duel([&"passthrough"])                               # over everyone, onto the last free square
-	x.units[1].pos = Vector2i(6, 0)
-	act.call(x)
-	assert_bool(x.units[3].alive).is_false()
-	assert_that(x.units[2].pos).is_equal(Vector2i(3, 0))
-	x = _own(&"fury", {damage = 3})
-	act.call(x)
-	assert_int(x.queue.count(2)).is_equal(2)
-
-
-func test_a_swallowed_copy_counts_as_standing_and_comes_back() -> void:
-	var x := _duel([&"kelpswallow"])
-	x.use_skill(0, 0)                                              # it has 3 HP: too large
-	assert_bool(x.units[3].alive).is_true()
-	for falls in [true, false]:
-		x = _duel([&"kelpswallow"])
-		x.units[3].hp = 2
-		x.use_skill(0, 0)
-		assert_bool(x.units[3].alive).is_false()
-		assert_int(x.copies_of(x.units[1])).is_equal(2)
-		if falls:
-			Shapes.blow(x, x.units[2], 9)
-			assert_bool(x.units[-1].alive).is_true()
-			assert_int(x.units[-1].hp).is_equal(2)
-		while x.round_no < 1 + NxBattle.SWALLOW_ROUNDS:
-			x.end_turn()
-		assert_bool(x.units.any(func(u: NxUnit) -> bool: return u.inside >= 0)).is_false()
-		assert_int(x.copies_of(x.units[1])).is_equal(2)
 
 
 func test_no_tamer_skill_in_round_1_but_on_an_own_copy_and_stillness_takes_two_uses() -> void:
@@ -757,7 +726,7 @@ func test_every_skill_can_be_used_every_way_and_leaves_a_sound_board() -> void:
 		if NxContent.skill(id).kind == &"passive":
 			continue
 		for dir in 4:
-			var x := _duel([id], [&"brood", &"suction", &"pursuit", &"ashes", &"burstout", &"veilcall", &"monolith", &"sting", &"hunt", &"firstblow", &"reserve"], 2)
+			var x := _duel([id], [&"brood", &"suction", &"pursuit", &"burstout", &"relight", &"monolith", &"hunt", &"firstblow", &"trample"], 2)
 			x.units[5].pending = {skill = 1, dir = 2}
 			x.units[3].pos = Vector2i(2, 4)
 			x.units[4].pos = Vector2i(3, 3)
@@ -794,59 +763,16 @@ func _resolve(x: NxBattle, dir := 0) -> void:
 	x._announced = false
 
 
-func test_own_skills_that_ask_where_or_who_the_struck_copy_is() -> void:
-	var x := _own(&"bigger")
-	var a := x.units[2]
-	var foe := x.units[3]
-	var deals := func() -> int: return x._damage_to(a, a.skills[0], foe)
-	foe.hp = a.hp
-	assert_int(deals.call()).is_equal(1)
-	a.hp -= 1
-	assert_int(deals.call()).is_equal(2)
-
-
 func test_own_skills_that_leave_something_behind_or_move_their_copy() -> void:
-	var x := _own(&"wallin")
-	_resolve(x)
-	assert_int(x.ground(Vector2i(3, 2))).is_equal(NxBattle.BLOCK)
-	x = _own(&"advance", {shape = &"line3"})
+	var x := _own(&"advance", {shape = &"line3"})
 	_resolve(x)
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 1))
-	x = _own(&"home")
-	_resolve(x)
-	assert_that(x.units[2].pos).is_equal(Vector2i(3, 5))
-	x = _own(&"both")
-	assert_array(x.area(x.units[2], x.units[2].skills[0], 0)).contains_exactly_in_any_order([Vector2i(3, 3), Vector2i(3, 5)])
-	x = _own(&"switch", {}, [], 2)
-	var own: NxUnit = x.living(0).filter(func(u: NxUnit) -> bool: return u != x.units[2])[0]
-	var stood := own.pos
-	x.units[2].pos = Vector2i(5, 4)
-	_resolve(x)
-	assert_that(x.units[2].pos).is_equal(stood)
-	assert_that(own.pos).is_equal(Vector2i(5, 4))
-
-
-func test_own_skills_that_slow_hasten_and_give_ap() -> void:
-	var x := _own(&"slow")
-	_resolve(x)
-	assert_int(x.units[3].haste_next).is_equal(-10)
-	x = _own(&"hasten")
-	_resolve(x)
-	assert_int(x.units[2].haste_next).is_equal(10)
-	x = _own(&"triumph")
-	x.units[1].max_hp = 3
-	x.units[1].hp = 3
+	x = _own(&"triumph")                                           # a hit on a Statue: 2 AP in its next turn
+	x.units[1].hp = 2
 	x.units[3].pos = Vector2i(6, 6)
 	x.units[2].pos = Vector2i(3, 1)
 	_resolve(x)
 	assert_int(x.units[2].boost).is_equal(2)
-
-
-func test_an_early_own_skill_costs_1_less_in_the_first_turn() -> void:
-	var x := _own(&"early", {cost = 2})
-	assert_int(x.cost_of(x.units[2], 0)).is_equal(1)
-	x.turn = 1
-	assert_int(x.cost_of(x.units[2], 0)).is_equal(2)
 
 
 func test_the_void_holds_a_waiting_attack_back_nails_it_down_and_takes_it_over() -> void:
@@ -881,24 +807,6 @@ func test_the_void_holds_a_waiting_attack_back_nails_it_down_and_takes_it_over()
 	assert_int(x.units[3].hp).is_equal(3)
 
 
-func test_void_gaze_says_which_way_it_faces_as_it_acts() -> void:
-	var x := _duel([&"voidgaze", &"shove"])
-	var foe := x.units[3]
-	x.units[4].alive = false
-	foe.pos = Vector2i(4, 4)
-	x.use_skill(0, 0)
-	foe.hp = 2
-	assert_int(x.pending_area(x.units[2]).size()).is_equal(4)      # all four ways are marked
-	x.end_turn()
-	assert_bool(x.aiming).is_true()
-	assert_bool(x.can_step(0) or x.can_use(1)).is_false()
-	assert_bool(x.clone().aiming).is_true()
-	x.use_skill(0, 1)
-	assert_int(foe.hp).is_equal(0)
-	assert_int(x.active().index).is_equal(2)                       # and its turn goes on
-	assert_bool(x.can_step(0) and x.active().ap > 0).is_true()
-
-
 # ---------------------------------------------------------------- Kin, Element and own skill
 
 const FLOW := NxBattle.FLOW_N
@@ -921,21 +829,10 @@ func test_a_flow_carries_before_the_announced_attack_acts_and_the_marks_show_it(
 	assert_array(x.pending_area(x.units[2])).contains_exactly([Vector2i(3, 3)])
 
 
-func test_wood_grows_as_it_announces_twice_at_most() -> void:
-	var x := _duel([&"late_hp"])
-	var a := x.units[2]
-	x.units[1].pos = Vector2i(6, 0)
-	x.units[3].pos = Vector2i(6, 6)
-	for k in 4:
-		x.use_skill(0, 1)
-		assert_array([a.hp, a.max_hp]).is_equal([3 + mini(k + 1, 2), 3 + mini(k + 1, 2)])
-		_until_turn_of(x, a)
-
-
 func test_wind_steps_on_after_it_is_announced_and_its_squares_go_along() -> void:
 	var x := _duel([&"late_step"])
 	var a := x.units[2]
-	assert_array(x.picks(a, a.skills[0], 0)).is_empty()            # it begins where its shape does
+	assert_array(x.picks(a, a.skills[0])).is_empty()               # it begins where its shape does
 	x.use_skill(0, 0)
 	assert_array(x.pending_area(a)).contains_exactly([Vector2i(3, 2)])
 	assert_array([x.active(), a.free_steps]).is_equal([a, 1])
@@ -944,53 +841,12 @@ func test_wind_steps_on_after_it_is_announced_and_its_squares_go_along() -> void
 	assert_bool(x.active() == a).is_false()
 
 
-## A monster as it grows, at Foundation, with the own entries `ids` learned, against one that stands in the corner.
-func _grown(species: StringName, ids: Array) -> NxBattle:
-	var a := NxBuild.unit(NxContent.species(species), 2, Shapes.own(species, ids))
-	a.speed = 100
-	var b := _monster("B", 1, [&"push"])
-	for m: NxUnit in [a, b]:
-		m.set_meta(&"at_start", 1)
-	var x := _battle(a, b)
-	x.units[2].pos = Vector2i(3, 4)
-	x.units[3].pos = Vector2i(0, 0)
-	return x
-
-
-
-func test_ember_wings_gives_a_free_step_after_fire_spit_alone() -> void:
-	for own: bool in [true, false]:
-		var x := _grown(&"emberspit", ["own_mastery2"])
-		x.units[2].skills.append(NxBasics.bare(&"surge"))
-		x.use_skill(0 if own else -1 + x.units[2].skills.size(), 0)
-		assert_array([x.units[2].pending.is_empty(), x.units[2].free_steps, x.active().index]).is_equal([false, 1, 2] if own else [false, 0, 3])
-		if own:
-			x.step(1)
-			assert_array([x.units[2].pos, x.active().index]).is_equal([Vector2i(4, 4), 3])
-
-
-## A light mark on a square of choice comes with Blinding Flash and Ball Lightning alone.
-func test_a_light_mark_on_a_second_square_comes_with_a_signature_skill() -> void:
-	for id: StringName in [&"blind", &"ball"]:
-		var x := _duel([&"late_far"], [id])
-		var a := x.units[2]
-		x.units[3].pos = Vector2i(5, 2)                            # 2 squares from (3, 2)
-		assert_bool(x.picks(a, a.skills[0], 0).has(Vector2i(5, 2))).is_true()
-		assert_bool(x.picks(a, a.skills[0], 0).has(Vector2i(6, 2)) or x.picks(a, a.skills[0], 0).has(Vector2i(3, 2))).is_false()
-		x.use_skill(0, 0, Vector2i(5, 2))
-		assert_array(x.pending_light(a)).contains_exactly([Vector2i(5, 2)])
-		x._enter(a, Vector2i(3, 5), "push")                        # and it moves with its Copy
-		assert_array(x.pending_light(a)).contains_exactly([Vector2i(5, 3)])
-
-
 func test_pushes_and_pulls_around_go_outward_and_inward_and_roots_hold() -> void:
-	var x := _duel([&"shove"], [&"planted"])
+	var x := _duel([&"shove"])
 	x.units[3].pos = Vector2i(3, 3)
 	x.units[4].pos = Vector2i(6, 6)
 	x.use_skill(0, 0)                                              # 2 squares are free
 	assert_that(x.units[3].pos).is_equal(Vector2i(3, 1))
-	x.end_turn()
-	assert_int(x.units[2].boost).is_equal(1)                       # Rooted Weight
 	x = _duel([&"push_around"], [], 2)                                  # everyone around it, 1 away
 	x.units[3].pos = Vector2i(2, 4)
 	x.units[4].pos = Vector2i(4, 4)
@@ -1013,7 +869,7 @@ func test_pushes_and_pulls_around_go_outward_and_inward_and_roots_hold() -> void
 func test_spirit_and_swarm() -> void:
 	var x := _duel([&"mirrorwalk"], [], 2)                              # with an own Copy, wherever it stands
 	x.units[3].pos = Vector2i(6, 6)
-	assert_array(x.picks(x.units[2], x.units[2].skills[0], 0)).contains_exactly([Vector2i(6, 6)])
+	assert_array(x.picks(x.units[2], x.units[2].skills[0])).contains_exactly([Vector2i(6, 6)])
 	assert_that(x.preview(0, 0, Vector2i(6, 6)).units[2].pos).is_equal(Vector2i(6, 6))
 	x.use_skill(0, 0, Vector2i(6, 6))
 	assert_array([x.units[2].pos, x.units[3].pos]).is_equal([Vector2i(6, 6), Vector2i(3, 4)])
@@ -1043,61 +899,14 @@ func test_a_swarm_comes_back_where_it_fell() -> void:
 	assert_that(x.units.filter(func(u: NxUnit) -> bool: return u.alive and u.copy_of == 0)[0].pos).is_equal(Vector2i(1, 4))
 
 
-func test_ashes_reach_the_next_copy_when_none_is_left() -> void:
-	var m := _monster("A", 3, [&"ram"], 1, 1)
-	m.traits = [&"ashes"]
-	var x := _battle(m, _monster("B", 1, [&"ram"]))
-	Shapes.blow(x, x.units[2], 9)
-	while x.copies_of(x.units[0]) == 0:
-		x.end_turn()
-	var next: NxUnit = x.units.filter(func(u: NxUnit) -> bool: return u.alive and u.copy_of == 0)[0]
-	assert_array([next.ap + next.boost - next.max_ap * int(next == x.active()), x.units[0].ashes]).is_equal([1, false])
-
-
 func test_who_steps_away_from_beside_an_aquatic_with_suction_pays_1_more() -> void:
 	var x := _duel([&"shove"])
 	x.units[3].traits = [&"suction"] as Array[StringName]
 	x.units[2].pace = 1
-	assert_array([x.step_movement(1), x.step_cost(1)]).is_equal([1, 1])
+	assert_array([x.step_movement(), x.step_cost()]).is_equal([1, 1])
 	x.step(1)
 	assert_array([x.units[2].pace, x.units[2].ap]).is_equal([0, 8])
-	assert_int(x.step_cost(1)).is_equal(1)                         # on a diagonal now: what any step costs
-
-
-func test_the_first_own_skills_that_strike_at_once() -> void:
-	var x := _duel([&"razorfeathers"])                             # the first on the line alone
-	x.units[4].pos = Vector2i(3, 2)
-	x.use_skill(0, 0)
-	assert_array([x.units[3].hp, x.units[4].hp]).is_equal([2, 3])
-	x = _duel([&"thornstrike"])
-	x.units[3].held = 1
-	x.use_skill(0, 0)
-	assert_int(x.units[3].hp).is_equal(2)
-	x = _duel([&"ashburst"], [], 2)
-	x.units[3].pos = Vector2i(2, 4)
-	x.use_skill(0, 0)
-	assert_bool(x.units[2].alive).is_false()
-	assert_array([x.units[3].hp, x.units[4].hp]).is_equal([2, 2])  # own ones too
-
-
-func test_the_first_own_skills_that_are_tricks() -> void:
-	var x := _duel([&"hush"])
-	x.units[3].pending = {skill = 1, dir = 2}
-	x.use_skill(0, 0)
-	assert_bool(x.units[3].pending.is_empty()).is_true()
-	x = _duel([&"nourish"], [], 2)
-	x.use_skill(0, 0)
-	assert_array([x.units[2].hp, x.units[3].hp, x.units[3].max_hp]).is_equal([3, 4, 4])
-	x = _duel([&"shove"])                                          # Veil: no damage in round 1, but it is moved
-	var foe := x.units[3]
-	foe.traits = [&"veil"] as Array[StringName]
-	Shapes.blow(x, foe, 2)
-	assert_int(foe.hp).is_equal(3)
-	x.use_skill(0, 0)
-	assert_that(foe.pos).is_not_equal(Vector2i(3, 3))
-	x.round_no = 2
-	Shapes.blow(x, foe, 2)
-	assert_int(foe.hp).is_equal(1)
+	assert_int(x.step_cost()).is_equal(1)                         # on a diagonal now: what any step costs
 
 
 func test_what_a_copy_uses_on_itself() -> void:
@@ -1133,20 +942,14 @@ func test_the_techniques_of_water_earth_and_metal_that_are_new() -> void:
 
 
 func test_masteries_that_lengthen_what_a_kin_does() -> void:
-	var x := _duel([&"push"], [&"monolith", &"reserve"])
+	var x := _duel([&"push"], [&"monolith"])
 	x.end_turn()
 	assert_bool(x.units[2].brace).is_true()
-	assert_int(x.units[2].boost).is_equal(4)                       # Reserve: 4 at most
 	x = _duel([&"push"], [&"hunt"])
 	x.units[3].hp = 1
 	x.use_skill(0, 0)
 	assert_bool(x.units[3].alive).is_false()
 	assert_array([x.units[2].ap, x.can_use(0)]).is_equal([9, true])         # Hunt
-	x = _duel([&"push"])
-	x.units[3].traits = [&"sting"] as Array[StringName]
-	x.units[3].hp = 1
-	x.use_skill(0, 0)
-	assert_bool(x.units[2].alive).is_false()                          # Last Sting
 	x = _duel([&"shove"], [&"ghostwalk"])
 	x.step(0)
 	assert_that(x.units[2].pos).is_equal(Vector2i(3, 2))
@@ -1165,11 +968,6 @@ func test_the_upgrades_of_the_strikes() -> void:
 	x.units[3].pos = Vector2i(6, 6)
 	x.use_skill(0, 0)
 	assert_int(x.units[3].pace_next).is_equal(1)
-	x = _twisted(&"hit_dash", &"onward")                           # Unstopped Scales
-	x.units[3].hp = 1
-	x.units[4].pos = Vector2i(3, 2)
-	x.use_skill(0, 0)
-	assert_array([x.units[3].alive, x.units[2].pos, x.units[4].hp]).is_equal([false, Vector2i(3, 3), 2])
 	x = _twisted(&"hit_push", &"glide")                           # Tailwind Feathers
 	var pace := x.units[2].pace
 	x.use_skill(0, 0)

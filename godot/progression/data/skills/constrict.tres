@@ -13,5 +13,5 @@ damage = 2
 push = 0
 shape = &"line2"
 reach = 0
-also = &"clutch"
+announces = {"hold": 1}
 upgrades = Array[Dictionary]([{"name": "Draining Constrict", "effect": "twist", "value": "pilfer"}, {"name": "Long Constrict", "effect": "shape", "value": "line3", "speed": -1}, {"name": "Fierce Constrict", "effect": "damage", "value": 1, "speed": -2}])

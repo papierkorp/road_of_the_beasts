@@ -49,7 +49,7 @@ func test_every_species_draws_a_sound_tree_with_every_talent() -> void:
 							assert_int(basics.count(b)).override_failure_message("%s: %s" % [where, b]).is_equal(1)
 					"up":
 						assert_int(knot.entries.size()).override_failure_message(where).is_greater(0)
-						var firsts: Array = [sp.signature] + start.map(func(s: Dictionary) -> StringName: return NxBasics.id_of(s.basic, s.pool))
+						var firsts: Array = ([sp.signature] if sp.signature != &"" else []) + start.map(func(s: Dictionary) -> StringName: return NxBasics.id_of(s.basic, s.pool))
 						for e: Dictionary in knot.entries:                 # these are open to all
 							assert_array(firsts).override_failure_message("%s: %s" % [where, e.name]).contains([StringName(e.on)])
 						if knot.entries.size() == 2 and firsts.size() == 3 and i == 2:
@@ -64,7 +64,9 @@ func test_every_species_draws_a_sound_tree_with_every_talent() -> void:
 							if e.node.has("pool") and NxBasics.named(NxBasics.upgrades_of(StringName(e.node.pool)), e.node.name).on[e.node.basic].has("heavy"):
 								assert_int(i).override_failure_message(where).is_greater_equal(NxDrawnTree.CORE)
 					"mastery":
-						assert_str(knot.entries[0].id).is_equal("own_mastery")
+						assert_bool(all.any(func(e: Dictionary) -> bool: return e.side == "own")).override_failure_message(where).is_equal(not sp.masteries.is_empty())
+						if not sp.masteries.is_empty():
+							assert_str(knot.entries[0].id).is_equal("own_mastery")
 						assert_int(knot.entries.size()).is_equal(2)
 			for s: int in stages:                                      # one ⌂ a stage at most, two for each side
 				assert_int(stages.count(s)).is_equal(1)
@@ -92,7 +94,7 @@ func test_a_talent_gives_one_entry_more_and_no_knot_has_more_than_five() -> void
 					assert_int(all.size() - plain.size()).override_failure_message(where).is_less_equal(1)
 					match knot.kind:
 						"stat": assert_int(all.size()).override_failure_message(where).is_equal(2)
-						"mastery": assert_int(plain.size()).override_failure_message(where).is_equal(mini(1 + talent, 1 + NxDrawnTree._masteries(sp, start).size()))
+						"mastery": assert_int(plain.size()).override_failure_message(where).is_equal(mini(1 + talent, int(not sp.masteries.is_empty()) + NxDrawnTree._masteries(sp, start).size()))
 						"skill":
 							assert_int(plain.size()).override_failure_message(where).is_less_equal(1 + talent)
 							assert_bool(talent == 1 and sp.element != &"" and plain.size() != 2).override_failure_message(where).is_false()
@@ -209,7 +211,7 @@ func test_the_body_knots_differ_and_follow_the_weights() -> void:
 		for id in NxContent.species_ids():
 			var sp := NxContent.species(id)
 			var weights := NxStats.weights(sp)
-			var gives := NxContent.skill(sp.signature).gives
+			var gives: Dictionary = NxContent.own_card(sp).get("gives", {})
 			var sum := [0, 0, 0, 0]
 			for i in 12:
 				var pairs := NxDrawnTree._stats(sp, rng)
@@ -223,7 +225,7 @@ func test_the_body_knots_differ_and_follow_the_weights() -> void:
 						assert_bool(e.gain == "limit" and k < 2).is_false()
 				assert_bool(pairs[2].all(func(e: Dictionary) -> bool: return e.gain == "limit")).is_false()
 				_walk(sp, pairs, 0, {}, gives)
-			if NxContent.skill(sp.signature).kind != &"passive":       # a body may leave less room for what it favours
+			if gives.is_empty():       # a body may leave less room for what it favours
 				assert_float(sum[weights.find(weights.max())] / 12.0).override_failure_message("%s %s %s" % [id, weights, sum]).is_greater(1.0)
 		assert_int(kinds.trade).is_greater(maxi(kinds.single, kinds.double))
 		assert_float(kinds.limit / float(trees)).is_between(0.18, 0.32)
@@ -295,7 +297,7 @@ func test_a_second_copy_costs_hp_and_ap() -> void:
 				var u := NxBuild.unit(sp, 4, [{id = n.id, name = n.name, kind = "change", side = "own", node = n, on = &"", cats = []}])
 				assert_array([u.copies, u.max_hp, u.max_ap]).override_failure_message(id).is_equal([2, NxStats.COPY_HP, bare.max_ap - 1])
 				assert_str(u.masteries[0].text).contains("at most 3 HP and 1 AP less")
-	assert_int(seen).is_greater(25)
+	assert_int(seen).is_greater(5)
 
 
 ## Every species in a battle of three against three, begun, at Foundation and complete: the first six turns.

@@ -13,7 +13,6 @@ const CARDS := {
 	&"rend": {kind = &"surge", cost = 1, damage = 2, push = 0, shape = &"front"},
 	&"brook": {kind = &"terrain", cost = 1, damage = 0, push = 0, shape = &"front", lays = &"flow"},
 	&"tug": {kind = &"strike", cost = 1, damage = 0, push = -1, shape = &"far"},
-	&"roots": {kind = &"walk", cost = 1, damage = 0, push = 0, shape = &"front", reach = 1},
 	&"wall": {kind = &"terrain", cost = 1, damage = 0, push = 0, shape = &"front"},
 }
 
@@ -121,18 +120,10 @@ func _stands_plain(x: NxBattle, at: Vector2i) -> void:
 	assert_int(x.ground(at)).is_equal(NxBattle.PLAIN)
 
 
-func test_a_flow_vanishes_where_a_statue_comes_to_stand() -> void:
-	for flow in 4:
-		var x := _duel([&"roots"], Vector2i(0, 4), Vector2i(0, 0))
-		x.terrain[x._at(Vector2i(2, 5))] = NxBattle.FLOW_N + flow
-		x.use_skill(0, NORTH, Vector2i(2, 5))
-		_stands_plain(x, Vector2i(2, 5))
-
-
 func test_a_pushed_and_a_pulled_statue_clears_the_flow_it_comes_on() -> void:
 	for id: StringName in [&"shove", &"tug"]:
 		var x := _duel([id], Vector2i(3, 6) if id == &"shove" else Vector2i(3, 2), Vector2i(0, 0))
-		x.units[0].mould.statue_moves = true
+		x.units[2].traits.append(&"statuepush" if id == &"shove" else &"statuepull")
 		x.terrain[x._at(Vector2i(3, 4))] = NxBattle.FLOW_N + EAST
 		x.units[0].pos = Vector2i(3, 5)
 		if id == &"tug":                                       # it stands two squares behind the Flow
@@ -144,7 +135,7 @@ func test_a_pushed_and_a_pulled_statue_clears_the_flow_it_comes_on() -> void:
 ## Nobody advances in a row that cannot: the Copy on the other Statue is not pushed off it first.
 func test_a_statue_is_stopped_by_a_statue_and_leaves_the_copy_on_it() -> void:
 	var x := _duel([&"shove"], Vector2i(3, 3), Vector2i(3, 1))
-	x.units[0].mould.statue_moves = true
+	x.units[2].traits.append(&"statuepush")
 	x.units[0].pos = Vector2i(3, 2)
 	x.use_skill(0, NORTH)
 	assert_array([x.units[0].pos, x.units[3].pos, x.units[1].pos]).is_equal([Vector2i(3, 2), Vector2i(3, 1), Vector2i(3, 1)])

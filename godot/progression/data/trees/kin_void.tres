@@ -13,3 +13,4 @@ second = {"name": "Nailing II", "on": {"strike": {"shape": "long"}, "surge": {"s
 extras = Array[Dictionary]([{"name": "Rift", "on": {"strike": {"damage": 1}}, "speed": -2}, {"name": "Abyss", "on": {"surge": {"damage": 1}}, "speed": -2}, {"name": "Repel", "on": {"push": {"push": 1}}, "speed": 1}, {"name": "Gravity", "on": {"pull": {"pull": 1}}, "speed": 1}, {"name": "Still Point", "on": {"strike": {"root": 1}, "push": {"root": 1}, "pull": {"root": 1}, "move": {"root": 1}}}, {"name": "Swallowed Time", "on": {"strike": {"gain": 1}, "surge": {"gain": 1}}, "speed": 2}])
 cards = Array[StringName]([&"stasis", &"usurp"])
 passives = Array[StringName]([&"lastcall"])
+masteries = Array[Dictionary]([{"name": "Unblinking", "text": "skills that act at once deal it no damage", "effect": "trait", "value": "evasive"}, {"name": "Event Horizon", "text": "every pull moves 1 further", "on": {"strike": {"more_pull": 1}, "surge": {"more_pull": 1}, "pull": {"more_pull": 1}}}])

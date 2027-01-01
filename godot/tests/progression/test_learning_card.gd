@@ -83,7 +83,8 @@ func test_the_overview_shows_every_pool_and_every_monster() -> void:
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		assert_str(pages["Monsters"]).contains("First attack [b]%s[/b]" % BattleTerms.skill_name(NxBasics.card(sp.first, NxBasics.sides(sp)[0])))
-		assert_str(pages["Own things"]).contains("[b]%s[/b]" % NxContent.skill(sp.signature).display_name)
+		if sp.signature != &"":
+			assert_str(pages["Own things"]).contains("[b]%s[/b]" % NxContent.own_skill(sp).display_name)
 	var all := "".join(pages.values())
 	for word: String in ["Technique", "Nature", "Dragging Bite", "Upheaval", "Graft", "oreign", "ignature", "Relay", "Categor"]:
 		assert_bool(all.contains(word)).override_failure_message(word).is_false()

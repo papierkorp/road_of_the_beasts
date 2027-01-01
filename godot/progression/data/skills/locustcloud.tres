@@ -13,5 +13,5 @@ damage = 2
 push = 0
 shape = &"front"
 reach = 0
-also = &"host"
+also = &"atcopies"
 upgrades = Array[Dictionary]([{"name": "Quick Locust Cloud", "effect": "cost", "value": 1, "speed": 2}, {"name": "Long Locust Cloud", "effect": "shape", "value": "line2", "speed": -1}, {"name": "Fierce Locust Cloud", "effect": "damage", "value": 1, "speed": -2}])

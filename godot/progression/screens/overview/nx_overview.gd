@@ -60,7 +60,7 @@ func _ready() -> void:
 	var words: Array[String] = []             # what each entry of the list filters by
 	for group: Array in [["Kins", NxContent.kin_ids().map(func(k: StringName) -> String: return NxContent.tree_name(k))],
 			["Elements", NxContent.element_ids().map(func(k: StringName) -> String: return NxContent.tree_name(k))],
-			["Monsters", NxContent.species_ids().map(func(k: StringName) -> String: return NxContent.species(k).display_name)],
+			["Monsters", NxContent.shown_ids().map(func(k: StringName) -> String: return NxContent.species(k).display_name)],
 			["Stages", NxContent.STAGES], ["Kinds of node", KINDS],
 			["Signs", BattleTerms.SIGNS.values().map(func(s: Array) -> String: return s[0])]]:
 		menu.add_separator(group[0])
@@ -286,12 +286,13 @@ static func _species() -> String:
 		grid.append(row)
 	t += _head("The grid") + _table(heads, grid) + "The Void has no Element: %s.\n" % ", ".join(NxContent.species_ids().filter(func(id: StringName) -> bool: return NxContent.species(id).element == &"").map(func(id: StringName) -> String: return NxContent.species(id).display_name))
 	var rows: Array = []
-	for id in NxContent.species_ids():
+	for id in NxContent.shown_ids():
 		var sp := NxContent.species(id)
+		var own := NxContent.own_card(sp)
 		rows.append([picture(id, 64), "[b]%s[/b]" % sp.display_name, NxContent.tree_name(sp.kin), _element(sp), sp.speed, BattleTerms.skill_name(_first_attack(sp)),
-			BattleTerms.skill_name(NxContent.own_card(sp)), sp.masteries[0].name])
+			"—" if own.is_empty() else BattleTerms.skill_name(own), "—" if sp.masteries.is_empty() else sp.masteries[0].name])
 	t += _head("The monsters") + _table(["", "Monster", "Kin", "Element", "Speed", "First attack", "Own thing", "Own mastery"], rows)
-	for id in NxContent.species_ids():
+	for id in NxContent.shown_ids():
 		var sp := NxContent.species(id)
 		t += _head("%s  ·  %s, %s" % [sp.display_name, NxContent.tree_name(sp.kin), _element(sp)])
 		t += picture(id, 160) + "\n"
@@ -299,11 +300,12 @@ static func _species() -> String:
 		var body := NxContent.body_bonus(sp)
 		if body != "":
 			t += "Body bonus from Foundation · " + body + "\n"
-		t += "Own thing [b]%s[/b]: %s\n" % [BattleTerms.skill_name(NxContent.own_card(sp)), BattleTerms.card_text(NxContent.own_card(sp), true)]
+		if NxContent.own_skill(sp) != null:
+			t += "Own thing [b]%s[/b]: %s\n" % [BattleTerms.skill_name(NxContent.own_card(sp)), BattleTerms.card_text(NxContent.own_card(sp), true)]
 		t += "First attack [b]%s[/b]: %s\n" % [BattleTerms.skill_name(_first_attack(sp)), BattleTerms.card_text(_first_attack(sp), true)]
 		var start := NxBasics.sides(sp)
 		t += "And one of: %s\n" % ", ".join(NxBasics.offered(start[1]).filter(func(b: StringName) -> bool: return b != sp.first).map(func(b: StringName) -> String: return NxBasics.card(b, start[1]).name))
-		t += _nodes(NxContent.own_nodes(sp).filter(func(n: Dictionary) -> bool: return n.id != NxContent.MASTERY_IDS[1] or sp.element == &""))
+		t += _nodes(NxContent.own_nodes(sp).filter(func(n: Dictionary) -> bool: return n.id != NxContent.MASTERY_IDS[1]))
 	return t
 
 
@@ -422,11 +424,13 @@ static func _growth() -> String:
 ## What one monster alone has, and the cards of the pools that are no basic skill.
 static func _own_things() -> String:
 	var rows: Array = []
-	for id in NxContent.species_ids():
+	for id in NxContent.shown_ids():
 		var sp := NxContent.species(id)
 		var c := NxContent.own_card(sp)
+		if c.is_empty():
+			continue
 		rows.append(["[b]%s[/b]" % c.name, BattleTerms.marked(BattleTerms.skill_word(c)), sp.display_name, SkillSigns.text(c.category), BattleTerms.card_text(c, true)])
-	var t := "What a monster begins with and no other has: a card or a passive. Its upgrades and its mastery stand with the monster.\n" + _head("The own things") + _table(["Name", "Word", "Whose", "Signs", "What it does"], rows)
+	var t := "What a monster begins with and no other has, where it has such a thing: a card or a passive. Its upgrades and its mastery stand with the monster.\n" + _head("The own things") + _table(["Name", "Word", "Whose", "Signs", "What it does"], rows)
 	rows = []
 	for id in NxContent.kin_ids() + NxContent.element_ids():
 		var p := NxContent.tree(id)
@@ -449,7 +453,7 @@ static func _upgraded_shapes() -> Dictionary:
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
 		var own := NxContent.own_card(sp)
-		if own.kind == &"passive":
+		if own.get("kind", &"passive") == &"passive":
 			continue
 		var nodes := NxContent.own_nodes(sp).filter(func(n: Dictionary) -> bool: return n.id != NxContent.MASTERY_IDS[1]).map(NxDrawnTree._entry.bind("own", sp.signature))
 		for taken: Array in nodes.map(func(e: Dictionary) -> Array: return [e]) + [nodes]:
@@ -487,8 +491,9 @@ static func _shapes() -> String:
 ## The own things and the cards of the pools.
 static func _in_use() -> Array[StringName]:
 	var out: Array[StringName] = []
-	for id in NxContent.species_ids():
-		out.append(NxContent.species(id).signature)
+	for id in NxContent.shown_ids():
+		if NxContent.species(id).signature != &"":
+			out.append(NxContent.species(id).signature)
 	for id in NxContent.kin_ids() + NxContent.element_ids():
 		out.append_array(NxContent.tree(id).cards)
 		out.append_array(NxContent.tree(id).masteries.filter(func(m: Dictionary) -> bool: return m.get("effect", "") == "learn").map(func(m: Dictionary) -> StringName: return StringName(m.value)))
@@ -509,7 +514,7 @@ static func _passives() -> Array:
 				out[StringName(m.value)] = true
 	for id in NxContent.species_ids():
 		var sp := NxContent.species(id)
-		out[StringName(NxContent.skill(sp.signature).gives.get("trait", ""))] = true
+		out[StringName(NxContent.own_card(sp).get("gives", {}).get("trait", ""))] = true
 		for n in NxContent.own_nodes(sp):
 			for part: Dictionary in [n] + n.get("more", []):
 				if part.effect == "trait":

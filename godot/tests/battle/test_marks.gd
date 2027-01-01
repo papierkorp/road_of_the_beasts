@@ -218,7 +218,7 @@ func test_flora() -> void:
 	_same(_b(x).hp, 5, "Rooted II: from another own Copy")
 	x = _board([_card(&"move", &"kin_flora")], Vector2i(0, 0))
 	_a(x).pos = Vector2i(0, 3)
-	_same(x.picks(_a(x), _a(x).skills[0], N), [Vector2i(0, 3), Vector2i(3, 6)] as Array[Vector2i], "Rooted Move, where it may begin")
+	_same(x.picks(_a(x), _a(x).skills[0]), [Vector2i(0, 3), Vector2i(3, 6)] as Array[Vector2i], "Rooted Move, where it may begin")
 	_use(x, Vector2i(3, 6))
 	_same(_a(x).pos, Vector2i(3, 4), "Rooted Move")
 	x = _board([_card(&"surge", &"kin_flora")])
@@ -251,7 +251,7 @@ func test_spirit() -> void:
 	x = _board([_card(&"move", &"kin_spirit", {&"kin_spirit": ["Passage"]})], Vector2i(0, 0))
 	_a(x).pos = Vector2i(0, 3)
 	_use(x, Vector2i(3, 6))
-	_same([_a(x).pos, x.picks(_a(x), _a(x).skills[0], N).size()], [Vector2i(3, 4), 0], "Passage, once a battle")
+	_same([_a(x).pos, x.picks(_a(x), _a(x).skills[0]).size()], [Vector2i(3, 4), 0], "Passage, once a battle")
 
 
 func test_swarm_uses_its_cards_more_than_once() -> void:
@@ -348,16 +348,17 @@ func test_water() -> void:
 	var x := _board([_card(&"move", &"elem_water", {&"elem_water": ["Flowing II"]})], Vector2i(0, 0))
 	_use(x)
 	_same([x.ground(Vector2i(3, 4)), x.ground(Vector2i(3, 3))], [NxBattle.FLOW_N, NxBattle.FLOW_N], "Flowing II")
-	x = _board([_card(&"move", &"elem_water", {&"elem_water": ["Ride"]})], Vector2i(0, 0))
-	x.terrain[x._at(Vector2i(3, 3))] = NxBattle.FLOW_N
+	x = _board([_card(&"move", &"elem_water")], Vector2i(0, 0))
+	x.terrain[x._at(Vector2i(3, 3))] = NxBattle.FLOW_E             # a run ends on a Flow that takes it in, and goes along
+	_same(x.preview(0, N).units[2].pos, Vector2i(4, 3), "a Move onto a Flow, seen before")
 	_use(x)
-	_same(_a(x).pos, Vector2i(3, 1), "Ride")
+	_same(_a(x).pos, Vector2i(4, 3), "a Move onto a Flow")
 
 
 func test_earth() -> void:
 	for b: StringName in [&"strike", &"surge", &"push", &"pull"]:
 		var x := _board([_card(b, &"elem_earth")], Vector2i(3, 2) if b == &"pull" else Vector2i(3, 3))
-		_same(x.picks(_a(x), _a(x).skills[0], N).size(), 3 if b != &"pull" else 4, "Walling %s, where" % b)
+		_same(x.picks(_a(x), _a(x).skills[0]).size(), 3 if b != &"pull" else 4, "Walling %s, where" % b)
 		_use(x, Vector2i(4, 4))
 		_same([x.ground(Vector2i(4, 4)), _blocks(x)], [NxBattle.BLOCK, 1], "Walling %s" % b)
 	var x := _board([_card(&"push", &"elem_earth", {&"elem_earth": ["Walling II"]})])
@@ -539,7 +540,7 @@ func test_every_mastery_changes_what_it_says() -> void:
 				var plain := NxBuild.unit(sp[pool], 4, [], start)
 				var with := NxBuild.unit(sp[pool], 4, [entry], start)
 				var k: int = plain.skills.size() - 1
-				if m.name in ["Maelstrom", "Storm"] and plain.skills[k].push == 0 or m.name in ["One Root", "Ghost Walk"]:      # nothing to add to here
+				if m.name in ["Maelstrom", "Storm", "Event Horizon"] and plain.skills[k].push == 0 or m.name in ["One Root", "Ghost Walk"]:      # nothing to add to here
 					continue
 				assert_str(BattleTerms.card_text(with.skills[k])).override_failure_message("%s does nothing for %s" % [m.name, plain.skills[k].name]).is_not_equal(BattleTerms.card_text(plain.skills[k]))
 	var card := func(id: StringName, pool: StringName, name: String, b: StringName) -> Dictionary:
@@ -561,19 +562,6 @@ func test_every_mastery_changes_what_it_says() -> void:
 		_a(x).ward = false
 		NxMarks._give(x, _a(x), _a(x).skills[0])
 		assert_bool(_a(x).ward).is_true()
-
-
-## What one monster has of its own works with the marks of its Kin and its Element: the Barbs of Metal, the Trading of Spirit.
-func test_impale_and_bewitch_go_with_the_marks() -> void:
-	var x := _board([_card(&"surge", &"elem_metal", {&"elem_metal": ["Barbs"]})], Vector2i(3, 3), Vector2i(-1, -1), [&"impale", &"impalehold"])
-	_use(x)
-	assert_bool(x.active() == _b(x)).is_true()
-	x.step(N)                                                      # out of the squares that wait
-	_same([_b(x).hp, _b(x).held], [5, 1], "Impale")
-	for basic: StringName in [&"strike", &"move"]:
-		x = _board([_card(basic, &"kin_spirit")], Vector2i(3, 3), Vector2i(-1, -1), [&"bewitch", &"witchstep", &"witchsteal"])
-		_use(x)
-		_same([_a(x).pos, _b(x).pos, _b(x).held, _b(x).boost, _a(x).free_steps], [Vector2i(3, 3), Vector2i(3, 4), 1, -1, 1], "Bewitch, %s" % basic)
 
 
 # ---------------------------------------------------------------- own Statues moved by a mastery
@@ -617,21 +605,6 @@ func test_moves_take_an_own_statue_along_or_push_it() -> void:
 	var was := x.units[0].pos
 	_use(x)
 	_same(x.units[0].pos, was + NxBattle.DIRS[N], "Shoving Move")
-
-
-## Wandering Pearl: pushed and pulled by every own skill, by none of the enemy's.
-func test_wandering_pearl_is_moved_by_its_own_side_alone() -> void:
-	assert_str(NxContent.species(&"boulderclam").masteries[0].name).is_equal("Wandering Pearl")
-	for side in 2:
-		for card: Dictionary in [_card(&"push", &"kin_stone"), _card(&"pull", &"kin_aquatic"), _card(&"strike", &"kin_stone"), _card(&"move", &"kin_stone")]:
-			var x := _board([card], Vector2i(6, 0))
-			x.units[1].pos = Vector2i(6, 6)
-			var st: NxUnit = x.units[side]
-			st.mould.statue_moves = true
-			var at := Vector2i(3, 2) if card.basic == &"pull" else Vector2i(3, 3 - (int(card.reach) if card.basic == &"move" else 0))
-			st.pos = at
-			_use(x)
-			_same(st.pos != at, side == 0, "%s, side %d" % [card.name, side])
 
 
 func test_the_ai_saves_its_statue_by_such_a_mastery() -> void:

@@ -15,4 +15,4 @@ signature = &"roar"
 speed = 49
 first = &"strike"
 first_mark = &"kin"
-masteries = Array[Dictionary]([{"name": "Terrible Roar", "effect": "twist", "value": "shake"}, {"name": "Battle Cry", "effect": "trait", "value": "eager"}])
+masteries = Array[Dictionary]([{"name": "Terrible Roar", "effect": "announce", "value": {"far": 1, "push": 2}}, {"name": "Battle Cry", "effect": "trait", "value": "eager"}])

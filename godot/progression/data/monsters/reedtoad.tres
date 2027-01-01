@@ -15,4 +15,4 @@ signature = &"spawn"
 speed = 37
 first = &"strike"
 first_mark = &"elem"
-masteries = Array[Dictionary]([{"name": "Swallow", "effect": "learn", "value": "tonguesnap"}, {"name": "Great Spawn", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])
+masteries = Array[Dictionary]([{"name": "Great Spawn", "effect": "copies", "value": 1, "more": [{"effect": "trait", "value": "eager"}]}])

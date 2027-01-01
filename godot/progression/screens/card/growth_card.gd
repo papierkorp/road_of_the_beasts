@@ -358,7 +358,7 @@ func _stats(parent: Control, g: Dictionary) -> void:
 	parent.add_child(UiTheme.label("%d HP · %d AP · %d Power\n%d Movement · %d Speed" % [u.max_hp, u.max_ap, u.power, u.movement, u.speed], UiTheme.TEXT_SIZE, UiTheme.TEXT, true))
 	parent.add_child(UiTheme.title("In battle", 24))
 	var own := NxContent.own_card(NxContent.species(g.species))
-	for c in ([own] if own.kind == &"passive" else []) + u.skills:      # an own thing that is no card stands here too
+	for c in ([own] if own.get("kind", &"") == &"passive" else []) + u.skills:      # an own thing that is no card stands here too
 		var skill := UiTheme.label(BattleTerms.skill_name(c) + (" · its own" if c.has("own") else ""), UiTheme.TEXT_SIZE, UiTheme.TEXT, true)
 		skill.mouse_filter = Control.MOUSE_FILTER_STOP
 		skill.tooltip_text = "\n".join([CardLines.text(c)] + c.get("sources", []))
@@ -369,7 +369,7 @@ func _stats(parent: Control, g: Dictionary) -> void:
 		mastery.tooltip_text = its.text
 		parent.add_child(mastery)
 	for id in CardLines.free_traits(u):
-		if own.gives.get("trait", "") == String(id):
+		if own.get("gives", {}).get("trait", "") == String(id):
 			continue
 		var trait_label := UiTheme.label(BattleTerms.TRAITS[id][0], UiTheme.SMALL, UiTheme.GOOD, true)
 		trait_label.mouse_filter = Control.MOUSE_FILTER_STOP

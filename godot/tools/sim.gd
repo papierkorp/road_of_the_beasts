@@ -34,7 +34,7 @@ extends SceneTree
 #   chooses anew; the tree is one that serves both sides. `take=x: ban=:x` sets a monster with x against itself without.
 #   give=what+what    what one side gets on top, for nothing; the side changes with every battle, and the row says
 #                     how often it won. `hp:1` `ap:1` `movement:1` `speed:10` `copies:1` `copy_rounds:-1` `power:1`
-#                     (a number added to the monster) · `flag:statue_moves` · `trait:<name>` ·
+#                     (a number added to the monster) · `trait:<name>` ·
 #                     `skill:<id>` (a skill on top) ·
 #                     `instant:1`, `announced:2` (damage of all such skills)
 #   both=what+what    the same gifts, to both sides in every battle: a way to try another base value
@@ -360,7 +360,7 @@ func _initialize() -> void:
 
 ## Whether a monster carries an announced attack that can hit a guarded Statue.
 static func _strikes_statues(u: NxUnit) -> bool:
-	return u.skills.any(func(c: Dictionary) -> bool: return c.kind in [&"surge", &"leap"] and int(c.damage) > 0)
+	return u.skills.any(func(c: Dictionary) -> bool: return c.kind == &"surge" and int(c.damage) > 0)
 
 
 func _count(tally: Dictionary, group: String, key: String, won: int, rounds: int) -> void:
@@ -501,13 +501,12 @@ func _give(u: NxUnit, g: String) -> void:
 		"speed": u.speed += int(value)
 		"copy_rounds": u.copy_rounds = maxi(1, u.copy_rounds + int(value))
 		"copies", "power": u.set(what, int(u.get(what)) + int(value))
-		"flag": u.set(value, true)
 		"trait": u.traits.append(StringName(value))
 		"skill": u.skills.append(NxContent.card(StringName(value)))
 		"instant", "announced":
 			for c in u.skills:
 				var instant: bool = c.kind == &"strike" or c.kind == &"dash"
-				var announced: bool = c.kind == &"surge" or c.kind == &"leap"
+				var announced: bool = c.kind == &"surge"
 				if c.damage > 0 and ((what == "instant" and instant) or (what == "announced" and announced)):
 					c.damage += int(value)
 		_: push_error("sim: unknown gift %s" % g)

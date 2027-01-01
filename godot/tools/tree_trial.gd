@@ -109,10 +109,11 @@ func _measure(sp: NxMonster, count: int) -> Array:
 		kinds[ids] = true
 		for kind: String in number:
 			number[kind].append(builds.chance[k].filter(func(e: Dictionary) -> bool: return e.kind == kind).size())
-	var sig := NxContent.skill(sp.signature).kind == &"passive"
+	var sig: bool = NxContent.own_card(sp).get("kind", &"") == &"passive"
+	var start := NxBuild.unit(sp).skills.size()
 	var mean := func(l: Array) -> float: return l.reduce(func(s: float, v: int) -> float: return s + v, 0.0) / l.size()
 	var row := [same / pairs * 100, apart.copies / pairs, apart.statues / pairs, apart.chance / pairs, within / count, float(kinds.size()), stats / pairs, groups / pairs,
-			mean.call(number.passive) + int(sig), float(number.passive.max() + int(sig)), mean.call(number.active) + 2 + int(not sig), float(number.active.max() + 2 + int(not sig))]
+			mean.call(number.passive) + int(sig), float(number.passive.max() + int(sig)), mean.call(number.active) + start, float(number.active.max() + start)]
 	print("ROW | %s%s | %s" % [sp.display_name, " (body)" if sig else "", " | ".join(row.map(func(v: float) -> String: return "%.1f" % v))])
 	return row
 

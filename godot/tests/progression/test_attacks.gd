@@ -60,7 +60,9 @@ func test_what_belongs_to_the_own_things_is_in_no_pool() -> void:
 func test_own_attacks_begin_like_the_basic_ones() -> void:
 	for id in NxContent.species_ids():
 		var c := NxContent.own_card(NxContent.species(id))
-		if NxContent.hits_at_once(c) and not NxBattle.past_cap(c):
+		if c.is_empty():
+			continue
+		if NxContent.hits_at_once(c):
 			assert_int(c.damage).override_failure_message(id).is_equal(1)
-		elif c.kind in [&"surge", &"leap"]:
+		elif c.kind == &"surge":
 			assert_int(c.damage).override_failure_message(id).is_between(1, 2)

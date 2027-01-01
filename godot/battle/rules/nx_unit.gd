@@ -29,8 +29,6 @@ var pace := 0
 var pace_next := 0
 ## AP it gets on top at the start of its next turn; below 0: stolen from it.
 var boost := 0
-## Long Stride, Aloft: so many more squares the step it has paid for carries.
-var stride := 0
 var pos := Vector2i.ZERO
 var alive := true
 ## Held: 1 from the moment a skill holds it, 2 during its next turn, in which it cannot step, 3 from then until
@@ -64,14 +62,14 @@ var haste := 0
 var haste_next := 0
 ## Steps its own skill is wider for the rest of the battle (`grows`).
 var grown := 0
-## Sizes its Surge is larger for the rest of the battle (Forked Crown), and what its next one has besides: sizes larger
-## by a mark.
-var bloomed := 0
+## Sizes its next attack is larger by a mark.
 var stoked := 0
+## What it does to enemy Copies as it announces an attack, whichever (`NxSkill.announces`).
+var announces := {}
+## What it does to who fells it as it falls: {damage: so much · home: 1, back to its Statue · onto: 1, onto the square of the fallen}.
+var felled := {}
 ## Until its next turn an enemy Copy that comes onto a square beside it takes so much damage (Thorns, Quills).
 var bristling := 0
-## HP it has got by announcing the attack of Wood.
-var sapped := 0
 ## Nothing moves it until its next turn begins (Root).
 var fast := false
 ## Where its next skill goes out from (Take Root): the index of an own Copy or its Statue; -1: from itself.
@@ -90,21 +88,14 @@ var robbed := false
 var chased := false
 ## Squares it has stepped in this turn.
 var walked := 0
-## A Copy that was swallowed: the index of who holds it and the round it comes back at the latest; -1: it is not.
-var inside := -1
-var out_at := 0
-## What its body has counted (`NxBattle`, bodies): what it gained in its life and what it did in this turn.
-var gained := {}
 ## A Statue: the squares its Copies fell on and which wait for the next ones (Brood), the Copies it has lost, and the
 ## skills its Copies may use no more in this battle.
 var graves: Array[Vector2i] = []
-## A Statue with Ashes whose last Copy has fallen: the next it calls has 1 AP more.
-var ashes := false
 var lost := 0
 var spent: Array[StringName] = []
 ## The masteries of its monster, for the texts alone: {name, text, traits: the passives it has by them}.
 var masteries: Array[Dictionary] = []
-## A Statue: the goal of its monster. It has no turn, is not moved (but by the Plinth), calls the Copies of its monster and
+## A Statue: the goal of its monster. It has no turn, is moved by its own side alone and only with a mastery, calls the Copies of its monster and
 ## falls when its Power is gone.
 var statue := false
 ## A Copy: the index of the Statue that called it; -1 for a Statue and for a mould.
@@ -119,10 +110,6 @@ var next_copy := 0
 var copies := 1
 var copy_rounds := 2
 var power := 1
-## The Plinth: its own side can push and pull its Statue, 1 square per action.
-var statue_moves := false
-
-
 func clone() -> NxUnit:
 	return copy_to(NxUnit.new())
 
@@ -147,7 +134,6 @@ func copy_to(u: NxUnit) -> NxUnit:
 	u.pace = pace
 	u.pace_next = pace_next
 	u.boost = boost
-	u.stride = stride
 	u.pos = pos
 	u.alive = alive
 	u.free_steps = free_steps
@@ -156,6 +142,8 @@ func copy_to(u: NxUnit) -> NxUnit:
 	u.traits = traits            # never changed during a battle
 	u.skills = skills          # never changed during a battle
 	u.masteries = masteries    # never changed during a battle
+	u.announces = announces    # never changed during a battle
+	u.felled = felled          # never changed during a battle
 	if not (used.is_empty() and u.used.is_empty()):
 		u.used = used.duplicate()
 	if not (pending.is_empty() and u.pending.is_empty()):
@@ -173,14 +161,11 @@ func copy_to(u: NxUnit) -> NxUnit:
 	u.copies = copies
 	u.copy_rounds = copy_rounds
 	u.power = power
-	u.statue_moves = statue_moves
 	u.haste = haste
 	u.haste_next = haste_next
 	u.grown = grown
-	u.bloomed = bloomed
 	u.stoked = stoked
 	u.bristling = bristling
-	u.sapped = sapped
 	u.fast = fast
 	u.via = via
 	u.sprout = sprout
@@ -190,14 +175,9 @@ func copy_to(u: NxUnit) -> NxUnit:
 	u.robbed = robbed
 	u.chased = chased
 	u.walked = walked
-	u.inside = inside
-	u.out_at = out_at
 	if not (graves.is_empty() and u.graves.is_empty()):
 		u.graves = graves.duplicate()
-	u.ashes = ashes
 	u.lost = lost
 	if not (spent.is_empty() and u.spent.is_empty()):
 		u.spent = spent.duplicate()
-	if not (gained.is_empty() and u.gained.is_empty()):
-		u.gained = gained.duplicate()
 	return u

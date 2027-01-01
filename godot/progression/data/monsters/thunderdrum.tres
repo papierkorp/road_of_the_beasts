@@ -15,4 +15,4 @@ signature = &"shockwave"
 speed = 37
 first = &"surge"
 first_mark = &"elem"
-masteries = Array[Dictionary]([{"name": "Answering Drum", "effect": "trait", "value": "shockstatue"}, {"name": "Drumbeat", "effect": "trait", "value": "relentless"}])
+masteries = Array[Dictionary]([{"name": "Answering Drum", "effect": "announce", "value": {"statue": 1}}, {"name": "Drumbeat", "effect": "trait", "value": "relentless"}])

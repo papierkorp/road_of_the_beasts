@@ -26,16 +26,16 @@ func test_every_skill_of_the_game_has_facts_and_short_lines() -> void:
 	rng.seed = 7
 	for id in NxContent.species_ids():
 		var cards := NxBuild.monster(Growth.random_monster(id, 12, rng)).skills
-		for c: Dictionary in cards + ([NxContent.card(NxContent.species(id).signature)] as Array[Dictionary]):
+		for c: Dictionary in cards + ([NxContent.own_card(NxContent.species(id))] as Array[Dictionary] if NxContent.species(id).signature != &"" else []):
 			_fits(c.name, CardLines.facts(c))
 			for line in CardLines.extras(c):
 				_fits(c.name, line)
 				assert_bool(line.contains("{") or line.contains("%")).override_failure_message(line).is_false()
-			if not c.kind in [&"strike", &"surge", &"dash", &"leap", &"jump", &"terrain", &"tide", &"passive", &"move"]:
+			if not c.kind in [&"strike", &"surge", &"dash", &"terrain", &"tide", &"passive", &"move"]:
 				assert_bool(CardLines.KINDS.has(c.kind)).override_failure_message(c.kind).is_true()
 
 
 func test_the_facts_stand_in_one_order() -> void:
-	var c := {kind = &"surge", cost = 2, damage = 3, push = 1, shape = &"wide", reach = 0, hits = 2, also = &"flowon", speed = -2}
-	assert_str(CardLines.text(c)).is_equal("2 AP · announced · 3 dmg · 2 Power · push 1 · 3×2 ahead\n   + leaves Flows the way it faces\n   + −2 Speed")
+	var c := {kind = &"surge", cost = 2, damage = 3, push = 1, shape = &"wide", reach = 0, hits = 2, also = &"hold", speed = -2}
+	assert_str(CardLines.text(c)).is_equal("2 AP · announced · 3 dmg · 2 Power · push 1 · 3×2 ahead\n   + enemies hit are held\n   + −2 Speed")
 	assert_str(CardLines.text(NxContent.card(&"nourish"))).is_equal("2 AP · 2× a battle\n   + every other own Copy +1 HP, for good")

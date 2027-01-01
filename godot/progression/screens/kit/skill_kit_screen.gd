@@ -115,10 +115,9 @@ func _upgrade(row: Control, pool: StringName, up: Dictionary) -> Button:
 ## An own thing: whose it is, its own upgrades, and every part of it to set by hand.
 func _fill_own() -> void:
 	var ids: Array[StringName] = [&""]
-	ids.append_array(NxContent.TEST_SET)
-	ids.append_array(NxContent.species_ids().filter(func(id: StringName) -> bool: return not NxContent.TEST_SET.has(id)))
+	ids.append_array(NxContent.shown_ids().filter(func(id: StringName) -> bool: return NxContent.species(id).signature != &""))
 	var row := _row("Begin with")
-	_list(row, ids.map(func(id: StringName) -> String: return "a blank card" if id == &"" else "%s · %s" % [NxContent.skill(NxContent.species(id).signature).display_name, NxContent.species(id).display_name]),
+	_list(row, ids.map(func(id: StringName) -> String: return "a blank card" if id == &"" else "%s · %s" % [NxContent.own_skill(NxContent.species(id)).display_name, NxContent.species(id).display_name]),
 			ids.find(state.species), func(k: int) -> void: show_state(SkillKit.start(SkillKit.OWN).merged({species = ids[k]}, true)))
 	var nodes := SkillKit.own_nodes(state)
 	if not nodes.is_empty():

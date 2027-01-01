@@ -341,6 +341,7 @@ func _make_monster(u: NxUnit) -> Node2D:
 	var plate := Node2D.new()
 	plate.name = "Plate"
 	plate.z_index = 20
+	plate.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	plate.draw.connect(_draw_plate.bind(plate, u))
 	root.add_child(plate)
 	_stage.add_child(root)
@@ -469,7 +470,20 @@ func _draw_plate(n: Node2D, u: NxUnit) -> void:
 	var hw := _font.get_string_size(hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs).x
 	n.draw_string_outline(_font, Vector2(bar.get_center().x - hw / 2.0, y + bar.size.y - 1), hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs, 5, Color(UiTheme.PAPER_LIGHT, 0.9))
 	n.draw_string(_font, Vector2(bar.get_center().x - hw / 2.0, y + bar.size.y - 1), hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs, UiTheme.INK)
+	if not u.felled.is_empty():
+		_draw_felled(n, u, y)
 	_draw_aim_mark(n, u, _y(0.15))
+
+
+## It does something to who fells it: the sign of that on a red seal over the end of its HP. Its card says what.
+func _draw_felled(n: Node2D, u: NxUnit, y: float) -> void:
+	var at := Vector2(_t * 0.36, y - _t * 0.1)
+	n.draw_circle(at, _t * 0.13, UiTheme.INK)
+	n.draw_circle(at, _t * 0.115, UiTheme.CINNABAR)
+	var sign := BattleTerms.sign_icon(BattleTerms.felled_sign(u.felled))
+	if not _art.has(sign):                    # kept here: what is drawn holds no picture alive
+		_art[sign] = UiTheme.icon(sign)
+	n.draw_texture_rect(_art[sign], Rect2(at - Vector2.ONE * _t * 0.085, Vector2.ONE * _t * 0.17), false, UiTheme.PAPER_LIGHT)
 
 
 ## The tag at the head of the HP; says how wide it is.
@@ -503,7 +517,7 @@ static func _how(e: Dictionary) -> StringName:
 	var kind: StringName = e.get("kind", &"")
 	if e.type == "resolve" or kind in [&"strike", &"dash"] + BattleTerms.BOARD_KINDS:
 		return &"attack"
-	if e.type == "announce" and kind in [&"surge", &"leap"]:
+	if e.type == "announce" and kind == &"surge":
 		return &"charge"
 	return &"cast"
 
@@ -714,14 +728,23 @@ func _light(r: Rect2, color: Color) -> void:
 		draw_dashed_line(corners[k], corners[(k + 1) % 4], color, _t * 0.04, _t * 0.11)
 
 
-## The way a Flow will lie, at the side it points to.
-func _arrow(r: Rect2, d: Vector2, color: Color) -> void:
-	var tip := r.get_center() + d * _t * 0.42
-	var side := Vector2(-d.y, d.x) * _t * 0.13
-	var head := PackedVector2Array([tip, tip - d * _t * 0.16 + side, tip - d * _t * 0.16 - side])
-	draw_colored_polygon(head, color)
-	head.append(tip)
-	draw_polyline(head, UiTheme.INK, 1.5, true)
+## Where Flows carry on who comes onto the first square of `way`: a line over their squares to the last one.
+func _draw_drift(way: Array) -> void:
+	if way.size() < 2:
+		return
+	var line := PackedVector2Array()
+	for c: Vector2i in way:
+		line.append(_centre(c))
+	var d := line[-2].direction_to(line[-1])
+	line[0] += line[0].direction_to(line[1]) * _t * 0.16
+	line[-1] -= d * _t * 0.1
+	var side := Vector2(-d.y, d.x) * _t * 0.12
+	var head := PackedVector2Array([line[-1] + d * _t * 0.16, line[-1] - d * _t * 0.04 + side, line[-1] - d * _t * 0.04 - side])
+	for pen: Array in [[UiTheme.INK, 0.1], [UiTheme.OCHRE.lightened(0.35), 0.055]]:
+		draw_polyline(line, pen[0], _t * pen[1], true)
+	draw_colored_polygon(head, UiTheme.OCHRE.lightened(0.35))
+	head.append(head[0])
+	draw_polyline(head, UiTheme.INK, 2.0, true)
 
 
 ## A Copy with its own attack takes priority over attacks passing through its square.
@@ -744,7 +767,6 @@ func _draw() -> void:
 		return
 	# the plate the squares lie on
 	var n := NxBattle.SIZE
-	var arrows := {}                         # the way a Flow will lie that an attack leaves
 	var lights := [{}, {}]                   # light marks: Copies alone, 1 damage
 	var threats := [{}, {}]
 	var dimmed := [{}, {}]
@@ -763,9 +785,6 @@ func _draw() -> void:
 				text += "»" if int(card.push) > 0 else "«"
 			for c in battle.pending_area(u):
 				threats[u.side][c] = (threats[u.side][c] + "+" + text) if threats[u.side].has(c) else text
-			if card.also in [&"flowon", &"flow"]:
-				for c in battle.flow_cells(u, card, int(u.pending.dir)):
-					arrows[c] = [Vector2(NxBattle.DIRS[int(u.pending.dir) if card.also == &"flowon" else (int(u.pending.dir) + 2) % 4]), UiTheme.SIDE[u.side]]
 			for c in battle.pending_light(u):
 				lights[u.side][c] = maxi(lights[u.side].get(c, 0), NxBattle.LIGHT_DAMAGE)
 	for bolt in battle.bolts:
@@ -818,8 +837,6 @@ func _draw() -> void:
 				draw_rect(stamp, Color(UiTheme.CINNABAR, 0.16))
 				draw_rect(stamp, Color(UiTheme.CINNABAR, 0.9), false, maxf(2.0, _t * 0.035))
 				draw_arc(r.get_center(), _t * 0.3, 0.0, TAU, 40, Color(UiTheme.CINNABAR, 0.8), maxf(2.0, _t * 0.03), true)
-			if arrows.has(p):
-				_arrow(r, arrows[p][0], Color(arrows[p][1], 0.9))
 			if steps.has(p):
 				if battle.statue_at(p) != null:      # before the Statue, not behind it
 					_dots.append(p)
@@ -838,6 +855,10 @@ func _draw() -> void:
 				_notes[p] = [note, note_color, steps.has(p)]
 	_draw_ties()
 	_draw_ways()
+	for p: Vector2i in steps:
+		_draw_drift([p] + steps[p].get("drift", []))
+	for way: Array in aim.get("drifts", []):
+		_draw_drift(way)
 	var moves: Dictionary = aim.get("moves", {})
 	for i: int in moves:
 		draw_set_transform(_stand(moves[i]), 0.0, Vector2(1.0, 0.5))

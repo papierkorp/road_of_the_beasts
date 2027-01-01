@@ -13,6 +13,6 @@ damage = 1
 push = 0
 shape = &"ring"
 reach = 0
-also = &"turnround"
+announces = {"turn": 1}
 own_surge = true
 upgrades = Array[Dictionary]([{"name": "Thieving Stolen Mask", "effect": "twist", "value": "pilfer"}, {"name": "Drifting Stolen Mask", "effect": "twist", "value": "glide", "speed": 1}])

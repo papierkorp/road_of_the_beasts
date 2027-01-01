@@ -1906,3 +1906,151 @@ Chosen in a tree at rank 12 (taken against offered and not): Power 53 to 46, AP 
 - **Strike or Surge at the start, and whose mark is on it, makes no difference in wins.**
 
 **Limits:** with about 200 comparisons some lie outside their range by chance; single upgrades and masteries have 30 to 100 monsters and are not reported but for the two above. The AI values no Flow or Block as such, so Flowing and Walling may be worth more to a player, and it does not plan with its partners (Sending, Relay). Nobody has played it. Indications only.
+
+## S092 · 2027-01-01 · Weaker start, stronger Strikes, why Surges miss, the body entries, a second Copy with a price
+
+**Asked for by the user:** the start with 1 Power and with 1 HP, Strikes of 2 damage, whether Surges miss because their area is smaller or because there are more ways to get away, and the new steps of the body. 2 to 4 rounds are not an aim that must be met.
+
+**Setup:** commit 21212948 in a copy outside the repository; lines added that count, no rule or number of the build changed but by the options of `tools/sim.gd`. Ten battles with the seeds of the first cell were also fought by the untouched build: the same result. Three against three on 7 × 7, all species, tamers at random, AI free and Hard on both sides, lost with the last Statue. No ⌂ entries. Cells of the start: choices by the two ways, the same seeds for all cells of a rank. Other rows: start 2 HP, 2 Power, Strike 1. ± is twice the standard error, a draw counts half. About 80 minutes, 28 processes, 5,400 battles. Shortened for time: rank 6 with three cells of 80 battles.
+
+**Start and Strike** (“2 / 1 / 2” is 2 HP, 1 Power, Strikes of 2; `strike=` also raises the own attacks at once):
+
+| Rank | HP / Power / Strike | Battles | Mean rounds | Under 3 | Over 5 | Draws | Ended by the edge | A Copy came back in | The side acting first won |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 2 / 2 / 1 | 160 | 7.18 ± 0.25 | 0 | 129 | 40 | 46 | 96 | 49 ± 7 |
+| 0 | 2 / 1 / 1 | 160 | 5.61 ± 0.29 | 1 | 78 | 14 | 14 | 0 | 50 ± 8 |
+| 0 | 1 / 1 / 1 | 160 | 4.73 ± 0.29 | 12 | 48 | 10 | 11 | 0 | 48 ± 8 |
+| 0 | 2 / 2 / 2 | 160 | 6.86 ± 0.27 | 0 | 120 | 35 | 40 | 130 | 62 ± 7 |
+| 0 | 2 / 1 / 2 | 160 | 4.62 ± 0.28 | 12 | 43 | 5 | 7 | 0 | 50 ± 8 |
+| 0 | 1 / 1 / 2 | 160 | 4.56 ± 0.28 | 13 | 39 | 9 | 10 | 0 | 48 ± 8 |
+| 3 | 2 / 2 / 1 | 160 | 7.00 ± 0.28 | 0 | 123 | 36 | 41 | 90 | 51 ± 7 |
+| 3 | 2 / 1 / 1 | 160 | 5.31 ± 0.30 | 6 | 69 | 12 | 13 | 35 | 46 ± 8 |
+| 3 | 1 / 1 / 1 | 160 | 5.03 ± 0.30 | 8 | 55 | 10 | 14 | 8 | 49 ± 8 |
+| 3 | 2 / 2 / 2 | 160 | 6.88 ± 0.24 | 0 | 124 | 27 | 33 | 120 | 61 ± 7 |
+| 3 | 2 / 1 / 2 | 160 | 5.12 ± 0.29 | 12 | 57 | 11 | 10 | 38 | 53 ± 8 |
+| 3 | 1 / 1 / 2 | 160 | 5.09 ± 0.30 | 5 | 59 | 12 | 15 | 14 | 53 ± 8 |
+| 6 | 2 / 2 / 1 | 80 | 6.56 ± 0.37 | 0 | 55 | 14 | 17 | 31 | 45 ± 10 |
+| 6 | 2 / 1 / 1 | 80 | 5.62 ± 0.40 | 1 | 43 | 7 | 6 | 16 | 42 ± 11 |
+| 6 | 2 / 1 / 2 | 80 | 4.96 ± 0.42 | 5 | 27 | 5 | 6 | 26 | 48 ± 11 |
+| 12 | 2 / 2 / 1 | 160 | 6.10 ± 0.33 | 8 | 96 | 24 | 26 | 75 | 52 ± 7 |
+| 12 | 2 / 1 / 1 | 160 | 5.81 ± 0.34 | 7 | 79 | 22 | 26 | 52 | 54 ± 7 |
+| 12 | 1 / 1 / 1 | 160 | 5.92 ± 0.35 | 8 | 91 | 22 | 26 | 61 | 53 ± 7 |
+| 12 | 2 / 2 / 2 | 160 | 5.34 ± 0.31 | 13 | 72 | 10 | 13 | 86 | 64 ± 7 |
+| 12 | 2 / 1 / 2 | 160 | 5.25 ± 0.36 | 22 | 66 | 15 | 21 | 62 | 63 ± 7 |
+| 12 | 1 / 1 / 2 | 160 | 5.04 ± 0.35 | 19 | 62 | 13 | 16 | 60 | 59 ± 7 |
+
+“Won in the end”: of the decided battles, those won by the side that had lost the first Copy or the first Power. Strikes: cards `strike_…` alone. Damage: HP taken from Copies by Strikes, Pushes and Pulls (they count as one kind), of 100.
+
+| Rank | HP / Power / Strike | Power taken: announced / fallen Copies / exposed / edge (of 100) | Won in the end after the first lost Copy | After the first lost Power | Uses a Strike card | Strikes unused (of 100) | Surges unused (of 100) | Damage |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 2 / 2 / 1 | 43 / 33 / 7 / 17 | 29 of 115 | 32 of 120 | 1.3 | 32 | 20 | 52 |
+| 0 | 2 / 1 / 1 | 46 / 47 / 0 / 6 | 29 of 125 | 29 of 146 | 0.9 | 45 | 33 | 53 |
+| 0 | 1 / 1 / 1 | 26 / 70 / 0 / 4 | 36 of 147 | 33 of 150 | 0.7 | 53 | 51 | 64 |
+| 0 | 2 / 2 / 2 | 29 / 51 / 8 / 11 | 26 of 124 | 26 of 125 | 1.3 | 35 | 29 | 66 |
+| 0 | 2 / 1 / 2 | 29 / 69 / 0 / 3 | 26 of 149 | 28 of 155 | 0.8 | 49 | 52 | 70 |
+| 0 | 1 / 1 / 2 | 25 / 71 / 0 / 4 | 31 of 148 | 31 of 151 | 0.7 | 51 | 55 | 69 |
+| 3 | 2 / 2 / 1 | 50 / 26 / 9 / 16 | 33 of 118 | 27 of 124 | 1.3 | 36 | 22 | 54 |
+| 3 | 2 / 1 / 1 | 55 / 35 / 4 / 6 | 33 of 123 | 32 of 148 | 0.9 | 46 | 31 | 59 |
+| 3 | 1 / 1 / 1 | 65 / 27 / 1 / 7 | 24 of 96 | 27 of 150 | 0.7 | 53 | 38 | 56 |
+| 3 | 2 / 2 / 2 | 40 / 38 / 11 / 11 | 35 of 128 | 32 of 133 | 1.4 | 33 | 31 | 69 |
+| 3 | 2 / 1 / 2 | 42 / 48 / 5 / 5 | 40 of 143 | 39 of 149 | 0.9 | 47 | 42 | 71 |
+| 3 | 1 / 1 / 2 | 50 / 41 / 3 / 6 | 31 of 125 | 25 of 148 | 0.8 | 51 | 44 | 67 |
+| 6 | 2 / 2 / 1 | 48 / 22 / 14 / 12 | 16 of 64 | 17 of 66 | 1.7 | 30 | 21 | 60 |
+| 6 | 2 / 1 / 1 | 53 / 26 / 10 / 7 | 18 of 62 | 22 of 73 | 1.3 | 38 | 23 | 58 |
+| 6 | 2 / 1 / 2 | 40 / 36 / 14 / 6 | 15 of 67 | 15 of 75 | 1.2 | 39 | 30 | 76 |
+| 12 | 2 / 2 / 1 | 40 / 24 / 19 / 9 | 30 of 129 | 38 of 136 | 1.7 | 30 | 33 | 64 |
+| 12 | 2 / 1 / 1 | 45 / 25 / 13 / 10 | 32 of 119 | 34 of 138 | 1.3 | 38 | 34 | 61 |
+| 12 | 1 / 1 / 1 | 44 / 26 / 12 / 11 | 42 of 127 | 47 of 138 | 1.2 | 43 | 34 | 59 |
+| 12 | 2 / 2 / 2 | 33 / 30 / 26 / 3 | 44 of 149 | 45 of 150 | 1.6 | 35 | 43 | 74 |
+| 12 | 2 / 1 / 2 | 38 / 32 / 17 / 8 | 33 of 140 | 29 of 145 | 1.2 | 42 | 46 | 75 |
+| 12 | 1 / 1 / 2 | 36 / 33 / 20 / 5 | 31 of 146 | 31 of 147 | 1.2 | 45 | 47 | 74 |
+
+What is missing to 100 in the Power at ranks 6 and 12 was taken by tamer skills and other effects.
+
+**What becomes of an announced attack.** “Now”: choices at random, 400 battles a rank (rank 3: 7.24 ± 0.16 rounds, 0 under 3, 345 over 5, 87 draws; rank 12: 6.45 ± 0.18, 3, 279, 59). “Before”: the tag `fixpoint-2026-12-31`, its own species choices, with 2 Power, 120 battles a rank (6.12 ± 0.31, 0, 73, 11; 5.84 ± 0.31, 0, 68, 8). Attacks still waiting at the end of a battle are left out. Of 100 announced:
+
+| | Now, rank 3 | Before, rank 3 | Now, rank 12 | Before, rank 12 |
+|---|---|---|---|---|
+| Attacks counted | 4,605 | 1,128 | 5,571 | 1,533 |
+| Squares, mean | 1.9 | 4.1 | 2.4 | 4.6 |
+| With 1 square | 57 | 5 | 45 | 3 |
+| Nobody stood there as it was announced | 18 | 10 | 8 | 4 |
+| **Struck an enemy** | **43 ± 1** | **56 ± 3** | **37 ± 1** | **39 ± 2** |
+| Struck an enemy Statue / Copy | 37 / 10 | 49 / 12 | 32 / 8 | 32 / 11 |
+| The attacker fell first | 16 | 14 | 15 | 16 |
+| The attack was broken off | 0 | 0 | 11 | 13 |
+| Struck, if somebody stood there | 47 | 59 | 38 | 40 |
+| Struck, with the hit rates of now and the sizes of before | 49 | | 41 | |
+
+Hit rate by number of squares (± about 2 to 6 for 1 to 4, and for 6; the rest has few attacks):
+
+| Squares | 1 | 2 | 3 | 4 | 6 | 9 |
+|---|---|---|---|---|---|---|
+| Now, rank 3 | 38 | 48 | 51 | 49 | 54 | 64 |
+| Before, rank 3 | 60 (52 attacks) | 49 | 46 | 57 | 60 | 73 (30) |
+| Now, rank 12 | 34 | 34 | 38 | 43 | 47 | 54 |
+| Before, rank 12 | 40 (40) | 31 | 35 | 33 | 46 | 46 |
+
+What became of the targets that stood in the squares as the attack was announced (of 100):
+
+| | Statues, now 3 | Statues, before 3 | Statues, now 12 | Statues, before 12 | Copies, now 3 | Copies, before 3 | Copies, now 12 | Copies, before 12 |
+|---|---|---|---|---|---|---|---|---|
+| struck | 45 | 52 | 25 | 24 | 9 | 11 | 9 | 10 |
+| the attacker was moved away | 33 | 24 | 37 | 28 | 3 | 2 | 1 | 2 |
+| the attacker was turned | 1 | 3 | 2 | 6 | 0 | 0 | 0 | 1 |
+| the attacker fell | 17 | 13 | 14 | 17 | 20 | 18 | 14 | 16 |
+| broken off | 0 | 0 | 11 | 13 | 0 | 0 | 9 | 13 |
+| the target had fallen | 3 | 4 | 3 | 3 | 6 | 9 | 7 | 11 |
+| it walked off by its own steps | — | — | — | — | 36 | 40 | 26 | 30 |
+| it went by a card of its own | — | — | — | — | 10 | 5 | 12 | 4 |
+| its own side moved it (cards) | 0 | 1 | 1 | 1 | 4 | 2 | 5 | 3 |
+| the enemy side moved it (cards) | — | — | — | — | 5 | 3 | 8 | 3 |
+| stood there unhurt | 1 | 0 | 6 | 7 | 1 | 2 | 2 | 3 |
+
+- Of the attackers moved off a target, 74 of 100 (rank 3) and 63 (rank 12) were moved by a card of the enemy; of those cards 76 and 78 were basic Pushes and Pulls. Before, all were own skills, as there were no basic ones.
+- Of 100 attacks of now that struck nobody, rank 3 / 12: nobody stood there 24 / 10, the attacker was moved or turned 34 / 43, it fell 24 / 21, it was broken off 0 / 15, the target walked off 8 / 3, had fallen 4 / 4, was moved by others 3 / 2, left by a card of its own 2 / 1.
+- With the start 2 / 1 / 1 and 2 / 1 / 2 at rank 3, 37 and 38 of 100 struck an enemy; nobody stood there in 20 and 23.
+
+**Entries of the body.** “Against”: score of those who took it less that of those who were offered it, could take it and did not, choices at random (2,400 monsters a rank). “Gift”: one side has it on top, the same monsters on both sides, 100 battles a row. “Chosen”: how often the two ways take it when it is open.
+
+| Entry | Chosen, 3 / 12 | Against, 3 | Against, 12 | Gift, 3 | Gift, 12 |
+|---|---|---|---|---|---|
+| +3 HP | 64 / 78 | +6 ± 9 | +4 ± 6 | | |
+| +1 AP | 69 / 79 | +9 ± 10 | −8 ± 6 | | |
+| +1 Movement +1 HP | 38 / 52 | +9 ± 9 | 0 ± 6 | | |
+| +1 Power +1 HP | 39 / 47 | −2 ± 9 | +1 ± 7 | | |
+| +2 AP −1 Movement −1 HP | 68 / 74 | −3 ± 7 | −4 ± 6 | 70 ± 8 | 56 ± 9 |
+| +5 HP −1 Movement | 63 / 70 | −6 ± 7 | +6 ± 5 | 58 ± 8 | 66 ± 8 |
+| +2 Movement −1 HP | 35 / 48 | 0 ± 7 | −3 ± 5 | 64 ± 9 | 61 ± 8 |
+| +2 Power −1 HP | 32 / 49 | −3 ± 7 | +2 ± 5 | 56 ± 7 | 62 ± 8 |
+| +1 AP +1 Movement −2 HP | — / 84 | — | +2 ± 8 | | |
+| Limit: +2 AP, HP at most 4 | — / 88 | — | −18 ± 13 | (89 ± 5) | 41 ± 9 |
+
+| Gift row | Mean rounds 3 / 12 | Under 3 | Over 5 | Draws |
+|---|---|---|---|---|
+| +2 AP −1 Movement −1 HP | 6.12 ± 0.33 / 6.18 ± 0.41 | 0 / 4 | 58 / 63 | 11 / 17 |
+| +5 HP −1 Movement | 7.39 ± 0.33 / 6.65 ± 0.40 | 0 / 2 | 82 / 77 | 33 / 20 |
+| +2 Movement −1 HP | 6.42 ± 0.35 / 6.33 ± 0.41 | 0 / 3 | 67 / 60 | 19 / 26 |
+| +2 Power −1 HP | 8.09 ± 0.26 / 7.00 ± 0.39 | 0 / 2 | 95 / 81 | 53 / 29 |
+| Limit | 5.49 ± 0.37 / 5.50 ± 0.39 | 0 / 4 | 44 / 44 | 10 / 10 |
+
+Body knots are the 2nd, 5th and 8th; the limit stands at the 8th alone, so its gift at rank 3 is no case of the game. By the two ways +5 HP −1 Movement at rank 3 scored 38 ± 6 taken against 56 ± 8 not. Monsters with 0 Movement at rank 3, choices at random: 45 ± 3 (672), with 1: 52 ± 3.
+
+**A second Copy with its price** (HP at most 3, 1 AP less) for every monster of one side in pairs of equals, 120 battles a row: rank 12: 54 ± 9 (5.26 ± 0.38 rounds, 10 under 3, 50 over 5, 8 draws); rank 3: 28 ± 7 (6.97 ± 0.29, 0, 95, 27). In a tree it can come at the 12th knot alone, so rank 3 is no case of the game. Without the price it was 94 ± 5 (S091). In drawn trees 53 monsters of 2,400 had it: 44 ± 13.
+
+**Kins and Elements,** choices at random, both ranks, about 600 monsters each, ± 4: Swarm 54, Spirit 53, Aquatic and Beast 51, Flora and Stone 50, Scaled 46, Winged 45; Metal 55, Shadow and Wood 51, Wind 50, Water and Thunder 49, Fire 48, Earth 47. Who took a card with the mark against who was offered it and did not, rank 3 / 12: Swarm 59 ± 10 to 54 ± 8 / 53 ± 6 to 59 ± 14; Thunder 47 ± 8 to 47 ± 10 / 50 ± 6 to 47 ± 17.
+
+**What the rows show:**
+
+- **1 Power less is again what shortens battles at the start:** 1.6 and 1.7 rounds at ranks 0 and 3. At rank 12 the cells with Strikes of 1 cannot be told apart.
+- **1 HP less on top of it** takes 0.9 rounds off at rank 0 and nothing that can be told at ranks 3 and 12. At rank 0 fallen Copies then take 70 of 100 Power and half of the Surges are never used.
+- **With 1 Power no Copy comes back at rank 0,** and seldom at rank 3.
+- **Strikes of 2 do not make Strikes used more often.** They do more of the damage, announced attacks become fewer and take less of the Power, and the side that acts first wins 61 to 64 of 100 with 2 HP and 2 Power at all three ranks and with 2 HP and 1 Power at rank 12.
+- **1 HP does not make acting first decide** (48 to 53 with Strikes of 1).
+- **First blood decides much in every cell, the present one too:** who loses the first Copy loses 67 to 83 of 100 decided battles. A weaker start does not change that visibly.
+- **Surges strike less than before at rank 3, and about half of the difference comes with the smaller area;** the other half stays when the sizes are made equal, and there the attacker is moved away more often. At rank 12 the difference is too small to be told from nothing.
+- **A Surge fails at its attacker more than at its target:** the attacker is pushed or pulled away or felled. Statues do not walk off; Copies do, and are rarely struck in either build.
+- **The entries of the body are close to each other.** Two marks: the limit is weak at the only rank it can come at, and 2 Power lengthen battles and bring draws.
+- **The second Copy with its price is near the aim at the only rank it can come at.**
+
+**Limits:** who loses the first Copy may be behind already, so “decides” does not mean “causes”. “Before” differs in more than area and basic skills (trees, stats, own skills), and the share of one half rests on a difference of 13 ± 3. With about 150 comparisons some lie outside their range by chance; the three monsters of a side share one result, so the noise of rows by monster is somewhat larger than given. Gifts ignore the caps of the trees (5 AP). The AI values no Flow or Block as such and does not plan with its partners. In 10 of 540 processes, all at rank 12, the rules ran into an endless recursion (`_shove_on`), which the engine broke off; the battles went on, the push then moved nobody. Nobody has played it. Indications only.

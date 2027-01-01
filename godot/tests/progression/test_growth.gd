@@ -36,7 +36,7 @@ func test_every_species_begins_alike_and_gets_body_stats_at_foundation() -> void
 		var u := NxBuild.monster(Growth.fresh(id, _dice()))
 		assert_array(_stats(u) + [u.speed, u.copies]).override_failure_message(id).is_equal(NxStats.LEAST + [sp.speed, 1])
 		u = NxBuild.monster(Growth.fresh(id, _dice(), 3))
-		var body: Dictionary = NxContent.skill(sp.signature).gives
+		var body: Dictionary = NxContent.own_card(sp).get("gives", {})
 		var grown := NxStats.natural(2)
 		assert_array(_stats(u) + [u.speed]).override_failure_message(id).is_equal([
 			mini(10, grown[0] + int(body.get("hp", 0))), mini(3, grown[1] + int(body.get("movement", 0))), mini(5, grown[2] + int(body.get("ap", 0))),
@@ -55,7 +55,7 @@ func test_a_monster_begins_with_its_own_thing_and_two_basic_skills() -> void:
 		for i in 12:
 			var g := Growth.fresh(id, rng)
 			var cards := NxBuild.monster(g).skills
-			var own: Array = [] if NxContent.skill(sp.signature).kind == &"passive" else [sp.signature]      # what it is by itself is no card
+			var own: Array = [] if NxContent.own_card(sp).get("kind", &"passive") == &"passive" else [sp.signature]      # none, or what it is by itself: no card
 			assert_array(cards.slice(0, own.size()).map(func(c: Dictionary) -> StringName: return c.id)).is_equal(own)
 			cards = cards.slice(own.size())
 			assert_int(cards.size()).is_equal(2)
@@ -152,7 +152,7 @@ func test_every_mastery_is_named_where_the_monster_stands() -> void:
 			for word: StringName in u.masteries[0].traits:
 				assert_bool(u.traits.has(word)).is_true()
 				assert_bool(CardLines.free_traits(u).has(word)).is_false()
-	assert_int(kinds.size()).is_greater(6)
+	assert_int(kinds.size()).is_greater(5)
 	var flock: Dictionary = NxContent.own_nodes(NxContent.species(&"raincrane")).filter(func(n: Dictionary) -> bool: return n.get("mastery", false))[0]
 	assert_str(NxContent.mastery_text(flock)).contains("Cop")
 
@@ -330,14 +330,14 @@ func test_the_test_set_holds_every_kin_and_element_twice_and_the_game_every_pair
 	assert_bool(pairs.values().all(func(n: int) -> bool: return n == 2)).is_true()
 
 
-func test_random_battle_draws_the_test_set_early_or_late_and_names_the_preset() -> void:
+func test_random_battle_draws_its_species_early_or_late_and_names_the_preset() -> void:
 	var before := [NxSession.team, NxSession.tamer, NxSession.monster_rank]
 	for i in 6:
 		NxSession.randomize_all()
 		assert_array(NxSession.TEST_RANKS).contains([NxSession.monster_rank])
 		assert_int(Growth.stage_of(NxSession.tamer)).is_equal(Growth.stage_of(NxSession.team[0]))
 		for g in NxSession.team:
-			assert_array(NxContent.TEST_SET).contains([g.species])
+			assert_array(NxContent.drawn_ids()).contains([g.species])
 			assert_int(Growth.left(g)).is_equal(0)
 			assert_str(NxBuild.monster(g).rank).ends_with(" · " + g.preset)
 	NxSession.team = before[0]
@@ -436,7 +436,7 @@ func test_every_skill_and_every_word_is_used() -> void:
 		for m: Dictionary in NxContent.tree(pool).masteries:
 			if m.get("effect", "") == "learn":
 				used[StringName(m.value)] = true
-	var words := {&"home": true}                                     # by way of `homeward`
+	var words := {}
 	for n: Dictionary in nodes:
 		for part: Dictionary in [n] + n.get("more", []):
 			if part.get("effect", "") == "learn":
@@ -453,5 +453,5 @@ func test_every_skill_and_every_word_is_used() -> void:
 			words[word] = true
 	for word: StringName in BattleTerms.ALSO:
 		assert_bool(words.has(word)).override_failure_message("no skill does “%s” besides" % word).is_true()
-	for kind: StringName in BattleTerms.SELF_KINDS + BattleTerms.TRICK_KINDS + BattleTerms.PICK_KINDS + BattleTerms.BOARD_KINDS + BattleTerms.FROM_BODY + BattleTerms.NO_SHAPE + CardLines.KINDS.keys():
+	for kind: StringName in BattleTerms.SELF_KINDS + BattleTerms.PICK_KINDS + BattleTerms.BOARD_KINDS + BattleTerms.FROM_BODY + BattleTerms.NO_SHAPE + CardLines.KINDS.keys():
 		assert_bool(kinds.has(kind)).override_failure_message("no skill is of the kind %s" % kind).is_true()

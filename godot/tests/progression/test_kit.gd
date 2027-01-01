@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 ## So many words of the data are no building block. This number may only ever be lowered: a new word that fits no line of `NxKit` is a new
 ## rule of the battle and is the user's to decide.
-const EXCEPTIONS := 31
+const EXCEPTIONS := 1
 
 
 func test_every_word_of_the_data_is_sorted() -> void:
@@ -45,7 +45,7 @@ func test_every_word_is_used() -> void:
 	var dead: Array[String] = []
 	for table: String in NxKit.TABLES:
 		for word: StringName in NxKit.TABLES[table]:
-			if not used[table].has(word) and not (word == &"home" and used.ALSO.has(&"homeward")):
+			if not used[table].has(word):
 				dead.append("%s %s" % [table, word])
 	for word: StringName in BattleTerms.TRAITS:
 		if not used.TRAITS.has(word):

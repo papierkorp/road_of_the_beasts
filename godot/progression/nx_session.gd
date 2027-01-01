@@ -34,7 +34,7 @@ static func _dice() -> RandomNumberGenerator:
 	return rng
 
 
-## Monsters at random for a battle, each another: of the test set (`NxContent.drawn_ids`).
+## Monsters at random for a battle, each another: of the species of `NxContent.drawn_ids`.
 static func _drawn(count: int, rank: int, rng: RandomNumberGenerator) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var ids := NxContent.drawn_ids()
@@ -122,7 +122,7 @@ static func show_board(tree: SceneTree) -> void:
 	s.showcase = true
 	s.human.assign([true, true])
 	s.tamers.assign([NxBuild.tamer(tamer), NxBuild.tamer(Growth.random_tamer(tamer.rank, rng))])
-	for id in NxContent.species_ids():
+	for id in NxContent.shown_ids():
 		s.bench.append([NxContent.species(id).display_name, func() -> NxUnit:
 			return NxBuild.monster(Growth.random_monster(id, monster_rank, rng))])
 	s.way("Change the team", func(t: SceneTree, _r: Dictionary) -> void: t.change_scene_to_file(SETUP_SCENE))

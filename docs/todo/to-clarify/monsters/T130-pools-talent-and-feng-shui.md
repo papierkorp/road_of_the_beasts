@@ -28,7 +28,9 @@ The large picture first, numbers after it (the user).
 
 ## For the user to decide
 
-- **From the user's play at rank 3:** Strikes deal too little; many cards reach only 1 square; the normal AI is good. To be held against the measurement.
+- **From the user's play at rank 3:** Strikes deal too little; many cards reach only 1 square; the normal AI is good. Measured (S092): 1 Power at the start takes 1.6 rounds off at ranks 0 and 3, 1 HP no more but at rank 0; Strikes of 2 damage are used no more often and give who acts first 61 to 64 % with 2 Power. Draft: **2 HP, 1 Power, Strike 1**. Price: at rank 0 no Copy comes back.
+- **Surges that miss:** mostly because the attacker was moved or turned (34 to 43 %) or fell (21 to 24 %), not because the target left (3 to 8 %). Open: larger squares, or an attacker harder to move.
+- **The body entry “limit”** (at most 4 HP) is too weak: 41 %. Draft: at most 6 HP, not measured.
 
 
 0. **Basic skills for all, Kins and Elements as what changes them** (decided and built). The aim: 8 Kin and 8 Element pools that feel different, and room for 128 own things.
@@ -37,7 +39,6 @@ The large picture first, numbers after it (the user).
    - **Masteries:** each species has one of its own, always offered; each Kin and Element has two, of which the talent says how many are drawn (draft: 1, 2, 3).
    - **Start:** the species sets Strike or Surge and whose mark it bears (Kin or Element); a second basic skill by chance bears the other mark; the own thing may be anything.
    - **Drafts of the agent:** the Kin changes who stands where, the Element what the effect is; every skill offered in a tree already bears a mark, and the same basic skill may be learned more than once with other marks; passives (no card, weak, three at most) and buffs (a card for AP) are two things and stand in the same skill knots; path: skill, body, upgrade in the first three stages, then skill, upgrade, mastery.
-   - Open: HP and Power at the start, once played (trial: 2 HP and 2 Power; the user decided 1 HP before).
 
 1. **What a neutral or negative home and a building give.** Decided: a positive home opens the ⌂ entries and a second build for its monster, and losing it costs the choices. Open: whether a negative home differs from a neutral one at all (draft: it rests, without a yield, once there is an economy, T90, T96).
 2. **What the overworld gives a tree:** an entry found, a knot drawn anew, a choice made anew, stats. Draft: the first three.

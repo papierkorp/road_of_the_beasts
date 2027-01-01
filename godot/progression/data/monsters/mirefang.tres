@@ -15,4 +15,4 @@ signature = &"undertow"
 speed = 36
 first = &"surge"
 first_mark = &"elem"
-masteries = Array[Dictionary]([{"name": "Quagmire", "effect": "also", "value": "mire"}, {"name": "Ambush", "effect": "trait", "value": "eager"}])
+masteries = Array[Dictionary]([{"name": "Quagmire", "effect": "twist", "value": "hold"}, {"name": "Ambush", "effect": "trait", "value": "eager"}])

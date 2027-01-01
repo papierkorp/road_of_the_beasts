@@ -28,8 +28,9 @@ static func draw(sp: NxMonster, rng: RandomNumberGenerator, talent: int, start: 
 		var c := NxBasics.card(s.basic, s.pool)
 		cards[c.id] = c
 	var own := NxContent.own_card(sp)
-	own.ups = own.get("ups", [])
-	cards[own.id] = own
+	if not own.is_empty():
+		own.ups = own.get("ups", [])
+		cards[own.id] = own
 	var firsts := cards.keys()
 	var pool := _skills(sp, start)
 	var masteries := _masteries(sp, start)
@@ -49,12 +50,15 @@ static func draw(sp: NxMonster, rng: RandomNumberGenerator, talent: int, start: 
 				chances.append(knot)
 			"up": knot.asks = chances.duplicate()
 			"mastery":
-				knot.entries.append(_entry(NxContent.own_nodes(sp).filter(func(n: Dictionary) -> bool: return n.id == NxContent.MASTERY_IDS[0])[0], "own"))
+				for n in NxContent.own_nodes(sp):      # its first own one always stands here; without one the pools fill its place
+					if n.id == NxContent.MASTERY_IDS[0]:
+						knot.entries.append(_entry(n, "own"))
 				_fill(knot, masteries, 1 + talent, rng)
 		knots.append(knot)
-	for at in ORDER.size():                    # what is open to all comes first, so that no knot goes without
-		if ORDER[at] == "up":
-			_open(knots[at], firsts, cards, sp, at, rng)
+	for most in [1, 2]:                        # what is open to all comes first, one for each knot before a second, so that no knot goes without
+		for at in ORDER.size():
+			if ORDER[at] == "up":
+				_open(knots[at], most, firsts, cards, sp, at, rng)
 	if sp.element != &"":                      # the Void has no entry of a home
 		_home(knots, pool, masteries, firsts, cards, sp, rng)
 	for at in ORDER.size():
@@ -97,7 +101,7 @@ static func _alike(a: Dictionary, b: Dictionary) -> bool:
 static func _skills(sp: NxMonster, start: Array) -> Array:
 	var out := []
 	var surge := _has_surge(sp, start)
-	var had: Array = [String(NxContent.skill(sp.signature).gives.get("trait", ""))]
+	var had: Array = [String(_given(sp).get("trait", ""))]
 	for side in sp.trees.size():
 		var id := sp.trees[side]
 		var name: String = ["kin", "elem"][side]
@@ -115,20 +119,23 @@ static func _skills(sp: NxMonster, start: Array) -> Array:
 	return out
 
 
+## What its own thing gives it by itself.
+static func _given(sp: NxMonster) -> Dictionary:
+	var own := NxContent.own_skill(sp)
+	return own.gives if own != null else {}
+
+
 static func _has_surge(sp: NxMonster, start: Array) -> bool:
-	return NxContent.skill(sp.signature).own_surge or start.any(func(s: Dictionary) -> bool: return s.basic == &"surge")
+	return NxContent.own_card(sp).get("elem", false) or start.any(func(s: Dictionary) -> bool: return s.basic == &"surge")
 
 
-## The masteries beside its own: those of its Kin and its Element, none that is nothing without a Surge for who begins without one. The Void
-## has its own second one.
+## The masteries beside its own: those of its Kin and its Element, none that is nothing without a Surge for who begins without one.
 static func _masteries(sp: NxMonster, start: Array) -> Array:
 	var out := []
 	for side in sp.trees.size():
 		for m in NxContent.tree(sp.trees[side]).masteries:
 			if _has_surge(sp, start) or m.get("needs", "") != "surge" and m.get("on", {}).keys() != ["surge"]:
 				out.append(_entry(NxBasics.mastery_node(sp.trees[side], m), ["kin", "elem"][side]))
-	if sp.element == &"":
-		out.append(_entry(NxContent.own_nodes(sp).filter(func(n: Dictionary) -> bool: return n.id == NxContent.MASTERY_IDS[1])[0], "own"))
 	return out
 
 
@@ -188,11 +195,12 @@ static func _shuffled(items: Array, rng: RandomNumberGenerator) -> Array:
 	return order
 
 
-## Two upgrades for two of the three cards it begins with.
-static func _open(knot: Dictionary, firsts: Array, cards: Dictionary, sp: NxMonster, at: int, rng: RandomNumberGenerator) -> void:
+## Upgrades for the cards it begins with until the knot has `most`, each for another card where that has one left.
+static func _open(knot: Dictionary, most: int, firsts: Array, cards: Dictionary, sp: NxMonster, at: int, rng: RandomNumberGenerator) -> void:
 	var order := _shuffled(firsts, rng)
-	for id: StringName in order + order:
-		if knot.entries.size() < 2:
+	var others := order.filter(func(id: StringName) -> bool: return not knot.entries.any(func(e: Dictionary) -> bool: return e.on == id))
+	for id: StringName in others + order:
+		if knot.entries.size() < most:
 			knot.entries.append_array(_upgrade(id, knot, cards, sp, at, rng))
 
 
@@ -287,7 +295,7 @@ static func with_body(had: Dictionary, e: Dictionary) -> Dictionary:
 ## Why the entry `e` of the knot `at` is shut for who has changed by `had` at the body knots before, or "": what it raises has to stay within
 ## the most to the end, what it lowers above the least at once, and a limit has to take something in the end.
 static func body_why(sp: NxMonster, e: Dictionary, at: int, had: Dictionary) -> String:
-	var given := NxContent.skill(sp.signature).gives
+	var given := _given(sp)
 	var stage := 1 + (at + 1) / NxContent.STEPS      # as it has chosen
 	for i in NxStats.FIELDS.size():
 		var key: String = NxStats.FIELDS[i]

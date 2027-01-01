@@ -5,8 +5,8 @@ extends RefCounted
 
 const TERRAIN := [
 	["Plain", "open ground"],
-	["Block", "an obstacle over Plain or Flow. It blocks steps and pushes. Skills reach past it. Moving it reveals the ground underneath. A Block moved onto a Flow slides one more square if free."],
-	["Flow", "carries an entering Copy one square along the arrow, once per action. It carries again at turn start, before attacks. A blocked exit stops it. It vanishes where a Statue comes to stand."],
+	["Block", "an obstacle over Plain or Flow. It blocks steps and pushes. Skills reach past it. Moving it reveals the ground underneath. Flows carry a Block that is moved onto them as they carry a Copy."],
+	["Flow", "carries an entering Copy along its arrow, and on from Flow to Flow until they end or something is in the way. Each Flow carries it once per action, and again at turn start, before attacks. Who cannot be carried stays where it is. It vanishes where a Statue comes to stand."],
 ]
 
 
@@ -23,7 +23,7 @@ static func rules() -> Array:
 		]],
 		["Statues and Copies", [
 			"A new monster starts with 2 Power; growing gives it more. Statues take no turns.",
-			"Before round 1 place Statues on free Plain, slowest first. Nothing moves a Statue; only masteries do, one square per action and for the own side alone: Wandering Pearl, Moving Mountain, Drifting Anchor.",
+			"Before round 1 place Statues on free Plain, slowest first. Nothing moves a Statue; only masteries do, one square per action and for the own side alone: Moving Mountain, Drifting Anchor.",
 			"A Copy at 0 HP falls. Normally a fall in round 3 means a return at the start of round 5. Check the Statue for the next attempt.",
 			"All missing Copies try to return together. A Copy comes on its Statue. If a Copy stands there, try beside it: north, west, south, east in order. If blocked, retry each round.",
 			"[b]A Copy may stand on a Statue[/b], its own or the enemy's. An attack on that square hits both; a Strike takes Power only from an exposed Statue. A push moves the Copy alone.",
@@ -39,7 +39,7 @@ static func rules() -> Array:
 		]],
 		["Damage and protection", [
 			"▲ Strike: the basic attack at once. ◆ Surge: the basic attack that is announced. ● Skill: every other card; one that is announced says so.",
-			"Only ▲ can take Power directly at once. A swallowed Copy is still alive and protects its Statue.",
+			"Only ▲ can take Power directly at once.",
 			"A Copy protects against a simultaneous hit even if it falls. A rush that continues past it checks protection again when it reaches the Statue.",
 			"Split pays for the original Copy when it splits. Losing the resulting Copies costs no further Power.",
 			"An announced attack takes the Power on its card. A light mark deals 1 damage to Copies only. Pushes and ground alone deal no damage.",
@@ -53,21 +53,20 @@ static func rules() -> Array:
 			"[b]At once[/b] · damage, a push or a pull on everyone in its shape",
 			"[b]Announced[/b] · acts at the start of its Copy's next turn · announcing ends the turn",
 			"[b]Rush[/b] · at once · runs straight, enters every square · strikes and pushes the first in its way, then stops",
-			"[b]Announced rush[/b] · a rush that strikes hard, a turn later · breaks the Blocks on its way",
 			"[b]Terrain[/b] · at once · Plain squares become a Block or a Flow",
-			"[b]Leap over[/b] · lands on the furthest free square, over all obstacles",
+			"[b]Own Copy as the price[/b] · once the skill has acted, its own Copy falls: 1 Power of its Statue, which needs more than that",
+			"[b]Who fells it[/b] · a figure with a red seal over its HP does something to the Copy that fells it, once the skill has ended: its card says what",
 			"[b]Turn[/b] · announced attacks in its shape now face its way, an ally's too",
 			"[b]Reading a card[/b] · first the facts: AP, when, dmg, Power, push, squares · under them what it does besides · without “announced” it acts at once · held: cannot step in its next turn · “−2 Speed”: what the upgrades on this card change on the Speed of its monster · the full sentences: the pointer on its button, or the overview",
 			"[b]Hold[/b] · an enemy cannot step in its next turn · of three turns at most one is held",
 			"[b]Self[/b] · for its own Copy: AP, Movement, Speed, cover, an immovable stance or something for its next Surge",
 			"[b]Once a battle[/b] · counted for all Copies of a monster together",
-			"[b]Given up[/b] · a skill that gives up its Copy: it falls as any other, and its Statue calls the next one",
 			"Speed changed by a skill counts in the next round alone, up or down by at most 20 · every species has its own Speed, and upgrades change it · hastened, an announced attack may act before the other side has another turn",
 			"Stolen AP and Movement are missing next turn. Only AP theft is capped at 1 per turn.",
 		]],
 		["The announced attack", [
 			"Its squares are marked with its damage until it acts",
-			"Hover over a Copy or marked square to highlight the attack and its source. Other marks: arrows where it will leave Flows, light marks of some own skills as a broken frame",
+			"Hover over a Copy or marked square to highlight the attack and its source. Other marks: light marks of some own skills as a broken frame",
 			"Delay postpones an enemy attack one turn. Break off cancels it. Take over makes it yours and ends your turn.",
 			"A Flow under its Copy carries it first: the marks show where the attack will act",
 			"Belongs to its Copy, not to the squares: moves with it, keeps its direction",

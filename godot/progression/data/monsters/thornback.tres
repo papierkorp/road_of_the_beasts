@@ -15,4 +15,4 @@ signature = &"thornstrike"
 speed = 38
 first = &"strike"
 first_mark = &"elem"
-masteries = Array[Dictionary]([{"name": "Spiked Shell", "effect": "trait", "value": "sting"}, {"name": "Thick Shell", "effect": "trait", "value": "steadfast"}])
+masteries = Array[Dictionary]([{"name": "Spiked Shell", "effect": "felled", "value": {"damage": 2}}, {"name": "Thick Shell", "effect": "trait", "value": "steadfast"}])

@@ -51,7 +51,7 @@ func test_random_cards_are_whole() -> void:
 
 
 func test_every_own_thing_can_be_taken_and_changed() -> void:
-	for id: StringName in [&""] + NxContent.species_ids():
+	for id: StringName in [&""] + NxContent.drawn_ids():
 		var s := SkillKit.start(SkillKit.OWN)
 		s.species = id
 		if id != &"":
@@ -65,7 +65,7 @@ func test_every_own_thing_can_be_taken_and_changed() -> void:
 				assert_that(changed[part[0]]).is_equal(v)
 				assert_str(_sound(changed)).is_empty()
 	for kind: StringName in SkillKit.KINDS:
-		assert_int(SkillKit.effects(kind).size()).is_greater(3)
+		assert_int(SkillKit.effects(kind).size()).is_greater(1)
 
 
 func test_the_screen_opens_and_takes_a_choice() -> void:

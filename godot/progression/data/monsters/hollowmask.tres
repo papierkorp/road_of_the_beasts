@@ -15,4 +15,4 @@ signature = &"stolenmask"
 speed = 51
 first = &"strike"
 first_mark = &"elem"
-masteries = Array[Dictionary]([{"name": "Heavy Mask", "effect": "twist", "value": "clutch"}, {"name": "Many Faces", "effect": "copies", "value": 1, "more": [{"effect": "larger", "value": 1}]}])
+masteries = Array[Dictionary]([{"name": "Heavy Mask", "effect": "announce", "value": {"hold": 1}}, {"name": "Many Faces", "effect": "copies", "value": 1, "more": [{"effect": "larger", "value": 1}]}])

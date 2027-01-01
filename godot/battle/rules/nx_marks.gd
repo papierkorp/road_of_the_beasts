@@ -17,7 +17,7 @@ static func has(card: Dictionary, word: String) -> int:
 # ---------------------------------------------------------------- how a card gets them
 
 ## Ways a Move goes on over who stands there: a card has one of them.
-const MODES: Array[String] = ["barge", "castle", "through", "vault", "ride"]
+const MODES: Array[String] = ["barge", "castle", "through", "vault"]
 ## What an own Surge can take besides its own effect: only what asks neither for its squares nor for where it goes out from.
 const FOR_OWN: Array[String] = ["damage", "heavy", "push", "step", "haste", "hasteshare", "wall", "hp", "hp_uses", "hpshare", "thorns",
 		"cover", "cover_uses", "send", "anchor", "brace", "stoke", "gain"]
@@ -73,8 +73,7 @@ static func put(card: Dictionary, fx: Dictionary) -> void:
 ## other upgrade brings a thing of its own (`card.got`: what its upgrades have given before).
 static func fits(card: Dictionary, fx: Dictionary, mark := false) -> bool:
 	if not card.has("way"):                     # an own Surge
-		return fx.keys().all(func(key: String) -> bool: return key in FOR_OWN) and not (fx.has("push") and int(card.push) < 0) \
-				and not (fx.has("wall") and String(card.also).begins_with("lob"))
+		return fx.keys().all(func(key: String) -> bool: return key in FOR_OWN) and not (fx.has("push") and int(card.push) < 0)
 	if fx.has("shape"):
 		if has(card, "throw") > 0 or has(card, "behind") > 0 or card.way != &"" and (not mark or card.way != StringName(fx.shape)) or BattleTerms.grown(card.shape, StringName(fx.shape)) == card.shape:
 			return false
@@ -130,13 +129,13 @@ static func source(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> int:
 	return -1
 
 
-## The square its squares are counted from; `NOWHERE`: as for any other skill.
+## The square its squares are counted from, its runs and the Flows at the end of them behind it; `NOWHERE`: as for any other skill.
 static func origin(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> Vector2i:
 	if u.via >= 0 and not card.has("settled"):
 		return NxBattle.NOWHERE
 	if card.has("settled"):
 		if has(card, "rush") > 0 and not card.has("rushed") and int(card.get("via", -1)) < 0:
-			return run_to(b, u, card, dir, b._acts_at(u, card), has(card, "rush"))
+			return _run_end(b, u, card, dir, b._acts_at(u, card), has(card, "rush"))
 		return NxBattle.NOWHERE
 	var from := source(b, u, card, dir)
 	if from >= 0:
@@ -145,14 +144,23 @@ static func origin(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> Vector
 		return NxBattle.NOWHERE
 	var at := u.pos
 	if has(card, "run") > 0:
-		at = run_to(b, u, card, dir, at, _run(b, u, card))
+		at = _run_end(b, u, card, dir, at, _run(b, u, card))
 	if has(card, "rush") > 0:
-		at = run_to(b, u, card, dir, at, has(card, "rush"))
+		at = _run_end(b, u, card, dir, at, has(card, "rush"))
 	return at if at != u.pos else NxBattle.NOWHERE
 
 
 static func _run(b: NxBattle, u: NxUnit, card: Dictionary) -> int:
 	return has(card, "run") + (2 if u.traits.has(&"runfirst") and _left(b, u, "runfirst", 1) > 0 else 0)
+
+
+## Where its Copy stands after a run from `from`: a Flow it ends on carries it on.
+static func _run_end(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, from: Vector2i, n: int) -> Vector2i:
+	var to := run_to(b, u, card, dir, from, n)
+	if to == from:
+		return to
+	var way := b.drift(u, to)
+	return way[-1] if not way.is_empty() else to
 
 
 ## Where a run of up to `n` squares from `from` ends: as soon as it reaches an enemy, at what stands in the way, on a Flow.
@@ -170,7 +178,7 @@ static func run_to(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, from: Vec
 				break
 			continue
 		at = c
-		if reaches(b, u, card, dir, at) or b.ground(c) >= NxBattle.FLOW_N and b.ground(c) <= NxBattle.FLOW_W and b._flows(u):
+		if reaches(b, u, card, dir, at) or b._is_flow(c) and b._flows(u):
 			break
 	return at
 
@@ -262,8 +270,7 @@ static func path(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> Array[Ve
 			last = k
 		elif has(card, "through") == 0 and has(card, "vault") == 0:
 			break
-		var g := b.ground(c)
-		if g >= NxBattle.FLOW_N and g <= NxBattle.FLOW_W and has(card, "through") == 0 and has(card, "vault") == 0 and has(card, "ride") == 0 and b._flows(u):
+		if b._is_flow(c) and has(card, "through") == 0 and has(card, "vault") == 0 and b._flows(u):
 			break
 	return out.slice(0, last)
 
@@ -299,17 +306,14 @@ static func move(b: NxBattle, u: NxUnit, card: Dictionary, dir: int) -> void:
 			var t := b.stander_at(c)
 			if t != null and has(card, "barge") > 0:
 				b._struck.append([t, c])
-				b._carried.erase(t.index)
 				b._push(t, d, 1)
 			if b.stander_at(c) != null or not u.alive:
 				break
 			b._enter(u, c, "dash")
 			if not u.alive:
 				return
-			if u.pos != c:                      # a Flow has carried it
-				if has(card, "ride") == 0:
-					break
-				b._carried.erase(u.index)
+			if b._is_flow(c) and b._flows(u):   # it ends where a Flow takes it in
+				break
 	if not u.alive:
 		return
 	if u.pos == start:
@@ -371,8 +375,8 @@ static func struck(b: NxBattle, u: NxUnit, card: Dictionary, dir: int, cells: Ar
 		elif has(card, "throw") > 0 and b._open(u.pos - d):
 			t.shoved = true
 			b._enter(t, u.pos - d, "teleport")
-			if t.alive and b.skill_push(u, card) > 1:
-				b._push(t, -d, b.skill_push(u, card) - 1)
+			if t.alive and absi(int(card.push)) > 1:
+				b._push(t, -d, absi(int(card.push)) - 1)
 	if u.alive and has(card, "follow") > 0 and b._from == u.pos:
 		_follow(b, u, hit, d, acts)
 	if u.alive and has(card, "back") > 0 and not first.is_empty():

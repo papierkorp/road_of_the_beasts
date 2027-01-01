@@ -15,4 +15,4 @@ signature = &"locustcloud"
 speed = 78
 first = &"strike"
 first_mark = &"kin"
-masteries = Array[Dictionary]([{"name": "Gale Front", "effect": "push", "value": 2}, {"name": "Plague", "effect": "copies", "value": 1, "more": [{"effect": "twist", "value": "clutch"}]}])
+masteries = Array[Dictionary]([{"name": "Gale Front", "effect": "push", "value": 2}, {"name": "Plague", "effect": "copies", "value": 1, "more": [{"effect": "announce", "value": {"hold": 1}}]}])

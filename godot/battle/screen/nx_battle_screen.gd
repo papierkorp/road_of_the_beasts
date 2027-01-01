@@ -591,7 +591,7 @@ func _square_text(c: Vector2i) -> String:
 	match b.ground(c):
 		NxBattle.BLOCK: lines.append("[b]Block[/b] · blocks steps and pushes · push or pull 1 square if free")
 		NxBattle.FLOW_N, NxBattle.FLOW_E, NxBattle.FLOW_S, NxBattle.FLOW_W:
-			lines.append("[b]Flow[/b] · carries 1 square %s, on entering and at the start of a turn" % NxBattle.DIR_NAMES[b.ground(c) - NxBattle.FLOW_N])
+			lines.append("[b]Flow[/b] · carries 1 square %s, on entering and at the start of a turn; the next Flow carries on, each once" % NxBattle.DIR_NAMES[b.ground(c) - NxBattle.FLOW_N])
 	if b.edge_round() > 0 and b.on_edge(c):
 		lines.append("[color=#%s][b]The edge[/b] · falls at the start of round %d[/color]" % [UiTheme.WARN.to_html(false), b.edge_round()])
 	for u in b.units:
@@ -622,7 +622,7 @@ func _dir_for(c: Vector2i) -> int:
 	if here.x >= 0:
 		return 0 if c == here else -1
 	var card: Dictionary = u.skills[_aim_skill]
-	if card.has("marks") and not b.aiming:          # its squares lie round its Statue or another own Copy
+	if card.has("marks"):          # its squares lie round its Statue or another own Copy
 		for dir in 4:
 			if NxMarks.source(b, u, card, dir) >= 0 and c in b.area(u, card, dir):
 				return dir
@@ -648,9 +648,7 @@ func _own_square(card: Dictionary) -> Vector2i:
 
 ## The squares the picked skill takes one of, once its direction is known; empty: it asks for none.
 func _choices() -> Array[Vector2i]:
-	if _aim_skill < 0 or _aim_dir < 0 or b.aiming:
-		return []
-	return b.picks(b.active(), b.active().skills[_aim_skill], _aim_dir)
+	return [] as Array[Vector2i] if _aim_skill < 0 or _aim_dir < 0 else b.picks(b.active(), b.active().skills[_aim_skill])
 
 
 ## Every square a Move can end on, if it may begin elsewhere than at its Copy, each with one way there: from its Copy if that reaches it.
@@ -658,10 +656,10 @@ func _find_ways(i: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var u := b.active()
 	var card: Dictionary = u.skills[i]
-	if card.kind != &"move" or not card.has("marks") or b.aiming:
+	if card.kind != &"move" or not card.has("marks"):
 		return out
 	var st: NxUnit = b.units[u.copy_of] if u.copy_of >= 0 else null
-	for start in b.picks(u, card, 0):
+	for start in b.picks(u, card):
 		var goes := start == u.pos or st != null and start == st.pos
 		for dir in 4 if goes else 1:                # beside another own Copy it only comes to stand
 			var p := b.preview(i, dir, start)
@@ -709,7 +707,7 @@ func _pick_skill(i: int) -> void:
 	_aim_seal = false
 	_aim_tamer = -1
 	_aim_skill = i
-	_aim_fixed = b.active().skills[i].kind in BattleTerms.PICK_KINDS or b.active().skills[i].also in BattleTerms.PICK_ALSO      # a square alone, no direction
+	_aim_fixed = b.active().skills[i].kind in BattleTerms.PICK_KINDS      # a square alone, no direction
 	_aim_at = NxBattle.NOWHERE
 	_aim_dir = 0 if _aim_fixed or _own_square(b.active().skills[i]).x >= 0 else -1          # it faces nowhere
 	_ways = _find_ways(i)
@@ -1089,7 +1087,7 @@ func _refresh() -> void:
 	if _my_turn() and _aim_skill < 0 and _aim_tamer < 0 and not _aim_seal:
 		for dir in 4:
 			if b.can_step(dir):
-				_view.steps[b.step_square(dir)] = {cost = b.step_cost(dir), movement = b.step_movement(dir)}
+				_view.steps[b.step_square(dir)] = {cost = b.step_cost(), movement = b.step_movement(), drift = b.step_drift(dir)}
 	if mine and _aim_skill >= 0:
 		var card: Dictionary = u.skills[_aim_skill]
 		var aim := {dirs = [], cells = [], moves = {}}
@@ -1112,15 +1110,20 @@ func _refresh() -> void:
 				aim.cells = [_aim_at]
 				_foresee(b.preview(_aim_skill, 0, _aim_at), aim)
 		elif _aim_dir >= 0:
-			if card.kind == &"surge" and not b.aiming:
-				card = card.merged(b.settled(u, card, _aim_dir, _aim_at))
-			aim.cells = [here] if here.x >= 0 else ([] if card.also in BattleTerms.PICK_ALSO and _aim_at.x < 0 else b.area(u, card, _aim_dir))
-			aim.light = b.light_area(u, card, _aim_dir) if not _aim_fixed or _aim_at.x >= 0 or not (card.also in BattleTerms.PICK_ALSO or b._forks(u, card)) else []
+			if card.kind == &"surge":
+				card = card.merged(b.settled(u, card))
+			aim.cells = [here] if here.x >= 0 else b.area(u, card, _aim_dir)
+			aim.light = b.light_area(u, card, _aim_dir)
 			if _aim_fixed:
 				aim.dirs = [_choices()]
-			if not card.also in BattleTerms.PICK_ALSO or _aim_at.x >= 0:
-				_foresee(b.preview(_aim_skill, _aim_dir, _aim_at), aim)
-		if card.has("marks") and card.kind != &"move" and not b.aiming:      # it goes out from its Statue or another own Copy
+			_foresee(b.preview(_aim_skill, _aim_dir, _aim_at), aim)
+		if card.kind == &"move" and _ways.is_empty():      # a Flow it ends on carries it on
+			aim.drifts = []
+			for dir in [_aim_dir] if _aim_dir >= 0 else range(4):
+				var way := b.area(u, card, dir)
+				if not way.is_empty():
+					aim.drifts.append([way[-1]] + b.drift(u, way[-1]))
+		if card.has("marks") and card.kind != &"move":      # it goes out from its Statue or another own Copy
 			aim.ways = []
 			for dir in [_aim_dir] if _aim_dir >= 0 else range(4):
 				var from := NxMarks.source(b, u, card, dir)
@@ -1134,8 +1137,6 @@ func _refresh() -> void:
 		_hint.text = "Quick Hand: use a tamer skill before %s acts, or let it act." % u.name
 	elif not mine:
 		_hint.text = "%s acts." % u.name
-	elif b.aiming and _aim_skill < 0:
-		_hint.text = "%s acts now: pick it and say which way it faces." % u.skills[u.pending.skill].name
 	elif _aim_seal:
 		_hint.text = "Seal: tap a square." if _aim_cells.is_empty() else "Tap again or confirm."
 	elif _aim_tamer >= 0:
@@ -1154,7 +1155,7 @@ func _refresh() -> void:
 	else:
 		var picked: Dictionary = u.skills[_aim_skill]
 		_hint.text = "%s  %s\n%s" % [BattleTerms.skill_name(picked), CardLines.text(picked), ("Tap the square it shall end on." if not _ways.is_empty() else "Tap the side it shall face.") if _aim_dir < 0 else "Tap one of the marked squares." if _aim_fixed and _aim_at.x < 0 else ("Tap the marked square or confirm." if _own_square(picked).x >= 0 else "Tap again or confirm.")]
-		if picked.kind in [&"surge", &"leap"] and not b.aiming and _aim_dir >= 0:
+		if picked.kind == &"surge" and _aim_dir >= 0:
 			_hint.text += " Preview assumes no response."
 		if _aim_dir >= 0 and NxAi.idle(b, _aim_skill, _aim_dir):
 			_hint.text = "⚠ %s\n%s" % ["Hits nobody: its AP would be lost." if not _aim_meets(u, picked) else "Changes nothing: its AP would be lost.", _hint.text]
@@ -1230,20 +1231,20 @@ func _card_text(u: NxUnit) -> String:
 			t += "An enemy that comes beside it takes 1 damage, until its next turn\n"
 		if u.stoked > 0:
 			t += "Its next attack: %d larger\n" % u.stoked
-		if u.bloomed > 0:
-			t += "Its Surge is %d larger\n" % u.bloomed
 		if u.grown > 0:
 			t += "Its own skill is %d wider\n" % u.grown
 		if u.boost != 0:
 			t += "%+d AP in its next turn\n" % u.boost
 	if not u.pending.is_empty():
-		t += "[color=#%s]Announced: %s, %s%s%s[/color]\n" % [col, u.skills[u.pending.skill].name, "it faces the way its side says as it acts" if u.skills[u.pending.skill].also == &"late" else "facing " + NxBattle.DIR_NAMES[u.pending.dir],
+		t += "[color=#%s]Announced: %s, %s%s%s[/color]\n" % [col, u.skills[u.pending.skill].name, "facing " + NxBattle.DIR_NAMES[u.pending.dir],
 				" · acts a turn later" if int(u.pending.get("wait", 0)) > 0 else "", " · stays on its squares" if u.pending.has("at") else ""]
 	var name := "[color=#%s][b]%%s[/b][/color]" % UiTheme.ACCENT.to_html(false)      # the names stand out from what they do
 	var free := CardLines.free_traits(u)
-	if not u.masteries.is_empty() or not free.is_empty():
+	if not u.masteries.is_empty() or not free.is_empty() or not u.announces.is_empty():
 		t += "\n"
 	t += CardLines.masteries_text(u, UiTheme.GOOD)
+	if not u.announces.is_empty():
+		t += name % "Its attacks" + " · %s\n" % BattleTerms.announce_text(u.announces, true, true)
 	for id in free:
 		t += name % BattleTerms.TRAITS[id][0] + " · %s\n" % CardLines.trait_text(id)
 	if not u.skills.is_empty():
@@ -1255,8 +1256,6 @@ func _card_text(u: NxUnit) -> String:
 
 ## How a Statue of this monster can be moved, as its hover says it.
 func _plinth_text(st: NxUnit) -> String:
-	if st.mould.statue_moves:
-		return "Allies can push or pull it 1 square per action."
 	var by: Array[String] = []
 	for word: Array in [[&"statuepush", "pushes"], [&"statuepull", "pulls"]]:
 		for o in b.units:

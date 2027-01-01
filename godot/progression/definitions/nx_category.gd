@@ -13,93 +13,43 @@ const TRAITS := {
 	&"opensky": "movement/steps", &"ghostwalk": "movement/steps", &"irongarden": "attack/damage", &"stormspeed": "tempo/speed",
 	&"shareddark": "protection/immune", &"rubbled": "attack/damage",
 	&"statuepush": "statue/guard", &"statuepull": "statue/guard",
-	&"heavy": "protection/unmoved", &"braced": "protection/immune", &"aloft": "movement/steps protection/unmoved",
-	&"planted": "tempo/ap",
 	&"brood": "statue/sooner", &"pursuit": "movement/steps", &"suction": "hindering/hold",
 	&"burstout": "attack/damage others/push",
-	&"veil": "protection/immune",
-	&"veilcall": "protection/immune", &"ashes": "tempo/ap",
 	&"lastcall": "statue/sooner tempo/uses",
 	&"bodiless": "protection/immune", &"bloodscent": "attack/damage",
-	&"grip": "attack/damage", &"juggernaut": "others/push attack/damage", &"stubborn": "tempo/ap", &"raptor": "tempo/ap",
+	&"grip": "attack/damage",
 	&"evasive": "protection/immune", &"steadfast": "protection/immune", &"relentless": "tempo/uses",
 	&"flowstep": "movement/steps",
-	&"stride": "movement/steps", &"sure": "protection/unmoved", &"eager": "tempo/ap",
-	&"monolith": "protection/less", &"sting": "attack/damage", &"hunt": "tempo/uses", &"firstblow": "tempo/uses",
-	&"reserve": "tempo/ap", &"restless": "tempo/uses", &"overgrowth": "attack/larger", &"flutter": "movement/steps",
-	&"flutter2": "movement/steps", &"petalveil": "protection/immune", &"chorus": "tempo/speed", &"choir": "tempo/ap",
-	&"supple": "tempo/ap movement/steps", &"flowfed": "tempo/ap protection/unmoved", &"bouldered": "protection/unmoved",
-	&"boulderskin": "protection/less", &"pearl": "tempo/ap", &"pearl2": "tempo/ap", &"clamshut": "protection/immune",
-	&"firststep": "movement/steps", &"firststep2": "movement/steps", &"riptide": "movement/steps", &"riptide2": "movement/steps",
-	&"feast": "protection/hp tempo/ap", &"plate": "protection/immune", &"plateshare": "protection/immune",
-	&"ringing": "hindering/steal", &"slipstream": "tempo/ap", &"slipstream2": "tempo/ap", &"mistbody": "protection/immune",
-	&"dowry": "protection/hp", &"longveil": "terrain/flow", &"flowspeed": "tempo/speed", &"nightbloom": "tempo/ap",
-	&"nightdrift": "movement/steps", &"earlydusk": "tempo/ap", &"mourning": "protection/hp", &"wake": "tempo/ap",
-	&"mournall": "protection/hp", &"carrion": "tempo/ap", &"carrion2": "tempo/ap", &"carrionfeast": "tempo/ap",
-	&"ironmane": "protection/less", &"manehold": "protection/unmoved", &"bloodup": "tempo/ap", &"pride": "protection/less",
-	&"ironskin": "protection/less", &"onrush": "movement/steps tempo/ap", &"bankedheat": "protection/unmoved",
-	&"kilnwall": "protection/less", &"everhot": "attack/larger", &"strongback": "tempo/ap", &"bearstand": "protection/unmoved",
-	&"greatbear": "tempo/ap", &"longsleep": "protection/hp", &"overgrown": "protection/hp", &"idlemoss": "protection/hp",
-	&"oldidol": "tempo/ap", &"oldmoss": "protection/hp", &"uncoil": "movement/steps", &"uncoilpush": "others/push",
-	&"uncoilap": "tempo/ap", &"prowl": "movement/steps", &"prowlnear": "movement/steps", &"ambush": "tempo/ap",
-	&"lastember": "movement/steps", &"emberspeed": "tempo/speed", &"emberlarge": "attack/larger", &"undying": "protection/immune",
-	&"slide": "movement/steps", &"longslide": "movement/steps", &"riverborn": "tempo/ap", &"slickfur": "protection/immune",
-	&"anchored": "protection/unmoved", &"trample": "others/push", &"seedflight": "movement/steps", &"strucktree": "tempo/ap",
-	&"struckspeed": "tempo/speed", &"strucklarge": "attack/larger", &"stillmind": "tempo/speed",
-	&"stillguard": "protection/immune", &"insight": "tempo/ap", &"stormfront": "tempo/ap", &"stormwing": "movement/steps",
-	&"stormeye": "protection/immune", &"deepwell": "tempo/ap", &"wellspring": "tempo/ap", &"wellhp": "protection/hp",
-	&"sharedwell": "tempo/ap", &"glide": "movement/steps", &"tailfeathers": "tempo/speed", &"paperkite": "protection/less",
-	&"grasp": "others/pull", &"grasp3": "others/pull", &"graspap": "tempo/ap", &"grasphold": "hindering/hold",
-	&"tigerpounce": "movement/leaps", &"tigerpounce2": "movement/leaps", &"tigerpouncefree": "movement/steps",
-	&"tigerpounceover": "movement/leaps", &"tollspare": "others/push", &"tollpin": "hindering/hold",
-	&"slipstep": "movement/steps", &"hamstring": "hindering/hold", &"halfturn": "others/places hindering/hold",
-	&"dizzy": "hindering/attacks", &"snap": "hindering/hold", &"snapwide": "hindering/hold", &"snapslow": "hindering/slow",
-	&"jaws": "attack/damage", &"drown": "attack/damage hindering/hold", &"sandward": "protection/immune",
-	&"quicksand": "hindering/hold", &"echo": "attack/announced", &"echowide": "attack/larger", &"echo2": "attack/announced",
-	&"flightpush": "others/push", &"flighthaste": "tempo/speed", &"haze": "hindering/steal", &"hazewide": "hindering/steal",
-	&"hazegain": "tempo/ap", &"pyre": "attack/announced", &"pyrewide": "attack/larger", &"blind": "hindering/hold",
-	&"blindslow": "hindering/slow", &"blindall": "hindering/hold", &"farfork": "attack/larger", &"sown": "statue/sooner",
-	&"sownap": "tempo/ap", &"sownall": "statue/sooner", &"gatepin": "hindering/hold", &"fairyring": "attack/larger",
-	&"fairyring2": "attack/larger", &"ringhold": "hindering/hold", &"bewitch": "hindering/hold", &"witchstep": "movement/steps",
-	&"witchsteal": "hindering/steal", &"witchturn": "hindering/attacks", &"digest": "tempo/ap", &"thread": "protection/immune",
-	&"threadap": "tempo/ap", &"thread2": "protection/immune", &"threadhold": "attack/damage hindering/hold",
-	&"static": "hindering/steal", &"staticslow": "hindering/slow", &"staticdeep": "hindering/steal",
-	&"staticwide": "hindering/steal", &"impale": "attack/damage", &"impalehold": "hindering/hold", &"larder": "tempo/ap",
-	&"ball": "movement/leaps", &"ballpush": "others/push", &"ballward": "protection/immune", &"gnawap": "tempo/ap",
-	&"mound": "statue/sooner", &"shock": "others/push", &"shock2": "others/push", &"shockslow": "hindering/slow",
-	&"shockstatue": "others/push", &"rapids": "others/push", &"twopools": "terrain/flow", &"relight": "statue/sooner",
+	&"sure": "protection/unmoved", &"eager": "tempo/ap",
+	&"monolith": "protection/less", &"hunt": "tempo/uses", &"firstblow": "tempo/uses",
+	&"restless": "tempo/uses", &"overgrowth": "attack/larger",
+	&"bankedheat": "protection/unmoved",
+	&"kilnwall": "protection/less", &"everhot": "attack/larger",
+	&"anchored": "protection/unmoved", &"trample": "others/push", &"seedflight": "movement/steps",
+	&"wellspring": "tempo/ap",
+	&"tollspare": "others/push", &"tollpin": "hindering/hold",
+	&"flightpush": "others/push", &"flighthaste": "tempo/speed",
+	&"relight": "statue/sooner",
 }
 ## What a skill does besides (`BattleTerms.ALSO`) → its categories; empty: more of what the skill itself is.
 const ALSO := {
 	&"fromstatue": "statue/guard",
 	&"lead": "movement/steps",
-	&"sap": "protection/hp",
 	&"glide": "movement/steps",
-	&"moat": "terrain/flow",
 	&"hold": "hindering/hold", &"block": "terrain/block",
-	&"gather": "tempo/ap", &"rouse": "tempo/ap", &"flowon": "terrain/flow", &"embers": "attack/damage",
-	&"held": "attack/damage", &"through": "attack/larger", &"onward": "attack/larger",
+	&"rouse": "tempo/ap",
+	&"held": "attack/damage", &"through": "attack/larger",
 	&"ward": "protection/immune",
-	&"fury": "tempo/uses", &"swallow": "hindering/hold", &"twice": "tempo/uses",
+	&"atstatue": "statue/guard", &"atboth": "attack/larger", &"atcopies": "attack/larger", &"holdround": "hindering/hold",
+	&"twice": "tempo/uses",
 	&"pilfer": "hindering/steal", &"flarefall": "attack/damage",
-	&"chain": "attack/damage",
-	&"wallin": "terrain/block", &"both": "attack/larger",
-	&"switch": "movement/leaps", &"early": "tempo/cheaper",
-	&"bigger": "attack/damage", &"advance": "movement/leaps", &"home": "movement/leaps", &"reverse": "hindering/attacks",
-	&"hasten": "tempo/speed", &"undertow": "terrain/flow", &"slow": "hindering/slow", &"triumph": "tempo/ap",
-	&"late": "attack/announced", &"column": "attack/larger", &"river": "attack/larger", &"conduct": "attack/larger",
-	&"shrapnel": "attack/larger", &"host": "attack/larger", &"twin": "attack/larger", &"lob": "attack/larger",
-	&"lobany": "attack/larger", &"geyser": "attack/larger", &"sail": "movement/runs",
-	&"stoop": "movement/leaps", &"steady": "attack/larger", &"strider": "tempo/cheaper",
-	&"omen": "attack/announced", &"reel": "others/pull", &"clutch": "hindering/hold", &"turnround": "hindering/attacks",
-	&"shake": "others/push", &"afterstep": "movement/steps", &"splash": "attack/larger", &"pincer": "attack/damage",
-	&"breed": "statue/sooner", &"breednow": "statue/sooner tempo/uses", &"homeward": "movement/leaps protection/immune",
-	&"spreads": "attack/larger", &"rubble": "attack/larger",
-	&"runs": "attack/damage", &"unseen": "attack/damage", &"halve": "attack/damage", &"vise": "hindering/hold attack/damage",
-	&"crossed": "attack/larger", &"cloud": "attack/larger", &"cloud2": "attack/larger", &"patient": "tempo/cheaper",
-	&"carries": "others/push", &"mire": "hindering/hold", &"giant": "attack/damage", &"swept": "attack/damage",
-	&"wallall": "terrain/block", &"chainall": "attack/damage", &"closed": "attack/damage", &"gate": "attack/larger",
-	&"gate2": "attack/larger", &"distant": "attack/damage",
+	&"advance": "movement/leaps",
+	&"triumph": "tempo/ap",
+	&"stoop": "movement/leaps",
+	&"splash": "attack/larger",
+	&"spreads": "attack/larger",
+	&"crossed": "attack/larger",
+	&"carries": "others/push",
 }
 ## The upgrades of the Seal have none: kinds of Seal take their place (T97).
 const TAMER_PASSIVES := {
@@ -112,10 +62,13 @@ const TAMER_FLAGS := {&"fresh": "tempo/uses", &"again": "tempo/uses", &"all": ""
 const EFFECTS := {
 	"hp": "protection/hp", "ap": "tempo/ap", "movement": "movement/steps", "speed": "tempo/speed",
 	"cost": "tempo/cheaper", "uses": "tempo/uses", "hits": "attack/damage",
-	"copies": "statue/copies", "copy_rounds": "statue/sooner", "power": "statue/guard", "statue_moves": "statue/guard",
+	"copies": "statue/copies", "copy_rounds": "statue/sooner", "power": "statue/guard",
 }
+## What an attack does as it is announced (`NxSkill.announces`), and what a Copy does to who fells it (`NxUnit.felled`).
+const ANNOUNCES := {"pull": "others/pull", "push": "others/push", "hold": "hindering/hold", "slow": "hindering/slow", "turn": "hindering/attacks", "statue": "statue/guard"}
+const FELLED := {"damage": "attack/damage", "home": "others/places", "onto": "others/places"}
 ## Skills whose `damage` is no damage but how much of their own thing they give.
-const NO_DAMAGE: Array[StringName] = BattleTerms.SELF_KINDS + ([&"gnaw", &"swallow", &"rally"] as Array[StringName])
+const NO_DAMAGE: Array[StringName] = BattleTerms.SELF_KINDS + ([&"rally"] as Array[StringName])
 
 
 ## The categories of a node of a monster's or the tamer's tree, one or two, each with another sign; empty only when something is not
@@ -144,6 +97,11 @@ static func _part(n: Dictionary) -> Array[StringName]:
 	match n.effect:
 		"trait": return _list(TRAITS.get(StringName(n.target), ""))
 		"passive": return _list(TAMER_PASSIVES.get(StringName(n.value), ""))
+		"announce", "felled":
+			var words: Dictionary = ANNOUNCES if n.effect == "announce" else FELLED
+			for key: String in n.value:
+				if words.has(key):
+					return _list(words[key])
 	var id := StringName(n.get("target", ""))
 	var sk := NxContent.skill(id) if NxContent.skill(id) != null else NxContent.tamer_skill(id)
 	if sk == null or sk.category.is_empty():
@@ -161,7 +119,7 @@ static func _part(n: Dictionary) -> Array[StringName]:
 		"shape", "larger", "reach":
 			if group(own[0]) == &"attack":
 				return _list("attack/larger")
-			return _list("movement/runs") if n.effect == "reach" and sk.kind in [&"dash", &"leap"] else own
+			return _list("movement/runs") if n.effect == "reach" and sk.kind == &"dash" else own
 	return []
 
 
@@ -177,7 +135,8 @@ static func everything() -> Array[Array]:
 	var out: Array[Array] = []
 	var whose := {}                           # a skill → who has it
 	for id in NxContent.species_ids():
-		whose[NxContent.species(id).signature] = NxContent.species(id).display_name
+		if NxContent.species(id).signature != &"":
+			whose[NxContent.species(id).signature] = NxContent.species(id).display_name
 	for id in NxContent.kin_ids() + NxContent.element_ids():
 		for n in NxBasics.nodes(id):
 			out.append([n, NxContent.tree_name(id), false])

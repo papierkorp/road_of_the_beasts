@@ -15,4 +15,4 @@ signature = &"abyssalgrasp"
 speed = 12
 first = &"surge"
 first_mark = &"elem"
-masteries = Array[Dictionary]([{"name": "Crushing Arms", "effect": "trait", "value": "grasphold"}, {"name": "Ink Cloud", "effect": "trait", "value": "evasive"}])
+masteries = Array[Dictionary]([{"name": "Crushing Arms", "effect": "announce", "value": {"hold": 1}}, {"name": "Ink Cloud", "effect": "trait", "value": "evasive"}])

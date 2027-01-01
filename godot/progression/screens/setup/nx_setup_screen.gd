@@ -142,8 +142,7 @@ func _column(i: int) -> Control:
 	panel.add_child(col)
 
 	var pick := OptionButton.new()
-	var ids := NxContent.TEST_SET.duplicate()          # those to try first stand first
-	ids.append_array(NxContent.species_ids().filter(func(id: StringName) -> bool: return not ids.has(id)))
+	var ids := NxContent.shown_ids()
 	for id in ids:
 		pick.add_item(NxContent.species(id).display_name)
 	pick.select(ids.find(m.species))
@@ -192,8 +191,9 @@ func _column(i: int) -> Control:
 	for id in CardLines.free_traits(u):
 		t += "%s[b]Passive · %s[/b]: %s\n" % [SkillSigns.text(NxCategory.of({effect = "trait", target = String(id)})), BattleTerms.TRAITS[id][0], CardLines.trait_text(id)]
 	t += "[b]Cards · %d[/b]\n" % u.skills.size()
-	if NxContent.skill(sp.signature).kind == &"passive":
-		t += "%s[b]%s[/b] · its own: %s\n" % [SkillSigns.text(NxContent.skill(sp.signature).category), BattleTerms.skill_name(NxContent.card(sp.signature)), CardLines.text(NxContent.card(sp.signature))]
+	var own := NxContent.own_card(sp)
+	if own.get("kind", &"") == &"passive":
+		t += "%s[b]%s[/b] · its own: %s\n" % [SkillSigns.text(own.category), BattleTerms.skill_name(own), CardLines.text(own)]
 	for c in u.skills:
 		t += "%s[b]%s[/b]%s: %s\n" % [SkillSigns.text(c.category), BattleTerms.skill_name(c), " · its own" if c.has("own") else "", CardLines.text(c)]
 	card.text = t.strip_edges()

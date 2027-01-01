@@ -6,11 +6,12 @@
 script = ExtResource("1")
 id = &"ashburst"
 display_name = "Ash Burst"
-kind = &"blast"
+kind = &"strike"
 category = Array[StringName]([&"attack/at_once"])
 cost = 1
 damage = 1
 push = 0
 shape = &"ring"
 reach = 0
-upgrades = Array[Dictionary]([{"name": "Wide Ash Burst", "effect": "shape", "value": "ring2", "speed": -1}])
+price = true
+upgrades = Array[Dictionary]([{"name": "Wide Ash Burst", "effect": "shape", "value": "ring2", "speed": -1}, {"name": "Shoving Ash Burst", "effect": "push", "value": 1, "speed": 1}])

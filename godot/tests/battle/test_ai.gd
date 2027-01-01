@@ -281,7 +281,7 @@ func test_it_reads_how_hard_and_how_far_a_skill_strikes_from_its_card() -> void:
 	x.units[2].skills[0].damage = 3                              # held to what the rules let a skill at once deal
 	NxAi._biting.clear()
 	assert_int(NxAi._strikes(x.units[2])[0]).is_equal(NxBattle.AT_ONCE_MOST)
-	x.units[2].skills[0].also = &"halve"
+	x.units[2].skills[0].own = true
 	NxAi._biting.clear()
 	assert_int(NxAi._strikes(x.units[2])[0]).is_equal(3)
 	assert_float(NxAi._danger(12.0, 4, 3)).is_equal(6.0)         # two blows
