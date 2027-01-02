@@ -423,3 +423,20 @@ func test_every_knot_keeps_an_open_entry() -> void:
 					var from: Array = options if best.is_empty() else best
 					Growth.tree_take(g, from[rng.randi_range(0, from.size() - 1)], fits)
 	assert_array(stuck).override_failure_message("%d of %d walks: %s" % [stuck.size(), walks, stuck]).is_empty()
+
+
+## A leap of Stooping stays as long as it is: no tree offers Farsighted on a Stooping card, and no monster drawn for a battle has both.
+func test_farsighted_never_comes_on_a_stooping_card() -> void:
+	var rng := _dice()
+	var stooping := 0
+	for i in 40:
+		var g := Growth.random_monster(&"dustvulture", Growth.MAX_RANK, rng)
+		for knot: Dictionary in g.tree:
+			for e: Dictionary in knot.entries + knot.extra:
+				if e.kind == "mark" and e.node.name == "Farsighted":
+					assert_bool(String(e.on).contains("Stooping")).override_failure_message("offered on %s" % e.on).is_false()
+		for s: Dictionary in g.start + g.choices.filter(func(e: Dictionary) -> bool: return e.kind == "active").map(func(e: Dictionary) -> Dictionary: return e.node):
+			var names: Array = Growth.card_of(g, NxBasics.id_of(s.base, {name = s.mark})).marked.map(func(its: Dictionary) -> String: return its.name)
+			stooping += int("Stooping" in names)
+			assert_bool("Farsighted" in names and "Stooping" in names).override_failure_message(str(names)).is_false()
+	assert_int(stooping).is_greater(0)

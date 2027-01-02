@@ -780,3 +780,12 @@ func _act_b(x: NxBattle) -> void:
 		if x.over or _b(x).pending.is_empty():
 			return
 		x.end_turn()
+
+
+## A leap of Stooping stays as long as it is: nothing that goes further goes on it, and it goes on nothing that goes further already.
+func test_a_stooping_leap_takes_no_more_reach() -> void:
+	var c := NxBasics.card(&"surge", &"dustvulture", "Stooping")
+	assert_str(NxBasics.why(c, NxBasics.mark(&"dustvulture", "Farsighted"))).is_not_equal("")
+	var further := NxContent.card(&"surge")
+	further.reach = 1
+	assert_str(NxBasics.why(further, NxBasics.mark(&"dustvulture", "Stooping"))).is_not_equal("")

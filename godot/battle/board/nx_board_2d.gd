@@ -364,7 +364,13 @@ func _body(i: int) -> Node:
 ## nothing that lies on the ground has.
 ## `teeth`: the rim is cut into so many points; the disc of the opponent has them, so a side is known without its colour.
 func _draw_disc(n: Node2D, r: float, color: Color, teeth := 0) -> void:
-	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
+	draw_disc(n, r, color, teeth)
+
+
+## The drawing of the signs, each on its own: the board draws with them, and so does the help (`BattleHelp.board_signs`), which shows
+## them at the size of a square `t`. What stands on a square is drawn round its feet `o`.
+static func draw_disc(n: CanvasItem, r: float, color: Color, teeth := 0, o := Vector2.ZERO) -> void:
+	n.draw_set_transform(o, 0.0, Vector2(1.0, 0.5))
 	n.draw_circle(Vector2(0, 6), r * 1.08, Color(UiTheme.INK, 0.35))
 	if teeth == 0:
 		n.draw_circle(Vector2.ZERO, r, color)
@@ -380,15 +386,20 @@ func _draw_disc(n: Node2D, r: float, color: Color, teeth := 0) -> void:
 
 
 ## A ring of points round the disc of a figure that hurts who comes near (Thorns, Barbs).
-func _draw_thorns(n: Node2D, r: float, color: Color) -> void:
-	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
-	n.draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, Color(UiTheme.PAPER_LIGHT, 0.9), _t * 0.03, true)
-	n.draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, color, _t * 0.015, true)
+static func draw_thorns(n: CanvasItem, t: float, r: float, color: Color, o := Vector2.ZERO) -> void:
+	n.draw_set_transform(o, 0.0, Vector2(1.0, 0.5))
+	n.draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, Color(UiTheme.PAPER_LIGHT, 0.9), t * 0.03, true)
+	n.draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, color, t * 0.015, true)
 	for k in THORNS:
 		var way := Vector2.from_angle(TAU * k / THORNS)
-		var side := way.orthogonal() * _t * 0.025
-		n.draw_colored_polygon(PackedVector2Array([way * r + side, way * r - side, way * (r + _t * 0.07)]), color)
+		var side := way.orthogonal() * t * 0.025
+		n.draw_colored_polygon(PackedVector2Array([way * r + side, way * r - side, way * (r + t * 0.07)]), color)
 	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## A height in a square (`FEET`, `BAR` …) as seen from the feet of a figure, in pixels, for a square of `t`.
+static func height(part: float, t: float) -> float:
+	return (part - FEET) * t
 
 
 ## The disc under a Copy, or the plinth of a Statue, in the colour of its side.
@@ -396,32 +407,48 @@ func _draw_base(n: Node2D, u: NxUnit) -> void:
 	if not u.alive:
 		return
 	if not u.statue:
-		_draw_disc(n, _t * 0.33, UiTheme.SIDE[u.side], DISC_TEETH if u.side == 1 else 0)
+		draw_copy_disc(n, _t, u.side)
 		var barbs := not u.pending.is_empty() and NxMarks.has(battle.pending_card(u), "barbs") > 0
 		if u.bristling > 0 or barbs:           # Thorns, in ink; Barbs of its waiting attack, in red
-			_draw_thorns(n, _t * 0.42, UiTheme.CINNABAR if barbs and u.bristling == 0 else UiTheme.INK)
+			draw_thorns(n, _t, _t * 0.42, UiTheme.CINNABAR if barbs and u.bristling == 0 else UiTheme.INK)
 		return
-	var w := _t * 0.8                          # a plinth of stone with a slab in the colour of its side: square where
-	var top := Rect2(-w / 2.0, _y(SLAB.x), w, _y(SLAB.y) - _y(SLAB.x))      # everything else stands on a round disc
-	var front := Rect2(-w / 2.0, _y(FRONT.x), w, _y(FRONT.y) - _y(FRONT.x))
+	draw_plinth(n, _t, u.side)
+
+
+## The disc of a Copy of `side`: round for the first side, with points for the opponent.
+static func draw_copy_disc(n: CanvasItem, t: float, side: int, o := Vector2.ZERO) -> void:
+	draw_disc(n, t * 0.33, UiTheme.SIDE[side], DISC_TEETH if side == 1 else 0, o)
+
+
+## The plinth of a Statue of `side`.
+static func draw_plinth(n: CanvasItem, t: float, side: int, o := Vector2.ZERO) -> void:
+	n.draw_set_transform(o)
+	var w := t * 0.8                           # a plinth of stone with a slab in the colour of its side: square where
+	var top := Rect2(-w / 2.0, height(SLAB.x, t), w, height(SLAB.y, t) - height(SLAB.x, t))      # everything else stands on a round disc
+	var front := Rect2(-w / 2.0, height(FRONT.x, t), w, height(FRONT.y, t) - height(FRONT.x, t))
 	n.draw_rect(front, STONE.darkened(0.4))
 	n.draw_rect(top, STONE)
-	n.draw_rect(top.grow(-_t * 0.05), UiTheme.SIDE[u.side])
-	if u.side == 1:                             # the opponent's: a rim of points, as on its discs
-		var inner := top.grow(-_t * 0.05)
+	n.draw_rect(top.grow(-t * 0.05), UiTheme.SIDE[side])
+	if side == 1:                               # the opponent's: a rim of points, as on its discs
+		var inner := top.grow(-t * 0.05)
 		for k in 7:
 			var x := inner.position.x + inner.size.x * (k + 0.5) / 7.0
-			n.draw_colored_polygon(PackedVector2Array([Vector2(x - _t * 0.035, inner.position.y), Vector2(x + _t * 0.035, inner.position.y), Vector2(x, inner.position.y + _t * 0.05)]), STONE)
-			n.draw_colored_polygon(PackedVector2Array([Vector2(x - _t * 0.035, inner.end.y), Vector2(x + _t * 0.035, inner.end.y), Vector2(x, inner.end.y - _t * 0.05)]), STONE)
+			n.draw_colored_polygon(PackedVector2Array([Vector2(x - t * 0.035, inner.position.y), Vector2(x + t * 0.035, inner.position.y), Vector2(x, inner.position.y + t * 0.05)]), STONE)
+			n.draw_colored_polygon(PackedVector2Array([Vector2(x - t * 0.035, inner.end.y), Vector2(x + t * 0.035, inner.end.y), Vector2(x, inner.end.y - t * 0.05)]), STONE)
 	n.draw_rect(top, Color(UiTheme.INK, 0.8), false, 2.0)
 	n.draw_rect(front, Color(UiTheme.INK, 0.8), false, 2.0)
+	n.draw_set_transform(Vector2.ZERO)
 
 
 ## Whose turn it is: four gold corners round its square, which go with it. The line of light round the figure is `_glow`.
 func _draw_turn(n: Node2D) -> void:
-	var r := Rect2(-_t / 2.0, _y(0.0), _t, _t).grow(-_t * 0.025)
-	var long := _t * 0.2
-	for pen: Array in [[UiTheme.INK, _t * 0.075], [GOLD.lightened(0.15), _t * 0.045]]:
+	draw_turn(n, _t)
+
+
+static func draw_turn(n: CanvasItem, t: float, o := Vector2.ZERO) -> void:
+	var r := Rect2(o.x - t / 2.0, o.y + height(0.0, t), t, t).grow(-t * 0.025)
+	var long := t * 0.2
+	for pen: Array in [[UiTheme.INK, t * 0.075], [GOLD.lightened(0.15), t * 0.045]]:
 		for k in 4:
 			var at := Vector2(r.position.x if k % 2 == 0 else r.end.x, r.position.y if k < 2 else r.end.y)
 			var to := Vector2(1 if k % 2 == 0 else -1, 1 if k < 2 else -1) * long
@@ -431,31 +458,44 @@ func _draw_turn(n: Node2D) -> void:
 ## The Power of a Statue: stones set into the front of its plinth, where no Copy on it hides them; exposed they are red, with a mark.
 ## Above it the name of its monster in capitals, while no Copy stands there; under a Copy of another monster it shows when pointed at.
 func _draw_statue_plate(n: Node2D, u: NxUnit) -> void:
-	var exposed := battle.round_no > 0 and battle.exposed(u)
 	var on := battle.stander_at(u.pos)
-	var middle := _y((FRONT.x + FRONT.y) / 2.0)
-	var pip := Vector2(0.06, 0.076) * _t
-	var gap := minf(_t * 0.17, _t * 0.66 / maxi(1, u.hp))
-	for k in u.hp:
-		var at := Vector2((k - (u.hp - 1) / 2.0) * gap, middle)
+	draw_power(n, _t, _title, u.hp, battle.round_no > 0 and battle.exposed(u))
+	if on == null or (on.copy_of != u.index and _hover == u.pos):
+		draw_statue_name(n, _t, _font, u.mould.name, u.side)
+	_draw_aim_mark(n, u, _y(0.5 if on != null else 0.2))
+
+
+## `power` stones on the front of a plinth, red and with a mark if `exposed`.
+static func draw_power(n: CanvasItem, t: float, title: Font, power: int, exposed: bool, o := Vector2.ZERO) -> void:
+	var middle := o.y + height((FRONT.x + FRONT.y) / 2.0, t)
+	var pip := Vector2(0.06, 0.076) * t
+	var gap := minf(t * 0.17, t * 0.66 / maxi(1, power))
+	for k in power:
+		var at := Vector2(o.x + (k - (power - 1) / 2.0) * gap, middle)
 		var rim := PackedVector2Array([at + Vector2(0, -pip.y), at + Vector2(pip.x, 0), at + Vector2(0, pip.y), at + Vector2(-pip.x, 0)])
 		n.draw_colored_polygon(rim, UiTheme.WARN if exposed else UiTheme.PAPER_LIGHT)
 		rim.append(rim[0])
 		n.draw_polyline(rim, UiTheme.INK, 2.0, true)
 	if exposed:
-		_write(n, _title, "!", Vector2(_t * 0.355, middle + _t * 0.065), int(_t * 0.19), UiTheme.WARN)
-	if on == null or (on.copy_of != u.index and _hover == u.pos):
-		var text: String = u.mould.name.to_upper()
-		var fs := int(_t * 0.14)
-		var wide := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		if wide > _t * 0.92:
-			fs = int(fs * _t * 0.92 / wide)
-		_write(n, _font, text, Vector2(0, _y(0.15)), fs, UiTheme.SIDE[u.side].darkened(0.35))
-	_draw_aim_mark(n, u, _y(0.5 if on != null else 0.2))
+		write(n, title, "!", Vector2(o.x + t * 0.355, middle + t * 0.065), int(t * 0.19), UiTheme.WARN)
+
+
+## The name of the monster of a Statue, in capitals above its plinth.
+static func draw_statue_name(n: CanvasItem, t: float, font: Font, name: String, side: int, o := Vector2.ZERO) -> void:
+	var text := name.to_upper()
+	var fs := int(t * 0.14)
+	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	if wide > t * 0.92:
+		fs = int(fs * t * 0.92 / wide)
+	write(n, font, text, o + Vector2(0, height(0.15, t)), fs, UiTheme.SIDE[side].darkened(0.35))
 
 
 ## A word with a light edge, its middle at `at.x`, its line at `at.y`.
 func _write(n: Node2D, font: Font, text: String, at: Vector2, size: int, color: Color, edge := 7) -> void:
+	write(n, font, text, at, size, color, edge)
+
+
+static func write(n: CanvasItem, font: Font, text: String, at: Vector2, size: int, color: Color, edge := 7) -> void:
 	at.x -= font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x / 2.0
 	n.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, edge, Color(UiTheme.PAPER_LIGHT, 0.95))
 	n.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
@@ -469,76 +509,101 @@ func _draw_plate(n: Node2D, u: NxUnit) -> void:
 	if u.statue:
 		_draw_statue_plate(n, u)
 		return
-	var w := _t * 0.8
 	var y := _y(BAR if battle.statue_at(u.pos) == null else BAR_RAISED)
 	var tag := u.name.get_slice(" ", u.name.get_slice_count(" ") - 1)
 	if not tag.is_valid_int():
 		tag = ""
 	if not u.pending.is_empty():              # with the turns it still waits, where that is more than one
-		tag += "⚡" if battle.turns_left(u) == 1 else " ⚡%d" % battle.turns_left(u)
-	var bar := Rect2(-w / 2.0, y, w, _t * 0.1)
-	if _acts(u):                              # who acts: its HP in gold
-		n.draw_rect(bar.grow(5), UiTheme.INK)
-		n.draw_rect(bar.grow(3.5), GOLD)
-	if tag != "":
-		var head := _draw_tag(n, tag, y)
-		bar.position.x += head
-		bar.size.x -= head
-	n.draw_rect(bar.grow(2), UiTheme.INK)
-	n.draw_rect(bar, UiTheme.PAPER_LIGHT)
-	n.draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(u.hp) / maxf(1.0, u.max_hp), 0.0, 1.0), bar.size.y)), UiTheme.SIDE[u.side].lerp(UiTheme.PAPER_LIGHT, 0.25))
-	var hp := "%d/%d" % [u.hp, u.max_hp]
-	var hs := int(_t * 0.115)
-	var hw := _font.get_string_size(hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs).x
-	n.draw_string_outline(_font, Vector2(bar.get_center().x - hw / 2.0, y + bar.size.y - 1), hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs, 5, Color(UiTheme.PAPER_LIGHT, 0.9))
-	n.draw_string(_font, Vector2(bar.get_center().x - hw / 2.0, y + bar.size.y - 1), hp, HORIZONTAL_ALIGNMENT_LEFT, -1, hs, UiTheme.INK)
+		tag += wait_tag(battle.turns_left(u))
+	draw_hp(n, _t, _font, y, tag, u.hp, u.max_hp, u.side, _acts(u))
 	if not u.felled.is_empty():
-		_draw_felled(n, u, y)
+		draw_felled(n, _t, y, BattleTerms.felled_sign(u.felled))
 	var at := Vector2(STATES.x * _t, _y(STATES.y))
 	for state in SkillSigns.states(battle, u):
-		n.draw_circle(at, _t * 0.078, UiTheme.PAPER_LIGHT)
-		n.draw_circle(at, _t * 0.068, UiTheme.CINNABAR if state == &"held" else UiTheme.INK)
-		n.draw_texture_rect(_sign("state_%s" % state), Rect2(at - Vector2.ONE * _t * 0.048, Vector2.ONE * _t * 0.096), false, UiTheme.PAPER_LIGHT)
+		draw_state(n, _t, at, state)
 		at.y += STATE_STEP * _t
 	_draw_aim_mark(n, u, _y(0.15))
 
 
-## The picture of a sign, kept here: what is drawn holds no picture alive.
+## What the tag of a Copy says of its announced attack that acts in `turns` turns of it.
+static func wait_tag(turns: int) -> String:
+	return "⚡" if turns == 1 else " ⚡%d" % turns
+
+
+## The HP of a Copy as a bar at the height `y`, its tag at its head; gold round it while `acts`.
+static func draw_hp(n: CanvasItem, t: float, font: Font, y: float, tag: String, hp: int, max_hp: int, side: int, acts: bool, o := Vector2.ZERO) -> void:
+	var w := t * 0.8
+	var bar := Rect2(o.x - w / 2.0, o.y + y, w, t * 0.1)
+	if acts:                                  # who acts: its HP in gold
+		n.draw_rect(bar.grow(5), UiTheme.INK)
+		n.draw_rect(bar.grow(3.5), GOLD)
+	if tag != "":
+		var head := draw_tag(n, t, font, tag, y, o)
+		bar.position.x += head
+		bar.size.x -= head
+	n.draw_rect(bar.grow(2), UiTheme.INK)
+	n.draw_rect(bar, UiTheme.PAPER_LIGHT)
+	n.draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(hp) / maxf(1.0, max_hp), 0.0, 1.0), bar.size.y)), UiTheme.SIDE[side].lerp(UiTheme.PAPER_LIGHT, 0.25))
+	var text := "%d/%d" % [hp, max_hp]
+	var hs := int(t * 0.115)
+	var hw := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, hs).x
+	n.draw_string_outline(font, Vector2(bar.get_center().x - hw / 2.0, bar.position.y + bar.size.y - 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, hs, 5, Color(UiTheme.PAPER_LIGHT, 0.9))
+	n.draw_string(font, Vector2(bar.get_center().x - hw / 2.0, bar.position.y + bar.size.y - 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, hs, UiTheme.INK)
+
+
+## A sign of the icon set in white, kept here: what is drawn holds no picture alive.
+static var _signs := {}
+
+
+static func sign_picture(name: String) -> Texture2D:
+	if not _signs.has(name):
+		_signs[name] = UiTheme.icon(name)
+	return _signs[name]
+
+
 func _sign(name: String) -> Texture2D:
-	if not _art.has(name):
-		_art[name] = UiTheme.icon(name)
-	return _art[name]
+	return sign_picture(name)
 
 
-## It does something to who fells it: the sign of that on a red seal over the end of its HP. Its card says what.
-func _draw_felled(n: Node2D, u: NxUnit, y: float) -> void:
-	var at := Vector2(_t * 0.36, y - _t * 0.1)
-	n.draw_circle(at, _t * 0.13, UiTheme.INK)
-	n.draw_circle(at, _t * 0.115, UiTheme.CINNABAR)
-	n.draw_texture_rect(_sign(BattleTerms.sign_icon(BattleTerms.felled_sign(u.felled))), Rect2(at - Vector2.ONE * _t * 0.085, Vector2.ONE * _t * 0.17), false, UiTheme.PAPER_LIGHT)
+## What is in force on a Copy (`SkillSigns.STATES`): its sign in a round, at `at`; held in red.
+static func draw_state(n: CanvasItem, t: float, at: Vector2, state: StringName) -> void:
+	n.draw_circle(at, t * 0.078, UiTheme.PAPER_LIGHT)
+	n.draw_circle(at, t * 0.068, UiTheme.CINNABAR if state == &"held" else UiTheme.INK)
+	n.draw_texture_rect(sign_picture("state_%s" % state), Rect2(at - Vector2.ONE * t * 0.048, Vector2.ONE * t * 0.096), false, UiTheme.PAPER_LIGHT)
+
+
+## It does something to who fells it: the sign of that (`BattleTerms.felled_sign`) on a red seal over the end of its HP. Its card says what.
+static func draw_felled(n: CanvasItem, t: float, y: float, sign: StringName, o := Vector2.ZERO) -> void:
+	var at := o + Vector2(t * 0.36, y - t * 0.1)
+	n.draw_circle(at, t * 0.13, UiTheme.INK)
+	n.draw_circle(at, t * 0.115, UiTheme.CINNABAR)
+	n.draw_texture_rect(sign_picture(BattleTerms.sign_icon(sign)), Rect2(at - Vector2.ONE * t * 0.085, Vector2.ONE * t * 0.17), false, UiTheme.PAPER_LIGHT)
 
 
 ## The tag at the head of the HP; says how wide it is.
-func _draw_tag(n: Node2D, tag: String, y: float) -> float:
-	var ts := int(_t * 0.115)
-	var pill := Rect2(-_t * 0.4, y, _font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, ts).x + _t * 0.05, _t * 0.1)
+static func draw_tag(n: CanvasItem, t: float, font: Font, tag: String, y: float, o := Vector2.ZERO) -> float:
+	var ts := int(t * 0.115)
+	var pill := Rect2(o.x - t * 0.4, o.y + y, font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, ts).x + t * 0.05, t * 0.1)
 	n.draw_rect(pill.grow(2), UiTheme.INK)
-	n.draw_string(_font, Vector2(pill.position.x + _t * 0.025, y + pill.size.y - 1), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, ts, UiTheme.PAPER_LIGHT)
+	n.draw_string(font, Vector2(pill.position.x + t * 0.025, pill.position.y + pill.size.y - 1), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, ts, UiTheme.PAPER_LIGHT)
 	return pill.size.x
 
 
 ## What the aimed skill would do to a figure, above it.
 func _draw_aim_mark(n: Node2D, u: NxUnit, y: float) -> void:
-	var mark: String = aim.get("outcomes", {}).get(u.index, "")
+	draw_outcome(n, _t, _title, aim.get("outcomes", {}).get(u.index, ""), y)
+
+
+static func draw_outcome(n: CanvasItem, t: float, title: Font, mark: String, y: float, o := Vector2.ZERO) -> void:
 	if not mark.is_empty():
-		var ms := int(_t * 0.19)
-		var mw := _title.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, ms).x
-		if mw > _t * 0.96:
-			ms = maxi(1, int(ms * _t * 0.96 / mw))
-			mw = _title.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, ms).x
-		var at := Vector2(-mw / 2.0, y + _t * 0.3)
-		n.draw_string_outline(_title, at, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, ms, 10, UiTheme.PAPER_LIGHT)
-		n.draw_string(_title, at, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, ms, UiTheme.CINNABAR)
+		var ms := int(t * 0.19)
+		var mw := title.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, ms).x
+		if mw > t * 0.96:
+			ms = maxi(1, int(ms * t * 0.96 / mw))
+			mw = title.get_string_size(mark, HORIZONTAL_ALIGNMENT_LEFT, -1, ms).x
+		var at := o + Vector2(-mw / 2.0, y + t * 0.3)
+		n.draw_string_outline(title, at, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, ms, 10, UiTheme.PAPER_LIGHT)
+		n.draw_string(title, at, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, ms, UiTheme.CINNABAR)
 
 
 # ---------------------------------------------------------------- the events of the battle
@@ -741,23 +806,32 @@ func settle() -> void:
 
 
 func _hatch(r: Rect2, color: Color) -> void:
+	draw_hatch(self, _t, r, color)
+
+
+## A heavy mark of an announced attack: the square hatched in the colour of its side.
+static func draw_hatch(n: CanvasItem, t: float, r: Rect2, color: Color) -> void:
 	var s := r.size.x
 	var gap := s / 5.0
 	var c := gap * 0.5
 	while c < 2.0 * s:
 		var a := Vector2(maxf(0.0, c - s), minf(c, s))
 		var b := Vector2(minf(c, s), maxf(0.0, c - s))
-		draw_line(r.position + a, r.position + b, color, _t * 0.05, true)
+		n.draw_line(r.position + a, r.position + b, color, t * 0.05, true)
 		c += gap
-	draw_rect(r, Color(color, minf(1.0, color.a + 0.25)), false, _t * 0.045)
+	n.draw_rect(r, Color(color, minf(1.0, color.a + 0.25)), false, t * 0.045)
 
 
 ## A light mark: a broken frame, so that it is told from the hatching of a heavy one.
 func _light(r: Rect2, color: Color) -> void:
-	draw_rect(r, Color(color, 0.12))
+	draw_light(self, _t, r, color)
+
+
+static func draw_light(n: CanvasItem, t: float, r: Rect2, color: Color) -> void:
+	n.draw_rect(r, Color(color, 0.12))
 	var corners := [r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)]
 	for k in 4:
-		draw_dashed_line(corners[k], corners[(k + 1) % 4], color, _t * 0.04, _t * 0.11)
+		n.draw_dashed_line(corners[k], corners[(k + 1) % 4], color, t * 0.04, t * 0.11)
 
 
 ## Where Flows carry on who comes onto the first square of `way`: a line over their squares to the last one.
@@ -767,16 +841,65 @@ func _draw_drift(way: Array) -> void:
 	var line := PackedVector2Array()
 	for c: Vector2i in way:
 		line.append(_centre(c))
+	draw_drift(self, _t, line)
+
+
+## The same through the middles of the squares, `line`.
+static func draw_drift(n: CanvasItem, t: float, line: PackedVector2Array) -> void:
 	var d := line[-2].direction_to(line[-1])
-	line[0] += line[0].direction_to(line[1]) * _t * 0.16
-	line[-1] -= d * _t * 0.1
-	var side := Vector2(-d.y, d.x) * _t * 0.12
-	var head := PackedVector2Array([line[-1] + d * _t * 0.16, line[-1] - d * _t * 0.04 + side, line[-1] - d * _t * 0.04 - side])
+	line[0] += line[0].direction_to(line[1]) * t * 0.16
+	line[-1] -= d * t * 0.1
+	var side := Vector2(-d.y, d.x) * t * 0.12
+	var head := PackedVector2Array([line[-1] + d * t * 0.16, line[-1] - d * t * 0.04 + side, line[-1] - d * t * 0.04 - side])
 	for pen: Array in [[UiTheme.INK, 0.1], [UiTheme.OCHRE.lightened(0.35), 0.055]]:
-		draw_polyline(line, pen[0], _t * pen[1], true)
-	draw_colored_polygon(head, UiTheme.OCHRE.lightened(0.35))
+		n.draw_polyline(line, pen[0], t * pen[1], true)
+	n.draw_colored_polygon(head, UiTheme.OCHRE.lightened(0.35))
 	head.append(head[0])
-	draw_polyline(head, UiTheme.INK, 2.0, true)
+	n.draw_polyline(head, UiTheme.INK, 2.0, true)
+
+
+## What an aimed Surge does to an enemy as it is announced (`ANNOUNCE_SIGNS`): its sign on a red round in a corner, at `at`.
+static func draw_announce(n: CanvasItem, t: float, at: Vector2, word: String) -> void:
+	n.draw_circle(at, t * 0.09, UiTheme.PAPER_LIGHT)
+	n.draw_circle(at, t * 0.078, UiTheme.CINNABAR)
+	n.draw_texture_rect(sign_picture(BattleTerms.sign_icon(ANNOUNCE_SIGNS[word])), Rect2(at - Vector2.ONE * t * 0.055, Vector2.ONE * t * 0.11), false, UiTheme.PAPER_LIGHT)
+
+
+## The Seal: a red stamp on the ground of the square `r`.
+static func draw_seal(n: CanvasItem, t: float, r: Rect2) -> void:
+	var stamp := r.grow(-0.09 * t)
+	n.draw_rect(stamp, Color(UiTheme.CINNABAR, 0.16))
+	n.draw_rect(stamp, Color(UiTheme.CINNABAR, 0.9), false, maxf(2.0, t * 0.035))
+	n.draw_arc(r.get_center(), t * 0.3, 0.0, TAU, 40, Color(UiTheme.CINNABAR, 0.8), maxf(2.0, t * 0.03), true)
+
+
+## A square to step on, or where a Move can end: an ochre dot, `r` large.
+static func draw_dot(n: CanvasItem, t: float, at: Vector2, r := 0.13) -> void:
+	n.draw_circle(at, t * r, UiTheme.OCHRE)
+	n.draw_arc(at, t * r, 0.0, TAU, 32, UiTheme.INK, 2.0, true)
+
+
+## Where the aimed skill would move a figure to: a ring of ink on the ground round its feet `at`.
+static func draw_moved(n: CanvasItem, t: float, at: Vector2) -> void:
+	n.draw_set_transform(at, 0.0, Vector2(1.0, 0.5))
+	n.draw_arc(Vector2.ZERO, t * 0.36, 0.0, TAU, 40, UiTheme.INK, t * 0.06, true)
+	n.draw_set_transform(Vector2.ZERO)
+
+
+## A square in gold: of the attack in focus, or the Copy it belongs to (`wide`).
+static func draw_focus(n: CanvasItem, r: Rect2, wide := false) -> void:
+	if wide:
+		n.draw_rect(r.grow(-3), UiTheme.INK, false, 6.0)
+	n.draw_rect(r.grow(-3), GOLD if wide else Color(GOLD, 0.85), false, 3.0)
+
+
+## What a square says in words (`_notes`): its damage, or what a step there costs (`step`, higher on a Statue).
+static func draw_note(n: CanvasItem, t: float, font: Font, r: Rect2, text: String, color: Color, step: bool, on_statue := false) -> void:
+	var fs := int(t * 0.21)
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var at := r.position + Vector2((r.size.x - w) / 2.0, t * (0.52 if not step else 0.33 if on_statue else 0.3))
+	n.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 9, Color(UiTheme.PAPER_LIGHT, 0.95))
+	n.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
 
 
 ## A Copy with its own attack takes priority over attacks passing through its square.
@@ -829,11 +952,11 @@ func _draw() -> void:
 	var aimed := {}
 	for cells: Array in aim.get("dirs", []):
 		for c: Vector2i in cells:
-			aimed[c] = Color(UiTheme.OCHRE, 0.28)
+			aimed[c] = aim_color(&"dirs")
 	for c: Vector2i in aim.get("light", []):
-		aimed[c] = Color(GOLD, 0.3)
+		aimed[c] = aim_color(&"light")
 	for c: Vector2i in aim.get("cells", []):
-		aimed[c] = Color(GOLD, 0.6)
+		aimed[c] = aim_color(&"cells")
 	_notes.clear()
 	_dots.clear()
 	var pulse := 0.8 + 0.2 * sin(_time * 4.0)
@@ -847,9 +970,7 @@ func _draw() -> void:
 				draw_rect(r.grow(-2), aimed[p])
 			var corner := r.position + Vector2.ONE * _t * 0.13
 			for word: String in aim.get("announces", {}).get(p, []):      # what the aimed Surge does here as it is announced
-				draw_circle(corner, _t * 0.09, UiTheme.PAPER_LIGHT)
-				draw_circle(corner, _t * 0.078, UiTheme.CINNABAR)
-				draw_texture_rect(_sign(BattleTerms.sign_icon(ANNOUNCE_SIGNS[word])), Rect2(corner - Vector2.ONE * _t * 0.055, Vector2.ONE * _t * 0.11), false, UiTheme.PAPER_LIGHT)
+				draw_announce(self, _t, corner, word)
 				corner.x += _t * 0.2
 			if p in (aim.get("ends", []) as Array):          # where a Move can end
 				_dots.append(p)
@@ -860,7 +981,7 @@ func _draw() -> void:
 				if dimmed[side].has(p):
 					_hatch(r.grow(-0.06 * _t), Color(col, 0.14))
 				if not _sources.is_empty() and (threats[side].has(p) or lights[side].has(p)):
-					draw_rect(r.grow(-3), Color(GOLD, 0.85), false, 3.0)
+					draw_focus(self, r)
 				if threats[side].has(p):
 					_hatch(r.grow(-(0.02 + 0.07 * side) * _t), Color(col, 0.62 * pulse))
 					if threats[side][p] != "":
@@ -871,15 +992,11 @@ func _draw() -> void:
 					note += ("  " if note != "" else "") + "·%d·" % lights[side][p]
 					note_color = col.darkened(0.2)
 			if not battle.seal.is_empty() and p in (battle.seal.cells as Array):      # the Seal: a red stamp on the ground
-				var stamp := r.grow(-0.09 * _t)
-				draw_rect(stamp, Color(UiTheme.CINNABAR, 0.16))
-				draw_rect(stamp, Color(UiTheme.CINNABAR, 0.9), false, maxf(2.0, _t * 0.035))
-				draw_arc(r.get_center(), _t * 0.3, 0.0, TAU, 40, Color(UiTheme.CINNABAR, 0.8), maxf(2.0, _t * 0.03), true)
+				draw_seal(self, _t, r)
 			if steps.has(p):
 				if battle.statue_at(p) != null:      # before the Statue, not behind it
 					_dots.append(p)
-				draw_circle(r.get_center(), _t * 0.13, UiTheme.OCHRE)
-				draw_arc(r.get_center(), _t * 0.13, 0.0, TAU, 32, UiTheme.INK, 2.0, true)
+				draw_dot(self, _t, r.get_center())
 				if steps[p].get("movement", 0) > 0:
 					note = "1 M" if steps[p].cost == 0 else "1 M + %d AP" % steps[p].cost
 					note_color = UiTheme.JADE.darkened(0.2)
@@ -899,9 +1016,7 @@ func _draw() -> void:
 		_draw_drift(way)
 	var moves: Dictionary = aim.get("moves", {})
 	for i: int in moves:
-		draw_set_transform(_stand(moves[i]), 0.0, Vector2(1.0, 0.5))
-		draw_arc(Vector2.ZERO, _t * 0.36, 0.0, TAU, 40, UiTheme.INK, _t * 0.06, true)
-		draw_set_transform(Vector2.ZERO)
+		draw_moved(self, _t, _stand(moves[i]))
 	_top.queue_redraw()
 
 
@@ -914,23 +1029,37 @@ func _draw_ways() -> void:
 		if way[1] != way[0] and not framed.has(way[1]):
 			framed[way[1]] = true
 			_dots_between(_centre(way[0]), _centre(way[1]), UiTheme.OCHRE.lightened(0.35))
-			var r := _rect(way[1]).grow(-_t * 0.02)
-			draw_rect(r, UiTheme.INK, false, _t * 0.075)
-			draw_rect(r, UiTheme.OCHRE.lightened(0.25), false, _t * 0.04)
+			draw_start(self, _t, _rect(way[1]))
 		if way[2] != way[1]:
-			var from := _centre(way[1])
-			var d := from.direction_to(_centre(way[2]))
-			var to := _centre(way[2]) - d * _t * 0.16
-			for pen: Array in [[Color(UiTheme.INK, ink.a), 0.1], [ink, 0.055]]:
-				draw_line(from + d * _t * 0.4, to, pen[0], _t * pen[1], true)
+			draw_way(self, _t, _centre(way[1]), _centre(way[2]), ink)
+
+
+## The square an aimed skill starts on, framed in ochre (“starts here”).
+static func draw_start(n: CanvasItem, t: float, r: Rect2) -> void:
+	r = r.grow(-t * 0.02)
+	n.draw_rect(r, UiTheme.INK, false, t * 0.075)
+	n.draw_rect(r, UiTheme.OCHRE.lightened(0.25), false, t * 0.04)
+
+
+## A way an aimed skill can go, from the middle `from` to that of its end `end`: pale but the chosen one.
+static func draw_way(n: CanvasItem, t: float, from: Vector2, end: Vector2, ink: Color) -> void:
+	var d := from.direction_to(end)
+	var to := end - d * t * 0.16
+	for pen: Array in [[Color(UiTheme.INK, ink.a), 0.1], [ink, 0.055]]:
+		n.draw_line(from + d * t * 0.4, to, pen[0], t * pen[1], true)
 
 
 func _dots_between(from: Vector2, to: Vector2, color: Color) -> void:
-	var gap := _t * 0.14
+	draw_dots(self, _t, from, to, color)
+
+
+## A dotted line on the ground.
+static func draw_dots(n: CanvasItem, t: float, from: Vector2, to: Vector2, color: Color) -> void:
+	var gap := t * 0.14
 	for k in range(0, int(from.distance_to(to) / gap) + 1):
 		var at := from + from.direction_to(to) * gap * k
-		draw_circle(at, _t * 0.04, Color(UiTheme.INK, 0.7))
-		draw_circle(at, _t * 0.027, color)
+		n.draw_circle(at, t * 0.04, Color(UiTheme.INK, 0.7))
+		n.draw_circle(at, t * 0.027, color)
 
 
 ## What belongs together: a dotted line on the ground from a Statue to each of its Copies, for the monster under the pointer, and for the
@@ -1054,32 +1183,43 @@ func _draw_cracks() -> void:
 	for y in n:
 		for x in n:
 			var p := Vector2i(x, y)
-			if not battle.on_edge(p):
-				continue
-			_ground.draw_rect(Rect2(_origin + Vector2(p) * _t, Vector2.ONE * _t), Color(DEPTH, 0.42))
-			var middle := _centre(p) + Vector2(_chance(x, y) - 0.5, _chance(y, x) - 0.5) * _t * 0.3
-			for k in 5:                          # from one point to the sides of the square
-				var way := Vector2.from_angle(TAU * (k + 0.7 * _chance(x * 7 + k, y)) / 5.0)
-				var crack := PackedVector2Array([middle])
-				var at := middle
-				for i in 4:
-					at += (way + way.orthogonal() * (_chance(x + i, y * 5 + k, i) - 0.5) * 1.3) * _t * 0.15
-					var held := (at - _centre(p)).clamp(-Vector2.ONE * _t * 0.49, Vector2.ONE * _t * 0.49)
-					crack.append(_centre(p) + held)
-				_crack(crack, 0.03)
+			if battle.on_edge(p):
+				draw_cracked(_ground, _t, Rect2(_origin + Vector2(p) * _t, Vector2.ONE * _t), p)
 	var seam := _break_line(battle.rings + 1) if n - 2 * battle.rings > 2 else PackedVector2Array()
 	if not seam.is_empty():
 		seam.append(seam[0])
 		_crack(seam, 0.075)
 
 
+## A square `sq` of the ring that falls next: in shadow, cracked from one point to its sides, the same for the same square `p`.
+static func draw_cracked(n: CanvasItem, t: float, sq: Rect2, p: Vector2i) -> void:
+	var x := p.x
+	var y := p.y
+	var centre := sq.get_center()
+	n.draw_rect(sq, Color(DEPTH, 0.42))
+	var middle := centre + Vector2(_chance(x, y) - 0.5, _chance(y, x) - 0.5) * t * 0.3
+	for k in 5:                          # from one point to the sides of the square
+		var way := Vector2.from_angle(TAU * (k + 0.7 * _chance(x * 7 + k, y)) / 5.0)
+		var crack := PackedVector2Array([middle])
+		var at := middle
+		for i in 4:
+			at += (way + way.orthogonal() * (_chance(x + i, y * 5 + k, i) - 0.5) * 1.3) * t * 0.15
+			var held := (at - centre).clamp(-Vector2.ONE * t * 0.49, Vector2.ONE * t * 0.49)
+			crack.append(centre + held)
+		draw_crack(n, t, crack, 0.03)
+
+
 ## A gap in the ground: dark, its lower lip lit.
 func _crack(line: PackedVector2Array, wide: float) -> void:
+	draw_crack(_ground, _t, line, wide)
+
+
+static func draw_crack(n: CanvasItem, t: float, line: PackedVector2Array, wide: float) -> void:
 	var lip := PackedVector2Array()
 	for p in line:
-		lip.append(p + Vector2(0.4, 1.0) * _t * wide * 0.45)
-	_ground.draw_polyline(lip, Color(STONE.lightened(0.5), 0.7), _t * wide * 0.8, true)
-	_ground.draw_polyline(line, DEPTH, _t * wide, true)
+		lip.append(p + Vector2(0.4, 1.0) * t * wide * 0.45)
+	n.draw_polyline(lip, Color(STONE.lightened(0.5), 0.7), t * wide * 0.8, true)
+	n.draw_polyline(line, DEPTH, t * wide, true)
 
 
 ## The picture of the Block of `look` (a region); a look without a picture, and a board without a look, take
@@ -1141,19 +1281,135 @@ func _draw_flow(p: Vector2i) -> void:
 ## What a square says, above the figures.
 func _draw_top() -> void:
 	for p: Vector2i in _sources:
-		_top.draw_rect(_rect(p).grow(-3), UiTheme.INK, false, 6.0)
-		_top.draw_rect(_rect(p).grow(-3), GOLD, false, 3.0)
+		draw_focus(_top, _rect(p), true)
 	for way: Array in aim.get("ways", []):
 		if way[1] != way[0]:
 			_write(_top, _font, "starts here", _centre(way[1]) + Vector2(0, _t * (-0.55 if way[1].y > _rings else 0.68)), int(_t * 0.17), UiTheme.OCHRE.darkened(0.3))
 			break
 	for p in _dots:
-		_top.draw_circle(_rect(p).get_center(), _t * 0.11, UiTheme.OCHRE)
-		_top.draw_arc(_rect(p).get_center(), _t * 0.11, 0.0, TAU, 32, UiTheme.INK, 2.0, true)
+		draw_dot(_top, _t, _rect(p).get_center(), 0.11)
 	for p: Vector2i in _notes:
-		var text: String = _notes[p][0]
-		var fs := int(_t * 0.21)
-		var w := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var at := _rect(p).position + Vector2((_rect(p).size.x - w) / 2.0, _t * (0.52 if not _notes[p][2] else 0.33 if battle.statue_at(p) != null else 0.3))
-		_top.draw_string_outline(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 9, Color(UiTheme.PAPER_LIGHT, 0.95))
-		_top.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _notes[p][1])
+		draw_note(_top, _t, _font, _rect(p), _notes[p][0], _notes[p][1], _notes[p][2], battle.statue_at(p) != null)
+
+
+# ---------------------------------------------------------------- the signs one by one, for the help
+
+## The colour of a square the aimed skill takes (`cells`), takes with a light mark (`light`), or would take facing another way (`dirs`).
+static func aim_color(kind: StringName) -> Color:
+	match kind:
+		&"cells":
+			return Color(GOLD, 0.6)
+		&"light":
+			return Color(GOLD, 0.3)
+	return Color(UiTheme.OCHRE, 0.28)
+
+
+## The fonts of the board: its text, its titles.
+static func fonts() -> Array[Font]:
+	var text: Font = UiTheme.text_font() if UiTheme.text_font() != null else ThemeDB.fallback_font
+	return [text, UiTheme.title_font() if UiTheme.title_font() != null else text]
+
+
+## One sign of the board as the board draws it, on a square of its ground `sq`: the signs of the help (`BattleHelp.board_signs`), by
+## the same name. `state_<state>`, `felled_<sign>` and `announce_<word>` take what follows from `SkillSigns.STATES`,
+## `BattleTerms.felled_sign` and `ANNOUNCE_SIGNS`. Says whether it knows the sign.
+static func draw_sample(n: CanvasItem, id: StringName, sq: Rect2) -> bool:
+	var t := sq.size.x
+	var o := sq.position + Vector2(0.5, FEET) * t          # the feet of what stands there
+	var c := sq.get_center()
+	var f := fonts()
+	var plain: Texture2D = load(ART_DIR + "plain.png")
+	n.draw_texture_rect_region(plain, sq, Rect2(Vector2.ZERO, Vector2(plain.get_size()) / PLAIN_SPAN), GROUND_TONE)
+	n.draw_rect(sq, GROUND_LINE, false, maxf(1.5, t * 0.014))
+	var s := String(id)
+	var bar := height(BAR, t)
+	if s.begins_with("state_"):                               # larger than on the board, so that it is read
+		draw_state(n, t * 2.2, c, StringName(s.trim_prefix("state_")))
+		return SkillSigns.STATES.has(StringName(s.trim_prefix("state_")))
+	if s.begins_with("felled_"):
+		draw_copy_disc(n, t, 0, o)
+		draw_hp(n, t, f[0], bar, "1", 2, 2, 0, false, o)
+		draw_felled(n, t, bar, StringName(s.trim_prefix("felled_")), o)
+		return BattleTerms.SIGNS.has(StringName(s.trim_prefix("felled_")))
+	if s.begins_with("announce_"):
+		draw_hatch(n, t, sq.grow(-0.02 * t), Color(UiTheme.SIDE[0], 0.62))
+		draw_announce(n, t * 1.8, sq.position + Vector2.ONE * t * 0.5, s.trim_prefix("announce_"))
+		return ANNOUNCE_SIGNS.has(s.trim_prefix("announce_"))
+	match id:
+		&"copy_own", &"copy_enemy":
+			var side := 0 if id == &"copy_own" else 1
+			draw_copy_disc(n, t, side, o)
+			draw_hp(n, t, f[0], bar, "1" if side == 0 else "2", 2 - side, 2, side, false, o)
+		&"statue_own", &"statue_enemy":
+			var side := 0 if id == &"statue_own" else 1
+			draw_plinth(n, t, side, o)
+			draw_power(n, t, f[1], 2, false, o)
+			draw_statue_name(n, t, f[0], "Name", side, o)
+		&"exposed":
+			draw_plinth(n, t, 1, o)
+			draw_power(n, t, f[1], 1, true, o)
+		&"waits":
+			draw_copy_disc(n, t, 1, o)
+			draw_hp(n, t, f[0], bar, "1" + wait_tag(2), 2, 2, 1, false, o)
+		&"turn":
+			draw_copy_disc(n, t, 0, o)
+			draw_turn(n, t, o)
+			draw_hp(n, t, f[0], bar, "1", 2, 2, 0, true, o)
+		&"thorns", &"barbs":
+			draw_copy_disc(n, t, 0, o)
+			draw_thorns(n, t, t * 0.42, UiTheme.INK if id == &"thorns" else UiTheme.CINNABAR, o)
+		&"outcome":
+			draw_copy_disc(n, t, 1, o)
+			draw_hp(n, t, f[0], bar, "1", 1, 2, 1, false, o)
+			draw_outcome(n, t, f[1], "HP 1→0 ✕", height(0.15, t), o)
+		&"heavy", &"bolt":
+			var col: Color = UiTheme.SIDE[1]
+			draw_hatch(n, t, sq.grow(-0.09 * t), Color(col, 0.62))
+			draw_note(n, t, f[0], sq, "2»" if id == &"heavy" else "1⚡", col.darkened(0.2), false)
+		&"light":
+			var col: Color = UiTheme.SIDE[1]
+			draw_light(n, t, sq.grow(-0.12 * t), Color(col, 0.75))
+			draw_note(n, t, f[0], sq, "·%d·" % NxBattle.LIGHT_DAMAGE, col.darkened(0.2), false)
+		&"dimmed":
+			draw_hatch(n, t, sq.grow(-0.06 * t), Color(UiTheme.SIDE[1], 0.14))
+		&"focus":
+			draw_hatch(n, t, sq.grow(-0.09 * t), Color(UiTheme.SIDE[1], 0.62))
+			draw_focus(n, sq)
+		&"source":
+			draw_copy_disc(n, t, 1, o)
+			draw_hp(n, t, f[0], bar, "2", 2, 2, 1, false, o)
+			draw_focus(n, sq, true)
+		&"aim_cells", &"aim_light", &"aim_dirs":
+			n.draw_rect(sq.grow(-2), aim_color(StringName(s.trim_prefix("aim_"))))
+		&"step":
+			draw_dot(n, t, c)
+			draw_note(n, t, f[0], sq, "1 M + 1 AP", UiTheme.JADE.darkened(0.2), true)
+		&"moved":
+			draw_moved(n, t, o)
+		&"start":
+			draw_start(n, t, sq)
+			write(n, f[0], "starts here", c + Vector2(0, -t * 0.2), int(t * 0.17), UiTheme.OCHRE.darkened(0.3))
+			draw_way(n, t, c + Vector2(-t * 0.35, t * 0.12), c + Vector2(t * 0.55, t * 0.12), Color(UiTheme.OCHRE.lightened(0.25), 1.0))
+		&"drift":
+			draw_drift(n, t, PackedVector2Array([c - Vector2(t * 0.4, 0), c, c + Vector2(t * 0.4, 0)]))
+		&"tie":
+			draw_dots(n, t, c - Vector2(t * 0.4, 0), c + Vector2(t * 0.4, 0), UiTheme.SIDE[0].lightened(0.35))
+		&"seal":
+			draw_seal(n, t, sq)
+		&"edge":
+			draw_cracked(n, t, sq, Vector2i(1, 2))
+		&"block":
+			var pic: Texture2D = load(ART_DIR + "block_%s.png" % LOOK_DEFAULT)
+			var px := t * BLOCK_SIZE / pic.get_width()
+			draw_disc(n, t * 0.36, STONE, 0, o)
+			n.draw_texture_rect(pic, Rect2(o + Vector2(-pic.get_width() * px / 2.0, t * 0.1 - pic.get_height() * px), Vector2(pic.get_size()) * px), false)
+		&"flow":
+			var pic: Texture2D = load(ART_DIR + "flow.png")
+			var size := Vector2(pic.get_size()) * (t * FLOW_SIZE / maxf(pic.get_width(), pic.get_height()))
+			n.draw_texture_rect(pic, Rect2(c - size / 2.0, size), false)
+		&"hit":
+			write(n, f[1], "−1", c + Vector2(-t * 0.2, t * 0.08), int(t * 0.3), UiTheme.CINNABAR, 10)
+			write(n, f[1], "+1", c + Vector2(t * 0.22, t * 0.08), int(t * 0.3), UiTheme.JADE, 10)
+		_:
+			return false
+	return true

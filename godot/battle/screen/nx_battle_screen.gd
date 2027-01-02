@@ -405,12 +405,18 @@ func _show_rules() -> void:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.add_theme_font_size_override("normal_font_size", 21)
 	text.add_theme_font_size_override("bold_font_size", 21)
-	text.text = BattleHelp.rules_text(0)
-	scroll.add_child(text)
-	section.item_selected.connect(func(index: int) -> void:
-		text.text = BattleHelp.rules_text(-1 if index == section.item_count - 1 else index)
+	var page := VBoxContainer.new()               # the text, and the signs on the board drawn as the board draws them
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(page)
+	page.add_child(text)
+	var signs := BattleHelp.signs_grid()
+	page.add_child(signs)
+	var show := func(index: int) -> void:
+		text.text = BattleHelp.rules_text(index, true)
+		signs.visible = BattleHelp.shows_signs(index)
 		scroll.scroll_vertical = 0
-	)
+	show.call(0)
+	section.item_selected.connect(func(index: int) -> void: show.call(-1 if index == section.item_count - 1 else index))
 
 
 func _button(parent: Control, text: String, action: Callable) -> Button:

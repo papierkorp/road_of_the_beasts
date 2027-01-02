@@ -121,7 +121,9 @@ static func why(card: Dictionary, fx: Dictionary) -> String:
 		return "does not go with what is on the card"
 	if fx.has("pull") and card.basic == &"pull" and not fx.has("shape") and (card.shape == &"far" or card.shape == &"halo"):
 		return "who it pulls stands beside it already"
-	if fx.has("reach") and card.basic != &"move" and not (card.kind == &"dash" or has(card, "stoop") > 0 or fx.has("kind") or fx.has("stoop")):
+	if fx.has("reach") and not fx.has("stoop") and has(card, "stoop") > 0 or fx.has("stoop") and int(card.reach) > 0:     # a leap stays as long as it is
+		return "does not go with what is on the card"
+	if fx.has("reach") and card.basic != &"move" and not (card.kind == &"dash" or fx.has("kind") or fx.has("stoop")):
 		return "nothing of it goes further"
 	if fx.has("uses") and card.uses == 0 and not fx.has("kind"):
 		return "it has no count"

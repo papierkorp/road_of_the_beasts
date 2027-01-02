@@ -191,11 +191,42 @@ func test_battle_help_opens_on_basics_and_can_show_each_section() -> void:
 	var layer: Node = screen.get_node("Rules")
 	var picker: OptionButton = layer.find_children("*", "OptionButton", true, false)[0]
 	var body: RichTextLabel = layer.find_children("*", "RichTextLabel", true, false)[0]
+	var signs: GridContainer = layer.find_children("*", "GridContainer", true, false)[0]
 	assert_str(body.text).is_equal(BattleHelp.rules_text(0))
+	assert_bool(signs.visible).is_false()
 	var sections := BattleHelp.rules()
 	for i in sections.size():
 		picker.item_selected.emit(i)
 		assert_str(body.text).contains(sections[i][0])
+		assert_bool(signs.visible).is_equal(sections[i][0] == BattleHelp.SIGNS_TITLE)
 	picker.item_selected.emit(picker.item_count - 1)
-	assert_str(body.text).is_equal(BattleHelp.rules_text())
+	assert_str(body.text).is_equal(BattleHelp.rules_text(-1, true))
+	assert_bool(signs.visible).is_true()
+	assert_int(signs.get_child_count()).is_equal(2 * BattleHelp.board_signs().size())
 	screen.free()
+
+
+## Every sign of the help is one the board can draw, and the states, the seals of who fells and the signs of announcing are all there.
+func test_help_draws_every_sign_of_the_board() -> void:
+	var ids: Array = BattleHelp.board_signs().map(func(s: Array) -> StringName: return s[0])
+	for s: StringName in SkillSigns.STATES:
+		assert_array(ids).contains([StringName("state_%s" % s)])
+	for what: Dictionary in [{"damage": 1}, {"home": true}, {"onto": true}]:
+		assert_array(ids).contains([StringName("felled_%s" % BattleTerms.felled_sign(what))])
+	for word: String in NxBoard2D.ANNOUNCE_SIGNS:
+		assert_bool(ids.any(func(id: StringName) -> bool: return String(id).begins_with("announce_") and NxBoard2D.ANNOUNCE_SIGNS[String(id).trim_prefix("announce_")] == NxBoard2D.ANNOUNCE_SIGNS[word])).is_true()
+	var square := Control.new()
+	square.size = Vector2.ONE * 92
+	var unknown: Array = []
+	square.draw.connect(func() -> void:
+		unknown.append(&"drawn")
+		for id: StringName in ids:
+			if not NxBoard2D.draw_sample(square, id, Rect2(Vector2.ZERO, square.size)):
+				unknown.append(id))
+	add_child(square)
+	square.queue_redraw()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_array(unknown).contains([&"drawn"])
+	assert_array(unknown.filter(func(id: StringName) -> bool: return id != &"drawn")).is_empty()
+	square.free()

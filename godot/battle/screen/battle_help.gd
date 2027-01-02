@@ -9,6 +9,88 @@ const TERRAIN := [
 	["Flow", "carries an entering Copy along its arrow, and on from Flow to Flow until they end or something is in the way. Each Flow carries it once per action, and again at turn start, before attacks. Who cannot be carried stays where it is. It vanishes where a Statue comes to stand."],
 ]
 
+## The title of the section of the signs on the board; the battle shows them drawn (`signs_grid`), the overview in words.
+const SIGNS_TITLE := "Signs on the board"
+
+
+## Every sign the board and its figures can show: [the name of its drawing in `NxBoard2D.draw_sample`, what it means in a line]; the
+## signs of states, of who fells and of announcing come from the tables the board draws them from.
+static func board_signs() -> Array:
+	var out: Array = [
+		[&"copy_own", "[b]Your Copy[/b] · a round disc in the blue of side one; its HP as a bar, its number at the head"],
+		[&"copy_enemy", "[b]An enemy Copy[/b] · its disc has points all round, in the amber of side two"],
+		[&"statue_own", "[b]A Statue[/b] · its monster in grey stone on a square plinth, its name above it while no Copy stands on it · each light diamond on the front: 1 Power"],
+		[&"statue_enemy", "[b]An enemy Statue[/b] · points along the edge of its slab"],
+		[&"exposed", "[b]! Exposed[/b] · red diamonds: no living Copy protects this Statue; a Strike can take Power directly"],
+		[&"turn", "[b]Whose turn[/b] · gold corners round its square and gold round its HP; its figure glows"],
+		[&"waits", "[b]⚡ in the tag[/b] · its announced attack acts at the start of its next turn · ⚡2: in 2 turns of it"],
+	]
+	for s: StringName in SkillSigns.STATES:
+		out.append([StringName("state_%s" % s), "[b]%s[/b] · at the left edge of its square: %s%s" % [SkillSigns.STATES[s][0], SkillSigns.STATES[s][1], " (red)" if s == &"held" else ""]])
+	out += [
+		[&"thorns", "[b]A ring of points in ink[/b] · Thorns: %s" % SkillSigns.STATES[&"thorns"][1]],
+		[&"barbs", "[b]A ring of points in red[/b] · Barbs on its waiting attack: %s" % BattleTerms.MARKS["barbs"]],
+	]
+	var fells := {BattleTerms.felled_sign({"damage": 1}): "who fells it takes damage", BattleTerms.felled_sign({"home": true}): "who fells it is moved: back to its Statue, or onto the square of the fallen"}
+	for sign: StringName in fells:
+		out.append([StringName("felled_%s" % sign), "[b]A red seal with the %s sign over its HP[/b] · %s, once the skill has ended; its card says what" % [BattleTerms.SIGNS[sign][0], fells[sign]]])
+	out += [
+		[&"outcome", "[b]Red words above a figure[/b] · while aiming: its HP or Power before → after · ✕: it falls or vanishes"],
+		[&"hit", "[b]Numbers that rise[/b] · damage (red) and healing (green) as they happen"],
+		[&"heavy", "[b]Hatched squares[/b] · an announced attack of that side's colour hits here: the number is its damage, » a push, « a pull"],
+		[&"light", "[b]A broken frame[/b] · a light mark: %d damage to Copies only" % NxBattle.LIGHT_DAMAGE],
+		[&"bolt", "[b]1⚡ on hatched squares[/b] · a tamer's Bolt hits here at the start of the linked Copy's next turn"],
+		[&"dimmed", "[b]Faint hatching[/b] · another attack, dimmed while one is pointed at"],
+		[&"focus", "[b]Gold frames on squares[/b] · the attack under the pointer"],
+		[&"source", "[b]A gold frame round a Copy[/b] · the Copy that announced it"],
+		[&"aim_cells", "[b]Gold squares[/b] · while aiming: what the skill takes"],
+		[&"aim_light", "[b]Pale gold squares[/b] · while aiming: what it takes with a light mark"],
+		[&"aim_dirs", "[b]Ochre squares[/b] · while aiming: what it would take facing another way"],
+	]
+	var words := {}
+	for word: String in NxBoard2D.ANNOUNCE_SIGNS:
+		words[NxBoard2D.ANNOUNCE_SIGNS[word]] = words.get(NxBoard2D.ANNOUNCE_SIGNS[word], []) + [word]
+	var says := {"push": "pushes", "pull": "pulls", "hold": "holds", "slow": "slows", "turn": "turns the waiting attack of"}
+	for sign: StringName in words:
+		out.append([StringName("announce_%s" % words[sign][0]), "[b]A red %s sign in a corner[/b] · while aiming a Surge: as it is announced it %s the enemy Copies there" % [BattleTerms.SIGNS[sign][0], " or ".join(words[sign].map(func(w: String) -> String: return says[w]))]])
+	out += [
+		[&"step", "[b]An ochre dot[/b] · a square you can step onto, or where a Move can end; the words say what a step costs (M: Movement)"],
+		[&"moved", "[b]A ring of ink on the ground[/b] · while aiming: where the skill moves a figure"],
+		[&"start", "[b]An ochre frame, “starts here”[/b] · where the aimed skill goes out from; its arrows: where it can go"],
+		[&"drift", "[b]An ochre arrow[/b] · where Flows carry who comes onto this square"],
+		[&"tie", "[b]A dotted line[/b] · a Statue and its Copies, for the monster under the pointer"],
+		[&"seal", "[b]A red stamp[/b] · the Seal lies here"],
+		[&"edge", "[b]Dark, cracked squares[/b] · this ring falls at the start of the next round"],
+		[&"block", "[b]Block[/b] · an obstacle on a stone disc"],
+		[&"flow", "[b]Flow[/b] · carries along its arrow"],
+	]
+	return out
+
+
+## The signs of the board as the board draws them, each beside its line; `size`: a square in pixels.
+static func signs_grid(size := 92) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 8)
+	for sign: Array in board_signs():
+		var square := Control.new()
+		square.custom_minimum_size = Vector2.ONE * size
+		square.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		square.draw.connect(func() -> void: NxBoard2D.draw_sample(square, sign[0], Rect2(Vector2.ZERO, square.size)))
+		grid.add_child(square)
+		var line := RichTextLabel.new()
+		line.bbcode_enabled = true
+		line.fit_content = true
+		line.scroll_active = false
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_theme_font_size_override("normal_font_size", 20)
+		line.add_theme_font_size_override("bold_font_size", 20)
+		line.text = sign[1]
+		grid.add_child(line)
+	return grid
+
 
 static func rules() -> Array:
 	return [
@@ -43,9 +125,8 @@ static func rules() -> Array:
 			"A Copy protects against a simultaneous hit even if it falls. A rush that continues past it checks protection again when it reaches the Statue.",
 			"Split pays for the original Copy when it splits. Losing the resulting Copies costs no further Power.",
 			"An announced attack takes the Power on its card. A light mark deals 1 damage to Copies only. Pushes and ground alone deal no damage.",
-			"[b]Signs at a figure[/b] · " + " · ".join(SkillSigns.STATES.keys().map(func(s: StringName) -> String: return "%s %s: %s" % [SkillSigns.state_picture(s), SkillSigns.STATES[s][0], SkillSigns.STATES[s][1]])),
-			"A ring of points round a figure: it has Thorns (ink) or its waiting attack has Barbs (red). A red seal over its HP: it does something to who fells it. Red signs in the corners of an aimed Surge: what it does there as it is announced.",
-			"Aim to see HP and Power before → after. ✕ means the figure falls or vanishes. Announced attacks assume nobody intervenes.",
+			"What the signs on the board and at the figures mean: [b]" + SIGNS_TITLE + "[/b], the last section.",
+			"Aiming shows HP and Power before → after. Announced attacks assume nobody intervenes.",
 		]],
 		["Skills", [
 			"Basic skills: Strike, Surge, Push, Pull and Move for everybody; Swap, Place and Strengthen for some. Only [b]marks[/b] change one: each says by its name what it does, %d at most on a card." % NxMarks.MAX_MARKS,
@@ -100,17 +181,27 @@ static func rules() -> Array:
 			"Quick Hand: in an enemy's turn, after its start, before its first action",
 			"Against a wild monster: the Seal, once a battle · its Copy falls on it, or its Statue falls while its Copy stands on it: caught",
 		]],
+		[SIGNS_TITLE, board_signs().map(func(s: Array) -> String: return s[1])],
 	]
 
 
-static func rules_text(section := -1) -> String:
+## The rules in BBCode, one section or all (`section` < 0). `drawn`: the signs on the board are shown drawn below the text (`signs_grid`),
+## so their section gives its title alone.
+static func rules_text(section := -1, drawn := false) -> String:
 	var t := ""
 	var parts := rules()
 	for part: Array in (parts if section < 0 else [parts[section]]):
 		t += "\n[font_size=26][color=#%s][b]%s[/b][/color][/font_size]\n" % [UiTheme.ACCENT.to_html(false), part[0]]
+		if drawn and part[0] == SIGNS_TITLE:
+			continue
 		for line: String in part[1]:
 			t += "  •  %s\n" % line
 	return t
+
+
+## Whether the signs on the board belong below `rules_text(section)`: the last section, and all of them.
+static func shows_signs(section: int) -> bool:
+	return section < 0 or rules()[section][0] == SIGNS_TITLE
 
 
 ## A shape as a small picture: the user below, facing up; the squares it takes in cinnabar. Made of letters in
