@@ -16,9 +16,9 @@ The folder under `docs/todo/` is the status of a task and says who can act next.
 
 ## Current State
 
-State of 2027-01-02 on `main`, pushed. **Uncommitted work of two stopped agents lies in the working tree (T133 steps 3 and 4); it is meant, keep it and finish it.** Read T133 first, then T131, T130 and T127, battle/battle.md, battle/monsters.md, inner_world/inner_world.md. The tag `fixpoint-2026-12-31` holds the state before the drawn tree.
+State of 2027-01-02 on `main`, pushed. **Unfinished work of two stopped agents is committed as “Unfinished” (`de1c1ff2`, T133 steps 3 and 4), on order of the user; finish it.** Read T133 first, then T131, T130 and T127, battle/battle.md, battle/monsters.md, inner_world/inner_world.md. The tag `fixpoint-2026-12-31` holds the state before the drawn tree.
 
-- **Stopped mid-work on order of the user (T133):** (3) Farsighted and Stooping never on one card: `nx_marks.gd`, `test_marks.gd`, `test_drawn_tree.gd`; (4) “Signs on the board” in the battle help, drawn by the board's own code: `nx_board_2d.gd` (a large refactor under way), `battle_help.gd`, `nx_battle_screen.gd`, `test_strikes.gd`, `godot/README.md`. Neither has been compiled or tested as it stands. The last green commit is the one before this handover: gdUnit 262 of 262.
+- **Stopped mid-work on order of the user (T133):** (3) Farsighted and Stooping never on one card: `nx_marks.gd`, `test_marks.gd`, `test_drawn_tree.gd`; (4) “Signs on the board” in the battle help, drawn by the board's own code: `nx_board_2d.gd` (a large refactor under way), `battle_help.gd`, `nx_battle_screen.gd`, `test_strikes.gd`, `godot/README.md`. Neither has been compiled or tested. The last green commit is `65a14096`: gdUnit 262 of 262.
 - **The rebuild on marks (T133) is built and committed:** everything that changes a skill is a mark; eight basic skills, three pots, start stats by species, body knots with a choice, the prices of 1 HP and 1 AP of the next turn, a Surge that waits longer. The rule files describe it. Not played, screens not seen (headless renders nothing on Windows).
 - **The kit:** every row has one owner (`NxKit.OWNER`, no shared rows); throw is the Stone's, through the Spirit's; rationing holds without exceptions; Hardy (+1 HP) is the general passive in place of Flow Step; Pursuit follows the pushed.
 - **Own pools and the test set:** 34 species have an own pool; the 32 of the test set (every Kin and Element four times; Tombgate and Duskviper out, Brinemaw, Ironmane, Mossback, Stormwillow, Gravecrawler, Razorcrow, Bloomwing in) are drawn in Random Battle. Species without an own pool have a fixed start. An own pool for every species is the aim.
@@ -27,7 +27,7 @@ State of 2027-01-02 on `main`, pushed. **Uncommitted work of two stopped agents 
 - **The Qi Garden** (T132) built, not played. **The overworld waits.** No backward compatibility of saves.
 - **Measured:** S092 was before the rebuild; the marks are not measured. The [kit review](analyses/2027-01-01-kit-capacity-and-diversity-review.md) is answered and built.
 - **Next, in this order:**
-  1. **Agent:** finish T133 steps 3 and 4 from the working tree (read the diff first), whole suite, commit.
+  1. **Agent:** finish T133 steps 3 and 4 (read the diff of `de1c1ff2` first), whole suite, commit.
   2. **User:** say when the series with the marks runs (ordered, put off by the user): stats that matter, mean rounds, marks, Kins and Elements out of 35–65 %, marks from the kit tried alongside; full CPU allowed.
   3. **User:** look at the screens of T133 and the new signs in the help; about ten Random Battles, half at rank 3 and half at rank 12 (T131, T127, T123); the inner world with the vein (T132).
   4. **Agent:** the 23 mark words of T133; own pools for more species (T131); the tamer for the new system, with the user.
